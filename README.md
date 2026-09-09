@@ -20,9 +20,10 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 |-------|--------|
 | Phase 0 — Vision & Foundation | **Ready for Phase 1** (authorized 2026-09-09) |
 | Phase 1 — Engineering Standards | **Complete / Approved** |
-| Phase 2 — High-Level Architecture | **Complete / Approved** (~49k words, checklists green) |
-| Phases 3–12 | Folder stubs only — do not implement |
+| Phase 2 — High-Level Architecture | **Complete / Approved** |
+| Phase 3 — Database Design | **Complete / Approved** (~41k words, checklists green) |
+| Phases 4–12 | Folder stubs only — do not implement |
 
 ### Next action
 
-Say **Authorize Phase 3** for Database Design.
+Say **Authorize Phase 4** for Backend Services (one doc set per service).

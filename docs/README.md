@@ -70,8 +70,8 @@ flowchart LR
 |-------|--------|--------|------|
 | 0 Vision & Foundation | `00-product/` | **Ready for Phase 1** (authorized 2026-09-09) | Complete |
 | 1 Engineering Standards | `01-engineering/` | **Complete / Approved** | Cleared 2026-09-09 |
-| 2 High-Level Architecture | `02-architecture/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 3** |
-| 3 Database Design | `03-database/` | Stub only | Backend services may not begin |
+| 2 High-Level Architecture | `02-architecture/` | **Complete / Approved** | Cleared 2026-09-09 |
+| 3 Database Design | `03-database/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 4** |
 | 4 Backend Services | `04-backend/` | Stub only | Frontend/SDK may not begin |
 | 5 Design System | `05-frontend/design-system/` | Stub only | Pages may not begin |
 | 6 UI/UX Screens | `05-frontend/pages/` | Stub only | Implementation prompts blocked |
