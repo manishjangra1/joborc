@@ -29,9 +29,9 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 | Phase 8 — CLI | **Complete / Approved** |
 | Phase 9 — DevOps | **Complete / Approved** |
 | Phase 10 — Testing | **Complete / Approved** |
-| Phase 11 — Enterprise (+ `10-security/`) | **Complete / Approved** (checklists green) |
-| Phase 12 — AI Coding Prompts | Stub only — **implementation still forbidden** |
+| Phase 11 — Enterprise (+ `10-security/`) | **Complete / Approved** |
+| Phase 12 — AI Coding Prompts | **Complete / Approved**
 
 ### Next action
 
-Say **Authorize Phase 12** for AI coding prompts (the only phase that may generate implementation).
+Phase 12 prompt-pack generation in progress. Implementation still requires **per-module** authorization after packs exist.

@@ -79,8 +79,8 @@ flowchart LR
 | 8 CLI | `07-cli/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 9 DevOps | `08-devops/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 10 Testing | `09-testing/` | **Complete / Approved** | Cleared 2026-09-09 |
-| 11 Enterprise | `11-enterprise/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 12** |
-| 12 AI Coding Prompts | `12-prompts/` | Stub only | **Only then** generate code |
+| 11 Enterprise | `11-enterprise/` | **Complete / Approved** | Cleared 2026-09-09 |
+| 12 AI Coding Prompts | `12-prompts/` | **Wave P12-A authorized** — 2026-09-09 (packs 00–07) | Per-module human auth (`Implement <module>`) still required before code |
 
 ---
 
