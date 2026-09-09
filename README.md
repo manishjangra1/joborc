@@ -26,9 +26,10 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 | Phase 5 — Design System | **Complete / Approved** |
 | Phase 6 — UI/UX Screens | **Complete / Approved** |
 | Phase 7 — SDK | **Complete / Approved** |
-| Phase 8 — CLI | **Complete / Approved** (`jobs` binary; checklists green) |
-| Phases 9–12 | Folder stubs only — do not implement |
+| Phase 8 — CLI | **Complete / Approved** |
+| Phase 9 — DevOps | **Complete / Approved** (checklists green) |
+| Phases 10–12 | Folder stubs only — do not implement |
 
 ### Next action
 
-Say **Authorize Phase 9** for DevOps documentation.
+Say **Authorize Phase 10** for Testing documentation.
