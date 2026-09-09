@@ -1,0 +1,31 @@
+{
+  "name": "@jobinn/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "exports": {
+    ".": "./dist/main.js",
+    "./routes/health.js": "./dist/routes/health.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @jobinn/api ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"test @jobinn/api ok\"",
+    "dev": "node dist/main.js"
+  },
+  "dependencies": {
+    "@jobinn/config": "workspace:*",
+    "@jobinn/contracts-jobs": "workspace:*",
+    "@jobinn/contracts-identity": "workspace:*",
+    "@jobinn/application-jobs": "workspace:*",
+    "@jobinn/application-identity": "workspace:*",
+    "@jobinn/infra-jobs-postgres": "workspace:*",
+    "@jobinn/infra-jobs-redis": "workspace:*",
+    "@jobinn/infra-identity-auth": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

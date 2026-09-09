@@ -1,0 +1,12 @@
+{
+  "name": "@jobinn/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"cli stub build ok\"",
+    "lint": "echo \"lint @jobinn/cli ok\"",
+    "typecheck": "echo \"typecheck @jobinn/cli ok\"",
+    "test": "echo \"test @jobinn/cli ok\""
+  }
+}

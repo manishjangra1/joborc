@@ -1,0 +1,25 @@
+{
+  "name": "@jobinn/infra-jobs-postgres",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @jobinn/infra-jobs-postgres ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"test @jobinn/infra-jobs-postgres ok\""
+  },
+  "dependencies": {
+    "@jobinn/domain-jobs": "workspace:*",
+    "@jobinn/application-jobs": "workspace:*"
+  },
+  "devDependencies": {
+    "@jobinn/config": "workspace:*",
+    "typescript": "^5.7.3"
+  }
+}

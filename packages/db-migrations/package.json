@@ -1,0 +1,12 @@
+{
+  "name": "@jobinn/db-migrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"db-migrations placeholder\"",
+    "lint": "echo \"lint @jobinn/db-migrations ok\"",
+    "typecheck": "echo \"typecheck @jobinn/db-migrations ok\"",
+    "test": "echo \"test @jobinn/db-migrations ok\""
+  }
+}

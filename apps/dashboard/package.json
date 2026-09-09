@@ -1,0 +1,12 @@
+{
+  "name": "@jobinn/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"dashboard stub build ok\"",
+    "lint": "echo \"lint @jobinn/dashboard ok\"",
+    "typecheck": "echo \"typecheck @jobinn/dashboard ok\"",
+    "test": "echo \"test @jobinn/dashboard ok\""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "extends": "./packages/config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": [],
+  "references": [
+    { "path": "./packages/config" },
+    { "path": "./packages/contracts-jobs" },
+    { "path": "./packages/contracts-identity" },
+    { "path": "./packages/domain-jobs" },
+    { "path": "./packages/domain-queues" },
+    { "path": "./packages/domain-workers" },
+    { "path": "./packages/domain-identity" },
+    { "path": "./packages/application-jobs" },
+    { "path": "./packages/application-queues" },
+    { "path": "./packages/application-workers" },
+    { "path": "./packages/application-identity" },
+    { "path": "./packages/infra-jobs-postgres" },
+    { "path": "./packages/infra-jobs-redis" },
+    { "path": "./packages/infra-identity-auth" },
+    { "path": "./packages/sdk" },
+    { "path": "./packages/ui" },
+    { "path": "./packages/testing" },
+    { "path": "./apps/api" },
+    { "path": "./apps/worker" }
+  ]
+}
