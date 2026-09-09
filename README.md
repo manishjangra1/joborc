@@ -23,9 +23,10 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 | Phase 2 — High-Level Architecture | **Complete / Approved** |
 | Phase 3 — Database Design | **Complete / Approved** |
 | Phase 4 — Backend Services | **Complete / Approved** |
-| Phase 5 — Design System | **Complete / Approved** (Ink & Signal; checklists green) |
-| Phases 6–12 | Folder stubs only — do not implement |
+| Phase 5 — Design System | **Complete / Approved** |
+| Phase 6 — UI/UX Screens | **Complete / Approved** (~79k words, checklists green) |
+| Phases 7–12 | Folder stubs only — do not implement |
 
 ### Next action
 
-Say **Authorize Phase 6** for UI/UX screen specs (compose Phase 5 components only).
+Say **Authorize Phase 7** for SDK documentation (Node/Python/Go/Rust).

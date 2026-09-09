@@ -73,8 +73,8 @@ flowchart LR
 | 2 High-Level Architecture | `02-architecture/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 3 Database Design | `03-database/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 4 Backend Services | `04-backend/` | **Complete / Approved** | Cleared 2026-09-09 |
-| 5 Design System | `05-frontend/design-system/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 6** |
-| 6 UI/UX Screens | `05-frontend/pages/` | Stub only | Implementation prompts blocked |
+| 5 Design System | `05-frontend/design-system/` | **Complete / Approved** | Cleared 2026-09-09 |
+| 6 UI/UX Screens | `05-frontend/pages/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 7** |
 | 7 SDK | `06-sdk/` | Stub only | — |
 | 8 CLI | `07-cli/` | Stub only | — |
 | 9 DevOps | `08-devops/` | Stub only | — |
