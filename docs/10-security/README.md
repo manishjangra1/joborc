@@ -2,26 +2,35 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | **Not started** (enterprise threat-model packs deferred to Phase 11 authorization) |
-| **Depends on** | Phase 1 security standards, Phase 0 enterprise scope |
-| **Related** | [`../11-enterprise/`](../11-enterprise/) · **Security testing (how we TEST):** [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) |
+| **Status** | **Complete / Approved** — checklists green (2026-09-09) |
+| **Authorized with** | Phase 11 (2026-09-09) |
+| **Depends on** | P1 security, P0 enterprise scope, P10 security testing |
+| **Related** | [`../11-enterprise/`](../11-enterprise/) · Testing: [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) |
 
 ## Purpose
 
-Centralize threat models, secure defaults, key management, tenancy isolation proofs, and security review packets referenced by all service docs.
+Centralize threat models, secure defaults, AuthZ matrix, secrets/supply chain, vulnerability/pentest scope, and enterprise security review packets.
 
-**Split of ownership**
+## Ownership split
 
 | Concern | Where |
 |---------|-------|
-| Automated tenancy/authz/secret-leakage/SAST **test suites** | [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (Phase 10) |
-| Full STRIDE threat models, pentest SoWs, enterprise review packets | This folder — **Phase 11 authorization** |
+| Automated security **test suites** | [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) |
+| STRIDE / pentest / review packets | **This folder** |
 
-## Planned Documents
+## Document Catalog
 
-Threat Models · Secure Defaults · AuthZ Matrix · Secrets Lifecycle · Supply Chain · Vulnerability Management · Penetration Test Scope · Security Review Packet for Enterprise
+| Doc | Topic | Status |
+|-----|-------|--------|
+| [`00-index.md`](./00-index.md) | Index | **Approved** |
+| [`01-threat-models.md`](./01-threat-models.md) | STRIDE enqueue→execute→observe | **Approved** |
+| [`02-secure-defaults-authz-matrix.md`](./02-secure-defaults-authz-matrix.md) | Defaults + AuthZ | **Approved** |
+| [`03-secrets-supply-chain.md`](./03-secrets-supply-chain.md) | Secrets + supply chain | **Approved** |
+| [`04-vulnerability-pentest.md`](./04-vulnerability-pentest.md) | Vuln mgmt + pentest SoW | **Approved** |
+| [`05-enterprise-security-review-packet.md`](./05-enterprise-security-review-packet.md) | Buyer review binder | **Approved** |
 
 ## Exit Criteria
 
-- [ ] Threat model covers enqueue→execute→observe path
-- [ ] Multi-tenant isolation controls enumerated and testable (consume P10-09 suite IDs)
+- [x] Threat model covers enqueue→execute→observe
+- [x] Multi-tenant isolation controls enumerated and linked to P10-09 suite IDs
+- [x] All review checklists green

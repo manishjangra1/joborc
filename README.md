@@ -28,9 +28,10 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 | Phase 7 — SDK | **Complete / Approved** |
 | Phase 8 — CLI | **Complete / Approved** |
 | Phase 9 — DevOps | **Complete / Approved** |
-| Phase 10 — Testing | **Complete / Approved** (checklists green) |
-| Phases 11–12 | Folder stubs only — do not implement |
+| Phase 10 — Testing | **Complete / Approved** |
+| Phase 11 — Enterprise (+ `10-security/`) | **Complete / Approved** (checklists green) |
+| Phase 12 — AI Coding Prompts | Stub only — **implementation still forbidden** |
 
 ### Next action
 
-Say **Authorize Phase 11** for Enterprise documentation.
+Say **Authorize Phase 12** for AI coding prompts (the only phase that may generate implementation).
