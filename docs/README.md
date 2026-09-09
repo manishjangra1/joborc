@@ -78,7 +78,7 @@ flowchart LR
 | 7 SDK | `06-sdk/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 8 CLI | `07-cli/` | **Complete / Approved** | Cleared 2026-09-09 |
 | 9 DevOps | `08-devops/` | **In progress** — authorized 2026-09-09 | — |
-| 10 Testing | `09-testing/` | Stub only | — |
+| 10 Testing | `09-testing/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 11** |
 | 11 Enterprise | `11-enterprise/` | Stub only | — |
 | 12 AI Coding Prompts | `12-prompts/` | Stub only | **Only then** generate code |
 
