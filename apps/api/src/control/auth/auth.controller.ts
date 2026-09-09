@@ -1,0 +1,88 @@
+import {
+  SignupUserCommand,
+  LoginWithPasswordCommand,
+  RequestMagicLinkCommand,
+  RedeemMagicLinkCommand,
+  RevokeSessionCommand,
+  RevokeAllSessionsCommand,
+  ChangePasswordCommand,
+  GetCurrentUserQuery,
+  ListSessionsQuery,
+} from '@jobinn/application-identity';
+import {
+  SignupRequestDto,
+  SignupResponseDto,
+  LoginRequestDto,
+  LoginResponseDto,
+  MagicLinkRequestDto,
+  RedeemMagicLinkRequestDto,
+  UserProfileDto,
+  SessionMetaDto,
+} from '@jobinn/contracts-identity';
+
+/**
+ * AuthController — Thin HTTP controller mapping /v1/auth/* requests to application use-cases.
+ * Contains zero business rules (INV-04).
+ * Cited from /docs/04-backend/auth/api.md.
+ */
+export class AuthController {
+  constructor(
+    private readonly signupCmd: SignupUserCommand,
+    private readonly loginCmd: LoginWithPasswordCommand,
+    private readonly requestMagicLinkCmd: RequestMagicLinkCommand,
+    private readonly redeemMagicLinkCmd: RedeemMagicLinkCommand,
+    private readonly revokeSessionCmd: RevokeSessionCommand,
+    private readonly revokeAllSessionsCmd: RevokeAllSessionsCommand,
+    private readonly changePasswordCmd: ChangePasswordCommand,
+    private readonly meQuery: GetCurrentUserQuery,
+    private readonly listSessionsQuery: ListSessionsQuery
+  ) {}
+
+  async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
+    return this.signupCmd.execute(body);
+  }
+
+  async login(body: LoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
+    return this.loginCmd.execute(body, meta);
+  }
+
+  async requestMagicLink(body: MagicLinkRequestDto, baseUrl?: string): Promise<{ success: boolean }> {
+    return this.requestMagicLinkCmd.execute(body, baseUrl);
+  }
+
+  async redeemMagicLink(body: RedeemMagicLinkRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
+    return this.redeemMagicLinkCmd.execute(body, meta);
+  }
+
+  async me(userId: string): Promise<UserProfileDto> {
+    return this.meQuery.execute(userId);
+  }
+
+  async listSessions(userId: string): Promise<SessionMetaDto[]> {
+    return this.listSessionsQuery.execute(userId);
+  }
+
+  async revokeSession(sessionId: string, userId: string): Promise<void> {
+    return this.revokeSessionCmd.execute(sessionId, userId);
+  }
+
+  async revokeAllSessions(userId: string): Promise<number> {
+    return this.revokeAllSessionsCmd.execute(userId);
+  }
+
+  async changePassword(userId: string, body: { currentPassword: string; newPassword: string }): Promise<void> {
+    return this.changePasswordCmd.execute(userId, body.currentPassword, body.newPassword);
+  }
+
+  oauthStart(provider: string): void {
+    const err = new Error(`OAuth provider '${provider}' is disabled in MVP`);
+    (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+    throw err;
+  }
+
+  oauthCallback(provider: string): void {
+    const err = new Error(`OAuth provider '${provider}' is disabled in MVP`);
+    (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+    throw err;
+  }
+}

@@ -1,0 +1,78 @@
+import { generateUuidV7 } from '@jobinn/domain-identity';
+import {
+  UserRepository,
+  SessionRepository,
+  PasswordHasher,
+  OutboxPort,
+  Clock,
+} from '../../ports/index.js';
+import {
+  LoginRequestDto,
+  LoginResponseDto,
+  IDENTITY_EVENT_TYPES,
+} from '@jobinn/contracts-identity';
+import { createHash, randomBytes } from 'node:crypto';
+
+export class LoginWithPasswordCommand {
+  constructor(
+    private readonly userRepo: UserRepository,
+    private readonly sessionRepo: SessionRepository,
+    private readonly passwordHasher: PasswordHasher,
+    private readonly outbox: OutboxPort,
+    private readonly clock: Clock,
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
+  ) {}
+
+  async execute(dto: LoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
+    const user = await this.userRepo.findActiveByEmail(dto.email);
+    if (!user || !user.passwordHash || !dto.password) {
+      const err = new Error('Invalid email or password');
+      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-CREDENTIALS';
+      throw err;
+    }
+
+    const valid = await this.passwordHasher.verify(dto.password, user.passwordHash);
+    if (!valid) {
+      const err = new Error('Invalid email or password');
+      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-CREDENTIALS';
+      throw err;
+    }
+
+    const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
+    const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
+    const sessionId = generateUuidV7();
+    const expiresAt = new Date(this.clock.now().getTime() + this.sessionTtlSeconds * 1000);
+
+    await this.sessionRepo.create({
+      id: sessionId,
+      userId: user.id,
+      tokenHash,
+      expiresAt,
+      userAgent: meta?.userAgent ?? null,
+      ipInet: meta?.ipInet ?? null,
+    });
+
+    // Outbox event for login success & session created
+    await this.outbox.append({
+      id: generateUuidV7(),
+      type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
+      specversion: '1.0',
+      source: 'jobinn/identity',
+      time: this.clock.now().toISOString(),
+      subject: user.id,
+      datacontenttype: 'application/json',
+      data: { userId: user.id, sessionId, email: user.email },
+      jobinn: {},
+    });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name ?? undefined,
+      },
+      sessionToken: rawSecret,
+      expiresAt: expiresAt.toISOString(),
+    };
+  }
+}

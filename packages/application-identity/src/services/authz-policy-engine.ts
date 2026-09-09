@@ -1,0 +1,59 @@
+import { AuthorizePort, AuthzContext, MembershipRepository } from '../ports/index.js';
+import { Principal, isUserPrincipal, isApiKeyPrincipal, isSystemPrincipal } from '@jobinn/contracts-identity';
+import { hasRolePermission, DEFAULT_API_KEY_SCOPES } from '@jobinn/domain-identity';
+
+/**
+ * Shared AuthZ policy engine evaluating Principal roles and scopes.
+ * Implements normative permission checks without putting RBAC logic into controllers (INV-04, INV-05).
+ * Cited from /docs/01-engineering/10-security-standards.md §5 and /docs/04-backend/auth/README.md §21.
+ */
+export class AuthzPolicyEngine implements AuthorizePort {
+  constructor(private readonly membershipRepo: MembershipRepository) {}
+
+  async authorize(principal: Principal, permission: string, context?: AuthzContext): Promise<boolean> {
+    // 1. System principal has full access
+    if (isSystemPrincipal(principal)) {
+      return true;
+    }
+
+    // 2. Machine API key principal
+    if (isApiKeyPrincipal(principal)) {
+      // Validate tenant context match if supplied
+      if (context?.organizationId && principal.organizationId !== context.organizationId) {
+        return false;
+      }
+      if (context?.projectId && principal.projectId !== context.projectId) {
+        return false;
+      }
+
+      const effectiveScopes = principal.scopes ?? DEFAULT_API_KEY_SCOPES;
+      return effectiveScopes.includes(permission as (typeof DEFAULT_API_KEY_SCOPES)[number]);
+    }
+
+    // 3. Human user session principal
+    if (isUserPrincipal(principal)) {
+      if (!context?.organizationId) {
+        // User-level operation outside org scope
+        return true;
+      }
+
+      const membership = await this.membershipRepo.getActive(context.organizationId, principal.userId);
+      if (!membership) {
+        return false;
+      }
+
+      return hasRolePermission(membership.role, permission);
+    }
+
+    return false;
+  }
+
+  async requirePermission(principal: Principal, permission: string, context?: AuthzContext): Promise<void> {
+    const allowed = await this.authorize(principal, permission, context);
+    if (!allowed) {
+      const err = new Error(`Principal does not have required permission '${permission}'`);
+      (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+      throw err;
+    }
+  }
+}

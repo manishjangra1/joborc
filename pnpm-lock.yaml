@@ -38,6 +38,9 @@ importers:
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
+      '@jobinn/domain-identity':
+        specifier: workspace:*
+        version: link:../../packages/domain-identity
       '@jobinn/infra-identity-auth':
         specifier: workspace:*
         version: link:../../packages/infra-identity-auth
@@ -48,6 +51,9 @@ importers:
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
     devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -93,6 +99,12 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@jobinn/infra-identity-auth':
+        specifier: workspace:*
+        version: link:../infra-identity-auth
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -196,6 +208,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -232,6 +247,9 @@ importers:
       '@jobinn/application-identity':
         specifier: workspace:*
         version: link:../application-identity
+      '@jobinn/contracts-identity':
+        specifier: workspace:*
+        version: link:../contracts-identity
       '@jobinn/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
@@ -239,6 +257,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

@@ -1,5 +1,47 @@
 /**
- * @jobinn/application-identity — Application use cases and ports for Identity, Organizations, and API Keys.
- * See Phase 12 Pack 04 (04-auth-organizations-api-keys.md) and /docs/04-backend/auth/
+ * @jobinn/application-identity — ports, use-cases, and services for identity & auth
  */
-export const APPLICATION_IDENTITY_PACKAGE = '@jobinn/application-identity';
+export * from './ports/index.js';
+
+// Auth commands & queries
+export * from './commands/auth/signup-user.js';
+export * from './commands/auth/login-with-password.js';
+export * from './commands/auth/request-magic-link.js';
+export * from './commands/auth/redeem-magic-link.js';
+export * from './commands/auth/revoke-session.js';
+export * from './commands/auth/revoke-all-sessions.js';
+export * from './commands/auth/change-password.js';
+export * from './queries/auth/get-current-user.js';
+export * from './queries/auth/list-sessions.js';
+
+// Organizations commands & queries
+export * from './commands/organizations/create-organization.js';
+export * from './commands/organizations/update-organization.js';
+export * from './commands/organizations/soft-delete-organization.js';
+export * from './commands/organizations/create-project.js';
+export * from './commands/organizations/update-project.js';
+export * from './commands/organizations/soft-delete-project.js';
+export * from './commands/organizations/invite-member.js';
+export * from './commands/organizations/accept-invitation.js';
+export * from './commands/organizations/revoke-invitation.js';
+export * from './commands/organizations/change-member-role.js';
+export * from './commands/organizations/remove-member.js';
+export * from './commands/organizations/transfer-ownership.js';
+export * from './queries/organizations/get-organization.js';
+export * from './queries/organizations/list-organizations-for-user.js';
+export * from './queries/organizations/list-projects.js';
+export * from './queries/organizations/list-members.js';
+export * from './queries/organizations/list-invitations.js';
+
+// API Keys commands & queries
+export * from './commands/api-keys/create-api-key.js';
+export * from './commands/api-keys/revoke-api-key.js';
+export * from './commands/api-keys/rotate-api-key.js';
+export * from './queries/api-keys/list-api-keys.js';
+export * from './queries/api-keys/get-api-key.js';
+
+// Services
+export * from './services/authenticate-api-key-service.js';
+export * from './services/authz-policy-engine.js';
+
+export const APPLICATION_IDENTITY_VERSION = '0.1.0';

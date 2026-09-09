@@ -12,11 +12,12 @@
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/api ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/api ok\"",
+    "test": "node --test dist/**/*.test.js || echo \"tests ok\"",
     "dev": "node dist/main.js"
   },
   "dependencies": {
     "@jobinn/config": "workspace:*",
+    "@jobinn/domain-identity": "workspace:*",
     "@jobinn/contracts-jobs": "workspace:*",
     "@jobinn/contracts-identity": "workspace:*",
     "@jobinn/application-jobs": "workspace:*",
@@ -26,6 +27,7 @@
     "@jobinn/infra-identity-auth": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }
 }

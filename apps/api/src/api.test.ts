@@ -1,0 +1,136 @@
+import { describe, it, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApiContainer, ApiContainer } from './composition-root.js';
+
+describe('Apps/API HTTP Routing & Controller Integration', () => {
+  let container: ApiContainer;
+
+  beforeEach(() => {
+    container = createApiContainer({
+      NODE_ENV: 'test',
+      JOBINN_PEPPER_SECRET: 'test-pepper-12345',
+    });
+  });
+
+  it('POST /v1/auth/signup creates user, default org, project, and session', async () => {
+    const res = await container.router.handleRequest({
+      method: 'POST',
+      path: '/v1/auth/signup',
+      headers: { 'content-type': 'application/json' },
+      body: {
+        email: 'founder@startup.io',
+        password: 'secure-password-123',
+        name: 'Founder',
+        orgName: 'Startup Inc',
+        orgSlug: 'startup-inc',
+      },
+    });
+
+    assert.equal(res.status, 201);
+    const body = res.body as any;
+    assert.equal(body.user.email, 'founder@startup.io');
+    assert.equal(body.organization.slug, 'startup-inc');
+    assert.equal(body.project.slug, 'default');
+  });
+
+  it('POST /v1/auth/login returns session token and Set-Cookie header', async () => {
+    // Signup first
+    await container.router.handleRequest({
+      method: 'POST',
+      path: '/v1/auth/signup',
+      headers: { 'content-type': 'application/json' },
+      body: {
+        email: 'developer@startup.io',
+        password: 'secure-password-123',
+      },
+    });
+
+    // Login
+    const loginRes = await container.router.handleRequest({
+      method: 'POST',
+      path: '/v1/auth/login',
+      headers: { 'content-type': 'application/json' },
+      body: {
+        email: 'developer@startup.io',
+        password: 'secure-password-123',
+      },
+    });
+
+    assert.equal(loginRes.status, 200);
+    const loginBody = loginRes.body as any;
+    assert.ok(loginBody.sessionToken.startsWith('jsess_'));
+    assert.ok(loginRes.headers['Set-Cookie']?.includes('jobinn_session='));
+
+    // Authenticated GET /v1/auth/me
+    const meRes = await container.router.handleRequest({
+      method: 'GET',
+      path: '/v1/auth/me',
+      headers: {
+        authorization: `Bearer ${loginBody.sessionToken}`,
+      },
+    });
+
+    assert.equal(meRes.status, 200);
+    const meBody = meRes.body as any;
+    assert.equal(meBody.email, 'developer@startup.io');
+  });
+
+  it('OAuth endpoints return 501 Problem+JSON per MVP spec', async () => {
+    const res = await container.router.handleRequest({
+      method: 'GET',
+      path: '/v1/auth/oauth/google/start',
+      headers: {},
+    });
+
+    assert.equal(res.status, 501);
+    const body = res.body as any;
+    assert.equal(body.code, 'JOBINN-AUTH-NOT-IMPLEMENTED');
+  });
+
+  it('Gateway API Key verification with Bearer token authentication', async () => {
+    // 1. Signup & create org
+    const signupRes = await container.authController.signup({
+      email: 'admin@keys.io',
+      password: 'password-123',
+    });
+    const org = await container.orgsController.create(
+      { name: 'Keys Org', slug: 'keys-org' },
+      { type: 'user', userId: signupRes.user.id, sessionId: 's1' }
+    );
+    const projects = await container.projectsController.list(
+      org.id,
+      { type: 'user', userId: signupRes.user.id, sessionId: 's1' }
+    );
+    const projectId = projects[0].id;
+
+    // 2. Create API key
+    const keyResult = await container.apiKeysController.create(
+      org.id,
+      projectId,
+      {
+        name: 'Worker Machine Key',
+        scopes: ['jobs:enqueue', 'queues:read'],
+      },
+      { type: 'user', userId: signupRes.user.id, sessionId: 's1' }
+    );
+
+    assert.ok(keyResult.plaintextKey.startsWith('jk_live_'));
+
+    // 3. Resolve principal via Gateway router
+    const resolvedPrincipal = await container.router.resolvePrincipal({
+      method: 'POST',
+      path: '/v1/jobs',
+      headers: {
+        authorization: `Bearer ${keyResult.plaintextKey}`,
+      },
+    });
+
+    assert.ok(resolvedPrincipal);
+    assert.equal(resolvedPrincipal.type, 'api_key');
+    if (resolvedPrincipal.type === 'api_key') {
+      assert.equal(resolvedPrincipal.organizationId, org.id);
+      assert.equal(resolvedPrincipal.projectId, projectId);
+      assert.deepEqual(resolvedPrincipal.scopes, ['jobs:enqueue', 'queues:read']);
+    }
+  });
+});

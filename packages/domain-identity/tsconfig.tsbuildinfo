@@ -1,1 +1,1 @@
-{"root":["./src/index.ts"],"version":"5.9.3"}
+{"root":["./src/api-key-scopes.ts","./src/api-key.ts","./src/credential-policy.ts","./src/domain.test.ts","./src/index.ts","./src/invitation.ts","./src/membership.ts","./src/organization.ts","./src/project.ts","./src/role.ts","./src/session.ts","./src/user.ts","./src/uuid.ts","./src/events/index.ts"],"version":"5.9.3"}

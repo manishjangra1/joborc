@@ -1,0 +1,97 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  User,
+  Session,
+  Organization,
+  Project,
+  Membership,
+  Invitation,
+  ApiKey,
+  ALLOWED_API_KEY_SCOPES,
+  validateApiKeyScopes,
+  hasRolePermission,
+  generateUuidV7,
+} from './index.js';
+
+describe('Domain Identity Aggregate Invariants', () => {
+  it('User validates email format and supports soft-delete', () => {
+    const id = generateUuidV7();
+    const user = User.create({ id, email: 'Alice@Example.COM', passwordHash: 'hash123' });
+    assert.equal(user.email, 'alice@example.com');
+    assert.equal(user.isActive, true);
+
+    user.softDelete();
+    assert.equal(user.isActive, false);
+    assert.throws(() => user.updatePasswordHash('newHash'), /soft-deleted/);
+  });
+
+  it('Session validates expiration and revocation', () => {
+    const id = generateUuidV7();
+    const userId = generateUuidV7();
+    const expiresAt = new Date(Date.now() + 3600 * 1000);
+    const session = Session.create({ id, userId, tokenHash: 'tok123', expiresAt });
+
+    assert.equal(session.isValid(), true);
+    session.revoke();
+    assert.equal(session.isValid(), false);
+  });
+
+  it('Organization validates slug format and enforces slugify rules', () => {
+    const id = generateUuidV7();
+    const org = Organization.create({ id, name: 'Acme Corp', slug: 'acme-corp' });
+    assert.equal(org.slug, 'acme-corp');
+    assert.equal(org.isActive, true);
+
+    assert.throws(() => Organization.create({ id: generateUuidV7(), name: 'Bad', slug: 'INVALID SLUG!' }));
+  });
+
+  it('Project enforces project slug format and default project factory', () => {
+    const orgId = generateUuidV7();
+    const defaultProj = Project.createDefault({ id: generateUuidV7(), organizationId: orgId });
+    assert.equal(defaultProj.slug, 'default');
+    assert.equal(defaultProj.name, 'Default Project');
+    assert.equal(defaultProj.organizationId, orgId);
+  });
+
+  it('ApiKey enforces prefix length, scopes allowlist, and show-once invariants', () => {
+    const orgId = generateUuidV7();
+    const projectId = generateUuidV7();
+    const userId = generateUuidV7();
+
+    const key = ApiKey.create({
+      id: generateUuidV7(),
+      organizationId: orgId,
+      projectId,
+      name: 'Production Key',
+      keyPrefix: 'jk_live_12345678',
+      keyHash: 'v1:hmacdigest',
+      scopes: ['jobs:enqueue', 'jobs:read'],
+      createdByUserId: userId,
+    });
+
+    assert.equal(key.isValid(), true);
+    assert.equal(key.keyPrefix, 'jk_live_12345678');
+
+    // Invalid scope throws
+    assert.throws(() => {
+      ApiKey.create({
+        id: generateUuidV7(),
+        organizationId: orgId,
+        projectId,
+        name: 'Bad Scope Key',
+        keyPrefix: 'jk_live_abcdefgh',
+        keyHash: 'hash',
+        scopes: ['admin:*' as any],
+        createdByUserId: userId,
+      });
+    }, /Invalid API key scope/);
+  });
+
+  it('Role permissions strictly follow P1-10 matrix', () => {
+    assert.equal(hasRolePermission('owner', 'org:delete'), true);
+    assert.equal(hasRolePermission('owner', 'keys:manage'), true);
+    assert.equal(hasRolePermission('member', 'org:delete'), false);
+    assert.equal(hasRolePermission('member', 'jobs:enqueue'), true);
+  });
+});

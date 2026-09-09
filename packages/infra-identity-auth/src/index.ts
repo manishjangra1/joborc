@@ -1,6 +1,21 @@
 /**
- * @jobinn/infra-identity-auth — AuthN/AuthZ adapters for API keys, sessions, and credentials.
- * Implements ports from @jobinn/application-identity.
- * See Phase 12 Pack 04 (04-auth-organizations-api-keys.md) and /docs/04-backend/auth/
+ * @jobinn/infra-identity-auth — Adapters, Repositories, and Cryptographic implementations
  */
+export * from './crypto/argon2-password-hasher.js';
+export * from './crypto/hmac-api-key-hasher.js';
+export * from './crypto/session-token.js';
+export * from './crypto/magic-link-token.js';
+
+export * from './postgres/user-repository.pg.js';
+export * from './postgres/session-repository.pg.js';
+export * from './postgres/magic-link-repository.pg.js';
+export * from './postgres/organization-repository.pg.js';
+export * from './postgres/project-repository.pg.js';
+export * from './postgres/membership-repository.pg.js';
+export * from './postgres/invitation-repository.pg.js';
+export * from './postgres/api-key-repository.pg.js';
+export * from './postgres/outbox-repository.pg.js';
+
+export * from './adapters/index.js';
+
 export const INFRA_IDENTITY_AUTH_PACKAGE = '@jobinn/infra-identity-auth';

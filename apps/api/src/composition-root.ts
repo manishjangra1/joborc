@@ -1,13 +1,245 @@
 /**
- * DI Composition Root stub for apps/api per JOBINN-P1-03 §9.4 and ADR-P4-001.
- * Only composition root connects concrete adapters to application ports.
+ * DI Composition Root for apps/api per JOBINN-P1-03 §9.4 and ADR-P4-001.
+ * Wires concrete adapters to application ports.
  */
+import {
+  Argon2PasswordHasher,
+  HmacApiKeyHasher,
+  InMemoryUserRepository,
+  InMemorySessionRepository,
+  InMemoryMagicLinkRepository,
+  InMemoryOrganizationRepository,
+  InMemoryProjectRepository,
+  InMemoryMembershipRepository,
+  InMemoryInvitationRepository,
+  InMemoryApiKeyRepository,
+  InMemoryOutboxRepository,
+  InMemoryEmailSender,
+  SystemClock,
+  InMemoryApiKeyCache,
+} from '@jobinn/infra-identity-auth';
+import {
+  SignupUserCommand,
+  LoginWithPasswordCommand,
+  RequestMagicLinkCommand,
+  RedeemMagicLinkCommand,
+  RevokeSessionCommand,
+  RevokeAllSessionsCommand,
+  ChangePasswordCommand,
+  GetCurrentUserQuery,
+  ListSessionsQuery,
+  CreateOrganizationCommand,
+  UpdateOrganizationCommand,
+  SoftDeleteOrganizationCommand,
+  CreateProjectCommand,
+  UpdateProjectCommand,
+  SoftDeleteProjectCommand,
+  InviteMemberCommand,
+  AcceptInvitationCommand,
+  RevokeInvitationCommand,
+  ChangeMemberRoleCommand,
+  RemoveMemberCommand,
+  TransferOwnershipCommand,
+  GetOrganizationQuery,
+  ListOrganizationsForUserQuery,
+  ListProjectsQuery,
+  ListMembersQuery,
+  ListInvitationsQuery,
+  CreateApiKeyCommand,
+  RevokeApiKeyCommand,
+  RotateApiKeyCommand,
+  ListApiKeysQuery,
+  GetApiKeyQuery,
+  AuthenticateApiKeyService,
+  AuthzPolicyEngine,
+} from '@jobinn/application-identity';
+import { AuthController } from './control/auth/auth.controller.js';
+import { OrganizationsController } from './control/organizations/organizations.controller.js';
+import { ProjectsController } from './control/organizations/projects.controller.js';
+import { MembersController } from './control/organizations/members.controller.js';
+import { InvitationsController } from './control/organizations/invitations.controller.js';
+import { ApiKeysController } from './control/api-keys/api-keys.controller.js';
+import { SessionAuthenticator } from './middleware/session.middleware.js';
+import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
+import { V1Router } from './routes/v1-router.js';
+
 export interface ApiContainer {
   readonly environment: string;
+  readonly router: V1Router;
+  readonly authController: AuthController;
+  readonly orgsController: OrganizationsController;
+  readonly projectsController: ProjectsController;
+  readonly membersController: MembersController;
+  readonly invitationsController: InvitationsController;
+  readonly apiKeysController: ApiKeysController;
+  readonly authenticateApiKey: AuthenticateApiKeyService;
+  readonly authzPolicyEngine: AuthzPolicyEngine;
 }
 
 export function createApiContainer(env: Record<string, string | undefined>): ApiContainer {
+  // 1. Adapters & Infrastructure
+  const clock = new SystemClock();
+  const passwordHasher = new Argon2PasswordHasher();
+  const apiKeyHasher = new HmacApiKeyHasher(env['JOBINN_PEPPER_SECRET'] ?? 'jobinn-default-pepper-key');
+  const apiKeyCache = new InMemoryApiKeyCache();
+  const emailSender = new InMemoryEmailSender();
+  const outbox = new InMemoryOutboxRepository();
+
+  const userRepo = new InMemoryUserRepository();
+  const sessionRepo = new InMemorySessionRepository();
+  const magicLinkRepo = new InMemoryMagicLinkRepository();
+  const membershipRepo = new InMemoryMembershipRepository();
+  const orgRepo = new InMemoryOrganizationRepository(membershipRepo);
+  const projectRepo = new InMemoryProjectRepository();
+  const invitationRepo = new InMemoryInvitationRepository();
+  const apiKeyRepo = new InMemoryApiKeyRepository();
+
+  // 2. Core services & Policy Engine
+  const authzPolicyEngine = new AuthzPolicyEngine(membershipRepo);
+  const authenticateApiKey = new AuthenticateApiKeyService(apiKeyRepo, apiKeyHasher, apiKeyCache, clock);
+
+  // 3. Auth Use-Cases
+  const signupCmd = new SignupUserCommand(
+    userRepo,
+    sessionRepo,
+    passwordHasher,
+    outbox,
+    clock,
+    orgRepo,
+    projectRepo,
+    membershipRepo
+  );
+  const loginCmd = new LoginWithPasswordCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
+  const requestMagicLinkCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
+  const redeemMagicLinkCmd = new RedeemMagicLinkCommand(userRepo, sessionRepo, magicLinkRepo, outbox, clock);
+  const revokeSessionCmd = new RevokeSessionCommand(sessionRepo, outbox, clock);
+  const revokeAllSessionsCmd = new RevokeAllSessionsCommand(sessionRepo, outbox, clock);
+  const changePasswordCmd = new ChangePasswordCommand(userRepo, passwordHasher);
+  const meQuery = new GetCurrentUserQuery(userRepo);
+  const listSessionsQuery = new ListSessionsQuery(sessionRepo);
+
+  // 4. Organizations Use-Cases
+  const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+  const updateOrgCmd = new UpdateOrganizationCommand(orgRepo, outbox, clock);
+  const deleteOrgCmd = new SoftDeleteOrganizationCommand(
+    orgRepo,
+    projectRepo,
+    membershipRepo,
+    apiKeyRepo,
+    outbox,
+    clock
+  );
+  const createProjectCmd = new CreateProjectCommand(projectRepo, outbox, clock);
+  const updateProjectCmd = new UpdateProjectCommand(projectRepo, outbox, clock);
+  const deleteProjectCmd = new SoftDeleteProjectCommand(projectRepo, apiKeyRepo, outbox, clock);
+
+  const inviteMemberCmd = new InviteMemberCommand(
+    invitationRepo,
+    membershipRepo,
+    orgRepo,
+    emailSender,
+    outbox,
+    clock
+  );
+  const acceptInvitationCmd = new AcceptInvitationCommand(invitationRepo, membershipRepo, userRepo, outbox, clock);
+  const revokeInvitationCmd = new RevokeInvitationCommand(invitationRepo, outbox, clock);
+  const changeRoleCmd = new ChangeMemberRoleCommand(membershipRepo, outbox, clock);
+  const removeMemberCmd = new RemoveMemberCommand(membershipRepo, outbox, clock);
+  const transferOwnershipCmd = new TransferOwnershipCommand(membershipRepo, changeRoleCmd);
+
+  const getOrgQuery = new GetOrganizationQuery(orgRepo);
+  const listOrgsQuery = new ListOrganizationsForUserQuery(orgRepo);
+  const listProjectsQuery = new ListProjectsQuery(projectRepo);
+  const listMembersQuery = new ListMembersQuery(membershipRepo);
+  const listInvitationsQuery = new ListInvitationsQuery(invitationRepo);
+
+  // 5. API Keys Use-Cases
+  const createApiKeyCmd = new CreateApiKeyCommand(apiKeyRepo, projectRepo, apiKeyHasher, outbox, clock);
+  const revokeApiKeyCmd = new RevokeApiKeyCommand(apiKeyRepo, apiKeyCache, outbox, clock);
+  const rotateApiKeyCmd = new RotateApiKeyCommand(apiKeyRepo, createApiKeyCmd, revokeApiKeyCmd);
+  const listApiKeysQuery = new ListApiKeysQuery(apiKeyRepo);
+  const getApiKeyQuery = new GetApiKeyQuery(apiKeyRepo);
+
+  // 6. Controllers
+  const authController = new AuthController(
+    signupCmd,
+    loginCmd,
+    requestMagicLinkCmd,
+    redeemMagicLinkCmd,
+    revokeSessionCmd,
+    revokeAllSessionsCmd,
+    changePasswordCmd,
+    meQuery,
+    listSessionsQuery
+  );
+
+  const orgsController = new OrganizationsController(
+    createOrgCmd,
+    updateOrgCmd,
+    deleteOrgCmd,
+    getOrgQuery,
+    listOrgsQuery,
+    authzPolicyEngine
+  );
+
+  const projectsController = new ProjectsController(
+    createProjectCmd,
+    updateProjectCmd,
+    deleteProjectCmd,
+    listProjectsQuery,
+    projectRepo,
+    authzPolicyEngine
+  );
+
+  const membersController = new MembersController(
+    listMembersQuery,
+    changeRoleCmd,
+    removeMemberCmd,
+    transferOwnershipCmd,
+    authzPolicyEngine
+  );
+
+  const invitationsController = new InvitationsController(
+    inviteMemberCmd,
+    acceptInvitationCmd,
+    revokeInvitationCmd,
+    listInvitationsQuery,
+    authzPolicyEngine
+  );
+
+  const apiKeysController = new ApiKeysController(
+    createApiKeyCmd,
+    revokeApiKeyCmd,
+    rotateApiKeyCmd,
+    listApiKeysQuery,
+    getApiKeyQuery,
+    authzPolicyEngine
+  );
+
+  // 7. Middlewares & Router
+  const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
+  const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
+  const router = new V1Router(
+    authController,
+    orgsController,
+    projectsController,
+    membersController,
+    invitationsController,
+    apiKeysController,
+    sessionAuth,
+    apiKeyAuth
+  );
+
   return {
     environment: env['NODE_ENV'] ?? 'development',
+    router,
+    authController,
+    orgsController,
+    projectsController,
+    membersController,
+    invitationsController,
+    apiKeysController,
+    authenticateApiKey,
+    authzPolicyEngine,
   };
 }
