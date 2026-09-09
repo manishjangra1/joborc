@@ -1,0 +1,108 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const migrationsDir = path.resolve(__dirname, '../migrations');
+
+describe('Database Migrations Contract Test', () => {
+  it('should have all expected migration files in chronological order', () => {
+    const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.js')).sort();
+    assert.deepEqual(files, [
+      '1736450000000_init_extensions_and_schemas.js',
+      '1736450001000_identity_tables.js',
+      '1736450002000_jobs_tables.js',
+      '1736450003000_jobs_indexes.js',
+    ]);
+  });
+
+  it('migration files must export up and down functions', async () => {
+    const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.js')).sort();
+    for (const file of files) {
+      const mod = await import(path.join(migrationsDir, file));
+      assert.equal(typeof mod.up, 'function', `${file} must export an async up function`);
+      assert.equal(typeof mod.down, 'function', `${file} must export an async down function`);
+    }
+  });
+
+  it('validates identity schema DDL matches JOBINN-P3-03 specification', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(path.join(migrationsDir, '1736450001000_identity_tables.js'));
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+
+    // Assert tables exist
+    assert.ok(fullSql.includes('CREATE TABLE identity.organizations'), 'identity.organizations table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.users'), 'identity.users table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.memberships'), 'identity.memberships table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.projects'), 'identity.projects table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.sessions'), 'identity.sessions table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.invitations'), 'identity.invitations table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.api_keys'), 'identity.api_keys table missing');
+    assert.ok(fullSql.includes('CREATE TABLE identity.outbox_messages'), 'identity.outbox_messages table missing');
+
+    // Assert security & tenancy invariants
+    assert.ok(fullSql.includes('key_prefix'), 'api_keys must store key_prefix');
+    assert.ok(fullSql.includes('key_hash'), 'api_keys must store key_hash');
+    assert.ok(!fullSql.includes('api_keys') || !fullSql.includes('secret text'), 'api_keys must never store plaintext secrets');
+    assert.ok(fullSql.includes('token_hash'), 'sessions must store token_hash');
+    assert.ok(fullSql.includes("role IN ('owner', 'member')"), 'memberships role constraint missing');
+    assert.ok(fullSql.includes('organizations_slug_active_uidx'), 'organizations active slug unique index missing');
+    assert.ok(fullSql.includes('projects_org_slug_active_uidx'), 'projects active slug unique index missing');
+  });
+
+  it('validates jobs schema DDL matches JOBINN-P3-04 specification', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(path.join(migrationsDir, '1736450002000_jobs_tables.js'));
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+
+    // Assert tables exist
+    assert.ok(fullSql.includes('CREATE TABLE jobs.queues'), 'jobs.queues table missing');
+    assert.ok(fullSql.includes('CREATE TABLE jobs.jobs'), 'jobs.jobs table missing');
+    assert.ok(fullSql.includes('CREATE TABLE jobs.job_attempts'), 'jobs.job_attempts table missing');
+    assert.ok(fullSql.includes('CREATE TABLE jobs.dead_letter_jobs'), 'jobs.dead_letter_jobs table missing');
+    assert.ok(fullSql.includes('CREATE TABLE jobs.idempotency_keys'), 'jobs.idempotency_keys table missing');
+    assert.ok(fullSql.includes('CREATE TABLE jobs.outbox_messages'), 'jobs.outbox_messages table missing');
+
+    // Assert PC-01 / INV-* constraints
+    assert.ok(fullSql.includes("payload_storage IN ('inline', 'object')"), 'payload storage check missing');
+    assert.ok(fullSql.includes('jobs_payload_xor_chk'), 'payload inline XOR object constraint missing');
+    assert.ok(fullSql.includes('payload_bytes <= 262144'), 'payload 256KiB max limit check missing');
+    assert.ok(/version\s+int\s+NOT NULL\s+DEFAULT\s+1/.test(fullSql), 'optimistic CAS version column missing on jobs');
+    assert.ok(fullSql.includes('attempt_number > 0'), 'attempt_number check missing');
+    assert.ok(fullSql.includes('idempotency_keys_project_key_uidx'), 'idempotency project key unique index missing');
+  });
+
+  it('validates hot-path indexes match JOBINN-P3-04 and P3-09 specifications', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(path.join(migrationsDir, '1736450003000_jobs_indexes.js'));
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+
+    assert.ok(fullSql.includes('jobs_project_created_at_idx'), 'jobs_project_created_at_idx index missing');
+    assert.ok(fullSql.includes('jobs_org_project_id_idx'), 'jobs_org_project_id_idx index missing');
+    assert.ok(fullSql.includes('jobs_claim_reconcile_idx'), 'jobs_claim_reconcile_idx index missing');
+    assert.ok(fullSql.includes('jobs_running_lock_idx'), 'jobs_running_lock_idx index missing');
+    assert.ok(fullSql.includes('dead_letter_jobs_project_idx'), 'dead_letter_jobs_project_idx index missing');
+    assert.ok(fullSql.includes('jobs_outbox_unpublished_idx'), 'jobs_outbox_unpublished_idx index missing');
+  });
+});
