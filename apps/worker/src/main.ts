@@ -1,14 +1,18 @@
 /**
  * Main boot entrypoint for apps/worker per JOBINN-P1-03 §9.5.
- * Worker runner loops deferred to Phase 12 Pack 07 (07-worker-runtime.md).
  */
 import { createWorkerContainer } from './composition-root.js';
+import { OrphanGcRunner } from './orphan-gc-runner.js';
 
 export async function bootstrap(): Promise<void> {
   const container = createWorkerContainer(process.env);
   if (process.env['NODE_ENV'] !== 'test') {
-    // Scaffold stub ready
+    const gcInterval = Number.parseInt(process.env['BLOB_GC_SWEEP_INTERVAL_MS'] ?? '3600000', 10);
+    const gcRunner = new OrphanGcRunner(container.storage.orphanGcUseCase, {
+      intervalMs: Number.isNaN(gcInterval) ? 3600000 : gcInterval,
+    });
+    gcRunner.start();
   }
 }
 
-export { createWorkerContainer };
+export { createWorkerContainer, OrphanGcRunner };

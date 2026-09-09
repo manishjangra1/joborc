@@ -18,13 +18,18 @@
   "dependencies": {
     "@jobinn/config": "workspace:*",
     "@jobinn/domain-identity": "workspace:*",
+    "@jobinn/domain-storage": "workspace:*",
     "@jobinn/contracts-jobs": "workspace:*",
     "@jobinn/contracts-identity": "workspace:*",
+    "@jobinn/contracts-storage": "workspace:*",
     "@jobinn/application-jobs": "workspace:*",
     "@jobinn/application-identity": "workspace:*",
+    "@jobinn/application-storage": "workspace:*",
     "@jobinn/infra-jobs-postgres": "workspace:*",
     "@jobinn/infra-jobs-redis": "workspace:*",
-    "@jobinn/infra-identity-auth": "workspace:*"
+    "@jobinn/infra-identity-auth": "workspace:*",
+    "@jobinn/infra-storage-s3": "workspace:*",
+    "@jobinn/infra-storage-minio": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

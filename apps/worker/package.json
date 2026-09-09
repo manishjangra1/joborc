@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./src/main.ts",
+  "main": "./dist/main.js",
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/worker ok\"",
@@ -16,10 +16,15 @@
     "@jobinn/contracts-jobs": "workspace:*",
     "@jobinn/application-jobs": "workspace:*",
     "@jobinn/application-workers": "workspace:*",
+    "@jobinn/domain-storage": "workspace:*",
+    "@jobinn/application-storage": "workspace:*",
     "@jobinn/infra-jobs-postgres": "workspace:*",
-    "@jobinn/infra-jobs-redis": "workspace:*"
+    "@jobinn/infra-jobs-redis": "workspace:*",
+    "@jobinn/infra-storage-s3": "workspace:*",
+    "@jobinn/infra-storage-minio": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }
 }

@@ -53,15 +53,44 @@ import {
   AuthenticateApiKeyService,
   AuthzPolicyEngine,
 } from '@jobinn/application-identity';
+import {
+  type BlobStorePort,
+  type StorageConfigPort,
+  StandardKeyFactory,
+} from '@jobinn/domain-storage';
+import {
+  PayloadRouterService,
+  PutExternalizedUseCase,
+  HydratePayloadUseCase,
+  OrphanGcUseCase,
+  StorageAdminUseCases,
+  InMemoryOrphanLedger,
+  InMemoryStorageEventEmitter,
+} from '@jobinn/application-storage';
+import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
+import { MinioBlobStore } from '@jobinn/infra-storage-minio';
+
 import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
 import { ProjectsController } from './control/organizations/projects.controller.js';
 import { MembersController } from './control/organizations/members.controller.js';
 import { InvitationsController } from './control/organizations/invitations.controller.js';
 import { ApiKeysController } from './control/api-keys/api-keys.controller.js';
+import { StorageAdminController } from './control/storage/storage-admin.controller.js';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
 import { V1Router } from './routes/v1-router.js';
+
+export interface StorageContainer {
+  readonly blobStore: BlobStorePort;
+  readonly orphanLedger: InMemoryOrphanLedger;
+  readonly payloadRouter: PayloadRouterService;
+  readonly putExternalizedUseCase: PutExternalizedUseCase;
+  readonly hydratePayloadUseCase: HydratePayloadUseCase;
+  readonly orphanGcUseCase: OrphanGcUseCase;
+  readonly adminUseCases: StorageAdminUseCases;
+  readonly adminController: StorageAdminController;
+}
 
 export interface ApiContainer {
   readonly environment: string;
@@ -74,6 +103,7 @@ export interface ApiContainer {
   readonly apiKeysController: ApiKeysController;
   readonly authenticateApiKey: AuthenticateApiKeyService;
   readonly authzPolicyEngine: AuthzPolicyEngine;
+  readonly storage: StorageContainer;
 }
 
 export function createApiContainer(env: Record<string, string | undefined>): ApiContainer {
@@ -160,7 +190,62 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const listApiKeysQuery = new ListApiKeysQuery(apiKeyRepo);
   const getApiKeyQuery = new GetApiKeyQuery(apiKeyRepo);
 
-  // 6. Controllers
+  // 6. Storage Container Wiring (per JOBINN-P4-STORAGE and P2-12)
+  const storageConfig: StorageConfigPort = {
+    payloadInlineThresholdBytes: Number.parseInt(env['PAYLOAD_INLINE_THRESHOLD_BYTES'] ?? '32768', 10),
+    payloadMaxBytes: Number.parseInt(env['PAYLOAD_MAX_BYTES'] ?? '262144', 10),
+    blobGcGraceHours: Number.parseInt(env['BLOB_GC_GRACE_HOURS'] ?? '24', 10),
+  };
+
+  const keyFactory = new StandardKeyFactory();
+  const orphanLedger = new InMemoryOrphanLedger();
+  const storageEventEmitter = new InMemoryStorageEventEmitter();
+
+  let blobStore: BlobStorePort;
+  const blobBackend = env['BLOB_BACKEND'] ?? 'in-memory';
+  if (blobBackend === 's3') {
+    blobStore = new S3BlobStore({
+      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      region: env['AWS_REGION'] ?? 'us-east-1',
+      endpoint: env['BLOB_ENDPOINT'],
+      accessKeyId: env['AWS_ACCESS_KEY_ID'],
+      secretAccessKey: env['AWS_SECRET_ACCESS_KEY'],
+    });
+  } else if (blobBackend === 'minio') {
+    blobStore = new MinioBlobStore({
+      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
+      accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
+      secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
+    });
+  } else {
+    blobStore = new InMemoryBlobStore();
+  }
+
+  const putExternalizedUseCase = new PutExternalizedUseCase(blobStore, orphanLedger, keyFactory);
+  const payloadRouter = new PayloadRouterService(storageConfig, putExternalizedUseCase, keyFactory);
+  const hydratePayloadUseCase = new HydratePayloadUseCase(blobStore, keyFactory);
+  const orphanGcUseCase = new OrphanGcUseCase(blobStore, orphanLedger, storageConfig, storageEventEmitter);
+  const adminUseCases = new StorageAdminUseCases({
+    blobStore,
+    orphanLedger,
+    eventEmitter: storageEventEmitter,
+    keyFactory,
+  });
+  const storageAdminController = new StorageAdminController(adminUseCases, orphanGcUseCase);
+
+  const storage: StorageContainer = {
+    blobStore,
+    orphanLedger,
+    payloadRouter,
+    putExternalizedUseCase,
+    hydratePayloadUseCase,
+    orphanGcUseCase,
+    adminUseCases,
+    adminController: storageAdminController,
+  };
+
+  // 7. Controllers
   const authController = new AuthController(
     signupCmd,
     loginCmd,
@@ -216,7 +301,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine
   );
 
-  // 7. Middlewares & Router
+  // 8. Middlewares & Router
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
   const router = new V1Router(
@@ -227,7 +312,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     invitationsController,
     apiKeysController,
     sessionAuth,
-    apiKeyAuth
+    apiKeyAuth,
+    storageAdminController
   );
 
   return {
@@ -241,5 +327,6 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     apiKeysController,
     authenticateApiKey,
     authzPolicyEngine,
+    storage,
   };
 }

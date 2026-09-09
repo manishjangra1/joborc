@@ -1,0 +1,26 @@
+{
+  "name": "@jobinn/application-storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @jobinn/application-storage ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@jobinn/domain-storage": "workspace:*",
+    "@jobinn/contracts-storage": "workspace:*"
+  },
+  "devDependencies": {
+    "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
+  }
+}

@@ -29,6 +29,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../../packages/application-storage
       '@jobinn/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -38,9 +41,15 @@ importers:
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
+      '@jobinn/contracts-storage':
+        specifier: workspace:*
+        version: link:../../packages/contracts-storage
       '@jobinn/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../../packages/domain-storage
       '@jobinn/infra-identity-auth':
         specifier: workspace:*
         version: link:../../packages/infra-identity-auth
@@ -50,6 +59,12 @@ importers:
       '@jobinn/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
+      '@jobinn/infra-storage-minio':
+        specifier: workspace:*
+        version: link:../../packages/infra-storage-minio
+      '@jobinn/infra-storage-s3':
+        specifier: workspace:*
+        version: link:../../packages/infra-storage-s3
     devDependencies:
       '@types/node':
         specifier: ^26.5.0
@@ -67,6 +82,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../../packages/application-storage
       '@jobinn/application-workers':
         specifier: workspace:*
         version: link:../../packages/application-workers
@@ -76,13 +94,25 @@ importers:
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../../packages/domain-storage
       '@jobinn/infra-jobs-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-postgres
       '@jobinn/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
+      '@jobinn/infra-storage-minio':
+        specifier: workspace:*
+        version: link:../../packages/infra-storage-minio
+      '@jobinn/infra-storage-s3':
+        specifier: workspace:*
+        version: link:../../packages/infra-storage-s3
     devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -99,9 +129,6 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
-      '@jobinn/infra-identity-auth':
-        specifier: workspace:*
-        version: link:../infra-identity-auth
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
@@ -141,6 +168,25 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/application-storage:
+    dependencies:
+      '@jobinn/contracts-storage':
+        specifier: workspace:*
+        version: link:../contracts-storage
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../domain-storage
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/application-workers:
     dependencies:
       '@jobinn/contracts-jobs':
@@ -168,6 +214,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -177,6 +226,18 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/contracts-storage:
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -229,6 +290,18 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/domain-storage:
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -302,6 +375,47 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/infra-storage-minio:
+    dependencies:
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../application-storage
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../domain-storage
+      '@jobinn/infra-storage-s3':
+        specifier: workspace:*
+        version: link:../infra-storage-s3
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/infra-storage-s3:
+    dependencies:
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../application-storage
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../domain-storage
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/sdk:
     dependencies:
       '@jobinn/contracts-jobs':
@@ -323,6 +437,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../application-storage
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
@@ -332,16 +449,28 @@ importers:
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
+      '@jobinn/contracts-storage':
+        specifier: workspace:*
+        version: link:../contracts-storage
       '@jobinn/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../domain-storage
       '@jobinn/infra-jobs-postgres':
         specifier: workspace:*
         version: link:../infra-jobs-postgres
+      '@jobinn/infra-storage-s3':
+        specifier: workspace:*
+        version: link:../infra-storage-s3
       '@jobinn/sdk':
         specifier: workspace:*
         version: link:../sdk
     devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

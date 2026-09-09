@@ -15,6 +15,18 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   const rawCode = (err as unknown as { code?: string })?.code;
 
   switch (rawCode) {
+    case 'JOBINN-VALIDATION-PAYLOAD-TOO-LARGE':
+    case 'JOBINN-VALIDATION-INVALID-KEY':
+    case 'JOBINN-STORAGE-HASH-MISMATCH':
+      return {
+        type: 'https://jobinn.dev/errors/validation-error',
+        title: 'Validation Error',
+        status: 400,
+        detail: message,
+        code: rawCode,
+        instance,
+      };
+
     case IDENTITY_ERROR_CODES.AUTH_UNAUTHORIZED:
     case IDENTITY_ERROR_CODES.AUTH_INVALID_CREDENTIALS:
     case IDENTITY_ERROR_CODES.AUTH_SESSION_EXPIRED:
@@ -32,6 +44,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
+    case 'JOBINN-FORBIDDEN':
     case IDENTITY_ERROR_CODES.AUTH_FORBIDDEN:
     case IDENTITY_ERROR_CODES.KEY_FORBIDDEN_SCOPE:
       return {
@@ -39,10 +52,11 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         title: 'Forbidden',
         status: 403,
         detail: message,
-        code: rawCode,
+        code: rawCode ?? 'JOBINN-FORBIDDEN',
         instance,
       };
 
+    case 'JOBINN-STORAGE-BLOB-MISSING':
     case IDENTITY_ERROR_CODES.ORG_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_PROJECT_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_MEMBERSHIP_NOT_FOUND:
@@ -52,7 +66,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         title: 'Resource Not Found',
         status: 404,
         detail: message,
-        code: rawCode,
+        code: rawCode ?? 'JOBINN-STORAGE-BLOB-MISSING',
         instance,
       };
 
@@ -78,6 +92,16 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         type: 'https://jobinn.dev/errors/unprocessable-entity',
         title: 'Unprocessable Entity',
         status: 422,
+        detail: message,
+        code: rawCode,
+        instance,
+      };
+
+    case 'JOBINN-UNAVAILABLE':
+      return {
+        type: 'https://jobinn.dev/errors/service-unavailable',
+        title: 'Service Unavailable',
+        status: 503,
         detail: message,
         code: rawCode,
         instance,

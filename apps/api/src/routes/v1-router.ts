@@ -4,6 +4,7 @@ import { ProjectsController } from '../control/organizations/projects.controller
 import { MembersController } from '../control/organizations/members.controller.js';
 import { InvitationsController } from '../control/organizations/invitations.controller.js';
 import { ApiKeysController } from '../control/api-keys/api-keys.controller.js';
+import { StorageAdminController } from '../control/storage/storage-admin.controller.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails, ProblemDetails } from '../middleware/error-handler.middleware.js';
@@ -33,7 +34,8 @@ export class V1Router {
     public readonly invitationsController: InvitationsController,
     public readonly apiKeysController: ApiKeysController,
     public readonly sessionAuth: SessionAuthenticator,
-    public readonly apiKeyAuth: ApiKeyAuthenticator
+    public readonly apiKeyAuth: ApiKeyAuthenticator,
+    public readonly storageAdminController?: StorageAdminController
   ) {}
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
@@ -110,6 +112,75 @@ export class V1Router {
         const parts = req.path.split('/');
         const provider = parts[4] || 'unknown';
         this.authController.oauthStart(provider);
+      }
+
+      // 2. Storage Admin / Internal routes (operator authz)
+      if (req.path.startsWith('/v1/internal/storage')) {
+        if (!this.storageAdminController) {
+          return {
+            status: 501,
+            headers: { 'Content-Type': 'application/problem+json' },
+            body: mapErrorToProblemDetails(new Error('Storage admin controller not configured'), req.path),
+          };
+        }
+
+        // Orphans list
+        if (req.path === '/v1/internal/storage/orphans' && req.method === 'GET') {
+          const res = await this.storageAdminController.listOrphans(req.query || {});
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: res,
+          };
+        }
+
+        // Orphans sweep trigger
+        if (req.path === '/v1/internal/storage/orphans/sweep' && req.method === 'POST') {
+          const res = await this.storageAdminController.sweepOrphans(req.body as any);
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: res,
+          };
+        }
+
+        // Object metadata inspection: /v1/internal/storage/objects/{key}
+        if (req.path.startsWith('/v1/internal/storage/objects/') && req.method === 'GET') {
+          const encodedKey = req.path.replace('/v1/internal/storage/objects/', '');
+          const key = decodeURIComponent(encodedKey);
+          const orgId = req.headers['x-organization-id'] as string || '';
+          const projId = req.headers['x-project-id'] as string || '';
+
+          const res = await this.storageAdminController.getObjectMetadata(key, {
+            organizationId: orgId,
+            projectId: projId,
+            isOperator: true,
+          });
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: res,
+          };
+        }
+
+        // Object operator delete: /v1/internal/storage/objects/{key}
+        if (req.path.startsWith('/v1/internal/storage/objects/') && req.method === 'DELETE') {
+          const encodedKey = req.path.replace('/v1/internal/storage/objects/', '');
+          const key = decodeURIComponent(encodedKey);
+          const orgId = req.headers['x-organization-id'] as string || '';
+          const projId = req.headers['x-project-id'] as string || '';
+
+          await this.storageAdminController.operatorDeleteObject(key, {
+            organizationId: orgId,
+            projectId: projId,
+            isOperator: true,
+          });
+          return {
+            status: 204,
+            headers: {},
+            body: null,
+          };
+        }
       }
 
       // Require authentication for all protected routes below
