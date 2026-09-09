@@ -69,8 +69,8 @@ flowchart LR
 | Phase | Folder | Status | Gate |
 |-------|--------|--------|------|
 | 0 Vision & Foundation | `00-product/` | **Ready for Phase 1** (authorized 2026-09-09) | Complete |
-| 1 Engineering Standards | `01-engineering/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 2** to begin |
-| 2 High-Level Architecture | `02-architecture/` | Stub only | DB design may not begin |
+| 1 Engineering Standards | `01-engineering/` | **Complete / Approved** | Cleared 2026-09-09 |
+| 2 High-Level Architecture | `02-architecture/` | **Complete / Approved** (checklists green 2026-09-09) | Say **Authorize Phase 3** |
 | 3 Database Design | `03-database/` | Stub only | Backend services may not begin |
 | 4 Backend Services | `04-backend/` | Stub only | Frontend/SDK may not begin |
 | 5 Design System | `05-frontend/design-system/` | Stub only | Pages may not begin |
