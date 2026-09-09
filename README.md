@@ -18,13 +18,14 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 
 | Phase | Status |
 |-------|--------|
-| Phase 0 — Vision & Foundation | **Ready for Phase 1** (authorized 2026-09-09) |
+| Phase 0 — Vision & Foundation | **Ready / authorized** |
 | Phase 1 — Engineering Standards | **Complete / Approved** |
 | Phase 2 — High-Level Architecture | **Complete / Approved** |
 | Phase 3 — Database Design | **Complete / Approved** |
-| Phase 4 — Backend Services | **Complete / Approved** (~55 docs, checklists green) |
-| Phases 5–12 | Folder stubs only — do not implement |
+| Phase 4 — Backend Services | **Complete / Approved** |
+| Phase 5 — Design System | **Complete / Approved** (Ink & Signal; checklists green) |
+| Phases 6–12 | Folder stubs only — do not implement |
 
 ### Next action
 
-Say **Authorize Phase 5** for the Frontend Design System (tokens/components before pages).
+Say **Authorize Phase 6** for UI/UX screen specs (compose Phase 5 components only).
