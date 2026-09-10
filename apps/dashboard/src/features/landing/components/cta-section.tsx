@@ -22,59 +22,51 @@ export function CtaSection() {
   };
 
   return (
-    <section className="relative py-20 sm:py-28 border-b border-border bg-bg overflow-hidden">
-      {/* Glow background accent */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -z-10 h-[300px] w-[500px] opacity-20 blur-[100px] rounded-full pointer-events-none"
-        style={{ background: 'var(--jobinn-color-brand)' }}
-      />
-
+    <section className="py-20 sm:py-28 border-b border-border bg-surface-elevated/20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <div className="rounded-3xl border-2 border-fg bg-[#111111] p-8 sm:p-14 text-center text-[#F8F8F8] shadow-2xl relative overflow-hidden">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-border/30 bg-[#1E1E1E] px-3 py-1 text-xs font-mono uppercase tracking-wider text-brand mb-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            {cta.badge}
+        <div className="rounded-3xl border border-border bg-[#111111] p-8 sm:p-14 text-center text-[#F8F8F8] shadow-card">
+          <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/40 bg-[#1E1E1E] px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest text-[#D1D5DB] mb-6">
+            <span>{cta.badge}</span>
           </div>
 
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl max-w-3xl mx-auto leading-tight">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-4xl max-w-2xl mx-auto leading-tight">
             {cta.headline}
           </h2>
 
-          <p className="mt-4 max-w-xl mx-auto text-sm sm:text-base text-[#9AA0A6] leading-relaxed">
+          <p className="mt-3 max-w-lg mx-auto text-xs sm:text-sm text-[#9AA0A6] leading-relaxed">
             {cta.subheading}
           </p>
 
-          {/* Terminal install pill */}
-          <div className="mt-8 flex justify-center">
-            <div className="flex items-center gap-3 rounded-xl border border-border/30 bg-[#161616] px-4 py-2.5 font-mono text-xs sm:text-sm text-[#D1D5DB]">
-              <Terminal className="h-4 w-4 text-brand" />
+          {/* Terminal install command */}
+          <div className="mt-7 flex justify-center">
+            <div className="flex items-center gap-2.5 rounded-[8px] border border-border/30 bg-[#161616] px-3.5 py-2 font-mono text-xs text-[#D1D5DB]">
+              <Terminal className="h-3.5 w-3.5 text-[#9AA0A6]" />
               <span>{cta.terminalCommand}</span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="ml-2 flex items-center gap-1 rounded bg-[#222222] px-2 py-1 text-[11px] text-[#F8F8F8] hover:bg-[#333333] transition-colors"
+                className="ml-2 flex items-center gap-1 rounded bg-[#222222] px-2 py-0.5 text-[10px] text-[#F8F8F8] hover:bg-[#333333] transition-colors cursor-pointer"
                 aria-label="Copy install command"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-brand" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
           </div>
 
           {/* Action CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={cta.primaryCta.href}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-[#111111] hover:bg-brand-hover transition-colors shadow-md"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-fg px-5 text-xs font-semibold text-surface hover:opacity-90 transition-opacity shadow-sm"
             >
               <span>{cta.primaryCta.label}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
 
             <Link
               href={cta.secondaryCta.href}
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border/40 bg-[#1E1E1E] px-5 text-sm font-medium text-[#F8F8F8] hover:bg-[#2A2A2A] transition-colors"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-border/40 bg-[#1E1E1E] px-4 text-xs font-medium text-[#F8F8F8] hover:bg-[#2A2A2A] transition-colors"
             >
               <span>{cta.secondaryCta.label}</span>
             </Link>
@@ -83,10 +75,10 @@ export function CtaSection() {
               href="https://github.com/jobinn/jobinn"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-border/40 bg-[#1E1E1E] px-4 text-sm font-medium text-[#F8F8F8] hover:bg-[#2A2A2A] transition-colors"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-border/40 bg-[#1E1E1E] px-4 text-xs font-medium text-[#F8F8F8] hover:bg-[#2A2A2A] transition-colors"
             >
-              <Github className="h-4 w-4" />
-              <span>Star on GitHub</span>
+              <Github className="h-3.5 w-3.5" />
+              <span>GitHub</span>
             </a>
           </div>
         </div>

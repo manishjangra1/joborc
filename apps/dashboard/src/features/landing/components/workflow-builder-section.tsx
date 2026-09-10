@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { SectionContainer } from '@/components/ui/section-container';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { ArrowRight, CheckCircle2, ChevronRight, FileText, GitBranch, Layers, Play, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, GitBranch } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function WorkflowBuilderSection() {
@@ -20,24 +20,21 @@ export function WorkflowBuilderSection() {
       eyebrow="WORKFLOW ORCHESTRATION"
       title={workflowBuilder.headline}
       subtitle={workflowBuilder.subheading}
-      className="bg-bg"
+      className="bg-surface-elevated/20"
     >
       <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-card overflow-hidden">
-        {/* Visual DAG Interactive Flow Nodes */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between pb-4 border-b border-border text-xs font-mono text-fg-secondary">
-            <span className="flex items-center gap-2 font-semibold text-fg">
-              <GitBranch className="h-4 w-4 text-brand" />
-              workflow: document-enrichment-dag
+        {/* Visual DAG Header */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between pb-3 border-b border-border text-xs font-mono text-fg-secondary">
+            <span className="flex items-center gap-1.5 font-medium text-fg">
+              <GitBranch className="h-3.5 w-3.5 text-fg-secondary" />
+              pipeline: document-enrichment-dag
             </span>
-            <span className="text-success flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
-              EXECUTION IN PROGRESS
-            </span>
+            <span className="text-success text-[11px]">✓ STEP-LEVEL CHECKPOINTS</span>
           </div>
 
           {/* Interactive DAG Nodes Row */}
-          <div className="mt-6 flex flex-wrap lg:flex-nowrap items-center gap-3 overflow-x-auto pb-4">
+          <div className="mt-5 flex flex-wrap lg:flex-nowrap items-center gap-2.5 overflow-x-auto pb-3">
             {workflowBuilder.steps.map((step, index) => {
               const isSelected = step.id === selectedStepId;
               const isLast = index === workflowBuilder.steps.length - 1;
@@ -48,13 +45,13 @@ export function WorkflowBuilderSection() {
                     type="button"
                     onClick={() => setSelectedStepId(step.id)}
                     className={cn(
-                      'flex flex-col text-left rounded-xl border p-4 min-w-[200px] flex-1 transition-all duration-200 cursor-pointer',
+                      'flex flex-col text-left rounded-xl border p-3.5 min-w-[190px] flex-1 transition-all cursor-pointer',
                       isSelected
-                        ? 'border-fg bg-surface-elevated shadow-md ring-2 ring-brand/50'
-                        : 'border-border bg-surface hover:border-fg-muted'
+                        ? 'border-fg bg-surface-elevated shadow-sm'
+                        : 'border-border bg-surface hover:border-border-strong'
                     )}
                   >
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-1.5">
                       <span className="text-[10px] font-mono text-fg-muted uppercase">
                         Step 0{index + 1}
                       </span>
@@ -63,18 +60,18 @@ export function WorkflowBuilderSection() {
                     <span className="font-semibold text-xs text-fg tracking-tight truncate">
                       {step.name}
                     </span>
-                    <span className="text-[11px] font-mono text-fg-secondary truncate mt-0.5">
+                    <span className="text-[10px] font-mono text-fg-muted truncate mt-0.5">
                       {step.handler}
                     </span>
-                    <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-fg-muted border-t border-border/60 pt-2">
+                    <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-fg-muted border-t border-border/60 pt-1.5">
                       <span>{step.duration}</span>
                       <span>Retries: {step.retries}</span>
                     </div>
                   </button>
 
                   {!isLast && (
-                    <div className="hidden lg:flex items-center justify-center text-fg-muted px-1">
-                      <ArrowRight className="h-4 w-4 text-fg-secondary" />
+                    <div className="hidden lg:flex items-center justify-center text-fg-muted px-0.5">
+                      <ArrowRight className="h-3.5 w-3.5 text-fg-secondary opacity-60" />
                     </div>
                   )}
                 </React.Fragment>
@@ -84,15 +81,15 @@ export function WorkflowBuilderSection() {
         </div>
 
         {/* Selected Step Inspector */}
-        <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-2">
+        <div className="rounded-xl border border-border bg-surface-elevated/40 p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-bold text-base text-fg">{activeStep.name}</h4>
+                <h4 className="font-bold text-sm text-fg">{activeStep.name}</h4>
                 <span className="font-mono text-xs text-fg-muted">({activeStep.handler})</span>
               </div>
               <p className="text-xs text-fg-secondary mt-0.5">
-                Inspect checkpointed state, input payload, and step runtime outputs.
+                Checkpointed state, input parameters, and runtime result.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -103,23 +100,23 @@ export function WorkflowBuilderSection() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Input payload */}
             <div>
-              <span className="text-xs font-mono font-semibold text-fg-secondary uppercase tracking-wider block mb-2">
-                Step Input Data
+              <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
+                Input Payload
               </span>
-              <div className="rounded-lg border border-border bg-[#111111] p-4 font-mono text-xs text-[#E5E7EB] overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-[#111111] p-3 font-mono text-xs text-[#E5E7EB] overflow-x-auto">
                 <pre>{activeStep.input}</pre>
               </div>
             </div>
 
             {/* Output payload */}
             <div>
-              <span className="text-xs font-mono font-semibold text-fg-secondary uppercase tracking-wider block mb-2">
-                Step Output / Checkpoint State
+              <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
+                Checkpoint Output
               </span>
-              <div className="rounded-lg border border-border bg-[#111111] p-4 font-mono text-xs text-[#D9FF3F] overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-[#111111] p-3 font-mono text-xs text-[#9CA3AF] overflow-x-auto">
                 <pre>{activeStep.output}</pre>
               </div>
             </div>

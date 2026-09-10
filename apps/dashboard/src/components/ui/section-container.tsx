@@ -26,31 +26,32 @@ export function SectionContainer({
   return (
     <section
       id={id}
-      className={cn('relative py-16 sm:py-24 border-b border-border/60', className)}
+      className={cn('relative py-20 sm:py-28 border-b border-border/60', className)}
       {...props}
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         {(eyebrow || title || subtitle) && (
           <div
             className={cn(
-              'mb-12 sm:mb-16 space-y-4',
+              'mb-14 sm:mb-20 space-y-3.5',
               align === 'center' ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl text-left',
               headerClassName
             )}
           >
             {eyebrow && (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono font-medium uppercase tracking-wider text-fg-secondary">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                {eyebrow}
+              <div className="flex items-center gap-2 justify-center">
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-fg-muted">
+                  {eyebrow}
+                </span>
               </div>
             )}
             {title && (
-              <h2 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl lg:text-5xl">
+              <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl leading-[1.15]">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="text-base text-fg-secondary sm:text-lg leading-relaxed">
+              <p className="text-sm text-fg-secondary sm:text-base leading-relaxed max-w-2xl mx-auto">
                 {subtitle}
               </p>
             )}

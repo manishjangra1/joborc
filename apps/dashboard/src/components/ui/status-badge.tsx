@@ -26,34 +26,76 @@ const queueVariant: Record<QueueHealth, 'success' | 'warning' | 'muted'> = {
 };
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
-  return <Badge variant={jobVariant[status]}>{status}</Badge>;
+  return (
+    <Badge variant={jobVariant[status]}>
+      <span className="opacity-80">
+        {status === 'succeeded' && '✓'}
+        {status === 'failed' && '✕'}
+        {status === 'running' && '⟳'}
+        {status === 'queued' && '⋯'}
+        {status === 'retrying' && '⟲'}
+        {status === 'cancelled' && '⊘'}
+      </span>
+      <span>{status}</span>
+    </Badge>
+  );
 }
 
 export function WorkerStatusBadge({ status }: { status: WorkerStatus }) {
-  return <Badge variant={workerVariant[status]}>{status}</Badge>;
+  return (
+    <Badge variant={workerVariant[status]}>
+      <span className="opacity-80">
+        {status === 'online' ? '✓' : status === 'offline' ? '✕' : '⚠'}
+      </span>
+      <span>{status}</span>
+    </Badge>
+  );
 }
 
 export function QueueHealthBadge({ health }: { health: QueueHealth }) {
-  return <Badge variant={queueVariant[health]}>{health}</Badge>;
+  return (
+    <Badge variant={queueVariant[health]}>
+      <span className="opacity-80">{health === 'healthy' ? '✓' : '⚠'}</span>
+      <span>{health}</span>
+    </Badge>
+  );
 }
 
-export function StatusBadge({
-  status,
-}: {
-  status: string;
-}) {
+export function StatusBadge({ status }: { status: string }) {
   const normalized = status.toLowerCase();
   let variant: 'default' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | 'info' = 'muted';
+  let icon = '•';
 
-  if (normalized === 'completed' || normalized === 'succeeded' || normalized === 'healthy' || normalized === 'online') {
+  if (
+    normalized === 'completed' ||
+    normalized === 'succeeded' ||
+    normalized === 'healthy' ||
+    normalized === 'online'
+  ) {
     variant = 'success';
+    icon = '✓';
   } else if (normalized === 'running') {
     variant = 'info';
+    icon = '⟳';
   } else if (normalized === 'failed' || normalized === 'offline') {
     variant = 'danger';
-  } else if (normalized === 'retrying' || normalized === 'degraded' || normalized === 'draining') {
+    icon = '✕';
+  } else if (
+    normalized === 'retrying' ||
+    normalized === 'degraded' ||
+    normalized === 'draining'
+  ) {
     variant = 'warning';
+    icon = '⟲';
+  } else if (normalized === 'queued' || normalized === 'idle') {
+    variant = 'muted';
+    icon = '⋯';
   }
 
-  return <Badge variant={variant}>{status}</Badge>;
+  return (
+    <Badge variant={variant}>
+      <span className="text-[10px] leading-none opacity-80">{icon}</span>
+      <span>{status}</span>
+    </Badge>
+  );
 }

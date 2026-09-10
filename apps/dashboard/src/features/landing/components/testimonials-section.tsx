@@ -1,7 +1,6 @@
 import React from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { SectionContainer } from '@/components/ui/section-container';
-import { Quote } from 'lucide-react';
 
 export function TestimonialsSection() {
   const { testimonials } = LANDING_CONFIG;
@@ -11,27 +10,26 @@ export function TestimonialsSection() {
       id="testimonials"
       eyebrow="ENGINEER PERSPECTIVE"
       title={testimonials.headline}
-      className="bg-bg"
+      className="bg-surface-elevated/20"
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {testimonials.items.map((item, idx) => (
           <div
             key={idx}
-            className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-sm hover:border-fg-muted transition-all"
+            className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm hover:border-border-strong transition-colors"
           >
             <div>
-              <Quote className="h-6 w-6 text-brand mb-4" />
-              <p className="text-sm text-fg leading-relaxed italic">
+              <p className="text-xs sm:text-sm text-fg leading-relaxed">
                 &ldquo;{item.quote}&rdquo;
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-border">
-              <p className="font-bold text-xs text-fg">{item.author}</p>
-              <p className="text-[11px] text-fg-secondary">{item.role}</p>
-              <p className="text-[10px] font-mono text-fg-muted mt-1">{item.companyCategory}</p>
-              <div className="mt-2 rounded bg-surface-elevated border border-border px-2 py-1 text-[10px] font-mono text-success">
-                {item.metrics}
+            <div className="mt-5 pt-3.5 border-t border-border">
+              <p className="font-semibold text-xs text-fg">{item.author}</p>
+              <p className="text-[11px] text-fg-muted">{item.role}</p>
+              <p className="text-[10px] font-mono text-fg-muted mt-0.5">{item.companyCategory}</p>
+              <div className="mt-2 text-[10px] font-mono text-success">
+                ✓ {item.metrics}
               </div>
             </div>
           </div>
