@@ -53,7 +53,8 @@ export class EnqueueJobUseCase {
     private clock: ClockPort,
     private blobStore?: BlobStorePort,
     private inlineThresholdBytes = 32768, // 32 KiB
-    private maxPayloadBytes = 262144 // 256 KiB
+    private maxPayloadBytes = 262144, // 256 KiB
+    private entitlementAuthorizer?: (organizationId: string) => Promise<void>
   ) {}
 
   async execute(input: EnqueueJobInput): Promise<EnqueueJobResult> {
@@ -61,6 +62,11 @@ export class EnqueueJobUseCase {
       organizationId: input.organizationId,
       projectId: input.projectId,
     };
+
+    // Commercial entitlement authorize hook (fail-closed before job transaction per INV-01 / PC-01)
+    if (this.entitlementAuthorizer) {
+      await this.entitlementAuthorizer(tenant.organizationId);
+    }
 
     if (!input.idempotencyKey || input.idempotencyKey.trim().length === 0 || input.idempotencyKey.length > 256) {
       throw new ValidationError(

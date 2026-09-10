@@ -129,6 +129,40 @@ import {
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
 import { V1Router } from './routes/v1-router.js';
+import {
+  BillingUseCases,
+  FakePlanRepository,
+  FakeSubscriptionRepository,
+  FakeSpendLimitRepository,
+  FakeUsageRecordRepository,
+  FakeInvoiceRepository,
+  FakeEntitlementCache,
+  FakeOutbox as FakeBillingOutbox,
+  FakeAudit as FakeBillingAudit,
+} from '@jobinn/application-billing';
+import { QuotaExceededError, SpendLimitHitError } from '@jobinn/domain-billing';
+import {
+  NotificationsUseCases,
+  FakeWebhookEndpointRepository,
+  FakeWebhookDeliveryRepository,
+  FakeNotificationPreferenceRepository,
+  FakeSecretResolver,
+  FakeHttpClient,
+  FakeEmailPort,
+} from '@jobinn/application-notifications';
+import {
+  MetricsUseCases,
+  FakeUsageReadRepository,
+  FakeTimelineRepository,
+  FakeLogRefRepository,
+  FakeRollupRepository,
+  FakeExportRepository,
+  FakeBlobStore as FakeMetricsBlobStore,
+} from '@jobinn/application-metrics';
+import { StripeBillingAdapter } from '@jobinn/infra-billing-stripe';
+import { BillingController } from './control/billing/billing.controller.js';
+import { NotificationsController } from './control/notifications/notifications.controller.js';
+import { MetricsController } from './control/metrics/metrics.controller.js';
 
 export interface StorageContainer {
   readonly blobStore: BlobStorePort;
@@ -179,6 +213,42 @@ export interface WorkerContainer {
   readonly workerController: WorkerController;
 }
 
+export interface BillingContainer {
+  readonly planRepo: FakePlanRepository;
+  readonly subscriptionRepo: FakeSubscriptionRepository;
+  readonly spendLimitRepo: FakeSpendLimitRepository;
+  readonly usageRecordRepo: FakeUsageRecordRepository;
+  readonly invoiceRepo: FakeInvoiceRepository;
+  readonly entitlementCache: FakeEntitlementCache;
+  readonly outbox: FakeBillingOutbox;
+  readonly audit: FakeBillingAudit;
+  readonly stripePort: StripeBillingAdapter;
+  readonly useCases: BillingUseCases;
+  readonly controller: BillingController;
+}
+
+export interface NotificationsContainer {
+  readonly endpointRepo: FakeWebhookEndpointRepository;
+  readonly deliveryRepo: FakeWebhookDeliveryRepository;
+  readonly preferenceRepo: FakeNotificationPreferenceRepository;
+  readonly secretResolver: FakeSecretResolver;
+  readonly httpClient: FakeHttpClient;
+  readonly emailPort: FakeEmailPort;
+  readonly useCases: NotificationsUseCases;
+  readonly controller: NotificationsController;
+}
+
+export interface MetricsContainer {
+  readonly usageRepo: FakeUsageReadRepository;
+  readonly timelineRepo: FakeTimelineRepository;
+  readonly logRefRepo: FakeLogRefRepository;
+  readonly rollupRepo: FakeRollupRepository;
+  readonly exportRepo: FakeExportRepository;
+  readonly blobStore: FakeMetricsBlobStore;
+  readonly useCases: MetricsUseCases;
+  readonly controller: MetricsController;
+}
+
 export interface ApiContainer {
   readonly environment: string;
   readonly router: V1Router;
@@ -193,6 +263,9 @@ export interface ApiContainer {
   readonly storage: StorageContainer;
   readonly jobs: JobsContainer;
   readonly worker: WorkerContainer;
+  readonly billing: BillingContainer;
+  readonly notifications: NotificationsContainer;
+  readonly metrics: MetricsContainer;
 }
 
 class UuidV7Generator {
@@ -344,6 +417,125 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     adminController: storageAdminController,
   };
 
+  // 6.5 Billing Container Wiring
+  const billingPlanRepo = new FakePlanRepository();
+  const billingSubRepo = new FakeSubscriptionRepository();
+  const billingSpendLimitRepo = new FakeSpendLimitRepository();
+  const billingUsageRepo = new FakeUsageRecordRepository();
+  const billingInvoiceRepo = new FakeInvoiceRepository();
+  const billingEntitlementCache = new FakeEntitlementCache();
+  const billingOutbox = new FakeBillingOutbox();
+  const billingAudit = new FakeBillingAudit();
+  const billingClock = { now: () => clock.now() };
+  const stripeBillingAdapter = new StripeBillingAdapter('whsec_test_mock', 'sk_test_mock');
+
+  const billingUseCases = new BillingUseCases({
+    planRepo: billingPlanRepo,
+    subscriptionRepo: billingSubRepo,
+    spendLimitRepo: billingSpendLimitRepo,
+    usageRecordRepo: billingUsageRepo,
+    invoiceRepo: billingInvoiceRepo,
+    entitlementCache: billingEntitlementCache,
+    stripePort: stripeBillingAdapter,
+    outbox: billingOutbox,
+    audit: billingAudit,
+    clock: billingClock,
+  });
+  const billingController = new BillingController(billingUseCases);
+
+  const billing: BillingContainer = {
+    planRepo: billingPlanRepo,
+    subscriptionRepo: billingSubRepo,
+    spendLimitRepo: billingSpendLimitRepo,
+    usageRecordRepo: billingUsageRepo,
+    invoiceRepo: billingInvoiceRepo,
+    entitlementCache: billingEntitlementCache,
+    outbox: billingOutbox,
+    audit: billingAudit,
+    stripePort: stripeBillingAdapter,
+    useCases: billingUseCases,
+    controller: billingController,
+  };
+
+  // 6.6 Notifications Container Wiring
+  const notifEndpointRepo = new FakeWebhookEndpointRepository();
+  const notifDeliveryRepo = new FakeWebhookDeliveryRepository();
+  const notifPrefRepo = new FakeNotificationPreferenceRepository();
+  const notifSecretResolver = new FakeSecretResolver();
+  const notifHttpClient = new FakeHttpClient();
+  const notifEmailPort = new FakeEmailPort();
+  const notifOutbox = {
+    publish: async (ev: { eventType: string; organizationId: string; data: Record<string, unknown> }) => {
+      billingOutbox.published.push(ev);
+    },
+  };
+  const notifAudit = {
+    record: async (aud: { action: string; organizationId: string; actorId?: string; details: Record<string, unknown> }) => {
+      billingAudit.recorded.push(aud);
+    },
+  };
+
+  const notificationsUseCases = new NotificationsUseCases({
+    endpointRepo: notifEndpointRepo,
+    deliveryRepo: notifDeliveryRepo,
+    preferenceRepo: notifPrefRepo,
+    secretResolver: notifSecretResolver,
+    httpClient: notifHttpClient,
+    emailPort: notifEmailPort,
+    outbox: notifOutbox,
+    audit: notifAudit,
+    clock: billingClock,
+    allowHttpForTesting: true,
+  });
+  const notificationsController = new NotificationsController(notificationsUseCases);
+
+  const notifications: NotificationsContainer = {
+    endpointRepo: notifEndpointRepo,
+    deliveryRepo: notifDeliveryRepo,
+    preferenceRepo: notifPrefRepo,
+    secretResolver: notifSecretResolver,
+    httpClient: notifHttpClient,
+    emailPort: notifEmailPort,
+    useCases: notificationsUseCases,
+    controller: notificationsController,
+  };
+
+  // 6.7 Metrics Container Wiring
+  const metricsUsageRepo = new FakeUsageReadRepository();
+  const metricsTimelineRepo = new FakeTimelineRepository();
+  const metricsLogRefRepo = new FakeLogRefRepository();
+  const metricsRollupRepo = new FakeRollupRepository();
+  const metricsExportRepo = new FakeExportRepository();
+  const metricsBlobStore = new FakeMetricsBlobStore();
+  const metricsOutbox = {
+    publish: async (ev: { eventType: string; organizationId: string; data: Record<string, unknown> }) => {
+      billingOutbox.published.push(ev);
+    },
+  };
+
+  const metricsUseCases = new MetricsUseCases({
+    usageRepo: metricsUsageRepo,
+    timelineRepo: metricsTimelineRepo,
+    logRefRepo: metricsLogRefRepo,
+    rollupRepo: metricsRollupRepo,
+    exportRepo: metricsExportRepo,
+    blobStore: metricsBlobStore,
+    outbox: metricsOutbox,
+    clock: billingClock,
+  });
+  const metricsController = new MetricsController(metricsUseCases);
+
+  const metrics: MetricsContainer = {
+    usageRepo: metricsUsageRepo,
+    timelineRepo: metricsTimelineRepo,
+    logRefRepo: metricsLogRefRepo,
+    rollupRepo: metricsRollupRepo,
+    exportRepo: metricsExportRepo,
+    blobStore: metricsBlobStore,
+    useCases: metricsUseCases,
+    controller: metricsController,
+  };
+
   // 7. Jobs Container Wiring (per JOBINN-P4-QS-00 and P2-06)
   const jobRepository = new InMemoryJobRepository();
   const queueRepository = new InMemoryQueueRepository();
@@ -362,7 +554,16 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     clock,
     blobStore as any,
     storageConfig.payloadInlineThresholdBytes,
-    storageConfig.payloadMaxBytes
+    storageConfig.payloadMaxBytes,
+    async (orgId: string) => {
+      const decision = await billingUseCases.authorizeEnqueue(orgId);
+      if (!decision.allowed) {
+        if (decision.code === 'JOBINN-SPEND-LIMIT-HIT') {
+          throw new SpendLimitHitError(0, 0);
+        }
+        throw new QuotaExceededError('executions', 0);
+      }
+    }
   );
   const cancelJobUseCase = new CancelJobUseCase(
     jobRepository,
@@ -622,7 +823,10 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuesController,
     deadLetterController,
     workerController,
-    schedulesController
+    schedulesController,
+    billingController,
+    notificationsController,
+    metricsController
   );
 
   return {
@@ -639,5 +843,11 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     storage,
     jobs,
     worker,
+    billing,
+    notifications,
+    metrics,
   };
 }
+
+export const buildApiContainer = createApiContainer;
+

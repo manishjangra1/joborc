@@ -35,7 +35,22 @@
     "@jobinn/infra-storage-minio": "workspace:*",
     "@jobinn/domain-schedules": "workspace:*",
     "@jobinn/application-schedules": "workspace:*",
-    "@jobinn/infra-schedules-postgres": "workspace:*"
+    "@jobinn/infra-schedules-postgres": "workspace:*",
+    "@jobinn/domain-billing": "workspace:*",
+    "@jobinn/contracts-billing": "workspace:*",
+    "@jobinn/application-billing": "workspace:*",
+    "@jobinn/infra-billing-postgres": "workspace:*",
+    "@jobinn/infra-billing-stripe": "workspace:*",
+    "@jobinn/domain-notifications": "workspace:*",
+    "@jobinn/contracts-notifications": "workspace:*",
+    "@jobinn/application-notifications": "workspace:*",
+    "@jobinn/infra-notifications-postgres": "workspace:*",
+    "@jobinn/infra-notifications-http": "workspace:*",
+    "@jobinn/infra-notifications-email": "workspace:*",
+    "@jobinn/domain-metrics": "workspace:*",
+    "@jobinn/contracts-metrics": "workspace:*",
+    "@jobinn/application-metrics": "workspace:*",
+    "@jobinn/infra-metrics-postgres": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

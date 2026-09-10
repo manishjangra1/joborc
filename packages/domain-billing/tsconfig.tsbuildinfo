@@ -1,0 +1,1 @@
+{"root":["./src/billing.test.ts","./src/entitlement.ts","./src/errors.ts","./src/index.ts","./src/invoice.ts","./src/plan.ts","./src/spend-limit.ts","./src/subscription.ts","./src/usage-record.ts","./src/uuid.ts"],"version":"5.9.3"}

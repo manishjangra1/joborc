@@ -8,6 +8,9 @@ import { StorageAdminController } from '../control/storage/storage-admin.control
 import { JobsController, QueuesController, DeadLetterController } from '../control/jobs/index.js';
 import { WorkerController } from '../control/worker/index.js';
 import { SchedulesController } from '../control/schedules/index.js';
+import { BillingController } from '../control/billing/billing.controller.js';
+import { NotificationsController } from '../control/notifications/notifications.controller.js';
+import { MetricsController } from '../control/metrics/metrics.controller.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
@@ -43,7 +46,10 @@ export class V1Router {
     public readonly queuesController?: QueuesController,
     public readonly deadLetterController?: DeadLetterController,
     public readonly workerController?: WorkerController,
-    public readonly schedulesController?: SchedulesController
+    public readonly schedulesController?: SchedulesController,
+    public readonly billingController?: BillingController,
+    public readonly notificationsController?: NotificationsController,
+    public readonly metricsController?: MetricsController
   ) {}
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
@@ -130,6 +136,32 @@ export class V1Router {
         const parts = path.split('/');
         const provider = parts[4] || 'unknown';
         this.authController.oauthStart(provider);
+      }
+
+      // 1.1 Public pricing catalog
+      if (path === '/v1/pricing/catalog' && req.method === 'GET') {
+        if (this.billingController) {
+          const res = await this.billingController.getCatalog();
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: res,
+          };
+        }
+      }
+
+      // 1.2 Stripe Webhooks (verified via stripe signature)
+      if ((path === '/v1/internal/billing/stripe/webhooks' || path === '/v1/webhooks/stripe') && req.method === 'POST') {
+        if (this.billingController) {
+          const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+          const sig = (req.headers['stripe-signature'] as string) || '';
+          const res = await this.billingController.handleStripeWebhook(rawBody, sig);
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: res,
+          };
+        }
       }
 
       // 2. Storage Admin / Internal routes (operator authz)
@@ -255,8 +287,123 @@ export class V1Router {
         };
       }
 
+      // Organization sub-resources: /v1/organizations/{orgId}/...
+      const orgRouteMatch = path.match(/^\/v1\/organizations\/([^/]+)(\/.*)?$/);
+      if (orgRouteMatch) {
+        const orgId = orgRouteMatch[1]!;
+        const orgSubPath = orgRouteMatch[2] || '';
+
+        // Billing subroutes
+        if (orgSubPath.startsWith('/billing') && this.billingController) {
+          if (orgSubPath === '/billing/subscription' && req.method === 'GET') {
+            const res = await this.billingController.getSubscription(orgId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/plan-change' && req.method === 'POST') {
+            const idempotencyKey = (req.headers['idempotency-key'] as string) || '';
+            const res = await this.billingController.changePlan(orgId, req.body as any, idempotencyKey, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/spend-limit' && req.method === 'PUT') {
+            const res = await this.billingController.setSpendLimit(orgId, req.body as any, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/usage' && req.method === 'GET') {
+            const res = await this.billingController.getUsage(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/preview' && req.method === 'POST') {
+            const res = await this.billingController.previewInvoice(orgId, req.body as any, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/invoices' && req.method === 'GET') {
+            const res = await this.billingController.listInvoices(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+        }
+
+        // Notification preferences
+        if (orgSubPath === '/notification-preferences' && this.notificationsController) {
+          if (req.method === 'GET') {
+            const res = await this.notificationsController.getPreferences(orgId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (req.method === 'PUT') {
+            const res = await this.notificationsController.updatePreferences(orgId, req.body as any, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+        }
+
+        // Webhook endpoints subroutes
+        if (orgSubPath.startsWith('/webhook-endpoints') && this.notificationsController) {
+          if (orgSubPath === '/webhook-endpoints' && req.method === 'POST') {
+            const res = await this.notificationsController.createEndpoint(orgId, req.body as any, principal);
+            return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/webhook-endpoints' && req.method === 'GET') {
+            const res = await this.notificationsController.listEndpoints(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+
+          const endpointMatch = orgSubPath.match(/^\/webhook-endpoints\/([^/]+)(.*)$/);
+          if (endpointMatch) {
+            const endpointId = endpointMatch[1]!;
+            const action = endpointMatch[2]!;
+
+            if (action === '' && req.method === 'GET') {
+              const res = await this.notificationsController.getEndpoint(orgId, endpointId, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (action === '' && req.method === 'PATCH') {
+              const res = await this.notificationsController.updateEndpoint(orgId, endpointId, req.body as any, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (action === '' && req.method === 'DELETE') {
+              await this.notificationsController.deleteEndpoint(orgId, endpointId, principal);
+              return { status: 204, headers: {}, body: null };
+            }
+            if (action === '/rotate-secret' && req.method === 'POST') {
+              const res = await this.notificationsController.rotateSecret(orgId, endpointId, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (action === '/deliveries' && req.method === 'GET') {
+              const res = await this.notificationsController.listDeliveries(orgId, endpointId, query, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            const replayMatch = action.match(/^\/deliveries\/([^/]+)\/replay$/);
+            if (replayMatch && req.method === 'POST') {
+              const deliveryId = replayMatch[1]!;
+              const res = await this.notificationsController.replayDelivery(orgId, endpointId, deliveryId, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+          }
+        }
+
+        // Metrics subroutes
+        if (orgSubPath.startsWith('/metrics') && this.metricsController) {
+          if (orgSubPath === '/metrics/usage' && req.method === 'GET') {
+            const res = await this.metricsController.getOrgUsage(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/metrics/exports' && req.method === 'POST') {
+            const res = await this.metricsController.startExport(orgId, req.body as any, principal);
+            return { status: 202, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/metrics/exports' && req.method === 'GET') {
+            const res = await this.metricsController.listExports(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          const exportMatch = orgSubPath.match(/^\/metrics\/exports\/([^/]+)$/);
+          if (exportMatch && req.method === 'GET') {
+            const exportId = exportMatch[1]!;
+            const res = await this.metricsController.getExport(orgId, exportId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+        }
+      }
+
       // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/...)
-      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules)(.*)$/);
+      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/);
       if (projectRouteMatch) {
         const projectId = projectRouteMatch[1]!;
         const resource = projectRouteMatch[2]!;
@@ -307,6 +454,30 @@ export class V1Router {
           if (replayMatch && req.method === 'POST') {
             const jobId = replayMatch[1]!;
             const res = await this.jobsController.replay(projectId, jobId, req.body as any, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // GET /v1/projects/{projectId}/jobs/{jobId}/timeline
+          const timelineMatch = subPath.match(/^\/([^/]+)\/timeline$/);
+          if (timelineMatch && req.method === 'GET' && this.metricsController) {
+            const jobId = timelineMatch[1]!;
+            const res = await this.metricsController.getJobTimeline(projectId, jobId, query, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // GET /v1/projects/{projectId}/jobs/{jobId}/logs
+          const logsMatch = subPath.match(/^\/([^/]+)\/logs$/);
+          if (logsMatch && req.method === 'GET' && this.metricsController) {
+            const jobId = logsMatch[1]!;
+            const res = await this.metricsController.getJobLogs(projectId, jobId, principal);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -519,6 +690,19 @@ export class V1Router {
                 body: res,
               };
             }
+          }
+        }
+
+        // 3.7 Metrics routes
+        if (resource === 'metrics' && this.metricsController) {
+          // GET /v1/projects/{projectId}/metrics/usage
+          if (subPath === '/usage' && req.method === 'GET') {
+            const res = await this.metricsController.getProjectUsage(projectId, query, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
           }
         }
       }

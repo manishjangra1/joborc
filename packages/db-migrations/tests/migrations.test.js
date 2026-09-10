@@ -17,6 +17,7 @@ describe('Database Migrations Contract Test', () => {
       '1736450002000_jobs_tables.js',
       '1736450003000_jobs_indexes.js',
       '1736450004000_schedules_tables.js',
+      '1736450005000_billing_notifications_metrics_tables.js',
     ]);
   });
 
@@ -125,4 +126,36 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('schedule_runs_fire_uq'), 'schedule_runs_fire_uq constraint missing');
     assert.ok(fullSql.includes('schedule_runs_idem_uq'), 'schedule_runs_idem_uq constraint missing');
   });
+
+  it('validates billing, notifications, and metrics schema DDL matches specifications', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(path.join(migrationsDir, '1736450005000_billing_notifications_metrics_tables.js'));
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+
+    // Billing
+    assert.ok(fullSql.includes('CREATE TABLE billing.plans'), 'billing.plans table missing');
+    assert.ok(fullSql.includes('CREATE TABLE billing.subscriptions'), 'billing.subscriptions table missing');
+    assert.ok(fullSql.includes('CREATE TABLE billing.spend_limits'), 'billing.spend_limits table missing');
+    assert.ok(fullSql.includes('CREATE TABLE billing.usage_records'), 'billing.usage_records table missing');
+    assert.ok(fullSql.includes('CREATE TABLE billing.invoices'), 'billing.invoices table missing');
+
+    // Notifications
+    assert.ok(fullSql.includes('CREATE TABLE notifications.webhook_endpoints'), 'notifications.webhook_endpoints table missing');
+    assert.ok(fullSql.includes('CREATE TABLE notifications.webhook_deliveries'), 'notifications.webhook_deliveries table missing');
+    assert.ok(fullSql.includes('CREATE TABLE notifications.notification_preferences'), 'notifications.notification_preferences table missing');
+
+    // Metrics
+    assert.ok(fullSql.includes('CREATE TABLE metrics.job_timeline_events'), 'metrics.job_timeline_events table missing');
+    assert.ok(fullSql.includes('CREATE TABLE metrics.log_object_refs'), 'metrics.log_object_refs table missing');
+    assert.ok(fullSql.includes('CREATE TABLE metrics.usage_counters'), 'metrics.usage_counters table missing');
+    assert.ok(fullSql.includes('CREATE TABLE metrics.usage_rollups'), 'metrics.usage_rollups table missing');
+    assert.ok(fullSql.includes('CREATE TABLE metrics.metrics_exports'), 'metrics.metrics_exports table missing');
+  });
 });
+

@@ -1,0 +1,37 @@
+/**
+ * @jobinn/contracts-notifications — Webhook Delivery DTOs
+ */
+
+export type WebhookDeliveryStatus = 'pending' | 'in_flight' | 'delivered' | 'failed_permanently';
+
+export interface WebhookDeliveryDto {
+  id: string;
+  organizationId: string;
+  endpointId: string;
+  eventId: string;
+  eventType: string;
+  attempt: number;
+  maxAttempts: number;
+  status: WebhookDeliveryStatus;
+  httpStatus?: number | null;
+  lastError?: string | null;
+  nextAttemptAt: string;
+  deliveredAt?: string | null;
+  createdAt: string;
+}
+
+export interface WebhookCustomerPayload<T = unknown> {
+  eventId: string;
+  eventType: string;
+  occurredAt: string;
+  organizationId: string;
+  projectId?: string | null;
+  data: T;
+}
+
+export interface WebhookSignatureHeaders {
+  'Jobinn-Signature': string;
+  'Jobinn-Timestamp': string;
+  'Jobinn-Event-Id': string;
+  'Content-Type': 'application/json';
+}

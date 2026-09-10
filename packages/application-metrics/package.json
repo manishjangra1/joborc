@@ -1,0 +1,26 @@
+{
+  "name": "@jobinn/application-metrics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b --clean && tsc -b",
+    "lint": "echo \"lint @jobinn/application-metrics ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@jobinn/domain-metrics": "workspace:*",
+    "@jobinn/contracts-metrics": "workspace:*"
+  },
+  "devDependencies": {
+    "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
+  }
+}

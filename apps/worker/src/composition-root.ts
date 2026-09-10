@@ -37,6 +37,26 @@ import {
 } from '@jobinn/infra-schedules-postgres';
 import { SchedulerLeaderManager } from './scheduler/leader.js';
 import { SchedulerTickLoop } from './scheduler/tick-loop.js';
+import {
+  NotificationsUseCases,
+  FakeWebhookEndpointRepository,
+  FakeWebhookDeliveryRepository,
+  FakeNotificationPreferenceRepository,
+  FakeSecretResolver,
+  FakeHttpClient,
+  FakeEmailPort,
+} from '@jobinn/application-notifications';
+import {
+  MetricsUseCases,
+  FakeUsageReadRepository,
+  FakeTimelineRepository,
+  FakeLogRefRepository,
+  FakeRollupRepository,
+  FakeExportRepository,
+  FakeBlobStore as FakeMetricsBlobStore,
+} from '@jobinn/application-metrics';
+import { WebhookDeliveryRunner } from './webhook-delivery-runner.js';
+import { MetricsCompactorRunner } from './metrics-compactor-runner.js';
 
 export interface StorageWorkerContainer {
   readonly blobStore: BlobStorePort;
@@ -59,11 +79,23 @@ export interface WorkerRuntimeContainer {
   readonly leaseReclaimerRunner: LeaseReclaimerRunner;
 }
 
+export interface NotificationsWorkerContainer {
+  readonly useCases: NotificationsUseCases;
+  readonly deliveryRunner: WebhookDeliveryRunner;
+}
+
+export interface MetricsWorkerContainer {
+  readonly useCases: MetricsUseCases;
+  readonly compactorRunner: MetricsCompactorRunner;
+}
+
 export interface WorkerContainer {
   readonly concurrency: number;
   readonly storage: StorageWorkerContainer;
   readonly runtime: WorkerRuntimeContainer;
   readonly scheduler: SchedulerWorkerContainer;
+  readonly notifications: NotificationsWorkerContainer;
+  readonly metrics: MetricsWorkerContainer;
 }
 
 class SystemClock {
@@ -205,6 +237,50 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     tickLoop = new SchedulerTickLoop(leaderManager, fireDueUseCase);
   }
 
+  // Notifications Worker Wiring
+  const notifEndpointRepo = new FakeWebhookEndpointRepository();
+  const notifDeliveryRepo = new FakeWebhookDeliveryRepository();
+  const notifPrefRepo = new FakeNotificationPreferenceRepository();
+  const notifSecretResolver = new FakeSecretResolver();
+  const notifHttpClient = new FakeHttpClient();
+  const notifEmailPort = new FakeEmailPort();
+  const notifOutbox = { publish: async () => {} };
+  const notifAudit = { record: async () => {} };
+
+  const notificationsUseCases = new NotificationsUseCases({
+    endpointRepo: notifEndpointRepo,
+    deliveryRepo: notifDeliveryRepo,
+    preferenceRepo: notifPrefRepo,
+    secretResolver: notifSecretResolver,
+    httpClient: notifHttpClient,
+    emailPort: notifEmailPort,
+    outbox: notifOutbox,
+    audit: notifAudit,
+    clock: { now: () => clock.now() },
+  });
+  const deliveryRunner = new WebhookDeliveryRunner(notificationsUseCases);
+
+  // Metrics Worker Wiring
+  const metricsUsageRepo = new FakeUsageReadRepository();
+  const metricsTimelineRepo = new FakeTimelineRepository();
+  const metricsLogRefRepo = new FakeLogRefRepository();
+  const metricsRollupRepo = new FakeRollupRepository();
+  const metricsExportRepo = new FakeExportRepository();
+  const metricsBlobStore = new FakeMetricsBlobStore();
+  const metricsOutbox = { publish: async () => {} };
+
+  const metricsUseCases = new MetricsUseCases({
+    usageRepo: metricsUsageRepo,
+    timelineRepo: metricsTimelineRepo,
+    logRefRepo: metricsLogRefRepo,
+    rollupRepo: metricsRollupRepo,
+    exportRepo: metricsExportRepo,
+    blobStore: metricsBlobStore,
+    outbox: metricsOutbox,
+    clock: { now: () => clock.now() },
+  });
+  const compactorRunner = new MetricsCompactorRunner(metricsUseCases);
+
   return {
     concurrency: Number.isNaN(parsed) ? 10 : parsed,
     storage: {
@@ -224,6 +300,14 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
       delayedPromoter,
       leaderManager,
       tickLoop,
+    },
+    notifications: {
+      useCases: notificationsUseCases,
+      deliveryRunner,
+    },
+    metrics: {
+      useCases: metricsUseCases,
+      compactorRunner,
     },
   };
 }
