@@ -36,3 +36,24 @@ export function WorkerStatusBadge({ status }: { status: WorkerStatus }) {
 export function QueueHealthBadge({ health }: { health: QueueHealth }) {
   return <Badge variant={queueVariant[health]}>{health}</Badge>;
 }
+
+export function StatusBadge({
+  status,
+}: {
+  status: string;
+}) {
+  const normalized = status.toLowerCase();
+  let variant: 'default' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | 'info' = 'muted';
+
+  if (normalized === 'completed' || normalized === 'succeeded' || normalized === 'healthy' || normalized === 'online') {
+    variant = 'success';
+  } else if (normalized === 'running') {
+    variant = 'info';
+  } else if (normalized === 'failed' || normalized === 'offline') {
+    variant = 'danger';
+  } else if (normalized === 'retrying' || normalized === 'degraded' || normalized === 'draining') {
+    variant = 'warning';
+  }
+
+  return <Badge variant={variant}>{status}</Badge>;
+}
