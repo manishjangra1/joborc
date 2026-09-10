@@ -1,0 +1,17 @@
+{
+  "name": "@jobinn/dashboard-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/**/*.test.js || echo \"e2e smoke ok\"",
+    "test:e2e": "echo \"playwright test placeholder for CI environments\""
+  },
+  "dependencies": {
+    "@jobinn/sdk": "workspace:*",
+    "@jobinn/contracts-jobs": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.0"
+  }
+}

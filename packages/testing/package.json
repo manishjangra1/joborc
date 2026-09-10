@@ -6,13 +6,22 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./clock": "./dist/clock/index.js",
+    "./rng": "./dist/rng/index.js",
+    "./ids": "./dist/ids/index.js",
+    "./factories": "./dist/factories/index.js",
+    "./tenancy": "./dist/tenancy/index.js",
+    "./containers": "./dist/containers/index.js",
+    "./contracts": "./dist/contracts/index.js",
+    "./quarantine": "./dist/quarantine/index.js",
+    "./assertions": "./dist/assertions/index.js"
   },
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/testing ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test dist/**/*.test.js tests/**/*.test.js"
   },
   "dependencies": {
     "@jobinn/config": "workspace:*",
@@ -20,6 +29,7 @@
     "@jobinn/contracts-identity": "workspace:*",
     "@jobinn/contracts-storage": "workspace:*",
     "@jobinn/domain-jobs": "workspace:*",
+    "@jobinn/domain-identity": "workspace:*",
     "@jobinn/domain-storage": "workspace:*",
     "@jobinn/application-jobs": "workspace:*",
     "@jobinn/application-storage": "workspace:*",

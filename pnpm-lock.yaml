@@ -183,6 +183,19 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  apps/dashboard-e2e:
+    dependencies:
+      '@jobinn/contracts-jobs':
+        specifier: workspace:*
+        version: link:../../packages/contracts-jobs
+      '@jobinn/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+
   apps/worker:
     dependencies:
       '@jobinn/application-jobs':
@@ -952,6 +965,9 @@ importers:
       '@jobinn/contracts-storage':
         specifier: workspace:*
         version: link:../contracts-storage
+      '@jobinn/domain-identity':
+        specifier: workspace:*
+        version: link:../domain-identity
       '@jobinn/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs

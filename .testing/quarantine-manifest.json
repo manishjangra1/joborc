@@ -1,0 +1,6 @@
+{
+  "$schema": "./quarantine-manifest.schema.json",
+  "version": "1.0.0",
+  "description": "Jobinn Flake Quarantine Manifest - Strictly per /docs/09-testing/12-flake-policy-quality-gates.md",
+  "quarantinedTests": []
+}
