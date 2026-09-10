@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { LANDING_CONFIG } from '@/config/landing';
+import { LogoMark } from '@/components/ui/logo';
 import { ArrowUpRight } from 'lucide-react';
 
 export function LandingFooter() {
@@ -14,11 +15,9 @@ export function LandingFooter() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-border/70">
           {/* Brand Col */}
           <div className="col-span-2 md:col-span-1 space-y-3">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-fg text-surface font-mono font-bold text-xs">
-                J
-              </div>
-              <span className="text-sm font-semibold tracking-tight text-fg">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <LogoMark size={24} />
+              <span className="text-sm font-bold tracking-tight text-fg">
                 {LANDING_CONFIG.brand.name}
               </span>
             </Link>

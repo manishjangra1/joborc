@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { APP_NAV, NAV_SECTIONS, isNavActive } from '@/config/navigation';
 import { cn } from '@/lib/utils';
+import { LogoMark } from '@/components/ui/logo';
 import { Button } from '@/components/ui/button';
 
 interface SideNavProps {
@@ -36,11 +37,9 @@ export function SideNav({ open, onClose }: SideNavProps) {
         )}
       >
         <div className="flex h-topbar items-center justify-between px-5">
-          <Link href="/app" className="flex items-center gap-2" onClick={onClose}>
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-sidebar-active text-fg text-sm font-bold">
-              J
-            </span>
-            <span className="text-lg font-semibold tracking-tight">Jobinn</span>
+          <Link href="/app" className="flex items-center gap-2.5" onClick={onClose}>
+            <LogoMark size={28} />
+            <span className="text-base font-semibold tracking-tight text-fg">Jobinn</span>
           </Link>
           <Button
             variant="ghost"

@@ -6,6 +6,7 @@ import { useTheme } from 'next-themes';
 import { Moon, Sun, Menu, X, ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
+import { LogoMark } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
 
 export function LandingNavbar() {
@@ -44,11 +45,9 @@ export function LandingNavbar() {
       <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-10">
         {/* Brand Logo & Navigation Links */}
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-fg text-surface font-mono font-bold text-xs tracking-tighter">
-              J
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-fg">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <LogoMark size={26} />
+            <span className="text-sm font-bold tracking-tight text-fg">
               {LANDING_CONFIG.brand.name}
             </span>
           </Link>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { LogoMark } from '@/components/ui/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,8 +22,9 @@ export default function SignupPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <Link href="/" className="mb-2 text-lg font-semibold text-fg">
-          Jobinn
+        <Link href="/" className="mb-2 flex items-center gap-2 text-base font-semibold text-fg">
+          <LogoMark size={28} />
+          <span>Jobinn</span>
         </Link>
         <CardTitle>Create account</CardTitle>
         <CardDescription>Start observing jobs in minutes.</CardDescription>

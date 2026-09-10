@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { LogoMark } from '@/components/ui/logo';
 
 export function MarketingHeader() {
   return (
     <header className="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-6 sm:px-10">
-      <Link href="/" className="text-xl font-semibold tracking-tight text-fg">
-        Jobinn
+      <Link href="/" className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-fg">
+        <LogoMark size={24} />
+        <span>Jobinn</span>
       </Link>
       <div className="flex items-center gap-2">
         <Link
