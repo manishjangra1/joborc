@@ -1,0 +1,30 @@
+{
+  "name": "@jobinn/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./css/index.css": "./src/css/index.css",
+    "./css/_primitives.css": "./src/css/_primitives.css",
+    "./css/light.css": "./src/css/light.css",
+    "./css/dark.css": "./src/css/dark.css",
+    "./css/high-contrast.css": "./src/css/high-contrast.css"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @jobinn/tokens ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "devDependencies": {
+    "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
+  }
+}
