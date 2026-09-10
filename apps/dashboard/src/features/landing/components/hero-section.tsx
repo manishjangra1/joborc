@@ -64,7 +64,7 @@ export function HeroSection() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl font-extrabold tracking-tight text-fg sm:text-5xl lg:text-6xl leading-[1.08]">
+            <h1 className="font-sans text-4xl font-extrabold tracking-tight text-fg sm:text-5xl lg:text-6xl leading-[1.08]">
               The Operating System for{' '}
               <span className="relative inline-block">
                 <span className="relative z-10 text-fg">Asynchronous Work.</span>

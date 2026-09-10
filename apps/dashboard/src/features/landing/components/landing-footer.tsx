@@ -18,7 +18,7 @@ export function LandingFooter() {
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-fg text-surface">
                 <span className="font-mono font-bold text-xs">J_</span>
               </div>
-              <span className="text-base font-bold tracking-tight text-fg">
+              <span className="text-base font-extrabold tracking-tight text-fg">
                 {LANDING_CONFIG.brand.name}
               </span>
             </Link>

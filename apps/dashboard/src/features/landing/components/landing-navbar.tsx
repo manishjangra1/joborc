@@ -39,7 +39,7 @@ export function LandingNavbar() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-fg text-surface group-hover:scale-105 transition-transform">
               <span className="font-mono font-bold text-sm tracking-tighter">J_</span>
             </div>
-            <span className="text-lg font-bold tracking-tight text-fg">
+            <span className="text-lg font-extrabold tracking-tight text-fg">
               {LANDING_CONFIG.brand.name}
             </span>
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-fg-secondary">

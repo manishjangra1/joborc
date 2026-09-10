@@ -27,10 +27,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className={`${inter.className} font-sans antialiased bg-bg text-fg`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
 }
+
