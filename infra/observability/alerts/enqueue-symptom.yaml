@@ -1,0 +1,53 @@
+# Symptom-first Alert Rules for Jobinn Enqueue and Latency Paths
+# Reference: JOBINN-P9-05 §17
+
+groups:
+  - name: jobinn-symptom-alerts
+    rules:
+      - alert: SyntheticEnqueueFailing
+        expr: sum(rate(jobinn_synthetic_enqueue_total{result!="success"}[5m])) > 0
+        for: 2m
+        labels:
+          severity: page
+          sev: "1"
+          owner: platform-sre
+          runbook: ops/runbooks/enqueue-outage.md
+        annotations:
+          summary: "Synthetic canary enqueue probe is failing in production"
+          description: "Synthetic canary requests to POST /v1/jobs failed in the last 2 minutes."
+
+      - alert: EnqueueLatencyP99Budget
+        expr: histogram_quantile(0.99, sum(rate(jobinn_enqueue_duration_seconds_bucket[5m])) by (le)) > 0.500
+        for: 5m
+        labels:
+          severity: page
+          sev: "2"
+          owner: platform-sre
+          runbook: ops/runbooks/enqueue-latency.md
+        annotations:
+          summary: "Enqueue p99 latency exceeded 500ms (G-PERF-1 guardrail)"
+          description: "Enqueue ACK latency p99 has been above 500ms for 5 consecutive minutes."
+
+      - alert: ClaimLagHigh
+        expr: histogram_quantile(0.95, sum(rate(jobinn_claim_lag_seconds_bucket[5m])) by (le)) > 30
+        for: 5m
+        labels:
+          severity: page
+          sev: "2"
+          owner: platform-sre
+          runbook: ops/runbooks/claim-lag.md
+        annotations:
+          summary: "Queue claim lag p95 exceeded 30 seconds"
+          description: "Jobs in queue are experiencing elevated claim lag before execution."
+
+      - alert: OutboxLagHigh
+        expr: max(jobinn_outbox_lag_seconds) > 10
+        for: 3m
+        labels:
+          severity: page
+          sev: "3"
+          owner: platform-sre
+          runbook: ops/runbooks/outbox-lag.md
+        annotations:
+          summary: "Outbox relay lag exceeded 10 seconds"
+          description: "Transactional outbox events are accumulating faster than relay drain capacity."

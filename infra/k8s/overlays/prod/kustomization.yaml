@@ -1,0 +1,61 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: jobinn-prod
+
+resources:
+  - ../../base
+
+commonLabels:
+  jobinn.io/environment: prod
+
+patches:
+  - target:
+      kind: Deployment
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: add
+        path: /spec/template/spec/topologySpreadConstraints
+        value:
+          - maxSkew: 1
+            topologyKey: topology.kubernetes.io/zone
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: api
+  - target:
+      kind: Deployment
+      name: worker
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: add
+        path: /spec/template/spec/topologySpreadConstraints
+        value:
+          - maxSkew: 1
+            topologyKey: topology.kubernetes.io/zone
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: worker
+
+images:
+  - name: jobinn/api
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-api
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - name: jobinn/worker
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-worker
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - name: jobinn/scheduler
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-scheduler
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - name: jobinn/outbox-relay
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-outbox-relay
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - name: jobinn/dashboard
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-dashboard
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

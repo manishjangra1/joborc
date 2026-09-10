@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - api/deployment.yaml
+  - api/service.yaml
+  - worker/deployment.yaml
+  - scheduler/deployment.yaml
+  - outbox-relay/deployment.yaml
+  - dashboard/deployment.yaml
+  - migrate/job.yaml
+  - ingress.yaml
+  - external-secrets/externalsecret.yaml
+  - networkpolicy/networkpolicy.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  app.kubernetes.io/part-of: jobinn

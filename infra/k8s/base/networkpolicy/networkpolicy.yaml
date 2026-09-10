@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  labels:
+    app.kubernetes.io/part-of: jobinn
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-ingress
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/part-of: jobinn
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dashboard-ingress
+  labels:
+    app.kubernetes.io/name: dashboard
+    app.kubernetes.io/part-of: jobinn
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: dashboard
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 3000
+  policyTypes:
+    - Ingress

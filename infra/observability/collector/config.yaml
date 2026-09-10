@@ -1,0 +1,58 @@
+# OpenTelemetry Collector Configuration for Jobinn
+# Reference: JOBINN-P2-13, JOBINN-P9-05
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 256
+
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 20
+
+  filter/cardinality:
+    # Ban high-cardinality attributes like job_id from metric labels per P2-13 / MON-R07
+    metrics:
+      exclude:
+        match_type: regexp
+        metric_names:
+          - "jobinn_.*"
+        attributes:
+          - key: "job_id"
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    namespace: "jobinn"
+
+  otlp/tempo:
+    endpoint: "tempo.observability.svc:4317"
+    tls:
+      insecure: true
+
+  loki:
+    endpoint: "http://loki.observability.svc:3100/loki/api/v1/push"
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/cardinality, batch]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [loki]

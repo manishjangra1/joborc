@@ -1,0 +1,51 @@
+# Prometheus Multi-Window Burn Rate Alerts for Enqueue Availability (G-REL-1)
+# Reference: JOBINN-P9-05 §17, JOBINN-P2-13
+
+groups:
+  - name: jobinn-slo-alerts
+    rules:
+      - alert: EnqueueAvailabilityBurnFast
+        expr: |
+          (
+            sum(rate(jobinn_enqueue_total{result!="success"}[5m]))
+            /
+            sum(rate(jobinn_enqueue_total[5m]))
+          ) > (14 * (1 - 0.995))
+          and
+          (
+            sum(rate(jobinn_enqueue_total{result!="success"}[1h]))
+            /
+            sum(rate(jobinn_enqueue_total[1h]))
+          ) > (14 * (1 - 0.995))
+        for: 2m
+        labels:
+          severity: page
+          sev: "1"
+          owner: platform-sre
+          runbook: ops/runbooks/enqueue-outage.md
+        annotations:
+          summary: "Fast burn rate on Enqueue Availability (G-REL-1)"
+          description: "Enqueue error rate is burning the 30-day error budget rapidly (14x burn rate)."
+
+      - alert: EnqueueAvailabilityBurnSlow
+        expr: |
+          (
+            sum(rate(jobinn_enqueue_total{result!="success"}[30m]))
+            /
+            sum(rate(jobinn_enqueue_total[30m]))
+          ) > (6 * (1 - 0.995))
+          and
+          (
+            sum(rate(jobinn_enqueue_total{result!="success"}[6h]))
+            /
+            sum(rate(jobinn_enqueue_total[6h]))
+          ) > (6 * (1 - 0.995))
+        for: 15m
+        labels:
+          severity: page
+          sev: "2"
+          owner: platform-sre
+          runbook: ops/runbooks/enqueue-outage.md
+        annotations:
+          summary: "Slow burn rate on Enqueue Availability (G-REL-1)"
+          description: "Enqueue error rate is consuming error budget steadily (6x burn rate over 6 hours)."

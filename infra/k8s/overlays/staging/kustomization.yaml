@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: jobinn-staging
+
+resources:
+  - ../../base
+
+commonLabels:
+  jobinn.io/environment: staging
+
+images:
+  - name: jobinn/api
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-api
+    newTag: staging
+  - name: jobinn/worker
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-worker
+    newTag: staging
+  - name: jobinn/scheduler
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-scheduler
+    newTag: staging
+  - name: jobinn/outbox-relay
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-outbox-relay
+    newTag: staging
+  - name: jobinn/dashboard
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-dashboard
+    newTag: staging
