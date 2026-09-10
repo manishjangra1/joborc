@@ -93,7 +93,20 @@ import {
   InMemoryUnitOfWorkFactory,
 } from '@jobinn/infra-jobs-postgres';
 import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
-
+import {
+  CreateScheduleUseCase,
+  UpdateScheduleUseCase,
+  PauseScheduleUseCase,
+  ResumeScheduleUseCase,
+  GetScheduleUseCase,
+  ListSchedulesUseCase,
+  ListScheduleRunsUseCase,
+} from '@jobinn/application-schedules';
+import {
+  InMemoryScheduleRepository,
+  InMemoryScheduleRunRepository,
+} from '@jobinn/infra-schedules-postgres';
+import { SchedulesController } from './control/schedules/index.js';
 import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
 import { ProjectsController } from './control/organizations/projects.controller.js';
@@ -568,6 +581,30 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine
   );
 
+  // 8.5 Schedules Use Cases & Controller (Feature-Flagged)
+  const ffSchedulesEnabled = env['JOBINN_FF_SCHEDULES'] === 'true';
+  const scheduleRepo = new InMemoryScheduleRepository();
+  const scheduleRunRepo = new InMemoryScheduleRunRepository();
+
+  const createScheduleUseCase = new CreateScheduleUseCase(scheduleRepo, idGenerator, clock);
+  const updateScheduleUseCase = new UpdateScheduleUseCase(scheduleRepo, clock);
+  const pauseScheduleUseCase = new PauseScheduleUseCase(scheduleRepo, clock);
+  const resumeScheduleUseCase = new ResumeScheduleUseCase(scheduleRepo, clock);
+  const getScheduleUseCase = new GetScheduleUseCase(scheduleRepo);
+  const listSchedulesUseCase = new ListSchedulesUseCase(scheduleRepo);
+  const listScheduleRunsUseCase = new ListScheduleRunsUseCase(scheduleRepo, scheduleRunRepo);
+
+  const schedulesController = new SchedulesController(
+    createScheduleUseCase,
+    updateScheduleUseCase,
+    pauseScheduleUseCase,
+    resumeScheduleUseCase,
+    getScheduleUseCase,
+    listSchedulesUseCase,
+    listScheduleRunsUseCase,
+    ffSchedulesEnabled
+  );
+
   // 10. Middlewares & Router
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
@@ -584,7 +621,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     jobsController,
     queuesController,
     deadLetterController,
-    workerController
+    workerController,
+    schedulesController
   );
 
   return {

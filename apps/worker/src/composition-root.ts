@@ -23,11 +23,31 @@ import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
 import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
 import { MinioBlobStore } from '@jobinn/infra-storage-minio';
 import { LeaseReclaimerRunner } from './lease-reclaimer-runner.js';
+import { DelayedPromoter } from './promoters/delayed-promoter.js';
+import {
+  FireDueSchedulesUseCase,
+  JobEnqueuePort,
+  EnqueueJobSchedulePayload,
+  EnqueueJobScheduleResult,
+} from '@jobinn/application-schedules';
+import {
+  InMemoryScheduleRepository,
+  InMemoryScheduleRunRepository,
+  InMemorySchedulerLeaderAdapter,
+} from '@jobinn/infra-schedules-postgres';
+import { SchedulerLeaderManager } from './scheduler/leader.js';
+import { SchedulerTickLoop } from './scheduler/tick-loop.js';
 
 export interface StorageWorkerContainer {
   readonly blobStore: BlobStorePort;
   readonly orphanLedger: InMemoryOrphanLedger;
   readonly orphanGcUseCase: OrphanGcUseCase;
+}
+
+export interface SchedulerWorkerContainer {
+  readonly delayedPromoter: DelayedPromoter;
+  readonly leaderManager?: SchedulerLeaderManager;
+  readonly tickLoop?: SchedulerTickLoop;
 }
 
 export interface WorkerRuntimeContainer {
@@ -43,6 +63,7 @@ export interface WorkerContainer {
   readonly concurrency: number;
   readonly storage: StorageWorkerContainer;
   readonly runtime: WorkerRuntimeContainer;
+  readonly scheduler: SchedulerWorkerContainer;
 }
 
 class SystemClock {
@@ -125,6 +146,65 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     }
   );
 
+  // Scheduler wiring (Delayed MUST; Cron Feature-Flagged)
+  const delayedPromoter = new DelayedPromoter(jobRepository, queuePort, clock);
+  let leaderManager: SchedulerLeaderManager | undefined;
+  let tickLoop: SchedulerTickLoop | undefined;
+
+  const ffSchedules = env['JOBINN_FF_SCHEDULES'] === 'true';
+  if (ffSchedules) {
+    const scheduleRepo = new InMemoryScheduleRepository();
+    const scheduleRunRepo = new InMemoryScheduleRunRepository();
+    const leaderPort = new InMemorySchedulerLeaderAdapter();
+
+    const jobEnqueuePort: JobEnqueuePort = {
+      enqueue: async (cmd: EnqueueJobSchedulePayload): Promise<EnqueueJobScheduleResult> => {
+        const jobId = idGenerator.generate();
+        await jobRepository.insert({
+          id: jobId,
+          organizationId: cmd.organizationId,
+          projectId: cmd.projectId,
+          queueId: '018f0000-0000-7000-8000-000000000003',
+          jobType: cmd.jobType,
+          status: 'queued',
+          priority: cmd.priority ?? 0,
+          runAt: clock.now(),
+          version: 1,
+          attemptCount: 0,
+          maxAttempts: 5,
+          idempotencyKey: cmd.idempotencyKey,
+          payloadStorage: 'inline',
+          payloadInline: cmd.payload,
+          payloadRef: null,
+          payloadSha256: null,
+          payloadBytes: 100,
+          scheduledJobId: cmd.scheduledJobId ?? null,
+          createdAt: clock.now(),
+          updatedAt: clock.now(),
+        });
+        await queuePort.projectReady({
+          organizationId: cmd.organizationId,
+          projectId: cmd.projectId,
+          queueId: '018f0000-0000-7000-8000-000000000003',
+          jobId,
+          priority: cmd.priority ?? 0,
+          runAt: clock.now(),
+        });
+        return { jobId, isReplayed: false };
+      },
+    };
+
+    const fireDueUseCase = new FireDueSchedulesUseCase(
+      scheduleRepo,
+      scheduleRunRepo,
+      jobEnqueuePort,
+      clock
+    );
+
+    leaderManager = new SchedulerLeaderManager(leaderPort);
+    tickLoop = new SchedulerTickLoop(leaderManager, fireDueUseCase);
+  }
+
   return {
     concurrency: Number.isNaN(parsed) ? 10 : parsed,
     storage: {
@@ -139,6 +219,11 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
       uowFactory,
       reclaimStalledLeasesUseCase,
       leaseReclaimerRunner,
+    },
+    scheduler: {
+      delayedPromoter,
+      leaderManager,
+      tickLoop,
     },
   };
 }

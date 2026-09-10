@@ -16,6 +16,7 @@ describe('Database Migrations Contract Test', () => {
       '1736450001000_identity_tables.js',
       '1736450002000_jobs_tables.js',
       '1736450003000_jobs_indexes.js',
+      '1736450004000_schedules_tables.js',
     ]);
   });
 
@@ -104,5 +105,24 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('jobs_running_lock_idx'), 'jobs_running_lock_idx index missing');
     assert.ok(fullSql.includes('dead_letter_jobs_project_idx'), 'dead_letter_jobs_project_idx index missing');
     assert.ok(fullSql.includes('jobs_outbox_unpublished_idx'), 'jobs_outbox_unpublished_idx index missing');
+  });
+
+  it('validates schedules schema DDL matches JOBINN-P3-05 specification', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(path.join(migrationsDir, '1736450004000_schedules_tables.js'));
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+
+    assert.ok(fullSql.includes('CREATE TABLE schedules.schedules'), 'schedules.schedules table missing');
+    assert.ok(fullSql.includes('CREATE TABLE schedules.schedule_runs'), 'schedules.schedule_runs table missing');
+    assert.ok(fullSql.includes('CREATE TABLE schedules.scheduler_leader_leases'), 'scheduler_leader_leases table missing');
+    assert.ok(fullSql.includes('schedules_name_tenant_uq'), 'schedules_name_tenant_uq constraint missing');
+    assert.ok(fullSql.includes('schedule_runs_fire_uq'), 'schedule_runs_fire_uq constraint missing');
+    assert.ok(fullSql.includes('schedule_runs_idem_uq'), 'schedule_runs_idem_uq constraint missing');
   });
 });

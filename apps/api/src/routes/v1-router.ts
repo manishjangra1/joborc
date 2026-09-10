@@ -7,6 +7,7 @@ import { ApiKeysController } from '../control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from '../control/storage/storage-admin.controller.js';
 import { JobsController, QueuesController, DeadLetterController } from '../control/jobs/index.js';
 import { WorkerController } from '../control/worker/index.js';
+import { SchedulesController } from '../control/schedules/index.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
@@ -41,7 +42,8 @@ export class V1Router {
     public readonly jobsController?: JobsController,
     public readonly queuesController?: QueuesController,
     public readonly deadLetterController?: DeadLetterController,
-    public readonly workerController?: WorkerController
+    public readonly workerController?: WorkerController,
+    public readonly schedulesController?: SchedulesController
   ) {}
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
@@ -253,8 +255,8 @@ export class V1Router {
         };
       }
 
-      // 3. Jobs, Queues & Worker routes (/v1/projects/{projectId}/...)
-      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker)(.*)$/);
+      // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/...)
+      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules)(.*)$/);
       if (projectRouteMatch) {
         const projectId = projectRouteMatch[1]!;
         const resource = projectRouteMatch[2]!;
@@ -437,6 +439,86 @@ export class V1Router {
               headers: { 'Content-Type': 'application/json' },
               body: res,
             };
+          }
+        }
+
+        // 3.6 Schedules routes (Feature-flagged)
+        if (resource === 'schedules' && this.schedulesController) {
+          // POST /v1/projects/{projectId}/schedules
+          if (subPath === '' && req.method === 'POST') {
+            const res = await this.schedulesController.create(projectId, req.body as any, principal);
+            return {
+              status: 201,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // GET /v1/projects/{projectId}/schedules
+          if (subPath === '' && req.method === 'GET') {
+            const res = await this.schedulesController.list(projectId, query, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // Match /schedules/:scheduleId or /schedules/:scheduleId/*
+          const scheduleMatch = subPath.match(/^\/([^\/]+)(.*)$/);
+          if (scheduleMatch) {
+            const scheduleId = scheduleMatch[1]!;
+            const action = scheduleMatch[2]!;
+
+            // GET /v1/projects/{projectId}/schedules/{scheduleId}
+            if (action === '' && req.method === 'GET') {
+              const res = await this.schedulesController.get(projectId, scheduleId, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            // PATCH /v1/projects/{projectId}/schedules/{scheduleId}
+            if (action === '' && req.method === 'PATCH') {
+              const res = await this.schedulesController.update(projectId, scheduleId, req.body as any, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            // POST /v1/projects/{projectId}/schedules/{scheduleId}/pause
+            if (action === '/pause' && req.method === 'POST') {
+              const res = await this.schedulesController.pause(projectId, scheduleId, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            // POST /v1/projects/{projectId}/schedules/{scheduleId}/resume
+            if (action === '/resume' && req.method === 'POST') {
+              const res = await this.schedulesController.resume(projectId, scheduleId, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            // GET /v1/projects/{projectId}/schedules/{scheduleId}/runs
+            if (action === '/runs' && req.method === 'GET') {
+              const res = await this.schedulesController.listRuns(projectId, scheduleId, query, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
           }
         }
       }

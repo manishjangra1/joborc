@@ -29,6 +29,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
+      '@jobinn/application-schedules':
+        specifier: workspace:*
+        version: link:../../packages/application-schedules
       '@jobinn/application-storage':
         specifier: workspace:*
         version: link:../../packages/application-storage
@@ -53,6 +56,9 @@ importers:
       '@jobinn/domain-jobs':
         specifier: workspace:*
         version: link:../../packages/domain-jobs
+      '@jobinn/domain-schedules':
+        specifier: workspace:*
+        version: link:../../packages/domain-schedules
       '@jobinn/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
@@ -68,6 +74,9 @@ importers:
       '@jobinn/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
+      '@jobinn/infra-schedules-postgres':
+        specifier: workspace:*
+        version: link:../../packages/infra-schedules-postgres
       '@jobinn/infra-storage-minio':
         specifier: workspace:*
         version: link:../../packages/infra-storage-minio
@@ -91,6 +100,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
+      '@jobinn/application-schedules':
+        specifier: workspace:*
+        version: link:../../packages/application-schedules
       '@jobinn/application-storage':
         specifier: workspace:*
         version: link:../../packages/application-storage
@@ -103,6 +115,9 @@ importers:
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
+      '@jobinn/domain-schedules':
+        specifier: workspace:*
+        version: link:../../packages/domain-schedules
       '@jobinn/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
@@ -112,6 +127,9 @@ importers:
       '@jobinn/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
+      '@jobinn/infra-schedules-postgres':
+        specifier: workspace:*
+        version: link:../../packages/infra-schedules-postgres
       '@jobinn/infra-storage-minio':
         specifier: workspace:*
         version: link:../../packages/infra-storage-minio
@@ -182,6 +200,28 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/application-schedules:
+    dependencies:
+      '@jobinn/application-jobs':
+        specifier: workspace:*
+        version: link:../application-jobs
+      '@jobinn/contracts-jobs':
+        specifier: workspace:*
+        version: link:../contracts-jobs
+      '@jobinn/domain-schedules':
+        specifier: workspace:*
+        version: link:../domain-schedules
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -330,6 +370,18 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/domain-schedules:
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/domain-storage:
     devDependencies:
       '@jobinn/config':
@@ -412,6 +464,28 @@ importers:
       '@jobinn/domain-queues':
         specifier: workspace:*
         version: link:../domain-queues
+    devDependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/infra-schedules-postgres:
+    dependencies:
+      '@jobinn/application-schedules':
+        specifier: workspace:*
+        version: link:../application-schedules
+      '@jobinn/contracts-jobs':
+        specifier: workspace:*
+        version: link:../contracts-jobs
+      '@jobinn/domain-schedules':
+        specifier: workspace:*
+        version: link:../domain-schedules
     devDependencies:
       '@jobinn/config':
         specifier: workspace:*

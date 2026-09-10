@@ -32,7 +32,10 @@
     "@jobinn/infra-jobs-redis": "workspace:*",
     "@jobinn/infra-identity-auth": "workspace:*",
     "@jobinn/infra-storage-s3": "workspace:*",
-    "@jobinn/infra-storage-minio": "workspace:*"
+    "@jobinn/infra-storage-minio": "workspace:*",
+    "@jobinn/domain-schedules": "workspace:*",
+    "@jobinn/application-schedules": "workspace:*",
+    "@jobinn/infra-schedules-postgres": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

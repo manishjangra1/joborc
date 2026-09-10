@@ -47,13 +47,18 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     };
   }
 
-  if (rawCode?.startsWith('JOBINN-NOT_FOUND-') || rawCode?.startsWith('JOBINN-NOT-FOUND-')) {
+  if (
+    rawCode?.startsWith('JOBINN-NOT_FOUND-') ||
+    rawCode?.startsWith('JOBINN-NOT-FOUND-') ||
+    rawCode === 'JOBINN-NOT_FOUND' ||
+    (err as unknown as { statusCode?: number })?.statusCode === 404
+  ) {
     return {
       type: 'https://jobinn.dev/errors/not-found',
       title: 'Resource Not Found',
       status: 404,
       detail: message,
-      code: rawCode,
+      code: rawCode ?? 'JOBINN-NOT_FOUND',
       instance,
     };
   }
