@@ -44,7 +44,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
           <TableRow key={job.id}>
             <TableCell>
               <Link
-                href={`/app/jobs/${job.id}`}
+                href={`/app/jobs/${encodeURIComponent(job.id)}`}
                 className="font-mono text-xs text-fg hover:underline"
               >
                 {truncateId(job.id)}
@@ -53,7 +53,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
             <TableCell className="font-medium">{job.jobType}</TableCell>
             <TableCell>
               <Link
-                href={`/app/queues/${job.queue}`}
+                href={`/app/queues/${encodeURIComponent(job.queue)}`}
                 className="text-fg-secondary hover:text-fg"
               >
                 {job.queue}
@@ -63,7 +63,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
               <JobStatusBadge status={job.status} />
             </TableCell>
             <TableCell className="text-fg-muted">
-              {formatRelativeTime(job.updatedAt)}
+              {job.updatedAt ? formatRelativeTime(job.updatedAt) : '—'}
             </TableCell>
           </TableRow>
         ))}

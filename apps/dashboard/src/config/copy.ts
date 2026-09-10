@@ -27,49 +27,37 @@ export const pageCopy = {
     title: 'Worker detail',
     description: 'Concurrency, queues, and recent activity.',
   },
+  deadLetter: {
+    title: 'Dead letter',
+    description: 'Jobs that exhausted retries and need attention.',
+  },
   metrics: {
     title: 'Metrics',
-    description: 'Throughput, latency, and failure rates.',
+    description: 'Usage summaries and export jobs for this project.',
   },
   schedules: {
     title: 'Scheduler',
     description: 'Cron schedules that enqueue recurring jobs.',
   },
-  workflows: {
-    title: 'Workflows',
-    description: 'Multi-step job graphs and orchestration.',
-  },
-  logs: {
-    title: 'Logs',
-    description: 'Structured log explorer for jobs and workers.',
-  },
-  alerts: {
-    title: 'Alerts',
-    description: 'Rules and recent alert activity.',
-  },
-  integrations: {
-    title: 'Integrations',
-    description: 'Connect Slack, webhooks, and observability tools.',
+  webhooks: {
+    title: 'Webhooks',
+    description: 'Notification preferences, endpoints, and delivery replay.',
   },
   settings: {
     title: 'Settings',
-    description: 'Project preferences and configuration hub.',
+    description: 'Account security, theme, and configuration hub.',
   },
   apiKeys: {
     title: 'API keys',
-    description: 'Create and revoke SDK credentials.',
+    description: 'Create, rotate, and revoke SDK credentials.',
   },
   billing: {
     title: 'Billing',
-    description: 'Plan, usage, and invoices.',
+    description: 'Plan, usage, spend limits, and invoices.',
   },
   organizations: {
     title: 'Team',
-    description: 'Members, roles, and organization settings.',
-  },
-  audit: {
-    title: 'Audit log',
-    description: 'Security-relevant actions across the project.',
+    description: 'Members, invitations, roles, and projects.',
   },
   login: {
     title: 'Sign in',

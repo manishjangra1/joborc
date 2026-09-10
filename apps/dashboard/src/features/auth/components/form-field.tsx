@@ -56,10 +56,10 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             aria-invalid={!!error}
             aria-describedby={errorId || helperId}
             className={cn(
-              'h-[42px] w-full rounded-[10px] border bg-surface px-3.5 py-2 text-[14px] text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-150',
+              'h-[42px] w-full rounded-[var(--jobinn-radius-sm)] border bg-surface px-3.5 py-2 text-[14px] text-fg transition-colors duration-150',
               'placeholder:text-fg-muted/60 font-sans',
               'focus:outline-none focus:ring-2 focus:ring-fg focus:border-fg',
-              'disabled:cursor-not-allowed disabled:bg-surface-elevated/40 disabled:opacity-60',
+              'disabled:cursor-not-allowed disabled:bg-surface-elevated disabled:opacity-60',
               error
                 ? 'border-danger focus:border-danger focus:ring-danger/30'
                 : 'border-border hover:border-border-strong',
@@ -73,7 +73,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1 text-[12px] font-medium text-danger pt-0.5 animate-in fade-in-50 duration-150 font-sans"
+            className="flex items-center gap-1 text-[12px] font-medium text-danger pt-0.5 font-sans"
           >
             <AlertCircle className="h-3 w-3 shrink-0" />
             <span>{error}</span>

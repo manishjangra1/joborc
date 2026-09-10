@@ -31,7 +31,7 @@ Goals: Stripe / Vercel / Linear / GitHub / Notion / Supabase-like density and ca
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | SP-G1 | Closed spacing allowlist only | Only 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128 |
-| SP-G2 | Soft-rect radius; anti-pill-default | Primary buttons soft-rect; pill reserved |
+| SP-G2 | Soft-rect low-radius; anti-pill-default; border-first cards | Controls sm/md 4–8px; cards none/sm; no glass |
 | SP-G3 | Exactly three subtle shadow recipes | card / dropdown / modal |
 | SP-G4 | Layout tokens for shell + grid | 12-col, 1440/1280, sidebar 280, topbar 72, paddings |
 | SP-G5 | Token-only spacing in UI | No magic numbers in components |
@@ -59,7 +59,7 @@ Spacing allowlist, semantic space roles, radius scale, shadow recipes, border wi
 |----|-------------|----------|
 | SP-R01 | Spacing values **only**: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128 (px) | P0 |
 | SP-R02 | Components accept spacing via tokens / props mapped to tokens only | P0 |
-| SP-R03 | Default control radius `md` (**12px**), soft-rect — not pill | P0 |
+| SP-R03 | Default control radius `sm`/`md` (**4–8px**), soft-rect — not pill | P0 |
 | SP-R04 | `radius-pill` (999) reserved for true circular/pill badges when needed — **not** primary buttons | P0 |
 | SP-R05 | Shadows only: card, dropdown, modal (recipes below) | P0 |
 | SP-R06 | Prefer border + surface steps over shadow when possible | P0 |
@@ -87,10 +87,10 @@ Spacing allowlist, semantic space roles, radius scale, shadow recipes, border wi
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | Pill-first (`rounded-full` chips/buttons) | “Friendly” | Consumer-social; wastes toolbar space | **Reject as default** |
-| Sharp 0 radius everywhere | Technical | Harsh; fights approachability for P1 | Reject sole |
-| **sm/md/lg/xl soft-rect + rare pill** | Crisp infra; friendly enough | — | **Select** |
+| Sharp 0 radius everywhere | Technical | Harsh; fights approachability for P1 | Allow for **cards/surfaces** (`none`); reject sole for all controls |
+| **none + sm/md soft-rect controls + rare pill** | Border-first infra; low-radius | — | **Select** |
 
-Primary buttons = soft-rect (`radius-md` or component slot). Pill only for true circular/pill badges when needed.
+Primary buttons = soft-rect (`radius-sm` or `radius-md`, 4–8px). Cards/surfaces = `none` or `sm`. Pill only for true circular/pill badges when needed. **No glassmorphism / backdrop-blur / translucent panels.**
 
 ### 5.3 Decision: three subtle shadows (ADR-SP-003)
 
@@ -180,7 +180,7 @@ flowchart TB
 export type SpaceToken =
   | 4 | 8 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64 | 80 | 96 | 128;
 
-export type RadiusToken = "sm" | "md" | "lg" | "xl" | "pill";
+export type RadiusToken = "none" | "sm" | "md" | "lg" | "xl" | "pill";
 
 export type ShadowToken = "card" | "dropdown" | "modal";
 
@@ -251,14 +251,16 @@ export interface SurfaceProps {
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--jobinn-radius-sm` | **8px** | Badges, dense chips (soft-rect) |
-| `--jobinn-radius-md` | **12px** | **Default buttons, inputs, menus** |
-| `--jobinn-radius-lg` | **16px** | Panels, dialogs |
-| `--jobinn-radius-xl` | **24px** | Rare large shells |
+| `--jobinn-radius-none` | **0** | Default cards / bordered surfaces (border-first) |
+| `--jobinn-radius-sm` | **4px** | Cards (optional), badges, dense chips |
+| `--jobinn-radius-md` | **8px** | **Default buttons, inputs, menus** (with `sm`) |
+| `--jobinn-radius-lg` | **8px** | Panels aligned to control softness (no 16px shells) |
+| `--jobinn-radius-xl` | **12px** | Rare large dialogs only |
 | `--jobinn-radius-pill` | **999** | **Only** true circular/pill badges when needed — not primary buttons |
 
-**Anti-pattern:** text filter chips with pill radius spam; primary CTA with `rounded-full`.
+**Default control radius:** `sm` or `md` (**4–8px**). **Cards / surfaces:** `none` or `sm` (**0–4px**). **Forbidden:** 16px card radius; glassmorphism; `backdrop-blur`; translucent panels.
 
+**Anti-pattern:** text filter chips with pill radius spam; primary CTA with `rounded-full`; frosted/glass chrome.
 ### 12.3 Border widths
 
 | Token | Value | Usage |
@@ -331,6 +333,7 @@ spacing: {
   128: "var(--jobinn-space-128)",
 },
 borderRadius: {
+  none: "var(--jobinn-radius-none)",
   sm: "var(--jobinn-radius-sm)",
   md: "var(--jobinn-radius-md)",
   lg: "var(--jobinn-radius-lg)",
@@ -354,7 +357,7 @@ height: {
 },
 ```
 
-shadcn `--radius` aliases `--jobinn-radius-md`.
+shadcn `--radius` aliases `--jobinn-radius-md` (**8px**).
 
 ---
 
@@ -384,7 +387,7 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 | Test | Check |
 |------|-------|
 | Snapshots | Spacing allowlist values only |
-| Visual | Button/input radius md (12px) not pill |
+| Visual | Button/input radius sm/md (4–8px) not pill; cards none/sm |
 | Lint | Ban arbitrary `p-[13px]`, `shadow-2xl`, off-allowlist spacing |
 | A11y | Target sizes on Button/IconButton |
 | Layout | Sidebar 280 / topbar 72 / max-width 1440 via tokens |
@@ -421,8 +424,9 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 | Form fields | `space-16` vertical between fields; label `space-4` above input |
 | Job list | Row height token; cell `space-12`/`space-16` horizontal pad |
 | Empty state | `space-32` stack; not a heavy elevated card |
-| Modal | `radius-lg` + `shadow-modal` + strong border |
+| Modal | `radius-xl` (12) max + `shadow-modal` + strong border — no glass |
 | Shell | sidebar 280 + topbar 72 + container padding tokens |
+| Cards | `radius-none` or `radius-sm` — never 16px |
 
 ---
 
@@ -435,13 +439,15 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 - Using shadow to fake brand glow in lime  
 - Hardcoding `width: 280px` in feature CSS instead of layout token  
 - Reintroducing Ink & Signal dual soft-ink shadow stacks  
+- **16px / large card radius**  
+- **Glassmorphism, `backdrop-blur`, translucent / frosted panels**  
 
 ---
 
 ## 21. Review Checklist
 
 - [ ] Spacing allowlist table complete (only listed values)  
-- [ ] Radius scale: 8 / 12 / 16 / 24 / 999; anti-pill-default  
+- [ ] Radius scale: **none / 4 / 8 / 8 / 12 / 999**; controls sm/md 4–8px; cards none/sm; anti-pill-default; **no glass**  
 - [ ] Shadows: card / dropdown / modal recipes exact  
 - [ ] Layout tokens: 12-col, 1440, 1280, 32/16, sidebar 280, topbar 72  
 - [ ] Borders-first elevation ADR  
@@ -463,6 +469,7 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Space/radius/shadow frozen for Ink & Signal |
 | 0.2 | 2026-09-10 | **Redesign:** closed spacing allowlist; radius 8–24; three shadows; layout tokens |
+| 0.3 | 2026-09-10 | **Low-radius lock:** none/4/8/8/12/999; cards none/sm; controls 4–8px; ban glassmorphism |
 
 ---
 
@@ -470,18 +477,18 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 
 | Control | Height token | Pad X | Radius | Shadow |
 |---------|--------------|-------|--------|--------|
-| Button sm | 32–36 (tokenized) | space-12 | md | none |
-| Button md | size-control-h (40) | space-16 | md | none |
+| Button sm | 32–36 (tokenized) | space-12 | sm | none |
+| Button md | size-control-h (40) | space-16 | sm/md | none |
 | Button lg | size-control-h-lg (44) | space-20 | md | none |
-| IconButton | ≥40×40 hit | space-8 | md (pill only if circular icon) | none |
-| Input | size-control-h | space-12 | md | none |
-| Select trigger | size-control-h | space-12 | md | none |
+| IconButton | ≥40×40 hit | space-8 | sm (pill only if circular icon) | none |
+| Input | size-control-h | space-12 | sm/md | none |
+| Select trigger | size-control-h | space-12 | sm/md | none |
 | Checkbox/radio | 16–20 box; 40 hit | — | sm | none |
 | Badge | hug | 4 / 8 | **sm** (pill only when truly needed) | none |
 | Dropdown panel | hug | space-4 | md | **dropdown** |
-| Modal | — | space-24 | lg | **modal** |
+| Modal | — | space-24 | xl (12) max | **modal** |
 | Toast | hug | space-16 | md | dropdown or card |
-| Optional card | — | space-16–24 | lg | **card** |
+| Optional card | — | space-16–24 | **none or sm** | **card** (border-first preferred) |
 
 ---
 
@@ -589,7 +596,7 @@ Stack: icon (optional) → title → body → CTA with `space-12` / `space-16` /
 | Body | space-24 |
 | Footer actions | space-16 gap; top border optional |
 
-Radius lg; shadow-modal; border strong on dark.
+Radius xl (12) max; shadow-modal; border strong on dark; opaque surface — no glass.
 
 ### 30.4 Safe areas
 
@@ -604,7 +611,7 @@ Respect mobile safe-area insets with `max(env(safe-area-inset-*), var(--jobinn-l
 
 ### 30.6 Worked comparison — pill vs soft-rect
 
-Pill badges consume horizontal space and feel consumer-social. Soft-rect `radius-sm` badges scan faster in dense job tables (GitHub label-like discipline without copying colors). Primary buttons stay soft-rect (`radius-md`).
+Pill badges consume horizontal space and feel consumer-social. Soft-rect `radius-sm` badges scan faster in dense job tables (GitHub label-like discipline without copying colors). Primary buttons stay soft-rect (`radius-sm` / `radius-md`, 4–8px).
 
 ### 30.7 Elevation recipes (CSS conceptual)
 
@@ -612,8 +619,8 @@ Pill badges consume horizontal space and feel consumer-social. Soft-rect `radius
 .elev-card {
   border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-default);
   box-shadow: var(--jobinn-shadow-card);
-  border-radius: var(--jobinn-radius-lg);
-  background: var(--jobinn-color-surface);
+  border-radius: var(--jobinn-radius-none); /* or radius-sm — never 16px */
+  background: var(--jobinn-color-surface); /* opaque — no glass / blur */
 }
 .elev-dropdown {
   border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-default);
@@ -624,12 +631,12 @@ Pill badges consume horizontal space and feel consumer-social. Soft-rect `radius
 .elev-modal {
   border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-strong);
   box-shadow: var(--jobinn-shadow-modal);
-  border-radius: var(--jobinn-radius-lg);
+  border-radius: var(--jobinn-radius-xl);
   background: var(--jobinn-color-surface);
 }
 ```
 
-No fourth elevation class in MVP.
+No fourth elevation class in MVP. **No** `backdrop-filter` / translucent overlays as product chrome.
 
 ---
 
@@ -637,7 +644,7 @@ No fourth elevation class in MVP.
 
 | ID | Acceptance |
 |----|------------|
-| SP-AT-01 | Default button radius computes to 12px (md) |
+| SP-AT-01 | Default button radius computes to 4–8px (sm/md) |
 | SP-AT-02 | Primary buttons are not radius-pill |
 | SP-AT-03 | Only card/dropdown/modal shadow tokens shipped |
 | SP-AT-04 | Page gutters use layout container padding tokens (32/16) |
@@ -646,6 +653,7 @@ No fourth elevation class in MVP.
 | SP-AT-07 | Sidebar width token = 280px; topbar = 72px |
 | SP-AT-08 | Max width / content width tokens = 1440 / 1280 |
 | SP-AT-09 | No off-allowlist spacing in ui/dashboard |
+| SP-AT-10 | Cards use radius none/sm; no 16px card radius; no backdrop-blur glass |
 
 ### 31.1 Density philosophy
 
@@ -699,7 +707,7 @@ On dark dashboards, prefer border rings with the shadow recipe to preserve edge 
 
 - Centered column max-w ~24–28rem  
 - Padding space-32  
-- Radius lg, shadow-card optional, border  
-- Soft-rect CTAs — not pill  
+- Radius none or sm, shadow-card optional, border — **no glass**  
+- Soft-rect CTAs (sm/md) — not pill  
 
 These cookbooks constrain Phase 6 authors without drawing full wireframes. All labels via i18n; all sizes via tokens.

@@ -48,19 +48,19 @@ export function CreateOrganizationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-card animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-150">
+      <div className="relative w-full max-w-md rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-card animate-in zoom-in-95 duration-200">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-fg-muted transition-colors hover:bg-surface-elevated hover:text-fg"
+          className="absolute right-4 top-4 rounded-[var(--jobinn-radius-sm)] p-1 text-fg-muted transition-colors hover:bg-surface-elevated hover:text-fg"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-accent/20 bg-accent/10 text-accent">
             <Building2 className="h-5 w-5" />
           </div>
           <div>
@@ -73,7 +73,7 @@ export function CreateOrganizationModal({
         </div>
 
         {error ? (
-          <div className="mb-4 rounded-lg border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
+          <div className="mb-4 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
             {error}
           </div>
         ) : null}
@@ -98,7 +98,7 @@ export function CreateOrganizationModal({
             <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type="submit" variant="accent" size="sm" disabled={isSubmitting || !name.trim()}>
+            <Button type="submit" variant="primary" size="sm" disabled={isSubmitting || !name.trim()}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

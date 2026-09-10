@@ -1,5 +1,8 @@
 export function formatRelativeTime(iso: string, now = Date.now()): string {
-  const diff = now - new Date(iso).getTime();
+  if (!iso) return '—';
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return '—';
+  const diff = now - ts;
   const sec = Math.round(diff / 1000);
   if (sec < 60) return `${sec}s ago`;
   const min = Math.round(sec / 60);

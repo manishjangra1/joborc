@@ -47,16 +47,17 @@ export default function SelectWorkspacePage() {
     try {
       setLoading(true);
       setError(null);
-      const rawOrgs = await orgsApi.list().catch(() => []);
+      const rawOrgs = await orgsApi.list();
       const loadedOrgs: OrgWithProjects[] = await Promise.all(
         rawOrgs.map(async (org) => {
-          const projects = await orgsApi.getProjects(org.id).catch(() => []);
+          const projects = await orgsApi.getProjects(org.id);
           return { ...org, projects: projects || [] };
         })
       );
       setOrgsList(loadedOrgs);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load organizations.');
+      setError(err?.userMessage || err?.message || 'Failed to load organizations.');
+      setOrgsList([]);
     } finally {
       setLoading(false);
     }
@@ -86,13 +87,13 @@ export default function SelectWorkspacePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface px-4 sm:px-6">
         <Logo markSize={24} />
 
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle variant="outline" size="icon" />
 
-          <div className="hidden items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1.5 sm:flex">
+          <div className="hidden items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-2.5 py-1.5 sm:flex">
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-fg text-[11px] font-semibold text-surface">
               {initials}
             </div>
@@ -111,7 +112,7 @@ export default function SelectWorkspacePage() {
           title={pageCopy.selectWorkspace.title}
           description={pageCopy.selectWorkspace.description}
           actions={
-            <Button variant="accent" size="sm" onClick={() => setCreateOrgOpen(true)}>
+            <Button variant="primary" size="sm" onClick={() => setCreateOrgOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
               New organization
             </Button>
@@ -124,7 +125,7 @@ export default function SelectWorkspacePage() {
               <Card key={i}>
                 <CardContent className="space-y-4 pt-5">
                   <div className="flex items-center gap-3">
-                    <Skeleton className="h-10 w-10 rounded-xl" />
+                    <Skeleton className="h-10 w-10 rounded-[var(--jobinn-radius-sm)]" />
                     <div className="space-y-2">
                       <Skeleton className="h-4 w-48" />
                       <Skeleton className="h-3 w-28" />
@@ -155,7 +156,7 @@ export default function SelectWorkspacePage() {
             title="No organizations yet"
             description="Create an organization to isolate billing, members, and projects."
             action={
-              <Button variant="accent" size="sm" onClick={() => setCreateOrgOpen(true)}>
+              <Button variant="primary" size="sm" onClick={() => setCreateOrgOpen(true)}>
                 <Plus className="h-3.5 w-3.5" />
                 Create organization
               </Button>
@@ -169,7 +170,7 @@ export default function SelectWorkspacePage() {
               <Card key={org.id}>
                 <CardHeader className="gap-4 pb-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-accent/20 bg-accent/10 text-accent">
                       <Building2 className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 space-y-1">
@@ -225,7 +226,7 @@ export default function SelectWorkspacePage() {
                       }
                     />
                   ) : (
-                    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+                    <ul className="divide-y divide-border overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border">
                       {org.projects.map((project) => (
                         <li key={project.id}>
                           <button
@@ -233,7 +234,7 @@ export default function SelectWorkspacePage() {
                             onClick={() => handleSelectWorkspace(org.id, project.id)}
                             className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg"
                           >
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-fg-secondary transition-colors group-hover:border-accent/40 group-hover:text-accent">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-secondary transition-colors group-hover:border-accent/40 group-hover:text-accent">
                               <FolderGit2 className="h-4 w-4" />
                             </div>
                             <div className="min-w-0 flex-1">

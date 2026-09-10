@@ -210,7 +210,7 @@ Forms may use 6/12 or 8/12 on wide screens with `--measure-form`. Labels above f
 |---------|--------|
 | **Metric cards** | **Allowed** |
 | **Queue summary cards** | **Allowed** |
-| **Integration cards** | **Allowed** |
+| **Integration / webhook cards** | **Allowed** (webhook endpoint surfaces under `/app/webhooks`) |
 | **Docs CTA cards** | **Allowed** |
 | **Form / settings surfaces** | **Allowed** (section cards / panels) |
 | **Primary job collections** | **Forbidden as card grids** — use **Table** (or DataList on mobile) |
@@ -223,10 +223,10 @@ All allowed cards share **one** style — never invent page-local card skins:
 
 | Property | Token / value |
 |----------|----------------|
-| Radius | **16px** (`--radius-card` / lg) |
-| Background | **White** (light) / elevated token (dark/hc) |
-| Border | **1px** `--border-subtle` |
-| Shadow | **Soft card shadow** (`--shadow-card`) |
+| Radius | **none or sm** (`--radius-card` → 0 or 4px) — **not** 16px |
+| Background | **Opaque white** (light) / elevated token (dark/hc) — **no glass / blur** |
+| Border | **1px** `--border-subtle` (border-first) |
+| Shadow | Optional soft `--shadow-card` (prefer border alone) |
 | Padding | **24px** |
 | Slots | **Title** / **Subtitle** / **Action** / **Body** / **Footer** |
 
@@ -240,7 +240,7 @@ export interface CardSlots {
 }
 ```
 
-**Rule:** If a screen needs a “special” card, amend this document — do not freestyle shadows, radii, or lime glow borders in Phase 6.
+**Rule:** If a screen needs a “special” card, amend this document — do not freestyle shadows, large radii, glass/blur, or lime glow borders in Phase 6.
 
 ### 8.3 Prefer tables / editors
 
@@ -256,9 +256,9 @@ export interface CardSlots {
 
 ### 8.4 Card-OK vs Card-Forbidden examples
 
-**OK:** Dashboard metric strip cards; queue depth summary cards; GitHub/Slack integration cards; “Read docs” CTA card; settings danger-zone panel; API key reveal surface.
+**OK:** Dashboard metric strip cards; queue depth summary cards; webhook endpoint cards; “Read docs” CTA card; settings danger-zone panel; API key reveal surface.
 
-**Forbidden:** Job list as card grid; workflow steps as Pinterest cards; nested card-in-card filters; marketing promo cards inside auth’d ops home; glow/lime outline card variants.
+**Forbidden:** Job list as card grid; workflow steps as Pinterest cards; nested card-in-card filters; marketing promo cards inside auth’d ops home; glow/lime outline card variants; **glassmorphism / backdrop-blur / translucent panels**; **16px card radius**.
 
 ---
 
@@ -380,6 +380,7 @@ Shell mounts in `(app)/layout.tsx`; features under `features/*`. Layout has **no
 - Job card grids.  
 - Workflow-as-card-masonry.  
 - Page-local card radii/shadows.  
+- **16px / large card radius; glassmorphism / backdrop-blur.**  
 - Stats pill strip in top bar.  
 - Purple/teal gradient side nav.  
 - Glow active states instead of lime block + dark text.  
@@ -456,7 +457,7 @@ Allowed simultaneously:
 1. Z-index + shell dimension tokens (280 / 72 / 1280 / 1440).  
 2. `AppShell` + split Ash & Lime surfaces.  
 3. `PageFrame` template slots.  
-4. Single `Card` primitive (16 / white / 1px / soft shadow / 24 / slots).  
+4. Single `Card` primitive (none/sm radius / opaque white / 1px / optional soft shadow / 24 / slots).  
 5. Overlay portal + Storybook.  
 6. Wire Next `(app)/layout.tsx`.  
 7. Card-policy review on overview mocks.  
@@ -470,7 +471,7 @@ Allowed simultaneously:
 - [ ] Page template order mandatory  
 - [ ] Card policy revised: allowed metric/queue/integration/docs/settings  
 - [ ] Jobs = Table; workflow = node editor  
-- [ ] Single Card primitive slots — no page-local variants  
+- [ ] Single Card primitive slots — none/sm radius; no glass; no page-local variants  
 - [ ] Active nav lime block + dark text  
 - [ ] Z-index + overlays  
 - [ ] Marketing note vs app shell distinguished  
@@ -509,8 +510,8 @@ Allowed simultaneously:
   max-width: 1280px;
 }
 .jobinn-card {
-  border-radius: 16px;
-  background: var(--jobinn-color-bg-elevated);
+  border-radius: var(--jobinn-radius-none); /* or radius-sm — never 16px */
+  background: var(--jobinn-color-bg-elevated); /* opaque — no backdrop-blur */
   border: 1px solid var(--jobinn-color-border-subtle);
   box-shadow: var(--jobinn-shadow-card);
   padding: 24px;
@@ -547,8 +548,9 @@ Allowed simultaneously:
 1. Is this an allowed card type (metric / queue summary / integration / docs CTA / settings)?  
 2. Is this a job collection? → **Table**.  
 3. Is this workflow? → **Node editor**.  
-4. Does it use the single Card primitive (16 / white / 1px / soft shadow / 24 / slots)?  
+4. Does it use the single Card primitive (none/sm / opaque / 1px border / optional soft shadow / 24 / slots)?  
 5. Would removing the card hurt interaction? If no and it’s not an allowed type → reject.  
+6. Does it use glass / blur / 16px radius? → **reject**.  
 
 ---
 
@@ -580,7 +582,10 @@ A: Yes — form/settings surfaces via the standard Card/panel primitive.
 A: No. Use DataList. Still not a card grid.
 
 **Q: Are shadows banned?**  
-A: Soft `--shadow-card` is required for allowed cards. Glow stacks banned.
+A: Soft `--shadow-card` is optional for allowed cards; prefer border-first. Glow stacks and glass/blur banned.
+
+**Q: May cards use 16px radius?**  
+A: No. Cards use `none` or `sm` (0–4px). Controls use `sm`/`md` (4–8px).
 
 **Q: Can AppShell fetch jobs?**  
 A: No. Structure + slots only.
@@ -596,7 +601,7 @@ A: No. Structure + slots only.
 | `--nav-width-rail` | Icon rail |
 | `--space-page-x` | 32 → 16 |
 | Content max | 1280 within 1440 |
-| `--radius-card` | 16px |
+| `--radius-card` | **none or sm** (0–4px) — not 16px |
 | Card padding | 24px |
 | `--shadow-card` | Soft elevation |
 | `--z-*` | Stacking |
@@ -610,3 +615,4 @@ A: No. Structure + slots only.
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Ink & Signal; strict anti-card default |
 | 1.0 | 2026-09-10 | **Ash & Lime** — 280/72/1280@1440; revised card policy; page template; supersedes teal/Geist |
+| 1.1 | 2026-09-10 | Low-radius cards (none/sm); ban glassmorphism; webhook surfaces replace integration catalog language |

@@ -38,8 +38,8 @@ export function LandingNavbar() {
       className={cn(
         'sticky top-0 z-50 w-full transition-all duration-300',
         scrolled
-          ? 'border-b border-border/80 bg-bg/85 backdrop-blur-xl shadow-[0_1px_3px_0_rgba(0,0,0,0.02)]'
-          : 'border-b border-border/40 bg-bg/60 backdrop-blur-md'
+          ? 'border-b border-border/80 bg-bg shadow-[0_1px_3px_0_rgba(0,0,0,0.02)]'
+          : 'border-b border-border/40 bg-bg'
       )}
     >
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 sm:px-8 lg:px-10">
@@ -67,7 +67,7 @@ export function LandingNavbar() {
                     'px-3 py-1.5 text-xs font-medium rounded-[6px] transition-all duration-150',
                     isActive
                       ? 'text-fg bg-surface-elevated font-semibold'
-                      : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated/70'
+                      : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated'
                   )}
                 >
                   {link.label}
@@ -83,7 +83,7 @@ export function LandingNavbar() {
 
           <Link
             href={nav.cta.signIn.href}
-            className="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated/60 rounded-[6px] transition-colors"
+            className="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded-[6px] transition-colors"
           >
             {nav.cta.signIn.label}
           </Link>
@@ -113,7 +113,7 @@ export function LandingNavbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-surface/95 backdrop-blur-xl px-6 py-5 lg:hidden shadow-lg animate-in slide-in-from-top-1 duration-200">
+        <div className="border-b border-border bg-surface px-6 py-5 lg:hidden shadow-lg animate-in slide-in-from-top-1 duration-200">
           <nav className="flex flex-col gap-1.5">
             {nav.links.map((link) => (
               <Link

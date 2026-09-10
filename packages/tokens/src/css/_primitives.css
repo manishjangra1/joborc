@@ -104,12 +104,12 @@
   --jobinn-space-24: 96px;
   --jobinn-space-32: 128px;
 
-  /* Radius: sm 8, md 12, lg 16, xl 24, pill 999 */
+  /* Radius: border-first low-radius — sm 4, md/lg 8, xl 12, full 999 (pills only) */
   --jobinn-radius-none: 0px;
-  --jobinn-radius-sm: 8px;
-  --jobinn-radius-md: 12px;
-  --jobinn-radius-lg: 16px;
-  --jobinn-radius-xl: 24px;
+  --jobinn-radius-sm: 4px;
+  --jobinn-radius-md: 8px;
+  --jobinn-radius-lg: 8px;
+  --jobinn-radius-xl: 12px;
   --jobinn-radius-full: 999px;
 
   /* Shadows */

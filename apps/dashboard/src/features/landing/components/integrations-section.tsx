@@ -29,7 +29,7 @@ export function IntegrationsSection() {
       eyebrow="ECOSYSTEM"
       title={integrations.headline}
       subtitle={integrations.subheading}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
       {/* Category Tabs */}
       <div className="flex flex-wrap items-center justify-center gap-1.5 mb-8">
@@ -55,7 +55,7 @@ export function IntegrationsSection() {
         {filteredItems.map((item) => (
           <div
             key={item.name}
-            className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
+            className="group flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
           >
             <div>
               <div className="flex items-center justify-between mb-2">

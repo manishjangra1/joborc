@@ -1,17 +1,18 @@
 # JOBINN-P6-11 — Workflow Builder
 
+> **CUT — deferred.** No backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` workflows exist.
+
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-11` |
 | **Phase** | 6 — Frontend Screens |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Route** | `/workflows/[workflowId]/builder` |
-| **Visual** | **Ash & Lime** — flush canvas (`PageFrame.flush`); inspector **Drawer**; no purple node glow; not a card grid |
+| **Route** | `/workflows/[workflowId]/builder` — **not shipped** |
 | **Depends on** | [`09-workflows.md`](./09-workflows.md), P4 WF API, P5 layout flush editors |
 | **Auth** | Session cookie only |
-| **Build order** | **#9** |
+| **Build order** | **Not in §19** (cut) |
 
 ---
 

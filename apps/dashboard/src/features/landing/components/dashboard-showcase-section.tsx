@@ -20,9 +20,9 @@ export function DashboardShowcaseSection() {
       eyebrow="OPERATIONAL VISIBILITY"
       title={dashboardShowcase.headline}
       subtitle={dashboardShowcase.subheading}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-card">
+      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-8 shadow-card">
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-4 mb-8">
           {dashboardShowcase.tabs.map((tab) => (
@@ -34,7 +34,7 @@ export function DashboardShowcaseSection() {
                 'px-3 py-1.5 rounded-[6px] text-xs font-mono transition-all cursor-pointer',
                 selectedTabId === tab.id
                   ? 'bg-fg text-surface font-medium shadow-sm'
-                  : 'bg-surface-elevated/60 text-fg-secondary hover:text-fg'
+                  : 'bg-surface-elevated text-fg-secondary hover:text-fg'
               )}
             >
               {tab.label}
@@ -58,7 +58,7 @@ export function DashboardShowcaseSection() {
             {/* Metric stat cards */}
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               {activeTab.stats.map((st, i) => (
-                <div key={i} className="rounded-xl border border-border bg-surface-elevated/40 p-3">
+                <div key={i} className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted block">
                     {st.label}
                   </span>
@@ -80,7 +80,7 @@ export function DashboardShowcaseSection() {
           </div>
 
           {/* Right Visual Sandbox View */}
-          <div className="lg:col-span-7 rounded-xl border border-border bg-surface-elevated/40 p-5 space-y-3.5 font-mono text-xs">
+          <div className="lg:col-span-7 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-5 space-y-3.5 font-mono text-xs">
             <div className="flex items-center justify-between border-b border-border pb-2.5">
               <span className="font-semibold text-fg uppercase tracking-wider text-[11px]">
                 TELEMETRY FEED
@@ -97,13 +97,13 @@ export function DashboardShowcaseSection() {
                   { name: 'webhooks-outbound', active: 42, delayed: 12, failed: 2, rate: '1,900/m', bar: 60 },
                   { name: 'nightly-reports', active: 2, delayed: 0, failed: 0, rate: '40/m', bar: 20 },
                 ].map((q) => (
-                  <div key={q.name} className="p-2.5 rounded-lg border border-border bg-surface space-y-1.5">
+                  <div key={q.name} className="p-2.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface space-y-1.5">
                     <div className="flex justify-between items-center text-fg text-xs font-medium">
                       <span>queue: {q.name}</span>
                       <span className="text-success">{q.rate}</span>
                     </div>
-                    <div className="w-full bg-surface-elevated rounded-full h-1 overflow-hidden">
-                      <div className="bg-fg h-full rounded-full" style={{ width: `${q.bar}%` }} />
+                    <div className="w-full bg-surface-elevated rounded-[var(--jobinn-radius-sm)] h-1 overflow-hidden">
+                      <div className="bg-fg h-full rounded-[var(--jobinn-radius-sm)]" style={{ width: `${q.bar}%` }} />
                     </div>
                     <div className="flex justify-between text-[10px] text-fg-muted">
                       <span>Active: {q.active}</span>
@@ -123,7 +123,7 @@ export function DashboardShowcaseSection() {
                   { id: 'worker-eu-central-1', status: 'Online', slots: '16/32', cpu: '18%' },
                   { id: 'worker-gpu-node-01', status: 'Online', slots: '8/8', cpu: '92%' },
                 ].map((w) => (
-                  <div key={w.id} className="p-2.5 rounded-lg border border-border bg-surface space-y-1">
+                  <div key={w.id} className="p-2.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface space-y-1">
                     <div className="flex justify-between items-center font-medium text-fg text-xs">
                       <span className="truncate">{w.id}</span>
                       <span className="text-success text-[10px]">✓</span>
@@ -137,7 +137,7 @@ export function DashboardShowcaseSection() {
 
             {activeTab.id === 'failures' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-lg border border-danger/30 bg-danger/5 space-y-2 text-danger">
+                <div className="p-3 rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-danger/5 space-y-2 text-danger">
                   <div className="flex justify-between items-center font-semibold text-xs">
                     <span>job_88192: webhook.dispatch</span>
                     <span className="text-[10px] uppercase border border-danger/30 px-1 rounded">

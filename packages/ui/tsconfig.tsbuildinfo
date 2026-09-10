@@ -1,1 +1,1 @@
-{"root":["./src/badge.tsx","./src/button.tsx","./src/card.tsx","./src/emptystate.tsx","./src/pageheader.tsx","./src/skeleton.tsx","./src/statusbadge.tsx","./src/index.ts","./src/ui.test.ts"],"version":"5.9.3"}
+{"root":["./src/badge.tsx","./src/button.tsx","./src/card.tsx","./src/dialog.tsx","./src/emptystate.tsx","./src/input.tsx","./src/metriccard.tsx","./src/pageframe.tsx","./src/pageheader.tsx","./src/skeleton.tsx","./src/statusbadge.tsx","./src/table.tsx","./src/tabs.tsx","./src/index.ts","./src/ui.test.ts"],"version":"5.9.3"}

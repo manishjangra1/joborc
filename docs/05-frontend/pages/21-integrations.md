@@ -1,25 +1,25 @@
-# JOBINN-P6-21 — Integrations
+# JOBINN-P6-21 — Webhooks
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-21` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Revised — MVP IA 2026-09-10** (Integrations → Webhooks) |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Route** | `/integrations` |
-| **SideNav id** | `integrations` |
-| **Depends on** | P5 Card policy (integration cards **allowed**), P4 webhooks/integrations when published, Ash & Lime |
-| **Visual** | **Ash & Lime** — **integration catalog Cards** (16px); connect Drawer/Modal |
-| **Build order** | **#17** |
+| **Route** | `/app/webhooks` |
+| **SideNav id** | `webhooks` |
+| **Nav group** | Manage |
+| **Depends on** | P5 Card policy (webhook endpoint surfaces **allowed**), [`../../04-backend/notifications/api.md`](../../04-backend/notifications/api.md), Ash & Lime |
+| **Visual** | **Ash & Lime** — border-first cards **none/sm**; opaque surfaces; **no glass** |
+| **Build order** | **#14** |
+| **Supersedes** | Former Integrations catalog at `/integrations` |
 
 ---
 
 ## 1. Purpose
 
-**Integrations** is the catalog of outbound/inbound connections (Slack, webhooks, GitHub, Datadog, etc. as productized). Operators browse available integrations, see connected status, and configure via Drawer — using **allowed integration Cards** under Ash & Lime (not job card grids).
-
-MVP may soft-gate unreleased tiles with “Coming soon” while webhook MVP ships first.
+**Webhooks** is the Manage screen for outbound webhook endpoints and org notification preferences. Operators list endpoints, create/rotate secrets, inspect deliveries, and toggle email notification preferences — bound only to published `/v1` notifications APIs. This **replaces** the former Integrations catalog (Slack/GitHub/Datadog tiles); do not invent marketplace features without backend.
 
 ---
 
@@ -27,18 +27,18 @@ MVP may soft-gate unreleased tiles with “Coming soon” while webhook MVP ship
 
 | ID | Goal | Signal |
 |----|------|--------|
-| I-G1 | Catalog scan via Cards | Card grid |
-| I-G2 | Connected vs available states | Badge |
-| I-G3 | Configure in Drawer | Form RHF+Zod |
-| I-G4 | No secrets echoed after save | mask |
-| I-G5 | Entitlement honesty | Banner |
+| W-G1 | List webhook endpoints (cursor) | Table or bordered list |
+| W-G2 | Create / patch / delete endpoint | Drawer + ConfirmDialog |
+| W-G3 | Show secret once on create/rotate | Modal; never re-fetch full secret |
+| W-G4 | Delivery history + replay when API allows | Nested table / Drawer |
+| W-G5 | Notification preferences (email toggles) | Form → PUT preferences |
 
 ---
 
 ## 3. Scope
 
-**In:** catalog, search, connect/disconnect, webhook URL rotate, states.  
-**Out:** Building arbitrary Zapier clones; OAuth provider sprawl without P4; job tables on this page.
+**In:** webhook-endpoints CRUD + rotate-secret + deliveries (+ replay); notification-preferences GET/PUT; states.  
+**Out:** Slack/GitHub/Datadog OAuth “integration catalog”; Zapier clones; inventing providers without P4.
 
 ---
 
@@ -46,12 +46,13 @@ MVP may soft-gate unreleased tiles with “Coming soon” while webhook MVP ship
 
 | ID | Req | P |
 |----|-----|---|
-| I-FR-01 | Card grid: name, description, status, action | P0 |
-| I-FR-02 | Search/filter category | P1 |
-| I-FR-03 | Connect Drawer | P0 |
-| I-FR-04 | Disconnect ConfirmDialog | P0 |
-| I-FR-05 | Secrets show-once / masked | P0 |
-| I-FR-06 | Coming soon tiles disabled | P1 |
+| W-FR-01 | List endpoints with URL, enabled, last4 secret | P0 |
+| W-FR-02 | Create endpoint Drawer (URL, filters, enabled) | P0 |
+| W-FR-03 | Rotate secret → show-once Modal | P0 |
+| W-FR-04 | Delete ConfirmDialog | P0 |
+| W-FR-05 | Deliveries list + optional replay | P1 |
+| W-FR-06 | Notification preferences section | P0 |
+| W-FR-07 | Secrets never in JS storage / localStorage | P0 |
 
 ---
 
@@ -60,22 +61,26 @@ MVP may soft-gate unreleased tiles with “Coming soon” while webhook MVP ship
 ```text
 PageFrame
   Breadcrumb / Title / Description
-  Primary Actions: Docs
-  Filters: Search + category
-  Content: Integration Card grid
-Drawer configure
+  Primary Actions: Create endpoint
+  Content:
+    - Webhook endpoints Table (or bordered cards none/sm)
+    - Notification preferences Form
+Drawer create/edit
+Modal secret reveal (once)
+ConfirmDialog delete
+Drawer deliveries (optional)
 ```
 
-**ADR-P6-21-001** — Cards allowed for integrations (P5-10).  
-**ADR-P6-21-002** — One Card skin; no vendor-colored glow borders.
+**ADR-P6-21-001** — Webhooks replaces Integrations; route `/app/webhooks`.  
+**ADR-P6-21-002** — Surfaces use Card/panel at radius none/sm; no vendor glow; no glass.
 
 ---
 
 ## 6. Folder Structure
 
 ```text
-app/(app)/integrations/page.tsx
-features/integrations/components/{IntegrationCard,IntegrationDrawer}.tsx
+app/(app)/webhooks/page.tsx
+features/webhooks/components/{EndpointTable,EndpointDrawer,SecretRevealModal,PreferencesForm}.tsx
 ```
 
 ---
@@ -83,20 +88,21 @@ features/integrations/components/{IntegrationCard,IntegrationDrawer}.tsx
 ## 7. Component Hierarchy
 
 ```text
-IntegrationsPage
+WebhooksPage
 ├── PageFrame
-│   ├── Filters
-│   └── IntegrationCard × N
-│       ├── Title / Subtitle / Badge
-│       └── Button Connect | Manage
-└── Drawer + FormField + ConfirmDialog
+│   ├── Primary Actions → Create
+│   ├── EndpointTable | EndpointCard × N (none/sm)
+│   └── PreferencesForm
+├── Drawer + FormField
+├── SecretRevealModal
+└── ConfirmDialog
 ```
 
 ---
 
 ## 8. Data Flow
 
-`GET` integrations catalog + connections; `POST/PATCH/DELETE` connection via BFF.
+BFF → `/v1/organizations/{orgId}/webhook-endpoints` (+ nested deliveries/replay) and `/v1/organizations/{orgId}/notification-preferences`.
 
 ---
 
@@ -105,12 +111,16 @@ IntegrationsPage
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant P as Integrations
+  participant P as Webhooks
   participant A as /v1
-  U->>P: Connect Slack
-  P->>A: POST connection
-  A-->>P: connected
-  P-->>U: Toast + Badge
+  U->>P: Create endpoint
+  P->>A: POST .../webhook-endpoints
+  A-->>P: endpoint + secret (once)
+  P-->>U: SecretReveal Modal + Toast
+  U->>P: Edit notification prefs
+  P->>A: PUT .../notification-preferences
+  A-->>P: 200
+  P-->>U: Toast
 ```
 
 ---
@@ -119,9 +129,11 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  F[Filters]
-  G[Card grid 1-2-3]
-  F --> G
+  A[Primary: Create endpoint]
+  T[Endpoints table]
+  Pref[Notification preferences]
+  A --> T
+  T --> Pref
 ```
 
 ---
@@ -135,13 +147,17 @@ N/A.
 ## 12. Interfaces
 
 ```ts
-export interface IntegrationCardVM {
+export interface WebhookEndpointVM {
   id: string;
-  name: string;
-  description: string;
-  category: string;
-  status: "available" | "connected" | "error" | "coming_soon";
-  iconKey: string; // Lucide registry key
+  url: string;
+  enabled: boolean;
+  secretLast4: string;
+  filtersSummary?: string;
+}
+
+export interface NotificationPreferencesVM {
+  // fields per P4 notification-preferences DTO
+  [key: string]: boolean | string | undefined;
 }
 ```
 
@@ -149,60 +165,74 @@ export interface IntegrationCardVM {
 
 ## 13. API Design
 
-Cite P4 integrations/webhooks when published; until then UI soft-gates writers.
+| Need | Endpoint (P4 notifications) |
+|------|------------------------------|
+| List / create | `GET/POST /v1/organizations/{orgId}/webhook-endpoints` |
+| Get / patch / delete | `GET/PATCH/DELETE .../webhook-endpoints/{id}` |
+| Rotate secret | `POST .../webhook-endpoints/{id}/rotate-secret` |
+| Deliveries | `GET .../webhook-endpoints/{id}/deliveries` |
+| Replay delivery | `POST .../deliveries/{deliveryId}/replay` |
+| Preferences | `GET/PUT /v1/organizations/{orgId}/notification-preferences` |
+
+Cite [`../../04-backend/notifications/api.md`](../../04-backend/notifications/api.md). Do not invent extra providers.
 
 ---
 
 ## 14. Events
 
-Toast on connect; entitlement Banner.
+Toast on create/rotate/delete/prefs save; entitlement Banner if soft-gated.
 
 ---
 
 ## 15. Security
 
-Session; CSRF; never persist webhook secrets in JS storage; audit server-side.
+Session; CSRF on mutations; secret show-once only; never persist webhook secrets in JS storage; audit server-side.
 
 ---
 
 ## 16. Performance
 
-Static catalog + light connection fetch.
+Cursor list; lazy-load deliveries Drawer.
 
 ---
 
 ## 17. Testing
 
-Connect validation, mask secrets, coming soon, empty search.
+Create validation, secret once, rotate, delete, prefs PUT, empty list, permission denied.
 
 ---
 
 ## 18. Future Expansion
 
-Custom webhook templates; marketplace.
+Optional ping/test event when P4 publishes; marketplace integrations only with real backends.
 
 ---
 
 ## 19. Implementation Order
 
-Build **#17** after API Keys (#16).
+Build **#14** after Metrics (#13), before API Keys (#15).
 
 ---
 
 ## 20. Layout
 
-PageFrame; Card radius 16; grid responsive.
+PageFrame; cards/panels radius **none/sm**; border-first; no glass.
 
 ---
 
 ## 21. States
 
-Loading skeletons; empty catalog (rare); error; offline; permission; no-results filter; realtime N/A.
+Loading skeletons; empty endpoints; error; offline; permission; no-results filter; realtime N/A.
 
 ---
 
 ## 22–25. Checklist
 
-Integration cards OK; jobs not here; Ash & Lime; session secrets handling; build #17.
+- [ ] Route `/app/webhooks`; SideNav `webhooks` under Manage  
+- [ ] Bound only to webhook-endpoints + notification-preferences  
+- [ ] No Integrations catalog / OAuth provider tiles  
+- [ ] Secrets show-once; session auth  
+- [ ] Low-radius; no glass  
+- [ ] Build #14  
 
 **End of P6-21.**

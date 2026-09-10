@@ -22,6 +22,7 @@
 | Neutrals | Monochrome ash / graphite |
 | Brand | Neon-lime `#D9FF3F` (semantic tokens only in UI code) |
 | Type | Inter + JetBrains Mono |
+| Radius | **Border-first, low-radius** — cards `none`/`sm` (0–4px); controls `sm`/`md` (4–8px); scale none/4/8/8/12/999; **no glassmorphism / backdrop-blur** |
 | Stack bridge | `@jobinn/tokens` → Tailwind + shadcn/ui CSS vars → `@jobinn/ui` |
 | App | Next.js App Router, TanStack Query/Table, RHF+Zod, Recharts, Lucide, Framer Motion, next-themes |
 
@@ -49,7 +50,7 @@ These architecture ADRs are **unchanged** by the visual redesign:
 | ADR-DASH-004 | Session cookies in browser; API keys for SDK only |
 | ADR-DASH-005 | Presentation-only UI; policies server-side |
 
-UI label **Retry** still maps to `POST .../replay` (P6 ADR). Cards are allowed for metrics / queue tiles / integrations; jobs remain tables.
+UI label **Retry** still maps to `POST .../replay` (P6 ADR). Cards are allowed for metrics / queue tiles / webhooks / settings at **none/sm** radius (border-first; **no glass**); jobs remain tables.
 
 ---
 
@@ -80,5 +81,6 @@ UI label **Retry** still maps to `POST .../replay` (P6 ADR). Cards are allowed f
 - [x] ADR-VIS-002 named and dated 2026-09-10  
 - [x] Ink & Signal explicitly superseded  
 - [x] P2-09 security/auth/API-first ADRs preserved  
+- [x] Low-radius / no-glass note (cards none/sm; controls 4–8px)  
 - [x] Pointers to gate, tokens, components, pages  
 - [x] Documentation only  

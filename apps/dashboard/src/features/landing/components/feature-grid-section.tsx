@@ -21,7 +21,7 @@ export function FeatureGridSection() {
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* BENTO CARD 1: Distributed Queue Engine (Spans 2 cols) */}
-        <div className="md:col-span-2 rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="md:col-span-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -40,7 +40,7 @@ export function FeatureGridSection() {
           </div>
 
           {/* Micro Visualizer */}
-          <div className="mt-6 rounded-xl border border-border bg-surface-elevated/40 p-4 font-mono text-xs space-y-3">
+          <div className="mt-6 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-4 font-mono text-xs space-y-3">
             <div className="flex justify-between items-center text-[11px] text-fg-muted border-b border-border/60 pb-2">
               <span>ACTIVE PARTITION CONCURRENCY</span>
               <span className="text-success font-medium">✓ 14 QUEUES OPTIMAL</span>
@@ -63,7 +63,7 @@ export function FeatureGridSection() {
         </div>
 
         {/* BENTO CARD 2: Smart Retries & DLQ (Spans 1 col) */}
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -81,7 +81,7 @@ export function FeatureGridSection() {
             </p>
           </div>
 
-          <div className="mt-6 rounded-xl border border-border bg-surface-elevated/40 p-3 font-mono text-xs space-y-1.5">
+          <div className="mt-6 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs space-y-1.5">
             <div className="text-[10px] text-fg-muted">BACKOFF ALGORITHM</div>
             <div className="text-fg font-medium text-[11px] font-mono">
               t = min(max_ms, base * 2^attempt + jitter)
@@ -91,7 +91,7 @@ export function FeatureGridSection() {
         </div>
 
         {/* BENTO CARD 3: Distributed Scheduler (Spans 1 col) */}
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -109,7 +109,7 @@ export function FeatureGridSection() {
             </p>
           </div>
 
-          <div className="mt-6 rounded-xl border border-border bg-surface-elevated/40 p-3 font-mono text-xs space-y-1.5">
+          <div className="mt-6 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs space-y-1.5">
             <div className="text-[10px] text-fg-muted">CRON LEASE LOCK</div>
             <div className="text-fg font-medium text-[11px]">0 2 * * * (daily-sync)</div>
             <div className="text-[10px] text-success">✓ Raft Consensus Master-Elect</div>
@@ -117,7 +117,7 @@ export function FeatureGridSection() {
         </div>
 
         {/* BENTO CARD 4: DAG Workflow Orchestration (Spans 2 cols) */}
-        <div className="md:col-span-2 rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="md:col-span-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -160,7 +160,7 @@ export function FeatureGridSection() {
         </div>
 
         {/* BENTO CARD 5: Worker Fleet Management (Spans 1 col) */}
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -178,7 +178,7 @@ export function FeatureGridSection() {
             </p>
           </div>
 
-          <div className="mt-6 rounded-xl border border-border bg-surface-elevated/40 p-3 font-mono text-xs space-y-1">
+          <div className="mt-6 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs space-y-1">
             <div className="flex justify-between text-[11px] text-fg">
               <span>Fleet Online</span>
               <span className="text-success">64 Nodes</span>
@@ -191,7 +191,7 @@ export function FeatureGridSection() {
         </div>
 
         {/* BENTO CARD 6: Structured Logs & Telemetry (Spans 2 cols) */}
-        <div className="md:col-span-2 rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
+        <div className="md:col-span-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col justify-between shadow-card hover:border-border-strong transition-colors">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-mono uppercase tracking-widest text-fg-muted font-semibold">
@@ -210,15 +210,15 @@ export function FeatureGridSection() {
           </div>
 
           {/* Micro Log stream */}
-          <div className="mt-6 rounded-xl border border-border bg-[#111111] p-3 font-mono text-[11px] text-[#D1D5DB] space-y-1 overflow-x-auto">
-            <div className="text-[#9CA3AF]">
-              <span className="text-[#6B7280]">14:02:11.412</span> [info] [job:88a101] claimed by worker:us-east-1a
+          <div className="mt-6 rounded-[var(--jobinn-radius-sm)] border border-border bg-fg p-3 font-mono text-[11px] text-fg-inverse/80 space-y-1 overflow-x-auto">
+            <div className="text-fg-inverse/60">
+              <span className="text-fg-inverse/50">14:02:11.412</span> [info] [job:88a101] claimed by worker:us-east-1a
             </div>
-            <div className="text-[#9CA3AF]">
-              <span className="text-[#6B7280]">14:02:11.554</span> [info] [job:88a101] execution completed in 142ms
+            <div className="text-fg-inverse/60">
+              <span className="text-fg-inverse/50">14:02:11.554</span> [info] [job:88a101] execution completed in 142ms
             </div>
             <div className="text-success">
-              <span className="text-[#6B7280]">14:02:11.555</span> [ack] state committed to raft log partition #0
+              <span className="text-fg-inverse/50">14:02:11.555</span> [ack] state committed to raft log partition #0
             </div>
           </div>
         </div>

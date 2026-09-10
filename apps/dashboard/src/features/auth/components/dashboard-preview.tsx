@@ -1,22 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Activity, Clock, Layers, RotateCcw, Terminal, Cpu } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
 
+const THROUGHPUT = 4820;
+
 export function DashboardPreview() {
   const [activeTab, setActiveTab] = useState<'queues' | 'workers' | 'logs'>('queues');
-  const [throughput, setThroughput] = useState(4820);
   const [replayedJobs, setReplayedJobs] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const delta = Math.floor(Math.random() * 21) - 10;
-      setThroughput((prev) => prev + delta);
-    }, 2800);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleReplay = (id: string) => {
     setReplayedJobs((prev) => ({ ...prev, [id]: true }));
@@ -28,9 +21,9 @@ export function DashboardPreview() {
   return (
     <div className="w-full h-full flex flex-col justify-between py-2 select-none">
       {/* Real Infrastructure Dashboard Window */}
-      <div className="my-auto w-full max-w-[620px] mx-auto rounded-xl border border-border bg-surface shadow-[0_16px_40px_rgba(0,0,0,0.06)] overflow-hidden">
+      <div className="my-auto w-full max-w-[620px] mx-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-[0_16px_40px_rgba(0,0,0,0.06)] overflow-hidden">
         {/* Window Chrome */}
-        <div className="flex h-9 items-center justify-between border-b border-border bg-surface-elevated/80 px-3.5">
+        <div className="flex h-9 items-center justify-between border-b border-border bg-surface-elevated px-3.5">
           <div className="flex items-center gap-1.5">
             <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
             <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
@@ -84,23 +77,23 @@ export function DashboardPreview() {
         </div>
 
         {/* Panel Content */}
-        <div className="p-3.5 space-y-3 bg-bg/40 font-sans">
+        <div className="p-3.5 space-y-3 bg-bg font-sans">
           {/* Metrics ribbon */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-lg border border-border bg-surface p-2.5">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2.5">
               <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                 <span>Throughput</span>
                 <Activity className="h-3 w-3 text-fg-muted" />
               </div>
               <div className="mt-0.5 flex items-baseline gap-1">
                 <span className="text-base font-bold font-mono text-fg">
-                  {throughput.toLocaleString()}
+                  {THROUGHPUT.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-fg-muted font-mono">/s</span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-surface p-2.5">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2.5">
               <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                 <span>Backlog</span>
                 <Layers className="h-3 w-3 text-fg-muted" />
@@ -111,7 +104,7 @@ export function DashboardPreview() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-surface p-2.5">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2.5">
               <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                 <span>P99 Latency</span>
                 <Clock className="h-3 w-3 text-fg-muted" />
@@ -125,8 +118,8 @@ export function DashboardPreview() {
 
           {/* Tab Views */}
           {activeTab === 'queues' && (
-            <div className="rounded-lg border border-border bg-surface overflow-hidden">
-              <div className="flex items-center justify-between border-b border-border bg-surface-elevated/60 px-3 py-1 text-[10px] font-mono text-fg-muted">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-3 py-1 text-[10px] font-mono text-fg-muted">
                 <span>ACTIVE EXECUTIONS</span>
                 <span className="text-success">✓ STREAM CONNECTED</span>
               </div>
@@ -168,7 +161,7 @@ export function DashboardPreview() {
                 ].map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-2 hover:bg-surface-elevated/40 transition-colors"
+                    className="flex items-center justify-between p-2 hover:bg-surface-elevated transition-colors"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <StatusBadge status={item.status} />
@@ -211,7 +204,7 @@ export function DashboardPreview() {
           )}
 
           {activeTab === 'workers' && (
-            <div className="rounded-lg border border-border bg-surface p-3 space-y-2">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3 space-y-2">
               <div className="flex items-center justify-between text-[10px] font-mono text-fg-muted">
                 <span>CONNECTED FLEET (12 NODES)</span>
                 <span className="text-success text-[9px]">✓ HEALTHY</span>
@@ -223,7 +216,7 @@ export function DashboardPreview() {
                   { id: 'worker-eu-west-1a', concurrency: '16/32', cpu: '22%' },
                   { id: 'worker-gpu-pool-01', concurrency: '8/8', cpu: '89%' },
                 ].map((w) => (
-                  <div key={w.id} className="rounded-md border border-border p-2 bg-surface-elevated/40">
+                  <div key={w.id} className="rounded-md border border-border p-2 bg-surface-elevated">
                     <div className="flex items-center justify-between text-fg text-[11px] font-medium">
                       <span className="truncate">{w.id}</span>
                       <span className="text-[9px] text-success">✓</span>
@@ -239,7 +232,7 @@ export function DashboardPreview() {
           )}
 
           {activeTab === 'logs' && (
-            <div className="rounded-lg border border-border bg-surface-elevated/80 p-2.5 font-mono text-[10px] space-y-1 text-fg-secondary">
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-2.5 font-mono text-[10px] space-y-1 text-fg-secondary">
               <div className="flex justify-between text-fg-muted border-b border-border pb-1">
                 <span>LIVE LOG STREAM</span>
                 <span className="text-[9px]">4.2ms poll</span>
@@ -255,7 +248,7 @@ export function DashboardPreview() {
         </div>
 
         {/* Bottom Quick Status Bar */}
-        <div className="flex items-center justify-between border-t border-border bg-surface-elevated/60 px-3.5 py-1.5 text-[10px] font-mono text-fg-secondary">
+        <div className="flex items-center justify-between border-t border-border bg-surface-elevated px-3.5 py-1.5 text-[10px] font-mono text-fg-secondary">
           <div className="flex items-center gap-1.5 text-fg-muted">
             <span className="text-success font-bold">✓</span>
             <span>Raft consensus synchronized • 0 lag</span>

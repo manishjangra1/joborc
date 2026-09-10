@@ -20,7 +20,7 @@ export function TrustSection() {
             return (
               <div
                 key={cat.name}
-                className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-3.5 text-left transition-colors duration-150 hover:border-border-strong"
+                className="group flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 text-left transition-colors duration-150 hover:border-border-strong"
               >
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-surface-elevated border border-border text-fg-secondary group-hover:text-fg transition-colors">

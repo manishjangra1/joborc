@@ -1,18 +1,20 @@
 # JOBINN-P6-09 — Workflows & Workflow Details
 
+> **CUT — deferred.** No workflow-engine backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` workflows exist.
+
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-09` |
 | **Phase** | 6 — Frontend Screens |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Routes** | `/workflows` (list); `/workflows/[workflowId]` (**Workflow Details** — build order **#10**) |
-| **SideNav id** | `workflows` |
+| **Routes** | `/workflows` (list); `/workflows/[workflowId]` — **not shipped** |
+| **SideNav id** | `workflows` (removed from nav) |
 | **Visual** | **Ash & Lime** — list Table; details PageFrame + run Table; builder separate |
 | **Depends on** | P4 workflow-engine, [`11-workflow-builder.md`](./11-workflow-builder.md) |
 | **Auth** | Session cookie only |
-| **Build order** | List with Builder wave; **Details = #10** |
+| **Build order** | **Not in §19** (cut) |
 
 ---
 

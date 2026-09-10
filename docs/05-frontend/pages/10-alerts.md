@@ -1,18 +1,20 @@
 # JOBINN-P6-10 — Alerts
 
+> **CUT — deferred.** No alerts API backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` alerts exist.
+
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-10` |
 | **Phase** | 6 — Frontend Screens |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Route** | `/alerts` |
-| **SideNav id** | `alerts` |
+| **Route** | `/alerts` — **not shipped** |
+| **SideNav id** | `alerts` (removed from nav) |
 | **Visual** | **Ash & Lime** — inbox Table + rule Cards/Drawer; MetricCards for open counts |
 | **Depends on** | P5 patterns, P4 alerts when published, Overview activity deep-link |
 | **Auth** | Session cookie only |
-| **Build order** | **#15** |
+| **Build order** | **Not in §19** (cut) |
 
 ---
 

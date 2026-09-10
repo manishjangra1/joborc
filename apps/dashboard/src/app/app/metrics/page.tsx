@@ -1,107 +1,158 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/ui/page-header';
 import { MetricCard } from '@/components/ui/metric-card';
-import { ThroughputChart } from '@/components/charts/throughput-chart';
-import { NoOrganizationState } from '@/components/ui/no-organization-state';
-import { pageCopy } from '@/config/copy';
-import { jobsApi, queuesApi, workersApi, metricsApi } from '@/lib/api';
-import { useTenant } from '@/components/providers/tenant-provider';
-import { formatDurationMs, formatNumber } from '@/lib/format';
-import type { MetricPoint, OverviewMetrics } from '@/types/models';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { ThroughputChart } from '@/components/charts/throughput-chart';
+import { pageCopy } from '@/config/copy';
+import { ApiError, metricsApi } from '@/lib/api';
+import { useTenant } from '@/components/providers/tenant-provider';
+import { formatNumber, formatRelativeTime } from '@/lib/format';
+import type { MetricPoint } from '@/types/models';
+import { Activity, Loader2, Plus, RefreshCw } from 'lucide-react';
+
+type UsageSummary = {
+  periodStart?: string;
+  periodEnd?: string;
+  granularity?: string;
+  dimensions?: Record<string, unknown>;
+  series?: Record<string, Array<{ bucketStart: string; quantity: number }>>;
+};
+
+type ExportRow = {
+  id: string;
+  status?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  granularity?: string;
+  downloadUrl?: string | null;
+  createdAt?: string;
+  errorMessage?: string | null;
+};
+
+function extractSeries(usage: UsageSummary | null | undefined): MetricPoint[] {
+  const series = usage?.series;
+  if (!series || typeof series !== 'object') return [];
+
+  const preferred =
+    series.executions ||
+    series.throughput ||
+    series.jobs ||
+    Object.values(series).find((v) => Array.isArray(v) && v.length > 0);
+
+  if (!Array.isArray(preferred) || preferred.length === 0) return [];
+
+  const failures = Array.isArray(series.failures) ? series.failures : [];
+
+  return preferred.map((point, index) => {
+    const t = point.bucketStart
+      ? new Date(point.bucketStart).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : String(index);
+    return {
+      t,
+      throughput: Number(point.quantity) || 0,
+      failures: Number(failures[index]?.quantity) || 0,
+    };
+  });
+}
+
+function flattenDimensions(dimensions?: Record<string, unknown>): Array<{ key: string; value: string }> {
+  if (!dimensions) return [];
+  const rows: Array<{ key: string; value: string }> = [];
+
+  for (const [key, value] of Object.entries(dimensions)) {
+    if (value == null) continue;
+    if (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') {
+      rows.push({ key, value: String(value) });
+      continue;
+    }
+    if (typeof value === 'object' && !Array.isArray(value)) {
+      for (const [nestedKey, nestedValue] of Object.entries(value as Record<string, unknown>)) {
+        if (typeof nestedValue === 'number' || typeof nestedValue === 'string') {
+          rows.push({ key: `${key}.${nestedKey}`, value: String(nestedValue) });
+        }
+      }
+    }
+  }
+
+  return rows;
+}
 
 export default function MetricsPage() {
-  const { activeOrg, activeProject, projects, isLoading: tenantLoading } = useTenant();
-  const [metrics, setMetrics] = useState<OverviewMetrics>({
-    jobsPerMin: 0,
-    queueCount: 0,
-    failures: 0,
-    workersOnline: 0,
-    avgRuntimeMs: 0,
-    totalJobsToday: 0,
-    uptimePercentage: 100,
-    retryRate: 0,
-    p95LatencyMs: 0,
-    successRate: 100,
+  const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
+  const queryClient = useQueryClient();
+  const orgId = activeOrg?.id;
+  const projectId = activeProject?.id;
+
+  const [exportForm, setExportForm] = useState({
+    periodStart: new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10),
+    periodEnd: new Date().toISOString().slice(0, 10),
+    granularity: 'day' as 'hour' | 'day',
   });
-  const [series, setSeries] = useState<MetricPoint[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
-  const fetchMetrics = useCallback(async () => {
-    if (!activeOrg?.id) {
-      setSeries([]);
-      return;
-    }
+  const usageQuery = useQuery({
+    queryKey: ['metrics-usage', orgId, projectId],
+    enabled: Boolean(orgId && projectId),
+    queryFn: async () => {
+      const res = await metricsApi.getOverview({ orgId: orgId!, projectId: projectId! });
+      return res as UsageSummary;
+    },
+  });
 
-    const targetProjectIds = activeProject ? [activeProject.id] : projects.map((p) => p.id);
-    if (targetProjectIds.length === 0) {
-      setSeries([]);
-      return;
-    }
+  const exportsQuery = useQuery({
+    queryKey: ['metrics-exports', orgId],
+    enabled: Boolean(orgId),
+    queryFn: async () => {
+      const rows = await metricsApi.listExports(orgId!);
+      return rows as ExportRow[];
+    },
+  });
 
-    try {
-      setIsLoading(true);
-
-      const fetchResults = await Promise.all(
-        targetProjectIds.map(async (projectId) => {
-          const tenant = { orgId: activeOrg.id, projectId };
-          const [jobsRes, queuesRes, workersRes, metricsRes] = await Promise.all([
-            jobsApi.list({ ...tenant, limit: 50 }).catch(() => ({ items: [] })),
-            queuesApi.list(tenant).catch(() => []),
-            workersApi.list(tenant).catch(() => []),
-            metricsApi.getOverview(tenant).catch(() => null),
-          ]);
-          return { jobsRes, queuesRes, workersRes, metricsRes };
-        })
-      );
-
-      const jobs = fetchResults.flatMap((r) => r.jobsRes?.items || (Array.isArray(r.jobsRes) ? r.jobsRes : []));
-      const queues = fetchResults.flatMap((r) => Array.isArray(r.queuesRes) ? r.queuesRes : (r.queuesRes as any)?.items || []);
-      const workers = fetchResults.flatMap((r) => Array.isArray(r.workersRes) ? r.workersRes : (r.workersRes as any)?.items || []);
-
-      const totalProcessing = queues.reduce((acc: number, q: any) => acc + (q.processing || q.active || 0), 0);
-      const totalFailed = jobs.filter((j: any) => j.status === 'failed').length;
-      const onlineWorkers = workers.filter((w: any) => w.status === 'online').length;
-
-      setMetrics({
-        jobsPerMin: totalProcessing * 4,
-        queueCount: queues.length,
-        failures: totalFailed,
-        workersOnline: onlineWorkers,
-        avgRuntimeMs: 120,
-        totalJobsToday: jobs.length,
-        uptimePercentage: 99.99,
-        retryRate: totalFailed > 0 ? Number(((totalFailed / Math.max(1, jobs.length)) * 100).toFixed(1)) : 0,
-        p95LatencyMs: 45,
-        successRate: jobs.length > 0 ? Number((((jobs.length - totalFailed) / jobs.length) * 100).toFixed(1)) : 100,
+  const startExportMutation = useMutation({
+    mutationFn: async () => {
+      if (!orgId) throw new ApiError('Organization is required', 400);
+      return metricsApi.startExport(orgId, {
+        periodStart: new Date(exportForm.periodStart).toISOString(),
+        periodEnd: new Date(exportForm.periodEnd).toISOString(),
+        granularity: exportForm.granularity,
+        projectId: projectId ?? null,
       });
+    },
+    onSuccess: () => {
+      setExportError(null);
+      void queryClient.invalidateQueries({ queryKey: ['metrics-exports', orgId] });
+    },
+    onError: (err: unknown) => {
+      setExportError(err instanceof ApiError ? err.userMessage : 'Failed to start export');
+    },
+  });
 
-      const now = Date.now();
-      const points: MetricPoint[] = Array.from({ length: 12 }).map((_, i) => {
-        const time = new Date(now - (11 - i) * 60000);
-        return {
-          t: `${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}`,
-          throughput: Math.max(0, totalProcessing * (1 + Math.sin(i) * 0.2)),
-          failures: i % 4 === 0 ? totalFailed : 0,
-          latencyP50: 30 + (i % 3) * 5,
-          latencyP95: 65 + (i % 2) * 8,
-          latencyP99: 95 + (i % 4) * 6,
-        };
-      });
-      setSeries(points);
-    } catch {
-      // ignore
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeOrg?.id, activeProject, projects]);
-
-  useEffect(() => {
-    fetchMetrics();
-  }, [fetchMetrics]);
+  const chartSeries = useMemo(() => extractSeries(usageQuery.data), [usageQuery.data]);
+  const dimensionRows = useMemo(
+    () => flattenDimensions(usageQuery.data?.dimensions),
+    [usageQuery.data],
+  );
 
   if (tenantLoading) {
     return (
@@ -111,9 +162,17 @@ export default function MetricsPage() {
     );
   }
 
-  if (!activeOrg) {
-    return <NoOrganizationState />;
+  if (!orgId || !projectId) {
+    return (
+      <EmptyState
+        icon={<Activity className="h-8 w-8" />}
+        title={!orgId ? 'Select an organization' : 'Select a project'}
+        description="Project metrics require both an organization and a project."
+      />
+    );
   }
+
+  const executions = Number(usageQuery.data?.dimensions?.executions ?? NaN);
 
   return (
     <>
@@ -128,38 +187,216 @@ export default function MetricsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchMetrics}
-            disabled={isLoading}
-            className="flex items-center gap-2"
+            onClick={() => {
+              void usageQuery.refetch();
+              void exportsQuery.refetch();
+            }}
+            disabled={usageQuery.isFetching || exportsQuery.isFetching}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${
+                usageQuery.isFetching || exportsQuery.isFetching ? 'animate-spin' : ''
+              }`}
+            />
+            Refresh
           </Button>
         }
       />
-      {isLoading && series.length === 0 ? (
+
+      {usageQuery.isLoading ? (
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
         </div>
+      ) : usageQuery.isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">
+              {usageQuery.error instanceof ApiError
+                ? usageQuery.error.userMessage
+                : 'Failed to load metrics'}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => void usageQuery.refetch()}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
-        <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard label="Jobs / min" value={formatNumber(metrics.jobsPerMin)} />
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard
-              label="Failures"
-              value={formatNumber(metrics.failures)}
-              tone={metrics.failures > 0 ? 'danger' : 'default'}
+              label="Executions"
+              value={Number.isFinite(executions) ? formatNumber(executions) : '—'}
+              hint={
+                usageQuery.data?.periodStart && usageQuery.data?.periodEnd
+                  ? `${usageQuery.data.periodStart.slice(0, 10)} → ${usageQuery.data.periodEnd.slice(0, 10)}`
+                  : undefined
+              }
             />
-            <MetricCard
-              label="Workers online"
-              value={formatNumber(metrics.workersOnline)}
-              tone="success"
-            />
-            <MetricCard label="Avg runtime" value={formatDurationMs(metrics.avgRuntimeMs)} />
+            {dimensionRows
+              .filter((r) => r.key.startsWith('computeBuckets.'))
+              .slice(0, 3)
+              .map((row) => (
+                <MetricCard key={row.key} label={row.key.replace('computeBuckets.', '')} value={row.value} />
+              ))}
           </div>
-          <ThroughputChart data={series} title="Jobs & Telemetry Throughput" />
-        </>
+
+          {chartSeries.length > 0 ? (
+            <ThroughputChart data={chartSeries} title="Usage series" />
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Usage fields</CardTitle>
+                <p className="text-xs text-fg-muted">
+                  No time series returned by the API. Showing scalar usage fields only.
+                </p>
+              </CardHeader>
+              <CardContent className="p-0 pt-0">
+                {dimensionRows.length === 0 ? (
+                  <div className="p-5 text-sm text-fg-muted">No usage dimensions returned.</div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Field</TableHead>
+                        <TableHead>Value</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {dimensionRows.map((row) => (
+                        <TableRow key={row.key}>
+                          <TableCell className="font-mono text-xs">{row.key}</TableCell>
+                          <TableCell>{row.value}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       )}
+
+      <Card className="mt-6">
+        <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
+          <div>
+            <CardTitle>Exports</CardTitle>
+            <p className="text-xs text-fg-muted">Organization-scoped metrics export jobs.</p>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-fg">Period start</label>
+              <Input
+                type="date"
+                value={exportForm.periodStart}
+                onChange={(e) => setExportForm((f) => ({ ...f, periodStart: e.target.value }))}
+                className="rounded-[var(--jobinn-radius-sm)]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-fg">Period end</label>
+              <Input
+                type="date"
+                value={exportForm.periodEnd}
+                onChange={(e) => setExportForm((f) => ({ ...f, periodEnd: e.target.value }))}
+                className="rounded-[var(--jobinn-radius-sm)]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-fg">Granularity</label>
+              <Select
+                aria-label="Export granularity"
+                value={exportForm.granularity}
+                onValueChange={(v) =>
+                  setExportForm((f) => ({
+                    ...f,
+                    granularity: v as 'hour' | 'day',
+                  }))
+                }
+                options={[
+                  { value: 'day', label: 'Day' },
+                  { value: 'hour', label: 'Hour' },
+                ]}
+              />
+            </div>
+            <div className="flex items-end">
+              <Button
+                variant="accent"
+                size="sm"
+                className="w-full"
+                disabled={startExportMutation.isPending}
+                onClick={() => startExportMutation.mutate()}
+              >
+                {startExportMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                Start export
+              </Button>
+            </div>
+          </div>
+          {exportError ? <p className="text-xs text-danger">{exportError}</p> : null}
+
+          {exportsQuery.isLoading ? (
+            <div className="flex h-32 items-center justify-center">
+              <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+            </div>
+          ) : exportsQuery.isError ? (
+            <p className="text-sm text-danger">
+              {exportsQuery.error instanceof ApiError
+                ? exportsQuery.error.userMessage
+                : 'Failed to load exports'}
+            </p>
+          ) : (exportsQuery.data ?? []).length === 0 ? (
+            <p className="text-sm text-fg-muted">No exports yet.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Period</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead>Download</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(exportsQuery.data ?? []).map((exp) => (
+                  <TableRow key={exp.id}>
+                    <TableCell>
+                      <Badge variant="default">{exp.status || '—'}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-fg-secondary">
+                      {(exp.periodStart || '').slice(0, 10)} → {(exp.periodEnd || '').slice(0, 10)}
+                    </TableCell>
+                    <TableCell className="text-xs text-fg-muted">
+                      {exp.createdAt ? formatRelativeTime(exp.createdAt) : '—'}
+                    </TableCell>
+                    <TableCell>
+                      {exp.downloadUrl ? (
+                        <a
+                          href={exp.downloadUrl}
+                          className="text-xs text-fg underline"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open
+                        </a>
+                      ) : (
+                        <span className="text-xs text-fg-muted">
+                          {exp.errorMessage || '—'}
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

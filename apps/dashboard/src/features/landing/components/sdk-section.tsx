@@ -33,15 +33,15 @@ export function SdkSection() {
       subtitle={sdk.subheading}
       className="bg-bg"
     >
-      <div className="mx-auto max-w-5xl rounded-2xl border border-border bg-[#111111] p-5 sm:p-7 shadow-card text-[#F8F8F8]">
+      <div className="mx-auto max-w-5xl rounded-[var(--jobinn-radius-sm)] border border-border bg-fg p-5 sm:p-7 shadow-card text-fg-inverse">
         {/* Top bar: Language selector & Feature Tabs */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-border/20">
           {/* Language Selector */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-[#9AA0A6] uppercase tracking-wider mr-1">
+            <span className="text-[11px] font-mono text-fg-inverse/60 uppercase tracking-wider mr-1">
               Language:
             </span>
-            <div className="flex bg-[#1E1E1E] rounded-[6px] p-0.5 border border-border/20">
+            <div className="flex bg-fg rounded-[6px] p-0.5 border border-border/20">
               {sdk.languages.map((lang) => (
                 <button
                   key={lang.id}
@@ -51,7 +51,7 @@ export function SdkSection() {
                     'px-2.5 py-1 rounded-[4px] text-xs font-mono transition-colors cursor-pointer',
                     selectedLanguage === lang.id
                       ? 'bg-fg text-surface font-medium'
-                      : 'text-[#9AA0A6] hover:text-[#F8F8F8]'
+                      : 'text-fg-inverse/60 hover:text-fg-inverse'
                   )}
                 >
                   {lang.name}
@@ -70,8 +70,8 @@ export function SdkSection() {
                 className={cn(
                   'px-2.5 py-1 rounded-[4px] text-xs font-mono transition-colors whitespace-nowrap cursor-pointer',
                   selectedSnippet === tab.id
-                    ? 'bg-[#2A2A2A] text-[#F8F8F8] border border-border/40 font-medium'
-                    : 'text-[#9AA0A6] hover:text-[#F8F8F8]'
+                    ? 'bg-fg text-fg-inverse border border-border/40 font-medium'
+                    : 'text-fg-inverse/60 hover:text-fg-inverse'
                 )}
               >
                 {tab.label}
@@ -84,9 +84,9 @@ export function SdkSection() {
         <div className="my-3 flex items-center justify-between text-xs font-mono">
           <div>
             <span className="text-fg font-medium">{currentSnippet.title}</span>
-            <p className="text-[#9AA0A6] text-[11px] mt-0.5">{currentSnippet.description}</p>
+            <p className="text-fg-inverse/60 text-[11px] mt-0.5">{currentSnippet.description}</p>
           </div>
-          <span className="text-[10px] text-[#5F6368] font-mono hidden sm:inline">
+          <span className="text-[10px] text-fg-inverse/40 font-mono hidden sm:inline">
             ZERO DEPENDENCIES
           </span>
         </div>

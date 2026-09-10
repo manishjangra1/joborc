@@ -38,7 +38,7 @@ export function TableRow({
   return (
     <tr
       className={cn(
-        'border-b border-border transition-colors hover:bg-surface-elevated/80',
+        'border-b border-border transition-colors hover:bg-surface-elevated',
         className,
       )}
       {...props}

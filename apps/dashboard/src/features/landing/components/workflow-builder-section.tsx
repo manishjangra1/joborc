@@ -20,9 +20,9 @@ export function WorkflowBuilderSection() {
       eyebrow="WORKFLOW ORCHESTRATION"
       title={workflowBuilder.headline}
       subtitle={workflowBuilder.subheading}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-card overflow-hidden">
+      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-8 shadow-card overflow-hidden">
         {/* Visual DAG Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between pb-3 border-b border-border text-xs font-mono text-fg-secondary">
@@ -45,7 +45,7 @@ export function WorkflowBuilderSection() {
                     type="button"
                     onClick={() => setSelectedStepId(step.id)}
                     className={cn(
-                      'flex flex-col text-left rounded-xl border p-3.5 min-w-[190px] flex-1 transition-all cursor-pointer',
+                      'flex flex-col text-left rounded-[var(--jobinn-radius-sm)] border p-3.5 min-w-[190px] flex-1 transition-all cursor-pointer',
                       isSelected
                         ? 'border-fg bg-surface-elevated shadow-sm'
                         : 'border-border bg-surface hover:border-border-strong'
@@ -81,7 +81,7 @@ export function WorkflowBuilderSection() {
         </div>
 
         {/* Selected Step Inspector */}
-        <div className="rounded-xl border border-border bg-surface-elevated/40 p-5">
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-2">
             <div>
               <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ export function WorkflowBuilderSection() {
               <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
                 Input Payload
               </span>
-              <div className="rounded-[6px] border border-border bg-[#111111] p-3 font-mono text-xs text-[#E5E7EB] overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-fg p-3 font-mono text-xs text-fg-inverse overflow-x-auto">
                 <pre>{activeStep.input}</pre>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function WorkflowBuilderSection() {
               <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
                 Checkpoint Output
               </span>
-              <div className="rounded-[6px] border border-border bg-[#111111] p-3 font-mono text-xs text-[#9CA3AF] overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-fg p-3 font-mono text-xs text-fg-inverse/60 overflow-x-auto">
                 <pre>{activeStep.output}</pre>
               </div>
             </div>

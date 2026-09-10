@@ -6,65 +6,121 @@ export type JobStatus =
   | 'retrying'
   | 'cancelled';
 
-export type WorkerStatus = 'online' | 'offline' | 'draining';
-
-export type QueueHealth = 'healthy' | 'degraded' | 'paused';
-
 export interface Job {
   id: string;
+  projectId?: string;
   jobType: string;
   queue: string;
+  queueId?: string;
   status: JobStatus;
   attempts: number;
   maxAttempts: number;
   createdAt: string;
   updatedAt: string;
-  durationMs?: number;
-  errorMessage?: string;
-  payload?: Record<string, unknown>;
-  workerId?: string;
-  projectId?: string;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  errorMessage?: string | null;
+  errorCode?: string | null;
+  payload?: unknown;
+  workerId?: string | null;
+  priority?: number;
+  runAt?: string;
 }
 
-export interface JobAttempt {
+export interface JobTimelineEvent {
   id: string;
-  attempt: number;
-  status: JobStatus;
-  startedAt: string;
-  finishedAt?: string;
-  durationMs?: number;
-  errorMessage?: string;
-  workerId?: string;
+  jobId: string;
+  attemptId?: string | null;
+  eventType: string;
+  occurredAt: string;
+  attrs: Record<string, unknown>;
+  requestId?: string | null;
+  traceId?: string | null;
+}
+
+export interface JobLogRef {
+  id: string;
+  jobId: string;
+  attemptId?: string | null;
+  blobKey: string;
+  contentType: string;
+  byteSize: number;
+  contentSha256?: string | null;
+  compression?: string | null;
+  createdAt: string;
 }
 
 export interface Queue {
+  id: string;
+  projectId: string;
   name: string;
-  health: QueueHealth;
-  depth: number;
-  processing: number;
-  delayed?: number;
-  failed: number;
-  retrying?: number;
-  workersCount?: number;
-  avgRuntimeMs?: number;
-  throughputPerMin: number;
-  paused: boolean;
-  description?: string;
+  description?: string | null;
+  concurrencyLimit: number;
+  defaultPriority: number;
+  visibilityTimeoutSeconds: number;
+  rateLimitPerSecond?: number | null;
+  isPaused: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Worker {
   id: string;
-  name: string;
-  status: WorkerStatus;
-  concurrency: number;
-  activeJobs: number;
+  projectId: string;
   queues: string[];
-  lastHeartbeatAt: string;
   version?: string;
-  host?: string;
-  region?: string;
-  cpuUsage?: number;
-  memoryUsage?: number;
+  startedAt: string;
+  lastHeartbeatAt: string;
+  lastClaimAt: string;
+  activeJobCount: number;
+}
+
+export interface Schedule {
+  id: string;
+  name: string;
+  cron: string;
+  queue?: string;
+  jobType: string;
+  enabled: boolean;
+  nextRunAt?: string;
+  lastRunAt?: string;
+  isPaused?: boolean;
+}
+
+export interface DeadLetterJob {
+  id: string;
+  projectId: string;
+  jobId: string;
+  queueId: string;
+  reasonCode: string;
+  reasonDetail?: string | null;
+  lastAttemptId?: string | null;
+  deadLetteredAt: string;
+  redrivenAt?: string | null;
+  createdAt: string;
+  jobType?: string;
+  status?: string;
+  attemptCount?: number;
+}
+
+export interface MetricsUsage {
+  organizationId: string;
+  projectId?: string | null;
+  periodStart: string;
+  periodEnd: string;
+  granularity: 'hour' | 'day';
+  dimensions: {
+    executions: number;
+    computeBuckets?: {
+      le1s: number;
+      le10s: number;
+      le60s: number;
+      le15m: number;
+      gt15m: number;
+    };
+    [key: string]: unknown;
+  };
+  series?: Record<string, Array<{ bucketStart: string; quantity: number }>>;
 }
 
 export interface ApiKey {
@@ -78,6 +134,7 @@ export interface ApiKey {
   projectId?: string;
 }
 
+/** Chart point for metrics series derived from the usage API (not fabricated). */
 export interface MetricPoint {
   t: string;
   throughput: number;
@@ -88,112 +145,3 @@ export interface MetricPoint {
   queueDepth?: number;
   concurrency?: number;
 }
-
-export interface OverviewMetrics {
-  jobsPerMin: number;
-  queueCount: number;
-  failures: number;
-  workersOnline: number;
-  avgRuntimeMs: number;
-  totalJobsToday?: number;
-  uptimePercentage?: number;
-  retryRate?: number;
-  p95LatencyMs?: number;
-  successRate?: number;
-}
-
-export type AlertCategory =
-  | 'queue'
-  | 'worker'
-  | 'api'
-  | 'scheduler'
-  | 'infrastructure'
-  | 'authentication';
-
-export interface AlertItem {
-  id: string;
-  severity: 'info' | 'warning' | 'danger';
-  category?: AlertCategory;
-  title: string;
-  message: string;
-  createdAt: string;
-  acknowledged?: boolean;
-  affectedResource?: string;
-  rootCause?: string;
-}
-
-export interface Schedule {
-  id: string;
-  name: string;
-  cron: string;
-  queue: string;
-  jobType: string;
-  enabled: boolean;
-  nextRunAt: string;
-  lastRunStatus?: 'succeeded' | 'failed';
-}
-
-export interface WorkflowStep {
-  name: string;
-  status: 'succeeded' | 'running' | 'failed' | 'queued';
-  durationMs?: number;
-}
-
-export interface Workflow {
-  id: string;
-  name: string;
-  status: 'active' | 'draft' | 'paused' | 'degraded';
-  steps: number;
-  stepDetails?: WorkflowStep[];
-  updatedAt: string;
-  runsToday?: number;
-  successRate?: number;
-  activeJobs?: number;
-}
-
-export interface Deployment {
-  id: string;
-  version: string;
-  commitHash: string;
-  commitMessage: string;
-  branch: string;
-  author: string;
-  deployedAt: string;
-  status: 'live' | 'canary' | 'rolling_back' | 'failed';
-  canaryPercentage?: number;
-  workersUpdated: number;
-  totalWorkers: number;
-}
-
-export interface ApiUsageMetric {
-  category: string;
-  requests24h: number;
-  errorRate: number;
-  avgLatencyMs: number;
-  trend: string;
-}
-
-export interface Integration {
-  id: string;
-  name: string;
-  category: string;
-  connected: boolean;
-  description: string;
-}
-
-export interface AuditEvent {
-  id: string;
-  actor: string;
-  action: string;
-  resource: string;
-  createdAt: string;
-}
-
-export interface LogLine {
-  id: string;
-  level: 'info' | 'warn' | 'error' | 'debug';
-  message: string;
-  source: string;
-  createdAt: string;
-}
-

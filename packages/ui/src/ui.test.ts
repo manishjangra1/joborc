@@ -10,6 +10,18 @@ import {
   Skeleton,
   StatusBadge,
   JobStatusBadge,
+  Input,
+  Label,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  Tabs,
+  PageFrame,
+  MetricCard,
+  Dialog,
 } from './index.js';
 
 describe('@jobinn/ui', () => {
@@ -27,5 +39,17 @@ describe('@jobinn/ui', () => {
     assert.ok(typeof StatusBadge === 'function');
     assert.ok(typeof JobStatusBadge === 'function');
     assert.equal(StatusBadge, JobStatusBadge);
+    assert.ok(typeof Input === 'function');
+    assert.ok(typeof Label === 'function');
+    assert.ok(typeof Table === 'function');
+    assert.ok(typeof TableHeader === 'function');
+    assert.ok(typeof TableBody === 'function');
+    assert.ok(typeof TableRow === 'function');
+    assert.ok(typeof TableHead === 'function');
+    assert.ok(typeof TableCell === 'function');
+    assert.ok(typeof Tabs === 'function');
+    assert.ok(typeof PageFrame === 'function');
+    assert.ok(typeof MetricCard === 'function');
+    assert.ok(typeof Dialog === 'function');
   });
 });

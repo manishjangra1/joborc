@@ -10,7 +10,7 @@
 | **Depends on** | Phase 5 complete ([`../design-system/`](../design-system/), [`../components/`](../components/)), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 4 `/v1` ([`../../04-backend/queue-service/api.md`](../../04-backend/queue-service/api.md), [`../../04-backend/worker-runtime/api.md`](../../04-backend/worker-runtime/api.md), [`../../04-backend/metrics/api.md`](../../04-backend/metrics/api.md)), Phase 0 **PC-01** / MVP ([`../../00-product/10-mvp-scope.md`](../../00-product/10-mvp-scope.md), [`../../00-product/00-index.md`](../../00-product/00-index.md)) |
 | **Blocks** | Phase 12 dashboard implementation prompts (hard); Phase 7 SDK only **loosely** (SDK does not consume these screens; shared OpenAPI + PC-01 mental model only) |
 | **App** | `apps/dashboard` — Next.js App Router |
-| **Visual direction** | **Ash & Lime** — monochrome ash/graphite + neon-lime `#D9FF3F`; dark SideNav + light content canvas; rounded **16px** cards where policy allows; enterprise density |
+| **Visual direction** | **Ash & Lime** — monochrome ash/graphite + neon-lime `#D9FF3F`; dark SideNav + light content canvas; **border-first, low-radius** (cards `none`/`sm` 0–4px; controls `sm`/`md` 4–8px); **no glassmorphism**; enterprise density |
 | **Supersedes** | Ink & Signal (teal / Geist) page language from 2026-09-09 drafts |
 | **Rule** | **Documentation only.** No React page implementations in this phase. Component trees name Phase 5 `@jobinn/ui` + shadcn patterns only. **Never invent new visual primitives.** |
 
@@ -45,7 +45,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | P6-G5 | Ash & Lime continuity: MetricCards/queue cards allowed; **jobs stay tables** | Card policy from P5-10 §8 |
 | P6-G6 | Freeze recommended build order for Phase 12 | §19 order list |
 | P6-G7 | Keyboard + WCAG 2.2 AA path per [`P5-09`](../design-system/09-accessibility-rules.md) | Shortcuts + review checklists on every page |
-| P6-G8 | TTFV empty states + Landing/Auth onboarding path | Landing → Auth → Overview empty |
+| P6-G8 | TTFV empty states + Landing/Auth/select-workspace onboarding path | Landing → Auth → select-workspace → Overview empty |
 
 ---
 
@@ -65,7 +65,8 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | Job detail + attempts + SSE | [`04-job-details.md`](./04-job-details.md) |
 | Workers presence | [`05-workers.md`](./05-workers.md) |
 | Worker details | [`20-worker-details.md`](./20-worker-details.md) |
-| Metrics, Logs, Schedules, Workflows, Alerts, Builder, Org, Settings, Billing, API Keys, Audit, Integrations | `06`–`16`, `21` |
+| Metrics, Schedules, Org, Settings, Billing, API Keys, Webhooks, Dead letter | `06`, `08`, `12`–`15`, `21`, dead-letter in catalog |
+| Cut / deferred (no backend MVP) | Workflows, Workflow Builder, Logs explorer, Alerts, Audit — docs retained with CUT banner |
 
 ### 3.2 Explicitly out of scope
 
@@ -106,7 +107,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | NFR-P6-00-04 | Token-only styling (no hardcoded hex/spacing in implementation) | P5 tokens; docs may cite `#D9FF3F` as brand SoT |
 | NFR-P6-00-05 | Density comfortable/compact; dark SideNav 280 / TopBar 72 / content ≤1280 @ 1440 | P5-08/P5-10 |
 | NFR-P6-00-06 | Charts: gray + lime + success + danger only (Recharts) | P5-C02 |
-| NFR-P6-00-07 | Cards radius 16px; MetricCard / queue / integration / settings cards allowed | P5-10 §8 |
+| NFR-P6-00-07 | Cards radius **none or sm** (0–4px); MetricCard / queue / webhook / settings surfaces allowed; **no glassmorphism / backdrop-blur** | P5-10 §8 · P5-04 |
 
 ---
 
@@ -171,59 +172,70 @@ Inherited from P5-10 §8 / ADR-P5-LAY-003:
 
 | Surface | Policy |
 |---------|--------|
-| MetricCard, queue summary, integration, docs CTA, settings panels | **Allowed** — one Card primitive, radius 16px |
+| MetricCard, queue summary, webhook endpoint, docs CTA, settings panels | **Allowed** — one Card primitive, radius **none or sm** (0–4px), border-first |
 | Primary **job** collections | **Forbidden as cards** — Table / DataList |
-| Workflow canvas | Node editor — not card grid |
+| Glass / translucent panels | **Forbidden** — no backdrop-blur, frosted overlays, or translucent chrome |
 
 ---
 
 ## 6. Full screen catalog
 
-### 6.1 Primary screens (Ash & Lime redesign)
+**Locked IA (MVP alignment).** Authenticated product routes live under `/app`. Only screens with a `/v1` backend ship in SideNav and §19 build order. Cut screens keep docs with a CUT banner — do not invent product features.
 
-| Doc | Route | Nav id | Purpose | Status |
-|-----|-------|--------|---------|--------|
-| [`17-landing.md`](./17-landing.md) | `/` (marketing) or marketing app | — | Technical landing | **Spec** |
-| [`18-authentication.md`](./18-authentication.md) | `/login`, `/signup` | — | Session auth | **Spec** |
-| [`01-dashboard.md`](./01-dashboard.md) | `/` (app) or `/overview` | `overview` | Greeting, health, MetricCards, chart, recent jobs, alerts | **Revised** |
-| [`02-queues.md`](./02-queues.md) | `/queues` | `queues` | Queue cards **or** table+metrics hybrid | **Revised** |
-| [`19-queue-details.md`](./19-queue-details.md) | `/queues/[queueName]` | (via queues) | Queue health, depth, jobs, settings | **Spec** |
-| [`03-jobs.md`](./03-jobs.md) | `/jobs` | `jobs` | Jobs Table, filters, cursor, bulk | **Revised** |
-| [`04-job-details.md`](./04-job-details.md) | `/jobs/[jobId]` | (via jobs) | Two-column detail, timeline, logs, JSON, Retry/Cancel | **Revised** |
-| [`08-schedules.md`](./08-schedules.md) | `/schedules` | `schedules` | Cron / schedule definitions | **Revised** |
-| [`11-workflow-builder.md`](./11-workflow-builder.md) | `/workflows/[id]/builder` | (via workflows) | Graph editor | **Revised** |
-| [`09-workflows.md`](./09-workflows.md) | `/workflows`, `/workflows/[id]` | `workflows` | List + **Workflow Details** | **Revised** |
-| [`05-workers.md`](./05-workers.md) | `/workers` | `workers` | Worker presence | **Revised** |
-| [`20-worker-details.md`](./20-worker-details.md) | `/workers/[workerId]` | (via workers) | Heartbeats, claims, capacity | **Spec** |
-| [`06-metrics.md`](./06-metrics.md) | `/metrics` | `metrics` | Usage + charts (constrained palette) | **Revised** |
-| [`07-logs.md`](./07-logs.md) | `/logs` | `logs` | Logs explorer | **Revised** |
-| [`10-alerts.md`](./10-alerts.md) | `/alerts` | `alerts` | Alert rules / inbox | **Revised** |
-| [`15-api-keys.md`](./15-api-keys.md) | `/settings/api-keys` | `api-keys` | Key create/revoke | **Revised** |
-| [`21-integrations.md`](./21-integrations.md) | `/integrations` | `integrations` | Integration catalog cards | **Spec** |
-| [`12-organizations.md`](./12-organizations.md) | `/org` | `org` | Team & organization | **Revised** |
-| [`14-billing.md`](./14-billing.md) | `/settings/billing` | `billing` | Plan / invoices | **Revised** |
-| [`13-settings.md`](./13-settings.md) | `/settings` | `settings` | Preferences hub | **Revised** |
-| [`16-audit.md`](./16-audit.md) | `/audit` | `audit` | Audit log table | **Revised** |
+### 6.1 Primary screens (Ash & Lime — locked)
+
+| Doc | Route | Nav id | Group | Purpose | Status |
+|-----|-------|--------|-------|---------|--------|
+| [`17-landing.md`](./17-landing.md) | `/` | — | Public | Technical landing | **Spec** |
+| [`18-authentication.md`](./18-authentication.md) | `/login`, `/signup` | — | Public | Session auth | **Spec** |
+| — | `/select-workspace` | — | Public / gate | Org/workspace picker before shell | **Spec** (with Auth) |
+| [`01-dashboard.md`](./01-dashboard.md) | `/app` | `overview` | Operate | Greeting, health, MetricCards, chart, recent jobs | **Revised** |
+| [`03-jobs.md`](./03-jobs.md) | `/app/jobs` | `jobs` | Operate | Jobs Table, filters, cursor, bulk | **Revised** |
+| [`04-job-details.md`](./04-job-details.md) | `/app/jobs/[jobId]` | (via jobs) | Operate | Two-column detail, timeline, job logs, JSON, Retry/Cancel | **Revised** |
+| [`02-queues.md`](./02-queues.md) | `/app/queues` | `queues` | Operate | Queue cards **or** table+metrics hybrid | **Revised** |
+| [`19-queue-details.md`](./19-queue-details.md) | `/app/queues/[queueName]` | (via queues) | Operate | Queue health, depth, jobs, settings | **Spec** |
+| [`05-workers.md`](./05-workers.md) | `/app/workers` | `workers` | Operate | Worker presence | **Revised** |
+| [`20-worker-details.md`](./20-worker-details.md) | `/app/workers/[workerId]` | (via workers) | Operate | Heartbeats, claims, capacity | **Spec** |
+| — | `/app/dead-letter` | `dead-letter` | Operate | Dead-letter jobs console (`GET .../dead-letter-jobs`) | **Spec** (PC-01) |
+| [`06-metrics.md`](./06-metrics.md) | `/app/metrics` | `metrics` | Observe | Usage + charts (constrained palette) | **Revised** |
+| [`08-schedules.md`](./08-schedules.md) | `/app/schedules` | `schedules` | Observe | Cron / schedule definitions | **Revised** |
+| [`21-integrations.md`](./21-integrations.md) | `/app/webhooks` | `webhooks` | Manage | Webhook endpoints + notification preferences (replaces Integrations) | **Revised** |
+| [`15-api-keys.md`](./15-api-keys.md) | `/app/settings/api-keys` | `api-keys` | Manage | Key create/revoke | **Revised** |
+| [`12-organizations.md`](./12-organizations.md) | `/app/organizations` | `org` | Manage | Team & organization | **Revised** |
+| [`14-billing.md`](./14-billing.md) | `/app/settings/billing` | `billing` | Manage | Plan / invoices | **Revised** |
+| [`13-settings.md`](./13-settings.md) | `/app/settings` | `settings` | Manage | Sessions / password / preferences hub | **Revised** |
+
+### 6.1b Cut / deferred (no backend — not in SideNav or §19)
+
+| Doc | Former route | Reason | Status |
+|-----|--------------|--------|--------|
+| [`09-workflows.md`](./09-workflows.md) | `/app/workflows` | No workflow-engine MVP surface | **Cut / deferred** |
+| [`11-workflow-builder.md`](./11-workflow-builder.md) | `/app/workflows/[id]/builder` | No backend | **Cut / deferred** |
+| [`07-logs.md`](./07-logs.md) | `/app/logs` | No standalone logs explorer; job-detail logs remain | **Cut / deferred** |
+| [`10-alerts.md`](./10-alerts.md) | `/app/alerts` | No alerts API | **Cut / deferred** |
+| [`16-audit.md`](./16-audit.md) | `/app/audit` | No audit-logs API in MVP | **Cut / deferred** |
+| Integrations catalog | `/app/integrations` | **Renamed → Webhooks** (`/app/webhooks`) | **Superseded** |
 
 ### 6.2 SideNav binding (Ash & Lime — dark ash, lime active)
 
-| id | label | icon (Lucide via `@jobinn/ui`) | Visibility |
-|----|-------|--------------------------------|------------|
-| overview | Overview | `LayoutDashboard` | Show |
-| jobs | Jobs | `ListTodo` | Show |
-| queues | Queues | `Layers` | Show |
-| workers | Workers | `Server` | Show |
-| metrics | Metrics | `Activity` | Show when metrics wave ready |
-| schedules | Scheduler | `CalendarClock` | Show when productized; else hide |
-| workflows | Workflows | `GitBranch` | Show when productized; else hide |
-| logs | Logs | `ScrollText` | Show when explorer ships |
-| alerts | Alerts | `Bell` | Show when alerts ship |
-| integrations | Integrations | `Puzzle` | Show when catalog ships |
-| api-keys | API keys | `KeyRound` | Show (settings cluster) |
-| org | Team | `Users` | Show |
-| billing | Billing | `CreditCard` | Soft-gate OK |
-| settings | Settings | `Settings` | Show |
-| audit | Audit log | `FileSearch` | Enterprise / soft-gate |
+Grouped IA. **Do not** list cut screens or coming-soon theater.
+
+| Group | id | label | icon (Lucide via `@jobinn/ui`) | Visibility |
+|-------|----|-------|--------------------------------|------------|
+| Operate | overview | Overview | `LayoutDashboard` | Show |
+| Operate | jobs | Jobs | `ListTodo` | Show |
+| Operate | queues | Queues | `Layers` | Show |
+| Operate | workers | Workers | `Server` | Show |
+| Operate | dead-letter | Dead letter | `Skull` / `ArchiveX` | Show |
+| Observe | metrics | Metrics | `Activity` | Show |
+| Observe | schedules | Schedules | `CalendarClock` | Show |
+| Manage | webhooks | Webhooks | `Webhook` | Show |
+| Manage | api-keys | API keys | `KeyRound` | Show (settings cluster) |
+| Manage | org | Team | `Users` | Show |
+| Manage | billing | Billing | `CreditCard` | Soft-gate OK |
+| Manage | settings | Settings | `Settings` | Show |
+
+**Removed from SideNav:** workflows, logs explorer, alerts, audit, integrations (use webhooks).
 
 Active item: **lime `#D9FF3F` block** + dark text/icon on dark SideNav (~`#111`).
 
@@ -233,46 +245,47 @@ Active item: **lime `#D9FF3F` block** + dark text/icon on dark SideNav (~`#111`)
 
 ```mermaid
 flowchart TB
-  Landing["Landing (marketing)"]
-  Login["(auth)/login"]
-  Signup["(auth)/signup"]
+  Landing["/"]
+  Login["/login"]
+  Signup["/signup"]
+  SelectWS["/select-workspace"]
   Landing --> Login
   Landing --> Signup
-  Login --> Overview
-  Signup --> Overview
+  Login --> SelectWS
+  Signup --> SelectWS
+  SelectWS --> Overview
 
-  subgraph Shell["(app) AppShell — dark SideNav + light main"]
-    Overview["/ Overview"]
-    Queues["/queues"]
-    QueueDetail["/queues/[queueName]"]
-    Jobs["/jobs"]
-    JobDetail["/jobs/[jobId]"]
-    Schedules["/schedules"]
-    Workflows["/workflows"]
-    WfDetail["/workflows/[id]"]
-    WfBuilder["/workflows/[id]/builder"]
-    Workers["/workers"]
-    WorkerDetail["/workers/[workerId]"]
-    Metrics["/metrics"]
-    Logs["/logs"]
-    Alerts["/alerts"]
-    Integrations["/integrations"]
-    Settings["/settings"]
-    ApiKeys["/settings/api-keys"]
-    Billing["/settings/billing"]
-    Org["/org"]
-    Audit["/audit"]
+  subgraph Operate["Operate"]
+    Overview["/app"]
+    Jobs["/app/jobs"]
+    JobDetail["/app/jobs/[jobId]"]
+    Queues["/app/queues"]
+    QueueDetail["/app/queues/[queueName]"]
+    Workers["/app/workers"]
+    WorkerDetail["/app/workers/[workerId]"]
+    DLQ["/app/dead-letter"]
+  end
+
+  subgraph Observe["Observe"]
+    Metrics["/app/metrics"]
+    Schedules["/app/schedules"]
+  end
+
+  subgraph Manage["Manage"]
+    Webhooks["/app/webhooks"]
+    ApiKeys["/app/settings/api-keys"]
+    Org["/app/organizations"]
+    Billing["/app/settings/billing"]
+    Settings["/app/settings"]
   end
 
   Overview --> Jobs
   Overview --> Queues
   Overview --> Workers
-  Overview --> Alerts
+  Overview --> DLQ
   Queues --> QueueDetail
   Jobs --> JobDetail
   Workers --> WorkerDetail
-  Workflows --> WfDetail
-  WfDetail --> WfBuilder
   Settings --> ApiKeys
   Settings --> Billing
 ```
@@ -322,35 +335,29 @@ Align with Phase 1 / P2-09 feature-first dashboard structure while consuming mon
 apps/dashboard/
 ├── src/
 │   ├── app/
-│   │   ├── (marketing)/          # optional marketing host
+│   │   ├── (marketing)/
 │   │   │   └── page.tsx          # Landing → 17
 │   │   ├── (auth)/
 │   │   │   ├── login/page.tsx
-│   │   │   └── signup/page.tsx
+│   │   │   ├── signup/page.tsx
+│   │   │   └── select-workspace/page.tsx
 │   │   ├── (app)/
 │   │   │   ├── layout.tsx        # AppShell + SideNav + TopBar
-│   │   │   ├── page.tsx          # Overview → 01
+│   │   │   ├── page.tsx          # Overview → 01 (/app)
 │   │   │   ├── queues/
-│   │   │   │   ├── page.tsx      # 02
-│   │   │   │   └── [queueName]/page.tsx  # 19
-│   │   │   ├── jobs/
-│   │   │   │   ├── page.tsx      # 03
-│   │   │   │   └── [jobId]/page.tsx      # 04
-│   │   │   ├── workers/
-│   │   │   │   ├── page.tsx      # 05
-│   │   │   │   └── [workerId]/page.tsx    # 20
-│   │   │   ├── schedules/page.tsx
-│   │   │   ├── workflows/
 │   │   │   │   ├── page.tsx
-│   │   │   │   └── [workflowId]/
-│   │   │   │       ├── page.tsx          # details
-│   │   │   │       └── builder/page.tsx  # 11
+│   │   │   │   └── [queueName]/page.tsx
+│   │   │   ├── jobs/
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [jobId]/page.tsx
+│   │   │   ├── workers/
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [workerId]/page.tsx
+│   │   │   ├── dead-letter/page.tsx
+│   │   │   ├── schedules/page.tsx
 │   │   │   ├── metrics/page.tsx
-│   │   │   ├── logs/page.tsx
-│   │   │   ├── alerts/page.tsx
-│   │   │   ├── integrations/page.tsx
-│   │   │   ├── org/page.tsx
-│   │   │   ├── audit/page.tsx
+│   │   │   ├── webhooks/page.tsx
+│   │   │   ├── organizations/page.tsx
 │   │   │   └── settings/
 │   │   │       ├── page.tsx
 │   │   │       ├── api-keys/page.tsx
@@ -358,39 +365,31 @@ apps/dashboard/
 │   │   └── api/
 │   │       ├── auth/[...]/route.ts
 │   │       ├── proxy/[...path]/route.ts
-│   │       └── events/route.ts           # SSE proxy
-│   ├── features/                         # domain composites + TanStack Query
+│   │       └── events/route.ts
+│   ├── features/                 # domain composites + TanStack Query
 │   │   ├── overview/
 │   │   ├── queues/
 │   │   ├── jobs/
 │   │   ├── workers/
+│   │   ├── dead-letter/
 │   │   ├── metrics/
-│   │   ├── logs/
 │   │   ├── schedules/
-│   │   ├── workflows/
-│   │   ├── alerts/
-│   │   ├── integrations/
-│   │   ├── org/
+│   │   ├── webhooks/
+│   │   ├── organizations/
 │   │   ├── settings/
 │   │   ├── billing/
 │   │   ├── api-keys/
-│   │   ├── audit/
 │   │   └── auth/
 │   ├── components/
-│   │   ├── ui/                           # shadcn copies skinned to tokens
-│   │   ├── layout/                       # AppShell wiring if not in @jobinn/ui
-│   │   └── charts/                       # Recharts wrappers
 │   ├── hooks/
-│   ├── lib/                              # api-client, sse, session, cn
-│   ├── services/                         # BFF client facades
-│   ├── store/                            # UI-only (density, filters UI)
-│   ├── types/
-│   ├── config/
-│   └── styles/                           # globals + token bridge
+│   ├── lib/
+│   └── styles/
 packages/
-├── tokens/                               # @jobinn/tokens
-└── ui/                                   # @jobinn/ui
+├── tokens/                       # @jobinn/tokens
+└── ui/                           # @jobinn/ui
 ```
+
+**Cut folders (do not ship):** `workflows/`, `logs/`, `alerts/`, `audit/`, `integrations/` (use `webhooks/`).
 
 **Dependency rule:** pages compose features + `@jobinn/ui` / `components/ui`; features must not invent hex or duplicate Button/Card.
 
@@ -401,17 +400,16 @@ packages/
 | From | Action | To |
 |------|--------|-----|
 | Landing CTA | Sign in / Start | `/login` / `/signup` |
-| Auth success | redirect | Overview `/` |
-| SideNav Overview | click | `/` |
-| SideNav Jobs / Queues / Workers | click | matching routes |
-| Overview recent job row | activate | `/jobs/[jobId]` |
-| Overview MetricCard Queues | click | `/queues` |
-| Queues card/row | activate | `/queues/[queueName]` |
-| Queue details “View jobs” | click | `/jobs?queue={name}` |
-| Jobs row | activate | `/jobs/[jobId]` |
-| Workers row | activate | `/workers/[workerId]` |
-| Workflows row | activate | `/workflows/[id]` → Builder |
-| CommandPalette | `⌘K` / `Ctrl+K` | Navigate by label |
+| Auth success | redirect | `/select-workspace` then `/app` |
+| SideNav Overview | click | `/app` |
+| SideNav Jobs / Queues / Workers / Dead letter | click | matching `/app/...` routes |
+| Overview recent job row | activate | `/app/jobs/[jobId]` |
+| Overview MetricCard Queues | click | `/app/queues` |
+| Queues card/row | activate | `/app/queues/[queueName]` |
+| Queue details “View jobs” | click | `/app/jobs?queue={name}` |
+| Jobs row | activate | `/app/jobs/[jobId]` |
+| Workers row | activate | `/app/workers/[workerId]` |
+| CommandPalette | `⌘K` / `Ctrl+K` | Navigate by label (locked IA only) |
 | Project switcher | change | Rebind queries + SSE; same route if valid |
 
 ---
@@ -551,7 +549,7 @@ Enqueue from dashboard is **not** primary (SDK is PC-01). Overview may deep-link
 | Unit | View-model mappers status → badge |
 | Component | MSW `/v1` for each page state matrix |
 | Hook | SSE merge / reconnect; Query cache |
-| E2E | Landing → Auth → Overview → Jobs → Detail → Replay |
+| E2E | Landing → Auth → select-workspace → Overview → Jobs → Detail → Replay |
 | A11y | axe + keyboard maps per page checklist |
 | Visual | Light content + dark SideNav; dark/HC smoke |
 
@@ -559,41 +557,40 @@ Enqueue from dashboard is **not** primary (SDK is PC-01). Overview may deep-link
 
 ## 18. Future Expansion
 
-- Dedicated DLQ console.  
 - Org-wide job search (Team+).  
 - WebSocket upgrade only if collaborative needs appear.  
 - White-label themes (Enterprise).  
+- Workflows / alerts / audit / logs explorer — only when `/v1` backends ship (currently **Cut**).  
 - Widget masonry customization (Growth — optional; not MVP).
 
 ---
 
 ## 19. Recommended build order (FROZEN)
 
-Phase 12 implements screens in this order:
+Phase 12 implements screens in this order (locked IA only — cut screens omitted):
 
 1. **Landing Page** — [`17-landing.md`](./17-landing.md)  
 2. **Authentication** — [`18-authentication.md`](./18-authentication.md)  
-3. **Dashboard (Overview)** — [`01-dashboard.md`](./01-dashboard.md)  
-4. **Queues** — [`02-queues.md`](./02-queues.md)  
-5. **Queue Details** — [`19-queue-details.md`](./19-queue-details.md)  
-6. **Jobs** — [`03-jobs.md`](./03-jobs.md)  
-7. **Job Details** — [`04-job-details.md`](./04-job-details.md)  
-8. **Scheduler** — [`08-schedules.md`](./08-schedules.md)  
-9. **Workflow Builder** — [`11-workflow-builder.md`](./11-workflow-builder.md)  
-10. **Workflow Details** — note in [`09-workflows.md`](./09-workflows.md)  
-11. **Workers** — [`05-workers.md`](./05-workers.md)  
-12. **Worker Details** — [`20-worker-details.md`](./20-worker-details.md)  
-13. **Metrics & Analytics** — [`06-metrics.md`](./06-metrics.md)  
-14. **Logs Explorer** — [`07-logs.md`](./07-logs.md)  
-15. **Alerts** — [`10-alerts.md`](./10-alerts.md)  
-16. **API Keys** — [`15-api-keys.md`](./15-api-keys.md)  
-17. **Integrations** — [`21-integrations.md`](./21-integrations.md)  
-18. **Team & Organization** — [`12-organizations.md`](./12-organizations.md)  
-19. **Billing** — [`14-billing.md`](./14-billing.md)  
-20. **Settings** — [`13-settings.md`](./13-settings.md)  
-21. **Audit Logs** — [`16-audit.md`](./16-audit.md)  
+3. **Select workspace + AppShell** — `/select-workspace` + SideNav/TopBar/PageFrame/BFF session  
+4. **Dashboard (Overview)** — [`01-dashboard.md`](./01-dashboard.md) → `/app`  
+5. **Queues** — [`02-queues.md`](./02-queues.md)  
+6. **Queue Details** — [`19-queue-details.md`](./19-queue-details.md)  
+7. **Jobs** — [`03-jobs.md`](./03-jobs.md)  
+8. **Job Details** — [`04-job-details.md`](./04-job-details.md)  
+9. **Dead letter** — `/app/dead-letter`  
+10. **Workers** — [`05-workers.md`](./05-workers.md)  
+11. **Worker Details** — [`20-worker-details.md`](./20-worker-details.md)  
+12. **Schedules** — [`08-schedules.md`](./08-schedules.md)  
+13. **Metrics** — [`06-metrics.md`](./06-metrics.md)  
+14. **Webhooks** — [`21-integrations.md`](./21-integrations.md) → `/app/webhooks`  
+15. **API Keys** — [`15-api-keys.md`](./15-api-keys.md)  
+16. **Team** — [`12-organizations.md`](./12-organizations.md) → `/app/organizations`  
+17. **Billing** — [`14-billing.md`](./14-billing.md)  
+18. **Settings** — [`13-settings.md`](./13-settings.md) (sessions / password)  
 
-Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) is a **prerequisite** before Overview and must ship with Authentication.
+**Not in build order (Cut / deferred):** Workflows, Workflow Builder, Logs explorer, Alerts, Audit, Integrations catalog.
+
+Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) ships with step **3** before Overview.
 
 ---
 
@@ -601,10 +598,10 @@ Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) is a *
 
 ### 20.1 Phase 6 redesign exit
 
-- [ ] Docs `00`–`21` present with Ash & Lime language  
-- [ ] Build order frozen in §19  
+- [ ] Docs `00`–`21` present with Ash & Lime language; cut screens marked **Cut / deferred**  
+- [ ] Build order frozen in §19 (locked IA only)  
 - [ ] Page template mandatory on authenticated pages  
-- [ ] Card policy: MetricCards/queues/integrations OK; jobs = tables  
+- [ ] Card policy: MetricCards/queues/webhooks OK at **none/sm** radius; jobs = tables; **no glass**  
 - [ ] No new visual primitives invented  
 - [ ] Replay/retry naming ADR retained  
 - [ ] Review checklists on each page  
@@ -683,14 +680,14 @@ flowchart LR
 
 - [ ] Purpose cites PC-01 + P2-09 + Ash & Lime Phase 5  
 - [ ] Status **Revised — Redesign 2026-09-10**  
-- [ ] Full screen catalog including Landing/Auth/details/integrations  
-- [ ] Build order §19 frozen  
+- [ ] Full screen catalog including Landing/Auth/select-workspace/dead-letter/webhooks; cut screens listed separately  
+- [ ] Build order §19 frozen (18 steps; no workflows/logs/alerts/audit)  
 - [ ] Page template Breadcrumb→…→Content  
 - [ ] Folder structure feature-first + `@jobinn/tokens` / `@jobinn/ui`  
 - [ ] Exit criteria Phase 7 loose vs Phase 12 hard  
 - [ ] No React implementations  
 - [ ] No invented primitives  
-- [ ] Jobs remain tables; MetricCards/queue cards allowed  
+- [ ] Jobs remain tables; MetricCards/queue cards allowed at **none/sm**; no glass  
 
 ---
 
@@ -729,10 +726,10 @@ flowchart LR
 
 | Persona | Primary screens | Emphasis |
 |---------|-----------------|----------|
-| Indie hacker / solo | Landing → Auth → Overview empty → API key | TTFV; calm lime accents |
+| Indie hacker / solo | Landing → Auth → select-workspace → Overview empty → API key | TTFV; calm lime accents |
 | Full-stack product eng | Jobs filters, Job Detail SSE, Retry | Diagnose failed jobs fast |
-| Backend / platform | Queues + Queue Details, Workers | Concurrency, VT, stall |
-| SRE on-call | Job Detail timeline, Logs, Alerts, Workers | Incident calm; Banner for SSE loss |
+| Backend / platform | Queues + Queue Details, Workers, Dead letter | Concurrency, VT, stall, DLQ |
+| SRE on-call | Job Detail timeline + job logs, Workers, Dead letter | Incident calm; Banner for SSE loss |
 | Team lead / CTO demo | Overview MetricCards + throughput chart | Trust narrative without Grafana |
 
 Phase 6 does **not** ship persona themes. Density + clarity serve all.
@@ -751,7 +748,10 @@ Phase 6 does **not** ship persona themes. Density + clarity serve all.
 | Direct Postgres from RSC | Violates API-first |
 | Offset pagination `page=3` | Violates P4 cursor contract |
 | Hardcoded fake metrics in production | Data rules |
-| Inventing page-local Card skins | One Card primitive, 16px |
+| Inventing page-local Card skins | One Card primitive; radius **none/sm** only |
+| **16px / large card radius** | Violates low-radius lock (P5-04) |
+| **Glassmorphism / backdrop-blur / translucent panels** | Banned — border-first opaque surfaces |
+| SideNav entries for cut screens (workflows, logs, alerts, audit, integrations) | No backend — do not ship coming-soon theater |
 | Teal/Geist Ink & Signal leftovers | Superseded 2026-09-10 |
 
 ---
@@ -784,7 +784,7 @@ Motion: cite [`../design-system/05-motion.md`](../design-system/05-motion.md) �
 |-------|-------|
 | Phrase | **Revised — Redesign 2026-09-10** |
 | Date | 2026-09-10 |
-| Scope | Full Phase 6 page catalog rebased to Ash & Lime; Landing/Auth/Queue Details/Worker Details/Integrations added; build order frozen |
+| Scope | Locked IA under `/app` (Operate / Observe / Manage); cut non-backend screens; Webhooks replaces Integrations; Dead letter + select-workspace; border-first low-radius; build order frozen |
 | Prior | Ink & Signal Wave A authorize 2026-09-09 |
 | Not authorized | Phase 12 code generation until redesign review green |
 

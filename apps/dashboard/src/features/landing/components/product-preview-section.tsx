@@ -61,7 +61,7 @@ export function ProductPreviewSection() {
   const currentJob = jobs.find((j) => j.id === activeJob) || jobs[0];
 
   return (
-    <section className="relative py-20 sm:py-28 border-b border-border/60 bg-surface-elevated/20">
+    <section className="relative py-20 sm:py-28 border-b border-border/60 bg-surface-elevated">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-18 space-y-3">
           <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-fg-muted">
@@ -80,22 +80,22 @@ export function ProductPreviewSection() {
           <div className="space-y-4">
             {/* Top metrics strip inside console */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Throughput</p>
                 <p className="text-xl font-bold font-mono text-fg mt-1">12,480 <span className="text-[11px] text-fg-muted font-normal">/min</span></p>
                 <p className="text-[10px] text-fg-muted font-mono mt-0.5">p99 = 4.2ms</p>
               </div>
-              <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Backlog</p>
                 <p className="text-xl font-bold font-mono text-fg mt-1">28 <span className="text-[11px] text-fg-muted font-normal">in flight</span></p>
                 <p className="text-[10px] text-success font-mono mt-0.5">0 delayed partitions</p>
               </div>
-              <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Success Rate</p>
                 <p className="text-xl font-bold font-mono text-fg mt-1">99.994%</p>
                 <p className="text-[10px] text-fg-muted font-mono mt-0.5">24h rolling window</p>
               </div>
-              <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Worker Fleet</p>
                 <p className="text-xl font-bold font-mono text-fg mt-1">64 / 64 <span className="text-[11px] text-success font-normal">ok</span></p>
                 <p className="text-[10px] text-fg-muted font-mono mt-0.5">38% thread utilization</p>
@@ -105,8 +105,8 @@ export function ProductPreviewSection() {
             {/* Split Console View: Jobs Table + Selected Job Inspector */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Jobs Table Panel */}
-              <div className="lg:col-span-7 rounded-xl border border-border bg-surface overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between border-b border-border bg-surface-elevated/60 px-4 py-2.5">
+              <div className="lg:col-span-7 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface overflow-hidden flex flex-col">
+                <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-2.5">
                   <div className="flex items-center gap-2">
                     <ListTodo className="h-3.5 w-3.5 text-fg-secondary" />
                     <span className="font-semibold text-xs text-fg">Live Jobs</span>
@@ -142,7 +142,7 @@ export function ProductPreviewSection() {
                       onClick={() => setActiveJob(job.id)}
                       className={cn(
                         'flex items-center justify-between p-3 text-xs font-mono cursor-pointer transition-colors',
-                        activeJob === job.id ? 'bg-surface-elevated border-l-2 border-l-fg' : 'hover:bg-surface-elevated/40'
+                        activeJob === job.id ? 'bg-surface-elevated border-l-2 border-l-fg' : 'hover:bg-surface-elevated'
                       )}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -166,7 +166,7 @@ export function ProductPreviewSection() {
                   ))}
                 </div>
 
-                <div className="border-t border-border bg-surface-elevated/40 px-4 py-2 text-[11px] font-mono text-fg-muted flex justify-between items-center">
+                <div className="border-t border-border bg-surface-elevated px-4 py-2 text-[11px] font-mono text-fg-muted flex justify-between items-center">
                   <span>Showing 4 of 128 recent executions</span>
                   <Link href="/app/jobs" className="text-fg hover:underline font-medium flex items-center gap-1">
                     Full table <ArrowUpRight className="h-3 w-3" />
@@ -175,8 +175,8 @@ export function ProductPreviewSection() {
               </div>
 
               {/* Job Inspector Panel */}
-              <div className="lg:col-span-5 rounded-xl border border-border bg-surface overflow-hidden flex flex-col">
-                <div className="flex items-center justify-between border-b border-border bg-surface-elevated/60 px-4 py-2.5">
+              <div className="lg:col-span-5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface overflow-hidden flex flex-col">
+                <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-4 py-2.5">
                   <div className="flex items-center gap-2 font-mono text-xs">
                     <span className="font-semibold text-fg">JOB INSPECTOR</span>
                     <span className="text-fg-muted">• {currentJob.id}</span>
@@ -187,11 +187,11 @@ export function ProductPreviewSection() {
                 <div className="p-4 space-y-3.5 flex-1 text-xs">
                   {/* Job Metadata */}
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                    <div className="rounded-[6px] border border-border p-2 bg-surface-elevated/40">
+                    <div className="rounded-[6px] border border-border p-2 bg-surface-elevated">
                       <span className="text-fg-muted text-[10px] block">QUEUE</span>
                       <span className="font-medium text-fg text-xs">{currentJob.queue}</span>
                     </div>
-                    <div className="rounded-[6px] border border-border p-2 bg-surface-elevated/40">
+                    <div className="rounded-[6px] border border-border p-2 bg-surface-elevated">
                       <span className="text-fg-muted text-[10px] block">ATTEMPTS</span>
                       <span className="font-medium text-fg text-xs">{currentJob.attempts}</span>
                     </div>
@@ -210,7 +210,7 @@ export function ProductPreviewSection() {
                     <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium">
                       Input Payload
                     </span>
-                    <div className="rounded-[6px] border border-border bg-[#111111] p-2.5 font-mono text-[11px] text-[#E5E7EB] overflow-x-auto">
+                    <div className="rounded-[6px] border border-border bg-fg p-2.5 font-mono text-[11px] text-fg-inverse overflow-x-auto">
                       <pre>{currentJob.payload}</pre>
                     </div>
                   </div>
@@ -239,7 +239,7 @@ export function ProductPreviewSection() {
                   </div>
                 </div>
 
-                <div className="border-t border-border bg-surface-elevated/40 p-3 flex justify-between items-center text-[11px] font-mono text-fg-muted">
+                <div className="border-t border-border bg-surface-elevated p-3 flex justify-between items-center text-[11px] font-mono text-fg-muted">
                   <span>Strict idempotency</span>
                   <Link
                     href={`/app/jobs/${currentJob.id}`}

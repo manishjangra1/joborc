@@ -7,8 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { WorkerStatusBadge } from '@/components/ui/status-badge';
-import { formatRelativeTime } from '@/lib/format';
+import { formatRelativeTime, truncateId } from '@/lib/format';
 import type { Worker } from '@/types/models';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Server } from 'lucide-react';
@@ -33,9 +32,9 @@ export function WorkersTable({ workers }: WorkersTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead>Worker</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Concurrency</TableHead>
+          <TableHead>Active jobs</TableHead>
           <TableHead>Queues</TableHead>
+          <TableHead>Version</TableHead>
           <TableHead>Heartbeat</TableHead>
         </TableRow>
       </TableHeader>
@@ -44,22 +43,19 @@ export function WorkersTable({ workers }: WorkersTableProps) {
           <TableRow key={w.id}>
             <TableCell>
               <Link
-                href={`/app/workers/${w.id}`}
-                className="font-medium text-fg hover:underline"
+                href={`/app/workers/${encodeURIComponent(w.id)}`}
+                className="font-mono text-sm font-medium text-fg hover:underline"
               >
-                {w.name}
+                {truncateId(w.id, 12, 4)}
               </Link>
-              <p className="font-mono text-xs text-fg-muted">{w.id}</p>
             </TableCell>
-            <TableCell>
-              <WorkerStatusBadge status={w.status} />
+            <TableCell>{w.activeJobCount}</TableCell>
+            <TableCell className="text-fg-secondary">
+              {w.queues.length > 0 ? w.queues.join(', ') : '—'}
             </TableCell>
-            <TableCell>
-              {w.activeJobs}/{w.concurrency}
-            </TableCell>
-            <TableCell className="text-fg-secondary">{w.queues.join(', ')}</TableCell>
+            <TableCell className="text-fg-muted">{w.version ?? '—'}</TableCell>
             <TableCell className="text-fg-muted">
-              {formatRelativeTime(w.lastHeartbeatAt)}
+              {w.lastHeartbeatAt ? formatRelativeTime(w.lastHeartbeatAt) : '—'}
             </TableCell>
           </TableRow>
         ))}

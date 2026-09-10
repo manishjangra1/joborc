@@ -8,7 +8,7 @@
 | **Last updated** | 2026-09-10 |
 | **Depends on** | [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), Phase 0 personas / MVP, Phase 1 naming + folders |
 | **Blocks** | Phase 12 dashboard reimplementation until redesign docs are green |
-| **Visual system** | **Ash & Lime** (monochrome + neon-lime `#D9FF3F`) — **supersedes Ink & Signal** |
+| **Visual system** | **Ash & Lime** (monochrome + neon-lime `#D9FF3F`) — **border-first, low-radius** (cards `none`/`sm`; controls `sm`/`md` 4–8px); **no glassmorphism / backdrop-blur** — supersedes Ink & Signal |
 | **Rule** | **Docs before code.** Redesign docs are source of truth before Phase 12 reimplementation |
 
 ---
@@ -45,6 +45,7 @@ Parent architecture: [`JOBINN-P2-09`](../02-architecture/09-dashboard-architectu
 | Brand accent | Neon-lime **`#D9FF3F`** — exposed only via semantic tokens (`--brand` / `--accent`); never hardcode hex in components |
 | Typography | **Inter** (UI) + **JetBrains Mono** (IDs, metrics, code) |
 | Modes | Light default; dark + high-contrast first-class via `data-theme` / **next-themes** |
+| Surfaces | **Border-first, low-radius** — cards `none`/`sm` (0–4px); controls `sm`/`md` (4–8px); **ban** glassmorphism, backdrop-blur, translucent panels |
 | Feel targets | Stripe Dashboard · Linear · GitHub · Vercel · Supabase (discipline only — no IP copy) |
 
 **Supersedes:** ADR-VIS-001 **Ink & Signal** (cool slate + electric teal + Geist Sans + IBM Plex Mono). Do not reintroduce `ink-*` / `signal-*` primitives, teal-as-brand, or Geist/IBM Plex as product defaults.
@@ -103,39 +104,46 @@ Local shadcn scaffolding lives under `apps/dashboard/components/ui/` (see P2-09 
 
 All Phase 6 page specs are **Revised — Redesign 2026-09-10** (Ash & Lime). Authority: [`pages/00-index.md`](./pages/00-index.md). Do not invent page-local UI outside `@jobinn/ui`.
 
-### 5.1 Screen specs (`00`–`21`)
+### 5.1 Locked IA screen specs (ship)
 
 | Doc | Route | Notes |
 |-----|-------|-------|
 | [`pages/00-index.md`](./pages/00-index.md) | — | Phase 6 index + frozen build order |
-| [`01-dashboard.md`](./pages/01-dashboard.md) | `/` (app overview) | Greeting, MetricCards, chart, recent jobs |
-| [`02-queues.md`](./pages/02-queues.md) | `/queues` | Queue cards or table+metrics hybrid |
-| [`03-jobs.md`](./pages/03-jobs.md) | `/jobs` | Jobs **table** |
-| [`04-job-details.md`](./pages/04-job-details.md) | `/jobs/[jobId]` | Two-column detail + SSE |
-| [`05-workers.md`](./pages/05-workers.md) | `/workers` | Presence list |
-| [`06-metrics.md`](./pages/06-metrics.md) | `/metrics` | MetricCards + constrained Recharts |
-| [`07-logs.md`](./pages/07-logs.md) | `/logs` | Logs explorer |
-| [`08-schedules.md`](./pages/08-schedules.md) | `/schedules` | Scheduler |
-| [`09-workflows.md`](./pages/09-workflows.md) | `/workflows`, `/workflows/[id]` | List + Workflow Details |
-| [`10-alerts.md`](./pages/10-alerts.md) | `/alerts` | Alerts inbox + rules |
-| [`11-workflow-builder.md`](./pages/11-workflow-builder.md) | `/workflows/[id]/builder` | Canvas builder |
-| [`12-organizations.md`](./pages/12-organizations.md) | `/org` | Team & organization |
-| [`13-settings.md`](./pages/13-settings.md) | `/settings` | Settings hub |
-| [`14-billing.md`](./pages/14-billing.md) | `/settings/billing` | Billing |
-| [`15-api-keys.md`](./pages/15-api-keys.md) | `/settings/api-keys` | API keys |
-| [`16-audit.md`](./pages/16-audit.md) | `/audit` | Soft-gate / Ent |
-| [`17-landing.md`](./pages/17-landing.md) | marketing `/` | Technical landing |
+| [`17-landing.md`](./pages/17-landing.md) | `/` | Technical landing |
 | [`18-authentication.md`](./pages/18-authentication.md) | `/login`, `/signup` | Session auth |
-| [`19-queue-details.md`](./pages/19-queue-details.md) | `/queues/[queueName]` | Queue detail |
-| [`20-worker-details.md`](./pages/20-worker-details.md) | `/workers/[workerId]` | Worker detail |
-| [`21-integrations.md`](./pages/21-integrations.md) | `/integrations` | Integration catalog cards |
+| — | `/select-workspace` | Workspace gate before shell |
+| [`01-dashboard.md`](./pages/01-dashboard.md) | `/app` | Overview |
+| [`03-jobs.md`](./pages/03-jobs.md) | `/app/jobs` | Jobs **table** |
+| [`04-job-details.md`](./pages/04-job-details.md) | `/app/jobs/[jobId]` | Detail + SSE |
+| [`02-queues.md`](./pages/02-queues.md) | `/app/queues` | Queue list |
+| [`19-queue-details.md`](./pages/19-queue-details.md) | `/app/queues/[queueName]` | Queue detail |
+| [`05-workers.md`](./pages/05-workers.md) | `/app/workers` | Presence list |
+| [`20-worker-details.md`](./pages/20-worker-details.md) | `/app/workers/[workerId]` | Worker detail |
+| — | `/app/dead-letter` | Dead-letter console |
+| [`06-metrics.md`](./pages/06-metrics.md) | `/app/metrics` | Metrics |
+| [`08-schedules.md`](./pages/08-schedules.md) | `/app/schedules` | Schedules |
+| [`21-integrations.md`](./pages/21-integrations.md) | `/app/webhooks` | **Webhooks** (replaces Integrations) |
+| [`15-api-keys.md`](./pages/15-api-keys.md) | `/app/settings/api-keys` | API keys |
+| [`12-organizations.md`](./pages/12-organizations.md) | `/app/organizations` | Team |
+| [`14-billing.md`](./pages/14-billing.md) | `/app/settings/billing` | Billing |
+| [`13-settings.md`](./pages/13-settings.md) | `/app/settings` | Sessions / password |
+
+### 5.1b Cut / deferred (no backend — not in SideNav or build order)
+
+| Doc | Former route | Notes |
+|-----|--------------|-------|
+| [`07-logs.md`](./pages/07-logs.md) | `/app/logs` | Standalone logs explorer cut; job-detail logs remain |
+| [`09-workflows.md`](./pages/09-workflows.md) | `/app/workflows` | Cut |
+| [`11-workflow-builder.md`](./pages/11-workflow-builder.md) | builder | Cut |
+| [`10-alerts.md`](./pages/10-alerts.md) | `/app/alerts` | Cut |
+| [`16-audit.md`](./pages/16-audit.md) | `/app/audit` | Cut |
+| Integrations catalog | `/app/integrations` | Superseded by `/app/webhooks` |
 
 ### 5.2 Recommended Phase 12 build order (frozen in P6-00 §19)
 
-1. Landing → 2. Authentication → 3. Dashboard → 4. Queues → 5. Queue Details → 6. Jobs → 7. Job Details → 8. Scheduler → 9. Workflow Builder → 10. Workflow Details → 11. Workers → 12. Worker Details → 13. Metrics → 14. Logs → 15. Alerts → 16. API Keys → 17. Integrations → 18. Team & Organization → 19. Billing → 20. Settings → 21. Audit Logs
+1. Landing → 2. Auth → 3. select-workspace + shell → 4. Overview → 5. Queues → 6. Queue details → 7. Jobs → 8. Job details → 9. Dead letter → 10. Workers → 11. Worker details → 12. Schedules → 13. Metrics → 14. Webhooks → 15. API keys → 16. Team → 17. Billing → 18. Settings (sessions/password)
 
-Matches [`pages/00-index.md`](./pages/00-index.md) §19 and [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md).
-
+Matches [`pages/00-index.md`](./pages/00-index.md) §19.
 ---
 
 ## 6. Locked UX decisions
@@ -143,14 +151,15 @@ Matches [`pages/00-index.md`](./pages/00-index.md) §19 and [`JOBINN-P2-09`](../
 | Decision | Choice | Cite |
 |----------|--------|------|
 | Visual system | **Ash & Lime** — Phase 5 tokens only; Ink & Signal superseded | ADR-VIS-002 |
-| Cards | **Allowed** for metrics (MetricCard), queue summary tiles, integration connect cards, settings containers | ADR-P5-PAT-001 |
+| Cards | **Allowed** for metrics, queue tiles, webhook/settings surfaces — radius **none/sm**; **no glass** | ADR-P5-PAT-001 · P5-04 |
 | Job collections | **Table / DataList** — never job card grids | P5 patterns · P6 |
 | Live updates | **SSE** on job detail (and list merge) via BFF proxy | ADR-DASH-003 |
 | Auth in browser | **Session cookies** — **no API keys in JS** | ADR-DASH-004 |
 | UI Retry | Label **Retry** → `POST .../jobs/{jobId}/replay` | ADR-P6-00-003 |
 | API surface | Public `/v1` + thin BFF only — no privileged shadow admin API | ADR-DASH-002 |
 | Framework | Next.js App Router | ADR-DASH-001 |
-| Workflows | Coming-soon MVP; builder fully specified for later | P6-09 / P6-11 |
+| Cut screens | Workflows, builder, alerts, logs explorer, audit — **no SideNav / build order** until backend | P6-00 §6.1b |
+| Integrations → Webhooks | `/app/webhooks` bound to webhook-endpoints + notification-preferences | P6-21 |
 
 ---
 
@@ -188,6 +197,9 @@ Frontend work (docs now; code in Phase 12) must satisfy:
 - [ ] Never hardcode colors or spacing  
 - [ ] Feel targets: Stripe Dashboard, Linear, GitHub, Vercel, Raycast/Supabase discipline — no proprietary IP copy  
 - [ ] Ash & Lime only — no purple/indigo SaaS cliché, cream+terracotta editorial kits, broadsheet defaults, glow-as-affordance, or Ink & Signal teal revival  
+- [ ] Border-first low-radius (cards none/sm; controls 4–8px) — no 16px card radius, no glassmorphism / backdrop-blur  
+- [ ] Locked IA only — no SideNav for cut screens  
+
 
 Document-level sections for major specs remain: Purpose, Goals, Scope, Requirements, Architecture, Folder Structure, Component Hierarchy, Data Flow, Sequence Diagrams, Mermaid, Database, Interfaces, API Design, Events, Security, Performance, Testing, Future Expansion, Implementation Order, Review Checklist (`docs/MASTER_PROMPT.md`).
 

@@ -10,13 +10,13 @@ export function TestimonialsSection() {
       id="testimonials"
       eyebrow="ENGINEER PERSPECTIVE"
       title={testimonials.headline}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {testimonials.items.map((item, idx) => (
           <div
             key={idx}
-            className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm hover:border-border-strong transition-colors"
+            className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-5 sm:p-6 shadow-sm hover:border-border-strong transition-colors"
           >
             <div>
               <p className="text-xs sm:text-sm text-fg leading-relaxed">

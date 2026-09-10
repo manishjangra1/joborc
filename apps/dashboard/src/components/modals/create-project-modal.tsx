@@ -71,18 +71,18 @@ export function CreateProjectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-        <div className="relative w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-card animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
+        <div className="relative w-full max-w-md rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-card animate-in zoom-in-95 duration-200">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
+          className="absolute right-4 top-4 rounded-[var(--jobinn-radius-sm)] p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-accent/10 border border-accent/20 text-accent">
             <FolderPlus className="h-5 w-5" />
           </div>
           <div>
@@ -95,7 +95,7 @@ export function CreateProjectModal({
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg bg-danger/10 border border-danger/20 p-3 text-xs text-danger">
+          <div className="mb-4 rounded-[var(--jobinn-radius-sm)] bg-danger/10 border border-danger/20 p-3 text-xs text-danger">
             {error}
           </div>
         )}
@@ -121,13 +121,13 @@ export function CreateProjectModal({
               <label className="block text-xs font-medium text-fg-muted mb-1">
                 Generated Slug / Identifier
               </label>
-              <div className="rounded-lg bg-surface-elevated border border-border/60 px-3 py-1.5 font-mono text-xs text-fg-secondary">
+              <div className="rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border/60 px-3 py-1.5 font-mono text-xs text-fg-secondary">
                 {slug || 'project-slug'}
               </div>
             </div>
           )}
 
-          <div className="rounded-lg bg-surface-elevated/50 border border-border/40 p-3">
+          <div className="rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border/40 p-3">
             <div className="flex items-center gap-2 text-xs text-fg-muted">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
               <span>You can switch between projects or choose &ldquo;All Projects&rdquo; anytime.</span>

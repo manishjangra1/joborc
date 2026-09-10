@@ -20,12 +20,12 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-all duration-200',
+        'overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-card transition-all duration-200',
         className
       )}
     >
       {/* Chrome / Title bar */}
-      <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated/80 px-4">
+      <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated px-4">
         <div className="flex items-center gap-1.5">
           <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
           <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
@@ -46,7 +46,7 @@ export function BrowserFrame({
       </div>
 
       {/* Frame content */}
-      <div className={cn('p-4 sm:p-6 bg-bg/40', contentClassName)}>
+      <div className={cn('p-4 sm:p-6 bg-bg', contentClassName)}>
         {children}
       </div>
     </div>

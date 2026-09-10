@@ -36,7 +36,7 @@ export function ArchitectureSection() {
       subtitle={architecture.subheading}
       className="bg-bg"
     >
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
+      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
         {/* Architecture flow chain */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-2.5 overflow-x-auto pb-3">
           {architecture.nodes.map((node, index) => {
@@ -50,7 +50,7 @@ export function ArchitectureSection() {
                   type="button"
                   onClick={() => setActiveNodeId(node.id)}
                   className={cn(
-                    'flex flex-col text-left rounded-xl border p-3.5 flex-1 min-w-[190px] transition-all cursor-pointer',
+                    'flex flex-col text-left rounded-[var(--jobinn-radius-sm)] border p-3.5 flex-1 min-w-[190px] transition-all cursor-pointer',
                     isSelected
                       ? 'border-fg bg-surface-elevated shadow-sm'
                       : 'border-border bg-surface hover:border-border-strong'
@@ -79,7 +79,7 @@ export function ArchitectureSection() {
         </div>
 
         {/* Selected Architecture Node Deep Dive */}
-        <div className="rounded-xl border border-border bg-surface-elevated/40 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-2xl">
             <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium">
               LAYER SPECIFICATION
@@ -88,7 +88,7 @@ export function ArchitectureSection() {
             <p className="text-xs text-fg-secondary leading-relaxed">{selectedNode.desc}</p>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-3.5 font-mono text-xs space-y-1 shrink-0 w-full md:w-auto">
+          <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 font-mono text-xs space-y-1 shrink-0 w-full md:w-auto">
             <div className="text-fg-muted text-[10px]">CONSENSUS MODEL</div>
             <div className="font-semibold text-fg">Raft State Machine + Multi-AZ</div>
             <div className="text-success text-[10px]">✓ Zero Single Point of Failure</div>

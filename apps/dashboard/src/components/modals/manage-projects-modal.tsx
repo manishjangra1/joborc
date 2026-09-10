@@ -60,19 +60,19 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-        <div className="relative w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
+        <div className="relative w-full max-w-xl rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-200">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-lg p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
+            className="absolute right-4 top-4 rounded-[var(--jobinn-radius-sm)] p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="flex items-center justify-between mb-5 pr-8">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-accent/10 border border-accent/20 text-accent">
                 <FolderGit2 className="h-5 w-5" />
               </div>
               <div>
@@ -94,7 +94,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
           </div>
 
           {error && (
-            <div className="mb-4 rounded-lg bg-danger/10 border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
+            <div className="mb-4 rounded-[var(--jobinn-radius-sm)] bg-danger/10 border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -102,7 +102,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
 
           <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
             {projects.length === 0 ? (
-              <div className="py-8 text-center text-fg-muted text-xs border border-dashed border-border rounded-xl">
+              <div className="py-8 text-center text-fg-muted text-xs border border-dashed border-border rounded-[var(--jobinn-radius-sm)]">
                 No projects found in this organization. Create your first project to get started.
               </div>
             ) : (
@@ -114,10 +114,10 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
                 return (
                   <div
                     key={proj.id}
-                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all ${
+                    className={`flex items-center justify-between gap-3 p-3 rounded-[var(--jobinn-radius-sm)] border transition-all ${
                       isSelected
                         ? 'border-accent/40 bg-accent/5'
-                        : 'border-border/70 bg-surface-elevated/40 hover:bg-surface-elevated'
+                        : 'border-border/70 bg-surface-elevated hover:bg-surface-elevated'
                     }`}
                   >
                     <div className="flex-1 min-w-0">

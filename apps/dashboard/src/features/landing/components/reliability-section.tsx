@@ -17,7 +17,7 @@ export function ReliabilitySection() {
         {reliability.metrics.map((metric, idx) => (
           <div
             key={idx}
-            className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong"
+            className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 transition-colors hover:border-border-strong"
           >
             <div>
               <span className="text-xl font-bold font-mono tracking-tight text-fg block">

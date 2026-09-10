@@ -1,18 +1,20 @@
 # JOBINN-P6-07 — Logs Explorer
 
+> **CUT — deferred.** No standalone logs-explorer backend in MVP alignment. Remove from SideNav and §19 build order. Job-detail attempt logs remain on [`04-job-details.md`](./04-job-details.md). Do not ship coming-soon theater.
+
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-07` |
 | **Phase** | 6 — Frontend Screens |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Route** | `/logs` |
-| **SideNav id** | `logs` |
+| **Route** | `/logs` — **not shipped** |
+| **SideNav id** | `logs` (removed from nav) |
 | **Visual** | **Ash & Lime** — filters + **LogViewer** / Table; mono JetBrains for lines |
 | **Depends on** | P5 LogViewer, P4 logs/metrics APIs, Job Details logs first-path |
 | **Auth** | Session cookie only |
-| **Build order** | **#14** |
+| **Build order** | **Not in §19** (cut) |
 
 ---
 

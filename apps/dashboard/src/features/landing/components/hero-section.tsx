@@ -89,9 +89,9 @@ export function HeroSection() {
 
           {/* RIGHT COLUMN: Interactive Real Dashboard UI */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-2xl border border-border bg-surface shadow-card overflow-hidden">
+            <div className="relative rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-card overflow-hidden">
               {/* Top Window Bar */}
-              <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated/70 px-4">
+              <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated px-4">
                 <div className="flex items-center gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
                   <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
@@ -134,10 +134,10 @@ export function HeroSection() {
               </div>
 
               {/* Panel Content */}
-              <div className="p-4 space-y-3.5 bg-bg/30">
+              <div className="p-4 space-y-3.5 bg-bg">
                 {/* Metrics ribbon */}
                 <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
                     <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                       <span>Throughput</span>
                       <Activity className="h-3 w-3 text-fg-muted" />
@@ -147,7 +147,7 @@ export function HeroSection() {
                       <span className="text-[10px] text-fg-muted font-mono">/m</span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
                     <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                       <span>Backlog</span>
                       <Layers className="h-3 w-3 text-fg-muted" />
@@ -157,7 +157,7 @@ export function HeroSection() {
                       <span className="text-[10px] text-success font-mono">optimal</span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-border bg-surface p-3">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
                     <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
                       <span>P99 Latency</span>
                       <Clock className="h-3 w-3 text-fg-muted" />
@@ -171,8 +171,8 @@ export function HeroSection() {
 
                 {/* Main Dynamic View */}
                 {activeTab === 'live-queue' && (
-                  <div className="rounded-xl border border-border bg-surface overflow-hidden">
-                    <div className="flex items-center justify-between border-b border-border bg-surface-elevated/60 px-3 py-1.5 text-[11px] font-mono text-fg-muted">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface overflow-hidden">
+                    <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-3 py-1.5 text-[11px] font-mono text-fg-muted">
                       <span>ACTIVE EXECUTIONS</span>
                       <span className="text-success text-[10px]">✓ STREAM CONNECTED</span>
                     </div>
@@ -214,7 +214,7 @@ export function HeroSection() {
                       ].map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between p-2.5 hover:bg-surface-elevated/50 transition-colors"
+                          className="flex items-center justify-between p-2.5 hover:bg-surface-elevated transition-colors"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <StatusBadge status={item.status} />
@@ -257,7 +257,7 @@ export function HeroSection() {
                 )}
 
                 {activeTab === 'worker-pool' && (
-                  <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
                       <span>CONNECTED FLEET (12 NODES)</span>
                       <span className="text-success text-[10px]">✓ HEALTHY</span>
@@ -269,7 +269,7 @@ export function HeroSection() {
                         { id: 'worker-eu-west-1a', concurrency: '16/32', cpu: '22%' },
                         { id: 'worker-gpu-pool-01', concurrency: '8/8', cpu: '89%' },
                       ].map((w) => (
-                        <div key={w.id} className="rounded-lg border border-border p-2 bg-surface-elevated/40">
+                        <div key={w.id} className="rounded-[var(--jobinn-radius-sm)] border border-border p-2 bg-surface-elevated">
                           <div className="flex items-center justify-between text-fg text-xs font-medium">
                             <span className="truncate">{w.id}</span>
                             <span className="text-[10px] text-success">✓</span>
@@ -285,7 +285,7 @@ export function HeroSection() {
                 )}
 
                 {activeTab === 'telemetry' && (
-                  <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2.5">
+                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
                       <span>EXECUTION HISTOGRAM</span>
                       <span className="text-fg font-medium">99.992% SLA</span>
@@ -311,7 +311,7 @@ export function HeroSection() {
               </div>
 
               {/* Bottom Quick Status Bar */}
-              <div className="flex items-center justify-between border-t border-border bg-surface-elevated/50 px-4 py-2 text-[11px] font-mono text-fg-secondary">
+              <div className="flex items-center justify-between border-t border-border bg-surface-elevated px-4 py-2 text-[11px] font-mono text-fg-secondary">
                 <div className="flex items-center gap-1.5 text-fg-muted">
                   <span className="text-success">✓</span>
                   <span>Consensus synchronized • 0 lag</span>

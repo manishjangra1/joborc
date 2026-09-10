@@ -1,128 +1,169 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, use } from 'react';
+import { use } from 'react';
 import Link from 'next/link';
-import { PageHeader } from '@/components/ui/page-header';
+import { useQuery } from '@tanstack/react-query';
+import { PageFrame } from '@jobinn/ui';
 import { MetricCard } from '@/components/ui/metric-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { WorkerStatusBadge } from '@/components/ui/status-badge';
 import { pageCopy } from '@/config/copy';
 import { workersApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import type { Worker, WorkerStatus } from '@/types/models';
-import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { SelectProjectState } from '@/components/ui/select-project-state';
+import { NoOrganizationState } from '@/components/ui/no-organization-state';
+import { errorMessage, mapWorker } from '@/lib/mappers';
+import { cn } from '@/lib/utils';
+import { Server } from 'lucide-react';
 
-export default function WorkerDetailPage({ params }: { params: Promise<{ workerId: string }> }) {
-  const resolvedParams = use(params);
-  const workerId = resolvedParams.workerId;
-  const { activeOrg, activeProject } = useTenant();
-  const [worker, setWorker] = useState<Worker | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export default function WorkerDetailPage({
+  params,
+}: {
+  params: Promise<{ workerId: string }>;
+}) {
+  const { workerId: rawId } = use(params);
+  const workerId = decodeURIComponent(rawId);
+  const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
+  const orgId = activeOrg?.id;
+  const projectId = activeProject?.id;
+  const enabled = Boolean(orgId && projectId);
 
-  const fetchWorker = useCallback(async () => {
-    if (!activeOrg?.id || !activeProject?.id) return;
-    try {
-      setIsLoading(true);
-      setError(null);
-      const res = await workersApi.list({
-        orgId: activeOrg.id,
-        projectId: activeProject.id,
-      });
-      const items = Array.isArray(res) ? res : (res as any)?.items || [];
-      const found = items.find((w: any) => (w.id || w.workerId) === workerId);
-      if (found) {
-        setWorker({
-          id: found.id || found.workerId,
-          name: found.name || found.hostname || found.id,
-          status: (found.status || 'online').toLowerCase() as WorkerStatus,
-          concurrency: found.concurrency ?? 10,
-          activeJobs: found.activeJobs ?? found.runningJobs ?? 0,
-          queues: Array.isArray(found.queues) ? found.queues : ['default'],
-          lastHeartbeatAt: found.lastHeartbeatAt || found.lastPing || new Date().toISOString(),
-          version: found.version || 'v1.0.0',
-          host: found.host || found.hostname,
-          region: found.region || 'us-east-1',
-          cpuUsage: found.cpuUsage,
-          memoryUsage: found.memoryUsage,
-        });
-      } else {
-        // Fallback for direct URL
-        setWorker({
-          id: workerId,
-          name: `worker-${workerId.slice(0, 8)}`,
-          status: 'online',
-          concurrency: 10,
-          activeJobs: 0,
-          queues: ['default'],
-          lastHeartbeatAt: new Date().toISOString(),
-        });
-      }
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load worker details');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [workerId, activeOrg?.id, activeProject?.id]);
+  const workersQuery = useQuery({
+    queryKey: ['workers', orgId, projectId],
+    queryFn: async () => {
+      const list = await workersApi.list({ orgId: orgId!, projectId: projectId! });
+      return list.map(mapWorker);
+    },
+    enabled,
+  });
 
-  useEffect(() => {
-    fetchWorker();
-  }, [fetchWorker]);
-
-  if (isLoading && !worker) {
+  if (tenantLoading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-fg-muted" />
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-24 w-full" />
       </div>
     );
   }
 
-  return (
-    <>
-      <PageHeader
-        title={worker?.name || workerId}
-        description={pageCopy.workerDetail.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Workers', href: '/app/workers' },
-          { label: worker?.name || workerId },
-        ]}
-        actions={worker && <WorkerStatusBadge status={worker.status} />}
-      />
-      {error && (
-        <div className="mb-4 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-danger">
-          {error}
+  if (!activeOrg) return <NoOrganizationState />;
+  if (!activeProject) return <SelectProjectState />;
+
+  if (workersQuery.isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
         </div>
-      )}
+      </div>
+    );
+  }
+
+  if (workersQuery.isError) {
+    return (
+      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-8 text-center">
+        <p className="text-sm font-medium text-danger">{errorMessage(workersQuery.error)}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void workersQuery.refetch()}
+          className="mt-3"
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  const worker = (workersQuery.data ?? []).find((w) => w.id === workerId);
+
+  if (!worker) {
+    return (
+      <EmptyState
+        icon={<Server className="h-8 w-8" />}
+        title="Worker not found"
+        description={`No connected worker with ID ${workerId} in this project.`}
+        action={
+          <Link
+            href="/app/workers"
+            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }))}
+          >
+            Back to workers
+          </Link>
+        }
+      />
+    );
+  }
+
+  return (
+    <PageFrame
+      title={worker.id}
+      description={pageCopy.workerDetail.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: 'Workers', href: '/app/workers' },
+        { label: worker.id },
+      ]}
+    >
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label="Active jobs" value={String(worker.activeJobCount)} />
+        <MetricCard label="Version" value={worker.version ?? '—'} />
         <MetricCard
-          label="Active jobs"
-          value={`${worker?.activeJobs ?? 0}/${worker?.concurrency ?? 10}`}
+          label="Started"
+          value={worker.startedAt ? formatRelativeTime(worker.startedAt) : '—'}
         />
-        <MetricCard label="Version" value={worker?.version ?? '—'} />
-        <MetricCard label="Host" value={worker?.host ?? '—'} />
         <MetricCard
           label="Last heartbeat"
-          value={worker ? formatRelativeTime(worker.lastHeartbeatAt) : '—'}
+          value={worker.lastHeartbeatAt ? formatRelativeTime(worker.lastHeartbeatAt) : '—'}
         />
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Bound queues</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {worker?.queues?.map((q) => (
-            <span
-              key={q}
-              className="rounded-md border border-border bg-surface-elevated px-3 py-1 font-mono text-sm"
-            >
-              {q}
-            </span>
-          )) || <span className="text-xs text-fg-muted">No bound queues</span>}
-        </CardContent>
-      </Card>
-    </>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Bound queues</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {worker.queues.length > 0 ? (
+              worker.queues.map((q) => (
+                <Link
+                  key={q}
+                  href={`/app/queues/${encodeURIComponent(q)}`}
+                  className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-1 font-mono text-sm hover:border-border-strong"
+                >
+                  {q}
+                </Link>
+              ))
+            ) : (
+              <span className="text-xs text-fg-muted">No bound queues</span>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Presence</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <span className="text-fg-muted">Last claim</span>
+              <span className="text-fg">
+                {worker.lastClaimAt ? formatRelativeTime(worker.lastClaimAt) : '—'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-fg-muted">Project</span>
+              <span className="font-mono text-xs text-fg">{worker.projectId || '—'}</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </PageFrame>
   );
 }

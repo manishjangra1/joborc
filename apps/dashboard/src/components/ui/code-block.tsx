@@ -36,24 +36,24 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-xl border border-border bg-[#111111] text-[#F8F8F8] shadow-card font-mono',
+        'group relative overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-fg text-fg-inverse shadow-card font-mono',
         className
       )}
     >
       {/* Code Header Bar */}
-      <div className="flex h-10 items-center justify-between border-b border-border/20 bg-[#161616] px-4 text-xs text-[#9AA0A6]">
+      <div className="flex h-10 items-center justify-between border-b border-border/20 bg-fg px-4 text-xs text-fg-inverse/60">
         <div className="flex items-center gap-2">
           <Terminal className="h-3.5 w-3.5 text-brand" />
-          <span className="font-medium text-[#D1D5DB]">
+          <span className="font-medium text-fg-inverse/80">
             {filename || `example.${language}`}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="uppercase text-[10px] tracking-wider text-[#9AA0A6]">{language}</span>
+          <span className="uppercase text-[10px] tracking-wider text-fg-inverse/60">{language}</span>
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#F8F8F8] hover:bg-[#222222] transition-colors focus:outline-none focus:ring-1 focus:ring-brand"
+            className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-fg-inverse hover:bg-fg transition-colors focus:outline-none focus:ring-1 focus:ring-brand"
             aria-label="Copy code to clipboard"
           >
             {copied ? (
@@ -77,7 +77,7 @@ export function CodeBlock({
           {showLineNumbers && (
             <div
               aria-hidden="true"
-              className="mr-4 flex select-none flex-col text-right font-mono text-[#5F6368]"
+              className="mr-4 flex select-none flex-col text-right font-mono text-fg-inverse/40"
             >
               {lines.map((_, i) => (
                 <span key={i} className="px-1">
@@ -86,7 +86,7 @@ export function CodeBlock({
               ))}
             </div>
           )}
-          <code className="flex-1 font-mono text-[#E5E7EB]">
+          <code className="flex-1 font-mono text-fg-inverse">
             {lines.map((line, idx) => (
               <div key={idx} className="whitespace-pre">
                 {line}

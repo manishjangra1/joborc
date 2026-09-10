@@ -1,64 +1,75 @@
 'use client';
 
 import { useState } from 'react';
-import { RotateCcw, XCircle, Loader2, CheckCircle2 } from 'lucide-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { RotateCcw, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { JobStatusBadge } from '@/components/ui/status-badge';
-import { formatDurationMs, formatRelativeTime } from '@/lib/format';
-import type { Job, JobAttempt } from '@/types/models';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatRelativeTime } from '@/lib/format';
+import type { Job } from '@/types/models';
 import { jobsApi } from '@/lib/api';
-import { useTenant } from '@/components/providers/tenant-provider';
+import { errorMessage, mapLogRefs, mapTimelineEvents } from '@/lib/mappers';
 
 interface JobDetailViewProps {
   job: Job;
-  attempts: JobAttempt[];
+  orgId: string;
+  projectId: string;
   onRefresh?: () => void;
 }
 
-export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) {
-  const { activeOrg, activeProject } = useTenant();
-  const [actionStatus, setActionStatus] = useState<string | null>(null);
-  const [isActing, setIsActing] = useState(false);
+export function JobDetailView({ job, orgId, projectId, onRefresh }: JobDetailViewProps) {
+  const tenant = { orgId, projectId };
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [actionIsError, setActionIsError] = useState(false);
 
-  const projectId = job.projectId || activeProject?.id;
-  const tenant = activeOrg?.id && projectId ? { orgId: activeOrg.id, projectId } : undefined;
+  const timelineQuery = useQuery({
+    queryKey: ['job-timeline', orgId, projectId, job.id],
+    queryFn: async () => {
+      const raw = await jobsApi.timeline(job.id, tenant);
+      return mapTimelineEvents(raw);
+    },
+  });
 
-  const handleRetry = async () => {
-    if (!tenant) {
-      setActionStatus('Select a project (or open the job from a project) to replay.');
-      return;
-    }
-    try {
-      setIsActing(true);
-      setActionStatus(null);
-      await jobsApi.replay(job.id, tenant);
-      setActionStatus('Replay requested successfully');
+  const logsQuery = useQuery({
+    queryKey: ['job-logs', orgId, projectId, job.id],
+    queryFn: async () => {
+      const raw = await jobsApi.logs(job.id, tenant);
+      return mapLogRefs(raw);
+    },
+  });
+
+  const replayMutation = useMutation({
+    mutationFn: () => jobsApi.replay(job.id, tenant),
+    onSuccess: () => {
+      setActionIsError(false);
+      setActionMessage('Retry (replay) requested');
       onRefresh?.();
-    } catch (err: any) {
-      setActionStatus(`Replay failed: ${err?.message || 'Error'}`);
-    } finally {
-      setIsActing(false);
-    }
-  };
+      void timelineQuery.refetch();
+    },
+    onError: (err) => {
+      setActionIsError(true);
+      setActionMessage(errorMessage(err));
+    },
+  });
 
-  const handleCancel = async () => {
-    if (!tenant) {
-      setActionStatus('Select a project (or open the job from a project) to cancel.');
-      return;
-    }
-    try {
-      setIsActing(true);
-      setActionStatus(null);
-      await jobsApi.cancel(job.id, tenant);
-      setActionStatus('Job cancellation requested');
+  const cancelMutation = useMutation({
+    mutationFn: () => jobsApi.cancel(job.id, tenant),
+    onSuccess: () => {
+      setActionIsError(false);
+      setActionMessage('Cancel requested');
       onRefresh?.();
-    } catch (err: any) {
-      setActionStatus(`Cancel failed: ${err?.message || 'Error'}`);
-    } finally {
-      setIsActing(false);
-    }
-  };
+      void timelineQuery.refetch();
+    },
+    onError: (err) => {
+      setActionIsError(true);
+      setActionMessage(errorMessage(err));
+    },
+  });
+
+  const isActing = replayMutation.isPending || cancelMutation.isPending;
 
   return (
     <div className="space-y-6">
@@ -74,7 +85,6 @@ export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) 
               Queue <span className="font-medium text-fg">{job.queue}</span>
               {' · '}
               Attempt {job.attempts}/{job.maxAttempts}
-              {job.durationMs != null ? ` · ${formatDurationMs(job.durationMs)}` : ''}
             </p>
             {job.errorMessage ? (
               <p className="text-sm text-danger">{job.errorMessage}</p>
@@ -83,10 +93,10 @@ export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) 
           <div className="flex flex-wrap gap-2">
             <Button
               variant="accent"
-              onClick={handleRetry}
+              onClick={() => replayMutation.mutate()}
               disabled={isActing || job.status === 'running'}
             >
-              {isActing ? (
+              {replayMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <RotateCcw className="h-4 w-4" />
@@ -95,20 +105,27 @@ export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) 
             </Button>
             <Button
               variant="secondary"
-              onClick={handleCancel}
+              onClick={() => cancelMutation.mutate()}
               disabled={isActing || job.status === 'succeeded' || job.status === 'cancelled'}
             >
-              <XCircle className="h-4 w-4" />
+              {cancelMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <XCircle className="h-4 w-4" />
+              )}
               <span>Cancel</span>
             </Button>
           </div>
         </CardContent>
-        {actionStatus && (
-          <div className="flex items-center gap-2 border-t border-border px-5 py-3 text-xs font-medium text-fg-secondary">
-            <CheckCircle2 className="h-4 w-4 text-accent" />
-            <span>{actionStatus}</span>
+        {actionMessage ? (
+          <div
+            className={`border-t border-border px-5 py-3 text-xs font-medium ${
+              actionIsError ? 'text-danger' : 'text-fg-secondary'
+            }`}
+          >
+            {actionMessage}
           </div>
-        )}
+        ) : null}
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -116,58 +133,108 @@ export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) 
           <CardHeader>
             <CardTitle>Timeline</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {(attempts.length > 0
-              ? attempts
-              : [
-                  {
-                    id: 'synthetic',
-                    attempt: job.attempts || 1,
-                    status: job.status,
-                    startedAt: job.createdAt,
-                    finishedAt: job.updatedAt,
-                    durationMs: job.durationMs,
-                    errorMessage: job.errorMessage,
-                    workerId: job.workerId,
-                  } satisfies JobAttempt,
-                ]
-            ).map((att) => (
-              <div
-                key={att.id}
-                className="relative border-l-2 border-border pl-4"
-              >
-                <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-fg" />
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-fg">
-                    Attempt {att.attempt}
-                  </span>
-                  <JobStatusBadge status={att.status} />
-                </div>
-                <p className="mt-1 text-xs text-fg-muted">
-                  {formatRelativeTime(att.startedAt)}
-                  {att.durationMs != null
-                    ? ` · ${formatDurationMs(att.durationMs)}`
-                    : ''}
-                  {att.workerId ? ` · ${att.workerId}` : ''}
-                </p>
-                {att.errorMessage ? (
-                  <p className="mt-1 text-sm text-danger">{att.errorMessage}</p>
-                ) : null}
+          <CardContent>
+            {timelineQuery.isLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
               </div>
-            ))}
+            ) : timelineQuery.isError ? (
+              <div className="text-center">
+                <p className="text-sm text-danger">{errorMessage(timelineQuery.error)}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => void timelineQuery.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : (timelineQuery.data?.length ?? 0) === 0 ? (
+              <EmptyState
+                title="No timeline events"
+                description="Timeline events appear as the job progresses."
+              />
+            ) : (
+              <div className="space-y-4">
+                {timelineQuery.data!.map((ev) => (
+                  <div key={ev.id || `${ev.eventType}-${ev.occurredAt}`} className="relative border-l-2 border-border pl-4">
+                    <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-fg" />
+                    <p className="text-sm font-medium text-fg">{ev.eventType}</p>
+                    <p className="mt-1 text-xs text-fg-muted">
+                      {ev.occurredAt ? formatRelativeTime(ev.occurredAt) : '—'}
+                      {ev.attemptId ? ` · attempt ${ev.attemptId}` : ''}
+                    </p>
+                    {Object.keys(ev.attrs).length > 0 ? (
+                      <pre className="mt-2 overflow-x-auto rounded-[var(--jobinn-radius-sm)] bg-sidebar p-2 font-mono text-[11px] text-sidebar-fg">
+                        {JSON.stringify(ev.attrs, null, 2)}
+                      </pre>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Payload</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <pre className="overflow-x-auto rounded-lg bg-sidebar p-4 font-mono text-xs text-sidebar-fg">
-              {JSON.stringify(job.payload ?? {}, null, 2)}
-            </pre>
-          </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Payload</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <pre className="overflow-x-auto rounded-[var(--jobinn-radius-sm)] bg-sidebar p-4 font-mono text-xs text-sidebar-fg">
+                {JSON.stringify(job.payload ?? null, null, 2)}
+              </pre>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Logs</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {logsQuery.isLoading ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ) : logsQuery.isError ? (
+                <div className="text-center">
+                  <p className="text-sm text-danger">{errorMessage(logsQuery.error)}</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() => void logsQuery.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : (logsQuery.data?.length ?? 0) === 0 ? (
+                <EmptyState
+                  title="No log references"
+                  description="Log object refs appear when workers upload attempt logs."
+                />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {logsQuery.data!.map((ref) => (
+                    <li key={ref.id} className="py-3 first:pt-0 last:pb-0">
+                      <p className="font-mono text-xs text-fg">{ref.blobKey}</p>
+                      <p className="mt-1 text-xs text-fg-muted">
+                        {ref.contentType}
+                        {' · '}
+                        {ref.byteSize} bytes
+                        {ref.createdAt ? ` · ${formatRelativeTime(ref.createdAt)}` : ''}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

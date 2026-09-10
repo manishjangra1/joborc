@@ -274,6 +274,54 @@ export class V1Router {
         };
       }
 
+      if (path === '/v1/auth/sessions/revoke-all' && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        const count = await this.authController.revokeAllSessions(principal.userId);
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: { revoked: count },
+        };
+      }
+
+      const sessionRevokeMatch = path.match(/^\/v1\/auth\/sessions\/([^/]+)\/revoke$/);
+      if (sessionRevokeMatch && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        await this.authController.revokeSession(sessionRevokeMatch[1]!, principal.userId);
+        return { status: 204, headers: {}, body: null };
+      }
+
+      if (path === '/v1/auth/password/change' && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        const body = req.body as { currentPassword?: string; current_password?: string; newPassword?: string; new_password?: string };
+        await this.authController.changePassword(principal.userId, {
+          currentPassword: body.currentPassword ?? body.current_password ?? '',
+          newPassword: body.newPassword ?? body.new_password ?? '',
+        });
+        return { status: 204, headers: {}, body: null };
+      }
+
+      if (path === '/v1/invitations/accept' && req.method === 'POST') {
+        const res = await this.invitationsController.accept(req.body as any, principal);
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
       if (path === '/v1/organizations' && req.method === 'POST') {
         const res = await this.orgsController.create(req.body as any, principal);
         return {
@@ -420,6 +468,46 @@ export class V1Router {
             await this.orgsController.delete(orgId, principal);
             return { status: 204, headers: {}, body: null };
           }
+        }
+
+        // Members
+        if (orgSubPath === '/members' && req.method === 'GET') {
+          const res = await this.membersController.list(orgId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        const memberMatch = orgSubPath.match(/^\/members\/([^/]+)$/);
+        if (memberMatch) {
+          const userId = memberMatch[1]!;
+          if (req.method === 'PATCH') {
+            const body = req.body as { role?: 'owner' | 'member' };
+            await this.membersController.changeRole(orgId, userId, body.role ?? 'member', principal);
+            return { status: 204, headers: {}, body: null };
+          }
+          if (req.method === 'DELETE') {
+            await this.membersController.remove(orgId, userId, principal);
+            return { status: 204, headers: {}, body: null };
+          }
+        }
+        if (orgSubPath === '/transfer-ownership' && req.method === 'POST') {
+          const body = req.body as { userId?: string; user_id?: string };
+          const newOwnerId = body.userId ?? body.user_id ?? '';
+          await this.membersController.transferOwnership(orgId, newOwnerId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: { ok: true } };
+        }
+
+        // Invitations
+        if (orgSubPath === '/invitations' && req.method === 'GET') {
+          const res = await this.invitationsController.list(orgId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        if (orgSubPath === '/invitations' && req.method === 'POST') {
+          const res = await this.invitationsController.invite(orgId, req.body as any, principal);
+          return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        const inviteRevokeMatch = orgSubPath.match(/^\/invitations\/([^/]+)\/revoke$/);
+        if (inviteRevokeMatch && req.method === 'POST') {
+          await this.invitationsController.revoke(orgId, inviteRevokeMatch[1]!, principal);
+          return { status: 204, headers: {}, body: null };
         }
 
         // Projects subroutes (/v1/organizations/{orgId}/projects...)

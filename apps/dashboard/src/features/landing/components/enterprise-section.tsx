@@ -13,13 +13,13 @@ export function EnterpriseSection() {
       eyebrow="ENTERPRISE SECURITY & GOVERNANCE"
       title={enterprise.headline}
       subtitle={enterprise.subheading}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {enterprise.items.map((item, idx) => (
           <div
             key={idx}
-            className="flex flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong"
+            className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 transition-colors hover:border-border-strong"
           >
             <div>
               <div className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-surface-elevated border border-border text-fg mb-3">
@@ -35,7 +35,7 @@ export function EnterpriseSection() {
         ))}
       </div>
 
-      <div className="mt-10 rounded-2xl border border-border bg-surface p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+      <div className="mt-10 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
         <div className="space-y-1">
           <h4 className="font-bold text-base text-fg">Need custom security questionnaires or private VPC peering?</h4>
           <p className="text-xs text-fg-secondary">

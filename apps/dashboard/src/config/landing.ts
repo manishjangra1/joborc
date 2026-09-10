@@ -99,7 +99,7 @@ export const LANDING_CONFIG = {
       'Queue background jobs, orchestrate resilient workflows, inspect distributed execution in real time, and replay failed attempts with zero infrastructure friction.',
     primaryCta: { label: 'Start building for free', href: '/signup' },
     secondaryCta: { label: 'Explore live console', href: '/app' },
-    docsCta: { label: 'Read documentation', href: '/app/docs' },
+    docsCta: { label: 'Create account', href: '/signup' },
     sdkBadges: [
       { name: 'TypeScript / Node', version: 'v2.4.1' },
       { name: 'Python', version: 'v2.4.0' },
@@ -879,7 +879,7 @@ async fn data_sync_pipeline(wf: &mut Workflow, id: String) -> Result<(), Error> 
     subheading:
       'Join thousands of developers shipping resilient background jobs and workflows in minutes. No credit card required.',
     primaryCta: { label: 'Start building free', href: '/signup' },
-    secondaryCta: { label: 'Explore documentation', href: '/app/docs' },
+    secondaryCta: { label: 'Sign in', href: '/login' },
     terminalCommand: 'npm install @jobinn/sdk',
   },
   footer: {
@@ -898,7 +898,7 @@ async fn data_sync_pipeline(wf: &mut Workflow, id: String) -> Result<(), Error> 
       {
         title: 'Resources',
         links: [
-          { label: 'Documentation', href: '/app/docs' },
+          { label: 'Sign in', href: '/login' },
           { label: 'SDK Reference', href: '#sdk' },
           { label: 'Architecture Guide', href: '#architecture' },
           { label: 'API Reference', href: '/app/settings/api-keys' },

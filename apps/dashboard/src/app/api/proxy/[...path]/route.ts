@@ -6,6 +6,8 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   'http://localhost:8080';
 
+// Block Stripe/operator webhook ingress (`webhooks/...`). Org webhook endpoints
+// live under `organizations/*/webhook-endpoints` and are intentionally allowed.
 const BLOCKED_PROXY_PREFIXES = ['internal/', 'webhooks/', 'internal'];
 
 function isBlockedProxyPath(subPath: string): boolean {

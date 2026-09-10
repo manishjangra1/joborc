@@ -3,6 +3,7 @@
 import React, { forwardRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export interface PasswordFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -28,7 +29,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       required,
       ...props
     },
-    ref
+    ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
     const [capsLockActive, setCapsLockActive] = useState(false);
@@ -36,53 +37,40 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     const errorId = error ? `${id}-error` : undefined;
     const helperId = helperText ? `${id}-helper` : undefined;
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.getModifierState) {
-        setCapsLockActive(e.getModifierState('CapsLock'));
-      }
-    };
-
-    const handleKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleKeyEvent = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.getModifierState) {
         setCapsLockActive(e.getModifierState('CapsLock'));
       }
     };
 
     return (
-      <div className={cn('space-y-1 text-left w-full', containerClassName)}>
+      <div className={cn('w-full space-y-1 text-left', containerClassName)}>
         <div className="flex items-center justify-between">
-          <label
-            htmlFor={id}
-            className="text-[13px] font-medium text-fg tracking-tight block select-none font-sans"
-          >
+          <label htmlFor={id} className="block text-xs font-medium text-fg">
             {label}
-            {required && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
+            {required ? (
+              <span className="ml-0.5 text-danger" aria-hidden="true">
+                *
+              </span>
+            ) : null}
           </label>
-          {rightAction && <div className="text-xs">{rightAction}</div>}
+          {rightAction ? <div className="text-xs">{rightAction}</div> : null}
         </div>
 
         <div className="relative">
-          <input
+          <Input
             ref={ref}
             id={id}
             name={id}
             type={showPassword ? 'text' : 'password'}
             disabled={disabled}
-            onKeyDown={handleKeyDown}
-            onKeyUp={handleKeyUp}
+            required={required}
+            onKeyDown={handleKeyEvent}
+            onKeyUp={handleKeyEvent}
             onBlur={() => setCapsLockActive(false)}
             aria-invalid={!!error}
             aria-describedby={errorId || helperId}
-            className={cn(
-              'h-[42px] w-full rounded-[10px] border bg-surface pl-3.5 pr-10 py-2 text-[14px] text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-150',
-              'placeholder:text-fg-muted/60 font-sans',
-              'focus:outline-none focus:ring-2 focus:ring-fg focus:border-fg',
-              'disabled:cursor-not-allowed disabled:bg-surface-elevated/40 disabled:opacity-60',
-              error
-                ? 'border-danger focus:border-danger focus:ring-danger/30'
-                : 'border-border hover:border-border-strong',
-              className
-            )}
+            className={cn('pr-10', className)}
             {...props}
           />
 
@@ -90,7 +78,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             type="button"
             tabIndex={-1}
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-fg-muted hover:text-fg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fg rounded-[4px]"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[var(--jobinn-radius-sm)] p-1.5 text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-fg"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -101,36 +89,29 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           </button>
         </div>
 
-        {capsLockActive && (
-          <p
-            role="status"
-            className="flex items-center gap-1.5 text-[11px] font-medium text-warning font-mono pt-0.5 animate-in fade-in duration-100"
-          >
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
-            <span>Caps Lock is ON</span>
+        {capsLockActive ? (
+          <p role="status" className="pt-0.5 font-mono text-[11px] font-medium text-warning">
+            Caps Lock is ON
           </p>
-        )}
+        ) : null}
 
         {error ? (
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1 text-[12px] font-medium text-danger pt-0.5 animate-in fade-in-50 duration-150 font-sans"
+            className="flex items-center gap-1 pt-0.5 text-xs font-medium text-danger"
           >
             <AlertCircle className="h-3 w-3 shrink-0" />
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p
-            id={helperId}
-            className="text-[11px] text-fg-muted leading-tight pt-0.5 font-sans"
-          >
+          <p id={helperId} className="pt-0.5 text-xs text-fg-muted">
             {helperText}
           </p>
         ) : null}
       </div>
     );
-  }
+  },
 );
 
 PasswordField.displayName = 'PasswordField';

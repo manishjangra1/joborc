@@ -11,11 +11,11 @@ export function ProblemSolutionSection() {
       eyebrow="ARCHITECTURE PARADIGM"
       title={problemVsSolution.headline}
       subtitle={problemVsSolution.subheading}
-      className="bg-surface-elevated/20"
+      className="bg-surface-elevated"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         {/* OLD WAY CARD */}
-        <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 sm:p-8 shadow-sm">
           <div>
             <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
               <div>
@@ -46,13 +46,13 @@ export function ProblemSolutionSection() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-xl border border-border bg-surface-elevated/50 p-3.5 text-xs font-mono text-fg-secondary">
+          <div className="mt-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3.5 text-xs font-mono text-fg-secondary">
             {problemVsSolution.oldWay.verdict}
           </div>
         </div>
 
         {/* NEW WAY CARD (JOBINN) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-fg/80 bg-surface p-6 sm:p-8 shadow-card relative overflow-hidden">
+        <div className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-fg/80 bg-surface p-6 sm:p-8 shadow-card relative overflow-hidden">
           <div>
             <div className="flex items-center justify-between border-b border-border pb-4 mb-6">
               <div>
@@ -83,7 +83,7 @@ export function ProblemSolutionSection() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-xl border border-border bg-fg p-3.5 text-xs font-mono text-surface flex items-center justify-between">
+          <div className="mt-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-fg p-3.5 text-xs font-mono text-surface flex items-center justify-between">
             <span>{problemVsSolution.newWay.verdict}</span>
             <span className="text-brand font-mono text-xs">✓</span>
           </div>

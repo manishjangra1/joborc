@@ -62,7 +62,7 @@ export function PricingSection() {
             <div
               key={plan.id}
               className={cn(
-                'flex flex-col justify-between rounded-2xl border p-6 sm:p-7 transition-colors',
+                'flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border p-6 sm:p-7 transition-colors',
                 plan.isPopular
                   ? 'border-fg bg-surface shadow-card relative'
                   : 'border-border bg-surface hover:border-border-strong'

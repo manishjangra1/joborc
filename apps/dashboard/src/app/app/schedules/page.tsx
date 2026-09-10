@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/ui/page-header';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -12,82 +13,119 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { NoOrganizationState } from '@/components/ui/no-organization-state';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { pageCopy } from '@/config/copy';
-import { schedulesApi } from '@/lib/api';
+import { ApiError, schedulesApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import { EmptyState } from '@/components/ui/empty-state';
-import { CalendarClock, Loader2, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import type { Schedule } from '@/types/models';
+import { Dialog } from '@jobinn/ui';
+import { CalendarClock, Loader2, Plus, RefreshCw } from 'lucide-react';
+
+type ScheduleRow = {
+  id: string;
+  name: string;
+  cronExpression?: string | null;
+  queue?: string;
+  jobType?: string;
+  status?: string;
+  kind?: string;
+  nextRunAt?: string | null;
+  lastFireAt?: string | null;
+};
+
+type ScheduleRunRow = {
+  id: string;
+  fireBucket?: string;
+  status?: string;
+  jobId?: string | null;
+  nominalFireAt?: string;
+  firedAt?: string;
+  errorMessage?: string | null;
+};
+
+function isActive(status?: string) {
+  return (status || '').toLowerCase() === 'active';
+}
 
 export default function SchedulesPage() {
-  const { activeOrg, activeProject, projects, isLoading: tenantLoading } = useTenant();
-  const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
+  const queryClient = useQueryClient();
+  const orgId = activeOrg?.id;
+  const projectId = activeProject?.id;
+  const tenant = orgId && projectId ? { orgId, projectId } : null;
 
-  const fetchSchedules = useCallback(async () => {
-    if (!activeOrg?.id) {
-      setSchedules([]);
-      return;
-    }
+  const [createOpen, setCreateOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    name: '',
+    cronExpression: '0 * * * *',
+    queue: 'default',
+    jobType: 'scheduled.job',
+  });
 
-    const targetProjectIds = activeProject ? [activeProject.id] : projects.map((p) => p.id);
-    if (targetProjectIds.length === 0) {
-      setSchedules([]);
-      return;
-    }
+  const schedulesQuery = useQuery({
+    queryKey: ['schedules', orgId, projectId],
+    enabled: Boolean(tenant),
+    queryFn: async () => {
+      const rows = await schedulesApi.list(tenant!);
+      return rows as ScheduleRow[];
+    },
+  });
 
-    try {
-      setIsLoading(true);
-      setError(null);
+  const schedules = schedulesQuery.data ?? [];
+  const effectiveSelectedId = useMemo(() => {
+    if (selectedId && schedules.some((s) => s.id === selectedId)) return selectedId;
+    return schedules[0]?.id ?? null;
+  }, [selectedId, schedules]);
 
-      const fetchPromises = targetProjectIds.map((projectId) =>
-        schedulesApi.list({
-          orgId: activeOrg.id,
-          projectId,
-        }).catch(() => [])
-      );
+  const runsQuery = useQuery({
+    queryKey: ['schedule-runs', orgId, projectId, effectiveSelectedId],
+    enabled: Boolean(tenant && effectiveSelectedId),
+    queryFn: async () => {
+      const rows = await schedulesApi.listRuns(effectiveSelectedId!, tenant!);
+      return rows as ScheduleRunRow[];
+    },
+  });
 
-      const results = await Promise.all(fetchPromises);
-      const items = results.flatMap((res) => (Array.isArray(res) ? res : (res as any)?.items || []));
-
-      const mapped: Schedule[] = items.map((s: any) => ({
-        id: s.id || s.scheduleId,
-        name: s.name || s.id,
-        cron: s.cron || s.cronExpression || '0 * * * *',
-        queue: s.queue || s.queueName || 'default',
-        jobType: s.jobType || s.type || 'scheduled.job',
-        enabled: s.enabled !== false,
-        nextRunAt: s.nextRunAt || new Date().toISOString(),
-        lastRunStatus: s.lastRunStatus || 'succeeded',
-      }));
-      setSchedules(mapped);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load schedules');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeOrg?.id, activeProject, projects]);
-
-  useEffect(() => {
-    fetchSchedules();
-  }, [fetchSchedules]);
-
-  const handleToggle = async (schedule: Schedule) => {
-    if (!activeOrg?.id || !activeProject?.id) return;
-    try {
-      await schedulesApi.toggle(schedule.id, !schedule.enabled, {
-        orgId: activeOrg.id,
-        projectId: activeProject.id,
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenant) throw new ApiError('Organization and project are required', 400);
+      return schedulesApi.create({
+        orgId: tenant.orgId,
+        projectId: tenant.projectId,
+        data: {
+          name: form.name.trim(),
+          kind: 'cron',
+          cronExpression: form.cronExpression.trim(),
+          queue: form.queue.trim() || 'default',
+          jobType: form.jobType.trim(),
+        },
       });
-      await fetchSchedules();
-    } catch (err: any) {
-      alert(`Toggle failed: ${err?.message || 'Error'}`);
-    }
-  };
+    },
+    onSuccess: () => {
+      setCreateOpen(false);
+      setFormError(null);
+      setForm({ name: '', cronExpression: '0 * * * *', queue: 'default', jobType: 'scheduled.job' });
+      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+    },
+    onError: (err: unknown) => {
+      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create schedule');
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: async (schedule: ScheduleRow) => {
+      if (!tenant) throw new ApiError('Organization and project are required', 400);
+      const enabled = !isActive(schedule.status);
+      return schedulesApi.toggle(schedule.id, enabled, tenant);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+    },
+  });
 
   if (tenantLoading) {
     return (
@@ -97,8 +135,14 @@ export default function SchedulesPage() {
     );
   }
 
-  if (!activeOrg) {
-    return <NoOrganizationState />;
+  if (!orgId || !projectId) {
+    return (
+      <EmptyState
+        icon={<CalendarClock className="h-8 w-8" />}
+        title={!orgId ? 'Select an organization' : 'Select a project'}
+        description="Schedules are scoped to an organization and project. Choose both from the top bar."
+      />
+    );
   }
 
   return (
@@ -111,77 +155,244 @@ export default function SchedulesPage() {
           { label: 'Scheduler' },
         ]}
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchSchedules}
-            disabled={isLoading}
-            className="flex items-center gap-2"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void schedulesQuery.refetch()}
+              disabled={schedulesQuery.isFetching}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${schedulesQuery.isFetching ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            <Button variant="accent" size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Create schedule
+            </Button>
+          </div>
         }
       />
-      {isLoading && schedules.length === 0 ? (
+
+      {schedulesQuery.isLoading ? (
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
         </div>
-      ) : error ? (
-        <div className="rounded-xl border border-border bg-surface p-8 text-center">
-          <p className="text-sm font-medium text-danger">{error}</p>
-          <Button variant="outline" size="sm" onClick={fetchSchedules} className="mt-3">
-            Try again
-          </Button>
-        </div>
+      ) : schedulesQuery.isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">
+              {schedulesQuery.error instanceof ApiError
+                ? schedulesQuery.error.userMessage
+                : 'Failed to load schedules'}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => void schedulesQuery.refetch()}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
       ) : schedules.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-8 w-8" />}
           title="No schedules"
           description="Create a cron schedule to enqueue recurring jobs."
+          action={
+            <Button variant="accent" size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Create schedule
+            </Button>
+          }
         />
       ) : (
-        <Card>
-          <CardContent className="p-0 pt-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Cron</TableHead>
-                  <TableHead>Queue</TableHead>
-                  <TableHead>Job type</TableHead>
-                  <TableHead>Next run</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {schedules.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell className="font-mono text-xs">{s.cron}</TableCell>
-                    <TableCell>{s.queue}</TableCell>
-                    <TableCell className="font-mono text-xs">{s.jobType}</TableCell>
-                    <TableCell className="text-fg-muted">
-                      {formatRelativeTime(s.nextRunAt)}
-                    </TableCell>
-                    <TableCell>
-                      <button
-                        type="button"
-                        onClick={() => handleToggle(s)}
-                        className="cursor-pointer"
-                      >
-                        <Badge variant={s.enabled ? 'success' : 'muted'}>
-                          {s.enabled ? 'enabled' : 'disabled'}
-                        </Badge>
-                      </button>
-                    </TableCell>
+        <div className="grid gap-4 lg:grid-cols-5">
+          <Card className="lg:col-span-3">
+            <CardContent className="p-0 pt-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Cron</TableHead>
+                    <TableHead>Queue</TableHead>
+                    <TableHead>Job type</TableHead>
+                    <TableHead>Next run</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                </TableHeader>
+                <TableBody>
+                  {schedules.map((s) => {
+                    const active = isActive(s.status);
+                    const selected = s.id === effectiveSelectedId;
+                    return (
+                      <TableRow
+                        key={s.id}
+                        className={selected ? 'bg-surface-elevated' : undefined}
+                        onClick={() => setSelectedId(s.id)}
+                      >
+                        <TableCell className="font-medium">{s.name}</TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {s.cronExpression || '—'}
+                        </TableCell>
+                        <TableCell>{s.queue || 'default'}</TableCell>
+                        <TableCell className="font-mono text-xs">{s.jobType || '—'}</TableCell>
+                        <TableCell className="text-fg-muted">
+                          {s.nextRunAt ? formatRelativeTime(s.nextRunAt) : '—'}
+                        </TableCell>
+                        <TableCell>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleMutation.mutate(s);
+                            }}
+                            disabled={toggleMutation.isPending}
+                            className="cursor-pointer"
+                          >
+                            <Badge variant={active ? 'success' : 'muted'}>
+                              {s.status || (active ? 'active' : 'paused')}
+                            </Badge>
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Runs</CardTitle>
+              <p className="text-xs text-fg-muted">
+                {effectiveSelectedId
+                  ? `Schedule ${effectiveSelectedId}`
+                  : 'Select a schedule to inspect runs'}
+              </p>
+            </CardHeader>
+            <CardContent className="p-0 pt-0">
+              {runsQuery.isLoading ? (
+                <div className="flex h-40 items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+                </div>
+              ) : runsQuery.isError ? (
+                <div className="p-5 text-sm text-danger">
+                  {runsQuery.error instanceof ApiError
+                    ? runsQuery.error.userMessage
+                    : 'Failed to load runs'}
+                </div>
+              ) : (runsQuery.data ?? []).length === 0 ? (
+                <div className="p-5 text-sm text-fg-muted">No runs for this schedule yet.</div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Fired</TableHead>
+                      <TableHead>Job</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(runsQuery.data ?? []).map((run) => (
+                      <TableRow key={run.id}>
+                        <TableCell>
+                          <Badge variant="default">{run.status || '—'}</Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-fg-muted">
+                          {run.firedAt || run.nominalFireAt
+                            ? formatRelativeTime(run.firedAt || run.nominalFireAt!)
+                            : '—'}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs truncate max-w-[120px]">
+                          {run.jobId || '—'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
+
+      <Dialog
+        open={createOpen}
+        onClose={() => {
+          if (!createMutation.isPending) {
+            setCreateOpen(false);
+            setFormError(null);
+          }
+        }}
+        title="Create schedule"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCreateOpen(false)}
+              disabled={createMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="accent"
+              size="sm"
+              disabled={
+                createMutation.isPending ||
+                !form.name.trim() ||
+                !form.cronExpression.trim() ||
+                !form.jobType.trim()
+              }
+              onClick={() => createMutation.mutate()}
+            >
+              {createMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                'Create'
+              )}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3 p-1">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">Name</label>
+            <Input
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder="daily-digest"
+              className="rounded-[var(--jobinn-radius-sm)]"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">Cron expression</label>
+            <Input
+              value={form.cronExpression}
+              onChange={(e) => setForm((f) => ({ ...f, cronExpression: e.target.value }))}
+              placeholder="0 * * * *"
+              className="rounded-[var(--jobinn-radius-sm)] font-mono"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">Queue</label>
+            <Input
+              value={form.queue}
+              onChange={(e) => setForm((f) => ({ ...f, queue: e.target.value }))}
+              placeholder="default"
+              className="rounded-[var(--jobinn-radius-sm)]"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">Job type</label>
+            <Input
+              value={form.jobType}
+              onChange={(e) => setForm((f) => ({ ...f, jobType: e.target.value }))}
+              placeholder="scheduled.job"
+              className="rounded-[var(--jobinn-radius-sm)] font-mono"
+            />
+          </div>
+          {formError ? <p className="text-xs text-danger">{formError}</p> : null}
+        </div>
+      </Dialog>
     </>
   );
 }

@@ -133,4 +133,48 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
       assert.deepEqual(resolvedPrincipal.scopes, ['jobs:enqueue', 'queues:read']);
     }
   });
+
+  it('sessions list/revoke and members list are routed', async () => {
+    const signup = await container.router.handleRequest({
+      method: 'POST',
+      path: '/v1/auth/signup',
+      headers: { 'content-type': 'application/json' },
+      body: {
+        email: 'owner@acme.test',
+        password: 'secure-password-123',
+        name: 'Owner',
+        orgName: 'Acme',
+        orgSlug: 'acme',
+      },
+    });
+    assert.equal(signup.status, 201);
+    const token = (signup.body as { sessionToken: string }).sessionToken;
+    const orgId = (signup.body as { organization: { id: string } }).organization.id;
+    const auth = { authorization: `Bearer ${token}` };
+
+    const sessions = await container.router.handleRequest({
+      method: 'GET',
+      path: '/v1/auth/sessions',
+      headers: auth,
+    });
+    assert.equal(sessions.status, 200);
+    assert.ok(Array.isArray(sessions.body));
+
+    const members = await container.router.handleRequest({
+      method: 'GET',
+      path: `/v1/organizations/${orgId}/members`,
+      headers: auth,
+    });
+    assert.equal(members.status, 200);
+    assert.ok(Array.isArray(members.body));
+    assert.ok((members.body as unknown[]).length >= 1);
+
+    const invitations = await container.router.handleRequest({
+      method: 'GET',
+      path: `/v1/organizations/${orgId}/invitations`,
+      headers: auth,
+    });
+    assert.equal(invitations.status, 200);
+    assert.ok(Array.isArray(invitations.body));
+  });
 });

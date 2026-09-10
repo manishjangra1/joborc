@@ -42,12 +42,12 @@ describe('@jobinn/tokens', () => {
     }
   });
 
-  test('radius scale matches Ash & Lime', () => {
+  test('radius scale matches Ash & Lime low-radius', () => {
     assert.equal(primitiveRadius.none, '0px');
-    assert.equal(primitiveRadius.sm, '8px');
-    assert.equal(primitiveRadius.md, '12px');
-    assert.equal(primitiveRadius.lg, '16px');
-    assert.equal(primitiveRadius.xl, '24px');
+    assert.equal(primitiveRadius.sm, '4px');
+    assert.equal(primitiveRadius.md, '8px');
+    assert.equal(primitiveRadius.lg, '8px');
+    assert.equal(primitiveRadius.xl, '12px');
     assert.equal(primitiveRadius.full, '999px');
   });
 

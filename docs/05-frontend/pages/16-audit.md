@@ -1,19 +1,21 @@
 # JOBINN-P6-16 — Audit Logs
 
+> **CUT — deferred.** No audit-logs API in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1/organizations/{org_id}/audit-logs` ships.
+
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-16` |
 | **Phase** | 6 — Frontend Screens |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Route** | `/audit` |
-| **SideNav id** | `audit` |
+| **Route** | `/audit` — **not shipped** |
+| **SideNav id** | `audit` (removed from nav) |
 | **Visual** | **Ash & Lime** — audit **Table** only; detail **Drawer**; entitlement Banner |
 | **Depends on** | P3-08 audit schema, Enterprise soft-gate, session Auth |
 | **Auth** | Session only; admin+ typically |
 | **API note** | Track OpenAPI when `/v1/organizations/{org_id}/audit-logs` publishes; UI shaped by P3-08 |
-| **Build order** | **#21** |
+| **Build order** | **Not in §19** (cut) |
 
 ---
 

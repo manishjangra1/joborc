@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import type { JobStatus, QueueHealth, WorkerStatus } from '@/types/models';
+import type { JobStatus } from '@/types/models';
 
 const jobVariant: Record<
   JobStatus,
@@ -11,18 +11,6 @@ const jobVariant: Record<
   failed: 'danger',
   retrying: 'warning',
   cancelled: 'muted',
-};
-
-const workerVariant: Record<WorkerStatus, 'success' | 'danger' | 'warning'> = {
-  online: 'success',
-  offline: 'danger',
-  draining: 'warning',
-};
-
-const queueVariant: Record<QueueHealth, 'success' | 'warning' | 'muted'> = {
-  healthy: 'success',
-  degraded: 'warning',
-  paused: 'muted',
 };
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
@@ -41,26 +29,6 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
   );
 }
 
-export function WorkerStatusBadge({ status }: { status: WorkerStatus }) {
-  return (
-    <Badge variant={workerVariant[status]}>
-      <span className="opacity-80">
-        {status === 'online' ? '✓' : status === 'offline' ? '✕' : '⚠'}
-      </span>
-      <span>{status}</span>
-    </Badge>
-  );
-}
-
-export function QueueHealthBadge({ health }: { health: QueueHealth }) {
-  return (
-    <Badge variant={queueVariant[health]}>
-      <span className="opacity-80">{health === 'healthy' ? '✓' : '⚠'}</span>
-      <span>{health}</span>
-    </Badge>
-  );
-}
-
 export function StatusBadge({ status }: { status: string }) {
   const normalized = status.toLowerCase();
   let variant: 'default' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | 'info' = 'muted';
@@ -70,7 +38,8 @@ export function StatusBadge({ status }: { status: string }) {
     normalized === 'completed' ||
     normalized === 'succeeded' ||
     normalized === 'healthy' ||
-    normalized === 'online'
+    normalized === 'online' ||
+    normalized === 'active'
   ) {
     variant = 'success';
     icon = '✓';
@@ -83,7 +52,8 @@ export function StatusBadge({ status }: { status: string }) {
   } else if (
     normalized === 'retrying' ||
     normalized === 'degraded' ||
-    normalized === 'draining'
+    normalized === 'draining' ||
+    normalized === 'paused'
   ) {
     variant = 'warning';
     icon = '⟲';
@@ -98,4 +68,14 @@ export function StatusBadge({ status }: { status: string }) {
       <span>{status}</span>
     </Badge>
   );
+}
+
+/** @deprecated Prefer StatusBadge with real worker fields; kept for residual callers. */
+export function WorkerStatusBadge({ status }: { status: string }) {
+  return <StatusBadge status={status} />;
+}
+
+/** @deprecated Prefer StatusBadge with paused/active; kept for residual callers. */
+export function QueueHealthBadge({ health }: { health: string }) {
+  return <StatusBadge status={health} />;
 }
