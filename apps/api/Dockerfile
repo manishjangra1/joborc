@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json tsconfig.json ./
 COPY packages/ ./packages/
 COPY apps/ ./apps/
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @jobinn/api build
+RUN pnpm --filter @jobinn/api... build
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app

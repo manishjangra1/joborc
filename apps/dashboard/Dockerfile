@@ -13,7 +13,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json tsconfig.json ./
 COPY packages/ ./packages/
 COPY apps/ ./apps/
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @jobinn/dashboard build
+RUN pnpm --filter @jobinn/dashboard... build
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
@@ -37,4 +37,4 @@ LABEL org.opencontainers.image.title="jobinn-dashboard" \
 USER jobinn
 EXPOSE 3000
 
-CMD ["node", "apps/dashboard/dist/index.js"]
+CMD ["node", "apps/dashboard/dist/main.js"]
