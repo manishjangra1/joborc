@@ -1,100 +1,101 @@
-# JOBINN-P6-03 — Jobs (Table, Filters, Cursor Pagination, Bulk Actions)
+# JOBINN-P6-03 — Jobs
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-03` |
-| **Phase** | 6 — UI/UX Screens |
-| **Status** | **Authorized** Wave A — 2026-09-09 |
+| **Phase** | 6 — Frontend UI/UX Screen Specs |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
+| **Last updated** | 2026-09-10 |
 | **Route** | `/jobs` |
 | **SideNav id** | `jobs` |
-| **Depends on** | P6-00, P2-09, P5 Table/DataList/Pagination/JobStatusBadge, P4 QS list/cancel/replay, PC-01 |
-| **Visual** | Ink & Signal · **Table primary** · DataList `<bp-md` |
-| **Rule** | Docs only; no card grids; no new primitives |
+| **Depends on** | [`00-index.md`](./00-index.md), P2-09, P5 Ash & Lime, P4 queue-service API, [`04-job-details.md`](./04-job-details.md) |
+| **Visual** | **Ash & Lime** — **Table only** for job collections (TanStack Table); filters in PageFrame |
+| **Build order** | **#6** |
+| **Rule** | Documentation only. |
 
 ---
 
 ## 1. Purpose
 
-**Jobs** is the primary observation surface for PC-01. Developers filter and scan enqueued work, open detail, and perform **bulk cancel/replay** where API allows. This screen must feel like GitHub density + Linear calm: filter toolbar + full-width `Table` + `CursorPagination`. It is not a Kanban and not a card gallery.
+The **Jobs** screen is the primary observation surface for the PC-01 trust loop: list, filter, and open jobs for the session project. It is a dense **enterprise Table** — never a card grid. Operators triage by status, queue, type, and time; bulk cancel/replay where RBAC allows; deep-link from Queues and Overview.
 
-Query params are shareable: `?status=&queue=&jobType=&cursor=`.
+Ash & Lime chrome (dark SideNav, light canvas, 16px filter/toolbar cards if wrapped) must not dilute table primacy.
 
 ---
 
 ## 2. Goals
 
-| ID | Goal |
-|----|------|
-| J-G1 | Cursor-paginated jobs list excluding payloads |
-| J-G2 | Filters status/queue/jobType (+ clear) |
-| J-G3 | Row → detail |
-| J-G4 | Bulk select + cancel/replay with ConfirmDialog |
-| J-G5 | Optional SSE patch visible rows |
-| J-G6 | Empty/filtered-empty distinction |
-| J-G7 | Keyboard row nav |
+| ID | Goal | Signal |
+|----|------|--------|
+| J-G1 | Cursor-paginated job list | TanStack Table |
+| J-G2 | Filters sync to URL query | shareable links |
+| J-G3 | Row → Job Details | `/jobs/[jobId]` |
+| J-G4 | Bulk actions Cancel / Retry | ConfirmDialog + replay API |
+| J-G5 | SSE soft live for visible rows | patch status |
+| J-G6 | Column visibility + density | compact/comfortable |
 
 ---
 
 ## 3. Scope
 
-**In:** table, filters, cursor pages, bulk actions, density, live badge, deep links from queues/overview.  
-**Out:** payload preview in list; complex search DSL (Wave B search API); workflow graphs; offset pages.
+**In:** Table, filters, search, cursor pagination, selection, bulk actions, empty/error/offline/permission/no-results/realtime, keyboard, mobile DataList.  
+**Out:** Payload preview columns (detail only); enqueue form; card mosaics; offset pagination.
 
 ---
 
 ## 4. Requirements
 
+### 4.1 Functional
+
 | ID | Req | P |
 |----|-----|---|
-| J-FR-01 | Columns: select, id, type, queue, status, attempts, created, updated | P0 |
-| J-FR-02 | Filters map to GET query | P0 |
-| J-FR-03 | CursorPagination next/prev stack | P0 |
-| J-FR-04 | Bulk cancel/replay on selection | P0 |
-| J-FR-05 | Single-row overflow: open, copy id, cancel, retry | P0 |
-| J-FR-06 | SSE patch | P1 |
-| J-FR-07 | Preserve filters in URL | P0 |
-| J-FR-08 | Filtered empty vs global empty | P0 |
-| J-FR-09 | RBAC disable bulk | P0 |
+| J-FR-01 | Columns: select, id (mono+copy), type, queue, status, attempts, priority, created/updated, actions | P0 |
+| J-FR-02 | Filters: status multi, queue, jobType, time range | P0 |
+| J-FR-03 | Search by job id (exact/prefix per API) | P0 |
+| J-FR-04 | CursorPagination Next | P0 |
+| J-FR-05 | Row activate → detail | P0 |
+| J-FR-06 | Bulk cancel / retry with ConfirmDialog | P1 |
+| J-FR-07 | SSE merge for mounted page | P1 |
+| J-FR-08 | Preserve filters when returning from detail | P0 |
+| J-FR-09 | Deep link `?queue=` from Queues | P0 |
 
-NFR: no payload; AA; tokens; limit default 50; CSRF bulk.
+### 4.2 Non-functional
+
+Token-only; tabular nums; AA; no payload in list; session auth; CSRF on mutations.
 
 ---
 
 ## 5. Architecture
 
 ```text
-PageHeader Jobs
-Banner live?
-Toolbar filters (Select status, Select/Input queue, Input jobType, Button clear)
-BulkActionBar (appears when selection>0)
-Table
-CursorPagination
-ConfirmDialog
+PageFrame
+  Breadcrumb: Overview / Jobs
+  Title: Jobs
+  Description: All jobs in this project
+  Primary Actions: (optional) Docs link — not enqueue
+  Filters: Search + status + queue + type + time + Reset
+  Content:
+    Card (optional toolbar wrap) OR flush Table
+    Table sticky header
+    Bulk action bar when selection > 0
+    Pagination
 ```
 
-**ADR-P6-03-001 Bulk API** — If batch endpoints absent (P4 future `POST /jobs/batch`), **Select** client sequential calls with progress Toast + partial failure summary; reject fake all-or-nothing UI.
-
-**ADR-P6-03-002 Selection model** — Page-local selection only (not cross-cursor) for MVP.
-
-**ADR-P6-03-003 Retry label** — Button “Retry” → `POST .../replay` (P6-00-003).
-
-| Alt | Verdict |
-|-----|---------|
-| Card grid | Reject |
-| Infinite scroll only | Reject as sole (cursor control required) |
-| Table+cursor | **Select** |
+**ADR-P6-03-001** — Jobs = Table forever (P5-10).  
+**ADR-P6-03-002** — URL is source of truth for filters.  
+**ADR-P6-03-003** — UI Retry → `POST .../replay`.
 
 ---
 
 ## 6. Folder Structure
 
 ```text
-app/(app)/jobs/page.tsx
-features/jobs/
-  components/{JobsTable,JobsFilters,JobsBulkBar,JobRowActions}.tsx
-  hooks/{useJobsQuery,useJobsLive,useBulkJobActions}.ts
-  view-models/jobListVM.ts
+apps/dashboard/src/app/(app)/jobs/page.tsx
+apps/dashboard/src/features/jobs/
+  components/{JobsTable,JobsFilters,JobsBulkBar}.tsx
+  hooks/{useJobsQuery,useJobsLive,useJobMutations}.ts
+  view-models/jobRowVM.ts
   api.ts
 ```
 
@@ -104,27 +105,18 @@ features/jobs/
 
 ```text
 JobsPage
-├── PageHeader
-├── Banner
-├── JobsFilters
-│   ├── Select status
-│   ├── Input/Select queue
-│   ├── Input jobType
-│   ├── Button clear
-│   └── Button ghost refresh
-├── JobsBulkBar
-│   ├── Checkbox select-all page
-│   ├── Button Cancel
-│   └── Button Retry
-├── Table
-│   ├── Checkbox
-│   ├── JobStatusBadge
-│   ├── CopyButton
-│   └── IconButton
-├── CursorPagination
-├── EmptyState / ErrorState / Skeleton
-├── ConfirmDialog
-└── Toast
+├── PageFrame
+│   ├── Breadcrumb / Title / Description / Actions
+│   ├── Filters (Search, Select, DateRange)
+│   └── Content
+│       ├── JobsBulkBar (Button danger / primary)
+│       ├── Table (TanStack)
+│       │   ├── StatusBadge / QueueBadge
+│       │   ├── Checkbox / Dropdown
+│       │   └── Skeleton rows
+│       ├── Pagination
+│       └── EmptyState | ErrorState
+└── ConfirmDialog
 ```
 
 ---
@@ -133,83 +125,61 @@ JobsPage
 
 ```mermaid
 flowchart LR
-  URL --> Filters --> GET["GET .../jobs?status&queue&jobType&cursor&limit"]
-  GET --> VM --> Table
-  SSE --> patch
-  Bulk --> cancel/replay loops
+  URL --> Filters --> useJobsQuery --> BFF --> GET[/v1/.../jobs]
+  SSE --> cache
+  Mutations --> replay/cancel
 ```
 
 ---
 
-## 9. Sequence Diagrams
+## 9. Sequence
 
-### List
 ```mermaid
 sequenceDiagram
-  participant U
-  participant Page
-  participant API
-  U->>Page: set status=failed
-  Page->>API: GET jobs?status=failed
-  API-->>Page: data+nextCursor
-```
-
-### Bulk replay
-```mermaid
-sequenceDiagram
-  participant U
-  participant Confirm
-  participant API
-  U->>Confirm: Retry N jobs
-  Confirm->>API: POST replay xN
-  API-->>Confirm: 200/409 mix
-  Confirm-->>U: Toast summary
+  participant U as User
+  participant P as Jobs
+  participant A as /v1
+  U->>P: filter failed
+  P->>A: GET jobs?status=failed&cursor=
+  A-->>P: page
+  U->>P: select rows + Retry
+  P->>A: POST replay × N
+  A-->>P: invalidate + Toast
 ```
 
 ---
 
-## 10. Layout wire
+## 10. Layout Mermaid
 
 ```mermaid
 flowchart TB
-  H[Header]
-  F[Filters toolbar]
-  B[Bulk bar conditional]
-  T[Table]
-  P[Pagination]
-  H-->F-->B-->T-->P
+  PF[PageFrame]
+  PF --> F[Filters toolbar]
+  PF --> T[Full-width Table]
+  PF --> P[Cursor pagination]
 ```
 
 ---
 
 ## 11. Database
 
-**N/A** — jobs via P4 list.
+N/A.
 
 ---
 
 ## 12. Interfaces
 
 ```ts
-export interface JobListFiltersVM {
-  status: JobStatus | "all";
-  queue: string | "all";
+export interface JobRowVM {
+  id: string;
   jobType: string;
-}
-export interface JobListRowVM {
-  id: string; idShort: string; jobType: string; queue: string;
-  status: JobStatus; attemptCount: number; maxAttempts: number;
-  createdAtLabel: string; updatedAtLabel: string; href: string;
-  selectable: boolean; replayable: boolean; cancellable: boolean;
-}
-export interface JobsPageVM {
-  filters: JobListFiltersVM;
-  rows: JobListRowVM[];
-  selectedIds: string[];
-  nextCursor: string | null; prevCursors: string[];
-  live: LiveConnectionVM;
-  empty: "none" | "filtered" | "error";
-  error?: ProblemVM;
+  queue: string;
+  status: JobStatus;
+  attempt: number;
+  maxAttempts: number;
+  priority: number;
+  createdAt: string;
+  updatedAt: string;
 }
 ```
 
@@ -217,327 +187,100 @@ export interface JobsPageVM {
 
 ## 13. API Design
 
-| Need | Endpoint |
-|------|----------|
-| List | `GET /v1/projects/{projectId}/jobs?status&queue&jobType&cursor&limit` |
-| Cancel | `POST .../jobs/{id}/cancel` |
-| Replay | `POST .../jobs/{id}/replay` |
-| SSE | `/api/events` |
-
-Sort fixed server: `created_at DESC, id DESC`.
+| Call | Use |
+|------|-----|
+| `GET .../jobs` | List + filters + cursor |
+| `POST .../jobs/{id}/cancel` | Cancel |
+| `POST .../jobs/{id}/replay` | Retry (UI) |
 
 ---
 
 ## 14. Events
 
-job.* patch rows; selection cleared on filter change; toast on bulk complete.
+`job.*` SSE patches rows. Bulk completion → Toast. Offline Banner.
 
 ---
 
 ## 15. Security
 
-
-## Security & RBAC matrix
-
-| Action | Owner | Member | Notes |
-|--------|-------|--------|-------|
-| Read | ✓ | ✓ | |
-| Mutate queues | ✓ | per scope | 403→disable |
-| Cancel/replay jobs | ✓ | per scope | ConfirmDialog |
-| Worker claim APIs | UI ✗ | UI ✗ | SDK only |
-| Session | HttpOnly | | CSRF on POST |
-
+Session; CSRF; RBAC hide bulk; no payloads in network-minimized list DTOs.
 
 ---
 
 ## 16. Performance
 
-
-## Performance budget notes
-
-| Budget | Guidance |
-|--------|----------|
-| List payloads | Excluded on collection GETs |
-| Pagination | Cursor only; default limit 50 |
-| SSE | One EventSource / project tab |
-| Islands | Client tables + drawers; RSC shell |
-| Project switch | Cancel in-flight; drop handlers |
-
-
-Prefetch detail on hover optional.
+limit 50; virtualize if needed later; debounce search; one SSE per tab.
 
 ---
 
 ## 17. Testing
 
-Filter URL round-trip; cursor next/prev; bulk partial fail; SSE patch; empty filtered; axe; keyboard.
+Filter URL sync, empty, no-results, bulk confirm, 403, SSE patch, a11y grid nav.
 
 ---
 
 ## 18. Future Expansion
 
-Server batch; saved views; full-text search; column picker; export CSV.
+Saved views; org search; export CSV (entitlement).
 
 ---
 
 ## 19. Implementation Order
 
-1 List+URL filters → 2 Pagination → 3 Row actions → 4 Bulk+Confirm → 5 SSE → 6 A11y.
+Build **#6** after Queue Details. Table + filters before bulk + SSE.
 
 ---
 
 ## 20. Layout
 
-Full bleed content width table; sticky header optional token; bulk bar uses `--bg-subtle` full width not floating glow pill.
+PageFrame; Table full content width; optional Card only as filter container — not job tiles.
 
 ---
 
 ## 21. States
 
-Default | Loading | Empty global | Empty filtered | Error | Selecting | Bulk running | Live degraded.
+| State | Behavior |
+|-------|----------|
+| Loading | Skeleton rows |
+| Empty | No jobs in project |
+| No results | Filters matched zero |
+| Error | ErrorState |
+| Offline | Banner + stale data |
+| Permission | Bulk hidden |
+| Realtime | Live chip + row patch |
 
 ---
 
-## 22. Loading
+## 22. Loading / Errors / Empty
 
-Skeleton rows; keep filters enabled; pagination disabled while loading.
-
----
-
-## 23. Errors
-
-Problem+JSON; 409 on cancel/replay → row Toast; bulk summary Modal optional.
+Distinguish Empty vs No results copy. ErrorState retry refetches.
 
 ---
 
-## 24. Empty States
-
-Global: EmptyState like Overview (SDK). Filtered: “No jobs match filters” + Clear filters Button.
-
----
-
-## 25. Keyboard Shortcuts
+## 23. Keyboard
 
 | Key | Action |
 |-----|--------|
-| ⌘K | Palette |
-| / | Focus jobType filter |
-| j/k | Move row focus |
-| x | Toggle select |
+| `/` | Focus search |
+| `j` / `k` | Move row |
 | Enter | Open detail |
-| r | Retry selected (confirm) |
-| Shift+C | Cancel selected (confirm) |
-| g j | Stay/jobs |
-| Esc | Clear selection |
+| `x` | Toggle select |
+| `⌘K` | Command |
 
 ---
 
-## 26. Mobile Layout
+## 24. Mobile
 
-DataList; filters in Drawer “Filters”; bulk via long-press or checkbox mode toggle; pagination buttons large touch.
-
----
-
-## 27. Review Checklist
-
-- [x] Table/DataList only
-- [x] Cursor pagination
-- [x] URL filters
-- [x] Bulk + ConfirmDialog
-- [x] Retry→replay mapping
-- [x] SSE optional
-- [x] Empty variants
-- [x] RBAC
-- [x] Keyboard/mobile
-- [x] Docs only
+DataList cards **of list items** are OK as responsive adaptation of rows — not marketing job cards. Prefer horizontal scroll Table if density required.
 
 ---
 
-## 28. Filter control specs
-
-| Filter | Control | Values |
-|--------|---------|--------|
-| status | Select | all + six statuses |
-| queue | Select from queues query OR Input | |
-| jobType | Input debounced 300ms | substring if API supports exact only document exact |
-
-If API is exact match only, label “Job type (exact)”.
-
----
-
-## 29. Bulk eligibility rules (presentation)
-
-| Status | Cancel | Replay |
-|--------|--------|--------|
-| queued | ✓ | ✗ |
-| running | ✓ best-effort | ✗ |
-| retrying | ✓ | ✗ |
-| failed | ✗ | ✓ |
-| succeeded | ✗ | ✗ (or replay if product allows — default ✗) |
-| cancelled | ✗ | ✓? per API — default ✗ |
-
-Disable bulk buttons when no eligible selected; Tooltip explains.
-
----
-
-## 30. Acceptance criteria
-
-- [x] Share URL restores filters
-- [x] Payload never appears in network list response usage
-- [x] Bulk retry only failed eligible
-- [x] Deep link from queues pre-fills queue filter
-
----
-
-## 31. Traceability
-
-P4 §12.5–12.8 · P2-09 list/retry · P5 Table/Pagination · PC-01 observe · P6-01/02 links.
-
-
-## A11y acceptance matrix
-
-| Check | Method | Pass |
-|-------|--------|------|
-| Keyboard only | Manual | All actions reachable |
-| Focus visible | Visual | `--focus-ring-*` |
-| Status not color-only | Visual | JobStatusBadge / text |
-| Table/list semantics | axe | Native/correct roles |
-| Live region | SR | Polite where SSE |
-| Contrast | Token audit | AA (+HC) |
-| Reduced motion | OS | No shimmer fetish |
-| Overlay focus trap | Manual | Esc closes |
-| Landmark | DOM | `main#main` |
-
-
-## 32. Column widths & density
-
-Comfortable vs compact row tokens from P5-08. Attempts column `attemptCount/maxAttempts` tabular. ID column mono.
-
----
-
-## 33. Risks
-
-| Risk | Mitigation |
-|------|------------|
-| Sequential bulk rate limits | Throttle + 429 backoff |
-| SSE flicker | Coalesce by jobId frame |
-| Selection confusion across pages | Clear on cursor change |
-
----
-
-## 34. End matter
-
-**End of JOBINN-P6-03.**
-
-
-### Continuity appendix 1
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 1
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 1
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 1
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 2
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 2
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 2
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 2
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 3
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 3
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 3
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 3
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 4
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 4
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 4
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 4
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 5
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 5
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 5
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 5
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 6
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 6
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 6
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 6
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 7
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 7
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 7
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
-
-### Continuity appendix 7
-
-Phase 6 screen specs remain documentation-only. Implementers in Phase 12 must compose `@jobinn/ui` primitives and patterns exclusively, cite Ink & Signal tokens, prefer `Table`/`DataList` for collections, proxy mutations through the thin BFF with session cookies and CSRF, subscribe to SSE projections of `jobinn.jobs.*` events rather than database CDC, honor PC-07 tenant binding on every request, map UI Retry to `POST /v1/projects/{projectId}/jobs/{jobId}/replay`, surface Problem+JSON `JOBINN-*` codes without inventing parallel taxonomies, and keep domain retry/backoff math on the server. Empty states teach `await jobs.enqueue(...)` (PC-01). CommandPalette (`⌘K`) remains the navigation escape hatch. Density comfortable/compact remaps spacing tokens without forking component public APIs. Dark and high-contrast themes are first-class via CSS variables. No purple gradients, pill spam, or glow primaries. 
+## 25. Review Checklist
+
+- [ ] No job card grid  
+- [ ] Ash & Lime PageFrame  
+- [ ] Cursor only  
+- [ ] Retry→replay  
+- [ ] States complete  
+
+**End of P6-03.**

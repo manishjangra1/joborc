@@ -4,10 +4,11 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P5-C00` |
 | **Phase** | 5 — Design System / Components |
-| **Status** | **Complete / Approved** — checklists green 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Package** | `@jobinn/ui` |
+| **Last updated** | 2026-09-10 |
+| **Visual system** | **Ash & Lime** — monochrome foundation + neon-lime brand `#D9FF3F` |
+| **Packages** | `@jobinn/tokens` · `@jobinn/ui` |
 | **Depends on** | Design-system tokens + [`../design-system/06-icons.md`](../design-system/06-icons.md)–[`10-layout-system.md`](../design-system/10-layout-system.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
 | **Blocks** | Phase 6 page specs (must name components from this library) |
 
@@ -15,9 +16,13 @@
 
 ## 1. Purpose
 
-Index the Jobinn **component library**: taxonomy (**primitives → patterns → navigation/feedback**), contribution rules, versioning expectations, and reading order. This phase specifies **APIs and behavior** — not React implementations and **not** page compositions.
+Index the Jobinn **component library** after the **Ash & Lime** redesign: taxonomy (**primitives → patterns → navigation/feedback**), stack contracts, contribution gates, ownership boundaries, and reading order.
 
-Feel targets: Stripe Dashboard discipline, Linear calm, GitHub density, Vercel restraint, Raycast command speed — **without** copying proprietary visuals. Visual system: cool ink/slate + electric teal; light default; dark + HC; tokens only.
+This phase specifies **APIs, behavior, and visual slots** — not React implementations and **not** page compositions.
+
+Feel targets remain Stripe Dashboard discipline, Linear calm, GitHub density, Vercel restraint, Raycast command speed — **without** copying proprietary visuals. Brand signal is **neon lime on ash/monochrome**, not teal-on-ink.
+
+**Documentation only.**
 
 ---
 
@@ -26,17 +31,85 @@ Feel targets: Stripe Dashboard discipline, Linear calm, GitHub density, Vercel r
 | Goal ID | Goal |
 |---------|------|
 | LIB-G1 | Clear taxonomy so Phase 6 authors pick the right layer |
-| LIB-G2 | Contribution gate prevents one-off dashboard components that belong in `@jobinn/ui` |
-| LIB-G3 | Every component doc cites a11y + tokens |
-| LIB-G4 | Exit criteria for Phase 5 library (separate from Phase 6 screens) |
+| LIB-G2 | Contribution gate prevents one-off dashboard primitives/cards/buttons |
+| LIB-G3 | Every component doc cites a11y + semantic tokens from `@jobinn/tokens` |
+| LIB-G4 | Normative stack: shadcn/ui foundation + Jobinn wrappers in `@jobinn/ui` |
+| LIB-G5 | Charts, tables, forms share one interaction grammar |
+| LIB-G6 | Exit criteria for Phase 5 library remain separate from Phase 6 screens |
 
 ---
 
-## 3. Taxonomy
+## 3. Normative stack
+
+| Layer | Choice | Role |
+|-------|--------|------|
+| App framework | **Next.js App Router** + **TypeScript** | Dashboard shell & routes |
+| Styling | **Tailwind CSS** + semantic CSS variables from **`@jobinn/tokens`** | Surfaces, type, space, motion |
+| Accessible primitives | **shadcn/ui** (Radix-based) | Focus traps, dialogs, menus, form controls |
+| Jobinn skin / patterns | **`@jobinn/ui`** | Tokenized wrappers, re-exports, and composites on top of shadcn |
+| Tables | **TanStack Table** | Sort, filter, column visibility, selection, sticky headers |
+| Server state | **TanStack Query** | Features only — never inside `@jobinn/ui` |
+| Forms | **React Hook Form** + **Zod** | Features wire schema; `FormField` stays presentation |
+| Charts | **Recharts** | Area / Bar / Line / Donut / Sparkline — palette constrained |
+| Icons | **Lucide React** via `@jobinn/ui` registry | No direct Lucide sprawl in features |
+| Motion | **Framer Motion** | Presence & hierarchy; honor `prefers-reduced-motion` |
+| Themes | **next-themes** | Light / dark (+ HC via token sheet) |
+
+### 3.1 Package vs app ownership
+
+| Concern | Home |
+|---------|------|
+| Semantic CSS variables, radii, shadows, chart hues | `@jobinn/tokens` |
+| Jobinn-styled primitives & patterns (or shadcn re-exports skinned to tokens) | `@jobinn/ui` |
+| Local shadcn copies configured to Jobinn tokens (dashboard scaffolding) | `apps/dashboard/components/ui/` |
+| Layout chrome (AppShell, SideNav, TopBar) | `@jobinn/ui` and/or `components/layout/` consuming tokens |
+| Chart wrappers | `@jobinn/ui` and/or `components/charts/` — **never** rainbow series in pages |
+| Data fetching, SSE, BFF clients | `features/*`, `services/*` — **not** `@jobinn/ui` |
+
+**Rule for Phase 6:** Pages must not invent one-off buttons, cards, badges, or chart color arrays. Compose from this catalog.
+
+---
+
+## 4. Visual contract (Ash & Lime)
+
+| Token concern | Normative direction |
+|---------------|---------------------|
+| Foundation | Monochrome ash / graphite surfaces |
+| Brand | Neon lime **`#D9FF3F`** → exposed only as semantic tokens (e.g. `--brand`, `--accent`) — **never hardcode hex in components** |
+| Cards | Radius **16px** (`--radius-card`); subtle border + restrained shadow |
+| Charts | Gray + brand lime + success + danger **only** |
+| Buttons | See §4.1 |
+
+### 4.1 Button variant map (library-wide)
+
+| Variant | Appearance | Use |
+|---------|------------|-----|
+| **Primary** | Black background / white text | Default main action |
+| **Secondary** | White + border | Secondary actions |
+| **Ghost** | Transparent | Tertiary / toolbar |
+| **Accent** | Brand lime | Marketing CTA / rare key highlight — **sparingly** |
+| **Danger** | Red semantic | Destructive |
+| Loading / disabled | Built into Button & IconButton | Width-stable loading |
+
+Primary is **ink black**, not lime fill. Lime accent is intentional and scarce.
+
+### 4.2 Anti-patterns (reject in review)
+
+- Hardcoded colors, spacing, or z-index
+- Page-local Button/Card duplicates
+- Rainbow Recharts palettes
+- Purple/indigo SaaS gradients; cream–terracotta clichés; glow primaries; emoji status
+- Card grids for job collections (prefer Table)
+- Direct `lucide-react` imports bypassing the icon registry
+
+---
+
+## 5. Taxonomy
 
 ```mermaid
 flowchart BT
-  Tokens[Design tokens]
+  Tokens["@jobinn/tokens"]
+  Shadcn[shadcn/ui primitives]
   Prim[Primitives]
   Pat[Patterns]
   Nav[Navigation / Feedback]
@@ -44,6 +117,9 @@ flowchart BT
   Pages[Phase 6 pages]
 
   Tokens --> Prim
+  Tokens --> Pat
+  Tokens --> Nav
+  Shadcn --> Prim
   Prim --> Pat
   Prim --> Nav
   Pat --> Feat
@@ -51,115 +127,153 @@ flowchart BT
   Feat --> Pages
 ```
 
-| Layer | Doc | Examples | May contain domain job enums? |
-|-------|-----|----------|-------------------------------|
-| Primitives | [`01-primitives.md`](./01-primitives.md) | Button, Input, Badge | No (generic) |
-| Patterns | [`02-patterns.md`](./02-patterns.md) | Table, Modal, JobStatusBadge | Yes, thin view-model |
-| Navigation / Feedback | [`03-navigation-feedback.md`](./03-navigation-feedback.md) | SideNav, Banner, Progress | Labels only |
-| Feature composites | `apps/dashboard/features/*` | `JobAttemptsTable` | Yes |
+| Layer | Doc | Examples | Domain enums? |
+|-------|-----|----------|---------------|
+| Primitives | [`01-primitives.md`](./01-primitives.md) | Button, Input, Dropdown, Popover | No |
+| Patterns | [`02-patterns.md`](./02-patterns.md) | Card, Table, StatusBadge, Charts | Thin view-model only |
+| Navigation / Feedback | [`03-navigation-feedback.md`](./03-navigation-feedback.md) | AppShell, SideNav, Banner | Labels only |
+| Feature composites | `features/*` | `JobAttemptsTable` | Yes + fetching |
 | Pages | Phase 6 | `/jobs` composition | Compose only |
 
-**Rule:** If it is reused across ≥2 features and has no API fetching, it belongs in `@jobinn/ui`. If it calls BFF/SSE, it stays in `features/`.
+**Ownership rule:** Reused across ≥2 features and no API fetching → `@jobinn/ui` (or shared pattern). Fetches BFF/SSE → `features/`.
 
 ---
 
-## 4. Catalog
+## 6. Catalog
 
-### 4.1 Primitives
+### 6.1 Primitives
 
-Button · Input · Select · Checkbox · Switch · Textarea · Badge · Avatar · Spinner · Tooltip · IconButton
+Button · IconButton · Input · Textarea · Select · Checkbox · Switch · Badge · Avatar · Spinner · Tooltip · Dropdown · Popover · Label · Separator
 
-### 4.2 Patterns
+### 6.2 Patterns
 
-Table · DataList · EmptyState · ErrorState · Skeleton · Pagination (cursor) · Modal/Dialog · Drawer · Toast · Tabs · CommandPalette-lite · JobStatusBadge · CodeBlock · CopyButton · FormField
+Card (canonical slots) · MetricCard · Table · Search · Filters · Modal/Dialog · Drawer · Toast · Tabs · Breadcrumb · Timeline · StatusBadge · PriorityBadge · QueueBadge · CodeViewer · JSONViewer · LogViewer · ActivityFeed · Charts (Area / Bar / Line / Donut / Sparkline) · Pagination · Skeleton · EmptyState · ErrorState · FormField · CommandPalette · ConfirmDialog
 
-### 4.3 Navigation / Feedback
+### 6.3 Navigation / Feedback
 
-SideNav · Breadcrumbs · PageHeader · ConfirmDialog · Banner · Progress (long jobs)
-
-### 4.4 Layout (design-system)
-
-AppShell · PageFrame · OverlayPortal — specified in [`../design-system/10-layout-system.md`](../design-system/10-layout-system.md); implemented in `@jobinn/ui`.
+AppShell · SideNav (dark) · TopBar · PageHeader · Banner · Progress · Breadcrumbs
 
 ---
 
-## 5. Contribution rules
+## 7. Dashboard folder structure (target)
 
-1. **RFC lite:** New component → short ADR in PR (problem, alternatives, token needs, a11y).  
-2. **Tokens only:** No hex, raw px spacing, or ad-hoc z-index.  
-3. **A11y first:** Roles, keyboard, focus rings, labels documented before merge.  
-4. **No page composition** in library stories beyond minimal harness.  
-5. **API shape:** Prefer variant props over boolean prop explosion; document states: default/hover/focus/active/disabled/loading/error.  
-6. **Naming:** PascalCase components; `variant` / `size` / `tone` consistent.  
-7. **Ban cards by default** for collection UIs — reviewers reject job card grids.  
-8. **Icons:** Only via `@jobinn/ui` Icon registry (`06-icons.md`).  
-9. **Dependency:** `packages/ui` must not import `apps/dashboard` or domain packages.  
-10. **Testing:** Unit + a11y story required for primitives/patterns.
+```text
+app/
+features/
+components/
+components/ui/          # shadcn-based, wired to Jobinn tokens
+components/layout/
+components/charts/
+hooks/
+lib/
+services/
+store/
+types/
+config/
+styles/
+```
+
+Monorepo packages remain authoritative for shared design system:
+
+```text
+packages/tokens/   → @jobinn/tokens
+packages/ui/       → @jobinn/ui
+```
+
+Dashboard may keep local `components/ui` shadcn copies **configured to Jobinn tokens**; product patterns still prefer `@jobinn/ui` exports so Phase 6 does not fork chrome.
 
 ---
 
-## 6. Versioning & stability
+## 8. Contribution rules
 
-| Level | Meaning |
-|-------|---------|
-| Draft (Phase 5 docs) | Spec unstable until Phase 5 exit |
-| Experimental | Implemented; API may break |
-| Stable | Semver; changelog |
-
-Phase 12 implements from these specs. Breaking prop renames after Stable require major version of `@jobinn/ui`.
+1. **RFC / ADR gate:** New component → short ADR in PR (problem, alternatives, token needs, a11y, why not compose existing).
+2. **Tokens only:** No hex, raw px spacing, or ad-hoc z-index in component source.
+3. **A11y first:** Roles, keyboard, focus rings, labels documented before merge; WCAG 2.2 AA+.
+4. **No page composition** in library stories beyond minimal harness.
+5. **API shape:** Prefer `variant` / `size` / `tone` over boolean prop explosion; document states: default / hover / focus / active / disabled / loading / error.
+6. **Naming:** PascalCase components; consistent prop vocabulary.
+7. **No duplicate primitives:** Reviewers reject page-local buttons/cards/inputs.
+8. **Icons:** Lucide only via `@jobinn/ui` registry ([`06-icons.md`](../design-system/06-icons.md)).
+9. **Dependency:** `packages/ui` must not import `apps/dashboard` or domain packages.
+10. **Charts:** Series colors from chart tokens only (gray + brand + success + danger).
+11. **Testing:** Unit + a11y story required for primitives/patterns before Stable.
+12. **shadcn sync:** Upstream shadcn updates must re-bind CSS variables to `@jobinn/tokens` — never ship default shadcn theme colors.
 
 ---
 
-## 7. Decision — Headless vs styled (ADR-P5-LIB-001)
+## 9. Decision — Foundation stack (ADR-P5-LIB-001)
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| Fully headless (Radix-only wrappers) | Max flexibility | Slow consistency | Partial |
-| **Radix/react-aria primitives + Jobinn styles** | A11y + tokens | Dependency care | **Select** |
-| Fully custom from scratch | Control | Reinvent focus traps | Reject |
+| Fully custom from scratch | Max control | Reinvent focus traps, menus | Reject |
+| Headless-only (no skin package) | Flexible | Inconsistent Ash & Lime | Reject |
+| **shadcn/ui + `@jobinn/tokens` + `@jobinn/ui` wrappers** | A11y + speed + brand | Must police defaults | **Select** |
+| Copy-paste components per page | Fast short-term | Library death | Reject |
 
-Use accessible headless foundations where they accelerate AA+; skin exclusively with Jobinn tokens.
+Use shadcn/Radix where it accelerates AA+; skin exclusively with Jobinn semantic tokens; expose Jobinn APIs from `@jobinn/ui`.
+
+### 9.1 Decision — Primary vs accent (ADR-P5-LIB-002)
+
+| Alternative | Verdict |
+|-------------|---------|
+| Lime as default primary button fill | Reject — too loud for ops density |
+| **Black primary + sparse lime accent** | **Select** |
 
 ---
 
-## 8. Reading order
+## 10. Versioning & stability
 
-1. Design-system tokens + themes + icons + a11y + layout  
+| Level | Meaning |
+|-------|---------|
+| Draft / Revised | Spec may still move with redesign waves |
+| Experimental | Implemented; API may break |
+| Stable | Semver; changelog in `packages/ui` |
+
+Breaking prop renames after Stable require major version of `@jobinn/ui`.
+
+---
+
+## 11. Reading order
+
+1. Design-system tokens, colors (Ash & Lime), themes, icons, a11y, layout  
 2. This index  
-3. Primitives → Patterns → Navigation/Feedback  
+3. [`01-primitives.md`](./01-primitives.md) → [`02-patterns.md`](./02-patterns.md) → [`03-navigation-feedback.md`](./03-navigation-feedback.md)  
 4. Only then Phase 6 pages
 
 ---
 
-## 9. Phase 5 library exit criteria (≠ Phase 6)
+## 12. Phase 5 library exit criteria (≠ Phase 6)
 
-- [x] All catalog components have API sketches + states + a11y notes  
-- [x] Token-only rule enforced in docs  
-- [x] JobStatusBadge + Table/DataList card policy clear  
-- [x] Command palette-lite specified  
-- [x] Contribution rules accepted  
-- [x] Cross-links to P2-09 / WCAG 2.2 AA+ present  
+- [ ] All catalog components have API sketches + states + a11y notes  
+- [ ] Token-only + Ash & Lime button/chart rules enforced in docs  
+- [ ] shadcn + `@jobinn/ui` ownership clear  
+- [ ] Table (TanStack) + Chart palette constraints documented  
+- [ ] Card slots + anti-duplicate-primitive rules accepted  
+- [ ] Contribution RFC gate accepted  
+- [ ] Cross-links to P2-09 / WCAG 2.2 AA+ present  
 
 Phase 6 exit (screens) is **separate** — see [`../README.md`](../README.md).
 
 ---
 
-## 10. Review Checklist
+## 13. Review Checklist
 
-- [x] Taxonomy primitives → patterns → nav/feedback complete
-- [x] Catalog lists match docs 01–03
-- [x] Contribution rules include tokens + a11y + anti-card
-- [x] Feature vs ui ownership clear
-- [x] Phase 5 vs Phase 6 exit criteria separated
-- [x] Headless+tokens ADR recorded
-- [x] No page compositions in index
-- [x] `@jobinn/ui` named as package
+- [ ] Taxonomy primitives → patterns → nav/feedback complete  
+- [ ] Catalog lists match docs 01–03  
+- [ ] Normative stack table present (shadcn, TanStack, RHF, Zod, Recharts, etc.)  
+- [ ] Ash & Lime visual + button variants documented  
+- [ ] Folder structure + package ownership documented  
+- [ ] Contribution rules include tokens + a11y + RFC + no page-local duplicates  
+- [ ] ADR-P5-LIB-001 / LIB-002 recorded  
+- [ ] No page compositions in index  
+- [ ] `@jobinn/tokens` and `@jobinn/ui` named  
 
 ---
 
-## 11. Related
+## 14. Related
 
 - [`01-primitives.md`](./01-primitives.md)
 - [`02-patterns.md`](./02-patterns.md)
 - [`03-navigation-feedback.md`](./03-navigation-feedback.md)
+- [`../design-system/00-index.md`](../design-system/00-index.md)
 - [`../README.md`](../README.md)

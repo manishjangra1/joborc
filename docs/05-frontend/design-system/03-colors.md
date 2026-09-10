@@ -4,20 +4,23 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P5-03` |
 | **Phase** | 5 — Frontend Design System |
-| **Status** | Draft complete — Wave A |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md) ADR-VIS-001; [`01-design-tokens.md`](./01-design-tokens.md); [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md); Phase 0 personas; Phase 2 dashboard |
+| **Last updated** | 2026-09-10 |
+| **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002 Ash & Lime**; [`01-design-tokens.md`](./01-design-tokens.md); [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md); Phase 0 personas; Phase 2 dashboard |
 | **Blocks** | Component color slots; Phase 6 screens |
-| **Package** | `@jobinn/tokens` |
+| **Package** | `@jobinn/tokens` → Tailwind / shadcn / `@jobinn/ui` |
+| **Supersedes** | Ink & Signal (`ink-*` slate + `signal-*` teal) color system |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **color system** for Ink & Signal: cool ink/slate neutrals, electric teal/cyan accent, semantic status colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`).
+This document freezes Jobinn’s **color system** for **Ash & Lime**: monochrome ash foundation, neon-lime brand accent, semantic status colors, sidebar shell colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`).
 
-It also records **ADR-COL-001 Anti-Purple** and contrast requirements (WCAG 2.2 AA path; HC amplified).
+It also records **ADR-COL-001 Anti-Cliché** (anti-purple, anti-cream, anti-glow, anti-teal-regression) and contrast requirements (WCAG 2.2 AA path; HC amplified).
+
+**MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Components bind **only** to semantic tokens (Background Primary/Secondary, Surface, Surface Elevated, Border Default/Strong, Text Primary/Secondary/Muted, Brand, Success, Danger, Warning, Info, Hover, Selected, Focus, Disabled, Sidebar*). Dark mode is auto-derived via `data-theme` / next-themes — **never hardcoded dark hex in components**.
 
 **Documentation only** — hex values and CSS variable **names** are specs for `@jobinn/tokens`. No React implementation. No page mockups.
 
@@ -27,12 +30,13 @@ It also records **ADR-COL-001 Anti-Purple** and contrast requirements (WCAG 2.2 
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| COL-G1 | Distinctive non-cliché palette | Ink + Signal locked; purple rejected |
-| COL-G2 | Light default + dark + hc mappings | Full semantic tables |
+| COL-G1 | Distinctive non-cliché palette | Ash & Lime locked; purple/cream/glow/teal-default rejected |
+| COL-G2 | Light default + dark + hc mappings | Full semantic tables; dark token-derived |
 | COL-G3 | Job states unambiguous with non-color cues | Icon + label + color |
-| COL-G4 | AA contrast for text/UI components | Documented pairs ≥ 4.5:1 / 3:1 UI |
-| COL-G5 | Accent used sparingly as “signal” | Not full-bleed purple/teal washes |
+| COL-G4 | AA contrast for text/UI components | Documented pairs ≥ 4.5:1 / 3:1 UI (esp. brand-fg on lime) |
+| COL-G5 | Accent used sparingly as “lime signal” | Not full-bleed lime washes |
 | COL-G6 | Same semantic keys across modes | Token architecture compliance |
+| COL-G7 | Sidebar shell coherent | Dark sidebar + lime active |
 
 ---
 
@@ -40,7 +44,7 @@ It also records **ADR-COL-001 Anti-Purple** and contrast requirements (WCAG 2.2 
 
 ### 3.1 In scope
 
-Primitive scales, semantic roles, job states, focus rings, chart starter hues, mode mappings, contrast matrix, anti-patterns.
+Primitive normative hex, semantic roles, job states, focus rings, chart starter hues, mode mappings, contrast matrix, anti-patterns, Tailwind/shadcn color aliases.
 
 ### 3.2 Out of scope
 
@@ -56,47 +60,53 @@ Primitive scales, semantic roles, job states, focus rings, chart starter hues, m
 |----|-------------|----------|
 | COL-R01 | No purple/indigo primary brand accent | P0 |
 | COL-R02 | No warm cream `#F4F1EA` system background | P0 |
-| COL-R03 | Light mode default surfaces use cool ink paper, not pure `#FFFFFF` only — slight ink tint allowed | P1 |
+| COL-R03 | Primary background `#F6F7F4`; surfaces white / elevated off-white | P0 |
 | COL-R04 | Text/icon on bg ≥ 4.5:1 (AA); large text ≥ 3:1; UI non-text ≥ 3:1 | P0 |
-| COL-R05 | Status never color-only — icon or text required | P0 |
-| COL-R06 | Job state colors map 1:1 to schema enum | P0 |
+| COL-R05 | Status never color-only — icon **and** label required | P0 |
+| COL-R06 | Job state colors map 1:1 to schema enum via Success/Warning/Danger/Info/Muted + Brand for running/live | P0 |
 | COL-R07 | Glow/bloom not used as primary state indicator | P0 |
-| COL-R08 | Dark mode is first-class remap, not inverted CSS hack | P0 |
+| COL-R08 | Dark mode is first-class token remap, not inverted CSS hack; no dark hex in components | P0 |
+| COL-R09 | Never hardcode colors in components — semantic tokens only | P0 |
+| COL-R10 | Do not reintroduce Ink & Signal teal (`signal-*`) as brand accent | P0 |
+| COL-R11 | Brand primary buttons use dark text on lime (`brand-fg`) after contrast verification | P0 |
 
 ---
 
 ## 5. Architecture
 
-### 5.1 Decision: Ink neutrals + Signal teal (ADR-COL-000 / aligns VIS-001)
+### 5.1 Decision: Ash neutrals + Lime accent (ADR-COL-000 / aligns VIS-002)
 
 Documented in [`00-index.md`](./00-index.md). Color specifics below.
 
-### 5.2 Decision: Anti-purple & anti-cliché (ADR-COL-001)
+**Supersedes:** Ink neutrals + Signal teal (ADR-VIS-001 / prior COL tables).
+
+### 5.2 Decision: Anti-cliché & anti-regression (ADR-COL-001)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Purple/indigo SaaS accent | Familiar “AI” cue | Cliché #1; low Jobinn distinctiveness; blends into template noise | **Reject** |
+| Purple/indigo SaaS accent | Familiar “AI” cue | Cliché #1; low Jobinn distinctiveness | **Reject** |
 | Terracotta on cream | Warm “premium” | Cliché #2; editorial not ops | **Reject** |
 | Neon multi-hue dark glow | Flashy demos | Glow primary forbidden; a11y poor | **Reject** |
-| **Signal teal on ink slate** | Infra clarity; memorable; HC-friendly; light-first | Must prevent teal spam | **Select** |
+| Electric teal (Ink & Signal) | Previously locked | Superseded; teal SaaS overlap | **Supersede** |
+| **Neon-lime on ash monochrome** | Infra clarity; memorable; light-first; enterprise console feel | Must prevent lime spam; verify text-on-lime contrast | **Select** |
 
-**Accent discipline:** Teal is for focus rings, primary buttons, links, “live/running signal,” and key brand moments — not for every badge, chart series, and sidebar fill.
+**Accent discipline:** Lime is for primary buttons, focus/selected moments, sidebar active, and **running/live** job signal — not for every badge, chart series, and surface fill.
 
-### 5.3 Decision: Separate `info` from `accent` (ADR-COL-002)
+### 5.3 Decision: Separate `info` from `brand` (ADR-COL-002)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Accent doubles as info | Fewer tokens | Info banners steal brand color | Reject |
-| **Independent info (cool blue-slate)** | Clear hierarchy | Extra scale | **Select** |
+| Brand doubles as info | Fewer tokens | Info banners steal brand color | Reject |
+| **Independent info (`#3B82F6`)** | Clear hierarchy | Extra token | **Select** |
 
-Info is calm blue-slate; accent remains electric teal.
+Info is calm blue; brand remains neon-lime.
 
 ### 5.4 Decision: Job colors derived from semantic status family (ADR-COL-003)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | Arbitrary unique hues per state | Maximum differentiation | Rainbow UI; chart collisions | Reject |
-| **Map to success/warn/danger/neutral/accent with distinct tokens** | Coherent | Need care for queued vs cancelled | **Select** |
+| **Map to Success / Warning / Danger / Info / Muted + Brand for running** | Coherent with Ash & Lime | Need care for queued vs cancelled | **Select** |
 
 ---
 
@@ -108,6 +118,7 @@ packages/tokens/src/semantic/color.ts
 packages/tokens/src/css/light.css
 packages/tokens/src/css/dark.css
 packages/tokens/src/css/high-contrast.css
+packages/tokens/src/css/shadcn-bridge.css
 ```
 
 ---
@@ -116,14 +127,14 @@ packages/tokens/src/css/high-contrast.css
 
 ```mermaid
 flowchart TB
-  Ink[ink scale]
-  Signal[signal scale]
+  Ash[ash / surface / text primitives]
+  Lime[brand lime steps]
   Status[success warn danger info]
-  Ink --> Sem[semantic bg/fg/border]
-  Signal --> SemAccent[semantic accent]
-  Status --> SemStatus[semantic status]
+  Ash --> Sem[semantic bg/fg/border/sidebar]
+  Lime --> SemBrand[semantic brand]
+  Status --> SemStatus[semantic status + job.*]
   Sem --> Badge[Badge]
-  SemAccent --> Button[Button primary]
+  SemBrand --> Button[Button primary]
   SemStatus --> JobBadge[JobStatusBadge]
   JobBadge --> Table[Jobs table]
 ```
@@ -140,11 +151,11 @@ sequenceDiagram
   participant UI as JobStatusBadge
 
   API-->>VM: status=failed
-  VM->>UI: tone=job-failed + label Failed + icon
+  VM->>UI: tone=job-failed + i18n label + icon
   UI->>Tok: background/border/fg vars
 ```
 
-Colors never invent status — API/domain enum is source of truth.
+Colors never invent status — API/domain enum is source of truth. Labels from i18n; icons from icon system — never hardcoded strings/emoji.
 
 ---
 
@@ -152,8 +163,8 @@ Colors never invent status — API/domain enum is source of truth.
 
 ```mermaid
 flowchart LR
-  P[Primitives ink/signal/...] --> L[light semantic]
-  P --> D[dark semantic]
+  P[Primitives ash/brand/status] --> L[light semantic]
+  P --> D[dark semantic — charcoal + lime]
   P --> H[hc semantic]
   L --> UI[same component bindings]
   D --> UI
@@ -190,168 +201,193 @@ export interface SemanticColorApi {
   /** Resolve CSS var name for role */
   varName(role: string): `--jobinn-color-${string}`;
 }
+
+/** Components bind ONLY to these semantic roles */
+export type ComponentColorRole =
+  | "background-primary"
+  | "background-secondary"
+  | "surface"
+  | "surface-elevated"
+  | "border-default"
+  | "border-strong"
+  | "text-primary"
+  | "text-secondary"
+  | "text-muted"
+  | "brand"
+  | "success"
+  | "danger"
+  | "warning"
+  | "info"
+  | "hover"
+  | "selected"
+  | "focus"
+  | "disabled"
+  | "sidebar"
+  | "sidebar-text"
+  | "sidebar-hover"
+  | "sidebar-active";
 ```
 
 ---
 
 ## 12. API Design (color tokens)
 
-### 12.1 Primitive — Ink (cool slate)
+### 12.1 Normative primitives — Ash & Lime (light)
 
-Undertone: blue-gray. Steps are normative MVP targets (may micro-tune in implementation QA without renaming).
+| Primitive role | Hex | Typical use |
+|----------------|-----|-------------|
+| Primary Background | `#F6F7F4` | App canvas |
+| Surface | `#FFFFFF` | Panels, cards (when needed) |
+| Elevated Surface | `#FAFAF8` | Nested / elevated regions |
+| Primary Text | `#111111` | Body / titles |
+| Secondary Text | `#5F6368` | Supporting copy |
+| Muted Text | `#9AA0A6` | Placeholders, meta |
+| Border | `#E5E7EB` | Default hairline |
+| Border Strong | `#D1D5DB` | Inputs, emphasis borders |
+| Brand Accent | `#D9FF3F` | Primary CTA, live signal |
+| Brand Hover | `#C6F238` | Hover |
+| Brand Active | `#B4E42C` | Active / pressed |
+| Success | `#22C55E` | Positive |
+| Warning | `#F59E0B` | Caution |
+| Danger | `#EF4444` | Negative / failed |
+| Info | `#3B82F6` | Informational (non-brand) |
+| Sidebar | `#111111` | Shell background |
+| Sidebar Text | `#F8F8F8` | Nav labels |
+| Sidebar Hover | `#1E1E1E` | Nav hover |
+| Sidebar Active | Brand Accent `#D9FF3F` | Active nav item |
 
-| Step | Hex | Typical use |
-|------|-----|-------------|
-| ink-0 | `#F8FAFC` | Lightest paper |
-| ink-50 | `#F1F5F9` | Subtle bg |
-| ink-100 | `#E2E8F0` | Muted bg / chip |
-| ink-200 | `#CBD5E1` | Borders subtle |
-| ink-300 | `#94A3B8` | Disabled / placeholders |
-| ink-400 | `#64748B` | Secondary icons |
-| ink-500 | `#475569` | Muted fg |
-| ink-600 | `#334155` | Body secondary |
-| ink-700 | `#1E293B` | Titles on light |
-| ink-800 | `#0F172A` | Primary ink text |
-| ink-900 | `#0B1220` | Emphasis |
-| ink-1000 | `#070B14` | Near-black |
-| ink-1100 | `#05080F` | Dark mode deep |
-| ink-1200 | `#03050A` | Darkest canvas |
+CSS: map to `--jobinn-color-*` primitives/semantics per [`01-design-tokens.md`](./01-design-tokens.md).
 
-CSS: `--jobinn-color-ink-0` … `--jobinn-color-ink-1200`.
+**Do not** introduce `purple-*` or `signal-*` (teal) primitives in `@jobinn/tokens`.
 
-### 12.2 Primitive — Signal (electric teal/cyan)
+### 12.2 Brand foreground (text on lime)
 
-| Step | Hex | Typical use |
-|------|-----|-------------|
-| signal-50 | `#ECFEFF` | Accent muted bg light |
-| signal-100 | `#CFFAFE` | Soft highlight |
-| signal-200 | `#A5F3FC` | Charts light |
-| signal-300 | `#67E8F9` | Dark mode accent soft |
-| signal-400 | `#22D3EE` | Dark mode accent |
-| signal-500 | `#14B8A6` | Mid signal |
-| signal-600 | `#0D9488` | **Primary accent light** |
-| signal-700 | `#0F766E` | Accent hover light |
+| Token | Intent | Normative MVP |
+|-------|--------|---------------|
+| `--jobinn-color-brand-fg` | Text/icons on Brand Accent / Hover / Active | `#111111` (verify ≥4.5:1 on `#D9FF3F`, `#C6F238`, `#B4E42C`) |
 
-CSS: `--jobinn-color-signal-*`.
+Primary buttons are **lime fill + dark text**, not white-on-lime (white typically fails contrast on neon lime).
 
-**Do not** introduce `purple-*` primitives in `@jobinn/tokens`.
+### 12.3 Status muted tints (badge backgrounds)
 
-### 12.3 Primitive — Success / Warning / Danger / Info
+Derive soft badge backgrounds from status families (implementation may generate tint steps). Normative mid tones for strokes/icons:
 
-| Scale | 100 | 500 | 700 |
-|-------|-----|-----|-----|
-| success | `#D1FAE5` | `#10B981` | `#047857` |
-| warning | `#FEF3C7` | `#F59E0B` | `#B45309` |
-| danger | `#FEE2E2` | `#EF4444` | `#B91C1C` |
-| info | `#E0F2FE` | `#0EA5E9` | `#0369A1` |
-
-Full steps 100–700 generated analogously; mid 500 is icon/stroke default on light; 700 for text on tinted bg when needed.
+| Family | Mid | Typical muted bg (light) |
+|--------|-----|--------------------------|
+| success | `#22C55E` | soft green tint |
+| warning | `#F59E0B` | soft amber tint |
+| danger | `#EF4444` | soft red tint |
+| info | `#3B82F6` | soft blue tint |
+| brand | `#D9FF3F` | soft lime tint for selected/live wash |
+| muted | ash borders / `#9AA0A6` | neutral chip |
 
 ### 12.4 Semantic — Light (`data-theme="light"`)
 
 | Semantic token | Maps to | Notes |
 |----------------|---------|-------|
-| `--jobinn-color-bg` | ink-0 | App canvas |
-| `--jobinn-color-bg-subtle` | ink-50 | Sidebars / wells |
-| `--jobinn-color-bg-muted` | ink-100 | Table hover alt |
-| `--jobinn-color-bg-emphasis` | ink-800 | Inverse blocks |
-| `--jobinn-color-fg` | ink-800 | Primary text |
-| `--jobinn-color-fg-muted` | ink-500 | Secondary |
-| `--jobinn-color-fg-subtle` | ink-400 | Tertiary |
-| `--jobinn-color-fg-inverse` | ink-0 | On emphasis |
-| `--jobinn-color-border` | ink-200 | Default hairline |
-| `--jobinn-color-border-strong` | ink-300 | Inputs |
-| `--jobinn-color-accent` | signal-600 | Primary actions |
-| `--jobinn-color-accent-hover` | signal-700 | |
-| `--jobinn-color-accent-fg` | `#FFFFFF` | Text on accent (verify ≥4.5) |
-| `--jobinn-color-accent-muted` | signal-50 | Soft selected |
-| `--jobinn-color-success` | success-500 | |
-| `--jobinn-color-success-fg` | success-700 | Text on success-100 |
-| `--jobinn-color-warning` | warning-500 | |
-| `--jobinn-color-warning-fg` | warning-700 | |
-| `--jobinn-color-danger` | danger-500 | |
-| `--jobinn-color-danger-fg` | danger-700 | |
-| `--jobinn-color-info` | info-500 | |
-| `--jobinn-color-info-fg` | info-700 | |
-| `--jobinn-color-focus` | signal-600 | Focus ring |
+| `--jobinn-color-background-primary` | `#F6F7F4` | App canvas |
+| `--jobinn-color-background-secondary` | `#FAFAF8` or elevated | Secondary wells |
+| `--jobinn-color-surface` | `#FFFFFF` | Panels |
+| `--jobinn-color-surface-elevated` | `#FAFAF8` | Nested elevation |
+| `--jobinn-color-border-default` | `#E5E7EB` | |
+| `--jobinn-color-border-strong` | `#D1D5DB` | |
+| `--jobinn-color-text-primary` | `#111111` | |
+| `--jobinn-color-text-secondary` | `#5F6368` | |
+| `--jobinn-color-text-muted` | `#9AA0A6` | |
+| `--jobinn-color-brand` | `#D9FF3F` | |
+| `--jobinn-color-brand-hover` | `#C6F238` | |
+| `--jobinn-color-brand-active` | `#B4E42C` | |
+| `--jobinn-color-brand-fg` | `#111111` | On brand |
+| `--jobinn-color-success` | `#22C55E` | |
+| `--jobinn-color-warning` | `#F59E0B` | |
+| `--jobinn-color-danger` | `#EF4444` | |
+| `--jobinn-color-info` | `#3B82F6` | |
+| `--jobinn-color-hover` | subtle ash wash | Row/nav hover in content |
+| `--jobinn-color-selected` | soft brand tint | Selection |
+| `--jobinn-color-focus` | brand or high-contrast ring using brand | Focus ring |
+| `--jobinn-color-disabled` | muted text + muted bg | Explicit disabled recipe |
+| `--jobinn-color-sidebar` | `#111111` | |
+| `--jobinn-color-sidebar-text` | `#F8F8F8` | |
+| `--jobinn-color-sidebar-hover` | `#1E1E1E` | |
+| `--jobinn-color-sidebar-active` | Brand Accent | Active item bg or indicator |
 
-### 12.5 Semantic — Dark (`data-theme="dark"`)
+### 12.5 Semantic — Dark (`data-theme="dark"`) — auto-derived remap
 
-| Semantic token | Maps to | Notes |
-|----------------|---------|-------|
-| bg | ink-1200 | |
-| bg-subtle | ink-1100 | |
-| bg-muted | ink-900 | |
-| bg-emphasis | ink-100 | |
-| fg | ink-50 | |
-| fg-muted | ink-300 | |
-| fg-subtle | ink-400 | |
-| fg-inverse | ink-1100 | |
-| border | ink-800 | |
-| border-strong | ink-600 | |
-| accent | signal-400 | Brighter for dark canvases |
-| accent-hover | signal-300 | |
-| accent-fg | ink-1200 | Dark text on bright teal — verify contrast |
-| accent-muted | `#0A2A2E` approx ink+signal blend | Soft selected |
-| success/warn/danger/info | lighten mid tones (~400) | Avoid neon glow |
-| focus | signal-400 | |
+Components **never** hardcode these hex values; they consume the same semantic keys.
 
-Exact blend hex for `accent-muted` dark: `#082F32` (normative MVP).
+| Semantic token | Dark remap (normative MVP) | Notes |
+|----------------|----------------------------|-------|
+| background-primary | `#0C0C0C` | Charcoal canvas |
+| background-secondary | `#121212` | |
+| surface | `#161616` | Content panels |
+| surface-elevated | `#1C1C1C` | |
+| border-default | `#2A2A2A` | |
+| border-strong | `#3F3F3F` | |
+| text-primary | `#F8F8F8` | |
+| text-secondary | `#A8A8A8` | |
+| text-muted | `#6B6B6B` | |
+| brand / hover / active | `#D9FF3F` / `#C6F238` / `#B4E42C` | **Lime preserved** |
+| brand-fg | `#111111` | Still dark text on lime |
+| success / warning / danger / info | slightly lifted mid-tones if needed for AA | Avoid neon glow |
+| sidebar | `#111111` | **May stay dark** |
+| sidebar-text | `#F8F8F8` | |
+| sidebar-hover | `#1E1E1E` | |
+| sidebar-active | Brand Accent | Unchanged intent |
+| focus | brand | Visible on charcoal |
+
+Exact dark hex may micro-tune in contrast CI without renaming keys.
 
 ### 12.6 Semantic — High contrast (`data-theme="hc"`)
 
 | Rule | Application |
 |------|-------------|
-| bg / fg | Near `#FFFFFF` / `#000000` or ink-0 / ink-1200 with **stronger** borders |
+| bg / fg | Near-max separation; stronger borders |
 | borders | ≥ 2px effective; `border-strong` near max contrast |
-| accent | Teal that still contrasts on both; prefer signal-700 on light HC, signal-300 on dark HC |
-| disabled | Opacity alone insufficient — use explicit muted + strikethrough/icon |
+| brand | Lime that still contrasts; brand-fg verified |
+| disabled | Opacity alone insufficient — explicit muted + icon |
 | focus | 3px ring; offset preserved |
 
-HC may use a dual submode later; MVP single `hc` sheet optimized for dark-preference operators (P5) with light text on near-black, **or** document two sheets `hc-light` / `hc-dark` if QA requires — **decision MVP:** one `hc` dark-leaning sheet + follow-up ADR if enterprise needs both.
-
-**Selected MVP HC:** dark-leaning high contrast (P5 SRE primary ask), with AA+ pairs.
+**Selected MVP HC:** dark-leaning high contrast (P5 SRE primary ask) with AA+ pairs; follow-up ADR if `hc-light` required.
 
 ### 12.7 Job state colors
 
-Aligned to [`JOBINN-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md):
+Aligned to [`JOBINN-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md).
 
-| Status | Light bg tint | Light fg/stroke | Dark stroke | Non-color cue |
-|--------|---------------|-----------------|-------------|---------------|
-| queued | ink-100 | ink-600 | ink-300 | clock / queue icon |
-| running | signal-50 | signal-700 | signal-400 | animated **stroke** spinner (motion doc; reduced-motion → static) |
-| succeeded | success-100 | success-700 | success-400 | check icon |
-| failed | danger-100 | danger-700 | danger-400 | x / alert icon |
-| retrying | warning-100 | warning-700 | warning-400 | retry arrows icon |
-| cancelled | ink-100 | ink-500 | ink-400 | dash / ban icon |
+**Mapping rule:** domain statuses → semantic **Success / Warning / Danger / Info / Muted + Brand for running/live** — never color-only (icon + label required).
+
+| Status | Semantic family | Non-color cue |
+|--------|-----------------|---------------|
+| queued | Muted / Info-neutral (ash chip) | clock / queue icon + label |
+| running | **Brand** (lime family, muted tint for badges) | spinner/stroke (motion doc; reduced-motion → static) + label |
+| succeeded | Success | check icon + label |
+| failed | Danger | alert / x icon + label |
+| retrying | Warning | retry arrows icon + label |
+| cancelled | Muted | ban / dash icon + label |
 
 Tokens:
 
 ```text
---jobinn-color-job-queued
---jobinn-color-job-queued-fg
---jobinn-color-job-running
---jobinn-color-job-running-fg
---jobinn-color-job-succeeded
---jobinn-color-job-succeeded-fg
---jobinn-color-job-failed
---jobinn-color-job-failed-fg
---jobinn-color-job-retrying
---jobinn-color-job-retrying-fg
---jobinn-color-job-cancelled
---jobinn-color-job-cancelled-fg
+--jobinn-color-job-queued / -fg
+--jobinn-color-job-running / -fg
+--jobinn-color-job-succeeded / -fg
+--jobinn-color-job-failed / -fg
+--jobinn-color-job-retrying / -fg
+--jobinn-color-job-cancelled / -fg
 ```
 
-`running` may use accent family but **must not** rely on glow.
+`running` may use brand family but **must not** rely on glow. Badge tints stay soft; primary CTAs use solid brand.
 
 ### 12.8 Contrast matrix (targets)
 
 | Pair | Min ratio | Notes |
 |------|-----------|-------|
-| fg on bg | 7:1 aim / 4.5:1 must | Body text |
-| fg-muted on bg | 4.5:1 must | |
-| accent-fg on accent | 4.5:1 must | Primary button |
+| text-primary on background-primary | 7:1 aim / 4.5:1 must | Body text |
+| text-secondary on background-primary | 4.5:1 must | |
+| brand-fg on brand | 4.5:1 must | Primary button |
+| brand-fg on brand-hover / brand-active | 4.5:1 must | |
 | job-*-fg on job-* tint | 4.5:1 must | Badges |
+| sidebar-text on sidebar | 4.5:1 must | |
+| text on sidebar-active (if lime fill) | brand-fg rules | Active nav |
 | border on bg | 3:1 for UI separation where required | Inputs |
 | focus ring vs adjacent | 3:1 | |
 
@@ -359,15 +395,19 @@ Implementation CI should compute actual ratios from shipped hex; if a pair fails
 
 ### 12.9 Chart starter (metrics lite)
 
-| Series | Light | Dark |
-|--------|-------|------|
-| 1 primary | signal-600 | signal-400 |
-| 2 | info-500 | info-400 |
-| 3 | success-500 | success-400 |
-| 4 | warning-500 | warning-400 |
-| 5 | ink-500 | ink-300 |
+| Series | Token family |
+|--------|--------------|
+| 1 primary | brand (use carefully; prefer for “live” series only) |
+| 2 | info |
+| 3 | success |
+| 4 | warning |
+| 5 | muted / secondary text |
 
-Max 5 series without custom; avoid rainbow. No purple series in default set.
+Max 5 series without custom; **avoid rainbow**. No purple series in default set. No teal regression series.
+
+### 12.10 Tailwind / shadcn
+
+See [`01-design-tokens.md`](./01-design-tokens.md) §12.3–12.4. Colors in Tailwind/shadcn **must** reference `--jobinn-color-*` variables.
 
 ---
 
@@ -383,13 +423,13 @@ Max 5 series without custom; avoid rainbow. No purple series in default set.
 |-------|------|
 | User theme | Allowlisted modes only |
 | Contrast | HC supports accessibility compliance narratives for P7 |
-| No color-only security state | e.g. “revoked key” needs text |
+| No color-only security state | e.g. “revoked key” needs text + icon |
 
 ---
 
 ## 15. Performance
 
-Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / glow filters. SVG status icons stroke currentColor from tokens.
+Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / glow filters. SVG status icons stroke `currentColor` from tokens.
 
 ---
 
@@ -397,11 +437,12 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 
 | Test | Detail |
 |------|--------|
-| Contrast automation | axe / custom ratio script on token pairs |
+| Contrast automation | axe / custom ratio script on token pairs including brand-fg |
 | Mode gallery | Visual regression light/dark/hc |
-| Job badge matrix | All six statuses × three modes |
-| Lint | Ban `#7C3AED` / indigo hex ranges in UI packages |
+| Job badge matrix | All six statuses × three modes × icon+label |
+| Lint | Ban purple/indigo hex; ban raw brand hex in UI packages; ban dark hex in components |
 | Color-blind check | Spot-check deuteranopia on failed vs succeeded |
+| Regression | No `signal-*` teal primitives |
 
 ---
 
@@ -416,13 +457,14 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 
 ## 18. Implementation Order
 
-1. Author primitive CSS for ink/signal/status.  
+1. Author primitive CSS for ash/brand/status/sidebar.  
 2. Wire light semantic.  
-3. Wire dark semantic; verify accent-fg contrast.  
+3. Wire dark semantic (charcoal + lime preserved); verify brand-fg contrast.  
 4. Wire hc.  
 5. Job state tokens + badge component slots.  
-6. Contrast CI.  
-7. Lint anti-purple.
+6. Tailwind + shadcn color bridge.  
+7. Contrast CI.  
+8. Lint anti-purple / anti-hardcode / anti-teal-regression.
 
 ---
 
@@ -431,10 +473,11 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 | Target | Borrow | Avoid |
 |--------|--------|-------|
 | Stripe | Calm neutrals, restrained accent | Exact Stripe blue |
+| Vercel | Infra crispness | Black-only identity; Geist-as-requirement |
 | Linear | Quiet surfaces | Brand violet if any |
 | GitHub | Status clarity | Primer purple accents as ours |
-| Vercel | Infra crispness | Black-only identity |
-| Raycast | Focus affordance | Glow-heavy marketing |
+| Notion | Hierarchy calm | Consumer pastels |
+| Supabase | Console density | Exact green brand identity |
 
 ---
 
@@ -442,83 +485,52 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 
 | Persona | Color implication |
 |---------|-------------------|
-| P1–P3 | Light default; clear failed red; running teal signal |
+| P1–P3 | Light default; clear failed red; running lime signal |
 | P5 SRE | HC mode; strong danger; no color-only |
-| P6 CTO | Polished light demo; accent CTA |
+| P6 CTO | Polished light demo; lime CTA on ash |
 | P7 | Documented contrast + HC |
 
 ---
 
 ## 21. Review Checklist
 
-- [x] Full ink + signal + status primitive tables  
-- [x] Light/dark/hc semantic mappings  
-- [x] Job state tokens match domain enum  
-- [x] ADR-COL-001 anti-purple with alternatives  
-- [x] Contrast targets documented  
-- [x] Non-color cues required  
-- [x] No cream/terracotta system bg  
-- [x] Interfaces + token API names  
-- [x] Database N/A; Events N/A  
-- [x] Security / performance / testing / future / order  
-- [x] Checklist `- [ ]`  
+- [ ] Full Ash & Lime primitive table  
+- [ ] Light/dark/hc semantic mappings; dark not hardcoded in components  
+- [ ] Job state tokens map via Success/Warning/Danger/Info/Muted/Brand  
+- [ ] ADR-COL-001 anti-cliché with alternatives; Ink & Signal superseded  
+- [ ] Contrast targets documented (incl. brand-fg on lime)  
+- [ ] Non-color cues required (icon + label)  
+- [ ] No cream/terracotta/purple/glow/teal-default  
+- [ ] MOST IMPORTANT RULE stated  
+- [ ] Interfaces + token API names  
+- [ ] Sidebar tokens documented  
+- [ ] Database N/A; Events N/A  
+- [ ] Security / performance / testing / future / order  
+- [ ] Checklist `- [ ]`  
 
 ---
 
+## 22. Document control
+
+| Version | Date | Notes |
+|---------|------|-------|
+| 0.1 | 2026-09-09 | Ink & Signal color system frozen |
+| 0.2 | 2026-09-10 | **Redesign:** Ash & Lime palette; job states → semantic families; supersedes teal |
 
 ---
 
-## 23. Full primitive tables (expanded steps)
+## 23. Expanded status scales (optional steps)
 
-### 23.1 Success scale
+Implementations may expand muted/fg steps for badges. Mid tones remain normative:
 
-| Step | Hex |
-|------|-----|
-| 100 | `#D1FAE5` |
-| 200 | `#A7F3D0` |
-| 300 | `#6EE7B7` |
-| 400 | `#34D399` |
-| 500 | `#10B981` |
-| 600 | `#059669` |
-| 700 | `#047857` |
+| Scale | Normative mid | Example muted (light) | Example fg on muted |
+|-------|---------------|----------------------|---------------------|
+| success | `#22C55E` | `#DCFCE7` | `#166534` |
+| warning | `#F59E0B` | `#FEF3C7` | `#92400E` |
+| danger | `#EF4444` | `#FEE2E2` | `#991B1B` |
+| info | `#3B82F6` | `#DBEAFE` | `#1E40AF` |
 
-### 23.2 Warning scale
-
-| Step | Hex |
-|------|-----|
-| 100 | `#FEF3C7` |
-| 200 | `#FDE68A` |
-| 300 | `#FCD34D` |
-| 400 | `#FBBF24` |
-| 500 | `#F59E0B` |
-| 600 | `#D97706` |
-| 700 | `#B45309` |
-
-### 23.3 Danger scale
-
-| Step | Hex |
-|------|-----|
-| 100 | `#FEE2E2` |
-| 200 | `#FECACA` |
-| 300 | `#FCA5A5` |
-| 400 | `#F87171` |
-| 500 | `#EF4444` |
-| 600 | `#DC2626` |
-| 700 | `#B91C1C` |
-
-### 23.4 Info scale (non-accent)
-
-| Step | Hex |
-|------|-----|
-| 100 | `#E0F2FE` |
-| 200 | `#BAE6FD` |
-| 300 | `#7DD3FC` |
-| 400 | `#38BDF8` |
-| 500 | `#0EA5E9` |
-| 600 | `#0284C7` |
-| 700 | `#0369A1` |
-
-CSS names: `--jobinn-color-success-100` … `--jobinn-color-info-700`.
+CSS names: `--jobinn-color-success-muted`, `--jobinn-color-success-fg`, etc.
 
 ---
 
@@ -526,13 +538,13 @@ CSS names: `--jobinn-color-success-100` … `--jobinn-color-info-700`.
 
 | Pair | Approx intent | Must |
 |------|---------------|------|
-| ink-800 on ink-0 | Body | ≥7:1 aim |
-| ink-500 on ink-0 | Muted | ≥4.5:1 |
-| `#FFFFFF` on signal-600 | Button label | ≥4.5:1 |
-| success-700 on success-100 | Badge text | ≥4.5:1 |
-| danger-700 on danger-100 | Badge text | ≥4.5:1 |
-| signal-400 on ink-1200 | Dark accent text/icon | ≥4.5:1 |
-| ink-50 on ink-1200 | Dark body | ≥7:1 aim |
+| `#111111` on `#F6F7F4` | Body | ≥7:1 aim |
+| `#5F6368` on `#F6F7F4` | Secondary | ≥4.5:1 |
+| `#111111` on `#D9FF3F` | Button label | ≥4.5:1 |
+| success-fg on success-muted | Badge text | ≥4.5:1 |
+| danger-fg on danger-muted | Badge text | ≥4.5:1 |
+| `#F8F8F8` on `#111111` | Sidebar text | ≥4.5:1 |
+| `#F8F8F8` on `#0C0C0C` | Dark body | ≥7:1 aim |
 
 If CI measures fail, adjust **primitive step**, not semantic key names.
 
@@ -542,11 +554,11 @@ If CI measures fail, adjust **primitive step**, not semantic key names.
 
 Prefer:
 
-1. `bg` → `bg-subtle` → `bg-muted` steps for nested regions  
-2. `border` hairlines  
-3. Only then `shadow-1/2`
+1. `background-primary` → `surface` → `surface-elevated` steps for nested regions  
+2. `border-default` / `border-strong` hairlines  
+3. Only then card / dropdown / modal shadows ([`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md))
 
-Do not simulate elevation with heavy teal washes.
+Do not simulate elevation with heavy lime washes.
 
 ---
 
@@ -554,42 +566,40 @@ Do not simulate elevation with heavy teal washes.
 
 | State | Color rule |
 |-------|------------|
-| Disabled fg | fg-subtle; opacity ≥0.5 insufficient alone on HC |
-| Disabled bg | bg-muted |
-| Skeleton | bg-muted strips; no shimmer color rainbow |
-| Text selection | accent-muted background; fg remains readable |
-| Selection in tables | accent-muted row; keep borders |
+| Disabled fg | text-muted; opacity alone insufficient on HC |
+| Disabled bg | background-secondary / disabled token |
+| Skeleton | muted strips; no shimmer rainbow |
+| Text selection | selected / soft brand tint; fg remains readable |
+| Selection in tables | selected row; keep borders |
 
 ---
 
 ## 27. Links
 
-| Mode | Default link | Visited | Hover |
-|------|--------------|---------|-------|
-| Light | accent (signal-600) | accent-hover or same + underline | underline + accent-hover |
-| Dark | signal-400 | signal-300 | underline |
-| HC | underline always on; accent high contrast |
+| Mode | Default link | Hover |
+|------|--------------|-------|
+| Light | text-primary + underline on hover, or brand for key actions | brand-hover / underline |
+| Dark | light text + underline; brand for key actions | brand |
+| HC | underline always on |
 
-Never use purple for links.
+Never use purple for links. Prefer not to paint every link solid lime.
 
 ---
 
 ## 28. ADR-COL-004: DLQ / dead-letter visual
 
-Dead-letter is a **queue concern** often filtered from `failed` jobs. Color:
-
 | Alternative | Decision |
 |-------------|----------|
 | Separate neon orange DLQ color | Reject — rainbow |
-| **Use failed/danger family + “DLQ” label/badge text** | **Select** |
+| **Use failed/danger family + “DLQ” label/badge text (i18n)** | **Select** |
 
-Token: reuse `job-failed` with additional text label `Dead letter`; optional `info` for meta, not a new hue.
+Token: reuse `job-failed` with additional text label; optional `info` for meta, not a new hue.
 
 ---
 
 ## 29. Marketing vs product
 
-Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing may use Ink & Signal subset; campaigns that require purple/cream need separate ADR and must not leak into `@jobinn/tokens` semantic defaults.
+Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing may use Ash & Lime subset; campaigns that require purple/cream need separate ADR and must not leak into `@jobinn/tokens` semantic defaults.
 
 ---
 
@@ -601,49 +611,48 @@ for mode in light dark hc:
     assert ratio(fg, bg) >= pair.min
 for status in JOB_STATUSES:
   assert token exists job-{status} and job-{status}-fg
-assert no primitive purple-* in package
+  assert icon + label present in badge contract
+assert no primitive purple-* or signal-* in package
+assert components contain zero hardcoded hex
 ```
-
-
 
 ---
 
 ## 31. Job state × mode matrix (explicit)
 
-| Status | Light bg token | Light fg | Dark stroke/fg | HC |
-|--------|----------------|----------|----------------|----|
-| queued | ink-100 | ink-600 | ink-300 | strong border + label |
-| running | signal-50 | signal-700 | signal-400 | accent + spinner/static |
-| succeeded | success-100 | success-700 | success-400 | success + check |
-| failed | danger-100 | danger-700 | danger-400 | danger + alert |
-| retrying | warning-100 | warning-700 | warning-400 | warning + retry |
-| cancelled | ink-100 | ink-500 | ink-400 | muted + ban |
+| Status | Family | Light treatment | Dark treatment | HC |
+|--------|--------|-----------------|----------------|----|
+| queued | Muted | ash chip + muted fg | charcoal chip + muted | strong border + label |
+| running | Brand | soft lime tint + dark/brand fg | soft lime on charcoal | brand + spinner/static |
+| succeeded | Success | success muted + fg | success on dark | success + check |
+| failed | Danger | danger muted + fg | danger on dark | danger + alert |
+| retrying | Warning | warning muted + fg | warning on dark | warning + retry |
+| cancelled | Muted | muted chip | muted on dark | muted + ban |
 
-### 31.1 Running vs accent CTA
+### 31.1 Running vs brand CTA
 
-Running may share signal family with primary buttons but **badges use muted tints**; primary buttons use solid accent. This prevents every running job looking like a CTA.
+Running may share brand family with primary buttons but **badges use muted tints**; primary buttons use solid brand + brand-fg. This prevents every running job looking like a CTA.
 
-### 31.2 Focus ring vs accent button
+### 31.2 Focus ring vs brand button
 
-Focus ring uses `--jobinn-color-focus` (signal). On primary button, ring offset against accent-fg/bg must remain visible — use offset `2px` and ring outside.
+Focus ring uses `--jobinn-color-focus`. On primary button, ring offset against brand must remain visible — use offset `2px` and ring outside.
 
-### 31.3 Forbidden palettes (explicit hex examples to reject in review)
+### 31.3 Forbidden palettes (explicit examples to reject in review)
 
 | Hex / pattern | Why |
 |---------------|-----|
 | `#7C3AED`, `#8B5CF6`, `#6366F1` | Purple/indigo cliché |
 | `#F4F1EA` system bg | Cream cliché |
 | `#C2410C` terracotta brand | Cliché pairing |
-| `#22C55E` glow + blur | Glow primary |
-| Random `#FF00FF` debug left in UI | Unprofessional |
+| `#0D9488` / signal teal as brand | Ink & Signal regression |
+| Glow + blur as state | Glow primary |
+| Hardcoded `#D9FF3F` in a feature file | Violates token rule |
 
 ### 31.4 Color + personas scenarios
 
 - **P1** first enqueue success: succeeded green badge + calm toast; no confetti.  
 - **P5** incident: failed danger + assertive live region; HC optional.  
-- **P6** demo: light mode, accent CTA “Create API key”, ink neutrals.
-
-
+- **P6** demo: light mode, lime CTA “Create API key” (i18n), ash neutrals.
 
 ---
 
@@ -651,43 +660,35 @@ Focus ring uses `--jobinn-color-focus` (signal). On primary button, ring offset 
 
 | ID | Acceptance |
 |----|------------|
-| COL-AT-01 | No purple primitive keys in `@jobinn/tokens` |
+| COL-AT-01 | No purple or `signal-*` primitive keys in `@jobinn/tokens` |
 | COL-AT-02 | Light default on first visit without preference |
 | COL-AT-03 | Dark semantic keys ⊇ light keys |
 | COL-AT-04 | HC semantic keys ⊇ light keys |
-| COL-AT-05 | All six job statuses render distinct non-color cues |
-| COL-AT-06 | Primary button contrast ≥4.5:1 |
+| COL-AT-05 | All six job statuses render distinct non-color cues (icon + label) |
+| COL-AT-06 | Primary button brand-fg on brand ≥4.5:1 |
 | COL-AT-07 | Link color ≠ purple |
+| COL-AT-08 | No hardcoded hex in `packages/ui` / `apps/dashboard` features |
+| COL-AT-09 | Dark mode via `data-theme` only |
 
-### 32.1 Narrative — why teal “signal”
+### 32.1 Narrative — why lime on ash
 
-Queues and workers are about **signals in time**: enqueued, claimed, completed, failed. Electric teal reads as instrumented clarity — oscilloscope / terminal cursor energy — without neon glow. It remains distinguishable from success green and danger red, which is mandatory for P5 incident response.
-
-
+Queues and workers are about **signals in time**: enqueued, claimed, completed, failed. Neon-lime on monochrome ash reads as instrumented clarity — live ops without teal cliché or purple AI template noise. It remains distinguishable from success green and danger red, which is mandatory for P5 incident response.
 
 ---
 
-## Appendix — Cross-references & glossary (shared)
+## Appendix — Cross-references & glossary
 
 | Term | Meaning |
 |------|---------|
-| Ink & Signal | Locked visual direction (ADR-VIS-001) |
-| Primitive | Raw scale token (ink-500, space-4) |
-| Semantic | Intent token (color-bg, text-body) |
-| Component token | Slot for a primitive widget (button-primary-bg) |
-| Presence / Hierarchy / Feedback | Motion roles |
-| SSE highlight | One-shot live update affordance |
+| Ash & Lime | Locked visual direction (ADR-VIS-002) |
+| Ink & Signal | **Superseded** direction (ADR-VIS-001) |
+| Primitive | Raw value token |
+| Semantic | Intent token (color-surface, color-brand) |
+| Component token | Slot for a primitive widget |
 | HC | High-contrast theme mode `data-theme=hc` |
 | `@jobinn/tokens` | Token package |
 | `@jobinn/ui` | UI package consuming tokens only |
 
-**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02` (`--jobinn-*`); Phase 1 folders `JOBINN-P1-03`; Phase 2 dashboard `JOBINN-P2-09` (Next.js, SSE, session, `@jobinn/ui`); job states `JOBINN-P3-04`.
+**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02`; Phase 2 dashboard `JOBINN-P2-09`; job states `JOBINN-P3-04`.
 
 **Phase 6 block:** Do not author `docs/05-frontend/pages/*` until Wave A exit criteria are green.
-
-
-## 22. Document control
-
-| Version | Date | Notes |
-|---------|------|-------|
-| 0.1 | 2026-09-09 | Ink & Signal color system frozen |

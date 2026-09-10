@@ -4,13 +4,14 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P2-09` |
 | **Phase** | 2 — High-Level Architecture |
-| **Status** | Draft for Principal Architect / Staff Frontend / Staff Backend sign-off |
+| **Status** | **Revised — Redesign 2026-09-10** (architecture ADRs hold; visual consumption → Ash & Lime) |
 | **Owner** | Principal Software Architect (+ Principal Frontend collaborator) |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | [`../01-engineering/03-folder-structures.md`](../01-engineering/03-folder-structures.md), [`../01-engineering/09-api-standards.md`](../01-engineering/09-api-standards.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01, PC-03, PC-07**, [`../05-frontend/README.md`](../05-frontend/README.md) |
-| **Blocks** | Phase 5 design-system consumption mapping, Phase 6 screen specs, dashboard app scaffold |
-| **Related** | P2-05 API Gateway, P2-10 SDK (not used for browser secrets), P2-13 Metrics |
-| **Quality bar** | Stripe Dashboard data discipline · Linear realtime feel · zero domain logic in UI |
+| **Last updated** | 2026-09-10 |
+| **Depends on** | [`../01-engineering/03-folder-structures.md`](../01-engineering/03-folder-structures.md), [`../01-engineering/09-api-standards.md`](../01-engineering/09-api-standards.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01, PC-03, PC-07**, [`../05-frontend/README.md`](../05-frontend/README.md) (`JOBINN-P5-GATE`) |
+| **Blocks** | Phase 5 design-system consumption mapping, Phase 6 screen specs, Phase 12 dashboard scaffold |
+| **Related** | P2-05 API Gateway, P2-10 SDK (not used for browser secrets), P2-13 Metrics; redesign note [`../05-frontend/design-system/11-redesign-ash-lime.md`](../05-frontend/design-system/11-redesign-ash-lime.md) |
+| **Quality bar** | Stripe Dashboard · Linear · GitHub · Vercel · Supabase (discipline) · zero domain logic in UI |
+| **UI redesign** | **2026-09-10 Ash & Lime supersedes prior Ink & Signal references** in this document and downstream frontend docs |
 
 ---
 
@@ -24,8 +25,11 @@ Binding rules:
 2. **No business logic** in the UI beyond presentation, form validation UX, and view-model mapping.  
 3. **Realtime** job updates use a chosen transport (**SSE selected**).  
 4. **Browser auth** uses **sessions** (not long-lived API keys in JS).  
-5. **Design system** consumption from Phase 5 (`@jobinn/ui`).  
-6. Folder mapping under `apps/dashboard` per Phase 1.
+5. **Design system** consumption from Phase 5: **Ash & Lime** tokens via `@jobinn/tokens` + Tailwind + shadcn/ui + `@jobinn/ui` — **not** Ink & Signal.  
+6. Folder mapping under `apps/dashboard` per Phase 1 / §6 (feature-first + `components/ui`).  
+7. **Docs before code** — redesign docs are SoT before Phase 12 reimplementation ([`JOBINN-P5-GATE`](../05-frontend/README.md)).
+
+**UI redesign note (2026-09-10):** Any historical wording that implied Ink & Signal (cool slate + electric teal + Geist/IBM Plex) is **superseded**. Visual consumption follows **ADR-VIS-002 Ash & Lime** ([`JOBINN-P5-00`](../05-frontend/design-system/00-index.md), [`JOBINN-P5-11`](../05-frontend/design-system/11-redesign-ash-lime.md)). Framework, BFF, session, and SSE ADRs below **remain**.
 
 **Documentation only.**
 
@@ -39,7 +43,7 @@ Binding rules:
 | DASH-G2 | API-first: UI never bypasses `/v1` | No direct DB; no privileged shadow API without ADR |
 | DASH-G3 | Safe browser auth | Session cookies / BFF; API keys not embedded |
 | DASH-G4 | Live-enough job detail | SSE updates without websocket ops cost (MVP) |
-| DASH-G5 | Design-system ready | Pages compose `@jobinn/ui` tokens/components |
+| DASH-G5 | Design-system ready | Pages compose Ash & Lime via `@jobinn/tokens` + `@jobinn/ui` (Tailwind/shadcn) |
 | DASH-G6 | Replaceable data layer | Swap BFF/query client without rewriting screens |
 
 ---
@@ -53,7 +57,7 @@ Framework choice, BFF decision, auth model, realtime transport, folder tree, com
 ### 3.2 Out of scope
 
 - Pixel screens / IA wireframes (Phase 6)  
-- Token color specs (Phase 5)  
+- Token hex tables / full Ash & Lime palette (Phase 5 — see [`JOBINN-P5-00`](../05-frontend/design-system/00-index.md))  
 - Mobile native apps (non-goal)  
 - Collaborative multiplayer editing  
 
@@ -140,7 +144,7 @@ Patterns:
 - `GET /v1/projects/{id}/events?types=job.*` (public API) **or** BFF proxy `GET /api/events` → upstream SSE.  
 - Prefer **BFF proxy** so EventSource can use cookies without exposing tokens.  
 - Events are **projections** of integration events (`job.enqueued`, `job.completed`, …), not raw DB CDC.  
-- Client merges SSE into React Query/SWR cache.
+- Client merges SSE into **TanStack Query** cache.
 
 ### 5.4 Decision: Browser auth (ADR-DASH-004)
 
@@ -157,14 +161,28 @@ Patterns:
 - CSRF: SameSite=Lax/Strict + CSRF token on state-changing BFF routes (or origin checks).  
 - Session ties to Identity user; RBAC Owner/Member MVP.
 
-### 5.5 Design-system consumption (Phase 5)
+### 5.5 Design-system consumption (Phase 5) — Ash & Lime
+
+**Supersedes Ink & Signal visual consumption.** Normative stack:
 
 ```text
-packages/ui          → tokens + primitives + patterns
-apps/dashboard       → features compose ui; no raw hex; no one-off buttons
+@jobinn/tokens     → CSS vars (--jobinn-*) + TS mirrors
+Tailwind theme     → theme.extend aliases vars (no second palette)
+shadcn/ui          → CSS var bridge; local copies in apps/dashboard/components/ui
+@jobinn/ui         → Jobinn-skinned primitives + patterns
+apps/dashboard     → features compose ui; no raw hex; no one-off buttons/cards
 ```
 
-Architecture constraint: dashboard **imports `@jobinn/ui`**; does not redefine spacing/color. Phase 6 screens reference component names from Phase 5 library.
+| Concern | Home |
+|---------|------|
+| Semantic tokens, chart hues, radii | `@jobinn/tokens` |
+| Primitives / patterns / shell chrome | `@jobinn/ui` |
+| Local shadcn scaffolding | `apps/dashboard/components/ui/` |
+| Data fetch, SSE, BFF clients | `features/*`, `shared/lib` — **not** `@jobinn/ui` |
+
+Architecture constraint: dashboard **imports `@jobinn/ui`** and tokenized Tailwind/shadcn utilities; does not redefine spacing/color. Cards are allowed for **metrics, queue tiles, integrations, settings containers**; **jobs stay tables** ([`JOBINN-P5-C00`](../05-frontend/components/00-index.md), ADR-P5-PAT-001). Phase 6 screens reference component names from the Phase 5 library.
+
+UI label **Retry** maps to OpenAPI `POST .../jobs/{jobId}/replay` (not a second `/retry` verb).
 
 ### 5.6 No business logic in UI
 
@@ -185,43 +203,54 @@ Forbidden:
 
 ## 6. Folder Structure
 
-Per Phase 1 + Next App Router:
+Per Phase 1 + Next.js App Router + Ash & Lime stack (also mirrored in [`JOBINN-P1-03` §9.6](../01-engineering/03-folder-structures.md)):
 
 ```text
 apps/dashboard/
 ├── package.json
 ├── next.config.ts
+├── tailwind.config.ts                # theme.extend → var(--jobinn-*)
 ├── src/
 │   ├── app/                          # App Router
-│   │   ├── (marketing)/              # optional minimal
+│   │   ├── (marketing)/              # landing (public)
+│   │   │   └── page.tsx
 │   │   ├── (auth)/
 │   │   │   ├── login/page.tsx
 │   │   │   └── signup/page.tsx
 │   │   ├── (app)/
 │   │   │   ├── layout.tsx            # shell: nav, project switcher
-│   │   │   ├── page.tsx              # overview
+│   │   │   ├── page.tsx              # overview / dashboard
 │   │   │   ├── jobs/
 │   │   │   │   ├── page.tsx
 │   │   │   │   └── [jobId]/page.tsx
 │   │   │   ├── queues/
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [queueName]/page.tsx
 │   │   │   ├── workers/
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [workerId]/page.tsx
+│   │   │   ├── integrations/
 │   │   │   ├── schedules/            # when enabled
 │   │   │   ├── settings/
 │   │   │   │   ├── api-keys/page.tsx
 │   │   │   │   └── billing/page.tsx
 │   │   │   └── metrics/page.tsx
-│   │   └── api/                      # BFF Route Handlers ONLY
-│   │       ├── auth/[...]/route.ts
-│   │       ├── proxy/[...path]/route.ts  # optional generic
-│   │       └── events/route.ts       # SSE proxy
+│   │   ├── api/                      # BFF Route Handlers ONLY
+│   │   │   ├── auth/[...]/route.ts
+│   │   │   ├── proxy/[...path]/route.ts  # optional generic
+│   │   │   └── events/route.ts       # SSE proxy
+│   │   └── globals.css               # shadcn vars → --jobinn-*
+│   ├── components/
+│   │   └── ui/                       # local shadcn copies (Jobinn-tokenized)
 │   ├── features/
 │   │   ├── jobs/
 │   │   │   ├── components/
-│   │   │   ├── hooks/                # useJobsQuery, useJobEvents
+│   │   │   ├── hooks/                # useJobsQuery, useJobEvents (TanStack Query)
 │   │   │   ├── view-models/
 │   │   │   └── api.ts                # typed client wrappers
 │   │   ├── queues/
 │   │   ├── workers/
+│   │   ├── integrations/
 │   │   ├── auth/
 │   │   └── settings/
 │   ├── shared/
@@ -233,9 +262,13 @@ apps/dashboard/
 │   │   └── styles/
 │   └── middleware.ts                 # auth gate
 └── tests/
+
+packages/
+├── tokens/                           # @jobinn/tokens
+└── ui/                               # @jobinn/ui
 ```
 
-**Dependency rule:** `features/*` may use `@jobinn/ui` + `shared`; must not import `apps/api` packages or `domain-*`.
+**Dependency rule:** `features/*` may use `@jobinn/tokens`, `@jobinn/ui`, `components/ui`, and `shared`; must not import `apps/api` packages or `domain-*`.
 
 ---
 
@@ -251,8 +284,10 @@ flowchart TB
   Page --> FeatureHooks
   FeatureHooks --> BFFClient
   FeatureHooks --> SSEClient
-  Page --> UI[@jobinn/ui primitives]
+  Page --> UI["@jobinn/ui + components/ui shadcn"]
   Page --> FeatureComponents
+  Tokens["@jobinn/tokens"] --> UI
+  Tokens --> TW[Tailwind theme]
 
   BFFClient --> PublicAPI[/v1 OpenAPI]
   SSEClient --> EventProxy
@@ -261,10 +296,13 @@ flowchart TB
 | Layer | Examples |
 |-------|----------|
 | Pages | `jobs/page.tsx` composition only |
-| Feature components | `JobAttemptsTable` |
-| Hooks | `useJob(jobId)`, `useRetryJob` |
+| Feature components | `JobAttemptsTable`, `QueueMetricCards`, `IntegrationCard` |
+| Hooks | `useJob(jobId)`, `useRetryJob` (calls `/replay`) |
 | View models | Map API → display strings/status tones |
-| UI package | `Button`, `DataTable`, `Badge` |
+| UI package / shadcn | `Button`, `Card`, `MetricCard`, `DataTable`, `Badge` |
+| Tokens | Semantic CSS vars only — no raw `#D9FF3F` in features |
+
+**Collection rule:** Jobs → Table. Metrics / queue summary / integrations → Cards allowed.
 
 ---
 
@@ -287,21 +325,22 @@ sequenceDiagram
   Hook-->>Page: view model
 ```
 
-### 8.2 Retry job
+### 8.2 Retry job (UI Retry → API replay)
 
 ```mermaid
 sequenceDiagram
   participant UI as Retry Button
   participant BFF
-  participant API as POST /v1/jobs/{id}/retry
+  participant API as POST /v1/jobs/{id}/replay
 
   UI->>BFF: POST (CSRF)
-  BFF->>API: retry command
+  BFF->>API: replay command
   API-->>BFF: 202 new attempt
   BFF-->>UI: ok
-  Note over UI: SSE also pushes job.updated
+  Note over UI: SSE also pushes job.updated / job.replayed
 ```
 
+Product copy may say “Retry”; OpenAPI verb is **`replay`**. Do not invent a dashboard-only `/retry` alias.
 ### 8.3 Realtime
 
 ```mermaid
@@ -355,12 +394,14 @@ sequenceDiagram
 flowchart TB
   User[Developer Browser]
   Dash[apps/dashboard Next.js]
-  UI[@jobinn/ui]
+  Tokens[@jobinn/tokens]
+  UI[@jobinn/ui + shadcn]
   API[apps/api /v1]
   ID[Identity]
   PG[(Postgres)]
 
   User --> Dash
+  Tokens --> UI
   Dash --> UI
   Dash --> API
   API --> ID
@@ -389,7 +430,8 @@ Job/queue data always via API → Jobs/Queues contexts.
 export interface JobsApi {
   list(params: JobListParams): Promise<CursorPage<JobDto>>;
   get(jobId: string): Promise<JobDetailDto>;
-  retry(jobId: string): Promise<{ attemptId: string }>;
+  /** UI label: Retry — OpenAPI path: /replay */
+  replay(jobId: string): Promise<{ attemptId: string }>;
   cancel?(jobId: string): Promise<void>;
 }
 
@@ -417,9 +459,9 @@ Dashboard consumes (examples):
 |---------|-----|
 | Jobs list | `GET /v1/jobs` |
 | Job detail | `GET /v1/jobs/{id}` |
-| Retry | `POST /v1/jobs/{id}/retry` |
+| Retry (UI label) | `POST /v1/jobs/{id}/replay` |
 | Queues | `GET /v1/queues` |
-| DLQ | `GET /v1/queues/{name}/dlq` |
+| Queue detail / DLQ | `GET /v1/queues/{name}` · `GET /v1/queues/{name}/dlq` |
 | Workers | `GET /v1/workers` |
 | Keys | `POST/GET/DELETE /v1/api-keys` |
 | Metrics lite | `GET /v1/metrics/summary` |
@@ -476,7 +518,7 @@ PC-07: switching projects rebinds event subscription and query keys.
 |-------|-------|
 | Component | UI states with MSW mocked `/v1` |
 | Hook | SSE merge into cache |
-| E2E | Login → list → detail → retry (Playwright) |
+| E2E | Login → list → detail → Retry/replay (Playwright) |
 | A11y | axe on MVP pages |
 | Contract | OpenAPI types match mocks |
 
@@ -496,31 +538,39 @@ No domain unit tests in dashboard (logic lives server-side).
 
 ## 19. Implementation Order
 
-1. Next app shell + auth session BFF.  
-2. OpenAPI typed client.  
-3. Jobs list/detail + retry.  
-4. API keys settings.  
-5. Queues + workers.  
-6. SSE proxy + live detail.  
-7. Metrics lite.  
-8. Schedules when P2-07 productized.  
-9. Replace placeholders with `@jobinn/ui` as Phase 5 lands.  
+Recommended Phase 12 build order (Ash & Lime redesign; matches [`JOBINN-P5-GATE`](../05-frontend/README.md)):
+
+1. Next app shell + `@jobinn/tokens` / Tailwind / shadcn / next-themes bridge.  
+2. **Landing** (marketing group).  
+3. **Auth** session BFF (login / signup) + middleware gate.  
+4. OpenAPI typed client + TanStack Query baseline.  
+5. **Dashboard** overview (MetricCards allowed).  
+6. **Queues** list → **Queue Details**.  
+7. **Jobs** table → **Job Details** + UI Retry→`/replay` + SSE proxy.  
+8. **Workers** → Worker Details.  
+9. Metrics lite · Integrations cards · API keys / settings.  
+10. Schedules when P2-07 productized; remaining catalog polish (a11y, density, command palette).
+
+Do not implement application code until Phase 12 prompts cite approved redesign docs (**docs before code**).
 
 ---
 
 ## 20. Review Checklist
 
-- [x] ADR-DASH-001 Next.js selected  
+- [x] ADR-DASH-001 Next.js App Router selected (confirmed 2026-09-10)  
 - [x] ADR-DASH-002 thin BFF; no privileged shadow API  
 - [x] ADR-DASH-003 SSE selected over WebSocket for MVP  
 - [x] ADR-DASH-004 session auth; no API keys in JS storage  
-- [x] Design-system consumption path via `@jobinn/ui`  
-- [x] Folder tree under `apps/dashboard` specified  
+- [x] Design-system consumption: Ash & Lime via `@jobinn/tokens` + Tailwind + shadcn + `@jobinn/ui`  
+- [x] Ink & Signal visual references superseded (2026-09-10)  
+- [x] Folder tree: App Router + features + `components/ui` under `apps/dashboard`  
 - [x] No business logic rule explicit  
+- [x] UI Retry → `/replay` mapped  
 - [x] PC-01 observation loop covered  
 - [x] Mermaid diagrams present  
 - [x] Logical stores: dashboard owns no job DB  
-- [x] Implementation order respects Phase 5 before polish  
+- [x] Implementation order: Landing → Auth → Dashboard → Queues → …  
+- [x] Quality bar: Stripe / Linear / GitHub / Vercel / Supabase  
 - [x] Documentation only  
 
 ---
@@ -529,11 +579,13 @@ No domain unit tests in dashboard (logic lives server-side).
 
 | ADR | Decision |
 |-----|----------|
-| ADR-DASH-001 | Next.js App Router |
+| ADR-DASH-001 | Next.js App Router (**confirmed**) |
 | ADR-DASH-002 | Optional thin BFF over public `/v1` |
 | ADR-DASH-003 | SSE for realtime job updates |
 | ADR-DASH-004 | Session cookies for browser; API keys for SDK only |
 | ADR-DASH-005 | Presentation-only UI; policies server-side |
+| ADR-VIS-002 | **Ash & Lime** visual system (supersedes Ink & Signal) — owned in Phase 5 |
+| ADR-DASH-006 | UI Retry label → `POST .../replay`; cards OK for metrics/queues/integrations; jobs = tables |
 
 ---
 
@@ -544,6 +596,8 @@ No domain unit tests in dashboard (logic lives server-side).
 | PC-01 | Dashboard observes enqueued jobs |
 | PC-03 | Personas drive IA (Phase 6) |
 | Phase 0 MVP | List/detail/retry/metrics lite |
-| Phase 1 folders | `apps/dashboard`, `packages/ui` |
-| Phase 5/6 | Design system before pages |
+| Phase 1 folders | `apps/dashboard`, `packages/tokens`, `packages/ui` |
+| Phase 5/6 | Ash & Lime design system before pages; docs before Phase 12 code |
+| `JOBINN-P5-GATE` | Frontend gate + expanded page catalog |
+| `JOBINN-P5-11` | Redesign pointer ADR |
 | Phase 1 API | Versioned REST SoT |

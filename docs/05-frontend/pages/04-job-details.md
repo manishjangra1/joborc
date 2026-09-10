@@ -1,45 +1,46 @@
-# JOBINN-P6-04 — Job Details (Attempts Timeline + SSE + Retry/Cancel/Replay)
+# JOBINN-P6-04 — Job Details
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P6-04` |
-| **Phase** | 6 — UI/UX Screens |
-| **Status** | **Authorized** Wave A — 2026-09-09 |
+| **Phase** | 6 — Frontend UI/UX Screen Specs |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
+| **Last updated** | 2026-09-10 |
 | **Route** | `/jobs/[jobId]` |
-| **SideNav** | via Jobs (Breadcrumbs) |
-| **Depends on** | P6-00/03, P2-09 SSE ADR, P5 Tabs/CodeBlock/Progress/ConfirmDialog/JobStatusBadge, P4 get/cancel/replay, P4 metrics timeline/logs, queue-service events |
-| **Visual** | Ink & Signal · detail stack + attempts **Table** — not card timeline kitsch |
-| **Rule** | Docs only; no new primitives |
+| **SideNav** | via Jobs (breadcrumb) |
+| **Depends on** | [`03-jobs.md`](./03-jobs.md), P2-09 SSE, P4 jobs/timeline APIs, P5 Ash & Lime patterns (Timeline, JSONViewer, LogViewer, Tabs) |
+| **Visual** | **Ash & Lime** — **two-column enterprise layout**; Cards for panels (16px); not a job card gallery |
+| **Build order** | **#7** |
+| **Rule** | Documentation only. |
 
 ---
 
 ## 1. Purpose
 
-**Job Details** is the diagnosis cockpit for a single job aggregate: identity, status, timing, payload, errors, **attempts timeline**, and live updates via **SSE**. It completes PC-01 trust: enqueue → see → **understand failure** → **Retry (replay)** / Cancel.
+**Job Details** is the diagnosis surface of PC-01: inspect a single job’s overview, timeline, logs, payload, metadata, attempts, and dependencies; then **Retry** (replay), **Cancel**, or **Replay**-labeled flows as API allows. Live status updates via SSE while the page is mounted.
 
-Users arrive from Jobs table, Overview recent rows, or deep links. The page must feel realtime without WebSocket ops cost (ADR-DASH-003).
+Layout is **two-column enterprise**: primary column (overview + timeline + logs/payload tabs), secondary column (metadata, attempts, dependencies, actions). Ash & Lime Cards wrap panels; the job itself is never presented as a masonry card among peers.
 
 ---
 
 ## 2. Goals
 
-| ID | Goal |
-|----|------|
-| JD-G1 | Render full job GET VM including payload |
-| JD-G2 | Attempts/timeline chronological |
-| JD-G3 | Live status via SSE |
-| JD-G4 | Retry/Cancel/Replay actions with confirm |
-| JD-G5 | Copy ids + payload |
-| JD-G6 | Logs pointers when API returns |
-| JD-G7 | 404/403 dedicated ErrorState |
+| ID | Goal | Signal |
+|----|------|--------|
+| JD-G1 | Full job observation without leaving shell | Overview + tabs |
+| JD-G2 | Attempt timeline honest | Timeline pattern |
+| JD-G3 | Logs + payload inspectable | LogViewer + JSONViewer |
+| JD-G4 | Mutations Retry/Cancel with confirm | ConfirmDialog + Toast |
+| JD-G5 | SSE live status | Live chip |
+| JD-G6 | Two-column ≥ lg; stack mobile | P5-10 |
 
 ---
 
 ## 3. Scope
 
-**In:** header+actions; summary definition list; payload CodeBlock; attempts Table; Tabs (Overview/Payload/Attempts/Logs); SSE; banners.  
-**Out:** editing payload; worker claim; full log platform; workflow DAG; metrics charts beyond timeline.
+**In:** header actions; overview; timeline; logs; payload JSON; metadata; attempts; dependencies; states; keyboard.  
+**Out:** Editing payload as source of truth; inventing retry math; Grafana embeds.
 
 ---
 
@@ -47,57 +48,47 @@ Users arrive from Jobs table, Overview recent rows, or deep links. The page must
 
 | ID | Req | P |
 |----|-----|---|
-| JD-FR-01 | Breadcrumbs Jobs / {idShort} | P0 |
-| JD-FR-02 | PageHeader with JobStatusBadge + actions | P0 |
-| JD-FR-03 | Summary fields from Job DTO | P0 |
-| JD-FR-04 | Payload CodeBlock + CopyButton | P0 |
-| JD-FR-05 | Attempts/timeline Table | P0 |
-| JD-FR-06 | Cancel ConfirmDialog → POST cancel | P0 |
-| JD-FR-07 | Retry ConfirmDialog → POST replay | P0 |
-| JD-FR-08 | SSE live patch + Live Badge | P0 |
-| JD-FR-09 | Banner on disconnect | P0 |
-| JD-FR-10 | Tabs structure | P1 |
-| JD-FR-11 | Logs tab metadata | P1 |
-| JD-FR-12 | Progress for long running optional | P2 |
-
-NFR: AA live regions; redact secrets; token motion; no glow “LIVE” pill spam — calm Badge.
+| JD-FR-01 | Load job by id; 404 ErrorState | P0 |
+| JD-FR-02 | StatusBadge + queue + type + timestamps | P0 |
+| JD-FR-03 | Primary actions: Retry, Cancel (RBAC) | P0 |
+| JD-FR-04 | Timeline from API | P0 |
+| JD-FR-05 | Logs panel (attempt-scoped) | P0 |
+| JD-FR-06 | Payload JSONViewer read-only | P0 |
+| JD-FR-07 | Metadata key/value | P0 |
+| JD-FR-08 | Attempts list/table | P0 |
+| JD-FR-09 | Dependencies section if present | P1 |
+| JD-FR-10 | SSE update status/timeline tips | P0 |
+| JD-FR-11 | Breadcrumb Jobs → preserve filters | P0 |
 
 ---
 
-## 5. Architecture (page IA)
+## 5. Architecture
 
 ```text
-Breadcrumbs
-PageHeader (title jobType + idShort, status badge, actions Retry/Cancel)
-Banner SSE?
-Tabs: Overview | Payload | Attempts | Logs
-  Overview: DataList summary + last error
-  Payload: CodeBlock
-  Attempts: Table timeline
-  Logs: list pointers / EmptyState
+PageFrame
+  Breadcrumb: Overview / Jobs / {jobId short}
+  Title: Job {shortId} + StatusBadge
+  Description: jobType · queue
+  Primary Actions: Retry | Cancel | Copy id
+  Filters: none (Tabs act as section switch on narrow)
+  Content two-column:
+    Main (8): Overview Card | Tabs(Timeline, Logs, Payload)
+    Aside (4): Actions Card | Metadata | Attempts | Dependencies
 ```
 
-**ADR-P6-04-001 Attempts source** — Prefer `GET .../jobs/{id}/timeline` (P4 metrics); until attempts subresource ships, map timeline events → AttemptRowVM. Reject parsing logs as attempts.
-
-**ADR-P6-04-002 Replay body** — Expose optional Switch `resetAttempts` in ConfirmDialog advanced disclosure; default `false` per P4.
-
-**ADR-P6-04-003 Live filter** — Client-filter SSE by jobId if server cannot; prefer server `jobId` query when available.
-
-| Alt | Verdict |
-|-----|---------|
-| Side inspector only | Reject as sole (need shareable route) |
-| Full page detail | **Select** |
-| WebSocket | Reject MVP |
+**ADR-P6-04-001** — Two-column enterprise (aside ≥ lg).  
+**ADR-P6-04-002** — Retry label → `POST .../replay`.  
+**ADR-P6-04-003** — Payload never editable in MVP detail.
 
 ---
 
 ## 6. Folder Structure
 
 ```text
-app/(app)/jobs/[jobId]/page.tsx
-features/jobs/
-  components/{JobDetailHeader,JobSummaryList,JobPayloadPanel,JobAttemptsTable,JobLogsPanel,JobLiveBadge}.tsx
-  hooks/{useJobQuery,useJobTimelineQuery,useJobLive,useCancelJob,useReplayJob}.ts
+apps/dashboard/src/app/(app)/jobs/[jobId]/page.tsx
+apps/dashboard/src/features/jobs/
+  components/{JobDetailHeader,JobOverview,JobTimeline,JobLogs,JobPayload,JobMetaAside,JobAttempts}.tsx
+  hooks/{useJobDetailQuery,useJobDetailLive,useJobMutations}.ts
   view-models/jobDetailVM.ts
 ```
 
@@ -106,26 +97,26 @@ features/jobs/
 ## 7. Component Hierarchy
 
 ```text
-JobDetailPage
-├── Breadcrumbs
-├── Banner
-├── PageHeader
-│   ├── JobStatusBadge
-│   ├── Badge Live
-│   ├── Button Retry primary/secondary rules
-│   ├── Button Cancel ghost danger
-│   └── CopyButton id
-├── Tabs
-│   ├── Overview: DataList + ErrorState last error
-│   ├── Payload: CodeBlock + CopyButton + Skeleton
-│   ├── Attempts: Table + EmptyState
-│   └── Logs: DataList pointers
-├── Progress? (running)
-├── ConfirmDialog (cancel/replay)
-└── Toast
+JobDetailsPage
+├── PageFrame
+│   ├── Breadcrumb
+│   ├── Title + StatusBadge + LiveChip
+│   ├── Description
+│   ├── Primary Actions (Button, Button danger)
+│   └── Content Grid
+│       ├── Col main
+│       │   ├── Card Overview
+│       │   └── Card Tabs
+│       │       ├── Timeline
+│       │       ├── LogViewer
+│       │       └── JSONViewer
+│       └── Col aside
+│           ├── Card Actions summary
+│           ├── Card Metadata
+│           ├── Card Attempts Table
+│           └── Card Dependencies
+└── ConfirmDialog
 ```
-
-Feature composite name `JobAttemptsTable` is allowed in `features/jobs` (P5-C00) — **not** a new `@jobinn/ui` primitive; it composes `Table` + badges.
 
 ---
 
@@ -133,78 +124,50 @@ Feature composite name `JobAttemptsTable` is allowed in `features/jobs` (P5-C00)
 
 ```mermaid
 flowchart LR
-  Page --> GET[GET job]
-  Page --> TL[GET timeline]
-  Page --> LOG[GET logs]
-  Page --> SSE[/api/events]
-  SSE --> merge
-  Actions --> cancel/replay
+  Page --> Q[useJobDetailQuery]
+  Q --> Job[GET job]
+  Q --> TL[GET timeline]
+  Q --> Logs[GET logs/attempts]
+  Live --> SSE
+  Mut --> cancel/replay
 ```
 
 ---
 
-## 9. Sequence Diagrams
+## 9. Sequence
 
-### Live succeed
 ```mermaid
 sequenceDiagram
-  participant SSE
-  participant Hook
-  participant Badge
-  SSE-->>Hook: job.succeeded
-  Hook->>Badge: status=succeeded
-  Hook->>Hook: refetch timeline
-```
-
-### Retry
-```mermaid
-sequenceDiagram
-  participant U
-  participant Confirm
-  participant API
-  participant SSE
-  U->>Confirm: Retry
-  Confirm->>API: POST replay
-  API-->>Confirm: 200 Job queued
-  SSE-->>Confirm: job.replayed
-```
-
-### Cancel
-```mermaid
-sequenceDiagram
-  participant U
-  participant API
-  U->>API: POST cancel
-  API-->>U: 200 cancelled / 409
+  participant U as User
+  participant P as JobDetail
+  participant A as /v1
+  participant S as SSE
+  U->>P: open job
+  P->>A: GET job + timeline
+  S-->>P: job.failed
+  P-->>U: status badge updates
+  U->>P: Retry confirm
+  P->>A: POST replay
+  A-->>P: new attempt / Toast
 ```
 
 ---
 
-## 10. Mermaid — layout wire
+## 10. Layout Mermaid
 
 ```mermaid
-flowchart TB
-  BC[Breadcrumbs]
-  PH[Header status + actions]
-  TAB[Tabs]
-  subgraph OV[Overview]
-    DL[DataList summary]
+flowchart LR
+  subgraph lg["≥ lg 12-col"]
+    M[Main 8 — overview + tabs]
+    A[Aside 4 — meta + attempts]
   end
-  subgraph AT[Attempts]
-    T[Table]
-  end
-  BC-->PH-->TAB
-  TAB-->OV
-  TAB-->AT
 ```
-
-Wide screens may use optional aside for summary while Attempts primary — still token grid; **not** card stack.
 
 ---
 
 ## 11. Database
 
-**N/A** — APIs only (jobs, timeline, logs).
+N/A.
 
 ---
 
@@ -212,26 +175,17 @@ Wide screens may use optional aside for summary while Attempts primary — still
 
 ```ts
 export interface JobDetailVM {
-  id: string; idShort: string; projectId: string;
-  queue: string; jobType: string; status: JobStatus;
-  priority: number; runAtLabel: string;
-  attemptCount: number; maxAttempts: number;
-  payload: unknown; payloadText: string;
-  lastErrorCode?: string; lastErrorMessage?: string;
-  createdAtLabel: string; updatedAtLabel: string;
-  startedAtLabel?: string; finishedAtLabel?: string;
-  version: number;
-  canCancel: boolean; canReplay: boolean;
+  id: string;
+  jobType: string;
+  queue: string;
+  status: JobStatus;
+  payload: unknown;
+  metadata: Record<string, string | number | boolean | null>;
+  attempts: AttemptVM[];
+  dependencies?: DependencyVM[];
+  timeline: TimelineEventVM[];
   live: LiveConnectionVM;
-}
-export interface AttemptRowVM {
-  id: string; attemptNumber: number;
-  atLabel: string; eventType: string;
-  message?: string; durationLabel?: string;
-  tone: "neutral" | "success" | "danger" | "warning" | "info";
-}
-export interface JobLogPointerVM {
-  id: string; label: string; href?: string; createdAtLabel: string;
+  permissions: { canCancel: boolean; canReplay: boolean };
 }
 ```
 
@@ -239,473 +193,101 @@ export interface JobLogPointerVM {
 
 ## 13. API Design
 
-| Need | Endpoint |
-|------|----------|
-| Detail | `GET /v1/projects/{projectId}/jobs/{jobId}` |
-| Cancel | `POST .../cancel` |
-| Replay | `POST .../replay` `{ resetAttempts?: boolean }` |
-| Timeline | `GET .../jobs/{jobId}/timeline` |
-| Logs | `GET .../jobs/{jobId}/logs` |
-| SSE | `/api/events` |
+| Call | Use |
+|------|-----|
+| `GET .../jobs/{jobId}` | Detail |
+| `GET .../jobs/{jobId}/timeline` | Timeline |
+| Attempt logs endpoints as P4 | LogViewer |
+| `POST .../cancel` | Cancel |
+| `POST .../replay` | Retry |
 
 ---
 
 ## 14. Events
 
-Map integration events → UI:
-
-| Event | Effect |
-|-------|--------|
-| job.started | status running; attempt bump |
-| job.succeeded | terminal success |
-| job.failed | failed/retrying per payload |
-| job.dead_lettered | failed + DLQ label |
-| job.cancelled | cancelled |
-| job.replayed | queued; refresh timeline |
-| disconnect | Banner warning |
-
-UI events: tab change, copy, confirm actions.
+SSE `job.*` merges into detail VM. Toast on mutation success/fail.
 
 ---
 
 ## 15. Security
 
-
-## Security & RBAC matrix
-
-| Action | Owner | Member | Notes |
-|--------|-------|--------|-------|
-| View detail/payload | ✓ | ✓ | Redact if server flags |
-| Cancel | ✓ | scope | Confirm |
-| Replay/Retry | ✓ | scope | Confirm |
-| Claim APIs | ✗ | ✗ | |
-| Session/CSRF | ✓ | ✓ | Mutations via BFF |
-
-
-Payload may contain PII — do not log to analytics; CodeBlock escape.
+Session; CSRF; RBAC; escape JSON/logs; no API keys.
 
 ---
 
 ## 16. Performance
 
-
-## Performance budget notes
-
-| Budget | Guidance |
-|--------|----------|
-| Detail GET | Single job + timeline parallel |
-| Payload | Inline or signed URL per P4; lazy CodeBlock |
-| SSE | Subscribe filtered by jobId when API supports else client filter |
-| Re-render | Patch VM by field; avoid full remount |
-
+Parallel fetch; don’t refetch full payload on every SSE (status/timeline only); large JSON virtualize/collapse.
 
 ---
 
 ## 17. Testing
 
-Load job; SSE transitions; retry eligibility; 409 cancel; timeline empty; axe; focus after tab; keyboard actions.
-
-E2E: list → detail → fail fixture → retry → queued.
+404, retry confirm, cancel, SSE, forbidden actions, tab a11y, reduced motion.
 
 ---
 
 ## 18. Future Expansion
 
-Attempts subresource; log body viewer; related jobs; trace waterfall; manual requeue options.
+Diff payloads across attempts; flame charts (Growth); related workflow run link.
 
 ---
 
 ## 19. Implementation Order
 
-1 GET detail shell → 2 Summary+payload → 3 Timeline table → 4 Actions confirm → 5 SSE → 6 Logs tab → 7 A11y.
+Build **#7** after Jobs list. Overview+actions → timeline → logs/payload → SSE.
 
 ---
 
 ## 20. Layout
 
-PageHeader actions: one primary max — **Retry** when replayable else none; Cancel is ghost/danger secondary. Tabs under header. Payload monospace. Attempts full width Table.
+PageFrame; Cards 16px; aside sticky optional on xl.
 
 ---
 
 ## 21. States
 
-Loading | Ready | Live | Reconnecting | Mutating | Terminal | NotFound | Forbidden.
+| State | Behavior |
+|-------|----------|
+| Loading | Skeleton two-column |
+| Empty | N/A (404 instead) |
+| Error / 404 | ErrorState |
+| Offline | Banner; last known |
+| Permission | Actions disabled |
+| No results | Empty logs / empty deps sections |
+| Realtime | Live chip |
 
 ---
 
-## 22. Loading
+## 22. Loading / Errors / Empty
 
-Header Skeleton; Tabs Skeleton; avoid blank flash; stale-while-revalidate on SSE tip.
-
----
-
-## 23. Errors
-
-404 ErrorState “Job not found”; 403; mutation 409 Toast with API detail; timeline fail soft.
+Section empty for logs (“No logs for this attempt”). Global 404 for missing job.
 
 ---
 
-## 24. Empty States
-
-Attempts empty: “No attempts yet — waiting for a worker.” Logs empty: “No logs for this job.”
-
----
-
-## 25. Keyboard Shortcuts
+## 23. Keyboard
 
 | Key | Action |
 |-----|--------|
-| ⌘K | Palette |
-| 1-4 | Tabs |
-| r | Retry (confirm) |
-| Shift+C | Cancel (confirm) |
-| c | Copy job id |
+| `r` | Retry (if allowed) |
 | Esc | Close dialog |
-| g j | Back jobs |
-| b | Back |
+| `[` | Back to jobs |
+| Tabs arrow | Tablist |
 
 ---
 
-## 26. Mobile Layout
+## 24. Mobile
 
-Stack header actions; Tabs scroll; Payload CodeBlock horizontal scroll region; Attempts as DataList; sticky status badge under header.
-
----
-
-## 27. Review Checklist
-
-- [x] SSE live specified
-- [x] Retry→replay + resetAttempts
-- [x] Cancel confirm
-- [x] Attempts via timeline API
-- [x] Tabs use P5 Tabs
-- [x] CodeBlock payload
-- [x] No card timeline
-- [x] Live region a11y
-- [x] RBAC
-- [x] Docs only
+Stack aside below main; actions sticky bottom bar optional; Tabs full width.
 
 ---
 
-## 28. Summary field dictionary
-
-| Field | Display |
-|-------|---------|
-| id | mono + copy |
-| queue | link to filtered jobs |
-| jobType | text |
-| status | JobStatusBadge |
-| priority | tabular |
-| runAt | absolute |
-| attempts | n/max |
-| created/updated/started/finished | labels |
-| lastError* | danger text |
-
----
-
-## 29. ConfirmDialog copy
-
-**Retry:** “Re-queue this job for another run? This calls replay on the API.” Advanced: reset attempts Switch.  
-**Cancel:** “Cancel this job? Running workers may finish the current lease.”
-
----
-
-## 30. Acceptance criteria
-
-- [x] Failed job shows Retry
-- [x] SSE succeed updates without manual refresh
-- [x] Disconnect Banner appears
-- [x] Payload copy works
-- [x] Timeline orders oldest→newest or newest→oldest consistently (document newest first)
-
-**Decision ADR-P6-04-004** — Attempts sort **newest first** to match ops instinct.
-
----
-
-## 31. Traceability
-
-P2-09 §8.2–8.3 · P4 QS get/cancel/replay · P4 events · P4 metrics timeline · P5-05 motion · PC-01.
-
-
-## A11y acceptance matrix
-
-| Check | Method | Pass |
-|-------|--------|------|
-| Keyboard only | Manual | All actions reachable |
-| Focus visible | Visual | `--focus-ring-*` |
-| Status not color-only | Visual | JobStatusBadge text+icon |
-| Table semantics | axe | Attempts table correct |
-| Live region | SR | Polite SSE status / assertive on fail optional |
-| Contrast | Tokens | AA/HC |
-| Reduced motion | OS | No distracting pulse on live |
-| Dialogs | Manual | Focus trap Esc |
-| Landmark | DOM | main#main |
-
-
-## 32. Action eligibility matrix
-
-| Status | Retry | Cancel | Notes |
-|--------|-------|--------|-------|
-| queued | ✗ | ✓ | |
-| running | ✗ | ✓ | best-effort |
-| retrying | ✗ | ✓ | |
-| failed | ✓ | ✗ | |
-| succeeded | ✗ | ✗ | |
-| cancelled | ✗ | ✗ | |
-
----
-
-## 33. Risks
-
-| Risk | Mitigation |
-|------|------------|
-| Large payload UI jank | Virtualize CodeBlock / collapse |
-| SSE duplicate events | Idempotent patch by version/updatedAt |
-| Confusing retry vs auto-retrying | Copy distinguishes manual replay |
-
----
-
-## 34. End matter
-
-**End of JOBINN-P6-04.**
-
-
-### Continuity appendix 1
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 1
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 1
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 1
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 1
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 2
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 2
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 2
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 2
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 2
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 3
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 3
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 3
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 3
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 3
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 4
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 4
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 4
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 4
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 4
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 5
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 5
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 5
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 5
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 5
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 6
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 6
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 6
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 6
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 6
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 7
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 7
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 7
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 7
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 7
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 8
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 8
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 8
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 8
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 8
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 9
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 9
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 9
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 9
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 9
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 10
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 10
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 10
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 10
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 10
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 11
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 11
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 11
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 11
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 11
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 12
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 12
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 12
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 12
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
-
-### Continuity appendix 12
-
-Documentation-only Phase 6: compose `@jobinn/ui`, Ink & Signal tokens, Table/DataList collections, BFF session+CSRF, SSE `job.*` projections, PC-07 tenancy, UI Retry→`POST .../replay`, Problem+JSON mapping, server-owned retry math, PC-01 empty/onboarding honesty, CommandPalette navigation, density via tokens, no purple/glow/card-grid anti-patterns. Attempts timeline is observational; workers presence is best-effort Redis TTL. 
+## 25. Review Checklist
+
+- [ ] Two-column enterprise  
+- [ ] Retry→replay  
+- [ ] JSONViewer / LogViewer / Timeline from catalog  
+- [ ] Ash & Lime Cards for panels only  
+- [ ] SSE documented  
+
+**End of P6-04.**

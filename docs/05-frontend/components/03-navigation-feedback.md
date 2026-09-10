@@ -4,20 +4,23 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P5-C03` |
 | **Phase** | 5 — Design System / Components |
-| **Status** | Draft — authorized 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Package** | `@jobinn/ui` |
-| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`02-patterns.md`](./02-patterns.md), [`../design-system/08-responsive-rules.md`](../design-system/08-responsive-rules.md), [`09-accessibility-rules.md`](../design-system/09-accessibility-rules.md), [`10-layout-system.md`](../design-system/10-layout-system.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
-| **Quality bar** | GitHub IA · Stripe page headers · Linear progress honesty |
+| **Last updated** | 2026-09-10 |
+| **Visual system** | **Ash & Lime** — monochrome chrome; **dark SideNav**; lime accents sparingly |
+| **Package** | `@jobinn/ui` (+ dashboard `components/layout`) |
+| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`02-patterns.md`](./02-patterns.md), [`00-index.md`](./00-index.md), design-system 08–10, [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Quality bar** | Clear IA · calm headers · honest progress · durable banners |
 
 ---
 
 ## 1. Purpose
 
-Specify **navigation and feedback** patterns that frame every authenticated dashboard view: SideNav, Breadcrumbs, PageHeader, ConfirmDialog, Banner, and Progress for long-running jobs. These sit between layout shell and feature content — still **no page compositions**, no data fetching inside `@jobinn/ui`.
+Specify **navigation and feedback** components that frame every authenticated dashboard view under **Ash & Lime**:
 
-Cool ink/slate + electric teal; tokenized; AA+ keyboard and focus rules apply.
+AppShell · SideNav (dark) · TopBar · PageHeader · Banner · Progress · Breadcrumbs
+
+These sit between layout shell and feature content — **no page compositions**, no data fetching inside `@jobinn/ui`. ConfirmDialog remains specified in [`02-patterns.md`](./02-patterns.md) and is referenced here for destructive flows.
 
 **Documentation only.**
 
@@ -27,27 +30,100 @@ Cool ink/slate + electric teal; tokenized; AA+ keyboard and focus rules apply.
 
 | Goal ID | Goal |
 |---------|------|
-| NAV-G1 | SideNav supports expanded/rail/drawer modes |
-| NAV-G2 | PageHeader standardizes titles/actions without card chrome |
-| NAV-G3 | ConfirmDialog prevents destructive misclicks |
-| NAV-G4 | Banner handles durable notices (incl. SSE disconnect) |
-| NAV-G5 | Progress communicates long job attempts honestly |
+| NAV-G1 | AppShell defines landmark regions and density hooks |
+| NAV-G2 | SideNav supports expanded / rail / drawer with **dark** surface |
+| NAV-G3 | TopBar hosts project switcher, search, user menu slots |
+| NAV-G4 | PageHeader standardizes titles/actions without metric carnivals |
+| NAV-G5 | Banner handles durable notices (incl. SSE disconnect) |
+| NAV-G6 | Progress communicates long job attempts honestly |
+| NAV-G7 | Breadcrumbs clarify deep routes without duplicating SideNav |
 
 ---
 
 ## 3. Scope
 
-SideNav · Breadcrumbs · PageHeader · ConfirmDialog · Banner · Progress (long jobs).
+### In scope
 
-Out of scope: Top bar internals beyond slots (shell), CommandPalette (patterns), Phase 6 IA final labels list (may cite draft items).
+AppShell · SideNav · TopBar · PageHeader · Banner · Progress · Breadcrumbs
+
+### Out of scope
+
+CommandPalette (patterns), Table/Filters (patterns), Phase 6 final route map (draft IA labels allowed), feature-owned live data.
 
 ---
 
-## 4. SideNav
+## 4. Hierarchy
 
-### 4.1 Purpose
+```mermaid
+flowchart TB
+  AppShell --> SideNav
+  AppShell --> TopBar
+  AppShell --> Main
+  TopBar --> Banner
+  Main --> Breadcrumbs
+  Main --> PageHeader
+  PageHeader --> Actions
+  Main --> Content
+  Content --> Progress
+  Overlay --> ConfirmDialog
+```
 
-Primary IA for org/project-scoped dashboard sections.
+### Landmark expectations
+
+| Region | Landmark |
+|--------|----------|
+| SideNav | `<nav aria-label="Primary">` |
+| TopBar | banner / complementary as appropriate |
+| Main | `<main id="main">` with skip link target |
+| Breadcrumbs | `<nav aria-label="Breadcrumb">` |
+
+---
+
+## 5. AppShell
+
+### 5.1 Purpose
+
+Frame authenticated dashboard: dark SideNav + TopBar + main content + overlay portals.
+
+```ts
+export interface AppShellProps {
+  sidebar: React.ReactNode; // SideNav
+  topbar: React.ReactNode;  // TopBar
+  children: React.ReactNode; // main
+  /** Rail vs expanded — controlled by app */
+  navCollapsed?: boolean;
+  banner?: React.ReactNode;
+}
+```
+
+### 5.2 Behavior
+
+- Skip link to `#main`.  
+- Owns CSS grid/flex using layout tokens (`--nav-width-*`, `--topbar-height`).  
+- Renders overlay portal root for Dialog / Drawer / CommandPalette.  
+- Theme via `next-themes`; does not hardcode ash/lime hex.  
+- Does not fetch; features inject slot content.
+
+### 5.3 Tokens
+
+`--bg-app`, `--bg-nav` (dark ash), `--bg-topbar`, `--border-subtle`, shell spacing tokens.
+
+### 5.4 Decision (ADR-P5-NAV-001) — Shell ownership
+
+| Option | Verdict |
+|--------|---------|
+| Each page invents chrome | Reject |
+| **Single AppShell in app layout** | **Select** |
+
+Wire from `app/(app)/layout.tsx` per P2-09. Features must not fork SideNav.
+
+---
+
+## 6. SideNav (dark)
+
+### 6.1 Purpose
+
+Primary IA for org/project-scoped sections. **Dark ash surface** by default (distinct from main content), lime/brand indicator for active — not glowing pills.
 
 ```ts
 export interface SideNavItem {
@@ -55,83 +131,117 @@ export interface SideNavItem {
   label: string;
   href: string;
   icon: JobinnIconName;
-  /** Optional badge count — must include accessible text */
-  badgeCount?: number;
-  children?: Omit<SideNavItem, 'children' | 'icon'>[]; // shallow
+  badgeCount?: number; // must include accessible text at render
+  children?: Omit<SideNavItem, 'children' | 'icon'>[];
 }
 
 export interface SideNavProps {
   items: SideNavItem[];
-  collapsed: boolean;          // rail vs expanded
-  mobileOpen?: boolean;        // drawer
+  collapsed: boolean;
+  mobileOpen?: boolean;
   onMobileOpenChange?: (open: boolean) => void;
-  /** Current path for active state — passed from app router */
   currentPath: string;
-  'aria-label'?: string;       // default "Primary"
+  'aria-label'?: string; // default "Primary"
+  /** Slot: org/project mark */
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
 }
 ```
 
-### 4.2 Presentation tokens
+### 6.2 Modes
 
 | Mode | Width token | Labels |
 |------|-------------|--------|
 | Expanded | `--nav-width-expanded` | Visible |
 | Rail | `--nav-width-rail` | Tooltip + `aria-label` |
-| Drawer | `--drawer-width-nav` | Visible overlay |
+| Drawer | `--drawer-width-nav` | Visible overlay (&lt; `lg`) |
 
-Active item: `--bg-nav-active` + accent indicator bar — **not** glowing pill. Hover: `--bg-nav-hover`. Section labels: `--fg-muted`.
+### 6.3 Presentation tokens
 
-### 4.3 Behavior
+| State | Visual |
+|-------|--------|
+| Surface | `--bg-nav` (dark monochrome) |
+| Hover | `--bg-nav-hover` |
+| Active | `--bg-nav-active` + brand indicator bar (`--brand`) |
+| Section label | `--fg-nav-muted` |
+| Icon / label | `--fg-nav` |
 
-Per `08-responsive-rules.md` state diagram. Esc closes drawer; focus trap when modal drawer; route change closes mobile. Keyboard: Tab into nav; arrows optional enhancement within list.
+Active treatment: restrained lime/brand bar or underline token — **not** neon glow, **not** filled lime pill.
 
-### 4.4 A11y
+### 6.4 Behavior
 
-`<nav aria-label="Primary">`. Current page `aria-current="page"`. Badge counts: “3 failed” not just “3”. Icons decorative when labels visible; meaningful in rail via label.
+Per responsive rules. Esc closes drawer; focus trap when modal drawer; route change closes mobile. Keyboard: Tab into nav; optional arrow list enhancement.
 
-### 4.5 Decision (ADR-P5-NAV-001) — Nesting depth
+### 6.5 A11y
+
+Current page `aria-current="page"`. Badge counts: “3 failed” not just “3”. Icons decorative when labels visible; meaningful in rail via label.
+
+### 6.6 Decision (ADR-P5-NAV-002) — Nesting depth
 
 | Option | Verdict |
 |--------|---------|
-| Deep trees | Cognitive load | Reject |
-| **≤1 nested level MVP** | Clear | **Select** |
+| Deep trees | Reject |
+| **≤1 nested level MVP** | **Select** |
+
+### 6.7 Decision (ADR-P5-NAV-003) — Dark nav
+
+| Option | Verdict |
+|--------|---------|
+| Nav matches light content always | Reject for Ash & Lime chrome |
+| **Dark SideNav + light/dark main via theme** | **Select** |
 
 ---
 
-## 5. Breadcrumbs
+## 7. TopBar
 
 ```ts
-export interface BreadcrumbItem {
-  label: string;
-  href?: string; // omit for current
-}
-
-export interface BreadcrumbsProps {
-  items: BreadcrumbItem[];
+export interface TopBarProps {
+  /** e.g. project switcher */
+  start?: React.ReactNode;
+  /** Search / command affordance */
+  center?: React.ReactNode;
+  /** Theme toggle, help, user Avatar menu */
+  end?: React.ReactNode;
+  /** Mobile: open SideNav drawer */
+  onMenuClick?: () => void;
+  showMenuButton?: boolean;
 }
 ```
 
 ### Rules
 
-- `nav aria-label="Breadcrumb"` + ordered list.  
-- Separators decorative (`aria-hidden`).  
-- Truncate middle on narrow with disclosure if needed.  
-- Do not duplicate entire SideNav path verbosity — typically Org / Project / Jobs / Job ID.
+- Height `--topbar-height`; border bottom `--border-subtle`; bg `--bg-topbar`.  
+- Do not place primary marketing CTAs in TopBar for authenticated ops chrome.  
+- Command open affordance may show `⌘K` hint — actual palette is CommandPalette pattern.  
+- User menu: Avatar + Dropdown.  
+- No metric pill clusters in TopBar.
 
-Tokens: `--fg-muted` for ancestors, `--fg` for current. No card wrapper.
+### A11y
+
+Icon-only controls require labels. Menu button on mobile: `aria-expanded` tied to drawer state.
 
 ---
 
-## 6. PageHeader
+## 8. Breadcrumbs
+
+Uses Breadcrumb pattern API from [`02-patterns.md`](./02-patterns.md). Shell guidance:
+
+- Typical: Org / Project / Section / Entity id  
+- Do not duplicate entire SideNav path  
+- Truncate middle on narrow; keep section + current reachable  
+- Place above PageHeader inside main  
+
+---
+
+## 9. PageHeader
 
 ```ts
 export interface PageHeaderProps {
   title: string;
   description?: string;
   breadcrumbs?: React.ReactNode;
-  /** Primary + secondary actions */
   actions?: React.ReactNode;
-  meta?: React.ReactNode; // status badge, updated time
+  meta?: React.ReactNode; // StatusBadge, updated time
 }
 ```
 
@@ -143,60 +253,36 @@ export interface PageHeaderProps {
 [Description]
 ```
 
-Spacing `--space-section` before content. Title uses typography token `--font-size-page-title` — expressive but ops-appropriate (not marketing hero). **No** hero image, **no** stat strip required in header, **no** card enclosure.
+Spacing `--space-section` before content. Title `--font-size-page-title`. **No** hero image, **no** required stat strip, **no** card enclosure around the header itself.
 
 ### A11y
 
 One `h1` per page via title. Actions group labelled if multiple icon-only controls.
 
+### Action priority
+
+| Priority | Control | Variant |
+|----------|---------|---------|
+| 1 | Primary create / enqueue / retry | `Button primary` (black) |
+| 2 | Secondary | `Button secondary` |
+| 3 | Overflow | `IconButton` / Dropdown |
+| Rare highlight | Marketing-only surfaces | `Button accent` — **not** default ops headers |
+
+Max **one** primary per header. Destructive → ghost/secondary + ConfirmDialog — not competing primary red vs create.
+
 ### Anti-patterns
 
-Pill clusters of metrics in header; purple gradient title underlines; embedding filters (filters belong in toolbar below).
+Pill clusters of metrics; lime accent spam; embedding Filters (belong in toolbar below); purple underlines.
+
+### Truncation
+
+Long job IDs truncate mid-string with copy affordance. Titles ≤ two lines. Actions collapse to overflow before wrapping under title on narrow widths.
 
 ---
 
-## 7. ConfirmDialog
+## 10. Banner
 
-Specialized Dialog for destructive/irreversible actions (revoke key, cancel job, delete schedule).
-
-```ts
-export interface ConfirmDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  /** Defaults to danger Button */
-  confirmLabel: string;
-  cancelLabel?: string;
-  tone?: 'danger' | 'warning' | 'neutral';
-  loading?: boolean;
-  onConfirm: () => void | Promise<void>;
-  /** Optional confirm phrase for high risk */
-  confirmTextToType?: string;
-}
-```
-
-### Behavior
-
-- Cancel is safe default focus for `danger` tone.  
-- Confirm uses `Button variant="danger"`.  
-- Esc / cancel closes without action.  
-- Loading locks confirm.  
-- Optional type-to-confirm for revoke-all class actions.
-
-### Decision (ADR-P5-NAV-002)
-
-Reuse Dialog pattern primitives; do not invent separate modal system. ConfirmDialog is opinionated footer + focus defaults.
-
-### A11y
-
-Same as Dialog; announce errors if confirm fails via FormField/alert inside.
-
----
-
-## 8. Banner
-
-In-flow durable messages — billing spend limit, read-only mode, **SSE disconnected**, maintenance.
+In-flow durable messages — billing limit, read-only mode, **SSE disconnected**, maintenance, staging notice.
 
 ```ts
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success' | 'neutral';
@@ -214,7 +300,7 @@ export interface BannerProps {
 
 ### Placement
 
-Under top bar or under PageHeader — **not** floating sticker over tables. Full content width. Tokens `--banner-bg-*`, border accent strip.
+Under TopBar (preferred) or under PageHeader — **not** floating stickers over tables. Full content width. Tokens `--banner-bg-*`, border accent strip (semantic — brand only when informational brand moment, not every banner).
 
 ### vs Toast
 
@@ -224,70 +310,67 @@ Under top bar or under PageHeader — **not** floating sticker over tables. Full
 | Remains until resolved | Auto-dismiss |
 | SSE disconnect | Retry queued |
 
+### Stacking hierarchy
+
+1. Security / session  
+2. SSE disconnect / degraded live updates  
+3. Billing spend limit  
+4. Informational product notices  
+
+If stack &gt; 2, collapse lower into “N notices” disclosure.
+
 ### A11y
 
-`role="status"` or `role="alert"` for danger. Dismiss button labelled. Assertive for disconnect per a11y matrix.
+`role="status"` or `role="alert"` for danger / disconnect. Dismiss labelled. Assertive for disconnect per a11y matrix.
 
 ---
 
-## 9. Progress (long jobs)
+## 11. Progress (long jobs)
 
-Jobs may run minutes–hours. Progress must be **honest**: prefer determinate when API exposes percent/stages; otherwise indeterminate + textual status.
+Jobs may run minutes–hours. Progress must be **honest**.
 
 ```ts
 export interface ProgressProps {
   /** 0–100; omit for indeterminate */
   value?: number;
-  label: string;                 // visible status text required
-  detail?: string;               // e.g., "Attempt 2/5"
-  tone?: 'accent' | 'success' | 'warning' | 'danger';
+  label: string; // visible status text required
+  detail?: string; // e.g. "Attempt 2/5"
+  tone?: 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
   size?: 'sm' | 'md';
 }
 ```
 
 ### Tokens
 
-Track `--bg-control`; fill `--accent` (or semantic). HC stronger border. Reduced motion: no shimmer on indeterminate — static bar + text.
+Track `--bg-control`; fill `--brand` or semantic. HC stronger border. Reduced motion: no shimmer — static bar + text.
 
 ### A11y
 
-`role="progressbar"` with `aria-valuemin={0}` `aria-valuemax={100}` `aria-valuenow` when determinate; `aria-valuetext` from `label`. Indeterminate: omit valueno w or set valuetext only per platform guidance — always keep visible label.
+`role="progressbar"` with min/max/now when determinate; `aria-valuetext` from `label`. Always keep visible label.
 
-### Decision (ADR-P5-NAV-003)
+### Decision (ADR-P5-NAV-004)
 
 | Option | Verdict |
 |--------|---------|
-| Fake percent from elapsed time | Lies to users | **Reject** |
-| Indeterminate + attempt text | Honest | **Select** when unknown |
-| Determinate from worker-reported progress | Best | Use when API provides |
+| Fake percent from elapsed time | **Reject** |
+| Indeterminate + attempt text | **Select** when unknown |
+| Determinate from worker-reported progress | Use when API provides |
 
-Do not animate teal glow. Pair with JobStatusBadge on detail headers.
+Do not animate lime glow. Pair with StatusBadge on detail headers. Progress does not compute backoff — features supply view-model values.
 
-### Usage boundary
+### Pairing
 
-UI Progress is presentational. Attempt counts and durations come from view-models in features — Progress does not compute backoff.
-
----
-
-## 10. Composition with shell
-
-```mermaid
-flowchart TB
-  TopBar --> Banner
-  SideNav --> Main
-  Main --> Breadcrumbs
-  Main --> PageHeader
-  PageHeader --> Actions
-  Main --> Content
-  Content --> Progress
-  Overlay --> ConfirmDialog
+```text
+[StatusBadge] [Progress label/detail] [attempt meta]
 ```
 
+On `succeeded`: show 100% briefly then hide — never leave indeterminate spinning after success.
+
 ---
 
-## 11. Information architecture draft items (labels only)
+## 12. Information architecture draft (labels only)
 
-SideNav MVP item ids (Phase 6 finalizes routes; labels stable enough for a11y):
+SideNav MVP item ids (Phase 6 finalizes routes):
 
 | id | label | icon |
 |----|-------|------|
@@ -302,109 +385,11 @@ SideNav MVP item ids (Phase 6 finalizes routes; labels stable enough for a11y):
 | billing | Billing | CreditCard |
 | audit | Audit log | ScrollText |
 
-Disabled/future items may render with `aria-disabled` and Tooltip “Coming soon” — do not remove from tab order confusingly; prefer hide until shipped.
+Future items: hide until shipped (prefer) or `aria-disabled` + Tooltip “Coming soon”.
 
----
+### Active matching
 
-## 12. PageHeader action priority
-
-| Priority | Control | Variant |
-|----------|---------|---------|
-| 1 | Primary create/enqueue/retry | `Button primary` |
-| 2 | Secondary | `Button secondary` |
-| 3 | Overflow | `IconButton` Ellipsis menu |
-
-Max **one** primary per header. Destructive actions go secondary/ghost + ConfirmDialog — not primary red competing with create.
-
----
-
-## 13. Banner placement hierarchy
-
-If multiple banners could show:
-
-1. Security/session (highest)  
-2. SSE disconnect / degraded live updates  
-3. Billing spend limit  
-4. Informational product notices  
-
-Collapse lower priorities into a single “N notices” disclosure if stack exceeds two — avoid banner stack pushing tables below the fold endlessly.
-
----
-
-## 14. Progress + JobStatusBadge pairing
-
-On job detail header meta slot:
-
-```text
-[JobStatusBadge] [Progress label/detail] [attempt meta]
-```
-
-Progress fill color follows tone tokens but **status text remains authoritative**. When status is `succeeded`, Progress may show determinate 100% once then hide — do not leave indeterminate spinning after success (SSE must flip UI).
-
----
-
-## 15. ConfirmDialog copy guidelines
-
-- Title: verb + object — “Revoke API key?”  
-- Description: consequence + irreversibility.  
-- Confirm label: specific — “Revoke key”, not “OK”.  
-- Avoid humor in destructive paths.
-
----
-
-## 16. Implementation order (Phase 12)
-
-1. PageHeader + Breadcrumbs  
-2. SideNav modes + IA items  
-3. Banner + stacking rules  
-4. ConfirmDialog  
-5. Progress  
-6. Storybook shell frames (not full pages)
-
----
-
-## 17. Review Checklist
-
-- [x] SideNav modes + tokens + a11y documented
-- [x] IA draft labels/icons listed
-- [x] Breadcrumbs semantics defined
-- [x] PageHeader anti-card / anti-stat-strip rules
-- [x] Action priority matrix defined
-- [x] ConfirmDialog danger focus defaults + copy guidelines
-- [x] Banner vs Toast distinction clear (SSE disconnect)
-- [x] Banner stacking hierarchy defined
-- [x] Progress honesty ADR (no fake %)
-- [x] Progress + badge pairing notes
-- [x] Tokens only; visual direction respected
-- [x] No Phase 6 page compositions
-- [x] `@jobinn/ui` + P2-09 + WCAG 2.2 AA+ cited
-- [x] Nesting depth ADR recorded
-
----
-
-## 18. Related
-
-- [`00-index.md`](./00-index.md)
-- [`../design-system/10-layout-system.md`](../design-system/10-layout-system.md)
-- [`../README.md`](../README.md)
-
-
----
-
-## 19. Appendix — Testing (restored detail)
-
-| Component | Checks |
-|-----------|--------|
-| SideNav | aria-current, drawer trap, rail tooltips, nested ≤1 |
-| Breadcrumbs | link vs current, separator hidden |
-| PageHeader | single h1, action priority |
-| ConfirmDialog | focus on cancel for danger; Esc; loading lock |
-| Banner | alert vs status; stack hierarchy |
-| Progress | valuetext; reduced motion; no fake percents |
-
-## 20. Appendix — SideNav active matching
-
-`currentPath` matching: exact or prefix rules must not mark Overview active for every route. Prefer longest-prefix match among items. Document in dashboard router helper — SideNav receives boolean `active` per item if needed.
+Longest-prefix match among items; do not mark Overview active for every route. App may pass resolved `active` flags.
 
 ```ts
 export interface SideNavItemResolved extends SideNavItem {
@@ -412,236 +397,171 @@ export interface SideNavItemResolved extends SideNavItem {
 }
 ```
 
-## 21. Appendix — Progress indeterminate styling
+---
 
-Indeterminate bar uses a tokenized muted motion (slide) disabled under reduced motion — replace with dashed track + “In progress” text. Never pulse opacity alone as the only signal.
+## 13. Composition with folders
 
-## 22. Appendix — Decision log summary
+Target dashboard layout wiring:
+
+```text
+app/(app)/layout.tsx
+  └── AppShell
+        ├── SideNav          (components/layout or @jobinn/ui)
+        ├── TopBar
+        ├── Banner slot
+        └── children (pages)
+              ├── Breadcrumbs
+              ├── PageHeader
+              └── feature content
+```
+
+ToastRegion + LiveAnnouncer + overlay portal live once at shell level.
+
+---
+
+## 14. Copy guidelines
+
+| Surface | Guidance | Example |
+|---------|----------|---------|
+| Banner title | ≤ 80 chars | “Live updates disconnected. Reconnecting…” |
+| Confirm (via pattern) | Verb + object | “Revoke API key?” |
+| Progress label | ≤ 80 chars | “Attempt 2 of 5 · Running” |
+| Page description | ≤ 160 chars | Direct, calm, no emoji |
+
+Tone: ops-serious — Stripe/GitHub calm, Ash & Lime brand without marketing noise in chrome.
+
+---
+
+## 15. Scenarios (pattern-level, not pages)
+
+### Cancel running job
+
+PageHeader Cancel (`danger` ghost) → ConfirmDialog → loading → Toast or SSE status → Progress stops → StatusBadge `cancelled`. Focus returns to trigger.
+
+### SSE disconnect
+
+Banner tone danger/warning under TopBar, assertive once, stacks above billing notices. Progress on detail remains in content flow — do not overlay on Banner.
+
+### Staging notice
+
+Non-dismissible Banner warning: “Staging project — data may be reset.”
+
+---
+
+## 16. Testing
+
+| Component | Checks |
+|-----------|--------|
+| AppShell | skip link, landmarks, portal root |
+| SideNav | aria-current, drawer trap, rail tooltips, dark tokens, nest ≤1 |
+| TopBar | menu button expanded, labelled icons |
+| Breadcrumbs | link vs current, separator hidden |
+| PageHeader | single h1, action priority, truncation |
+| Banner | alert vs status; stack hierarchy; SSE assertive |
+| Progress | valuetext; reduced motion; no fake % |
+
+### A11y acceptance
+
+- [ ] `aria-current` moves on route change  
+- [ ] Drawer focus trap + restore  
+- [ ] Rail tooltips match aria-labels  
+- [ ] Breadcrumb current is not a link  
+- [ ] PageHeader has one h1  
+- [ ] Banner assertive for disconnect  
+- [ ] Progress valuetext matches visible label  
+
+---
+
+## 17. Implementation order (Phase 12)
+
+1. AppShell + portal root + skip link  
+2. SideNav dark modes + IA items  
+3. TopBar slots  
+4. Breadcrumbs + PageHeader  
+5. Banner + stacking  
+6. Progress  
+7. Storybook shell harness (fake IA/rows — not a Phase 6 page)  
+
+---
+
+## 18. Export surface (documentation target)
+
+```ts
+export { AppShell } from './app-shell';
+export { SideNav } from './side-nav';
+export { TopBar } from './top-bar';
+export { PageHeader } from './page-header';
+export { Banner } from './banner';
+export { Progress } from './progress';
+export { Breadcrumb as Breadcrumbs } from './breadcrumb'; // or re-export pattern
+```
+
+---
+
+## 19. Decision log
 
 | ADR | Selection |
 |-----|-----------|
-| NAV-001 | ≤1 nest level |
-| NAV-002 | ConfirmDialog specializes Dialog |
-| NAV-003 | Honest progress; no fake % |
-
-
----
-
-## 23. Appendix — Engineering rationale essay
-
-Navigation and feedback patterns frame every authenticated view without becoming a second design system. SideNav carries IA with expanded/rail/drawer modes and shallow nesting. Breadcrumbs clarify deep job routes. PageHeader standardizes title hierarchy and action priority — one primary, no metric pill strips. ConfirmDialog specializes Dialog for destructive paths with safer focus defaults. Banners communicate durable environment issues including SSE disconnect. Progress refuses fake percentages and pairs with JobStatusBadge for honest long-running work.
-
-Draft IA labels give Phase 6 a stable naming start while remaining changeable. Banner stacking prevents notice avalanches. Testing tables and ADRs keep implementation honest. Together with layout and a11y docs, this file closes the Phase 5 navigation story before any page composition begins.
-
+| NAV-001 | Single AppShell in app layout |
+| NAV-002 | ≤1 SideNav nest level |
+| NAV-003 | Dark SideNav chrome |
+| NAV-004 | Honest progress; no fake % |
 
 ---
 
-## 24. Appendix — Copy deck (fragments)
+## 20. Token reference
 
-| Surface | Example copy |
-|---------|--------------|
-| Empty jobs | “No jobs yet. Enqueue from your SDK to see them here.” |
-| SSE banner | “Live updates disconnected. Reconnecting…” |
-| Confirm revoke | “Revoke API key? Clients using this key will fail authentication immediately.” |
-| Progress | “Attempt 2 of 5 · Running” |
-| Breadcrumb truncation | “… / Jobs / job_…” |
-
-Tone: direct, calm, no emoji, no exclamation spam. Matches Stripe/GitHub seriousness.
-
-## 25. Appendix — Wiring to P2-09 folders
-
-`apps/dashboard/src/app/(app)/layout.tsx` composes AppShell + SideNav + TopBar + LiveAnnouncer + ToastRegion. Features under `features/jobs` consume PageHeader and Progress but do not fork nav. This keeps architecture boundaries from P2-09 intact while Phase 5 owns visual law.
-
+| Component | Key tokens |
+|-----------|------------|
+| AppShell | app bg, nav width, topbar height |
+| SideNav | `--bg-nav*`, `--fg-nav*`, brand active indicator, widths |
+| TopBar | `--bg-topbar`, `--topbar-height`, border |
+| Breadcrumbs | muted / current fg, inline gap |
+| PageHeader | page title size, section space, action gap |
+| Banner | `--banner-bg-*`, border tone |
+| Progress | track / fill (brand or semantic), sizes |
 
 ---
 
-## 26. FAQ and extended examples
+## 21. FAQ
 
 **Q: Can SideNav show live failed-job counts?**  
-A: Yes as `badgeCount` with accessible text, but update throttling required to avoid AT noise; prefer quiet visual count + optional polite summary coalesce.
+A: Yes as `badgeCount` with accessible text; throttle updates to avoid AT noise.
 
-**Q: Breadcrumbs on mobile?**  
-A: Truncate middle; keep Jobs and current id reachable.
+**Q: Accent Button in PageHeader?**  
+A: Not for routine ops. Primary (black) only; accent reserved for rare marketing moments.
 
-**Q: Progress for succeeded jobs?**  
-A: Hide or show 100% briefly then remove; do not spin.
+**Q: Progress after success?**  
+A: Hide or brief 100% then remove.
 
 **Q: Multiple ConfirmDialogs?**  
-A: Never stack. Queue confirms serially.
+A: Never stack — serialize.
 
 **Q: Banner dismiss persistence?**  
 A: Feature-defined; security banners may be non-dismissible.
 
-### Example PageHeader meta slot
+---
 
-Title “Job `job_123`” with meta `JobStatusBadge` + short id CopyButton. Actions: Retry (primary if failed), Cancel (danger-ghost → ConfirmDialog), Overflow (copy payload, open in API docs). Description omitted if breadcrumbs + title suffice — avoid redundant paragraphs.
+## 22. Review Checklist
+
+- [ ] AppShell landmarks + portal + skip link documented  
+- [ ] SideNav dark modes + tokens + a11y + nest ADR  
+- [ ] TopBar slots + anti-metric-cluster rules  
+- [ ] Breadcrumbs semantics / truncation  
+- [ ] PageHeader anti-card / action priority / one primary  
+- [ ] Banner vs Toast + stacking + SSE  
+- [ ] Progress honesty ADR + StatusBadge pairing  
+- [ ] IA draft labels listed  
+- [ ] Tokens only; Ash & Lime respected  
+- [ ] No Phase 6 page compositions  
+- [ ] `@jobinn/ui` + P2-09 + WCAG 2.2 AA+ cited  
 
 ---
 
-## Extended considerations
+## 23. Related
 
-Navigation/feedback patterns are the user’s map and alarm system. SideNav modes must match responsive rules; PageHeader must not become a metric carnival; ConfirmDialog must default focus safely; Banner must carry SSE disconnect; Progress must refuse fake percentages. Wire these through `(app)/layout.tsx` per P2-09 so features cannot fork chrome. Copy stays calm and specific — revoke means revoke, not “OK.”
-
-
----
-
-## 27. Navigation token reference & scenarios
-
-| Component | Key tokens |
-|-----------|------------|
-| SideNav | nav widths, nav hover/active bg, item padding, tooltip z |
-| Breadcrumbs | muted fg, inline gap |
-| PageHeader | page title font size, section space, action inline gap |
-| ConfirmDialog | modal tokens + danger button tokens |
-| Banner | banner bg/border tone tokens |
-| Progress | track/fill tokens, sizes |
-
-### Scenario — Cancel running job
-
-PageHeader action Cancel (danger-ghost) → ConfirmDialog title “Cancel job?” → confirm “Cancel job” → loading → Toast or detail status via SSE → Progress stops → JobStatusBadge `cancelled`. Focus returns to trigger. Announcer on detail speaks cancellation.
-
-### Scenario — Staging environment notice
-
-Non-dismissible Banner tone warning under top bar: “Staging project — data may be reset.” Does not compete with SSE disconnect banner; disconnect stacks above per hierarchy.
-
-### Scenario — First-time empty workers
-
-SideNav Workers → EmptyState icon Server → action links to docs (external with ExternalLink icon + announcement). No fake worker cards.
-
-
----
-
-## 28. Full-chrome story (still not a page)
-
-Storybook may compose AppShell + SideNav + PageHeader + Banner + dummy Table to validate spacing tokens and landmarks. That harness is **not** a Phase 6 page spec: it uses fake IA, fake rows, and no BFF. Purpose: catch shell regressions before screens are written.
-
-Required harness knobs: theme, contrast, density, shell mode, banner visible, long title truncation, many nav items scroll.
-
-### Navigation a11y acceptance
-
-- [x] `aria-current` moves on route change  
-- [x] Drawer focus trap + restore  
-- [x] Rail tooltips match aria-labels  
-- [x] Breadcrumb current is not a link  
-- [x] PageHeader has one h1  
-- [x] ConfirmDialog cancel focused for danger  
-- [x] Banner assertive for disconnect  
-- [x] Progress valuetext matches visible label  
-
-### Feedback copy length limits
-
-| Surface | Max guidance |
-|---------|--------------|
-| Banner title | ≤ 80 chars |
-| Toast title | ≤ 60 chars |
-| Confirm title | ≤ 60 chars |
-| Progress label | ≤ 80 chars |
-| Page description | ≤ 160 chars |
-
-Longer detail belongs in docs links or detail panels, not chrome.
-
-
----
-
-## 29. SideNav item state table
-
-| State | Visual | A11y |
-|-------|--------|------|
-| default | fg + icon | name = label |
-| hover | `--bg-nav-hover` | |
-| active | `--bg-nav-active` + accent bar | `aria-current="page"` |
-| disabled/future | muted | `aria-disabled` + tooltip |
-| badge | count Badge subtle | include noun in SR text |
-| rail | icon only | aria-label = label |
-
-### PageHeader truncation rules
-
-Long job IDs truncate visually mid-string with copy affordance for full value. Titles never wrap beyond two lines; overflow moves to description or tooltip. Actions collapse to overflow menu before wrapping under the title on narrow widths.
-
-### Banner + Progress coexistence
-
-A warning Banner (SSE) may show above a running job Progress on detail. Progress remains in content flow; Banner stays under top bar. Do not overlay Progress on the Banner. Announcements: assertive disconnect once; progress changes polite and coalesced.
-
-### ConfirmDialog vs Modal form
-
-Use ConfirmDialog for yes/no irreversible decisions. Use Dialog for forms with multiple fields (create schedule, edit metadata). Do not overload ConfirmDialog with FormFields beyond optional type-to-confirm input.
-
-### Closing note
-
-Navigation and feedback close the Phase 5 component story that frames every authenticated view. With design-system rules 06–10 and components 00–03, Phase 5 can exit independently of Phase 6 screen authorship. Keep the gate: no pages until checklists green.
-
-
----
-
-## 30. Example TypeScript export surface
-
-```ts
-export { SideNav } from "./side-nav";
-export { Breadcrumbs } from "./breadcrumbs";
-export { PageHeader } from "./page-header";
-export { ConfirmDialog } from "./confirm-dialog";
-export { Banner } from "./banner";
-export { Progress } from "./progress";
-```
-
-### Final checklist reminder
-
-Navigation/feedback specs are incomplete without: shell mode behavior, danger confirm focus, banner vs toast vs live region clarity, and honest Progress. Green these items before Phase 5 library exit. Phase 6 screen work remains blocked until the parent frontend README Phase 5 checklist is satisfied.
-
----
-
-## Additional review notes
-
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/03-navigation-feedback.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-
+- [`00-index.md`](./00-index.md)
+- [`01-primitives.md`](./01-primitives.md)
+- [`02-patterns.md`](./02-patterns.md)
+- [`../design-system/10-layout-system.md`](../design-system/10-layout-system.md)
+- [`../README.md`](../README.md)

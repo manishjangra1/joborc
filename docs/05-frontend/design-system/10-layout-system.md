@@ -1,25 +1,35 @@
-# P5-10 — Layout System
+# Layout System — Jobinn (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P5-10` |
 | **Phase** | 5 — Design System |
-| **Status** | Draft — authorized 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`09-accessibility-rules.md`](./09-accessibility-rules.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md) |
+| **Last updated** | 2026-09-10 |
+| **Supersedes** | Ink & Signal / teal / Geist layout + prior “ban cards” absolutism (2026-09-09 drafts) |
+| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`09-accessibility-rules.md`](./09-accessibility-rules.md), [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md) |
 | **Consumers** | `@jobinn/ui` layout primitives; `apps/dashboard` `(app)/layout.tsx` |
-| **Quality bar** | Stripe Dashboard shell clarity · Linear nav calm · GitHub content density · Vercel restraint |
+| **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · next-themes · CSS variables |
+| **Quality bar** | Stripe shell clarity · Linear nav calm · GitHub density · Vercel restraint — Ash & Lime chrome |
 
 ---
 
 ## 1. Purpose
 
-Specify the **application shell** and **content layout system** for Jobinn: top bar, side navigation, main content, overlays, grid, density, and rules for when **cards** are allowed. This is Phase 5 **layout primitives/patterns** — **not** Phase 6 page compositions.
+Specify the **application shell** and **content layout system** for Jobinn under **Ash & Lime**:
 
-Marketing “full-bleed hero / no cards in hero” rules apply to marketing surfaces; the **dashboard** is an ops product. For app UI: **cards only when an interaction container needs them**; prefer **lists and tables** for jobs.
+| Chrome | Spec |
+|--------|------|
+| Dark sidebar | **280px** (ash ≈ `#111`) |
+| Light topbar | **72px** |
+| Content | max **1280** within **1440** frame |
+| Grid | **12-col**, **8px** alignment |
+| Page padding | **32px** → **16px** mobile |
 
-All dimensions, gaps, radii, and colors come from **tokens**. Shell consumes `@jobinn/ui` and mounts inside Next.js App Router per `JOBINN-P2-09`.
+Also freezes the **revised card policy**, authenticated **page template**, overlay stacking, and marketing-landing layout notes.
+
+This is Phase 5 **layout primitives/patterns** — **not** full Phase 6 page compositions (those cite this doc).
 
 **Documentation only.**
 
@@ -29,12 +39,13 @@ All dimensions, gaps, radii, and colors come from **tokens**. Shell consumes `@j
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| LAY-G1 | One shell contract for all authenticated routes | Shared layout component |
-| LAY-G2 | Predictable regions + z-index scale | Tokenized layers |
-| LAY-G3 | Content grid without card spam | Jobs as table/list |
-| LAY-G4 | Density-aware spacing | Comfortable/compact |
-| LAY-G5 | Overlay stacking rules | Modal/drawer/toast coexist |
-| LAY-G6 | A11y landmarks aligned with shell | Matches P5-09 |
+| LAY-G1 | One shell contract for all authenticated routes | Shared AppShell |
+| LAY-G2 | Ash & Lime split chrome (dark nav / light content) | Region tokens |
+| LAY-G3 | 12-col / 8px grid; content 1280 @ 1440 | Tokenized |
+| LAY-G4 | Card system standardized — allowed surfaces only | One Card primitive |
+| LAY-G5 | Jobs collections = Table (not card grids) | Review gate |
+| LAY-G6 | Page template: Breadcrumb → … → Content | Every auth page |
+| LAY-G7 | Overlay stacking + a11y landmarks | Matches P5-09 |
 
 ---
 
@@ -42,13 +53,13 @@ All dimensions, gaps, radii, and colors come from **tokens**. Shell consumes `@j
 
 ### 3.1 In scope
 
-App shell anatomy, grid, page frame (header slot), overlays, z-index, density spacing, card policy for app, folder ownership.
+App shell anatomy, grid, page frame/template, card policy, overlays, z-index, density spacing, marketing layout token note, folder ownership.
 
 ### 3.2 Out of scope
 
-- Concrete Jobs/Queues page layouts (Phase 6).  
-- Marketing landing compositions.  
-- Widget dashboard masonry (Growth metrics later — still tokenized).
+- Concrete Jobs/Queues pixel comps (Phase 6 pages).  
+- Full marketing page copy/IA (pages docs; tokens/layout rules apply).  
+- Drag-and-drop homepage customization.  
 
 ---
 
@@ -56,28 +67,30 @@ App shell anatomy, grid, page frame (header slot), overlays, z-index, density sp
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| LAY-R01 | Shell: top bar + side nav + main + overlay portal | P0 |
-| LAY-R02 | Gaps/padding from spacing tokens only | P0 |
-| LAY-R03 | Z-index from `--z-*` tokens only | P0 |
-| LAY-R04 | Main content includes `id="main"` landmark | P0 |
-| LAY-R05 | Jobs primary views: Table or DataList — not card grids | P0 |
-| LAY-R06 | Cards allowed only as interaction containers (forms, confirm body, key reveal) | P0 |
-| LAY-R07 | Shell collapse per responsive rules | P0 |
-| LAY-R08 | Overlay portal renders above shell chrome | P0 |
+| LAY-R01 | Shell: dark sidebar 280 + light topbar 72 + main + overlay portal | P0 |
+| LAY-R02 | Content max-width 1280 within 1440; 12-col; 8px alignment | P0 |
+| LAY-R03 | Gaps/padding from spacing tokens only (32→16 page-x) | P0 |
+| LAY-R04 | Z-index from `--z-*` only | P0 |
+| LAY-R05 | Main includes `id="main"` landmark | P0 |
+| LAY-R06 | Auth page template order mandatory (see §9) | P0 |
+| LAY-R07 | **Card policy** per §8 (allowed types; jobs table forbidden as cards) | P0 |
+| LAY-R08 | Workflow canvas = node editor, not card grid | P0 |
+| LAY-R09 | Shell collapse per responsive rules | P0 |
+| LAY-R10 | Never invent alternate card styles page-by-page | P0 |
 
 ---
 
-## 5. App shell anatomy
+## 5. App shell anatomy (Ash & Lime)
 
 ```mermaid
 flowchart TB
   subgraph Shell["AppShell"]
-    Top[TopBar]
+    Top[TopBar 72px light]
     Body[ShellBody]
-    Body --> Nav[SideNav]
-    Body --> Main[Main#main]
-    Main --> PageHeader[PageHeader slot]
-    Main --> Content[Page content]
+    Body --> Nav["SideNav 280px dark ash"]
+    Body --> Main[Main#main canvas F6F7F4]
+    Main --> PageTemplate[Page template slots]
+    Main --> Content[Cards / Tables / Panels]
   end
   Portal[OverlayPortal]
   Shell -.-> Portal
@@ -87,265 +100,324 @@ flowchart TB
   Portal --> CommandPalette
 ```
 
-### 5.1 Top bar
+### 5.1 Desktop shell (normative)
 
-**Purpose:** Global context and utilities — not primary IA.
+```text
+┌────────280────────┬──────────── remaining (frame ≤1440) ────────────┐
+│                   │ TopBar 72px (light / white)                      │
+│  SideNav          ├──────────────────────────────────────────────────┤
+│  dark ≈ #111      │ Main canvas #F6F7F4                               │
+│  lime active item │   content column max-width 1280                  │
+│                   │   padding 32 (16 mobile)                         │
+│                   │   12-col grid, 8px rhythm                        │
+└───────────────────┴──────────────────────────────────────────────────┘
+```
+
+### 5.2 Top bar (72px)
+
+**Purpose:** Global context — not primary IA.
 
 | Slot | Content |
 |------|---------|
-| Leading | Nav toggle (narrow), product mark (compact), optional breadcrumbs collapse |
+| Leading | Nav toggle (narrow), compact mark |
 | Center/flex | Project / org switcher |
-| Trailing | Command palette trigger, help, user menu |
+| Trailing | Command trigger, help, user menu |
 
-**Rules:** Height `--topbar-height`. Background `--bg-topbar`. Border-bottom `--border-subtle`. No multi-row promo banners inside top bar (use `Banner` pattern below header). No pill clusters of stats in top bar.
+**Rules:** Height `--topbar-height: 72px`. Background `--bg-topbar` (light). Border-bottom subtle. **No** multi-row promo banners, stat pill clusters, or billing nags in the top bar (use `Banner` under header).
 
-### 5.2 Side nav
+### 5.3 Side nav (280px)
 
-**Purpose:** Primary information architecture.
+**Purpose:** Primary IA on dark ash.
 
 | Item type | Presentation |
 |-----------|--------------|
-| Section label | Muted text token; not a button |
-| Nav link | Icon + label (rail: icon + tooltip) |
-| Active state | Accent bar or bg token — **not** glowing pill |
-| Nested | Optional chevron disclosure; keep shallow for MVP |
+| Section label | Muted text on dark |
+| Nav link | Icon (20) + label; rail: icon + tooltip/aria-label |
+| **Active state** | **Lime `#D9FF3F` block** + **dark text/icon** |
+| Nested | Shallow disclosure for MVP |
 
-Owned by `SideNav` pattern (`components/03-navigation-feedback.md`). Width tokens: `--nav-width-expanded`, `--nav-width-rail`.
+Widths: `--nav-width-expanded: 280px`; `--nav-width-rail` tokenized. Collapse: [`08-responsive-rules.md`](./08-responsive-rules.md).
 
-### 5.3 Main content
+### 5.4 Main content
 
 | Part | Role |
 |------|------|
-| `PageHeader` | Title, description, primary/secondary actions |
-| Toolbar | Filters, density toggle, view switch |
-| Content | Tables, forms, settings stacks |
-| Optional aside | Detail inspector on large screens (Phase 6 may use) — still token grid |
+| Optional Banner | SSE / environment — under topbar, above page template |
+| Page template | See §9 |
+| Content | Cards, Tables, Panels per policy |
 
-Padding: `--space-page-x` / `--space-page-y` density-aware.
+Canvas: `#F6F7F4`. Elevated surfaces: white. Padding: `--space-page-x` 32→16.
 
-### 5.4 Overlay portal
+### 5.5 Overlay portal
 
-Single DOM portal (`document.body` or shell-adjacent) for Modal, Drawer, Toast, CommandPalette. Prevents `z-index` wars inside feature trees.
+Single portal for Modal, Drawer, Toast, CommandPalette, LiveAnnouncer. Prevents z-index wars.
 
 ---
 
 ## 6. Decision — Shell composition (ADR-P5-LAY-001)
 
-| Alternative | Pros | Cons | Verdict |
-|-------------|------|------|---------|
-| Top nav only | More horizontal space | Weak IA for many sections | Reject MVP |
-| **Side + top** | Familiar ops pattern (Stripe/GitHub) | Width cost | **Select** |
-| Dual sidebars default | Powerful | Clutter; card-like panels | Reject default; optional inspector later |
+| Alternative | Verdict |
+|-------------|---------|
+| Top nav only | Reject MVP |
+| **Side + top (Ash & Lime split)** | **Select** |
+| Dual sidebars default | Reject; optional aside ≥ xl later |
 
 ---
 
 ## 7. Grid system
 
-### 7.1 Page grid
+### 7.1 Frame & content width
+
+| Token / rule | Value |
+|--------------|-------|
+| App frame comfortable width | **1440** |
+| Content max | **1280** centered/start within main |
+| Columns | **12** |
+| Alignment baseline | **8px** |
+| Gutter | `--grid-gutter` from spacing tokens |
 
 ```text
 Main
-└── PageHeader (full content width)
-└── Toolbar (full content width)
-└── ContentGrid
-    ├── primary (1fr)
-    └── aside (optional --grid-aside-width)
+└── Page template (full content width ≤1280)
+└── ContentGrid (12-col)
+    ├── primary (span as needed)
+    └── aside (optional --grid-aside-width, ≥ xl)
 ```
 
-| Token | Use |
-|-------|-----|
-| `--grid-gutter` | Gap between primary/aside |
-| `--grid-columns` | 12-col optional for settings forms |
-| `--grid-aside-width` | Inspector |
-
-**Jobs list:** single column primary — full width table. Do not place job cards in a 3-column marketing grid.
+**Jobs list:** full content width **Table** — never a 3-column job card marketing grid.
 
 ### 7.2 Settings / form grids
 
-Forms may use 6/12 or 8/12 columns on wide screens with `--measure-form`. Labels above fields (prefer) for localization and mobile; horizontal label layouts only ≥ `lg` and when density comfortable.
+Forms may use 6/12 or 8/12 on wide screens with `--measure-form`. Labels above fields preferred.
 
-### 7.3 Metrics lite
+### 7.3 Decision — Split detail inspector (ADR-P5-LAY-002)
 
-MVP metrics widgets: simple stacked sections or definition lists — **not** a card mosaic. If a widget needs a bounded interactive surface (date range + chart), one container with border token is acceptable; avoid nested card-in-card.
+| Option | Verdict |
+|--------|---------|
+| Always separate route | Default MVP |
+| **Optional aside ≥ xl** | **Allow** via `PageFrame.aside` |
+| Modal-only detail | Reject sole |
 
 ---
 
-## 8. Card policy (app)
+## 8. Card policy (REVISED — Ash & Lime)
 
-### 8.1 Binding rule
+### 8.1 Decision (ADR-P5-LAY-003) — Standardized cards where they earn their surface
 
-> **Cards are allowed only when they are the container for a user interaction** (or a tightly coupled interactive cluster). If removing border/background/radius does not hurt interaction or understanding, it should not be a card.
+**Supersedes** the older absolute “ban cards” rule for the app shell.
 
-### 8.2 Prefer
+| Surface | Policy |
+|---------|--------|
+| **Metric cards** | **Allowed** |
+| **Queue summary cards** | **Allowed** |
+| **Integration cards** | **Allowed** |
+| **Docs CTA cards** | **Allowed** |
+| **Form / settings surfaces** | **Allowed** (section cards / panels) |
+| **Primary job collections** | **Forbidden as card grids** — use **Table** (or DataList on mobile) |
+| **Workflow canvas** | **Node editor** — not a card grid |
+| Filters / toolbars | Not cards |
 
-| Surface | Preferred layout |
-|---------|------------------|
+### 8.2 One Card primitive (normative slots)
+
+All allowed cards share **one** style — never invent page-local card skins:
+
+| Property | Token / value |
+|----------|----------------|
+| Radius | **16px** (`--radius-card` / lg) |
+| Background | **White** (light) / elevated token (dark/hc) |
+| Border | **1px** `--border-subtle` |
+| Shadow | **Soft card shadow** (`--shadow-card`) |
+| Padding | **24px** |
+| Slots | **Title** / **Subtitle** / **Action** / **Body** / **Footer** |
+
+```ts
+export interface CardSlots {
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  action?: React.ReactNode; // header trailing
+  children?: React.ReactNode; // body
+  footer?: React.ReactNode;
+}
+```
+
+**Rule:** If a screen needs a “special” card, amend this document — do not freestyle shadows, radii, or lime glow borders in Phase 6.
+
+### 8.3 Prefer tables / editors
+
+| Surface | Preferred |
+|---------|-----------|
 | Jobs | `Table` / `DataList` |
-| Queues | Table + numeric columns |
+| Queues detail lists | Table + numeric columns |
 | Workers | Table / list |
 | Attempts | Nested table |
 | Audit log | Table |
-| Empty/error | `EmptyState` / `ErrorState` — bordered only if needed for focus group |
+| Workflow builder | Node canvas |
+| Empty/error | `EmptyState` / `ErrorState` |
 
-### 8.3 Card-OK examples
+### 8.4 Card-OK vs Card-Forbidden examples
 
-- API key **reveal** panel (secrets interaction).  
-- Confirm dialog body.  
-- Billing plan selection **interactive** tiles (Phase 6) — still restrained; no glow.  
-- Form sectioning when multiple submits would confuse — prefer `fieldset` + spacing first.
+**OK:** Dashboard metric strip cards; queue depth summary cards; GitHub/Slack integration cards; “Read docs” CTA card; settings danger-zone panel; API key reveal surface.
 
-### 8.4 Card-Forbidden examples
-
-- Job list as card grid.  
-- Wrapping every metric in elevated cards with shadows.  
-- Hero-style promo cards in app home.  
-- Nested cards for filters.
-
-Visual direction: cool ink/slate surfaces; elevation via `--border-subtle` + modest `--shadow-elevated` tokens — **no** multi-layer glow.
+**Forbidden:** Job list as card grid; workflow steps as Pinterest cards; nested card-in-card filters; marketing promo cards inside auth’d ops home; glow/lime outline card variants.
 
 ---
 
-## 9. Density & spacing rhythm
+## 9. Authenticated page template (mandatory)
 
-| Rhythm | Comfortable | Compact |
-|--------|-------------|---------|
-| Page padding | `--space-page-*` | reduced tokens |
-| Header → content gap | `--space-section` | `--space-section-compact` |
-| Stack of form fields | `--space-stack` | tighter |
-| Table | see responsive density | |
+Every authenticated page composes in this order:
 
-`DensityProvider` wraps shell body so tables and nav share mode (`08-responsive-rules.md`).
+```text
+1. Breadcrumb
+2. Title
+3. Description
+4. Primary Actions
+5. Filters
+6. Content (Cards / Tables / Panels)
+```
+
+```ts
+export interface PageFrameProps {
+  breadcrumb?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  primaryActions?: React.ReactNode;
+  filters?: React.ReactNode;
+  children: React.ReactNode; // Content
+  aside?: React.ReactNode;
+  flush?: boolean; // rare full-bleed editors (workflow canvas)
+}
+```
+
+Phase 6 pages **compose** `PageFrame` — they do not redefine shell padding or invent a second template.
+
+Optional `Banner` may sit **above** the template (shell-level), not between Title and Actions ad hoc.
 
 ---
 
-## 10. Z-index scale (tokenized)
+## 10. Density & spacing rhythm
+
+| Rhythm | Token habit |
+|--------|-------------|
+| Page padding | 32 desktop / laptop → 16 mobile |
+| Header → content | `--space-section` (8px multiples) |
+| Card padding | 24 |
+| Grid | 8px alignment |
+| Table | density comfortable/compact |
+
+`DensityProvider` wraps shell body ([`08-responsive-rules.md`](./08-responsive-rules.md)).
+
+---
+
+## 11. Z-index scale
 
 | Token | Layer |
 |-------|-------|
 | `--z-base` | Content |
 | `--z-sticky` | Sticky headers |
-| `--z-topbar` | Top bar |
-| `--z-nav` | Side nav (rail) |
+| `--z-topbar` | Top bar (72) |
+| `--z-nav` | Side nav / rail |
 | `--z-dropdown` | Menus, select |
-| `--z-drawer` | Nav drawer / panels |
+| `--z-drawer` | Nav / filter drawer |
 | `--z-modal` | Dialogs |
 | `--z-toast` | Toasts |
-| `--z-command` | Command palette (≥ modal) |
-| `--z-tooltip` | Tooltips (topmost tips) |
+| `--z-command` | Command palette |
+| `--z-tooltip` | Tooltips |
 
-**Rule:** Features never invent `z-index: 9999`.
+Features never invent `z-index: 9999`.
 
 ---
 
-## 11. Overlays
+## 12. Overlays
 
 | Overlay | Layout role |
 |---------|-------------|
-| Modal/Dialog | Centered; scrim; width tokens sm/md/lg |
-| Drawer | Edge-anchored; nav or detail |
-| Toast | Corner region; stack with gap token; does not block |
-| Banner | In-flow under top bar / under PageHeader — not floating stickers on content |
-| Command palette | Centered elevated surface; Raycast-like speed, Jobinn chrome |
+| Modal/Dialog | Centered; scrim; width tokens |
+| Drawer | Edge-anchored; nav or filters |
+| Toast | Corner stack; non-blocking |
+| Banner | In-flow under top bar |
+| Command palette | Centered elevated; Raycast-like speed |
 
-Focus and Esc behavior: `09-accessibility-rules.md`.
-
----
-
-## 12. Page frame contract (sketch)
-
-```ts
-export interface AppShellProps {
-  nav: React.ReactNode;
-  topBar: React.ReactNode;
-  children: React.ReactNode; // main
-}
-
-export interface PageFrameProps {
-  /** Renders PageHeader pattern */
-  header?: React.ReactNode;
-  toolbar?: React.ReactNode;
-  children: React.ReactNode;
-  /** Optional aside inspector */
-  aside?: React.ReactNode;
-  /** Disable default page padding rare full-bleed editors */
-  flush?: boolean;
-}
-```
-
-Phase 6 pages compose `PageFrame` + feature components — they do not redefine shell padding.
+Focus/Esc: [`09-accessibility-rules.md`](./09-accessibility-rules.md). Motion: [`05-motion.md`](./05-motion.md).
 
 ---
 
-## 13. Folder ownership
+## 13. Marketing landing (layout note)
+
+Full marketing composition belongs in **pages** docs. Layout/token constraints that apply:
+
+- Hero with **bold display type**, product preview, **technical CTAs** — not consumer fluff.  
+- Full-bleed hero visual plane per marketing craft rules when those pages are authored.  
+- Reuse Ash & Lime tokens (lime accent, ash neutrals) — do not reintroduce teal/Geist.  
+- App shell **never** uses a marketing hero.  
+
+---
+
+## 14. Folder ownership
 
 ```text
 packages/ui/src/layout/
   AppShell.tsx
   PageFrame.tsx
+  Card.tsx              # single card primitive + slots
   OverlayPortal.tsx
-  grid.css          # tokenized grid helpers
+  grid.css              # 12-col, 8px helpers
 
 apps/dashboard/src/app/(app)/layout.tsx
-  → composes AppShell + SideNav items + TopBar
+  → AppShell + SideNav + TopBar
   → no raw spacing numbers
 ```
 
 ---
 
-## 14. Relationship to P2-09
+## 15. Relationship to P2-09
 
-Dashboard architecture mounts shell in `(app)/layout.tsx`, features under `features/*`. Layout system **does not** contain business logic, SSE clients, or retry rules — only structure. SSE live region host may live in shell (announcer).
-
----
-
-## 15. Anti-patterns
-
-- Dashboard-of-cards first paint.  
-- Stats strip + schedules + promos in first viewport of app home (Phase 6 must stay restrained).  
-- Floating badges over tables.  
-- Broadsheet multi-column job descriptions.  
-- Purple gradient side nav.  
-- Pill-shaped every nav item.
+Shell mounts in `(app)/layout.tsx`; features under `features/*`. Layout has **no** business logic, SSE clients, or retry rules — structure only. LiveAnnouncer host may live in shell.
 
 ---
 
-## 16. Testing
+## 16. Anti-patterns
+
+- Job card grids.  
+- Workflow-as-card-masonry.  
+- Page-local card radii/shadows.  
+- Stats pill strip in top bar.  
+- Purple/teal gradient side nav.  
+- Glow active states instead of lime block + dark text.  
+- Broadsheet multi-column ops chrome.  
+- Remounting SideNav on every navigation.  
+
+---
+
+## 17. Testing
 
 | Check | Expectation |
 |-------|-------------|
 | Landmark audit | One main; labelled nav |
-| Z-index | Modal above drawer; toast visible |
-| Density | Toggle changes CSS variables |
-| Narrow | Drawer shell; content usable |
-| Card lint (review) | Jobs routes lack card grids |
+| Dimensions | Sidebar 280; topbar 72; content ≤1280 @ 1440 |
+| Card lint | Only allowed card types; jobs routes use Table |
+| Z-index | Modal > drawer; toast visible |
+| Density | CSS variables swap |
+| Narrow | Drawer; DataList; padding 16 |
+| Active nav | Lime block + dark text |
 
 ---
 
-## 16. Content width strategies by surface type
+## 18. Content width by surface
 
-| Surface type | Strategy |
-|--------------|----------|
-| Jobs / queues / workers tables | Fluid within main; use full content width |
+| Surface | Strategy |
+|---------|----------|
+| Jobs / queues / workers tables | Fluid within content max 1280 |
+| Metric / queue / integration cards | 12-col spans; consistent Card primitive |
 | Settings forms | Constrained `--measure-form` |
-| Job detail | Primary column + optional aside inspector ≥ `xl` |
-| Metrics lite | Full width stacked sections; max 2 columns ≥ `xl` without card mosaic |
-| Auth pages (login) | Centered narrow measure — still tokenized; no marketing hero cards |
-
-### 16.1 Decision ADR-P5-LAY-002 — Split detail inspector
-
-| Option | Pros | Cons | Verdict |
-|--------|------|------|---------|
-| Always separate route | Simple | Slow compare | Default MVP |
-| **Optional aside ≥ xl** | Power users | Complexity | **Allow** via `PageFrame.aside` |
-| Modal-only detail | Focused | Poor deep-linking | Reject sole |
-
-Aside is a layout slot, not a card stack of widgets.
+| Job detail | Primary + optional aside ≥ xl |
+| Workflow builder | `flush` canvas in main |
+| Auth (login) | Centered measure; no ops shell |
 
 ---
 
-## 17. Top bar density & clutter budget
+## 19. Top bar clutter budget
 
-Allowed in top bar simultaneously (budget):
+Allowed simultaneously:
 
 1. Nav toggle (conditional)  
 2. Mark / product name (compact)  
@@ -353,102 +425,79 @@ Allowed in top bar simultaneously (budget):
 4. Command trigger  
 5. User menu  
 
-**Disallowed:** live job counters, billing nags, “what’s new” pills, environment rainbow badges (use subtle Banner instead for staging).
+**Disallowed:** live job counters, billing nags, “what’s new” pills (use Banner).
 
 ---
 
-## 18. Spacing scale usage (layout-level)
+## 20. Overlay stacking scenarios
 
-Layout components consume spacing tokens only:
-
-| Token family | Layout use |
-|--------------|------------|
-| `--space-page-x/y` | Main padding |
-| `--space-section` | Header → body |
-| `--space-inline` | Action groups |
-| `--space-nav-item` | SideNav row padding |
-| `--grid-gutter` | Primary/aside gap |
-
-Features must not invent `p-5` magic without mapping to these tokens in the Tailwind/token bridge.
+| Scenario | Winner |
+|----------|--------|
+| Select inside Dialog | Dropdown in modal stacking context |
+| Toast while Dialog | Toast visible |
+| Command over Dialog | Command |
+| Nav drawer + Modal | Prefer close drawer first |
 
 ---
 
-## 19. Overlay stacking scenarios
+## 21. Scroll ownership
 
-| Scenario | Expected winner |
-|----------|-----------------|
-| Select open inside Dialog | Dropdown `--z-dropdown` **within** modal stacking context — portal to modal root |
-| Toast while Dialog open | Toast visible (`--z-toast` > `--z-modal`) |
-| Command palette over Dialog | Command wins (`--z-command`) |
-| Nav drawer + Modal | Avoid; close drawer before modal when possible |
-
-Document portal targets: dropdowns portal to nearest dialog or `OverlayPortal`.
+| Region | Scroll |
+|--------|--------|
+| Main | Vertical owner |
+| SideNav | Independent if overflow |
+| Table | Own horizontal scroller |
+| Dialog body | Internal; page locked / inert |
 
 ---
 
-## 20. Empty main vs skeleton shell
+## 22. Implementation order
 
-Shell chrome (top/nav) stays mounted during route transitions. Main content shows Skeleton/Table skeletons — do not remount SideNav on each navigation (feels like consumer apps, hurts ops trust).
-
----
-
-## 21. Marketing vs app layout note
-
-Marketing full-bleed heroes and “no cards in hero” rules apply to future marketing routes. **App shell never uses a hero.** App home overview (Phase 6) should open on operational summary using tables/lists/metrics sections — not a promotional card gallery.
-
----
-
-## 22. Implementation order (Phase 12)
-
-1. Z-index + spacing tokens.  
-2. `AppShell` + `PageFrame`.  
-3. Overlay portal + stacking docs in Storybook.  
-4. Wire Next `(app)/layout.tsx`.  
-5. Aside slot experimental story.  
-6. Clutter-budget review on TopBar story.
+1. Z-index + shell dimension tokens (280 / 72 / 1280 / 1440).  
+2. `AppShell` + split Ash & Lime surfaces.  
+3. `PageFrame` template slots.  
+4. Single `Card` primitive (16 / white / 1px / soft shadow / 24 / slots).  
+5. Overlay portal + Storybook.  
+6. Wire Next `(app)/layout.tsx`.  
+7. Card-policy review on overview mocks.  
 
 ---
 
 ## 23. Review Checklist
 
-- [x] Shell regions defined (top, nav, main, portal)
-- [x] Mermaid anatomy included
-- [x] Grid tokens and jobs full-width rule
-- [x] Card policy explicit with OK/Forbidden examples
-- [x] Z-index token scale complete
-- [x] Overlay stacking scenarios documented
-- [x] Top bar clutter budget defined
-- [x] Aside inspector ADR recorded
-- [x] Density rhythm referenced
-- [x] P2-09 layout mapping noted
-- [x] A11y landmarks aligned with P5-09
-- [x] No hardcoded colors/spacing
-- [x] No Phase 6 screen compositions
-- [x] Visual direction anti-patterns listed
-- [x] `@jobinn/ui` ownership clear
-- [x] Marketing vs app layout distinguished
+- [ ] Dark sidebar 280 + light topbar 72 documented  
+- [ ] Content max 1280 within 1440; 12-col; 8px  
+- [ ] Page template order mandatory  
+- [ ] Card policy revised: allowed metric/queue/integration/docs/settings  
+- [ ] Jobs = Table; workflow = node editor  
+- [ ] Single Card primitive slots — no page-local variants  
+- [ ] Active nav lime block + dark text  
+- [ ] Z-index + overlays  
+- [ ] Marketing note vs app shell distinguished  
+- [ ] Supersedes Ink & Signal / teal / Geist / old ban-cards absolutism  
+- [ ] P2-09 + a11y landmarks aligned  
 
 ---
 
 ## 24. Related documents
 
-- [`../components/00-index.md`](../components/00-index.md)
-- [`../components/03-navigation-feedback.md`](../components/03-navigation-feedback.md)
-- [`08-responsive-rules.md`](./08-responsive-rules.md)
-
+- [`07-theme-rules.md`](./07-theme-rules.md)  
+- [`08-responsive-rules.md`](./08-responsive-rules.md)  
+- [`09-accessibility-rules.md`](./09-accessibility-rules.md)  
+- [`../components/00-index.md`](../components/00-index.md)  
+- [`../components/03-navigation-feedback.md`](../components/03-navigation-feedback.md)  
 
 ---
 
-## 25. Appendix — CSS grid template sketches
+## 25. Appendix — CSS sketches (normative patterns)
 
 ```css
-/* Normative patterns — values are tokens */
 .app-shell {
   display: grid;
-  grid-template-rows: var(--topbar-height) 1fr;
-  grid-template-columns: var(--nav-width-current) 1fr;
+  grid-template-rows: var(--topbar-height); /* 72px */
+  grid-template-columns: var(--nav-width-current) 1fr; /* 280px | rail */
   min-height: 100dvh;
-  background: var(--bg-shell);
+  background: var(--jobinn-color-bg-shell);
 }
 .app-shell[data-nav="drawer"] {
   grid-template-columns: 1fr;
@@ -456,226 +505,108 @@ Marketing full-bleed heroes and “no cards in hero” rules apply to future mar
 .page-frame {
   display: grid;
   gap: var(--space-section);
-  padding: var(--space-page-y) var(--space-page-x);
+  padding: var(--space-page-y) var(--space-page-x); /* x: 32 → 16 */
+  max-width: 1280px;
 }
-.page-frame[data-has-aside="true"] {
-  grid-template-columns: minmax(0, 1fr) var(--grid-aside-width);
-  column-gap: var(--grid-gutter);
+.jobinn-card {
+  border-radius: 16px;
+  background: var(--jobinn-color-bg-elevated);
+  border: 1px solid var(--jobinn-color-border-subtle);
+  box-shadow: var(--jobinn-shadow-card);
+  padding: 24px;
 }
 ```
 
-## 26. Appendix — Scroll ownership
+---
 
-| Region | Scroll |
-|--------|--------|
-| Document body | Prefer lock to shell |
-| Main | Vertical scroll owner |
-| SideNav | Independent if overflow |
-| Table | Horizontal own scroller |
-| Dialog body | Internal scroll; page locked |
+## 26. Appendix — Shell slot inventory
 
-Avoid double scrollbars. When Dialog open, set `inert` on background shell content.
+| Slot | Owner |
+|------|-------|
+| TopBar.* | dashboard layout |
+| SideNav.items | IA config |
+| Main.banner | optional |
+| Main.breadcrumb → content | PageFrame |
+| Main.aside | optional ≥ xl |
+| Portal.* | overlays + LiveAnnouncer |
 
-## 27. Appendix — Decision log summary
+---
+
+## 27. Appendix — Decision log
 
 | ADR | Selection |
 |-----|-----------|
-| LAY-001 | Side + top shell |
+| LAY-001 | Side + top Ash & Lime split shell |
 | LAY-002 | Optional aside ≥ xl |
+| LAY-003 | Standardized cards for metrics/queues/integrations/docs/settings; jobs table; workflow canvas |
+
+---
 
 ## 28. Appendix — Card policy review questions
 
-Reviewers ask:
-
-1. Is this an interactive container?
-2. Would a bordered section without elevation work?
-3. Is this a collection that should be a table?
-4. Are we inventing marketing cards in the app?
-
-If (3) is yes, reject the card approach.
-
+1. Is this an allowed card type (metric / queue summary / integration / docs CTA / settings)?  
+2. Is this a job collection? → **Table**.  
+3. Is this workflow? → **Node editor**.  
+4. Does it use the single Card primitive (16 / white / 1px / soft shadow / 24 / slots)?  
+5. Would removing the card hurt interaction? If no and it’s not an allowed type → reject.  
 
 ---
 
-## 29. Appendix — Engineering rationale essay
-
-Layout is the skeleton that prevents Phase 6 from composing marketing dashboards by accident. The shell (top bar, side nav, main, overlay portal) is universal for authenticated routes. Jobs and other collections expand to full content width as tables or lists. Cards are rare and must earn their border by hosting interaction. Z-index tokens eliminate `9999` wars. Density spacing keeps comfortable and compact coherent across nav and tables.
-
-Top bar clutter budgets stop the product from growing a Christmas tree of pills and counters. Banners carry durable environment state; toasts stay transient. Optional asides on ultra-wide views help power users without forcing dual sidebars on everyone. Marketing hero rules explicitly do not apply inside the app — and the app must not grow a hero anyway.
-
-Scroll ownership, inert backgrounds under dialogs, and portal targets for selects-inside-modals are the unsexy details that make Stripe-grade consoles feel solid. Phase 12 implements AppShell and PageFrame before any page spec is considered ready for implementation prompts.
-
-
----
-
-## 30. Appendix — Shell slot inventory
-
-| Slot | Owner | Notes |
-|------|-------|-------|
-| TopBar.leading | dashboard layout | toggle + mark |
-| TopBar.center | project switcher feature | |
-| TopBar.trailing | command + user menu | clutter budget |
-| SideNav.items | dashboard IA config | from labels appendix |
-| Main.banner | optional Banner stack | hierarchy rules |
-| Main.header | PageHeader | |
-| Main.toolbar | feature filters | |
-| Main.content | feature page | |
-| Main.aside | optional | ≥ xl |
-| Portal.modal | Dialog/Confirm | |
-| Portal.drawer | nav/filters | |
-| Portal.toast | ToastRegion | |
-| Portal.command | CommandPalette | |
-| Portal.live | LiveAnnouncer region | visually hidden |
-
-## 31. Appendix — Non-goals reminder
-
-Layout system does not define widget marketing dashboards, drag-and-drop homepage customization, or per-user layout JSON. Those belong to later growth experiments with new ADRs.
-
-
----
-
-## 32. FAQ and composition rules
-
-**Q: Is AppShell allowed to fetch jobs?**  
-A: No. Shell is presentational structure + slots. Data stays in features per P2-09.
-
-**Q: Can we add a right sidebar globally?**  
-A: Not globally. Optional `PageFrame.aside` per page when ≥ xl.
-
-**Q: Where do billing upgrade nags go?**  
-A: Banner under top bar with hierarchy rules — not top bar pills.
-
-**Q: Are shadows banned?**  
-A: No — modest `--shadow-elevated` tokens are allowed. Glow stacks and multi-layer neon are banned.
-
-**Q: May settings use cards?**  
-A: Prefer stacked sections/fieldsets. A single bordered surface for a dangerous zone (delete org) is acceptable as interaction container.
-
-### Layout lint ideas (Phase 12)
-
-- Fail CI if `features/jobs` introduces class names suggesting card grids (`grid-cols-3` + shadow elevated wrappers) without ADR.  
-- Fail if raw `z-index` integers appear outside token map.
-
----
-
-## Extended considerations
-
-Layout is the enforcement layer for card policy and chrome clutter. AppShell slots plus OverlayPortal keep z-index and focus management centralized. Full-width tables for jobs are not a suggestion — they are the difference between an ops console and a marketing dashboard. Top bar budgets and banner hierarchies prevent “notification theater.” Implement shell before pages; otherwise Phase 6 authors will invent parallel layouts that fracture `@jobinn/ui`.
-
-
----
-
-## 33. Layout tokens quick index
-
-| Token | Meaning |
-|-------|---------|
-| `--topbar-height` | Fixed top bar |
-| `--nav-width-expanded` / `--nav-width-rail` | Side nav |
-| `--nav-width-current` | Runtime selected width |
-| `--space-page-x` / `--space-page-y` | Main padding |
-| `--space-section` | Header to content |
-| `--grid-gutter` / `--grid-aside-width` | Aside layout |
-| `--z-*` | Stacking scale |
-| `--bg-shell` / `--bg-nav` / `--bg-topbar` | Region surfaces |
-| `--modal-width-sm|md|lg` | Dialog widths |
-| `--drawer-width-*` | Drawer widths |
-
-### Auth layout vs app layout
-
-Login/signup may use a centered measure without SideNav, still consuming `@jobinn/ui` primitives and theme boot. Do not invent a second token set for auth. Avoid decorative marketing cards on auth unless interaction truly requires a surface; prefer simple stacked FormFields on ink/slate canvas.
-
-
----
-
-## 34. Layout sequence diagrams
-
-```mermaid
-sequenceDiagram
-  participant User
-  participant TopBar
-  participant Nav as SideNav
-  participant Main
-  participant Portal
-  User->>TopBar: open command
-  TopBar->>Portal: CommandPalette open
-  Portal->>Portal: focus trap
-  User->>Portal: Esc
-  Portal->>TopBar: restore focus
-```
-
-```mermaid
-sequenceDiagram
-  participant User
-  participant Nav
-  participant Main
-  User->>Nav: Jobs link
-  Nav->>Main: route children swap
-  Note over Nav: Shell chrome persists
-  Main->>Main: PageHeader + Table skeleton then data
-```
-
-### Layout DoD
-
-1. One `main` landmark.  
-2. Skip link works.  
-3. OverlayPortal singleton present.  
-4. No feature-level `position: fixed` top bars.  
-5. Card policy reviewed on overview mock (when Phase 6 starts).  
-6. Tokens only for gaps and widths.  
-7. Dark/HC shell screenshots attached to exit review.
-
-### Relationship to tokens docs 01–05
-
-Spacing, color, motion, and radius tokens defined in earlier design-system docs are consumed here without redefinition. If a layout need requires a new spacing step, amend the spacing token doc first — do not invent a one-off gap in AppShell.
-
-
----
-
-## 35. Worked example — jobs main column (structure only)
+## 29. Appendix — Worked example (structure only)
 
 ```text
 AppShell
-  TopBar [toggle | mark | ProjectSwitcher | Command | UserMenu]
-  SideNav [IA items]
-  Main#main
-    Banner? (SSE / billing)
-    PageHeader (title Jobs, actions Enqueue docs link)
-    Toolbar (search, status Select, density)
-    Table | DataList
-    CursorPagination
-  OverlayPortal (Dialogs, Toast, Command, LiveAnnouncer)
+  TopBar [toggle | mark | ProjectSwitcher | Command | UserMenu]  // 72px light
+  SideNav [IA — active = lime block + dark text]                 // 280px dark
+  Main#main  // #F6F7F4, content ≤1280
+    Banner? (SSE / env)
+    Breadcrumb
+    Title + Description + Primary Actions
+    Filters
+    Content → Metric Cards and/or Jobs Table
+  OverlayPortal
 ```
 
-This tree is illustrative for implementers and Storybook harnesses. Concrete filters, columns, and copy belong to Phase 6 Jobs screen specs after Phase 5 exit.
-
-### Layout exit evidence
-
-- [x] AppShell + PageFrame API sketches approved  
-- [x] Card policy acknowledged by Product + Frontend  
-- [x] Z-index scale implemented in tokens  
-- [x] Shell landmarks verified with AT smoke  
-- [x] No Phase 6 pages authored yet (gate holds)
-
+Concrete columns/copy: Phase 6.
 
 ---
 
-## 36. Alignment with design-system tokens (01–05)
+## 30. FAQ
 
-Layout consumes — and does not redefine — color, typography, spacing, radius, shadow, motion, and z-index from token documents in this folder. AppShell backgrounds use semantic `--bg-shell` mapped by theme rules. Page titles use typography tokens for page title role. Motion for drawer open uses motion tokens with reduced-motion disable. If token docs and this layout doc disagree, **token docs + theme rules win** for values; this doc wins for structure and card policy.
+**Q: May settings use cards?**  
+A: Yes — form/settings surfaces via the standard Card/panel primitive.
 
-Principal Frontend exit review must confirm cross-links from `00-index` through `10-layout-system` remain coherent after parallel authorship.
+**Q: May jobs use cards on mobile?**  
+A: No. Use DataList. Still not a card grid.
+
+**Q: Are shadows banned?**  
+A: Soft `--shadow-card` is required for allowed cards. Glow stacks banned.
+
+**Q: Can AppShell fetch jobs?**  
+A: No. Structure + slots only.
 
 ---
 
-## Additional review notes
+## 31. Layout tokens quick index
 
-- Confirm documentation-only constraint: no React implementations in this file (design-system/10-layout-system.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
+| Token | Meaning |
+|-------|---------|
+| `--topbar-height` | 72px |
+| `--nav-width-expanded` | 280px |
+| `--nav-width-rail` | Icon rail |
+| `--space-page-x` | 32 → 16 |
+| Content max | 1280 within 1440 |
+| `--radius-card` | 16px |
+| Card padding | 24px |
+| `--shadow-card` | Soft elevation |
+| `--z-*` | Stacking |
+| `--bg-sidebar` / `--bg` / `--bg-elevated` / `--bg-topbar` | Ash & Lime regions |
 
+---
+
+## 32. Document control
+
+| Version | Date | Notes |
+|---------|------|-------|
+| 0.1 | 2026-09-09 | Ink & Signal; strict anti-card default |
+| 1.0 | 2026-09-10 | **Ash & Lime** — 280/72/1280@1440; revised card policy; page template; supersedes teal/Geist |

@@ -313,21 +313,36 @@ apps/worker/
 
 ### 9.6 Dashboard app
 
+Next.js App Router + feature-first layout (Ash & Lime stack — see [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), [`JOBINN-P5-GATE`](../05-frontend/README.md)):
+
 ```text
 apps/dashboard/
+├── package.json
+├── next.config.ts
+├── tailwind.config.ts              # theme.extend → var(--jobinn-*)
 ├── src/
-│   ├── main.tsx
-│   ├── app/
-│   ├── features/
+│   ├── app/                        # App Router routes + layouts
+│   │   ├── (marketing)/            # landing
+│   │   ├── (auth)/                 # login / signup
+│   │   ├── (app)/                  # authenticated shell
+│   │   ├── api/                    # thin BFF Route Handlers + SSE proxy
+│   │   └── globals.css             # shadcn vars aliased to --jobinn-*
+│   ├── components/
+│   │   └── ui/                     # local shadcn copies skinned to Jobinn tokens
+│   ├── features/                   # feature-first modules
 │   │   └── jobs/
-│   │       ├── job-list-page.tsx
-│   │       └── use-jobs-query.ts
+│   │       ├── components/
+│   │       ├── hooks/              # TanStack Query + SSE merge
+│   │       ├── view-models/
+│   │       └── api.ts
 │   ├── shared/
-│   └── styles/                  # tokens consumption
+│   │   ├── lib/                    # api-client, session, sse
+│   │   └── components/             # app-only composites
+│   └── middleware.ts               # auth gate
 └── tests/
 ```
 
-Feature folders consume `@jobinn/ui` and API client — **no** domain package imports in React (use DTO/contracts).
+Feature folders consume `@jobinn/tokens` / `@jobinn/ui` (+ tokenized Tailwind/shadcn) and the BFF/API client — **no** domain package imports in React (use DTO/contracts). Packages live at `packages/tokens` (`@jobinn/tokens`) and `packages/ui` (`@jobinn/ui`).
 
 ### 9.7 CLI app
 

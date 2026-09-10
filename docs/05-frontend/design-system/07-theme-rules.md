@@ -1,23 +1,25 @@
-# P5-07 — Theme Rules
+# Theme Rules — Jobinn (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P5-07` |
 | **Phase** | 5 — Design System |
-| **Status** | Draft — authorized 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | Color/typography/spacing token docs, [`06-icons.md`](./06-icons.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
-| **Consumers** | `@jobinn/ui` theme provider, `apps/dashboard` root layout (Next.js App Router) |
-| **Visual direction** | Cool ink/slate surfaces + electric teal accent; light default; dark + high-contrast; **avoid** purple gradients, cream/terracotta, broadsheet hairlines, glow stacks, pill spam |
+| **Last updated** | 2026-09-10 |
+| **Supersedes** | Ink & Signal / teal / Geist theme guidance (2026-09-09 drafts) |
+| **Depends on** | Color/typography/spacing tokens, [`06-icons.md`](./06-icons.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Consumers** | `@jobinn/ui` theme provider, `apps/dashboard` root layout |
+| **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · **next-themes** · CSS variables |
+| **Visual direction** | **Ash & Lime** — monochrome ash + neon-lime `#D9FF3F`; light default; dark + hc; **avoid** purple gradients, cream/terracotta, broadsheet, glow stacks, pill spam |
 
 ---
 
 ## 1. Purpose
 
-Specify how Jobinn delivers **light**, **dark**, and **high-contrast** themes: resolution order (user preference → stored choice → system), persistence, **flash prevention** on first paint, and the **token switching architecture** consumed by `@jobinn/ui` inside the Next.js dashboard (`JOBINN-P2-09`).
+Specify how Jobinn delivers **light**, **dark**, and **high-contrast (`hc`)** themes under **Ash & Lime**: resolution order, persistence, flash prevention, and token switching via **next-themes** + `data-theme="light|dark|hc"` on the document root.
 
-Themes switch **CSS custom properties** (design tokens). Components never hardcode colors or spacing. Product feel should evoke the operational calm of Stripe/Linear/GitHub/Vercel/Raycast without copying proprietary chrome.
+Themes switch **CSS custom properties**. Components never hardcode colors. Dark is **derived from semantic tokens** automatically — not a parallel component fork or CSS invert hack.
 
 **Documentation only.**
 
@@ -27,12 +29,13 @@ Themes switch **CSS custom properties** (design tokens). Components never hardco
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| THM-G1 | Three themes ship MVP | light, dark, high-contrast |
-| THM-G2 | Zero FOUC / theme flash on auth’d shell | Documented SSR/cookie strategy |
-| THM-G3 | System preference respected until explicit override | Resolution ADR |
-| THM-G4 | Persistence across sessions | Cookie + optional account setting |
-| THM-G5 | HC meets WCAG 2.2 AA+ contrast targets | Token audit checklist |
-| THM-G6 | One component tree; themes are data | No parallel component forks |
+| THM-G1 | Three themes: light, dark, hc | Same semantic keys; different values |
+| THM-G2 | Zero FOUC on auth’d shell | SSR / boot + next-themes |
+| THM-G3 | Light is product default | First visit → light |
+| THM-G4 | Dark from semantic tokens | No hardcoded dark-only hex in features |
+| THM-G5 | Split shell: dark sidebar ≈ `#111` even in light mode | Documented region tokens |
+| THM-G6 | Lime accent `#D9FF3F` on dark sidebar | Active nav = lime block + dark text |
+| THM-G7 | One component tree; themes are data | No theme forks |
 
 ---
 
@@ -40,13 +43,13 @@ Themes switch **CSS custom properties** (design tokens). Components never hardco
 
 ### 3.1 In scope
 
-Theme IDs, token layers, resolution algorithm, persistence, SSR flash prevention, Mermaid architecture, dashboard settings UX contracts, testing expectations.
+Theme IDs, token layers, next-themes contract, resolution, persistence, SSR flash prevention, shell region surfaces, settings UX, testing.
 
 ### 3.2 Out of scope
 
-- Per-org white-label themes (Enterprise later).
-- Marketing landing pixel themes (may share tokens; Phase 6 marketing optional).
-- Runtime user-uploaded palettes.
+- Per-org white-label themes (Enterprise later).  
+- Runtime user-uploaded palettes.  
+- Full marketing campaign art (may share tokens).  
 
 ---
 
@@ -54,29 +57,34 @@ Theme IDs, token layers, resolution algorithm, persistence, SSR flash prevention
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| THM-R01 | Themes: `light` \| `dark` \| `high-contrast` | P0 |
-| THM-R02 | Default for first visit: `light` unless user chose system-follow and OS is dark | P0 |
-| THM-R03 | Explicit user choice overrides system until reset | P0 |
-| THM-R04 | Tokens switch via `data-theme` (and optional `data-contrast`) on `<html>` | P0 |
-| THM-R05 | No hardcoded hex in components; only token refs | P0 |
+| THM-R01 | Themes via `data-theme="light" \| "dark" \| "hc"` | P0 |
+| THM-R02 | Integrate **next-themes** with Jobinn token CSS | P0 |
+| THM-R03 | Default first visit: **light** | P0 |
+| THM-R04 | Dark / hc remap **semantic** tokens only | P0 |
+| THM-R05 | No hardcoded hex in components; token refs only | P0 |
 | THM-R06 | Flash prevention before interactive paint | P0 |
-| THM-R07 | `prefers-reduced-motion` and `prefers-contrast` respected | P0 |
-| THM-R08 | Theme control keyboard accessible | P0 |
-| THM-R09 | SSE / live UI chrome uses same tokens (no separate “live skin”) | P0 |
+| THM-R07 | Light mode: content canvas `#F6F7F4`; surfaces white; sidebar stays near `#111` | P0 |
+| THM-R08 | Brand accent `#D9FF3F`; active nav = lime block with dark text | P0 |
+| THM-R09 | `prefers-reduced-motion` respected for theme transitions | P0 |
+| THM-R10 | Theme control keyboard accessible | P0 |
+| THM-R11 | SSE / live UI uses same theme tokens | P0 |
 
 ---
 
-## 5. Visual direction (binding)
+## 5. Visual direction (binding) — Ash & Lime
 
 | Do | Don’t |
 |----|-------|
-| Cool ink/slate neutrals (`--bg`, `--bg-elevated`, `--border-subtle`) | Warm cream canvas + terracotta accents |
-| Electric teal accent (`--accent`) for primary actions / focus | Purple-on-white or indigo glow themes |
-| Flat/soft elevation via border + subtle shadow tokens | Multi-layer neon glow, glassmorphism stacks |
-| Sharp-but-human radius tokens (modest) | Pill-spam for every chip/nav item |
-| Dense readable type for ops | Broadsheet multi-column newspaper chrome |
+| Monochrome ash neutrals + lime accent `#D9FF3F` | Purple-on-white / indigo glow |
+| Light content `#F6F7F4` + white elevated surfaces | Warm cream `#F4F1EA` + terracotta |
+| Dark sidebar ≈ `#111` in **light** product mode | Teal/Geist sidebar language |
+| Active nav: lime fill + dark foreground text | Glow pill / neon outline pulse |
+| Flat/soft elevation via border + soft card shadow | Multi-layer neon glow |
+| Soft-rect radius (cards 16px — layout doc) | Pill-spam every chip |
 
-Light is the **product default**. Dark is a first-class peer, not an afterthought invert. High-contrast is an **accessibility theme**, not a “midnight aesthetic.”
+Light is the **product default**. Dark is first-class semantic remap. `hc` is an **accessibility theme**, not a midnight aesthetic skin.
+
+**Supersedes:** Ink & Signal electric teal, Geist-default chrome, cream/terracotta clichés.
 
 ---
 
@@ -84,27 +92,31 @@ Light is the **product default**. Dark is a first-class peer, not an afterthough
 
 ### 6.1 `light` (default)
 
-- Background: cool slate-tinted off-white / ink-wash surfaces.
-- Foreground: deep ink for primary text; muted slate for secondary.
-- Accent: electric teal for primary buttons, links, focus rings (paired with focus offset tokens).
-- Borders: low-contrast slate lines; tables use hairline **token** borders, not decorative rulesets.
-- Status: semantic success/warning/danger/info — audited for AA on light bg.
+| Region | Surface |
+|--------|---------|
+| Side nav (shell) | Near `#111` (ash-1100 family) — **stays dark** |
+| Content canvas | `#F6F7F4` (`--jobinn-color-bg`) |
+| Cards / panels / topbar | White / elevated white (`--jobinn-color-bg-elevated`) |
+| Foreground | Deep ash ink; muted secondary |
+| Accent | `#D9FF3F` for brand moments, focus-adjacent, active nav |
+| Active nav item | Lime **block** background + **dark** text/icon |
+| Borders | Low-contrast ash lines |
+| Status | Semantic success/warning/danger/info — AA audited |
 
 ### 6.2 `dark`
 
-- Background: deep ink/slate (not pure `#000` unless HC).
-- Elevated surfaces: stepped `--bg-elevated-*` tokens for shell vs panels.
-- Accent teal recalibrated for dark luminance (same semantic name `--accent`).
-- Borders slightly brighter than bg for separation without glow.
-- Charts/metrics: use categorical tokens designed for dark (Phase 6 widgets).
+- Canvas and elevated surfaces step through ash dark scale (not pure `#000` unless hc).  
+- Semantic tokens remap automatically; components unchanged.  
+- Accent lime recalibrated for dark luminance (same `--accent` name).  
+- Sidebar remains dark ash; ensure active lime still yields readable dark-on-lime text.  
+- Borders slightly brighter than bg for separation without glow.  
 
-### 6.3 `high-contrast` (HC)
+### 6.3 `hc` (high contrast)
 
-- Maximized contrast between `--fg` and `--bg`.
-- Thicker focus rings (`--focus-ring-width-hc`).
-- Stronger borders; reduced reliance on shadow for separation.
-- Status colors chosen for distinguishability **and** non-color cues (icons + text).
-- May set `data-theme="high-contrast"` as a distinct theme **or** `data-theme="light|dark"` + `data-contrast="more"` — **selected below**.
+- Maximized `--fg` / `--bg` contrast.  
+- Thicker focus rings; stronger borders; less shadow reliance.  
+- Status colors chosen for distinguishability **with** icon + text.  
+- Applied as `data-theme="hc"` (single attribute — see ADR).  
 
 ---
 
@@ -112,507 +124,419 @@ Light is the **product default**. Dark is a first-class peer, not an afterthough
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| **A. Three flat themes** (`light`/`dark`/`high-contrast`) | Simple mental model; one attribute | HC loses light/dark preference | Acceptable |
-| **B. Color mode × contrast** (`light`/`dark` × `standard`/`more`) | HC users keep dark preference | More matrices to audit | **Select** |
-| **C. OS only** | Zero UI | Power users blocked | Reject |
+| **A. Three flat themes** `light` / `dark` / `hc` | Matches `@jobinn/tokens` contract; simple | HC users pick one axis | **Select** |
+| B. `data-theme` × `data-contrast` | Keeps dark+HC | More matrices; diverged from tokens doc | Reject (superseded) |
+| C. OS only | Zero UI | Power users blocked | Reject |
 
-**Selected: B** — `data-theme="light|dark"` + `data-contrast="standard|more"`.
+**Selected: A** — `data-theme="light|dark|hc"` on `<html>` (aligned with [`01-design-tokens.md`](./01-design-tokens.md)).
 
-UI settings present:
+Settings UI:
 
-1. Appearance: Light / Dark / System  
-2. Contrast: Standard / More  
+1. Appearance: Light / Dark / System (system resolves to light or dark — not hc)  
+2. High contrast: toggle or third mode that sets `hc`  
 
-When Contrast = More, token sheets override luminances and focus metrics while preserving base theme hue family (still cool ink + teal, not a third unrelated palette).
-
-**Legacy alias:** Document `high-contrast` in product copy as “More contrast”; storage may persist `contrast=more`.
+When user selects High contrast, set `data-theme="hc"`. Leaving HC restores previous light/dark/system preference.
 
 ---
 
-## 8. Decision — Preference resolution (ADR-P5-THM-002)
-
-Resolution order (highest wins):
-
-1. **Explicit user appearance** (`light` | `dark`) if set.  
-2. Else **System** → `prefers-color-scheme`.  
-3. **Contrast:** explicit `more` | `standard`; if unset and `prefers-contrast: more`, default to `more`.  
-4. First-ever visit with no cookie: appearance = **light** (product default), contrast = standard unless OS `prefers-contrast: more`.
+## 8. Decision — next-themes + tokens (ADR-P5-THM-002)
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| Default follow system | Matches OS | Brand/demo inconsistency; light is our ops default | Reject as first-visit default |
-| Default light | Predictable screenshots, docs, sales | Dark-OS users flip once | **Select** |
-| Default dark | “Dev aesthetic” | Fights visual direction + a11y assumptions in docs | Reject |
+| Hand-rolled Context only | Full control | Reinvent persistence/SSR | Incomplete |
+| **next-themes + CSS vars** | SSR helpers; community; App Router fit | Must map `hc` as theme name | **Select** |
+| CSS `color-scheme` only | Tiny | Insufficient for semantic remap | Reject sole |
+
+**Contract:**
+
+- Use `next-themes` `ThemeProvider` with `attribute="data-theme"` and `themes={['light','dark','hc']}`.  
+- `defaultTheme="light"`.  
+- `enableSystem` allowed; system never resolves to `hc`.  
+- Token CSS sheets key off `[data-theme="…"]`.  
+- Do **not** wait for React `useEffect` alone to paint theme (FOUC).  
+
+---
+
+## 9. Decision — Preference resolution (ADR-P5-THM-003)
+
+Highest wins:
+
+1. Explicit `hc` if user enabled high contrast.  
+2. Else explicit `light` | `dark`.  
+3. Else **System** → `prefers-color-scheme` → light/dark.  
+4. First visit, no storage: **light**.  
+
+| Alternative | Verdict |
+|-------------|---------|
+| Default follow system | Reject as first-visit default |
+| **Default light** | **Select** |
+| Default dark | Reject |
 
 ```mermaid
 flowchart TD
-  Start[Request / hydration] --> Cookie{Appearance cookie?}
-  Cookie -->|light/dark| ApplyTheme[Apply data-theme]
+  Start[Request / hydration] --> HC{HC preference?}
+  HC -->|yes| ApplyHC[data-theme=hc]
+  HC -->|no| Cookie{Appearance?}
+  Cookie -->|light/dark| ApplyTheme[data-theme]
   Cookie -->|system or missing| OS{prefers-color-scheme}
   OS -->|dark| Dark[data-theme=dark]
   OS -->|light or no-pref| Light[data-theme=light]
-  Cookie -->|explicit| ApplyTheme
-  ApplyTheme --> Contrast{Contrast cookie or prefers-contrast?}
-  Contrast -->|more| HC[data-contrast=more]
-  Contrast -->|else| Std[data-contrast=standard]
 ```
 
 ---
 
-## 9. Persistence
+## 10. Persistence
 
 | Store | What | Why |
 |-------|------|-----|
-| **Cookie** `jobinn_theme` (httpOnly optional **no** — must be readable by inline script) | `appearance=light\|dark\|system; contrast=standard\|more` | Available on first HTML paint |
-| **localStorage** mirror | Same payload | Client resilience; sync |
-| **Account preference** (optional P1) | Server copy via `/v1` settings | Cross-device |
+| next-themes storage (localStorage) | Theme name | Library default |
+| Cookie mirror `jobinn_theme` (readable by inline boot) | `light\|dark\|hc\|system` | First paint without flash |
+| Account preference (optional P1) | Server copy | Cross-device |
 
-**Decision ADR-P5-THM-003 — Cookie vs localStorage only:**
-
-| Option | Pros | Cons | Verdict |
-|--------|------|------|---------|
-| localStorage only | Simple | SSR/first paint flash | Reject sole |
-| Cookie + inline bootstrap | First paint correct | Cookie size/privacy hygiene | **Select** |
-| Server session only | Cross-device | Needs auth; slower guest | Additive P1 |
-
-Cookie attributes: `Path=/; SameSite=Lax; Max-Age≈1y; Secure` in prod. **Not** httpOnly (inline script must read). No secrets in cookie.
+Cookie: `Path=/; SameSite=Lax; Max-Age≈1y; Secure` in prod. **Not** httpOnly (boot script must read). No secrets.
 
 ---
 
-## 10. Flash prevention (FOUC / FOIT theme)
+## 11. Flash prevention (FOUC)
 
-Next.js App Router (`JOBINN-P2-09`) root layout **must** apply theme before paint:
+Next.js App Router root layout **must** apply theme before paint:
 
-1. **Inline blocking script** in root `<head>` (tiny): read cookie → set `data-theme` / `data-contrast` on `<html>`.  
-2. **CSS** ships all token sheets; inactive theme vars overridden by attribute selectors.  
-3. Avoid waiting for React `useEffect` to set theme (causes flash).  
-4. ThemeProvider hydrates from DOM attributes (source of truth post-bootstrap).
+1. Inline blocking script **or** next-themes recommended SSR script: set `data-theme` on `<html>`.  
+2. CSS ships all token sheets; attribute selectors activate the right map.  
+3. Avoid hydration-only theme application.  
+4. ThemeProvider hydrates from DOM attributes.  
 
 ```ts
-/** Contract sketch — not implementation */
-export type Appearance = 'light' | 'dark' | 'system';
-export type Contrast = 'standard' | 'more';
+export type ThemeMode = 'light' | 'dark' | 'hc' | 'system';
 
-export interface ThemePreference {
-  appearance: Appearance;
-  contrast: Contrast;
-}
-
-export interface ThemeProviderProps {
-  /** From server-parsed cookie when available */
-  initial: ThemePreference;
+export interface ThemeProviderContract {
+  /** next-themes attribute = data-theme */
+  defaultTheme: 'light';
+  themes: ['light', 'dark', 'hc'];
+  enableSystem: boolean;
   children: React.ReactNode;
 }
 ```
-
-### 10.1 Anti-flash sequence
 
 ```mermaid
 sequenceDiagram
   participant Browser
   participant HTML as html document
-  participant Script as Inline theme boot
+  participant Script as Theme boot / next-themes
   participant CSS as Token CSS
   participant React as ThemeProvider
 
   Browser->>HTML: navigate
   HTML->>Script: execute in head
-  Script->>HTML: set data-theme + data-contrast
-  CSS->>HTML: resolve tokens via attributes
+  Script->>HTML: set data-theme
+  CSS->>HTML: resolve tokens
   Note over Browser: First paint correct
   HTML->>React: hydrate
-  React->>React: sync state from DOM + listen to OS changes if system
+  React->>React: sync + listen if system
 ```
 
 ---
 
-## 11. Token switching architecture
+## 12. Token switching architecture
 
-### 11.1 Layers
+### 12.1 Layers
 
 ```text
-1. Base tokens     — raw scales (slate, teal, spacing) — not used raw in components
-2. Semantic tokens — --bg, --fg, --accent, --danger, --focus-ring-color, …
-3. Component tokens — --button-bg-primary → refs semantic
+1. Base tokens     — ash scale, lime scale, spacing
+2. Semantic tokens — --bg, --fg, --accent, --danger, --focus-ring-*, …
+3. Component tokens — --button-bg-primary → semantic
 ```
 
 Components bind to **semantic / component** tokens only.
 
-### 11.2 Attribute → sheets
+### 12.2 Attribute → sheets
 
 ```css
-/* Normative pattern — values live in token docs */
-:root, [data-theme="light"] { /* light semantic map */ }
+:root, [data-theme="light"] { /* light semantic map + split shell */ }
 [data-theme="dark"] { /* dark semantic map */ }
-[data-contrast="more"] { /* contrast overrides layered last */ }
+[data-theme="hc"] { /* high-contrast semantic map */ }
 ```
 
-### 11.3 Architecture diagram
+### 12.3 Split shell in light mode (normative)
+
+Even when `data-theme="light"`:
+
+| Token | Intent | Illustrative |
+|-------|--------|--------------|
+| `--jobinn-color-bg-nav` / `--bg-sidebar` | Side nav | ≈ `#111` |
+| `--jobinn-color-bg` | Main canvas | `#F6F7F4` |
+| `--jobinn-color-bg-elevated` | Cards, panels, topbar | `#FFFFFF` |
+| `--jobinn-color-accent` | Brand / active | `#D9FF3F` |
+| `--jobinn-color-fg-on-accent` | Text on lime | dark ash / near-black |
+| `--jobinn-color-bg-topbar` | Top bar | light / white |
+
+Active sidebar item:
+
+```text
+background: var(--jobinn-color-accent)  /* #D9FF3F */
+color: var(--jobinn-color-fg-on-accent) /* dark text */
+icon: currentColor
+```
+
+No glow, no outline-only active state as sole cue.
+
+### 12.4 Architecture diagram
 
 ```mermaid
 flowchart TB
   subgraph Persist
     Cookie[jobinn_theme cookie]
-    LS[localStorage mirror]
+    NT[next-themes storage]
     Acct[Optional account setting]
   end
 
   subgraph Boot
-    Inline[Inline head script]
-    HTML["html data-theme data-contrast"]
+    Inline[Inline / next-themes script]
+    HTML["html data-theme"]
   end
 
   subgraph Packages
-    Tokens["@jobinn/ui tokens CSS"]
-    Primitives["@jobinn/ui primitives"]
-    Patterns["@jobinn/ui patterns"]
+    Tokens["@jobinn/tokens CSS"]
+    Primitives["@jobinn/ui + shadcn"]
   end
 
   subgraph App
-    Layout[apps/dashboard root layout]
-    Provider[ThemeProvider]
-    Settings[Settings appearance control]
+    Layout[apps/dashboard root]
+    Provider[next-themes ThemeProvider]
+    Settings[Appearance control]
   end
 
   Cookie --> Inline
   Inline --> HTML
   HTML --> Tokens
   Tokens --> Primitives
-  Tokens --> Patterns
   Layout --> Provider
   Provider --> HTML
   Settings --> Cookie
-  Settings --> LS
-  Settings --> Acct
-  Acct -.->|hydrate after auth| Provider
+  Settings --> NT
 ```
-
-### 11.4 System preference listeners
-
-When `appearance=system`, subscribe to `matchMedia('(prefers-color-scheme: dark)')` and update `data-theme` without writing an explicit light/dark override (keep `system` in storage). Same for `prefers-contrast` when contrast preference is unset.
 
 ---
 
-## 12. Component & chart behavior
+## 13. Component & chart behavior
 
 | Surface | Rule |
 |---------|------|
-| App shell | Background `--bg-shell`; nav `--bg-nav`; content `--bg` |
-| Overlays | `--bg-overlay-scrim` + `--bg-elevated`; never hard black `#000` except HC override |
-| Syntax highlighting (CodeBlock) | Theme-aware tokenized palettes (`--code-*`) |
-| Status badges | Semantic tokens; HC boosts border + icon |
-| Toasts | Same elevation tokens; no glow |
+| App shell | Nav dark ash; content `#F6F7F4`; topbar light |
+| Overlays | Scrim + elevated; never glow |
+| CodeBlock | Theme-aware `--code-*` |
+| Status badges | Semantic + icon + text |
+| Cards | White on light canvas; soft shadow (layout doc) |
+| Toasts | Same elevation tokens |
 
 ---
 
-## 13. Settings UX contract (not a page spec)
+## 14. Settings UX contract
 
-Appearance control lives in Settings (Phase 6 composes primitives):
-
-- Segmented control or select: Light / Dark / System  
-- Contrast switch: Standard / More  
-- Preview strip optional; must use real tokens  
-- Announce change via polite live region: “Appearance set to Dark”
+- Segmented / select: Light / Dark / System  
+- High contrast control → `hc`  
+- Announce via polite live region: “Appearance set to Dark”  
+- Preview must use real tokens  
 
 ---
 
-## 14. Security & privacy
+## 15. Security & privacy
 
-- Theme cookie contains no auth material.  
-- Do not fingerprint beyond standard preference storage.  
-- Respect enterprise future: org-forced theme policy flag (deferred) should override user when present.
-
----
-
-## 15. Performance
-
-- Inline script &lt; ~1KB gzipped goal.  
-- Do not load dark CSS asynchronously after paint.  
-- Prefer single CSS bundle with attribute overrides over JS theme injection of style objects.
+- Theme cookie/storage contains no auth material.  
+- Validate theme names before assigning `data-theme`.  
+- Future org-forced theme policy may override user (deferred).  
 
 ---
 
-## 16. Testing
+## 16. Performance
+
+- Boot script tiny.  
+- Do not async-load dark CSS after paint.  
+- Single CSS bundle with attribute overrides.  
+
+---
+
+## 17. Testing
 
 | Test | Expectation |
 |------|-------------|
-| SSR snapshot | `data-theme` present on first HTML for cookied users |
-| Flash e2e | Hard navigation shows no light→dark blink (visual / video CI optional) |
-| Contrast audit | Automated axe + manual token contrast sheet |
-| System mode | OS toggle updates without reload when appearance=system |
-| Reduced motion | Theme transition animations disabled via motion tokens |
+| Cold load no cookie | light; content `#F6F7F4`; sidebar dark |
+| Cookie dark | first paint dark |
+| HC | `data-theme=hc`; stronger contrast |
+| Active nav | lime block + dark text readable |
+| System mode | OS toggle updates when appearance=system |
+| Reduced motion | Theme transition animations disabled |
+| axe | Critical routes in light/dark/hc |
 
 ---
 
-## 17. Future expansion
+## 18. Future expansion
 
-- Per-org brand accent (constrained to accent token slot only).  
-- Scheduled appearance (auto dark after hours) — low priority.  
-- `forced-colors` / Windows High Contrast mapping guide.
+- Per-org brand accent constrained to accent slot.  
+- `forced-colors` / Windows HC mapping guide.  
+- Scheduled appearance — low priority.  
 
 ---
 
-## 18. Semantic token inventory (theme-switched)
-
-Themes do not invent new component APIs; they remap semantics. Minimum semantic set that **must** differ (or be verified) across light / dark / contrast=more:
+## 19. Semantic token inventory (theme-switched)
 
 | Semantic token | Role |
 |----------------|------|
-| `--bg` | App canvas |
-| `--bg-shell` / `--bg-nav` / `--bg-topbar` | Shell regions |
-| `--bg-elevated` | Dialogs, popovers, elevated panels |
+| `--bg` | Content canvas (`#F6F7F4` light) |
+| `--bg-sidebar` / `--bg-nav` | Dark ash sidebar |
+| `--bg-topbar` | Light top bar |
+| `--bg-elevated` | Cards, dialogs, white surfaces |
 | `--bg-overlay-scrim` | Modal/drawer scrim |
-| `--bg-control` / `--bg-control-hover` | Inputs, secondary buttons |
 | `--fg` / `--fg-muted` / `--fg-on-accent` | Text hierarchy |
-| `--border-subtle` / `--border-control` | Separation without glow |
-| `--accent` / `--accent-hover` | Electric teal family |
+| `--border-subtle` / `--border-control` | Separation |
+| `--accent` / `--accent-hover` / `--accent-muted` | Lime family `#D9FF3F` |
 | `--success` / `--warning` / `--danger` / `--info` | Status |
 | `--focus-ring-color` / `--focus-ring-offset-color` | Focus |
-| `--code-bg` / `--code-fg` / `--code-keyword` … | CodeBlock |
-| `--banner-bg-info` … | Banners |
-| `--shadow-elevated` | Modest elevation (not neon) |
+| `--code-*` | CodeBlock |
+| `--shadow-card` | Soft card elevation |
 
-**Rule:** Component authors reference these names only. Raw slate/teal scales live in base token docs and are **forbidden** in feature JSX/CSS modules.
+**Accent discipline:** Lime is the **only** brand accent for interactive emphasis in product chrome. Charts may use categorical tokens; controls stay on `--accent`.
 
-### 18.1 Accent discipline
+### 19.1 Elevation (ADR-P5-THM-004)
 
-Electric teal is the **only** brand accent for interactive emphasis. Do not introduce a second accent for “marketing moments” inside the app shell. Charts may use a categorical palette token set, but interactive controls stay on `--accent`.
-
-### 18.2 Decision ADR-P5-THM-004 — Shadow vs border elevation
-
-| Option | Pros | Cons | Verdict |
-|--------|------|------|---------|
-| Shadow-heavy dark | Trendy | Glow risk; muddy HC | Reject default |
-| **Border-first + light shadow token** | Matches GitHub/Stripe ops | Less “airy” | **Select** |
-| Flat only | Max HC clarity | Hierarchy weak on dark | Reject sole |
+| Option | Verdict |
+|--------|---------|
+| Shadow-heavy neon | Reject |
+| **Border + soft card shadow token** | **Select** |
+| Flat only | Reject sole |
 
 ---
 
-## 19. Next.js integration contract (P2-09)
+## 20. Next.js + next-themes integration
 
-```ts
-/** apps/dashboard — documentation sketch */
-// Root layout reads cookie on server, passes initial preference:
-// <html data-theme={resolved} data-contrast={contrast}>
-//   <head><script dangerouslySetInnerHTML={themeBootScript} /></head>
-//   <ThemeProvider initial={...}>{children}</ThemeProvider>
-// </html>
-```
-
-### 19.1 RSC / client boundary
-
-- `ThemeProvider` is a client component.  
-- Server Components consume CSS tokens automatically via attributes on `<html>` — they must **not** read `window.matchMedia`.  
-- Settings appearance control is client; writes cookie via `document.cookie` **and** optional server action to persist account preference.  
-- BFF routes are theme-agnostic (no theming in JSON).
-
-### 19.2 Flash prevention edge cases
-
-| Scenario | Mitigation |
-|----------|------------|
-| User clears cookies mid-session | Fall back to light; optional localStorage restore |
-| Cookie says `system`, OS dark | Boot script evaluates `matchMedia` before paint |
-| Extension forces colors | Document `forced-colors` follow-up; do not fight OS HC with !important stacks |
-| iframe embeds (rare) | Inherit parent not guaranteed — Jobinn app is top-level |
-
-### 19.3 Pseudo-code boot script responsibilities
-
-1. Parse `jobinn_theme` cookie.  
-2. Resolve appearance → `light|dark`.  
-3. Resolve contrast → `standard|more`.  
-4. Set attributes on `document.documentElement`.  
-5. Optionally set `color-scheme` CSS property to aid native form controls (`light`, `dark`).
-
-Setting `color-scheme` keeps scrollbars and native inputs aligned with Jobinn themes without hardcoded UA colors.
+- Root layout wraps with `ThemeProvider` (`attribute="data-theme"`).  
+- Server Components consume CSS via attributes — no `window.matchMedia` in RSC.  
+- Settings control is client; writes storage + optional server action.  
+- BFF routes are theme-agnostic.  
+- Set `color-scheme` to aid native controls (`light` / `dark`; hc maps appropriately).  
 
 ---
 
-## 20. Contrast audit procedure (documentation)
+## 21. Contrast audit procedure
 
-Before Phase 6 pages:
-
-1. Export semantic pairs (fg/bg, accent/on-accent, danger/on-danger, border/bg).  
-2. Run contrast calculator for AA (and note AAA misses).  
-3. Verify focus ring ≥ 3:1 against adjacent.  
-4. Verify status hues distinguishable for deuteranopia **with** icons+text still present.  
-5. Capture Storybook matrix: Button/Badge/Table/Banner × themes.  
-6. Sign-off in this doc’s checklist.
-
-HC (`contrast=more`) is allowed to sacrifice “softness” for clarity — thicker borders, stronger muted text, no reliance on shadow alone.
+1. Export semantic pairs (fg/bg, accent/on-accent, danger/on-danger).  
+2. AA check (note AAA misses).  
+3. Focus ring ≥ 3:1 against adjacent.  
+4. Lime on `#111` sidebar: dark text on `#D9FF3F` must pass.  
+5. Status hues + icons+text for deuteranopia.  
+6. Storybook matrix × light/dark/hc.  
 
 ---
 
-## 21. Motion & theme transitions
+## 22. Motion & theme transitions
 
-Optional short cross-fade when user toggles appearance: duration from `--motion-theme` token; **disabled** when `prefers-reduced-motion: reduce`. Never animate color channels on every SSE update.
+Optional short cross-fade on toggle; **disabled** under `prefers-reduced-motion`. Never animate color channels on every SSE update ([`05-motion.md`](./05-motion.md)).
 
 ---
 
-## 22. Anti-patterns (expanded)
+## 23. Anti-patterns
 
-- Inverting the entire light palette with `filter: invert(1)`.  
-- Hardcoding `bg-white` / `bg-black` in Tailwind without token mapping.  
-- Separate “dark mode components” forks.  
-- Purple ambient gradients behind nav.  
+- `filter: invert(1)` for dark.  
+- Hardcoding `bg-white` / `bg-black` without tokens.  
+- Parallel dark component forks.  
+- Teal/Geist accent leftovers.  
+- Purple ambient gradients.  
 - Cream paper textures.  
-- Glassmorphism + glow stacked on dialogs.  
-- Storing theme only after React hydration.
+- Glassmorphism + glow on dialogs.  
+- Theme only after `useEffect`.  
+- Active nav as glow outline without lime fill + dark text.  
 
 ---
 
-## 23. Implementation order (Phase 12)
+## 24. Implementation order
 
-1. Semantic token sheets for light/dark + contrast overrides.  
-2. Inline boot script + cookie parser in Next root layout.  
+1. Semantic token sheets: light (split shell) / dark / hc.  
+2. next-themes provider + boot script.  
 3. `color-scheme` alignment.  
-4. `ThemeProvider` + settings control.  
+4. Settings appearance + HC control.  
 5. Storybook theme toolbar.  
-6. Contrast audit pass before Phase 6 pages.  
-7. Account preference sync (P1).
+6. Contrast audit before Phase 6 freeze.  
+7. Account preference sync (P1).  
 
 ---
 
-## 24. Review Checklist
+## 25. Review Checklist
 
-- [x] Light / dark / more-contrast modeled with ADR
-- [x] First-visit default is light; system follow is opt-in appearance mode
-- [x] Cookie + inline script flash prevention specified
-- [x] `useEffect`-only theming explicitly forbidden
-- [x] Token layers: base → semantic → component
-- [x] Mermaid architecture included
-- [x] Components forbidden from hardcoded colors/spacing
-- [x] Visual anti-patterns listed (purple/cream/glow/pills/broadsheet)
-- [x] WCAG 2.2 AA+ and P2-09 cited
-- [x] `@jobinn/ui` ownership clear
-- [x] SSE/live UI uses same theme tokens
-- [x] No Phase 6 page layouts in this doc
-
----
-
-- [x] Semantic token inventory listed for theme switching
-- [x] Border-first elevation ADR recorded
-- [x] Next.js RSC/boot edge cases documented
-- [x] `color-scheme` alignment noted
-- [x] Contrast audit procedure defined
+- [ ] `data-theme="light|dark|hc"` with ADR  
+- [ ] next-themes integration specified  
+- [ ] First-visit default light  
+- [ ] Dark derived from semantic tokens  
+- [ ] Light: sidebar ≈ `#111`; content `#F6F7F4`; white surfaces  
+- [ ] Accent `#D9FF3F`; active nav lime block + dark text  
+- [ ] Flash prevention / no useEffect-only theming  
+- [ ] Token layers base → semantic → component  
+- [ ] Supersedes Ink & Signal / teal / Geist  
+- [ ] WCAG 2.2 AA+ and P2-09 cited  
+- [ ] SSE uses same theme tokens  
 
 ---
 
-## 25. Related documents
+## 26. Related documents
 
-- [`08-responsive-rules.md`](./08-responsive-rules.md)
-- [`09-accessibility-rules.md`](./09-accessibility-rules.md)
-- [`10-layout-system.md`](./10-layout-system.md)
-- [`../components/00-index.md`](../components/00-index.md)
-
+- [`03-colors.md`](./03-colors.md)  
+- [`08-responsive-rules.md`](./08-responsive-rules.md)  
+- [`09-accessibility-rules.md`](./09-accessibility-rules.md)  
+- [`10-layout-system.md`](./10-layout-system.md)  
 
 ---
 
-## 26. Appendix — Token switching worked example
-
-Assume light → dark toggle:
-
-1. User selects Dark in Settings.
-2. Client writes `jobinn_theme=appearance=dark;contrast=standard`.
-3. Client sets `document.documentElement.dataset.theme = "dark"`.
-4. CSS `[data-theme="dark"]` remaps `--bg`, `--fg`, `--accent`, etc.
-5. Button primary still references `--accent`; its teal luminance differs but prop API unchanged.
-6. CodeBlock swaps `--code-*` automatically.
-7. SSE Banner remains mounted; its `--banner-bg-warning` updates without remount.
-
-No React tree teardown is required. Avoid keying the entire app on theme string.
-
-## 27. Appendix — Cookie payload grammar
+## 27. Appendix — Cookie / storage grammar
 
 ```
-jobinn_theme = appearance=(light|dark|system);contrast=(standard|more)
+jobinn_theme = light | dark | hc | system
 ```
 
-Parser must be tolerant of ordering and ignore unknown keys for forward compatibility. Invalid appearance → `light`. Invalid contrast → `standard`.
+Invalid → `light`. next-themes and cookie must stay in sync on user change.
 
-## 28. Appendix — Storybook theme toolbar contract
+---
 
-Toolbar modes: Light, Dark, System (emulated), Contrast more. Each story inherits provider. Visual regression baselines stored per mode for Button, Table, Banner, Dialog. Theme flash tests are Playwright-level against Next root layout, not Storybook alone.
-
-## 29. Appendix — Enterprise preview (non-binding)
-
-Future org policy may force `appearance=light` for screenshots/compliance. Architecture leaves a `policyTheme` override input on `ThemeProvider` that wins over user cookie when present. Not MVP — document hook only so Phase 11 does not redesign tokens.
-
-## 30. Appendix — Decision log summary
+## 28. Appendix — Decision log
 
 | ADR | Selection |
 |-----|-----------|
-| THM-001 | `data-theme` × `data-contrast` |
-| THM-002 | Explicit > system; first visit light |
-| THM-003 | Cookie + inline boot script |
-| THM-004 | Border-first elevation |
-
-## 31. Appendix — QA script
-
-1. Cold load with no cookie: light, no flash to dark.
-2. Cookie dark: first paint dark.
-3. Appearance system + OS dark: dark without storing explicit dark.
-4. Toggle contrast more: focus rings thicken; borders stronger.
-5. Hard reload: preference persists.
-6. axe on jobs list in all three effective themes.
-7. Confirm no hex in `@jobinn/ui` component CSS modules.
-
+| THM-001 | Flat `light` / `dark` / `hc` via `data-theme` |
+| THM-002 | next-themes + CSS variables |
+| THM-003 | Explicit > system; first visit light |
+| THM-004 | Border + soft card shadow elevation |
 
 ---
 
-## 32. Appendix — Engineering rationale essay
+## 29. Appendix — QA script
 
-Theming is where design systems usually accrue debt: parallel dark components, `useEffect` flashes, and hardcoded greys. Jobinn rejects that path. One component tree reads semantic CSS variables; themes only remap those variables. Light is the default because documentation, sales demos, and first-run comprehension benefit from predictable daytime surfaces; dark is first-class, not an invert filter; more-contrast is an accessibility mode layered atop light or dark rather than a third unrelated aesthetic.
-
-Flash prevention is an architecture requirement tied to Next.js App Router in P2-09. If React hydration owns the first theme paint, users see a white flash on dark preference — unacceptable for an ops console opened all day. The inline boot script plus readable cookie is the smallest reliable fix. Account-level sync can come later; correctness of first paint cannot.
-
-Token layering (base → semantic → component) prevents accent drift. Features never pick raw teal-500; they use `--accent` or component tokens. Elevation prefers borders over glow so high-contrast and dark modes remain coherent. Electric teal remains the sole interactive accent; categorical chart colors are separate and still tokenized.
-
-System preference support is available via `appearance=system` without making system the first-visit default. Contrast respects `prefers-contrast` when unset. Reduced motion disables theme transition animations. These choices align with WCAG 2.2 AA+ without turning the settings page into a lab.
-
-Operationally, theme must not fork SSE or BFF logic. Live banners and toasts consume the same semantics. Storybook and Playwright cover matrices before Phase 6 pages freeze screenshots. Enterprise forced-theme hooks are reserved extension points, not MVP scope.
-
+1. Cold load: light canvas `#F6F7F4`, dark sidebar, no flash.  
+2. Active Jobs nav: lime block, dark label readable.  
+3. Switch dark: semantics remap; no component fork.  
+4. Switch hc: stronger borders/focus.  
+5. Hard reload: preference persists.  
+6. axe on jobs list in all three themes.  
+7. Confirm no raw teal/Geist leftovers in token sheets.  
 
 ---
 
-## 33. Appendix — Theme × component verification matrix
+## 30. FAQ
 
-| Component | Light | Dark | Contrast more | Notes |
-|-----------|-------|------|---------------|-------|
-| Button primary | ✓ | ✓ | ✓ | on-accent contrast |
-| Button ghost | ✓ | ✓ | ✓ | hover ≥ 3:1 |
-| Input invalid | ✓ | ✓ | ✓ | danger border |
-| Table header | ✓ | ✓ | ✓ | sticky readable |
-| JobStatusBadge all states | ✓ | ✓ | ✓ | text+icon |
-| Dialog scrim | ✓ | ✓ | ✓ | no glow |
-| Banner warning | ✓ | ✓ | ✓ | |
-| CodeBlock JSON | ✓ | ✓ | ✓ | code tokens |
-| SideNav active | ✓ | ✓ | ✓ | no pill glow |
-| Focus ring on accent btn | ✓ | ✓ | ✓ | offset required |
+**Q: Why not default to system?**  
+A: Predictable docs, demos, and support screenshots. Users can choose System.
 
-Sign-off requires screenshots attached to the Phase 5 exit review PR, not informal Slack images.
+**Q: Does hc imply dark?**  
+A: No. `hc` is its own theme map optimized for contrast.
 
+**Q: Why is the sidebar dark in light mode?**  
+A: Ash & Lime product chrome — dark rail + lime active against light ops canvas.
+
+**Q: Where did teal / Geist go?**  
+A: Superseded 2026-09-10 by Ash & Lime (`#D9FF3F`).
 
 ---
 
-## 34. FAQ
+## 31. Document control
 
-**Q: Why not default to system appearance?**  
-A: Jobinn’s product default is light for predictable docs, demos, and support screenshots. Users who want system follow can choose System explicitly; we still honor OS contrast hints when contrast preference is unset.
-
-**Q: Can features ship a one-off dark stylesheet?**  
-A: No. That forks the system. Remap semantics or request a new semantic token.
-
-**Q: Does high contrast imply dark?**  
-A: No. Contrast is orthogonal. Users may want light + more contrast for glare environments or dark + more contrast for low vision.
-
-**Q: Where does theme live relative to SSR auth?**  
-A: Theme cookie is independent of session cookie. Unauthenticated login pages still boot theme to avoid flash.
-
-**Q: How do we test flash prevention?**  
-A: Playwright hard navigation with dark cookie asserting computed background token before timeout; video optional in CI nightly.
-
----
-
-## Extended considerations
-
-Theme work fails when teams treat dark mode as a filter and high contrast as a skin. Jobinn’s attribute-driven token sheets keep one React tree honest across light, dark, and more-contrast while the Next.js boot script (P2-09) eliminates FOUC. Reviewers should reject PRs that introduce component-local hex, `useEffect`-only theme application, or purple/glow aesthetics. Before Phase 6, run the verification matrix and contrast audit; without those, screen specs will freeze inaccessible color pairs. Account sync and enterprise forced themes remain extension points — do not block Phase 5 exit on them, but do not design tokens that make them impossible later.
+| Version | Date | Notes |
+|---------|------|-------|
+| 0.1 | 2026-09-09 | Ink & Signal; data-theme × data-contrast draft |
+| 1.0 | 2026-09-10 | **Ash & Lime** — next-themes; light\|dark\|hc; split shell; lime accent |

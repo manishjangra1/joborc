@@ -4,12 +4,13 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P5-02` |
 | **Phase** | 5 — Frontend Design System |
-| **Status** | Draft complete — Wave A |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md) ADR-VIS-001; [`01-design-tokens.md`](./01-design-tokens.md); [`../../01-engineering/02-naming-conventions.md`](../../01-engineering/02-naming-conventions.md); [`../../00-product/03-customer-personas.md`](../../00-product/03-customer-personas.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) |
+| **Last updated** | 2026-09-10 |
+| **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002**; [`01-design-tokens.md`](./01-design-tokens.md); [`../../01-engineering/02-naming-conventions.md`](../../01-engineering/02-naming-conventions.md); [`../../00-product/03-customer-personas.md`](../../00-product/03-customer-personas.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) |
 | **Blocks** | `@jobinn/ui` text styles; Phase 6 page type hierarchy |
-| **Package** | `@jobinn/tokens` (font stacks + text roles) consumed by `@jobinn/ui` |
+| **Package** | `@jobinn/tokens` (font stacks + text roles) consumed by Tailwind / shadcn / `@jobinn/ui` |
+| **Supersedes** | Geist Sans + IBM Plex Mono (Ink & Signal); prior “ban Inter as primary” rule for this system |
 
 ---
 
@@ -17,7 +18,9 @@
 
 This document freezes Jobinn’s **type system**: font selection, role scale, weights, line-heights, and numeric treatment for operational metrics.
 
-Typography must signal **developer-infrastructure clarity** under Ink & Signal — expressive enough to pass the brand test (first viewport still feels like Jobinn if chrome is removed from marketing surfaces later), yet calm enough for all-day job list scanning by P2 Backend Engineers and P5 SREs.
+Typography must signal **developer-infrastructure clarity** under **Ash & Lime** — calm enough for all-day job list scanning by P2 Backend Engineers and P5 SREs, precise enough for enterprise infra SaaS demos (Stripe / Vercel / Linear / GitHub / Notion / Supabase feel).
+
+**MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Use tokens, config, theme, i18n, API clients, reusable components, and typed models only. Font families and sizes come from `--jobinn-font-*` / `--jobinn-text-*` (or Tailwind theme mapped to those vars) — never from ad-hoc `fontFamily` / `fontSize` literals in feature code.
 
 **Documentation only.** No React components. Token **names** and scale tables are normative.
 
@@ -27,12 +30,13 @@ Typography must signal **developer-infrastructure clarity** under Ink & Signal �
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| TY-G1 | Purposeful pairing — not Inter/Roboto/Arial/system-only as hero | Selected fonts + ADR |
+| TY-G1 | Purposeful pairing for Ash & Lime | Inter + JetBrains Mono locked via ADR |
 | TY-G2 | Distinct UI vs code voices | Sans for chrome; mono for IDs, payloads, CLI echoes |
 | TY-G3 | Tabular figures for metrics | Throughput, latency, counts align in columns |
 | TY-G4 | Tokenized roles only | `--jobinn-text-*` / `--jobinn-font-*` |
-| TY-G5 | Readable density for dashboards | Body ≥16px equivalent on default density |
+| TY-G5 | Readable density for dashboards | Body 16px default; Small 14; Caption 12 |
 | TY-G6 | License-clean for monorepo + web | Documented source |
+| TY-G7 | Explicit supersession of Geist/Plex | No regression to Ink & Signal type |
 
 ---
 
@@ -40,7 +44,7 @@ Typography must signal **developer-infrastructure clarity** under Ink & Signal �
 
 ### 3.1 In scope
 
-Font families, fallbacks, weights, size/line-height scale, letter-spacing, numeric variants, code/pre treatment, loading strategy, a11y.
+Font families, fallbacks, weights, size/line-height scale, letter-spacing, numeric variants, code/pre treatment, loading strategy, a11y, Tailwind fontFamily mapping.
 
 ### 3.2 Out of scope
 
@@ -54,42 +58,45 @@ Font families, fallbacks, weights, size/line-height scale, letter-spacing, numer
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| TY-R01 | UI sans ≠ Inter, Roboto, Arial, or system-ui as the **primary branded** face | P0 |
-| TY-R02 | Mono family required for job IDs, API keys (masked), JSON snippets, queue names when shown as code | P0 |
+| TY-R01 | UI sans = **Inter** with fallback `system-ui, sans-serif` (intentional redesign — supersedes prior Geist ban for this system) | P0 |
+| TY-R02 | Mono family = **JetBrains Mono** for job IDs, API keys (masked), JSON snippets, queue names when shown as code | P0 |
 | TY-R03 | Metrics and numeric tables use `tabular-nums` (and `lining-nums` where applicable) | P0 |
-| TY-R04 | Minimum body size 14px compact / 16px default; captions ≥12px | P0 |
+| TY-R04 | Normative scale: Display 48, H1 36, H2 30, H3 24, Title 20, Body 16, Small 14, Caption 12 | P0 |
 | TY-R05 | Line length guidance: prose ≤70ch; tables exempt | P1 |
 | TY-R06 | Font loading must not block app shell indefinitely (`font-display: swap`) | P0 |
-| TY-R07 | Weights limited: 400, 500, 600, (700 sparingly) | P0 |
+| TY-R07 | Weights limited: 400, 500, 600, 700 sparingly | P0 |
 | TY-R08 | No emoji in typographic status | P0 |
+| TY-R09 | Never hardcode font-family / font-size in components — tokens / theme only | P0 |
+| TY-R10 | Do not ship Geist Sans or IBM Plex Mono as primary product pairing | P0 |
 
 ---
 
 ## 5. Architecture
 
-### 5.1 Decision: Geist Sans + IBM Plex Mono (ADR-TY-001)
+### 5.1 Decision: Inter + JetBrains Mono (ADR-TY-001)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| **A. Geist Sans + IBM Plex Mono** | Geist is engineered for product UI (geometric clarity, modern infra feel); Plex Mono is highly readable for IDs/logs; pairing is distinctive vs Inter-default AI UI; both widely usable with clear licensing paths | Geist association with Vercel ecosystem (mitigate by Ink palette + Jobinn accent, not cloning Vercel marketing) | **Select** |
-| B. IBM Plex Sans + IBM Plex Mono | Cohesive family; excellent a11y reputation | Less “signal” distinctiveness; easier to look generic enterprise | Strong runner-up — reject for hero to keep sharper product edge |
-| C. Source Sans 3 + Source Code Pro | Open, neutral, readable | Soft/utilitarian; weaker brand memorability | Reject primary |
-| D. Inter + JetBrains Mono | Familiar DX | Inter is the AI-cliché default; fails TY-R01 spirit | **Reject** |
-| E. System stack only | Zero bytes | Fails brand test; inconsistent metrics | Reject as primary |
-| F. Display serif + sans | Editorial prestige | Conflicts with anti-cream-serif cliché; wrong for ops | **Reject** |
-| G. Recoleta / fancy display | Memorable | Unreadable in tables; non-infra | Reject |
+| **A. Inter + JetBrains Mono** | Inter is the industry standard for dense product UI (Linear/Vercel-adjacent discipline); excellent metrics & tabular support; JetBrains Mono is highly readable for IDs/logs; intentional redesign choice for Ash & Lime | Inter is common — mitigate with Ash palette + lime accent + mono craft, not lifestyle branding | **Select** |
+| B. Geist Sans + IBM Plex Mono | Previously locked under Ink & Signal | Superseded by redesign; Geist/Vercel association | **Supersede** |
+| C. IBM Plex Sans + IBM Plex Mono | Cohesive family; excellent a11y reputation | Less alignment with Ash & Lime redesign intent | Reject primary |
+| D. System stack only | Zero bytes | Inconsistent metrics; weak brand coherence | Reject as primary |
+| E. Display serif + sans | Editorial prestige | Conflicts with anti-cream-serif cliché; wrong for ops | **Reject** |
+| F. Recoleta / fancy display | Memorable | Unreadable in tables; non-infra | Reject |
 
-**Selected: Geist Sans (UI) + IBM Plex Mono (code/metrics mono).**
+**Selected: Inter (UI) + JetBrains Mono (code/metrics mono).**
 
-**Rationale:** Jobinn’s feel targets (Stripe Dashboard, Linear, GitHub, Vercel, Raycast) share **precision sans + respected mono**, not lifestyle serif. Geist gives purposeful, contemporary UI texture without Inter sameness. IBM Plex Mono outperforms generic monos for long job IDs and log lines — critical for P2/P5 trust loops (enqueue → see job → diagnose).
+**Rationale:** Jobinn’s feel targets (Stripe Dashboard, Vercel, Linear, GitHub, Notion, Supabase) share **precision sans + respected mono**, not lifestyle serif. Inter delivers purposeful, contemporary UI texture at enterprise density. JetBrains Mono outperforms generic monos for long job IDs and log lines — critical for P2/P5 trust loops (enqueue → see job → diagnose).
 
-### 5.2 Decision: role-based type scale, not strict modular type for every pixel (ADR-TY-002)
+**Note on prior Inter ban:** Under Ink & Signal, Inter was rejected as “AI-cliché default.” **ADR-VIS-002 intentionally reverses that for typography** while keeping anti-purple / anti-cream / anti-broadsheet / anti-glow rules. Differentiation now comes from Ash & Lime color + layout discipline, not from avoiding Inter.
+
+### 5.2 Decision: role-based type scale (ADR-TY-002)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Strict 1.25 modular scale everywhere | Mathematical purity | Awkward table densities | Reject sole |
-| **Named roles mapped to sizes** | Matches components; Stripe-like practicality | Need discipline | **Select** |
-| Per-component ad hoc px | Fast | Chaos | Reject |
+| Strict modular scale everywhere | Mathematical purity | Awkward table densities | Reject sole |
+| **Named roles mapped to fixed sizes** | Matches components; dashboard practicality | Need discipline | **Select** |
+| Per-component ad hoc px | Fast | Chaos; violates no-hardcode rule | Reject |
 
 ### 5.3 Decision: tabular nums as default on metric & table cells (ADR-TY-003)
 
@@ -115,7 +122,8 @@ packages/ui/src/
     └── Heading.tsx
 
 apps/dashboard/
-└── (font loading via next/font or equivalent — implementation phase)
+├── tailwind.config.ts          # fontFamily.sans/mono → var(--jobinn-font-*)
+└── (font loading via next/font — implementation phase)
 ```
 
 ---
@@ -125,8 +133,8 @@ apps/dashboard/
 ```mermaid
 flowchart TB
   Tokens[Font tokens]
-  Tokens --> Text[Text role=body|caption|...]
-  Tokens --> Heading[Heading level]
+  Tokens --> Text[Text role=body|small|caption|...]
+  Tokens --> Heading[Heading display|h1|h2|h3|title]
   Tokens --> Code[Code / Mono]
   Tokens --> Metric[MetricValue tabular]
   Text --> Patterns[EmptyState, FormLabel]
@@ -135,7 +143,7 @@ flowchart TB
   Metric --> Stats[QueueDepth, Latency]
 ```
 
-Phase 6 pages compose these; they do not invent new font families.
+Phase 6 pages compose these; they do not invent new font families or sizes.
 
 ---
 
@@ -148,9 +156,9 @@ sequenceDiagram
   participant CSS as @jobinn/tokens
   participant UI as Text / Code
 
-  Layout->>Font: load Geist + Plex Mono
+  Layout->>Font: load Inter + JetBrains Mono
   Font-->>CSS: set --jobinn-font-sans / mono
-  UI->>CSS: var(--jobinn-text-body)
+  UI->>CSS: var(--jobinn-text-body-size)
   Note over UI: MetricValue sets font-variant-numeric: tabular-nums
 ```
 
@@ -160,10 +168,13 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  display[display] --> title[title]
-  title --> body[body]
-  body --> bodySm[body-sm]
-  bodySm --> caption[caption]
+  display[display 48] --> h1[h1 36]
+  h1 --> h2[h2 30]
+  h2 --> h3[h3 24]
+  h3 --> title[title 20]
+  title --> body[body 16]
+  body --> small[small 14]
+  small --> caption[caption 12]
   body --> code[code]
   body --> metric[metric / tabular]
 ```
@@ -183,16 +194,15 @@ export type FontFamilyToken = "sans" | "mono";
 
 export type TextRole =
   | "display"
+  | "h1"
+  | "h2"
+  | "h3"
   | "title"
-  | "subtitle"
   | "body"
-  | "body-sm"
+  | "small"
   | "caption"
-  | "overline"
   | "code"
-  | "code-sm"
-  | "metric"
-  | "metric-lg";
+  | "metric";
 
 export type FontWeightToken = "regular" | "medium" | "semibold" | "bold";
 
@@ -206,8 +216,8 @@ export interface TextStyleContract {
 
 /** Pseudocode primitive */
 export interface TextProps extends TextStyleContract {
-  as?: "p" | "span" | "div" | "label" | "li";
-  tone?: "default" | "muted" | "subtle" | "inverse" | "accent" | "danger";
+  as?: "p" | "span" | "div" | "label" | "li" | "h1" | "h2" | "h3";
+  tone?: "default" | "secondary" | "muted" | "inverse" | "brand" | "danger";
 }
 ```
 
@@ -219,13 +229,11 @@ export interface TextProps extends TextStyleContract {
 
 ```text
 --jobinn-font-sans:
-  "Geist Sans", "GeistSans", ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
+  "Inter", system-ui, sans-serif;
 
 --jobinn-font-mono:
-  "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 ```
-
-Note: Arial appears **only** as deep fallback, never as designed primary.
 
 ### 12.2 Weights
 
@@ -234,34 +242,33 @@ Note: Arial appears **only** as deep fallback, never as designed primary.
 | `--jobinn-font-weight-regular` | 400 | Body, captions |
 | `--jobinn-font-weight-medium` | 500 | Labels, table headers |
 | `--jobinn-font-weight-semibold` | 600 | Titles, key CTAs |
-| `--jobinn-font-weight-bold` | 700 | Rare emphasis (marketing subset / alerts) |
+| `--jobinn-font-weight-bold` | 700 | Sparingly — rare emphasis / alerts |
 
-Avoid 300 light for UI chrome (contrast/legibility risk on slate).
+Avoid 300 light for UI chrome (contrast/legibility risk).
 
-### 12.3 Role scale (default density)
+### 12.3 Role scale (normative — Ash & Lime)
 
 | Role | Token | Size | Line-height | Weight default | Family | Tracking |
 |------|-------|------|-------------|----------------|--------|----------|
-| display | `--jobinn-text-display` | 32px / 2rem | 1.25 | semibold | sans | -0.02em |
-| title | `--jobinn-text-title` | 24px / 1.5rem | 1.3 | semibold | sans | -0.015em |
-| subtitle | `--jobinn-text-subtitle` | 18px / 1.125rem | 1.4 | medium | sans | -0.01em |
-| body | `--jobinn-text-body` | 16px / 1rem | 1.5 | regular | sans | 0 |
-| body-sm | `--jobinn-text-body-sm` | 14px / 0.875rem | 1.45 | regular | sans | 0 |
-| caption | `--jobinn-text-caption` | 12px / 0.75rem | 1.4 | regular | sans | +0.01em |
-| overline | `--jobinn-text-overline` | 11px / 0.6875rem | 1.3 | medium | sans | +0.06em |
-| code | `--jobinn-text-code` | 13px / 0.8125rem | 1.45 | regular | mono | 0 |
-| code-sm | `--jobinn-text-code-sm` | 12px / 0.75rem | 1.4 | regular | mono | 0 |
-| metric | `--jobinn-text-metric` | 14px / 0.875rem | 1.3 | medium | mono or sans+tabular | 0 |
-| metric-lg | `--jobinn-text-metric-lg` | 20px / 1.25rem | 1.2 | semibold | sans+tabular | -0.01em |
+| display | `--jobinn-text-display` | **48px** | 1.15 | semibold | sans | -0.02em |
+| h1 | `--jobinn-text-h1` | **36px** | 1.2 | semibold | sans | -0.02em |
+| h2 | `--jobinn-text-h2` | **30px** | 1.25 | semibold | sans | -0.015em |
+| h3 | `--jobinn-text-h3` | **24px** | 1.3 | semibold | sans | -0.01em |
+| title | `--jobinn-text-title` | **20px** | 1.35 | medium / semibold | sans | -0.01em |
+| body | `--jobinn-text-body` | **16px** | 1.5 | regular | sans | 0 |
+| small | `--jobinn-text-small` | **14px** | 1.45 | regular | sans | 0 |
+| caption | `--jobinn-text-caption` | **12px** | 1.4 | regular | sans | +0.01em |
+| code | `--jobinn-text-code` | 13–14px | 1.45 | regular | mono | 0 |
+| metric | `--jobinn-text-metric` | 14–20px | 1.2–1.3 | medium / semibold | sans+tabular or mono | 0 |
 
-Compact density (future): reduce body → 14px, title → 20px; tokens via density overlay — not Phase 6 pages inventing sizes.
+Compact density (future): may remap via density overlay — not Phase 6 inventing sizes.
 
 ### 12.4 Numeric & code rules
 
 | Context | Rule |
 |---------|------|
 | Queue depth, success rate, latency ms, attempt counts | `font-variant-numeric: tabular-nums;` token `--jobinn-font-variant-numeric-metric` |
-| Job UUIDs / ULID / API key prefixes | mono + `code` or `code-sm` |
+| Job UUIDs / ULID / API key prefixes | mono + `code` |
 | JSON payloads | mono; prefer soft wrap; never serif |
 | Prose help text | proportional nums OK |
 | Timestamps in tables | tabular nums; mono optional |
@@ -270,12 +277,32 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 
 ```css
 :root {
-  --jobinn-font-sans: "Geist Sans", "GeistSans", ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif;
-  --jobinn-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --jobinn-text-body-size: 1rem;
-  --jobinn-text-body-line: 1.5;
+  --jobinn-font-sans: "Inter", system-ui, sans-serif;
+  --jobinn-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --jobinn-text-display-size: 3rem;      /* 48px */
+  --jobinn-text-h1-size: 2.25rem;        /* 36px */
+  --jobinn-text-h2-size: 1.875rem;       /* 30px */
+  --jobinn-text-h3-size: 1.5rem;         /* 24px */
+  --jobinn-text-title-size: 1.25rem;     /* 20px */
+  --jobinn-text-body-size: 1rem;         /* 16px */
+  --jobinn-text-small-size: 0.875rem;    /* 14px */
+  --jobinn-text-caption-size: 0.75rem;   /* 12px */
   --jobinn-font-variant-numeric-metric: tabular-nums lining-nums;
 }
+```
+
+### 12.6 Tailwind mapping
+
+```ts
+fontFamily: {
+  sans: ["var(--jobinn-font-sans)"],
+  mono: ["var(--jobinn-font-mono)"],
+},
+fontSize: {
+  display: ["var(--jobinn-text-display-size)", { lineHeight: "var(--jobinn-text-display-line)" }],
+  h1: ["var(--jobinn-text-h1-size)", { lineHeight: "var(--jobinn-text-h1-line)" }],
+  // … all roles via vars — never raw px in config as second SoT
+},
 ```
 
 ---
@@ -290,9 +317,10 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 
 | Topic | Note |
 |-------|------|
-| API keys display | Mono + masking pattern; never style that encourages full-key screenshots in docs themes |
+| API keys display | Mono + masking pattern; never style that encourages full-key screenshots |
 | User-generated fonts | Not supported MVP |
 | Ligatures in mono IDs | Prefer `font-variant-ligatures: none` on job IDs to avoid `fi`-like confusion |
+| Labels / copy | i18n only — never hardcode user-facing strings in typography components |
 
 ---
 
@@ -301,7 +329,7 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 | Rule | Detail |
 |------|--------|
 | Subset | Latin + digits + common punctuation; add glyphs if i18n expands |
-| `next/font` (dashboard) | Self-host; preloads for sans+mono |
+| `next/font` (dashboard) | Self-host Inter + JetBrains Mono; preloads for sans+mono |
 | Weight subset | Ship 400/500/600 primarily; bold optional |
 | FOIT/FOUT | `display: swap`; keep fallback metrics close to reduce layout shift |
 | Critical path | Do not block SSE/shell on font network beyond preload |
@@ -314,9 +342,10 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 |------|-------|
 | Visual | Role gallery in Storybook |
 | Tabular | Metric column alignment screenshot |
-| Fallbacks | With fonts blocked, UI remains usable |
+| Fallbacks | With fonts blocked, UI remains usable (system-ui) |
 | A11y | Resize to 200%; no clipped labels on primitives |
-| Lint | No raw `font-family: Inter` in repo UI |
+| Lint | No raw `font-family: Geist` / ad-hoc sizes in feature UI |
+| Scale | Computed sizes match Display 48 … Caption 12 |
 
 ---
 
@@ -333,9 +362,10 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 
 1. Add font files / `next/font` wiring plan in dashboard scaffold notes.  
 2. Define CSS vars in `@jobinn/tokens`.  
-3. Implement `Text`, `Heading`, `Code`, `MetricValue` in `@jobinn/ui`.  
-4. Enforce tabular on table numeric cells.  
-5. Ban Inter/Roboto primary via lint.  
+3. Map Tailwind `fontFamily` / `fontSize` to vars.  
+4. Implement `Text`, `Heading`, `Code`, `MetricValue` in `@jobinn/ui`.  
+5. Enforce tabular on table numeric cells.  
+6. Ban Geist/Plex primary and ad-hoc font sizes via lint.  
 
 ---
 
@@ -347,9 +377,10 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 | Semibold for section titles | Bold entire paragraphs |
 | Mono for identifiers | Mono for all body copy |
 | Muted caption for secondary meta | Tiny low-contrast gray on gray |
-| Consistent title → body hierarchy | Random 15/17/19px one-offs |
+| Consistent display → h1 → … → caption hierarchy | Random 15/17/19px one-offs |
+| i18n for all labels | Hardcoded English strings in components |
 
-**Persona notes:** P1 Indie Hacker benefits from clear title/body on empty states (Phase 6). P5 SRE benefits from tabular metrics and mono IDs. P6 CTO demos should show polished title hierarchy without decorative serif.
+**Persona notes:** P1 Indie Hacker benefits from clear title/body on empty states (Phase 6). P5 SRE benefits from tabular metrics and mono IDs. P6 CTO demos should show polished hierarchy without decorative serif.
 
 ---
 
@@ -357,8 +388,8 @@ Compact density (future): reduce body → 14px, title → 20px; tokens via densi
 
 | Family | Planned source | Notes |
 |--------|----------------|-------|
-| Geist Sans | Official Geist distribution compatible with project license | Verify SIL/ownership at scaffold time; pin version |
-| IBM Plex Mono | IBM Plex (OFL) | Standard OFL attribution in `/licenses` or package NOTICE |
+| Inter | Official Inter (OFL) | Pin version; self-host |
+| JetBrains Mono | JetBrains Mono (OFL) | Standard OFL attribution in `/licenses` or package NOTICE |
 
 Do not hotlink fonts from third-party CDNs in production dashboard (privacy + availability).
 
@@ -366,30 +397,40 @@ Do not hotlink fonts from third-party CDNs in production dashboard (privacy + av
 
 ## 21. Anti-patterns
 
-- Inter as “temporary” primary that ships to prod  
+- Ad-hoc `font-size: 15px` / `fontFamily: "…"` in feature components  
+- Reintroducing Geist Sans or IBM Plex Mono as primary pairing  
 - Mixed three+ unrelated families  
 - Uppercase overline spam across the UI  
 - Letter-spacing >0.08em on body  
-- Fake code in sans with “hacker” green glow text  
+- Fake code in sans with “hacker” green/lime glow text  
 - Emoji bullets as typography  
+- Serif editorial headlines on cream  
 
 ---
 
 ## 22. Review Checklist
 
-- [x] ADR-TY-001 Geist + IBM Plex Mono with alternatives table  
-- [x] Explicit rejection of Inter/Roboto/Arial/system-only hero  
-- [x] Role scale with size/line-height/weight  
-- [x] Tabular nums requirement for metrics  
-- [x] Token names `--jobinn-font-*` / `--jobinn-text-*`  
-- [x] Interfaces / TextRole pseudocode  
-- [x] Database N/A; Events N/A  
-- [x] Security / performance / testing / future / order  
-- [x] Persona citations  
-- [x] Checklist `- [ ]`  
+- [ ] ADR-TY-001 Inter + JetBrains Mono with alternatives table  
+- [ ] Explicit supersession of Geist + IBM Plex Mono  
+- [ ] Role scale with sizes Display 48 … Caption 12  
+- [ ] Tabular nums requirement for metrics  
+- [ ] Token names `--jobinn-font-*` / `--jobinn-text-*`  
+- [ ] MOST IMPORTANT RULE (no hardcoding) stated  
+- [ ] Interfaces / TextRole pseudocode  
+- [ ] Tailwind mapping documented  
+- [ ] Database N/A; Events N/A  
+- [ ] Security / performance / testing / future / order  
+- [ ] Persona citations  
+- [ ] Checklist `- [ ]`  
 
 ---
 
+## 23. Document control
+
+| Version | Date | Notes |
+|---------|------|-------|
+| 0.1 | 2026-09-09 | Typography locked for Ink & Signal (Geist + Plex Mono) |
+| 0.2 | 2026-09-10 | **Redesign:** Inter + JetBrains Mono; scale Display→Caption; supersedes Geist |
 
 ---
 
@@ -399,20 +440,19 @@ These are **non-page** bindings showing how roles attach to Jobinn domains. Phas
 
 | UI location (conceptual) | Role | Family | Notes |
 |--------------------------|------|--------|-------|
-| App name in shell | title or subtitle | sans | Brand signal; not overpowering display on every view |
-| Jobs table header | body-sm / medium | sans | |
-| Job id cell | code-sm | mono | Ligatures off |
+| App name in shell | title or h3 | sans | Brand signal; not display on every view |
+| Jobs table header | small / medium | sans | |
+| Job id cell | code | mono | Ligatures off |
 | Queue depth metric | metric | tabular | |
-| Latency p95 widget | metric-lg | tabular | |
-| API key prefix `jobinn_…` | code | mono | Mask remainder |
-| Empty state headline | title | sans | |
+| Latency p95 widget | metric (larger) | tabular | |
+| API key prefix | code | mono | Mask remainder; never hardcode sample keys in components |
+| Empty state headline | h2 / title | sans | Copy from i18n |
 | Empty state body | body | sans | |
-| Form label | body-sm / medium | sans | |
+| Form label | small / medium | sans | |
 | Helper text | caption | sans | muted tone |
 | JSON payload viewer | code | mono | |
-| Toast title | body-sm / semibold | sans | |
-| Modal title | title | sans | |
-| Overline “PROJECT” | overline | sans | Use sparingly |
+| Toast title | small / semibold | sans | |
+| Modal title | title / h3 | sans | |
 
 ---
 
@@ -420,15 +460,14 @@ These are **non-page** bindings showing how roles attach to Jobinn domains. Phas
 
 | Role | Letter-spacing | Rationale |
 |------|----------------|-----------|
-| display | -0.02em | Large sizes need tightening |
-| title | -0.015em | |
-| subtitle | -0.01em | |
-| body / body-sm | 0 | Readability |
-| caption | +0.01em | Small caps clarity |
-| overline | +0.06em | Section markers; don’t overuse |
+| display / h1 | -0.02em | Large sizes need tightening |
+| h2 / h3 | -0.015em … -0.01em | |
+| title | -0.01em | |
+| body / small | 0 | Readability |
+| caption | +0.01em | Small size clarity |
 | mono | 0 | IDs must not shift |
 
-**Paragraph spacing:** adjacent body blocks use `--jobinn-space-3` or `--jobinn-space-4`, not CSS `margin: 1em` ad hoc.
+**Paragraph spacing:** adjacent body blocks use allowlisted space tokens (`--jobinn-space-12` / `--jobinn-space-16`), not CSS `margin: 1em` ad hoc.
 
 ---
 
@@ -450,18 +489,16 @@ Identifiers = job IDs, worker IDs, API key prefixes, idempotency keys. Metrics =
 sequenceDiagram
   participant Browser
   participant Next as Next.js layout
-  participant Sans as Geist files
-  participant Mono as Plex Mono files
+  participant Sans as Inter files
+  participant Mono as JetBrains Mono files
 
   Next->>Browser: preload sans 400/500/600
   Next->>Browser: preload mono 400/500
   Browser->>Sans: fetch
   Browser->>Mono: fetch
-  Note over Browser: fallback metrics approximate to reduce CLS
+  Note over Browser: fallback system-ui approximates to reduce CLS
   Browser->>Browser: swap to final faces
 ```
-
-**Fallback metric tuning (implementation):** choose system fallbacks with similar x-height where possible; accept minor CLS over FOIT blank text.
 
 ---
 
@@ -472,7 +509,8 @@ sequenceDiagram
 | No emoji status | Use icons + caption text |
 | Sentence case for titles | Prefer sentence case over Title Case Spam |
 | Truncation | Mono IDs truncate middle when needed (`abc…xyz`) |
-| Localization later | Roles remain; avoid embedding text in font files |
+| Localization | Roles remain; all labels via i18n |
+| Routes / API | Never embedded in typography components |
 
 ---
 
@@ -481,39 +519,37 @@ sequenceDiagram
 | Target | What we borrow | What we skip |
 |--------|----------------|--------------|
 | Stripe | Clear hierarchy, restrained weights | Their exact faces |
-| Linear | Tight UI sans discipline | Issue-tracker display quirks |
+| Vercel | Infra sans discipline, mono craft | Marketing lockups; Geist as requirement |
+| Linear | Tight UI sans density | Issue-tracker display quirks |
 | GitHub | Readable mono for SHAs analog | Primer tokens |
-| Vercel | Geist family familiarity for infra | Marketing black void type lockups |
-| Raycast | Dense caption/mono mix | Extension store styling |
+| Notion | Content hierarchy calm | Consumer editor chrome |
+| Supabase | Console-readable density | Exact brand type |
 
 ---
 
 ## 30. Accessibility typography checklist
 
-- [x] Body contrast meets color doc pairs  
-- [x] Zoom 200% does not clip `MetricValue`  
-- [x] Line-height ≥1.4 for body roles  
-- [x] Focus order not tied to animated type  
-- [x] `lang` attribute left to app; fonts support Latin MVP  
-- [x] User agent minimum font size respected (avoid px lock fights)  
+- [ ] Body contrast meets color doc pairs  
+- [ ] Zoom 200% does not clip `MetricValue`  
+- [ ] Line-height ≥1.4 for body roles  
+- [ ] Focus order not tied to animated type  
+- [ ] `lang` attribute left to app; fonts support Latin MVP  
+- [ ] User agent minimum font size respected  
 
 ---
 
 ## 31. Rejection gallery (do not ship)
 
-1. Inter + blue-purple gradient headline on cream.  
-2. Serif display “Jobinn” with terracotta underline.  
+1. Purple gradient headline on cream with serif display.  
+2. Geist primary + teal accent regression (Ink & Signal).  
 3. All-caps body paragraphs.  
-4. Job IDs in Comic Sans / decorative scripts.  
-5. Three font families on one jobs row.
-
-
+4. Job IDs in decorative scripts.  
+5. Three font families on one jobs row.  
+6. Hardcoded `style={{ fontSize: 17 }}` in a feature.
 
 ---
 
 ## 32. Tabular metrics deep dive
-
-Operational dashboards fail when digits dance. Jobinn requires:
 
 | Element | Spec |
 |---------|------|
@@ -521,7 +557,7 @@ Operational dashboards fail when digits dance. Jobinn requires:
 | Mono metrics | Optional for latency strings `12.4ms` — still tabular |
 | Units | Same family as number; muted caption weight for unit suffix OK |
 | Alignment | Right-align numeric columns in tables |
-| Empty | Use en-dash `–` not `n/a` emoji |
+| Empty | Use en-dash `–` not emoji |
 
 ### 32.1 Sample metric column (conceptual)
 
@@ -532,25 +568,14 @@ Operational dashboards fail when digits dance. Jobinn requires:
  12,004      27  210ms
 ```
 
-Proportional nums would misalign thousands separators — hence the rule.
-
 ### 32.2 Job ID truncation pattern
 
-Prefer middle truncation with mono:
-
-`01HZX9…K3Q8`  
-
-Never truncate only the start (loses uniqueness perception). Tooltip / copy shows full id.
+Prefer middle truncation with mono: `01HZX9…K3Q8`  
+Never truncate only the start. Tooltip / copy shows full id.
 
 ### 32.3 Weight discipline in tables
 
 Headers: medium. Cells: regular. Status badges: medium caption. Do not bold entire rows on hover.
-
-### 32.4 Multilingual outlook
-
-Geist + Plex Mono Latin MVP. When CJK lands, keep roles; consider Noto Sans as additional stack entry **after** ADR — do not silently replace Geist globally.
-
-
 
 ---
 
@@ -558,46 +583,14 @@ Geist + Plex Mono Latin MVP. When CJK lands, keep roles; consider Noto Sans as a
 
 | ID | Acceptance |
 |----|------------|
-| TY-AT-01 | Computed `font-family` on body contains Geist before Arial |
-| TY-AT-02 | Job id cells use mono stack |
+| TY-AT-01 | Computed `font-family` on body contains Inter before generic sans |
+| TY-AT-02 | Job id cells use JetBrains Mono stack |
 | TY-AT-03 | Metric cells have tabular-nums |
-| TY-AT-04 | No Inter `@font-face` in dashboard bundle |
-| TY-AT-05 | Caption ≥12px |
+| TY-AT-04 | No Geist `@font-face` as primary UI in dashboard bundle |
+| TY-AT-05 | Caption = 12px; Body = 16px; Display = 48px |
 | TY-AT-06 | Reduced motion does not affect font loading |
+| TY-AT-07 | No hardcoded font-size in `packages/ui` features |
 
 ### 33.1 Pairing rationale recap (executive)
 
-Geist Sans gives Jobinn a contemporary infra product voice without the Inter sameness that plagues AI SaaS templates. IBM Plex Mono gives trustworthy identifiers and logs for engineers who live in the jobs table. Together with Ink neutrals and Signal teal, typography completes a brand that can sit beside Stripe/GitHub/Vercel dashboards without impersonating them.
-
-### 33.2 Long-form documentation sites
-
-Docs.jobinn (future) may use the same pairing for coherence. Blog posts may allow slightly larger display sizes but must not introduce serif cliché themes.
-
-
-
----
-
-## Appendix — Cross-references & glossary (shared)
-
-| Term | Meaning |
-|------|---------|
-| Ink & Signal | Locked visual direction (ADR-VIS-001) |
-| Primitive | Raw scale token (ink-500, space-4) |
-| Semantic | Intent token (color-bg, text-body) |
-| Component token | Slot for a primitive widget (button-primary-bg) |
-| Presence / Hierarchy / Feedback | Motion roles |
-| SSE highlight | One-shot live update affordance |
-| HC | High-contrast theme mode `data-theme=hc` |
-| `@jobinn/tokens` | Token package |
-| `@jobinn/ui` | UI package consuming tokens only |
-
-**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02` (`--jobinn-*`); Phase 1 folders `JOBINN-P1-03`; Phase 2 dashboard `JOBINN-P2-09` (Next.js, SSE, session, `@jobinn/ui`); job states `JOBINN-P3-04`.
-
-**Phase 6 block:** Do not author `docs/05-frontend/pages/*` until Wave A exit criteria are green.
-
-
-## 23. Document control
-
-| Version | Date | Notes |
-|---------|------|-------|
-| 0.1 | 2026-09-09 | Typography locked for Ink & Signal |
+Inter gives Jobinn a contemporary infra product voice aligned with Stripe/Linear/Vercel dashboard discipline. JetBrains Mono gives trustworthy identifiers and logs for engineers who live in the jobs table. Together with Ash neutrals and Lime accent, typography completes a brand that can sit beside enterprise infra consoles without impersonating them — and without regressing to Ink & Signal.

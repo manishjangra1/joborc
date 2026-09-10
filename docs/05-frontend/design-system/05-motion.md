@@ -1,27 +1,29 @@
-# Motion — Jobinn
+# Motion — Jobinn (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P5-05` |
 | **Phase** | 5 — Frontend Design System |
-| **Status** | Draft complete — Wave A |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md); [`01-design-tokens.md`](./01-design-tokens.md); [`03-colors.md`](./03-colors.md); [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) SSE; Phase 0 personas |
-| **Blocks** | Interactive primitive behavior; Phase 6 live job UX copy |
+| **Last updated** | 2026-09-10 |
+| **Supersedes** | Ink & Signal / teal / Geist motion guidance (2026-09-09 drafts) |
+| **Depends on** | [`00-index.md`](./00-index.md); [`01-design-tokens.md`](./01-design-tokens.md); [`03-colors.md`](./03-colors.md); [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md); [`09-accessibility-rules.md`](./09-accessibility-rules.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) SSE |
+| **Blocks** | Interactive primitive behavior; Phase 6 live job UX |
 | **Package** | `@jobinn/tokens` (durations/easing) + `@jobinn/ui` (motion primitives) |
+| **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · **Framer Motion** · next-themes · CSS variables |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **motion principles**: intentional, sparse animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
+This document freezes Jobinn’s **Ash & Lime** motion principles: **subtle, fast, professional** animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
 
-Feel targets (Linear quiet transitions, Stripe trustworthy feedback, Raycast focus snap) inform discipline. **No glow pulses, no emoji bursts, no decorative parallax.**
+Allowed motion vocabulary: **hover elevation**, **fade**, **scale**, **slide**. Brand accent `#D9FF3F` may tint live highlights via semantic tokens — **never** as glow pulses or neon bloom as primary feedback.
 
-Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**, especially for P2/P5 operators watching queues.
+Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**.
 
-**Documentation only.** Durations, easing token **names**, and behavioral rules are normative. No React animation library implementation code.
+**Documentation only.** Durations, easing token names, and behavioral rules are normative. No React implementation code in this file.
 
 ---
 
@@ -29,12 +31,13 @@ Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| MO-G1 | Exactly **three** primary motion roles | Presence, hierarchy, feedback |
+| MO-G1 | Three primary motion roles | Presence, hierarchy, feedback |
 | MO-G2 | Tokenized duration + easing | `--jobinn-motion-*` |
 | MO-G3 | First-class `prefers-reduced-motion` | Essential feedback remains without motion |
-| MO-G4 | SSE updates subtle | No full-row flash loops |
-| MO-G5 | Performance-safe | Transform/opacity preferred |
-| MO-G6 | Persona-safe | SRE HC + reduced motion respected |
+| MO-G4 | SSE updates subtle | One-shot highlight; no flash loops |
+| MO-G5 | Performance-safe | Prefer `transform` / `opacity` |
+| MO-G6 | Framer Motion for intentional presence/hierarchy only | Not decorative noise |
+| MO-G7 | Persona-safe | SRE HC + reduced motion respected |
 
 ---
 
@@ -42,13 +45,13 @@ Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../
 
 ### 3.1 In scope
 
-Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update patterns, focus/keyboard motion, loading skeletons, toast enter/exit, forbidden patterns.
+Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update patterns, Framer Motion allowlist, hover elevation, focus/keyboard motion, skeletons, toasts, forbidden patterns.
 
 ### 3.2 Out of scope
 
 - Lottie marketing illustrations  
-- Page transition choreography catalogs for every Phase 6 route (pages may cite these roles)  
-- Gesture physics for mobile native  
+- Per-route page transition catalogs (Phase 6 may cite roles)  
+- Native mobile gesture physics  
 
 ---
 
@@ -59,11 +62,13 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 | MO-R01 | Ship ≥2–3 intentional motion roles; document all three | P0 |
 | MO-R02 | Honor `prefers-reduced-motion: reduce` globally | P0 |
 | MO-R03 | SSE row/status updates ≤ one subtle highlight cycle; no infinite pulse | P0 |
-| MO-R04 | No glow/bloom as primary feedback | P0 |
+| MO-R04 | No glow/bloom pulses as primary feedback | P0 |
 | MO-R05 | Durations from token scale only | P0 |
-| MO-R06 | Interruptible / cancellable transitions on navigation | P1 |
-| MO-R07 | Live regions announce critical status changes independently of motion | P0 |
-| MO-R08 | Spinners allowed for indeterminate **running**; static icon when reduced-motion | P0 |
+| MO-R06 | Allowed patterns: hover elevation, fade, scale, slide | P0 |
+| MO-R07 | Framer Motion allowed for intentional presence/hierarchy; CSS preferred for micro feedback | P0 |
+| MO-R08 | Live regions announce critical status independently of motion | P0 |
+| MO-R09 | Spinners allowed for indeterminate running; static icon when reduced-motion | P0 |
+| MO-R10 | Interruptible / cancellable transitions on navigation | P1 |
 
 ---
 
@@ -73,31 +78,46 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 
 | Role | Purpose | Examples |
 |------|---------|----------|
-| **Presence** | Soften enter/exit of ephemeral UI so elements don’t pop harshly | Dropdown open, toast in, modal backdrop fade |
-| **Hierarchy** | Direct attention to structural change | Expanding job attempt row; accordion; command palette snap |
-| **Feedback** | Confirm user or system action | Button press, copy API key success, SSE status tick |
+| **Presence** | Soften enter/exit of ephemeral UI | Dropdown open, toast in, modal fade, Framer enter |
+| **Hierarchy** | Direct attention to structural change | Expanding attempt row; accordion; command palette snap; sidebar collapse |
+| **Feedback** | Confirm user or system action | Button press, hover elevation, copy success, SSE status tick |
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Motion everywhere | “Delight” | Noise; ops fatigue | Reject |
-| Zero motion | Safe | Feels dead vs Linear/Raycast bar | Reject |
-| **Three named roles** | Reviewable; matches product craft rules | Requires discipline | **Select** |
+| Motion everywhere | “Delight” | Ops fatigue | Reject |
+| Zero motion | Safe | Feels dead | Reject |
+| **Three named roles** | Reviewable; craft discipline | Requires restraint | **Select** |
 
-### 5.2 Decision: CSS-first, library optional (ADR-MO-002)
+### 5.2 Decision: CSS-first + Framer Motion for intentional presence (ADR-MO-002)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Framer Motion everywhere | Rich API | Bundle; RSC friction | Reject default |
-| **CSS transitions/keyframes + small JS for orchestration** | Fast; token-friendly | Complex sequences harder | **Select MVP** |
-| React Spring | Physics | Overkill | Reject MVP |
+| Framer Motion everywhere | Rich API | Bundle; RSC friction; easy overuse | Reject default |
+| CSS only | Fast; token-friendly | Complex sequences harder | Incomplete |
+| **CSS for micro feedback + Framer for intentional presence/hierarchy** | Best of both; matches Ash & Lime craft | Discipline required | **Select** |
+| React Spring / GSAP | Physics / timeline | Overkill | Reject |
+
+**Framer Motion allowlist (normative):**
+
+| Use | Allowed? |
+|-----|----------|
+| Modal / drawer / command palette enter-exit | Yes (presence) |
+| Accordion / disclosure height + opacity | Yes (hierarchy) |
+| Page section staggered enter (marketing landing only) | Yes, restrained |
+| Button hover / press | Prefer CSS |
+| Table row SSE highlight | Prefer CSS one-shot |
+| Continuous glow / pulse loops | **Never** |
+| Layout thrash on large tables via Framer | **Never** |
 
 ### 5.3 Decision: SSE subtlety over theatrical realtime (ADR-MO-003)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Flash entire row every event | Impossible to miss | Exhausting; looks broken under high churn | Reject |
-| No visual change (cache only) | Calm | Users doubt liveness | Reject |
-| **One-shot background tint + status icon change + optional timestamp fade** | Linear-like trust | Needs debounce | **Select** |
+| Flash entire row every event | Impossible to miss | Exhausting under churn | Reject |
+| No visual change | Calm | Users doubt liveness | Reject |
+| **One-shot muted lime/ash tint + status icon/text change** | Trust without flash | Needs debounce | **Select** |
+
+Highlight uses semantic `--jobinn-color-accent-muted` (derived from `#D9FF3F`), not raw neon flash.
 
 ---
 
@@ -108,10 +128,11 @@ packages/tokens/src/primitives/motion.ts
 packages/tokens/src/semantic/motion.ts
 packages/tokens/src/css/*.css                 # duration/ease vars + reduced-motion overrides
 
-packages/ui/src/ (future)
+packages/ui/src/
 ├── primitives/Spinner.tsx
 ├── primitives/Skeleton.tsx
-└── patterns/LiveUpdateHighlight.tsx         # applies feedback role once
+├── motion/                                 # Framer wrappers (optional)
+└── patterns/LiveUpdateHighlight.tsx        # one-shot feedback
 ```
 
 ---
@@ -121,9 +142,11 @@ packages/ui/src/ (future)
 ```mermaid
 flowchart TB
   Tokens[motion tokens]
-  Tokens --> Presence[Presence: Toast Modal Menu]
-  Tokens --> Hierarchy[Hierarchy: Expand Disclosure Palette]
-  Tokens --> Feedback[Feedback: Button Press LiveHighlight]
+  Tokens --> CSS[CSS transitions]
+  Tokens --> FM[Framer Motion]
+  CSS --> Feedback[Feedback: hover press LiveHighlight]
+  FM --> Presence[Presence: Toast Modal Menu]
+  FM --> Hierarchy[Hierarchy: Expand Drawer Palette]
   Feedback --> SSE[SSE job.* merge]
   Presence --> A11y[reduced-motion variants]
   Hierarchy --> A11y
@@ -144,7 +167,7 @@ sequenceDiagram
   SSE-->>Cache: job.completed
   Cache-->>HL: status prop change
   HL->>HL: apply feedback highlight once (duration-normal)
-  Cache-->>LR: "Job succeeded" (if focused detail / user opted)
+  Cache-->>LR: "Job succeeded" (if detail / policy allows)
   Note over HL: reduced-motion → instant style swap, no keyframes
 ```
 
@@ -192,12 +215,11 @@ export interface MotionStyleContract {
   role: MotionRole;
   duration: MotionDurationToken;
   ease: MotionEaseToken;
-  /** when true, skip transform/opacity animation */
   reducedMotion?: boolean;
 }
 
-/** Pseudocode — apply one-shot highlight after SSE merge */
 export interface LiveUpdateHighlightApi {
+  /** One-shot highlight after SSE merge — never loop */
   pulse(target: { elementId: string }): void;
 }
 ```
@@ -211,10 +233,10 @@ export interface LiveUpdateHighlightApi {
 | Token | Value | Roles |
 |-------|-------|-------|
 | `--jobinn-motion-duration-instant` | `0ms` | Reduced / snap |
-| `--jobinn-motion-duration-fast` | `120ms` | Feedback micro (button, focus) |
-| `--jobinn-motion-duration-normal` | `200ms` | Presence menus; SSE highlight |
-| `--jobinn-motion-duration-slow` | `320ms` | Hierarchy expand; modal |
-| `--jobinn-motion-duration-skeleton` | `1200ms` | Skeleton shimmer loop period |
+| `--jobinn-motion-duration-fast` | `120ms` | Hover, press, focus micro |
+| `--jobinn-motion-duration-normal` | `200ms` | Presence menus; SSE highlight; fade/slide |
+| `--jobinn-motion-duration-slow` | `320ms` | Hierarchy expand; modal; sidebar |
+| `--jobinn-motion-duration-skeleton` | `1200ms` | Skeleton shimmer period |
 
 Do **not** add 600ms+ decorative delays.
 
@@ -223,11 +245,11 @@ Do **not** add 600ms+ decorative delays.
 | Token | Cubic-bezier | Use |
 |-------|--------------|-----|
 | `--jobinn-motion-ease-standard` | `cubic-bezier(0.2, 0.0, 0, 1.0)` | Default presence/feedback |
-| `--jobinn-motion-ease-emphasized` | `cubic-bezier(0.2, 0.0, 0, 1.0)` with slightly snappier perceived via duration | Hierarchy open |
+| `--jobinn-motion-ease-emphasized` | Same family; snappier via shorter duration | Hierarchy open |
 | `--jobinn-motion-ease-exit` | `cubic-bezier(0.4, 0.0, 1, 1)` | Exit opacity |
 | `--jobinn-motion-ease-linear` | `linear` | Determinate progress only |
 
-Avoid bouncy spring easings in MVP dashboard.
+Avoid bouncy spring easings in the dashboard MVP. Marketing landing may use restrained Framer springs for hero presence only.
 
 ### 12.3 Role recipes
 
@@ -237,25 +259,26 @@ Avoid bouncy spring easings in MVP dashboard.
 |---------|----------|----------|------|-------|
 | Menu open | opacity 0→1; translateY -4→0 | normal | standard | 4px only |
 | Toast in | opacity + translateY 8→0 | normal | standard | |
-| Modal | overlay opacity; panel opacity | slow | standard | |
+| Modal | overlay opacity; panel opacity/scale | slow | standard | Framer OK |
 | Menu close | opacity | fast | exit | |
 
 #### Hierarchy
 
 | Pattern | Property | Duration | Ease | Notes |
 |---------|----------|----------|------|-------|
-| Expand row | grid-template-rows / height | slow | emphasized | Prefer disclosure without layout thrash |
-| Side nav collapse | width | slow | standard | Persist state |
-| Command palette | scale 0.98→1 + opacity | fast | emphasized | Raycast-like snap, no glow |
+| Expand row | height/grid + opacity | slow | emphasized | Prefer no thrash |
+| Side nav collapse | width 280→rail | slow | standard | Persist state |
+| Command palette | scale 0.98→1 + opacity | fast | emphasized | No glow |
 
 #### Feedback
 
 | Pattern | Property | Duration | Ease | Notes |
 |---------|----------|----------|------|-------|
-| Button active | opacity/scale 0.98 | fast | standard | |
+| Hover elevation | shadow/y translate ≤2px | fast | standard | Cards/buttons |
+| Button active | scale 0.98 | fast | standard | |
 | Copy success | check icon swap | fast | standard | |
 | SSE highlight | bg → accent-muted → prior | normal | standard | **once** |
-| Validation error | shake **forbidden**; use color+text | — | — | Prefer no lateral shake |
+| Validation error | shake **forbidden** | — | — | Color + text |
 
 ### 12.4 Reduced motion
 
@@ -273,32 +296,45 @@ Avoid bouncy spring easings in MVP dashboard.
 | Pattern | Reduced behavior |
 |---------|------------------|
 | Spinner | Static running icon |
-| Skeleton shimmer | Static muted pulse off — solid skeleton |
-| SSE highlight | Instant border/fg change; no timed fade |
-| Menu | Instant appear/disappear |
+| Skeleton shimmer | Static solid skeleton |
+| SSE highlight | Instant border/bg change; no timed fade |
+| Menu / Modal / Framer | Instant appear/disappear (`initial={false}` / duration 0) |
 | Toasts | Instant; still use aria-live |
+| Hover elevation | Instant token swap OK; no animated lift |
+
+Framer Motion components **must** read `useReducedMotion()` (or equivalent) and short-circuit animations.
 
 ### 12.5 SSE live update subtlety (normative)
 
 1. On relevant `job.*` event, merge into cache (Phase 2).  
 2. If row visible, apply `data-live-update="true"` for `--jobinn-motion-duration-normal`.  
-3. Style: background `var(--jobinn-color-accent-muted)` at ≤100% then return to transparent/prior — **single cycle**.  
-4. Update `JobStatusBadge` token mapping.  
-5. Debounce: if >N events/sec on same row, coalesce to one highlight per 1s.  
-6. Never auto-scroll the page on every event (user-initiated pin/follow optional in Phase 6).  
-7. Detail page: subtle status text crossfade optional; payload JSON should **not** animate character-by-character.
+3. Style: background `var(--jobinn-color-accent-muted)` then return — **single cycle**.  
+4. Update `JobStatusBadge` (icon + text + semantic color).  
+5. Debounce: coalesce to ≤ one highlight per 1s per row.  
+6. Never auto-scroll the page on every event.  
+7. Detail page: optional subtle status crossfade; payload JSON must **not** animate character-by-character.  
+8. **No** lime glow pulse, infinite opacity blink, or full-row flash loops.
 
 ### 12.6 Loading
 
 | Type | Motion |
 |------|--------|
-| Skeleton | Soft shimmer using opacity 0.5↔1 linear; reduced → static |
-| Spinner | 360° rotate 0.8s linear on stroke; reduced → static |
-| Route progress | Optional top bar linear determinate unknown → indeterminate thin bar **without** glow |
+| Skeleton | Soft opacity shimmer; reduced → static |
+| Spinner | Rotate stroke; reduced → static Lucide glyph |
+| Route progress | Thin top bar without glow |
 
 ### 12.7 Focus
 
-Focus rings appear instantly (`duration-instant` / fast ≤80ms opacity). Do not animate focus ring color through rainbow. Use `--jobinn-color-focus`.
+Focus rings appear instantly (`duration-instant` / ≤80ms). Do not animate focus ring color through neon lime rainbow. Use `--jobinn-color-focus` tokens.
+
+### 12.8 Hover elevation (Ash & Lime)
+
+| Surface | Allowed hover motion |
+|---------|----------------------|
+| Metric / queue / integration / docs CTA **cards** | Soft shadow lift + optional 1px translateY |
+| Primary / secondary buttons | Color token swap; optional scale 0.98 on press |
+| Table rows | Background tint only — no lift |
+| Nav items (dark sidebar) | Background swap; active = lime block (theme doc) — no pulse |
 
 ---
 
@@ -308,7 +344,7 @@ Design-system motion **reacts** to product SSE events; it does not define bus co
 
 | Product event (examples) | Motion reaction |
 |--------------------------|-----------------|
-| `jobinn.jobs.job.enqueued.v1` | List insert presence (optional subtle); badge queued |
+| `jobinn.jobs.job.enqueued.v1` | Optional list insert presence; badge queued |
 | `jobinn.jobs.job.started.v1` / running | Badge → running; optional spinner |
 | `jobinn.jobs.job.completed.v1` / succeeded | Feedback highlight + succeeded badge |
 | `jobinn.jobs.job.failed.v1` | Feedback highlight + danger badge; assertive live region on detail |
@@ -322,9 +358,9 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 | Topic | Rule |
 |-------|------|
-| Distraction | Motion must not obscure security modals (API key show-once) — modal presence OK; no background carnival |
-| Timing attacks | N/A |
+| Distraction | Motion must not obscure security modals (API key show-once) |
 | Seizure risk | No flashing >3Hz; SSE coalesce prevents strobing |
+| Secrets | Never animate secret reveal character-by-character |
 
 ---
 
@@ -335,8 +371,8 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 | Compositor-friendly | Prefer `transform` / `opacity` |
 | List virtualization | Highlight class on visible rows only |
 | Avoid layout thrash | Don’t animate `top/left/width` on large tables |
-| FPS | Interactions target 60fps on reference laptop |
-| Battery | No continuous animations on idle dashboards except optional single running spinner in viewport |
+| Framer scope | Mount Framer only where intentional; tree-shake |
+| Battery | No continuous animations on idle dashboards except in-view running spinners |
 
 ---
 
@@ -344,19 +380,19 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 | Test | Check |
 |------|-------|
-| Reduced motion | Storybook/`prefers-reduced-motion` visual tests |
+| Reduced motion | Storybook + `prefers-reduced-motion` visual tests; Framer short-circuit |
 | SSE fixture | Burst of 50 events → ≤1 highlight/sec/row |
 | Duration tokens | Computed style matches scale |
 | A11y | Toasts and failures announced without relying on motion |
-| Perf | No infinite animations in idle job list (except in-view running spinners) |
+| Perf | No infinite animations in idle job list |
 
 ---
 
 ## 17. Future Expansion
 
-- View Transitions API for soft route changes (optional, progressive)  
-- Shared element job-list → detail (careful; not MVP)  
-- Sound design: **out of scope** unless accessibility settings explicitly add earcons later  
+- View Transitions API for soft route changes (optional)  
+- Shared element list → detail (not MVP)  
+- Sound / earcons: out of scope unless accessibility settings add them later  
 
 ---
 
@@ -364,11 +400,11 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 1. Add motion duration/ease CSS vars to `@jobinn/tokens`.  
 2. Global reduced-motion overrides.  
-3. Presence recipes on Menu/Toast/Modal in `@jobinn/ui`.  
-4. Feedback button + LiveUpdateHighlight.  
+3. CSS feedback: hover elevation, button press, LiveUpdateHighlight.  
+4. Presence recipes on Menu/Toast/Modal (CSS and/or Framer).  
 5. Wire dashboard SSE merge → highlight.  
-6. Hierarchy disclosures.  
-7. Test burst SSE + reduced motion.
+6. Hierarchy disclosures + sidebar collapse.  
+7. Test burst SSE + reduced motion + Framer short-circuit.
 
 ---
 
@@ -376,49 +412,48 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 | Persona | Motion expectation |
 |---------|-------------------|
-| P1 Indie Hacker | Subtle delight on first enqueue→appear; not gimmicky |
+| P1 Indie Hacker | Subtle delight on first enqueue→appear |
 | P2 Backend Eng | Trust live badge changes; hate strobing |
 | P5 SRE | Reduced motion + HC; clear failure announce |
-| P6 CTO | Demo smoothness without “AI product” glow |
+| P6 CTO | Demo smoothness without neon glow theater |
 
 ---
 
 ## 20. Anti-patterns (review reject)
 
-- Purple/teal glow pulse on running jobs  
+- Lime/teal glow pulse on running jobs  
 - Confetti/emoji on success  
 - Bounce/spring on every hover  
-- Parallax backgrounds  
+- Parallax backgrounds in app shell  
 - Infinite skeleton shimmer after loaded  
 - Animating large JSON blobs  
-- Multi-second page entrance choreography  
+- Multi-second page entrance choreography in ops UI  
+- Framer Motion on every table cell  
 
 ---
 
 ## 21. Review Checklist
 
-- [x] Three roles defined with ADR alternatives  
-- [x] Duration + easing token tables  
-- [x] Reduced-motion behavior matrix  
-- [x] SSE subtlety rules + debounce  
-- [x] No glow/emoji/confetti  
-- [x] Interfaces / LiveUpdateHighlight pseudocode  
-- [x] Events section maps job.* → reaction  
-- [x] Database N/A  
-- [x] Security / performance / testing / future / order  
-- [x] Phase 2 SSE citation  
-- [x] Checklist `- [ ]`  
+- [ ] Three roles defined with ADR alternatives  
+- [ ] Duration + easing token tables  
+- [ ] Reduced-motion behavior matrix (CSS + Framer)  
+- [ ] SSE subtlety rules + debounce  
+- [ ] Framer allowlist documented  
+- [ ] Hover elevation / fade / scale / slide covered  
+- [ ] No glow/emoji/confetti as primary feedback  
+- [ ] Ash & Lime accent used only via semantic muted highlight  
+- [ ] Interfaces / LiveUpdateHighlight contract  
+- [ ] Events section maps job.* → reaction  
+- [ ] Security / performance / testing / order  
+- [ ] Supersedes Ink & Signal / teal / Geist noted  
 
 ---
 
-
----
-
-## 23. Duration selection guide
+## 22. Duration selection guide
 
 | Human situation | Duration token | Role |
 |-----------------|----------------|------|
-| Hover color | fast / instant | feedback |
+| Hover elevation | fast | feedback |
 | Button press | fast | feedback |
 | Menu open | normal | presence |
 | Modal open | slow | presence |
@@ -431,7 +466,7 @@ If unsure, **choose none**.
 
 ---
 
-## 24. Debounce & coalesce algorithm (SSE)
+## 23. Debounce & coalesce algorithm (SSE)
 
 ```text
 onJobEvent(jobId, event):
@@ -446,33 +481,19 @@ onJobEvent(jobId, event):
   lastHighlight[jobId] = now
 ```
 
-Bursting workers should not strobe the UI. Operators still see final status via badge binding.
-
 ---
 
-## 25. Decision: animation library allowlist (ADR-MO-004)
-
-| Library | MVP | Notes |
-|---------|-----|-------|
-| CSS transitions/keyframes | **Allow** | Default |
-| Web Animations API | Allow | Small orchestration |
-| Framer Motion | Defer | Bundle; revisit for palette |
-| GSAP | Reject | Unnecessary weight |
-| Lottie | Reject in product chrome | Marketing only later |
-
----
-
-## 26. Skeleton rules
+## 24. Skeleton rules
 
 - Match approximate layout geometry (rows, not random gray boxes).  
-- Use `bg-muted` bars with radius-sm.  
-- Shimmer opacity only; no multi-color.  
+- Use muted bars with radius tokens.  
+- Shimmer opacity only; no multi-color neon.  
 - Replace with content without long crossfade (>normal).  
 - Never skeleton forever — timeout to error state (Phase 6).  
 
 ---
 
-## 27. Toast motion + a11y
+## 25. Toast motion + a11y
 
 | Kind | aria-live | Motion |
 |------|-----------|--------|
@@ -480,27 +501,28 @@ Bursting workers should not strobe the UI. Operators still see final status via 
 | Job failed (detail subscribed) | assertive | feedback + presence |
 | Neutral info | polite | presence |
 
-Motion never substitutes for live regions.
+Motion never substitutes for live regions ([`09-accessibility-rules.md`](./09-accessibility-rules.md)).
 
 ---
 
-## 28. Keyboard & motion
+## 26. Keyboard & motion
 
-Focus rings do not animate around the screen. Skip links appear instantly. Command palette (future) uses hierarchy snap (scale/opacity) with reduced-motion instant show.
+Focus rings do not animate around the screen. Skip links appear instantly. Command palette uses hierarchy snap (scale/opacity) with reduced-motion instant show.
 
 ---
 
-## 29. QA scenarios
+## 27. QA scenarios
 
-1. Toggle `prefers-reduced-motion` — all loops stop; status still updates.  
+1. Toggle `prefers-reduced-motion` — all loops stop; status still updates; Framer short-circuits.  
 2. Fire 100 SSE events to one job — ≤1 highlight/sec.  
 3. Open/close modal 20× — no leftover overlays; durations tokenized.  
 4. HC mode + reduced motion + failed job — readable, announced.  
-5. Idle dashboard 5 minutes — no continuous animation except optional in-view running spinners.
+5. Idle dashboard 5 minutes — no continuous animation except optional in-view running spinners.  
+6. Hover metric card — soft elevation only; no glow.
 
 ---
 
-## 30. Relationship to feel targets
+## 28. Relationship to feel targets
 
 | Target | Motion lesson |
 |--------|----------------|
@@ -510,65 +532,11 @@ Focus rings do not animate around the screen. Skip links appear instantly. Comma
 | Vercel | Snappy presence without glow |
 | Raycast | Hierarchy snap for palette |
 
-Jobinn’s differentiator: **SSE live subtlety** tailored to job queues — not chatty “realtime theater.”
-
-
+Jobinn differentiator: **SSE live subtlety** for job queues — not realtime theater. Accent `#D9FF3F` signals brand on dark chrome; motion must not weaponize it as neon flash.
 
 ---
 
-## 31. Presence recipes (detailed)
-
-### Menu / listbox
-
-- Trigger click → panel `opacity 0→1` + `translateY(-4px→0)` in `normal` / `standard`.  
-- Origin top; do not bounce.  
-- Exit `fast` / `exit` opacity only.
-
-### Toast
-
-- Enter from top or bottom (tokenize `--jobinn-toast-enter-offset: 8px`).  
-- Auto-dismiss timer visual is optional thin progress with `linear` — not glow.  
-- Stack gap `space-2`.
-
-### Modal
-
-- Backdrop opacity 0→0.4 (use ink-1200 at 40%, not purple).  
-- Panel presence slow.  
-- Focus trap immediate; animation must not delay focus >1 frame when reduced-motion.
-
----
-
-## 32. Hierarchy recipes (detailed)
-
-### Expandable attempt list
-
-Prefer animating `opacity` of revealed content + discrete height if possible; avoid janky table reflow. If performance poor, instant expand under reduced-motion **and** under tables >50 rows.
-
-### Side nav collapse
-
-Width transition `slow`; content icons remain; labels fade `fast`. Persist collapsed state.
-
-### Spotlight / command palette (future)
-
-Scale `0.98→1` + opacity `fast` / emphasized. Backdrop presence. No blur-heavy frosted glass if it tanks FPS — solid `bg` + border preferred.
-
----
-
-## 33. Feedback recipes (detailed)
-
-### Primary button
-
-- Hover: color token swap instant/fast.  
-- Active: `transform: scale(0.98)` fast.  
-- Loading: replace label with Spinner; disable double submit.
-
-### Copy API key
-
-- Icon swap to check for 1.5s (timer, not motion duration token for dwell).  
-- Toast polite.  
-- Never confetti.
-
-### SSE highlight CSS conceptual
+## 29. SSE highlight CSS (conceptual)
 
 ```css
 @keyframes jobinn-live-fade {
@@ -588,7 +556,7 @@ Scale `0.98→1` + opacity `fast` / emphasized. Backdrop presence. No blur-heavy
 
 ---
 
-## 34. Motion token freeze list
+## 30. Motion token freeze list
 
 ```
 --jobinn-motion-duration-instant
@@ -603,19 +571,9 @@ Scale `0.98→1` + opacity `fast` / emphasized. Backdrop presence. No blur-heavy
 --jobinn-toast-enter-offset
 ```
 
-### 34.1 Exit criteria for motion doc
-
-- [x] Three roles understood by FE team  
-- [x] SSE coalesce specified  
-- [x] Reduced-motion matrix complete  
-- [x] No glow/confetti/emoji  
-- [x] Tokens named for `@jobinn/tokens`
-
-
-
 ---
 
-## 35. Implementation acceptance tests (motion)
+## 31. Implementation acceptance tests
 
 | ID | Acceptance |
 |----|------------|
@@ -624,41 +582,31 @@ Scale `0.98→1` + opacity `fast` / emphasized. Backdrop presence. No blur-heavy
 | MO-AT-03 | No infinite animations on idle list without running jobs |
 | MO-AT-04 | Running spinner becomes static under reduced motion |
 | MO-AT-05 | Toasts still announce via live regions without motion |
-| MO-AT-06 | No glow keyframes in `@jobinn/ui` |
+| MO-AT-06 | No glow-pulse keyframes as primary feedback in `@jobinn/ui` |
+| MO-AT-07 | Framer Motion components respect reduced-motion |
 
-### 35.1 Operator empathy statement
+### Closing constraint
 
-P5 SREs may watch Jobinn during incidents alongside Grafana. Motion that competes with alerts creates fatigue and distrust. Phase 5 therefore biases to **feedback brevity** and **SSE subtlety** — the product feels alive without performing.
-
-### 35.2 Closing constraint
-
-If a Phase 6 screen spec requires motion outside presence/hierarchy/feedback, it must amend this document first. Pages do not invent animation languages.
-
-
+If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend this document first. Pages do not invent animation languages.
 
 ---
 
-## Appendix — Cross-references & glossary (shared)
-
-| Term | Meaning |
-|------|---------|
-| Ink & Signal | Locked visual direction (ADR-VIS-001) |
-| Primitive | Raw scale token (ink-500, space-4) |
-| Semantic | Intent token (color-bg, text-body) |
-| Component token | Slot for a primitive widget (button-primary-bg) |
-| Presence / Hierarchy / Feedback | Motion roles |
-| SSE highlight | One-shot live update affordance |
-| HC | High-contrast theme mode `data-theme=hc` |
-| `@jobinn/tokens` | Token package |
-| `@jobinn/ui` | UI package consuming tokens only |
-
-**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02` (`--jobinn-*`); Phase 1 folders `JOBINN-P1-03`; Phase 2 dashboard `JOBINN-P2-09` (Next.js, SSE, session, `@jobinn/ui`); job states `JOBINN-P3-04`.
-
-**Phase 6 block:** Do not author `docs/05-frontend/pages/*` until Wave A exit criteria are green.
-
-
-## 22. Document control
+## 32. Document control
 
 | Version | Date | Notes |
 |---------|------|-------|
-| 0.1 | 2026-09-09 | Motion roles + SSE subtlety frozen |
+| 0.1 | 2026-09-09 | Ink & Signal motion roles + SSE subtlety |
+| 1.0 | 2026-09-10 | **Ash & Lime redesign** — Framer allowlist; hover elevation; lime muted highlight; supersedes teal/Geist motion |
+
+---
+
+## Appendix — Glossary
+
+| Term | Meaning |
+|------|---------|
+| Ash & Lime | Visual direction: monochrome ash + neon-lime `#D9FF3F` |
+| Presence / Hierarchy / Feedback | Motion roles |
+| SSE highlight | One-shot live update affordance |
+| HC | High-contrast theme `data-theme="hc"` |
+| `@jobinn/tokens` | Token package |
+| `@jobinn/ui` | UI package consuming tokens |

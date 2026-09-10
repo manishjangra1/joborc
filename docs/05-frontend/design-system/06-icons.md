@@ -1,30 +1,32 @@
-# P5-06 — Icon System
+# Icons — Jobinn (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBINN-P5-06` |
 | **Phase** | 5 — Design System |
-| **Status** | Draft — authorized 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Depends on** | Token docs (`01`–`05` when present), [`../README.md`](../README.md), [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) (`JOBINN-P2-09`), [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md) job states, WCAG 2.2 AA+ |
-| **Consumers** | `@jobinn/ui` icon wrappers, `apps/dashboard` (Next.js App Router), Phase 6 screen specs |
+| **Last updated** | 2026-09-10 |
+| **Supersedes** | Ink & Signal / teal / Geist icon guidance (2026-09-09 drafts) |
+| **Depends on** | Token docs (`01`–`05`), [`../README.md`](../README.md), [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) (`JOBINN-P2-09`), job states schema, WCAG 2.2 AA+ |
+| **Consumers** | `@jobinn/ui` Icon wrapper, `apps/dashboard` (Next.js App Router), Phase 6 screen specs |
+| **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · **Lucide React** · Framer Motion · next-themes · CSS variables |
 | **Quality bar** | Linear / GitHub / Stripe icon discipline — one stroke family, no emoji chrome |
 
 ---
 
 ## 1. Purpose
 
-Define Jobinn’s **icon set policy**, sizing scale, stroke rules, accessibility semantics (decorative vs meaningful), and **job-state icon mapping** so every surface in the Next.js dashboard (`JOBINN-P2-09`) and `@jobinn/ui` shares one visual grammar.
+Define Jobinn’s **Ash & Lime** icon set policy: Lucide-only strokes, tokenized sizes, accessibility semantics, and **job-state icon mapping** so every surface in the Next.js dashboard (`JOBINN-P2-09`) and `@jobinn/ui` shares one visual grammar.
 
 Icons are **tokens of meaning**, not decoration spam. They must:
 
-1. Resolve only through `@jobinn/ui` (never ad-hoc SVG dumps in features).
-2. Use **design tokens** for size, color, and motion — never hardcoded `px`/`#hex` in product code.
-3. Remain legible at compact density (data tables) and at touch targets (collapsed mobile shell).
-4. Never be the **only** channel for job state (see `09-accessibility-rules.md`).
+1. Resolve through the `@jobinn/ui` **Icon** wrapper **or** approved Lucide imports — **never** ad-hoc SVG dumps in features.  
+2. Use **design tokens** for size, color, and motion — never hardcoded hex; size only via the frozen 16/18/20/24 scale.  
+3. Remain legible at table density and at touch targets (≥40px hosts).  
+4. Never be the **only** channel for job state — always **icon + text + semantic color**.
 
-**Documentation only** — TypeScript interface sketches are contracts for Phase 12; no implementations here.
+**Documentation only** — TypeScript sketches are contracts; no implementations here.
 
 ---
 
@@ -32,10 +34,10 @@ Icons are **tokens of meaning**, not decoration spam. They must:
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| ICON-G1 | Pick one primary icon set with ADR | Decision frozen; alternatives recorded |
-| ICON-G2 | One size + stroke scale for UI density modes | Comfortable + compact map to tokens |
+| ICON-G1 | Lucide React as sole default set with ADR | Decision frozen |
+| ICON-G2 | Stroke **1.75** everywhere; sizes **16 / 18 / 20 / 24** only | Token map + lint |
 | ICON-G3 | A11y rules for decorative vs meaningful | Checklist + `aria-*` contracts |
-| ICON-G4 | Canonical job-state icons | Enum ↔ icon ↔ semantic token mapped |
+| ICON-G4 | Canonical job-state icons | Enum ↔ icon ↔ semantic color ↔ label |
 | ICON-G5 | Prevent icon sprawl | Contribution gate in `@jobinn/ui` |
 
 ---
@@ -44,14 +46,14 @@ Icons are **tokens of meaning**, not decoration spam. They must:
 
 ### 3.1 In scope
 
-Icon library selection, packaging in `@jobinn/ui`, size/stroke tokens, color inheritance, job-state and system-status icons, a11y, tree-shaking rules, contribution process.
+Icon library selection, packaging, size/stroke tokens, color inheritance, job-state and system-status icons, a11y, tree-shaking, contribution process.
 
 ### 3.2 Out of scope
 
-- Full brand mark / wordmark (product brand kit).
-- Phase 6 page compositions or marketing hero icon collages.
-- Animated Lottie brand scenes.
-- Custom illustration library (deferred Growth).
+- Full brand mark / wordmark (brand kit).  
+- Phase 6 page compositions or marketing hero icon collages.  
+- Animated Lottie brand scenes.  
+- Custom illustration library (deferred).  
 
 ---
 
@@ -59,14 +61,15 @@ Icon library selection, packaging in `@jobinn/ui`, size/stroke tokens, color inh
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ICON-R01 | Single default set for product UI; custom SVGs only via ADR | P0 |
-| ICON-R02 | Sizes from tokens (`--icon-size-*`); no magic numbers in features | P0 |
-| ICON-R03 | Stroke weight consistent within a density mode | P0 |
-| ICON-R04 | Decorative icons `aria-hidden`; meaningful icons have accessible names | P0 |
-| ICON-R05 | Job states use semantic color tokens + icon + text/label | P0 |
-| ICON-R06 | Icons ship from `@jobinn/ui`; dashboard imports named wrappers | P0 |
-| ICON-R07 | Bundle: per-icon imports / tree-shake; no full-set barrel in app routes | P0 |
-| ICON-R08 | Touch-adjacent icon buttons meet target rules (`08-responsive-rules.md`) | P0 |
+| ICON-R01 | **Lucide React ONLY** for product UI icons; custom SVGs only via ADR | P0 |
+| ICON-R02 | Stroke width **1.75** via token — never ad-hoc `strokeWidth` in features | P0 |
+| ICON-R03 | Sizes **16, 18, 20, 24** only — tokenized; no other px sizes | P0 |
+| ICON-R04 | Resolve via `@jobinn/ui` Icon wrapper or **approved** Lucide imports | P0 |
+| ICON-R05 | No ad-hoc SVG dumps in `apps/dashboard` features | P0 |
+| ICON-R06 | Decorative icons `aria-hidden`; meaningful icons have accessible names | P0 |
+| ICON-R07 | Job states: **icon + text + semantic color** (never color-only) | P0 |
+| ICON-R08 | Bundle: per-icon imports / tree-shake; no full-set barrel in app routes | P0 |
+| ICON-R09 | Touch-adjacent icon buttons meet ≥40px targets (`08-responsive-rules.md`) | P0 |
 
 ---
 
@@ -74,31 +77,40 @@ Icon library selection, packaging in `@jobinn/ui`, size/stroke tokens, color inh
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| **A. Lucide** | Huge set; MIT; React package mature; stroke-consistent; familiar to Linear/Vercel-adjacent teams; tree-shake friendly | Generic look if unconstrained; some duplicates vs Phosphor | **Select** |
-| **B. Phosphor** | Weight variants (thin→fill); polished | Weight sprawl risks inconsistent UI; slightly less “ops dashboard” default in our hiring pool | Reject default |
-| **C. Custom Jobinn set** | Perfect brand | High cost; slow MVP; maintenance forever | Reject MVP; allow **additive** custom for brand-only marks |
-| **D. Heroicons** | Tailwind-native | Smaller set; fill/outline bifurcation fights one-stroke policy | Reject |
-| **E. Remix Icon / Tabler** | Fine | Weaker React DX story vs Lucide for our stack | Reject |
+| **A. Lucide React** | Huge set; MIT; stroke-consistent; tree-shake; familiar | Generic if unconstrained | **Select** |
+| B. Phosphor | Weight variants | Weight sprawl | Reject default |
+| C. Custom Jobinn set | Perfect brand | High cost | Reject MVP; additive brand marks only |
+| D. Heroicons | Tailwind-native | Fill/outline bifurcation | Reject |
+| E. Remix / Tabler | Fine | Weaker DX vs Lucide for our stack | Reject |
 
-**Selected: Lucide** as the **sole default** for product UI icons in `@jobinn/ui`.
+**Selected: Lucide React** as the **sole default** for product UI icons.
 
 ### 5.1 Rationale
 
-Jobinn’s feel targets (Stripe Dashboard discipline, Linear clarity, GitHub density, Vercel restraint, Raycast command speed) all favor **thin, consistent stroke icons** over filled glyph systems. Lucide gives:
+Ash & Lime favors **thin, consistent stroke icons** on monochrome ash surfaces with lime reserved for brand/active chrome — not filled glyph systems. Lucide maps cleanly to a single stroke (**1.75**) and the four size tokens.
 
-- One stroke language that matches cool ink/slate + electric teal accents without competing chrome.
-- Predictable `size` + `strokeWidth` props mappable to tokens.
-- Fast contribution: most ops metaphors already exist (`CirclePlay`, `CircleCheck`, `CircleX`, `RotateCw`, `Ban`, `Inbox`, `Server`, `KeyRound`, `Activity`).
+### 5.2 Import policy (ADR-P5-ICON-002)
 
-### 5.2 Custom exceptions
+| Path | Allowed? |
+|------|----------|
+| `import { Icon, JobStateIcon } from '@jobinn/ui'` | **Preferred** |
+| Named icons from `@jobinn/ui` allowlist registry | **Preferred** |
+| Direct `lucide-react` imports **inside** `packages/ui` icon layer | Yes |
+| Direct `lucide-react` in features when on the **approved allowlist** and using tokenized size/stroke helpers | Allowed with review |
+| Inline SVG / copied path dumps in features | **Forbidden** |
+| Mixing other icon sets | **Forbidden** |
+
+ESLint should prefer `@jobinn/ui` and ban unrestricted Lucide outside approved paths.
+
+### 5.3 Custom exceptions
 
 | Allowed custom | Rule |
 |----------------|------|
-| Jobinn wordmark / logomark | Brand assets in `packages/ui/assets/brand/` — not Lucide |
-| Rare domain glyph missing in Lucide | ADR + design review; SVG must match stroke tokens |
-| Third-party brand marks (GitHub OAuth) | Official brand SVGs; isolated; not recolored illegally |
+| Jobinn wordmark / logomark | `packages/ui/assets/brand/` — not Lucide |
+| Rare domain glyph missing in Lucide | ADR + design review; stroke **1.75** |
+| Third-party brand marks (GitHub OAuth) | Official SVGs; isolated |
 
-**Forbidden:** Mixing Phosphor weights “because it looks nicer here.” Mixing emoji. Using Lucide **filled** variants as primary status (use semantic Badge + outline icon).
+**Forbidden:** Mixing Phosphor weights; emoji status; filled Lucide variants as primary status (use Badge + outline icon).
 
 ---
 
@@ -111,44 +123,39 @@ packages/ui/
 │   │   ├── registry.ts          # allowlisted Lucide re-exports
 │   │   ├── JobStateIcon.tsx     # status → icon map
 │   │   ├── Icon.tsx             # size/stroke/color token wrapper
-│   │   └── index.ts             # public named exports only
+│   │   └── index.ts             # public named exports
 │   └── tokens/
-│       └── icon.css             # --icon-size-*, --icon-stroke-*
+│       └── icon.css             # --jobinn-icon-size-*, --jobinn-icon-stroke
 ```
-
-**Rule:** Feature code in `apps/dashboard` imports `Icon`, `JobStateIcon`, or named icons from `@jobinn/ui` — **never** `lucide-react` directly. Direct Lucide imports fracture stroke/size policy and bypass a11y defaults.
 
 ### 6.1 Wrapper contract (sketch)
 
 ```ts
 /** @jobinn/ui — documentation contract only */
-export type IconSizeToken = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type IconSizeToken = 16 | 18 | 20 | 24;
 
 export interface IconProps {
-  /** Allowlisted Lucide name or custom registry key */
   name: JobinnIconName;
-  size?: IconSizeToken;          // maps to --icon-size-*
-  /** Override; default from density + size token */
-  stroke?: 'regular' | 'emphasis'; // --icon-stroke-*
-  /** Semantic or fg token; default currentColor */
+  size?: IconSizeToken;          // default 16 or 20 by context
+  /** Fixed product stroke — always 1.75 via token */
   color?: 'inherit' | 'fg' | 'fg-muted' | 'accent' | 'danger' | 'warning' | 'success' | 'info';
-  /** Decorative (default true when beside visible text) */
-  decorative?: boolean;
-  /** Required when decorative=false */
-  label?: string;
-  className?: string;            // layout only; no color utilities that bypass tokens
+  decorative?: boolean;          // default true when beside visible text
+  label?: string;                // required when decorative=false
+  className?: string;            // layout only
 }
 ```
+
+**Normative:** `strokeWidth` resolves to `--jobinn-icon-stroke: 1.75`. Features must not pass other stroke values.
 
 ### 6.2 Dependency graph
 
 ```mermaid
 flowchart LR
-  Lucide[lucide-react allowlist]
+  Lucide[lucide-react]
   Registry[icons/registry]
   Icon[Icon wrapper]
   JobIcon[JobStateIcon]
-  Dash[apps/dashboard features]
+  Dash[apps/dashboard]
   Tokens[Design tokens]
 
   Lucide --> Registry
@@ -161,59 +168,56 @@ flowchart LR
 
 ---
 
-## 7. Size scale (tokenized)
+## 7. Size scale (tokenized — frozen)
 
-| Token | CSS variable (normative name) | Typical use |
-|-------|-------------------------------|-------------|
-| `xs` | `--icon-size-xs` | Dense table inline, badges |
-| `sm` | `--icon-size-sm` | Default inline with body text |
-| `md` | `--icon-size-md` | Buttons, inputs leading icons |
-| `lg` | `--icon-size-lg` | Empty states, page headers |
-| `xl` | `--icon-size-xl` | Rare spotlight (settings empty) |
+| Token | CSS variable | px | Typical use |
+|-------|--------------|-----|-------------|
+| `16` | `--jobinn-icon-size-16` | 16 | Dense table inline, badges, compact chrome |
+| `18` | `--jobinn-icon-size-18` | 18 | Default inline with body text |
+| `20` | `--jobinn-icon-size-20` | 20 | Buttons, inputs, nav items, topbar |
+| `24` | `--jobinn-icon-size-24` | 24 | Empty states, page headers, marketing accents |
 
-**Density mapping:**
+**No other sizes** (no 12, 14, 22, 28, 32 for product Lucide icons). Brand marks may use separate brand tokens.
 
-| Density | Default inline | Table row action | Nav item |
-|---------|----------------|------------------|----------|
-| Comfortable | `sm` | `sm` | `md` |
-| Compact | `xs` | `xs` | `sm` |
-
-Exact pixel values live in token docs — **never** hardcode in components beyond mapping tables in `@jobinn/ui`.
+| Context | Size |
+|---------|------|
+| Table cell / badge | 16 |
+| Body inline | 18 |
+| Button / SideNav / TopBar | 20 |
+| EmptyState / section hero icon | 24 |
 
 ---
 
 ## 8. Stroke policy
 
-| Token | Intent |
-|-------|--------|
-| `--icon-stroke-regular` | Default product UI |
-| `--icon-stroke-emphasis` | Rare; focus on primary CTA icon only if contrast needs it |
+| Token | Value | Intent |
+|-------|-------|--------|
+| `--jobinn-icon-stroke` | **1.75** | Sole product UI stroke |
 
 **Rules:**
 
-1. One stroke token per density mode globally (comfortable → regular; compact may use slightly thinner token if defined — not a second icon set).
-2. Do not set Lucide `strokeWidth={1.5}` ad hoc in features.
-3. Icons inherit `currentColor` unless `color` semantic prop is set.
-4. Hover/active color changes via **parent control tokens** (`--fg`, `--accent`), not icon-local hex.
+1. One stroke for all densities — compact changes **size**, not stroke.  
+2. Do not set Lucide `strokeWidth={1.5}` / `2` ad hoc.  
+3. Icons inherit `currentColor` unless semantic `color` prop is set.  
+4. Hover/active color via parent control tokens — not icon-local hex.  
+5. Lime `#D9FF3F` appears on icons only through semantic `--accent` / on-accent contexts (e.g. dark sidebar active), never as random fills.
 
-**Anti-patterns:** Drop shadows on icons, neon glow on teal accent icons, pill-shaped icon wells for every nav item, purple gradients behind glyphs.
+**Anti-patterns:** Drop shadows on icons, neon glow filters, pill-shaped icon wells for every nav item, purple gradients behind glyphs.
 
 ---
 
 ## 9. Color and semantic coupling
 
-Icons expressing state **must** use semantic tokens:
-
 | Meaning | Color token family | Notes |
 |---------|-------------------|-------|
-| Neutral / chrome | `--fg`, `--fg-muted` | Default |
-| Accent / interactive | `--accent` (electric teal) | Links, focus-adjacent |
+| Neutral / chrome | `--fg`, `--fg-muted` | Default on ash surfaces |
+| Accent / interactive | `--accent` (lime family) | Sparingly; interactive hosts |
 | Success | `--success` | `succeeded` |
 | Warning | `--warning` | `retrying`, degraded |
 | Danger | `--danger` | `failed`, destructive |
 | Info | `--info` | Informational banners |
 
-**Never** encode job state with color alone — pair with icon **and** text (`JobStatusBadge`). High-contrast theme remaps these tokens; icons automatically follow.
+**Never** encode job state with color alone — pair with icon **and** visible text (`JobStatusBadge`). HC theme remaps tokens; icons follow `currentColor`.
 
 ---
 
@@ -224,123 +228,118 @@ Icons expressing state **must** use semantic tokens:
 | Case | `decorative` | Accessible name |
 |------|--------------|-----------------|
 | Icon beside visible text (“Retry”) | `true` → `aria-hidden` | Name from text |
-| Icon-only `IconButton` | `false` | `label` required (“Retry job”) |
+| Icon-only `IconButton` | `false` | `label` required |
 | Status in badge with visible label | `true` | Badge text conveys state |
-| Status icon alone in compact column | `false` **or** provide `sr-only` text / `title` via cell `aria-label` | Prefer visible label |
-| Spinner | Prefer `role="status"` on container + live text | See Spinner primitive |
+| Status icon alone in compact column | Prefer visible abbreviated text | Never color-only |
+| Spinner | `role="status"` on container + live text | See Spinner |
 
 ### 10.2 Focus
 
-Icons themselves are not focusable. Interactive hosts (`IconButton`, `Button`, links) own focus rings from `--focus-ring-*` tokens (`09-accessibility-rules.md`).
+Icons are not focusable. Interactive hosts own focus rings from theme/a11y tokens.
 
 ### 10.3 Motion
 
-If an icon spins (loading), respect `prefers-reduced-motion` via motion tokens — swap to static “loading” glyph or pause animation.
+Spinning icons respect `prefers-reduced-motion` ([`05-motion.md`](./05-motion.md)) — static glyph when reduced.
 
 ---
 
 ## 11. Job-state icons (canonical)
 
-Aligned to schema states: `queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled` (+ DLQ as failed park UX).
+Aligned to: `queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled` (+ DLQ as failed park UX).
 
-| Job state | Lucide (allowlist name) | Semantic color | Visible label (required) |
-|-----------|-------------------------|----------------|--------------------------|
-| `queued` | `CircleDashed` | `--fg-muted` / `--info` | Queued |
-| `running` | `LoaderCircle` (anim) or `CirclePlay` | `--accent` / `--info` | Running |
-| `succeeded` | `CircleCheck` | `--success` | Succeeded |
-| `failed` | `CircleX` | `--danger` | Failed |
-| `retrying` | `RotateCw` | `--warning` | Retrying |
-| `cancelled` | `Ban` | `--fg-muted` | Cancelled |
-| DLQ / dead-lettered (UX facet of failed) | `Inbox` or `Archive` | `--danger` | Dead letter |
+| Job state | Lucide name | Semantic color | Visible label |
+|-----------|-------------|----------------|---------------|
+| `queued` | `CircleDashed` | muted / info | Queued |
+| `running` | `LoaderCircle` (detail) or `CirclePlay` (lists) | accent / info | Running |
+| `succeeded` | `CircleCheck` | success | Succeeded |
+| `failed` | `CircleX` | danger | Failed |
+| `retrying` | `RotateCw` | warning | Retrying |
+| `cancelled` | `Ban` | muted | Cancelled |
+| DLQ facet | `Inbox` or `Archive` | danger | Dead letter |
 
 ```ts
 export type JobStatus =
-  | 'queued'
-  | 'running'
-  | 'succeeded'
-  | 'failed'
-  | 'retrying'
-  | 'cancelled';
+  | 'queued' | 'running' | 'succeeded'
+  | 'failed' | 'retrying' | 'cancelled';
 
 export interface JobStateIconProps {
   status: JobStatus;
-  /** When true, include DLQ glyph overlay/facet */
   deadLetter?: boolean;
-  size?: IconSizeToken;
+  size?: IconSizeToken; // 16 | 18 | 20 | 24
   decorative?: boolean;
 }
 ```
 
-**Decision ADR-P5-ICON-002 — Animation for `running`:**
+### 11.1 Decision — Animation for `running` (ADR-P5-ICON-003)
 
-| Option | Pros | Cons | Verdict |
-|--------|------|------|---------|
-| Continuous spin | Clear “in flight” | Noise in large tables; motion sensitivity | Allow **only** in detail header / single-row focus; tables use static `CirclePlay` |
-| Static play glyph | Calm tables | Slightly less “live” | **Select for lists/tables** |
-| Pulse opacity | Softer | Easy to miss; color-only risk | Reject as sole signal |
+| Option | Verdict |
+|--------|---------|
+| Continuous spin in large tables | Reject as default (noise) |
+| **Static `CirclePlay` in lists/tables** | **Select** |
+| Spin only in detail header / single-row focus | Allow when motion permitted |
+| Opacity pulse as sole signal | Reject |
 
 ---
 
 ## 12. System / nav icon vocabulary (non-exhaustive)
 
-| Domain | Examples (Lucide names) |
-|--------|-------------------------|
+| Domain | Examples |
+|--------|----------|
 | Nav | `LayoutDashboard`, `ListTodo`, `Layers`, `Server`, `Activity`, `CalendarClock`, `Settings`, `KeyRound`, `CreditCard`, `ScrollText` |
 | Actions | `Search`, `Filter`, `Copy`, `Trash2`, `Pencil`, `Plus`, `Ellipsis`, `ChevronRight`, `ExternalLink` |
 | Feedback | `Info`, `AlertTriangle`, `Check`, `X`, `WifiOff` |
-| Command palette | `Command`, `CornerDownLeft`, `ArrowUp`, `ArrowDown` |
+| Command | `Command`, `CornerDownLeft`, `ArrowUp`, `ArrowDown` |
 
-All must pass through the allowlist registry. Adding a new Lucide icon = PR to `@jobinn/ui` registry + visual review.
+All pass through the allowlist. New Lucide icon = PR to registry + visual review.
 
 ---
 
 ## 13. Contribution rules
 
-1. Prefer an existing allowlisted icon before proposing a new Lucide import.
-2. New icons need: use case, size contexts, a11y note, screenshot in Storybook (Phase 12).
-3. Do not fork paths or recolor third-party logos with teal fills.
-4. Job-state map changes require schema citation + a11y review (color-not-only).
-5. No page-level one-off SVG in `apps/dashboard/features/**`.
+1. Prefer an existing allowlisted icon.  
+2. New icons need: use case, size contexts (from 16/18/20/24), a11y note, Storybook.  
+3. Do not recolor third-party logos with lime fills illegally.  
+4. Job-state map changes require schema citation + a11y review.  
+5. No page-level one-off SVG in features.  
 
 ---
 
-## 14. Testing (documentation expectations)
+## 14. Testing
 
 | Layer | Expectation |
 |-------|-------------|
 | Unit | `JobStateIcon` maps every `JobStatus` |
 | A11y | Icon-only buttons fail lint without `label` |
-| Bundle | Route import cost regression budget (no full Lucide) |
-| Visual | Comfortable vs compact size snapshots |
+| Bundle | No full Lucide in route bundles |
+| Visual | Sizes 16–24 on light / dark / hc; greyscale distinguishability |
 
 ---
 
 ## 15. Future expansion
 
-- Duotone brand icons for marketing site (separate package).
-- Customer-uploadable workflow node icons (sandbox + size caps).
-- Icon search inside Command Palette (Raycast feel) using registry metadata.
+- Duotone brand icons for marketing (separate package).  
+- Customer-uploadable workflow node icons (sandbox + size caps).  
+- Icon search in Command Palette using registry metadata.  
 
 ---
 
-## 16. Icon registry governance (deep)
+## 16. Icon registry governance
 
 ### 16.1 Allowlist shape
 
 ```ts
-/** Documentation contract */
+export type IconSizeToken = 16 | 18 | 20 | 24;
+
 export type JobinnIconName =
   | 'CircleDashed' | 'CirclePlay' | 'CircleCheck' | 'CircleX'
   | 'RotateCw' | 'Ban' | 'Inbox' | 'Archive' | 'LoaderCircle'
   | 'LayoutDashboard' | 'ListTodo' | 'Layers' | 'Server'
   | 'Activity' | 'CalendarClock' | 'Settings' | 'KeyRound'
-  | 'CreditCard' | 'ScrollText' | 'Search' | 'Filter' | 'Copy'
-  | 'Trash2' | 'Pencil' | 'Plus' | 'Ellipsis' | 'ChevronRight'
-  | 'ChevronDown' | 'ExternalLink' | 'Info' | 'AlertTriangle'
-  | 'Check' | 'X' | 'WifiOff' | 'Command' | 'CornerDownLeft'
-  | 'ArrowUp' | 'ArrowDown' | 'Menu' | 'PanelLeft' | 'User'
-  | 'Building2' | 'Bell' | 'FileJson' | 'Terminal'
-  | (string & {}); // only via ADR — prefer union growth PRs
+  | 'Search' | 'Filter' | 'Copy' | 'Trash2' | 'Pencil' | 'Plus'
+  | 'Ellipsis' | 'ChevronRight' | 'ChevronDown' | 'ExternalLink'
+  | 'Info' | 'AlertTriangle' | 'Check' | 'X' | 'WifiOff'
+  | 'Command' | 'Menu' | 'PanelLeft' | 'User' | 'Bell'
+  | 'FileJson' | 'Terminal';
 
 export interface IconRegistryEntry {
   name: JobinnIconName;
@@ -351,199 +350,163 @@ export interface IconRegistryEntry {
 }
 ```
 
-### 16.2 Lint & CI expectations
+### 16.2 Lint & CI
 
 | Gate | Rule |
 |------|------|
-| ESLint | `no-restricted-imports`: ban `lucide-react` outside `packages/ui/src/icons` |
-| Bundle | Fail if a route imports > N distinct icons without code-split justification |
-| Storybook | Every registry icon renders at `xs`–`lg` on light/dark/HC |
-| Visual | Job-state row snapshot for all six statuses + DLQ |
+| ESLint | Restrict raw SVG dumps; prefer `@jobinn/ui` Icon |
+| Stroke | Fail if Lucide `strokeWidth` ≠ 1.75 outside token wrapper |
+| Size | Fail if size not in `{16,18,20,24}` |
+| Storybook | Every registry icon at all four sizes × light/dark/hc |
+| Visual | Job-state row for all six statuses + DLQ |
 
 ### 16.3 Naming collisions
 
-Lucide sometimes offers near-duplicates (`Check` vs `CircleCheck`). Jobinn policy: **prefer circled variants for status**, plain marks for inline confirmations inside buttons. Document the chosen alias in the registry `notes` field so Phase 6 authors do not freestyle.
+Prefer circled variants for **status** (`CircleCheck`); plain marks for inline button confirmations (`Check`). Document aliases in registry `notes`.
 
-### 16.4 RTL and mirroring
+### 16.4 RTL
 
-Directional icons (`ChevronRight`, `Arrow*`) must flip under `dir="rtl"` via logical CSS or Lucide’s mirror guidance. Status icons and brand marks **do not** mirror. Nav collapse chevrons follow writing mode.
+Directional icons (`ChevronRight`, `Arrow*`) flip under `dir="rtl"`. Status icons and brand marks **do not** mirror.
 
 ---
 
-## 17. Job-state UX matrix (expanded)
+## 17. Job-state UX matrix
 
-| Status | Table column | Detail header | Toast? | Live announce (detail) |
-|--------|--------------|---------------|--------|------------------------|
-| queued | Badge short + icon | Full badge | No | Optional once on land |
-| running | Static play + text | Indeterminate progress + badge | No | “Job status running” |
-| succeeded | Check + text | Success badge | Only if user-initiated | “Job succeeded” |
-| failed | X + text | Danger badge + error code | User retry paths | “Job failed” |
-| retrying | Rotate + text | Warning badge + next run hint | No | “Job retrying” |
-| cancelled | Ban + muted | Muted badge | User cancel confirm | “Job cancelled” |
-| DLQ facet | Inbox + Failed | Failed + Dead letter label | No | Include “dead letter” |
+| Status | Table column | Detail header | Live announce (detail) |
+|--------|--------------|---------------|------------------------|
+| queued | Badge + icon + text | Full badge | Optional on land |
+| running | Static play + text | Progress + badge | “Job status running” |
+| succeeded | Check + text | Success badge | “Job succeeded” |
+| failed | X + text | Danger + error code | “Job failed” |
+| retrying | Rotate + text | Warning + next run | “Job retrying” |
+| cancelled | Ban + muted | Muted badge | “Job cancelled” |
+| DLQ | Inbox + Failed | Failed + Dead letter | Include “dead letter” |
 
-**Never** replace the text column with an icon-only cell in the primary jobs table. Compact density may use `labelStyle="short"` on `JobStatusBadge` but glyphs alone are insufficient under WCAG 1.4.1.
+**Never** replace the text column with an icon-only cell in the primary jobs table.
 
-### 17.1 Attempt-level icons
-
-Attempts reuse the same status vocabulary at smaller size (`xs` compact / `sm` comfortable). Attempt failure reason remains text; icon is decorative beside the reason code.
-
-### 17.2 Queue & worker metaphors
+### 17.1 Queue & worker metaphors
 
 | Concept | Icon | Notes |
 |---------|------|-------|
 | Queue depth | `Layers` | Pair with numeric text |
 | DLQ | `Inbox` | Not a separate job status enum |
-| Worker online | `Server` + success tone | Presence text required |
-| Worker stale | `Server` + warning | “Last seen” text |
+| Worker | `Server` | Presence text required |
 | Schedule | `CalendarClock` | |
-| Metrics | `Activity` | Avoid sparkline-as-icon-only |
+| Metrics | `Activity` | Not sparkline-as-icon-only |
 
 ---
 
-## 18. Performance & packaging details
+## 18. Performance & packaging
 
-1. **Named exports only** from `@jobinn/ui/icons` — no `import * as Icons`.  
-2. Registry maps name → lazy or static component; MVP may static-import the allowlist (~40 icons) which is acceptable vs full Lucide.  
-3. Do not ship Lucide’s entire set in the dashboard client bundle.  
-4. SSR: icons must render on server without `window`; animation class applied after mount only when motion allowed.  
-5. SVG `currentColor` inheritance avoids extra CSS variables per instance; semantic `color` prop sets class mapped to token.
+1. Named exports only — no `import * as Icons`.  
+2. MVP may static-import the allowlist (~40 icons).  
+3. Do not ship entire Lucide in the dashboard client bundle.  
+4. SSR-safe; animation class after mount when motion allowed.  
+5. SVG `currentColor` inheritance.  
 
-### 18.1 Decision ADR-P5-ICON-003 — Inline SVG vs icon font
+### 18.1 Decision — Inline SVG vs icon font (ADR-P5-ICON-004)
 
-| Option | Pros | Cons | Verdict |
-|--------|------|------|---------|
-| Icon font | Cacheable | Ligature a11y footguns; styling fights | Reject |
-| **SVG components** | A11y, tree-shake, tokens | Slightly larger module graph | **Select** |
-| SVG sprite sheet | HTTP cache | Harder per-icon code split; color tricks | Reject MVP |
+| Option | Verdict |
+|--------|---------|
+| Icon font | Reject |
+| **SVG components** | **Select** |
+| SVG sprite sheet | Reject MVP |
 
 ---
 
 ## 19. Security & trust UI
 
-Icons must not be used to spoof system dialogs. External link actions always include `ExternalLink` **and** visible “Opens in new tab” affordance for untrusted destinations. Copy/secret reveals use `KeyRound` / `Copy` with ConfirmDialog — not playful icons that trivialize revoke.
-
-Malicious payload strings never become icon names; `JobinnIconName` is a closed union validated at the UI boundary.
+External links: `ExternalLink` **and** visible “Opens in new tab” when untrusted. Copy/secret flows use `KeyRound` / `Copy` with ConfirmDialog. Malicious strings never become icon names — closed union at UI boundary.
 
 ---
 
-## 20. Relationship to personas
+## 20. Persona notes
 
-Staff engineers and SREs live in compact tables — icons must remain legible at `xs`. Indie hackers and startup eng on first-run tours need larger empty-state icons (`lg`) with clear labels. Do not invent persona-specific icon sets; density + size tokens suffice.
+Staff/SRE: legible at **16** in compact tables. First-run empty states: **24** with clear labels. No persona-specific icon sets.
 
 ---
 
-## 21. Implementation order (Phase 12)
+## 21. Implementation order
 
-1. Token CSS for icon size/stroke.
-2. `Icon` wrapper + lint rule: ban direct `lucide-react` in dashboard.
-3. Allowlist registry (nav + actions + job states).
-4. `JobStateIcon` + Storybook.
-5. RTL mirror tests for directional icons.
-6. Migrate any draft feature icons.
-7. Bundle budget CI for icon graph.
+1. Token CSS: sizes 16/18/20/24 + stroke 1.75.  
+2. `Icon` wrapper + lint rules.  
+3. Allowlist registry.  
+4. `JobStateIcon` + Storybook.  
+5. RTL mirror tests.  
+6. Migrate draft feature icons.  
+7. Bundle budget CI.  
 
 ---
 
 ## 22. Review Checklist
 
-- [x] Lucide selected with ADR alternatives recorded
-- [x] Direct `lucide-react` imports forbidden in `apps/dashboard` (documented)
-- [x] Size and stroke maps reference tokens only
-- [x] Decorative vs meaningful rules explicit
-- [x] Job states cover queued/running/succeeded/failed/retrying/cancelled + DLQ facet
-- [x] Color-not-only paired with labels
-- [x] `@jobinn/ui` packaging path defined
-- [x] Tree-shaking / allowlist contribution gate defined
-- [x] Reduced-motion noted for spinners
-- [x] No Phase 6 page compositions included
-- [x] P2-09 / WCAG 2.2 AA+ cited
-- [x] Cool ink/slate + teal direction respected (no purple/glow/pill-spam)
-
----
-
-- [x] RTL mirroring rules for directional icons
-- [x] Registry governance + lint ban documented
-- [x] Attempt-level and queue/worker metaphors mapped
-- [x] SVG-vs-font ADR recorded
-- [x] Persona density notes (xs tables vs lg empty states)
+- [ ] Lucide React ONLY selected with ADR  
+- [ ] Stroke **1.75** frozen  
+- [ ] Sizes **16 / 18 / 20 / 24** only  
+- [ ] `@jobinn/ui` Icon wrapper or approved Lucide imports  
+- [ ] No ad-hoc SVG dumps  
+- [ ] Decorative vs meaningful rules  
+- [ ] Job states: icon + text + semantic color  
+- [ ] Static play in tables; spin only on detail  
+- [ ] Tree-shaking / allowlist gate  
+- [ ] Reduced-motion for spinners  
+- [ ] Ash & Lime supersedes Ink & Signal / teal / Geist  
+- [ ] P2-09 / WCAG 2.2 AA+ cited  
 
 ---
 
 ## 23. Related documents
 
-- [`07-theme-rules.md`](./07-theme-rules.md) — semantic color tokens icons consume
-- [`08-responsive-rules.md`](./08-responsive-rules.md) — density + touch
-- [`09-accessibility-rules.md`](./09-accessibility-rules.md) — focus, live regions
-- [`../components/01-primitives.md`](../components/01-primitives.md) — `IconButton`, `Spinner`, `Badge`
-- [`../components/02-patterns.md`](../components/02-patterns.md) — `JobStatusBadge`
-
+- [`05-motion.md`](./05-motion.md)  
+- [`07-theme-rules.md`](./07-theme-rules.md)  
+- [`08-responsive-rules.md`](./08-responsive-rules.md)  
+- [`09-accessibility-rules.md`](./09-accessibility-rules.md)  
+- [`../components/01-primitives.md`](../components/01-primitives.md)  
+- [`../components/02-patterns.md`](../components/02-patterns.md)  
 
 ---
 
-## 24. Appendix — Icon QA script (manual)
+## 24. Appendix — Icon QA script
 
-1. Open Storybook Icon gallery on light, dark, and contrast=more.
-2. Verify every job status glyph at `xs` and `sm` remains distinguishable without color (greyscale filter test).
-3. Tab to an IconButton-only control: screen reader must speak the `label`, not “button image”.
-4. Confirm decorative icons beside Button children are skipped by AT (`aria-hidden`).
-5. Toggle `prefers-reduced-motion`: running spinner becomes static.
-6. Resize to compact density: table icons drop to `xs` via tokens, not hardcoded classes.
-7. Attempt to import `lucide-react` in a fake dashboard file: ESLint must fail.
-8. RTL lab: chevrons flip; `CircleCheck` does not.
-9. Bundle analyzer: dashboard route does not include unused Lucide icons outside allowlist.
-10. Diff registry PR: new icon includes category, a11y default, and screenshot.
+1. Storybook gallery on light, dark, hc — sizes 16–24.  
+2. Greyscale filter: every job status still distinguishable.  
+3. Tab to IconButton: SR speaks `label`.  
+4. Decorative icons `aria-hidden`.  
+5. Reduced-motion: spinner static.  
+6. Attempt SVG dump in feature: review/lint fails.  
+7. RTL: chevrons flip; `CircleCheck` does not.  
+8. Bundle analyzer: no unused Lucide outside allowlist.  
 
-## 25. Appendix — Mapping errors to icons (support UX)
+---
 
-Support and error surfaces reuse feedback icons — they are not a second status system:
+## 25. Appendix — Support / empty / brand
 
 | Situation | Icon | Tone |
 |-----------|------|------|
 | Network offline | `WifiOff` | warning/danger |
 | Validation | `AlertTriangle` | warning |
-| Informational tip | `Info` | info |
+| Info tip | `Info` | info |
 | Success toast | `Check` | success |
 | Close | `X` | neutral |
 
-Job failures still use `CircleX` / failed badge — do not swap to `AlertTriangle` solely because an error string exists; reserve triangle for environmental/validation banners.
-
-## 26. Appendix — Empty state icon sizing
-
-EmptyState uses `lg` icons with generous section spacing tokens. Do not animate empty icons. Pair with a single primary Button max. Examples: “No jobs yet” + `ListTodo`; “No workers connected” + `Server`; “DLQ empty” + `Inbox`.
-
-## 27. Appendix — Future custom Jobinn marks
-
-If brand introduces a monomark distinct from Lucide:
-
-1. Store SVG under `packages/ui/assets/brand/`.
-2. Expose as `BrandMark` component — not via Lucide name union.
-3. Keep stroke language compatible with ink/slate wordmark; accent teal only on approved lockups.
-4. Never replace job-state Lucide icons with brand mark.
-
-## 28. Appendix — Decision log summary
-
-| ADR | Selection |
-|-----|-----------|
-| ICON-001 | Lucide default set |
-| ICON-002 | Static play in tables; spin only on detail |
-| ICON-003 | SVG components, not icon fonts |
-
-These ADRs are frozen for Phase 5 exit unless a Principal Frontend amendment revises this document.
-
+EmptyState: size **24**, no animation on empty icons. Brand monomark: `BrandMark` under assets — not Lucide union; never replace job-state icons.
 
 ---
 
-## 29. Appendix — Engineering rationale essay
+## 26. Decision log
 
-Jobinn’s icon system exists to compress operational meaning into glanceable marks without becoming a sticker pack. Queue platforms fail UX when every state is a differently colored pill and when every nav item is a filled cartoon. Lucide’s stroke language sits in the same family as the products we admire for density and calm: it is familiar to engineers, MIT-licensed, and tree-shakeable. Choosing Phosphor would have optimized for weight playfulness; choosing a custom set would have delayed Phase 5 exit for little user value.
+| ADR | Selection |
+|-----|-----------|
+| ICON-001 | Lucide React default set |
+| ICON-002 | Icon wrapper or approved Lucide imports; no SVG dumps |
+| ICON-003 | Static play in tables; spin only on detail |
+| ICON-004 | SVG components, not icon fonts |
 
-The allowlist is a deliberate bottleneck. Dashboard features that import Lucide directly create inconsistent stroke widths, ad-hoc sizes, and inaccessible icon-only buttons. By forcing `@jobinn/ui` wrappers, we gain a single place to attach density remaps, theme color tokens, and decorative defaults. The cost is a pull request to grow the registry — an acceptable tax compared with visual drift across Jobs, Queues, and Settings.
+---
 
-Job-state icons are contractually paired with schema enums from Phase 3. If the backend adds a state, Phase 5 must amend `JobStateIcon` before Phase 6 screens invent a one-off. Animation policy keeps list views calm: dozens of spinning loaders in a compact table create motion sickness and CPU cost; a static play glyph plus text is enough, while detail headers may use constrained motion when `prefers-reduced-motion` allows.
+## 27. Document control
 
-Accessibility is non-negotiable. Decorative icons hide from assistive tech; meaningful icons require names; color never carries status alone. High-contrast themes remapping teal and danger automatically recolor `currentColor` icons. RTL mirroring applies only to directional chevrons so status metaphors remain stable worldwide.
-
-Performance stays honest: an allowlist of roughly forty icons is cheaper than shipping the entire Lucide package. CI should fail unrestricted imports. Storybook remains the visual source of truth for size ramps `xs` through `xl` across light, dark, and more-contrast. Phase 12 implements wrappers first, then migrates any experimental feature icons, then locks lint.
-
-Finally, icons must respect Jobinn’s visual direction. No purple glyphs, no glow filters, no emoji status. Electric teal appears via semantic accent tokens on interactive hosts, not as a random icon fill. Ink/slate neutrals dominate chrome. This restraint is what makes the product feel closer to Stripe and GitHub than to a consumer SaaS template.
+| Version | Date | Notes |
+|---------|------|-------|
+| 0.1 | 2026-09-09 | Ink & Signal Lucide draft |
+| 1.0 | 2026-09-10 | **Ash & Lime** — stroke 1.75; sizes 16/18/20/24; supersedes teal/Geist |

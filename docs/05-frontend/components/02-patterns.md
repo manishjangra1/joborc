@@ -4,20 +4,24 @@
 |-------|-------|
 | **Document ID** | `JOBINN-P5-C02` |
 | **Phase** | 5 — Design System / Components |
-| **Status** | Draft — authorized 2026-09-09 |
+| **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
-| **Last updated** | 2026-09-09 |
-| **Package** | `@jobinn/ui` |
-| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`../design-system/06-icons.md`](../design-system/06-icons.md)–[`10-layout-system.md`](../design-system/10-layout-system.md), job states ([`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md)), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md) SSE + cursor pagination, WCAG 2.2 AA+ |
-| **Quality bar** | GitHub tables · Stripe dialogs · Linear empty states · Raycast command speed · Vercel code blocks |
+| **Last updated** | 2026-09-10 |
+| **Visual system** | **Ash & Lime** — monochrome + neon-lime brand via tokens |
+| **Package** | `@jobinn/ui` (+ dashboard `components/charts` wrappers) |
+| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`00-index.md`](./00-index.md), design-system 06–10, job schema, [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Stack notes** | TanStack Table · Recharts · RHF + Zod (features) · Framer Motion |
+| **Quality bar** | Dense tables · honest empty/error · constrained charts · Raycast-speed command |
 
 ---
 
 ## 1. Purpose
 
-Specify **patterns**: reusable composites built from primitives for the Jobinn dashboard. Patterns may encode **thin domain presentation** (e.g., `JobStatusBadge`) but **must not** fetch APIs, own SSE clients, or implement retry policy math (`JOBINN-P2-09`).
+Specify **patterns**: reusable composites built from primitives for the Jobinn dashboard under **Ash & Lime**.
 
-**Prefer non-card layouts for job collections** — `Table` and `DataList` are canonical. Cards only when interaction containers require them (`10-layout-system.md`).
+Patterns may encode **thin domain presentation** (`StatusBadge`, `PriorityBadge`, `QueueBadge`) but **must not** fetch APIs, own SSE clients, or run TanStack Query inside `@jobinn/ui`.
+
+**Prefer Table for job collections.** Cards are first-class for **interaction containers** and metrics — not for infinite job card grids.
 
 **Documentation only** — API sketches, states, a11y, token refs. No Phase 6 pages.
 
@@ -27,194 +31,233 @@ Specify **patterns**: reusable composites built from primitives for the Jobinn d
 
 | Goal ID | Goal |
 |---------|------|
-| PAT-G1 | Data-heavy patterns support comfortable/compact density |
-| PAT-G2 | Cursor pagination matches API standards |
-| PAT-G3 | Overlays share focus/Esc behavior |
-| PAT-G4 | Command palette-lite delivers Raycast-like reach without cloning Raycast UI |
-| PAT-G5 | Job status always text + icon + tone tokens |
+| PAT-G1 | Data patterns support comfortable / compact density |
+| PAT-G2 | Table covers sticky header, sort, filter, column visibility, bulk, keyboard |
+| PAT-G3 | Overlays share focus / Esc behavior |
+| PAT-G4 | Charts never rainbow — gray + brand + success + danger |
+| PAT-G5 | Card has canonical slots; MetricCard is the KPI variant |
+| PAT-G6 | Command palette delivers speed without cloning Raycast UI |
+| PAT-G7 | Status always text + icon + tone tokens |
 
 ---
 
 ## 3. Scope
 
-Table, DataList, EmptyState, ErrorState, Skeleton, Pagination (cursor), Modal/Dialog, Drawer, Toast, Tabs, CommandPalette-lite, JobStatusBadge, CodeBlock, CopyButton, FormField.
+### In scope
 
-Out of scope: SideNav/PageHeader (nav doc), feature tables with fetching, screen layouts.
+Card · MetricCard · Table · Search · Filters · Modal/Dialog · Drawer · Toast · Tabs · Breadcrumb · Timeline · StatusBadge · PriorityBadge · QueueBadge · CodeViewer · JSONViewer · LogViewer · ActivityFeed · Charts · Pagination · Skeleton · EmptyState · ErrorState · FormField · CommandPalette · ConfirmDialog
+
+### Out of scope
+
+AppShell / SideNav / TopBar / PageHeader / Banner / Progress (nav doc), feature tables with fetching, screen layouts.
+
+> **Note:** ConfirmDialog is catalogued with patterns (destructive specialization of Dialog) and cross-linked from navigation docs. Breadcrumb primitive-pattern lives here; shell Breadcrumbs composition also appears in nav.
 
 ---
 
 ## 4. Shared rules
 
-- Tokens only for color/spacing/radius/shadow/z-index.  
-- Density via CSS variables from `DensityProvider`.  
-- Live announcements per `09-accessibility-rules.md`.  
-- Visual: ink/slate + teal; no glow modals; no purple; no card grids for jobs.
+- Tokens only for color / spacing / radius / shadow / z-index.  
+- Card radius `--radius-card` (**16px**). Subtle border + shadow tokens.  
+- Density via CSS variables from DensityProvider.  
+- Live announcements per a11y rules.  
+- Visual: ash monochrome + lime brand; no glow modals; no purple; no rainbow charts.  
+- No page-local Card / Button / Badge duplicates.
 
 ---
 
-## 5. Table
+## 5. Card
 
-### 5.1 Purpose
-
-Primary pattern for jobs, queues, workers, attempts, audit — **semantic `<table>`**.
+Canonical surface for interactive or self-contained sections (settings groups, metric tiles, wizard steps) — **not** a substitute for Table rows.
 
 ```ts
-export interface TableColumn<T> {
+export interface CardProps {
+  children: React.ReactNode;
+  className?: string; // tokenized utilities only if needed
+}
+
+export interface CardHeaderProps {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  children?: React.ReactNode;
+}
+
+export interface CardContentProps {
+  children: React.ReactNode;
+}
+
+export interface CardFooterProps {
+  children: React.ReactNode;
+}
+```
+
+### Canonical slots
+
+```text
+Card
+├── CardHeader     → title · description · actions
+├── CardContent    → body
+└── CardFooter     → secondary actions / meta
+```
+
+### Tokens
+
+`--bg-elevated`, `--border`, `--radius-card` (16px), `--shadow-card`.
+
+### Anti-patterns
+
+`JobCardGrid`; nesting Tables inside Cards without reason; using Card as the only layout for entire pages (prefer PageHeader + content).
+
+### Decision (ADR-P5-PAT-001) — Cards allowed when
+
+| Use | Verdict |
+|-----|---------|
+| Job collection browsing | **Reject** — use Table |
+| KPI / metric tile | **Allow** — MetricCard |
+| Settings section container | **Allow** |
+| Marketing highlight | **Allow** sparingly |
+
+---
+
+## 6. MetricCard
+
+```ts
+export interface MetricCardProps {
+  label: string;
+  value: React.ReactNode; // tabular nums
+  delta?: {
+    value: string;
+    tone?: 'success' | 'danger' | 'neutral';
+  };
+  sparkline?: React.ReactNode; // Sparkline chart slot
+  href?: string;
+  loading?: boolean;
+}
+```
+
+Composes Card slots. Value uses metric typography tokens. Delta never color-only — include sign/text. Loading → Skeleton inside card.
+
+---
+
+## 7. Table
+
+Primary pattern for jobs, queues, workers, attempts, audit — semantic `<table>` powered by **TanStack Table**.
+
+```ts
+export interface TableColumnDef<T> {
   id: string;
   header: React.ReactNode;
   cell: (row: T) => React.ReactNode;
-  /** numeric columns right-align via token */
   align?: 'start' | 'end';
-  sortable?: boolean;
-  width?: string; // tokenized fr/minmax preferred over px
+  enableSorting?: boolean;
+  enableHiding?: boolean;
+  size?: number | string; // prefer tokenized fr/minmax
 }
 
 export interface TableProps<T> {
-  columns: TableColumn<T>[];
-  rows: T[];
+  columns: TableColumnDef<T>[];
+  data: T[];
   getRowId: (row: T) => string;
-  density?: 'comfortable' | 'compact'; // optional override
-  stickyHeader?: boolean;
-  /** Optional first column sticky on horizontal scroll */
+  density?: 'comfortable' | 'compact';
+  stickyHeader?: boolean; // default true for long lists
   stickyFirstColumn?: boolean;
-  sort?: { id: string; direction: 'asc' | 'desc' };
-  onSortChange?: (sort: { id: string; direction: 'asc' | 'desc' }) => void;
-  selection?: {
-    selectedIds: string[];
-    onChange: (ids: string[]) => void;
-  };
-  caption?: string; // visually optional but a11y recommended
-  empty?: React.ReactNode; // EmptyState slot
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+  columnFilters?: ColumnFiltersState;
+  onColumnFiltersChange?: OnChangeFn<ColumnFiltersState>;
+  columnVisibility?: VisibilityState;
+  onColumnVisibilityChange?: OnChangeFn<VisibilityState>;
+  rowSelection?: RowSelectionState;
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>;
+  /** Bulk action bar when selection non-empty */
+  bulkActions?: React.ReactNode;
+  caption?: string;
+  empty?: React.ReactNode;
+  loading?: boolean;
 }
 ```
 
-### 5.2 Tokens
+### Required capabilities
+
+| Capability | Behavior |
+|------------|----------|
+| Sticky header | `position: sticky`; `--z-sticky`; header bg token |
+| Sort | Button in `th`; `aria-sort` |
+| Filter | Column filters + Filters pattern above table |
+| Column visibility | Dropdown menu of checkable columns |
+| Bulk selection | Checkbox column + bulk bar |
+| Keyboard | Tab to sort controls; row action IconButtons labelled; selection Space |
+
+### Tokens
 
 `--table-row-min-*`, `--space-table-cell-*`, `--border-subtle`, `--bg-table-header`, `--bg-row-hover`, `--z-sticky`.
 
-### 5.3 States
+### States
 
-Loading → Skeleton rows. Empty → EmptyState. Error → ErrorState above or replace. Sorting → `aria-sort` on column headers.
-
-### 5.4 A11y
-
-Real table semantics; sort controls are buttons in `th`; selection checkboxes labelled; row actions via IconButton with labels. Do not implement grid as `div` soup.
-
-### 5.5 Decision (ADR-P5-PAT-001) — Virtualization
-
-Defer virtualization until measured; MVP cursor pages keep DOM bounded. Document hook point later.
-
-### 5.6 Anti-pattern
-
-Wrapping each row in a card. Nested tables without caption.
-
----
-
-## 6. DataList
-
-Stacked rows for **narrow breakpoints** or simple key/value collections.
-
-```ts
-export interface DataListItem {
-  id: string;
-  title: React.ReactNode;
-  subtitle?: React.ReactNode;
-  meta?: React.ReactNode;      // e.g., JobStatusBadge
-  actions?: React.ReactNode;
-  href?: string;               // whole-row link optional
-}
-
-export interface DataListProps {
-  items: DataListItem[];
-  density?: 'comfortable' | 'compact';
-  empty?: React.ReactNode;
-}
-```
-
-**Layout:** horizontal rule separators / spacing tokens — **not** elevated cards per item. Below `--bp-md`, jobs views switch Table → DataList (`08-responsive-rules.md`).
+Loading → Skeleton rows. Empty → EmptyState. Error → ErrorState (feature). Sorting → `aria-sort`.
 
 ### A11y
 
-List semantics (`ul`/`li` or `role="list"`). If entire row is link, nest actions carefully (stop propagation patterns documented in Phase 12).
+Real table semantics — not `div` grid soup. Selection checkboxes labelled. Do not wrap each row in Card.
 
----
+### Decision (ADR-P5-PAT-002) — Virtualization
 
-## 7. EmptyState
+Defer until measured; cursor/page size keeps DOM bounded. Hook point documented for later.
 
-```ts
-export interface EmptyStateProps {
-  icon?: JobinnIconName;
-  title: string;
-  description?: string;
-  action?: React.ReactNode; // Button
-}
-```
-
-Centered in content region with `--space-section`. Icon `lg`, decorative if title present. Calm copy — no celebratory emoji. Used for zero jobs, empty DLQ, no workers.
-
----
-
-## 8. ErrorState
-
-```ts
-export interface ErrorStateProps {
-  title: string;
-  description?: string;
-  /** JOBINN-* code display optional */
-  code?: string;
-  action?: React.ReactNode; // Retry button
-  tone?: 'danger' | 'warning';
-}
-```
-
-Uses danger/warning tokens + icon. Does not parse error strings for logic — display only. Announce via polite live region when replacing a view.
-
----
-
-## 9. Skeleton
-
-```ts
-export interface SkeletonProps {
-  width?: string;  // token or %
-  height?: string;
-  variant?: 'text' | 'control' | 'row';
-  count?: number;  // for row stacks
-}
-```
-
-`--bg-skeleton` shimmer disabled when `prefers-reduced-motion` (static pulse off). Table loading: `Skeleton variant="row"`. Never skeleton over live SSE-updated cells without reconciliation strategy (features own that).
-
----
-
-## 10. Pagination (cursor)
-
-Aligns with Phase 1 API cursor / `page_token` standards — **not** page-number UX as primary.
-
-```ts
-export interface CursorPaginationProps {
-  hasNext: boolean;
-  hasPrev: boolean;
-  onNext: () => void;
-  onPrev: () => void;
-  /** Optional status: "Showing 50" — no total required */
-  statusText?: string;
-  disabled?: boolean;
-}
-```
-
-### Decision (ADR-P5-PAT-002)
+### Decision (ADR-P5-PAT-003) — TanStack Table
 
 | Option | Verdict |
 |--------|---------|
-| Page numbers | Misleading without cheap totals | Reject primary |
-| **Prev/Next cursor** | Matches API | **Select** |
-| Infinite scroll only | Poor for ops jump | Reject sole; optional Growth |
-
-Buttons use Button primitives; disabled state when no cursor. Status text for AT.
+| Homegrown table state | Reject |
+| **TanStack Table + Jobinn chrome** | **Select** |
 
 ---
 
-## 11. Modal / Dialog
+## 8. Search
+
+```ts
+export interface SearchProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  placeholder?: string;
+  /** Debounce ms — feature may own debounce; UI may offer helper */
+  debounceMs?: number;
+  size?: 'sm' | 'md' | 'lg';
+  'aria-label'?: string; // default "Search"
+}
+```
+
+Composes Input `type="search"` + decorative Search icon addon. Clear control labelled. Prefer FormField when labelled visibly.
+
+---
+
+## 9. Filters
+
+Toolbar pattern for faceted filters above Table.
+
+```ts
+export interface FilterChip {
+  id: string;
+  label: string;
+  valueLabel: string;
+  onRemove: () => void;
+}
+
+export interface FiltersProps {
+  children: React.ReactNode; // Select / Popover filter controls
+  chips?: FilterChip[];
+  onClearAll?: () => void;
+  search?: React.ReactNode; // Search slot
+}
+```
+
+Layout: horizontal stack with wrap; chips use Badge subtle + dismiss IconButton. Mobile: Filters may open in Drawer.
+
+---
+
+## 10. Modal / Dialog
 
 ```ts
 export interface DialogProps {
@@ -223,31 +266,27 @@ export interface DialogProps {
   title: string;
   description?: string;
   children: React.ReactNode;
-  /** Footer actions slot */
   footer?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg';
-  /** Default true */
-  modal?: boolean;
+  modal?: boolean; // default true
 }
 ```
 
-### Behavior
+Focus trap; restore focus; Esc closes; scrim click configurable. Tokens: `--z-modal`, `--bg-overlay-scrim`, `--bg-elevated`, `--radius-card`, `--modal-width-*`.
 
-Focus trap; restore focus; Esc closes; scrim click configurable (default close for non-destructive). `--z-modal`, `--bg-overlay-scrim`, `--bg-elevated`, `--modal-width-*`.
+A11y: `role="dialog"` `aria-modal` labelledby/describedby. Initial focus: first field or primary — **not** destructive.
 
-### A11y
+Prefer Drawer for bulky payload inspectors.
 
-`role="dialog"` `aria-modal="true"` `aria-labelledby`/`describedby`. Initial focus: first field or primary action — **not** destructive.
-
-### Use cases
-
-API key show-once, short forms. Prefer Drawer for bulky job payload inspectors on desktop optional.
+| Size | Use |
+|------|-----|
+| `sm` | Notices, short confirms |
+| `md` | Forms, API key reveal |
+| `lg` | Rare — prefer route or Drawer |
 
 ---
 
-## 12. Drawer
-
-Edge panel for filters (mobile), nav (&lt; `lg`), optional detail.
+## 11. Drawer
 
 ```ts
 export interface DrawerProps {
@@ -264,7 +303,7 @@ Same focus/Esc as dialog when modal. Width tokens `--drawer-width-*`. Do not sta
 
 ---
 
-## 13. Toast
+## 12. Toast
 
 ```ts
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
@@ -274,7 +313,7 @@ export interface ToastProps {
   title: string;
   description?: string;
   tone?: ToastTone;
-  durationMs?: number; // token default; danger longer
+  durationMs?: number;
   action?: { label: string; onClick: () => void };
 }
 
@@ -284,13 +323,18 @@ export interface ToastRegionProps {
 }
 ```
 
-### Rules
+User-initiated feedback only — not every SSE tick. `aria-live="polite"` (assertive disconnect → Banner). `--z-toast`.
 
-User-initiated feedback (retry accepted, copied, saved). Not for every SSE tick. Region `aria-live="polite"` (assertive for disconnect — usually Banner). `--z-toast`. Stack with gap token; max visible count tokenized.
+| Event | Tone | Pattern |
+|-------|------|---------|
+| Copied / saved | success | Toast |
+| Retry accepted | success / info | Toast |
+| Validation fail | danger | FormField ± Toast |
+| SSE disconnect | danger / warning | **Banner** |
 
 ---
 
-## 14. Tabs
+## 13. Tabs
 
 ```ts
 export interface TabItem {
@@ -308,13 +352,317 @@ export interface TabsProps {
 }
 ```
 
-Roving tabindex; arrows; `tablist`/`tab`/`tabpanel`. Underline active indicator via accent token — **not** pill tabs spam. Use for Job detail sections (Overview / Attempts / Payload / Events).
+Roving tabindex; `tablist` / `tab` / `tabpanel`. Active indicator via brand or primary underline — not pill-tab spam. Job detail: Overview / Attempts / Payload / Events.
 
 ---
 
-## 15. CommandPalette-lite
+## 14. Breadcrumb
 
-Raycast-inspired **speed** and keyboard reach; Jobinn visual language (slate/teal, no cloned Raycast chrome).
+```ts
+export interface BreadcrumbItem {
+  label: string;
+  href?: string; // omit for current
+}
+
+export interface BreadcrumbProps {
+  items: BreadcrumbItem[];
+}
+```
+
+`nav aria-label="Breadcrumb"` + ordered list. Separators decorative. Truncate middle on narrow. Tokens: `--fg-muted` ancestors, `--fg` current. No card wrapper.
+
+---
+
+## 15. Timeline
+
+```ts
+export interface TimelineItem {
+  id: string;
+  timestamp: string; // display string from feature
+  title: string;
+  description?: string;
+  tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+  icon?: JobinnIconName;
+}
+
+export interface TimelineProps {
+  items: TimelineItem[];
+  empty?: React.ReactNode;
+}
+```
+
+Vertical rail with tokenized markers. Used for attempt history, audit-lite. Never color-only — icon + text required.
+
+---
+
+## 16. StatusBadge
+
+Domain status chip for jobs / attempts (replaces older `JobStatusBadge` naming in catalog; alias OK in `@jobinn/ui`).
+
+```ts
+export type JobStatus =
+  | 'queued'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'retrying'
+  | 'cancelled';
+
+export interface StatusBadgeProps {
+  status: JobStatus;
+  deadLetter?: boolean;
+  labelStyle?: 'full' | 'short';
+  size?: 'sm' | 'md';
+}
+```
+
+Composes Badge + JobStateIcon. Always visible text + icon + tone tokens.
+
+---
+
+## 17. PriorityBadge
+
+```ts
+export type Priority = 'low' | 'normal' | 'high' | 'critical';
+
+export interface PriorityBadgeProps {
+  priority: Priority;
+  size?: 'sm' | 'md';
+}
+```
+
+Tone mapping via semantic tokens (critical → danger family; high → warning; others neutral). Text always present.
+
+---
+
+## 18. QueueBadge
+
+```ts
+export interface QueueBadgeProps {
+  name: string;
+  /** Optional health hint — never color-only */
+  health?: 'healthy' | 'degraded' | 'paused';
+  size?: 'sm' | 'md';
+}
+```
+
+Identifies queue context in tables and headers. Prefer monospace-leaning type token for queue names when specified in typography docs.
+
+---
+
+## 19. CodeViewer
+
+```ts
+export interface CodeViewerProps {
+  code: string;
+  language?: 'bash' | 'ts' | 'tsx' | 'text' | 'sql';
+  copyable?: boolean;
+  maxCollapsedLines?: number;
+  lineNumbers?: boolean;
+}
+```
+
+Theme-aware `--code-*` tokens. Expand control keyboard-accessible. Copy announces via toast — never announce secrets assertively.
+
+---
+
+## 20. JSONViewer
+
+```ts
+export interface JSONViewerProps {
+  value: unknown;
+  copyable?: boolean;
+  defaultCollapsed?: boolean;
+  maxCollapsedLines?: number;
+}
+```
+
+Pretty-print via safe stringify; collapse large trees. Prefer for payloads over inventing business pretty-printers. Builds on CodeViewer (`language` effectively json).
+
+---
+
+## 21. LogViewer
+
+```ts
+export interface LogLine {
+  id: string;
+  timestamp?: string;
+  level?: 'debug' | 'info' | 'warn' | 'error';
+  message: string;
+}
+
+export interface LogViewerProps {
+  lines: LogLine[];
+  follow?: boolean; // auto-scroll when at bottom
+  search?: string;
+  empty?: React.ReactNode;
+}
+```
+
+Monospace; level tones from semantic tokens (error → danger, warn → warning). Virtualization optional later. Keyboard: searchable; do not trap focus inside endless scroll without escape.
+
+---
+
+## 22. ActivityFeed
+
+```ts
+export interface ActivityItem {
+  id: string;
+  actor?: string;
+  summary: string;
+  timestamp: string;
+  tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+  href?: string;
+}
+
+export interface ActivityFeedProps {
+  items: ActivityItem[];
+  empty?: React.ReactNode;
+}
+```
+
+List semantics. Prefer for org activity / audit teasers. Dense; not card-per-event.
+
+---
+
+## 23. Charts (Recharts)
+
+Wrappers in `@jobinn/ui` or `components/charts/` — pages pass data only.
+
+```ts
+export type ChartSeriesTone = 'neutral' | 'brand' | 'success' | 'danger';
+
+export interface ChartSeries {
+  id: string;
+  label: string;
+  tone: ChartSeriesTone; // REQUIRED — no freeform colors
+  dataKey: string;
+}
+
+export type ChartType = 'area' | 'bar' | 'line' | 'donut' | 'sparkline';
+
+export interface ChartProps {
+  type: ChartType;
+  data: Record<string, unknown>[];
+  series: ChartSeries[];
+  xKey?: string;
+  height?: number; // maps to tokenized sizes preferred
+  loading?: boolean;
+  empty?: React.ReactNode;
+}
+```
+
+### Palette rule (normative)
+
+| Tone | Use |
+|------|-----|
+| `neutral` | Gray series, baselines, comparison |
+| `brand` | Lime highlight series (one primary series max by default) |
+| `success` | Healthy / succeeded metrics |
+| `danger` | Failures / errors / breaches |
+
+**Forbidden:** rainbow categorical palettes, purple series, random hex arrays in pages.
+
+### Decision (ADR-P5-PAT-004) — Chart colors
+
+| Option | Verdict |
+|--------|---------|
+| Recharts default palette | **Reject** |
+| **Tokenized 4-tone Jobinn palette** | **Select** |
+
+Tooltips / legends must not rely on color alone — include labels. Reduced motion: disable decorative animation.
+
+---
+
+## 24. Pagination
+
+Align with API cursor / `page_token` — not page-number UX as primary.
+
+```ts
+export interface CursorPaginationProps {
+  hasNext: boolean;
+  hasPrev: boolean;
+  onNext: () => void;
+  onPrev: () => void;
+  statusText?: string;
+  disabled?: boolean;
+}
+```
+
+### Decision (ADR-P5-PAT-005)
+
+| Option | Verdict |
+|--------|---------|
+| Page numbers primary | Reject |
+| **Prev / Next cursor** | **Select** |
+| Infinite scroll only | Reject sole |
+
+---
+
+## 25. Skeleton
+
+```ts
+export interface SkeletonProps {
+  width?: string;
+  height?: string;
+  variant?: 'text' | 'control' | 'row' | 'card';
+  count?: number;
+}
+```
+
+`--bg-skeleton`; shimmer off when `prefers-reduced-motion`. Approximate final geometry to reduce CLS.
+
+---
+
+## 26. EmptyState
+
+```ts
+export interface EmptyStateProps {
+  icon?: JobinnIconName;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+}
+```
+
+Calm copy — no emoji. Zero entities vs zero-filter matches are different copy (feature-owned).
+
+---
+
+## 27. ErrorState
+
+```ts
+export interface ErrorStateProps {
+  title: string;
+  description?: string;
+  code?: string; // JOBINN-* optional
+  action?: React.ReactNode;
+  tone?: 'danger' | 'warning';
+}
+```
+
+Display only — does not parse errors for logic. Announce via polite live region when replacing a view.
+
+---
+
+## 28. FormField
+
+```ts
+export interface FormFieldProps {
+  id: string;
+  label: string;
+  description?: string;
+  error?: string;
+  required?: boolean;
+  children: React.ReactElement;
+}
+```
+
+Wires `htmlFor`, `aria-describedby`, `aria-invalid`. Canonical for Input / Select / Textarea / Switch. Features: React Hook Form + Zod at the form layer; FormField stays presentational.
+
+---
+
+## 29. CommandPalette
 
 ```ts
 export interface CommandItem {
@@ -322,7 +670,7 @@ export interface CommandItem {
   label: string;
   group?: string;
   icon?: JobinnIconName;
-  shortcut?: string; // display only
+  shortcut?: string;
   onSelect: () => void;
   keywords?: string[];
 }
@@ -335,453 +683,190 @@ export interface CommandPaletteProps {
 }
 ```
 
-### Behavior
+Open: `Cmd/Ctrl+K` or `/` when not in a field. Combobox + listbox; Enter runs; Esc closes. Groups: Navigate, Jobs, Settings. `--z-command`. Destructive commands → ConfirmDialog after select. Features register commands; palette UI stays dumb.
 
-- Open: `Cmd/Ctrl+K` or `/` (when not in field).  
-- Combobox + listbox pattern; typeahead filter.  
-- Enter runs; Esc closes; arrows move.  
-- Groups: Navigate, Jobs, Settings.  
-- `--z-command` above modal.
-
-### Decision (ADR-P5-PAT-003)
+### Decision (ADR-P5-PAT-006)
 
 | Option | Verdict |
 |--------|---------|
-| Full Raycast clone | IP/feel risk; scope creep | Reject |
-| **Lite command jump + actions** | High leverage | **Select** |
-| Search-only | Weak | Reject |
-
-No plugins marketplace MVP. Features register commands via dashboard registry — palette UI stays dumb.
+| Full Raycast clone | Reject |
+| **Lite jump + actions** | **Select** |
 
 ---
 
-## 16. JobStatusBadge
+## 30. ConfirmDialog
 
 ```ts
-export type JobStatus =
-  | 'queued'
-  | 'running'
-  | 'succeeded'
-  | 'failed'
-  | 'retrying'
-  | 'cancelled';
-
-export interface JobStatusBadgeProps {
-  status: JobStatus;
-  deadLetter?: boolean;
-  /** compact tables may use short labels */
-  labelStyle?: 'full' | 'short';
-  size?: 'sm' | 'md';
+export interface ConfirmDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  tone?: 'danger' | 'warning' | 'neutral';
+  loading?: boolean;
+  onConfirm: () => void | Promise<void>;
+  confirmTextToType?: string;
 }
 ```
 
-Composes `Badge` + `JobStateIcon`. **Always** visible text + icon; tone from semantic tokens (`06-icons.md`, `09-accessibility-rules.md`). Short labels: Queued, Run, OK, Fail, Retry, Cancel — still text.
+Specializes Dialog. Cancel is safe default focus for `danger`. Confirm uses `Button variant="danger"`. Esc cancels. Loading locks confirm. Copy: verb + object titles; specific confirm labels (“Revoke key”, not “OK”).
+
+### Decision (ADR-P5-PAT-007)
+
+Reuse Dialog — do not invent a second modal system.
 
 ---
 
-## 17. CodeBlock
-
-```ts
-export interface CodeBlockProps {
-  code: string;
-  language?: 'json' | 'bash' | 'ts' | 'text';
-  /** Show CopyButton */
-  copyable?: boolean;
-  /** Truncate large payloads with expand */
-  maxCollapsedLines?: number;
-}
-```
-
-Theme-aware `--code-*` tokens (light/dark/HC). Prefer for payloads, curl, SDK snippets. Do not invent business pretty-printers beyond JSON stringify indent.
-
-### A11y
-
-Keyboard accessible expand; copy announced via toast/announcer “Copied”.
-
----
-
-## 18. CopyButton
-
-```ts
-export interface CopyButtonProps {
-  value: string;
-  label?: string; // default "Copy"
-  /** Called after successful clipboard write */
-  onCopied?: () => void;
-}
-```
-
-IconButton + Clipboard API. Failure toast. Essential for API key show-once and job IDs.
-
----
-
-## 19. FormField
-
-```ts
-export interface FormFieldProps {
-  id: string;
-  label: string;
-  description?: string;
-  error?: string;
-  required?: boolean;
-  children: React.ReactElement; // single control
-}
-```
-
-Wires `htmlFor`, `aria-describedby`, `aria-invalid`. Layout stack with `--space-stack` tokens. **Canonical** way to ship Input/Select/Textarea/Switch in product UI.
-
----
-
-## 20. Pattern composition map
+## 31. Pattern composition map
 
 ```mermaid
 flowchart LR
   FormField --> Input
   FormField --> Select
-  JobStatusBadge --> Badge
-  JobStatusBadge --> JobStateIcon
-  Table --> JobStatusBadge
-  DataList --> JobStatusBadge
-  CodeBlock --> CopyButton
+  StatusBadge --> Badge
+  PriorityBadge --> Badge
+  QueueBadge --> Badge
+  MetricCard --> Card
+  Table --> StatusBadge
+  Table --> Checkbox
+  JSONViewer --> CodeViewer
+  CodeViewer --> IconButton
   Dialog --> Button
+  ConfirmDialog --> Dialog
   CommandPalette --> Input
+  Charts --> tokens
 ```
 
 ---
 
-## 21. Card reminder
+## 32. Jobs collection contract (binding for Phase 6)
 
-Patterns **do not** include a generic `Card` primitive. If Phase 6 needs an interactive container, add `Surface` with explicit ADR — default remains borderless stacks + tables.
-
----
-
-## 22. Testing
-
-| Pattern | Focus |
-|---------|-------|
-| Table | semantics, sort aria, keyboard row actions |
-| Pagination | disabled ends |
-| Dialog/Drawer | trap, restore, Esc |
-| Toast | live region |
-| CommandPalette | combobox a11y |
-| JobStatusBadge | every status + DLQ; color-not-only |
-| FormField | error linkage |
+1. Use `Table` for ≥ `md` (or always on desktop).  
+2. Stacked / responsive row alternative may use list density — **not** card grids.  
+3. `StatusBadge` in a dedicated status column.  
+4. Row actions: labelled IconButton or Dropdown.  
+5. Cursor `Pagination` footer.  
+6. No `JobCardGrid` without Phase 5 amendment ADR.
 
 ---
 
-## 22. Jobs collection layout contract (binding for Phase 6)
-
-When Phase 6 specifies Jobs / Queues / Workers screens, authors **must**:
-
-1. Use `Table` for ≥ `md` viewports (or always on desktop).  
-2. Use `DataList` below `md` (or equivalent stacked rows).  
-3. Place `JobStatusBadge` in a dedicated status column/meta slot.  
-4. Put row actions in an actions column with labelled `IconButton`s or overflow menu.  
-5. Use cursor `Pagination` footer — not page number lists as primary.  
-6. **Not** introduce `JobCardGrid` without a Phase 5 amendment ADR.
-
-This keeps the design-system promise: Stripe/GitHub density without consumer card feeds.
-
----
-
-## 23. Dialog size guide
-
-| Size | Typical use |
-|------|-------------|
-| `sm` | Confirmations, short notices |
-| `md` | API key reveal, small forms |
-| `lg` | Rare; prefer route or Drawer for large payloads |
-
-Payload JSON viewing: prefer page `CodeBlock` or right Drawer `lg`, not a giant centered modal that traps context.
-
----
-
-## 24. Toast tone mapping to product events
-
-| Event | Tone | Pattern |
-|-------|------|---------|
-| Copied | success | Toast |
-| Retry accepted | info/success | Toast |
-| Save settings | success | Toast |
-| Validation fail | danger | Inline FormField; optional Toast summary |
-| SSE disconnect | danger/warning | **Banner**, not Toast |
-| Permission denied | danger | Toast + ErrorState if page-level |
-
----
-
-## 25. Command palette item hygiene
-
-- Labels are verbs or destinations: “Go to Jobs”, “Retry job…”, “Create API key”.  
-- Destructive commands require ConfirmDialog after select — palette does not nuke immediately.  
-- Shortcuts displayed are documentation; actual binding lives in dashboard keymap.  
-- No emoji in items. Icons from registry only.
-
----
-
-## 26. Skeleton ethics
-
-Skeletons approximate final layout geometry (row heights from density tokens) to reduce CLS. Do not skeleton the SideNav on soft navigations. If SSE updates a cell, prefer swap in place over full-table skeleton.
-
----
-
-## 27. Implementation order (Phase 12)
-
-1. FormField + Dialog + Toast  
-2. Table + DataList + Skeleton + Empty/Error  
-3. Cursor Pagination  
-4. JobStatusBadge  
-5. CodeBlock + CopyButton  
-6. Tabs + Drawer  
-7. CommandPalette-lite  
-8. Storybook a11y + density matrix  
-
----
-
-## 28. Review Checklist
-
-- [x] All catalog patterns specified with APIs
-- [x] Jobs prefer Table/DataList — anti-card stated
-- [x] Phase 6 jobs collection contract explicit
-- [x] Cursor pagination ADR matches API standards
-- [x] SSE-related toast vs live region / Banner boundaries clear
-- [x] CommandPalette-lite ADR (not Raycast clone)
-- [x] JobStatusBadge covers all schema statuses + DLQ
-- [x] Dialog/Drawer focus behavior cited
-- [x] Dialog size guide + payload viewing guidance
-- [x] Density + token refs only
-- [x] No page compositions
-- [x] `@jobinn/ui`, P2-09, WCAG 2.2 AA+ cited
-- [x] Visual direction respected
-
----
-
-## 29. Related
-
-- [`03-navigation-feedback.md`](./03-navigation-feedback.md)
-- [`00-index.md`](./00-index.md)
-
-
----
-
-## 30. Appendix — Table column priority example (jobs)
-
-| Column | Priority | Hidden below |
-|--------|----------|--------------|
-| Status | P0 | never |
-| Job id / name | P0 | never |
-| Queue | P1 | sm |
-| Created | P1 | md |
-| Duration | P2 | lg |
-| Attempts | P2 | lg |
-| Actions | P0 | never (overflow ok) |
-
-Features pass visibility; Table does not hardcode Jobinn domain columns — this appendix guides Phase 6.
-
-## 31. Appendix — Empty vs Error vs zero-filter
+## 33. Empty vs Error vs zero-filter
 
 | Condition | Pattern |
 |-----------|---------|
-| Never had jobs | EmptyState onboarding |
-| Filters match nothing | EmptyState “No jobs match” + clear filters action |
+| Never had data | EmptyState onboarding |
+| Filters match nothing | EmptyState + clear filters |
 | API failure | ErrorState retry |
-| Still loading | Skeleton rows |
+| Loading | Skeleton |
 
-Do not reuse ErrorState for empty filters.
+---
 
-## 32. Appendix — Command palette groups (MVP)
+## 34. Testing
 
-1. Navigate — routes  
-2. Project — switch project (if multi)  
-3. Job actions — contextual when on detail  
-4. Settings — appearance, API keys  
+| Pattern | Focus |
+|---------|-------|
+| Table | semantics, sort aria, selection, column visibility, keyboard |
+| Card / MetricCard | slots, loading skeleton |
+| Dialog / Drawer / Confirm | trap, restore, Esc, danger focus |
+| Toast | live region |
+| CommandPalette | combobox a11y |
+| Status / Priority / Queue badges | text + icon; color not only |
+| Charts | only 4 tones; legend labels |
+| FormField | error linkage |
+| LogViewer / JSONViewer | keyboard expand / copy |
 
-Contextual commands register/unregister on route mount in dashboard features.
+---
 
-## 33. Appendix — CodeBlock disclosure
+## 35. Implementation order (Phase 12)
 
-Large payloads collapse to `maxCollapsedLines` with “Show more” Button. Expanded region remains in tab order. Copy copies **full** value even when collapsed.
+1. FormField + Dialog + ConfirmDialog + Toast  
+2. Card + MetricCard + Skeleton + Empty / Error  
+3. Table (TanStack) + Search + Filters + Pagination  
+4. StatusBadge / PriorityBadge / QueueBadge  
+5. CodeViewer / JSONViewer / LogViewer / Timeline / ActivityFeed  
+6. Tabs + Drawer + Breadcrumb  
+7. Charts wrappers (Recharts + palette)  
+8. CommandPalette  
+9. Storybook a11y + density + dark  
 
-## 34. Appendix — Decision log summary
+---
+
+## 36. Export surface (documentation target)
+
+```ts
+export { Card, CardHeader, CardContent, CardFooter } from './card';
+export { MetricCard } from './metric-card';
+export { Table } from './table';
+export { Search } from './search';
+export { Filters } from './filters';
+export { Dialog, Drawer, ToastRegion, toast } from './overlays';
+export { Tabs } from './tabs';
+export { Breadcrumb } from './breadcrumb';
+export { Timeline } from './timeline';
+export { StatusBadge, PriorityBadge, QueueBadge } from './badges';
+export { CodeViewer, JSONViewer, LogViewer } from './code';
+export { ActivityFeed } from './activity-feed';
+export { Chart } from './charts';
+export { CursorPagination } from './pagination';
+export { Skeleton, EmptyState, ErrorState } from './feedback';
+export { FormField } from './form-field';
+export { CommandPalette } from './command-palette';
+export { ConfirmDialog } from './confirm-dialog';
+```
+
+---
+
+## 37. Decision log
 
 | ADR | Selection |
 |-----|-----------|
-| PAT-001 | Defer virtualization |
-| PAT-002 | Cursor prev/next pagination |
-| PAT-003 | Command palette lite |
-
-
----
-
-## 35. Appendix — Engineering rationale essay
-
-Patterns assemble primitives into the vocabulary Phase 6 will name in screen specs: Table, DataList, Dialog, Toast, CommandPalette-lite, JobStatusBadge, and friends. The strongest product rule is anti-card for job collections — tables and lists scale to incidents; card grids do not. Cursor pagination matches backend API standards so UI does not invent page numbers the API cannot cheaply provide.
-
-Overlays share focus and Esc behavior. Toasts are for user-initiated outcomes; banners and live regions cover SSE environment and detail status. Command palette delivers Raycast-like speed with Jobinn chrome and no plugin fantasy. JobStatusBadge encodes schema statuses with icon+text+tone tokens. CodeBlock and CopyButton make payloads and keys operable without trapping secrets in live regions.
-
-Phase 6 authors must follow the jobs collection contract appendix. Virtualization waits for measurement. Empty, error, and zero-filter states stay distinct. This is how the library stays Linear/GitHub calm while remaining uniquely Jobinn.
-
+| PAT-001 | Cards for containers/metrics — not job grids |
+| PAT-002 | Defer table virtualization |
+| PAT-003 | TanStack Table + Jobinn chrome |
+| PAT-004 | Chart palette: gray + brand + success + danger |
+| PAT-005 | Cursor prev/next pagination |
+| PAT-006 | Command palette lite |
+| PAT-007 | ConfirmDialog specializes Dialog |
 
 ---
 
-## 36. Appendix — Pattern interaction sequences
+## 38. FAQ
 
-### Retry failed job (pattern-level, not page)
+**Q: Can pages pass custom chart colors?**  
+A: No — only `ChartSeriesTone`.
 
-1. Row IconButton `label="Retry job"`.
-2. Optional ConfirmDialog if product marks retry as risky in context; else immediate.
-3. Button/IconButton `loading`.
-4. Toast success “Retry queued”.
-5. Table cell JobStatusBadge flips to `queued`/`retrying` via feature cache; list SSE silent.
+**Q: Is DataList still a thing?**  
+A: Prefer Table + responsive column hiding; stacked row layouts may live as a Table density/responsive mode. Do not revive card grids under a new name.
 
-### Reveal API key
+**Q: RHF inside `@jobinn/ui`?**  
+A: No — features own RHF + Zod; FormField is dumb wiring.
 
-1. Dialog opens with title “API key created”.
-2. CodeBlock/monospace + CopyButton autofocused path.
-3. ConfirmDialog if user closes without copy.
-4. Toast “Copied” on copy; never live-announce secret.
-
-### Command jump to queues
-
-1. Cmd+K opens palette.
-2. Type “que”.
-3. Select “Go to Queues”.
-4. Navigate; palette closes; focus to main h1 optional off.
-
+**Q: CopyButton?**  
+A: Prefer IconButton / CodeViewer `copyable` — no separate catalog primitive required.
 
 ---
 
-## 37. FAQ
+## 39. Review Checklist
 
-**Q: Why not infinite scroll for jobs?**  
-A: Ops users need stable positions and cursor boundaries; infinite scroll fights incident workflows. Optional Growth later.
-
-**Q: Can Table be headless?**  
-A: Internally yes; externally Jobinn styles are mandatory for product.
-
-**Q: Is JobStatusBadge allowed outside jobs?**  
-A: Only for job-like enums. Queue health should use Badge tones + text, not misuse job statuses.
-
-**Q: Command palette vs browser find?**  
-A: Palette is for navigation/actions; not a replacement for in-page text find.
-
-**Q: Skeleton vs Spinner page-level?**  
-A: Prefer skeletons for lists; spinners for inline button async; avoid blocking full shell.
+- [ ] All catalog patterns specified with APIs  
+- [ ] Card slots + MetricCard documented; anti-job-card-grid stated  
+- [ ] Table: sticky, sort, filter, visibility, bulk, keyboard  
+- [ ] Charts palette constraint (4 tones) + ADR  
+- [ ] StatusBadge / PriorityBadge / QueueBadge covered  
+- [ ] Code / JSON / Log viewers + ActivityFeed + Timeline  
+- [ ] Search + Filters + Pagination (cursor)  
+- [ ] CommandPalette + ConfirmDialog ADRs  
+- [ ] Overlay focus / Esc cited  
+- [ ] Tokens only; Ash & Lime respected  
+- [ ] No page compositions; no fetching in `@jobinn/ui`  
+- [ ] `@jobinn/ui`, P2-09, WCAG 2.2 AA+ cited  
 
 ---
 
-## Extended considerations
+## 40. Related
 
-Patterns are the language Phase 6 will speak. If Jobs screens invent card grids or page-number pagination, the API and design system diverge. Keep cursor pagination, Table/DataList switching, and JobStatusBadge as non-negotiables. CommandPalette-lite should stay lite: navigation and actions, not a plugin platform. Toast vs Banner vs live region boundaries protect operators from noise while preserving trust during SSE degradation.
-
-
----
-
-## 38. Pattern token reference (summary)
-
-| Pattern | Key tokens |
-|---------|------------|
-| Table | row min, cell space, header bg, row hover, sticky z |
-| DataList | stack space, separator border |
-| Empty/Error | section space, semantic tones |
-| Skeleton | `--bg-skeleton`, motion disable |
-| Pagination | control spacing |
-| Dialog/Drawer | scrim, elevated bg, modal/drawer widths, z |
-| Toast | z-toast, tone bgs, stack gap |
-| Tabs | accent underline, tab gap |
-| Command palette | z-command, elevated bg, control heights |
-| JobStatusBadge | badge + status semantic colors |
-| CodeBlock | `--code-*` |
-| FormField | stack space, error danger tokens |
-
-### Pattern review questions
-
-1. Does this pattern fetch data? If yes, it belongs in features, not `@jobinn/ui`.  
-2. Does a jobs collection use cards? If yes, reject.  
-3. Are loading/empty/error slots defined?  
-4. Are focus and Esc behaviors inherited correctly for overlays?  
-5. Are announcements policy-compatible for any live updates?
-
-
----
-
-## 39. Pattern dependency graph (textual)
-
-FormField → Input/Select/Textarea/Switch  
-JobStatusBadge → Badge + JobStateIcon  
-Table → Checkbox + IconButton + JobStatusBadge (cells)  
-DataList → JobStatusBadge + IconButton  
-CodeBlock → CopyButton → IconButton  
-Dialog → Button (+ FormField children)  
-ConfirmDialog → Dialog  
-Drawer → same focus layer as Dialog  
-ToastRegion → Toast  
-CommandPalette → Input + listbox options + icons  
-Tabs → Button-like tabs  
-Pagination → Button  
-EmptyState/ErrorState → Button + Icon  
-Skeleton → none  
-
-### Acceptance tests per pattern (minimum)
-
-| Pattern | Minimum tests |
-|---------|---------------|
-| Table | renders headers/rows; sort aria; empty slot |
-| Dialog | open focus; Esc; restore |
-| JobStatusBadge | six statuses + DLQ text |
-| Pagination | next disabled when !hasNext |
-| CommandPalette | filter + Enter selects |
-| FormField | error id linkage |
-| Toast | polite live region exists |
-
-Phase 12 maps these to Vitest/Testing Library suites inside `packages/ui`.
-
-
----
-
-## 40. Closing note
-
-Patterns translate Jobinn’s ops workflows into reusable UI without fetching `/v1` themselves. The jobs collection contract, cursor pagination, and non-color status encoding are the three rules most likely to be violated under delivery pressure — defend them in review. CommandPalette-lite should remain an accelerator, not a product surface that rivals the SideNav.
-
-
----
-
-## 41. Example TypeScript export surface
-
-```ts
-export { Table } from "./table";
-export { DataList } from "./data-list";
-export { EmptyState, ErrorState, Skeleton } from "./feedback";
-export { CursorPagination } from "./pagination";
-export { Dialog, Drawer, ToastRegion, toast } from "./overlays";
-export { Tabs } from "./tabs";
-export { CommandPalette } from "./command-palette";
-export { JobStatusBadge } from "./job-status-badge";
-export { CodeBlock, CopyButton } from "./code";
-export { FormField } from "./form-field";
-```
-
-Features import named patterns only. JobStatusBadge is the sole pattern tightly coupled to job status enums; other patterns remain domain-agnostic.
-
----
-
-## Additional review notes
-
-- Confirm documentation-only constraint: no React implementations in this file (components/02-patterns.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-- Cross-link related design-system and component docs after edits.
-- Record ADR amendments in-place rather than inventing page-local exceptions.
-- Confirm documentation-only constraint: no React implementations in this file (components/02-patterns.md).
-- Cite `@jobinn/ui`, Next.js dashboard P2-09, and WCAG 2.2 AA+ in downstream PRs.
-- Reject hardcoded colors/spacing; use semantic tokens exclusively.
-- Keep Phase 6 pages blocked until Phase 5 exit checklists are green.
-- Preserve cool ink/slate + electric teal; avoid purple, cream-terracotta, broadsheet, glow, pill-spam.
-- Prefer tables/lists for jobs; cards only as interaction containers.
-- Ensure Review Checklist items remain unchecked `- [ ]` until human sign-off.
-- Validate Mermaid diagrams render in the docs preview.
-
+- [`00-index.md`](./00-index.md)
+- [`01-primitives.md`](./01-primitives.md)
+- [`03-navigation-feedback.md`](./03-navigation-feedback.md)
