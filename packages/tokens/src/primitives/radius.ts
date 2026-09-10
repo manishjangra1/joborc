@@ -1,14 +1,14 @@
 /**
- * @jobinn/tokens — Primitive Radius Scale (ADR-SP-002 Anti-Pill, ADR-P5-PRIM-001)
+ * @jobinn/tokens — Primitive Radius Scale (Ash & Lime)
  *
- * Restrained soft-rectangle scale. Full pill reserved for circular icons/avatars.
+ * sm 8 · md 12 · lg 16 · xl 24 · pill 999
  */
 
 export const primitiveRadius = {
   none: '0px',
-  sm: '4px',
-  md: '8px',
-  lg: '12px',
-  xl: '16px',
-  full: '9999px',
+  sm: '8px',
+  md: '12px',
+  lg: '16px',
+  xl: '24px',
+  full: '999px',
 } as const;

@@ -1,66 +1,70 @@
 /**
- * @jobinn/tokens — High Contrast Semantic Tokens (ADR-P5-THM-001)
+ * @jobinn/tokens — High Contrast Mode (Ash & Lime)
  */
 
-[data-theme="hc"],
-[data-contrast="more"] {
+[data-theme="hc"] {
   color-scheme: dark;
 
-  /* Surfaces & Ink */
   --jobinn-color-bg: #000000;
-  --jobinn-color-bg-subtle: #0A0E17;
-  --jobinn-color-bg-muted: #151C2C;
+  --jobinn-color-bg-subtle: #0A0A0A;
+  --jobinn-color-bg-muted: #1E1E1E;
   --jobinn-color-bg-emphasis: #FFFFFF;
 
-  /* Foreground / Text */
+  --jobinn-color-surface: #0A0A0A;
+  --jobinn-color-surface-elevated: #111111;
+
   --jobinn-color-fg: #FFFFFF;
-  --jobinn-color-fg-muted: #E2E8F0;
-  --jobinn-color-fg-subtle: #CBD5E1;
+  --jobinn-color-fg-secondary: #E5E7EB;
+  --jobinn-color-fg-muted: #D1D5DB;
+  --jobinn-color-fg-subtle: #D1D5DB;
   --jobinn-color-fg-inverse: #000000;
 
-  /* Borders (amplified for high-contrast) */
   --jobinn-color-border: #FFFFFF;
   --jobinn-color-border-strong: #FFFFFF;
 
-  /* Accent */
-  --jobinn-color-accent: var(--jobinn-color-signal-300);
-  --jobinn-color-accent-hover: var(--jobinn-color-signal-200);
-  --jobinn-color-accent-fg: #000000;
-  --jobinn-color-accent-muted: #0C3A3E;
+  --jobinn-color-brand: var(--jobinn-color-brand-300);
+  --jobinn-color-brand-hover: var(--jobinn-color-brand-200);
+  --jobinn-color-brand-active: var(--jobinn-color-brand-400);
+  --jobinn-color-brand-fg: #000000;
 
-  /* Status Colors */
+  --jobinn-color-accent: var(--jobinn-color-brand);
+  --jobinn-color-accent-hover: var(--jobinn-color-brand-hover);
+  --jobinn-color-accent-fg: #000000;
+  --jobinn-color-accent-muted: #2A3310;
+
+  --jobinn-color-sidebar: #000000;
+  --jobinn-color-sidebar-fg: #FFFFFF;
+  --jobinn-color-sidebar-hover: #1E1E1E;
+  --jobinn-color-sidebar-active: var(--jobinn-color-brand);
+
   --jobinn-color-success: #34D399;
   --jobinn-color-success-fg: #000000;
   --jobinn-color-warning: #FCD34D;
   --jobinn-color-warning-fg: #000000;
   --jobinn-color-danger: #F87171;
   --jobinn-color-danger-fg: #000000;
-  --jobinn-color-info: #38BDF8;
+  --jobinn-color-info: #60A5FA;
   --jobinn-color-info-fg: #000000;
 
-  /* Focus Ring (3px for HC) */
-  --jobinn-color-focus: #67E8F9;
-  --jobinn-focus-ring-width: 3px;
+  --jobinn-color-focus: var(--jobinn-color-brand-200);
 
-  /* Job State Semantic Tokens */
-  --jobinn-color-job-queued: #1E293B;
+  --jobinn-color-job-queued: #1E1E1E;
   --jobinn-color-job-queued-fg: #FFFFFF;
-  --jobinn-color-job-running: #0E4E54;
-  --jobinn-color-job-running-fg: #A5F3FC;
+  --jobinn-color-job-running: #0C2A4A;
+  --jobinn-color-job-running-fg: #93C5FD;
   --jobinn-color-job-succeeded: #065F46;
-  --jobinn-color-job-succeeded-fg: #D1FAE5;
+  --jobinn-color-job-succeeded-fg: #DCFCE7;
   --jobinn-color-job-failed: #991B1B;
   --jobinn-color-job-failed-fg: #FEE2E2;
   --jobinn-color-job-retrying: #92400E;
   --jobinn-color-job-retrying-fg: #FEF3C7;
-  --jobinn-color-job-cancelled: #1E293B;
-  --jobinn-color-job-cancelled-fg: #CBD5E1;
+  --jobinn-color-job-cancelled: #1E1E1E;
+  --jobinn-color-job-cancelled-fg: #D1D5DB;
 
-  /* Control Tokens */
-  --jobinn-control-bg: #000000;
-  --jobinn-control-bg-hover: #151C2C;
+  --jobinn-control-bg: #0A0A0A;
+  --jobinn-control-bg-hover: #1E1E1E;
   --jobinn-control-border: #FFFFFF;
-  --jobinn-control-border-focus: #67E8F9;
+  --jobinn-control-border-focus: var(--jobinn-color-brand-200);
   --jobinn-control-fg: #FFFFFF;
-  --jobinn-control-placeholder: #CBD5E1;
+  --jobinn-control-placeholder: #D1D5DB;
 }

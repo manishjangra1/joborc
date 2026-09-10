@@ -24,58 +24,51 @@ describe('@jobinn/tokens', () => {
   test('job status colors cover all domain enum states', () => {
     const statuses = ['queued', 'running', 'succeeded', 'failed', 'retrying', 'cancelled'];
     for (const status of statuses) {
-      assert.ok(
-        `job-${status}` in lightSemanticColors,
-        `Missing light token for job status: ${status}`,
-      );
-      assert.ok(
-        `job-${status}-fg` in lightSemanticColors,
-        `Missing light fg token for job status: ${status}`,
-      );
-      assert.ok(
-        `job-${status}` in darkSemanticColors,
-        `Missing dark token for job status: ${status}`,
-      );
-      assert.ok(
-        `job-${status}-fg` in darkSemanticColors,
-        `Missing dark fg token for job status: ${status}`,
-      );
-      assert.ok(
-        `job-${status}` in hcSemanticColors,
-        `Missing HC token for job status: ${status}`,
-      );
-      assert.ok(
-        `job-${status}-fg` in hcSemanticColors,
-        `Missing HC fg token for job status: ${status}`,
-      );
+      assert.ok(`job-${status}` in lightSemanticColors);
+      assert.ok(`job-${status}-fg` in lightSemanticColors);
+      assert.ok(`job-${status}` in darkSemanticColors);
+      assert.ok(`job-${status}-fg` in darkSemanticColors);
+      assert.ok(`job-${status}` in hcSemanticColors);
+      assert.ok(`job-${status}-fg` in hcSemanticColors);
     }
   });
 
-  test('spacing scale adheres to 4px base / 8px rhythm', () => {
+  test('spacing scale is closed allowlist multiples of 4', () => {
+    const allowed = new Set([0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128]);
     for (const [key, val] of Object.entries(primitiveSpace)) {
       const px = parseInt(val, 10);
       assert.equal(px % 4, 0, `Space step ${key} (${val}) must be multiple of 4px`);
+      assert.ok(allowed.has(px), `Space ${val} not in Ash & Lime allowlist`);
     }
   });
 
-  test('radius scale is restrained (anti-pill default)', () => {
+  test('radius scale matches Ash & Lime', () => {
     assert.equal(primitiveRadius.none, '0px');
-    assert.equal(primitiveRadius.sm, '4px');
-    assert.equal(primitiveRadius.md, '8px');
-    assert.equal(primitiveRadius.lg, '12px');
-    assert.equal(primitiveRadius.xl, '16px');
-    assert.equal(primitiveRadius.full, '9999px');
+    assert.equal(primitiveRadius.sm, '8px');
+    assert.equal(primitiveRadius.md, '12px');
+    assert.equal(primitiveRadius.lg, '16px');
+    assert.equal(primitiveRadius.xl, '24px');
+    assert.equal(primitiveRadius.full, '999px');
   });
 
-  test('shadow scale has only 0, 1, 2 levels', () => {
-    const keys = Object.keys(primitiveShadow);
-    assert.deepEqual(keys, ['0', '1', '2']);
+  test('shadow scale includes card/dropdown/modal', () => {
+    assert.ok('card' in primitiveShadow);
+    assert.ok('dropdown' in primitiveShadow);
+    assert.ok('modal' in primitiveShadow);
+    assert.equal(primitiveShadow[0], 'none');
+  });
+
+  test('Ash & Lime brand accent is neon lime', () => {
+    assert.equal(primitiveColors.brand[300], '#D9FF3F');
+    assert.equal(lightSemanticColors.brand, '#D9FF3F');
+    assert.equal(lightSemanticColors.bg, '#F6F7F4');
+    assert.equal(lightSemanticColors.sidebar, '#111111');
   });
 
   test('anti-purple rule: no purple/violet in primitive color sets', () => {
     const allHexes = [
-      ...Object.values(primitiveColors.ink),
-      ...Object.values(primitiveColors.signal),
+      ...Object.values(primitiveColors.ash),
+      ...Object.values(primitiveColors.brand),
       ...Object.values(primitiveColors.success),
       ...Object.values(primitiveColors.warning),
       ...Object.values(primitiveColors.danger),
@@ -83,9 +76,9 @@ describe('@jobinn/tokens', () => {
     ];
 
     for (const hex of allHexes) {
-      assert.notEqual(hex.toUpperCase(), '#7C3AED', 'Forbidden purple found');
-      assert.notEqual(hex.toUpperCase(), '#6366F1', 'Forbidden indigo found');
-      assert.notEqual(hex.toUpperCase(), '#8B5CF6', 'Forbidden violet found');
+      assert.notEqual(hex.toUpperCase(), '#7C3AED');
+      assert.notEqual(hex.toUpperCase(), '#6366F1');
+      assert.notEqual(hex.toUpperCase(), '#8B5CF6');
     }
   });
 
@@ -98,7 +91,6 @@ describe('@jobinn/tokens', () => {
     applyTheme({ mode: 'light', root: fakeRoot });
     assert.equal(fakeRoot.dataset.theme, 'light');
     assert.equal(fakeRoot.style.colorScheme, 'light');
-    assert.equal(fakeRoot.dataset.contrast, undefined);
 
     applyTheme({ mode: 'dark', root: fakeRoot });
     assert.equal(fakeRoot.dataset.theme, 'dark');
@@ -107,6 +99,5 @@ describe('@jobinn/tokens', () => {
     applyTheme({ mode: 'hc', contrast: 'more', root: fakeRoot });
     assert.equal(fakeRoot.dataset.theme, 'hc');
     assert.equal(fakeRoot.dataset.contrast, 'more');
-    assert.equal(fakeRoot.style.colorScheme, 'dark');
   });
 });

@@ -1,10 +1,10 @@
 /**
- * @jobinn/tokens — Primitive Typography Tokens (ADR-TY-001 Geist Sans + IBM Plex Mono, ADR-TY-003)
+ * @jobinn/tokens — Primitive Typography (Ash & Lime: Inter + JetBrains Mono)
  */
 
 export const primitiveFontFamily = {
-  sans: 'var(--jobinn-font-family-sans, "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif)',
-  mono: 'var(--jobinn-font-family-mono, "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
+  sans: 'var(--jobinn-font-sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)',
+  mono: 'var(--jobinn-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
 } as const;
 
 export const primitiveFontWeight = {
@@ -15,14 +15,23 @@ export const primitiveFontWeight = {
 } as const;
 
 export const primitiveFontSize = {
-  xs: '0.75rem',    // 12px
-  sm: '0.875rem',   // 14px
-  base: '1rem',      // 16px
-  lg: '1.125rem',   // 18px
-  xl: '1.25rem',    // 20px
-  '2xl': '1.5rem',  // 24px
-  '3xl': '1.875rem',// 30px
-  '4xl': '2.25rem', // 36px
+  caption: '0.75rem', // 12
+  small: '0.875rem', // 14
+  body: '1rem', // 16
+  title: '1.25rem', // 20
+  h3: '1.5rem', // 24
+  h2: '1.875rem', // 30
+  h1: '2.25rem', // 36
+  display: '3rem', // 48
+  xs: '0.75rem',
+  sm: '0.875rem',
+  base: '1rem',
+  lg: '1.125rem',
+  xl: '1.25rem',
+  '2xl': '1.5rem',
+  '3xl': '1.875rem',
+  '4xl': '2.25rem',
+  '5xl': '3rem',
 } as const;
 
 export const primitiveLineHeight = {

@@ -1,50 +1,47 @@
 /**
- * @jobinn/tokens — Primitive Color Scales (ADR-VIS-001 Ink & Signal, ADR-COL-000, ADR-COL-001)
+ * @jobinn/tokens — Primitive Color Scales (ADR-VIS-002 Ash & Lime)
  *
- * Neutrals: Cool ink/slate scale with blue-gray undertones.
- * Accent: Signal electric teal/cyan scale.
- * Status: Success, Warning, Danger, Info scales.
+ * Neutrals: ash / graphite monochrome.
+ * Brand: neon-lime accent.
+ * Status: Success, Warning, Danger, Info.
  *
- * Anti-pattern rule: Zero purple/indigo primitives.
+ * Anti-pattern: no purple/indigo brand; no Ink & Signal teal revival.
  */
 
-export const primitiveInk = {
-  0: '#F8FAFC',
-  50: '#F1F5F9',
-  100: '#E2E8F0',
-  200: '#CBD5E1',
-  300: '#94A3B8',
-  400: '#64748B',
-  500: '#475569',
-  600: '#334155',
-  700: '#1E293B',
-  800: '#0F172A',
-  900: '#0B1220',
-  1000: '#070B14',
-  1100: '#05080F',
-  1200: '#03050A',
+export const primitiveAsh = {
+  0: '#FFFFFF',
+  50: '#FAFAF8',
+  100: '#F6F7F4',
+  200: '#E5E7EB',
+  300: '#D1D5DB',
+  400: '#9AA0A6',
+  500: '#5F6368',
+  600: '#3C4043',
+  700: '#1E1E1E',
+  800: '#111111',
+  900: '#0A0A0A',
 } as const;
 
-export const primitiveSignal = {
-  50: '#ECFEFF',
-  100: '#CFFAFE',
-  200: '#A5F3FC',
-  300: '#67E8F9',
-  400: '#22D3EE',
-  500: '#14B8A6',
-  600: '#0D9488',
-  700: '#0F766E',
+export const primitiveBrand = {
+  50: '#F7FFE6',
+  100: '#EEFFC2',
+  200: '#E3FF8A',
+  300: '#D9FF3F',
+  400: '#C6F238',
+  500: '#B4E42C',
+  600: '#9BC424',
+  700: '#7A9A1C',
 } as const;
 
 export const primitiveSuccess = {
-  50: '#ECFDF5',
-  100: '#D1FAE5',
-  200: '#A7F3D0',
-  300: '#6EE7B7',
-  400: '#34D399',
-  500: '#10B981',
-  600: '#059669',
-  700: '#047857',
+  50: '#F0FDF4',
+  100: '#DCFCE7',
+  200: '#BBF7D0',
+  300: '#86EFAC',
+  400: '#4ADE80',
+  500: '#22C55E',
+  600: '#16A34A',
+  700: '#15803D',
 } as const;
 
 export const primitiveWarning = {
@@ -70,19 +67,28 @@ export const primitiveDanger = {
 } as const;
 
 export const primitiveInfo = {
-  50: '#F0F9FF',
-  100: '#E0F2FE',
-  200: '#BAE6FD',
-  300: '#7DD3FC',
-  400: '#38BDF8',
-  500: '#0EA5E9',
-  600: '#0284C7',
-  700: '#0369A1',
+  50: '#EFF6FF',
+  100: '#DBEAFE',
+  200: '#BFDBFE',
+  300: '#93C5FD',
+  400: '#60A5FA',
+  500: '#3B82F6',
+  600: '#2563EB',
+  700: '#1D4ED8',
 } as const;
 
+/** @deprecated Use primitiveAsh — kept alias for migration safety */
+export const primitiveInk = primitiveAsh;
+/** @deprecated Use primitiveBrand — kept alias for migration safety */
+export const primitiveSignal = primitiveBrand;
+
 export const primitiveColors = {
-  ink: primitiveInk,
-  signal: primitiveSignal,
+  ash: primitiveAsh,
+  brand: primitiveBrand,
+  /** @deprecated */
+  ink: primitiveAsh,
+  /** @deprecated */
+  signal: primitiveBrand,
   success: primitiveSuccess,
   warning: primitiveWarning,
   danger: primitiveDanger,

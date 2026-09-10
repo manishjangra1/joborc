@@ -1,7 +1,7 @@
 /**
- * @jobinn/tokens — Primitive Space Scale (ADR-SP-001)
+ * @jobinn/tokens — Primitive Space Scale (Ash & Lime allowlist)
  *
- * Base unit: 4px. Section habit: 8px rhythm.
+ * Only: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128
  */
 
 export const primitiveSpace = {
@@ -19,8 +19,4 @@ export const primitiveSpace = {
   20: '80px',
   24: '96px',
   32: '128px',
-  40: '160px',
-  48: '192px',
-  56: '224px',
-  64: '256px',
 } as const;

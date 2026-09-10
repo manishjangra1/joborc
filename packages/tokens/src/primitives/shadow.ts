@@ -1,11 +1,15 @@
 /**
- * @jobinn/tokens — Primitive Shadow Levels (ADR-SP-003 Borders-First Elevation)
+ * @jobinn/tokens — Primitive Shadow Levels (Ash & Lime)
  *
- * Elevation via 0–2 shadows + surface steps.
+ * card · dropdown · modal (+ numbered aliases)
  */
 
 export const primitiveShadow = {
   0: 'none',
-  1: '0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08)',
-  2: '0 4px 6px -1px rgba(15, 23, 42, 0.12), 0 2px 4px -2px rgba(15, 23, 42, 0.08)',
+  1: '0 1px 2px rgba(0, 0, 0, 0.05)',
+  2: '0 8px 24px rgba(0, 0, 0, 0.08)',
+  3: '0 20px 60px rgba(0, 0, 0, 0.12)',
+  card: '0 1px 2px rgba(0, 0, 0, 0.05)',
+  dropdown: '0 8px 24px rgba(0, 0, 0, 0.08)',
+  modal: '0 20px 60px rgba(0, 0, 0, 0.12)',
 } as const;

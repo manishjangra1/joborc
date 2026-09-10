@@ -1,0 +1,94 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { X } from 'lucide-react';
+import { APP_NAV, NAV_SECTIONS, isNavActive } from '@/config/navigation';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+
+interface SideNavProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function SideNav({ open, onClose }: SideNavProps) {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <div
+        className={cn(
+          'fixed inset-0 z-40 transition-opacity lg:hidden',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+        style={{
+          backgroundColor:
+            'color-mix(in srgb, var(--jobinn-color-fg) 40%, transparent)',
+        }}
+        onClick={onClose}
+        aria-hidden
+      />
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col bg-sidebar text-sidebar-fg transition-transform lg:static lg:translate-x-0',
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <div className="flex h-topbar items-center justify-between px-5">
+          <Link href="/app" className="flex items-center gap-2" onClick={onClose}>
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-sidebar-active text-fg text-sm font-bold">
+              J
+            </span>
+            <span className="text-lg font-semibold tracking-tight">Jobinn</span>
+          </Link>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-sidebar-fg hover:bg-sidebar-hover lg:hidden"
+            onClick={onClose}
+            aria-label="Close navigation"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 pb-6">
+          {NAV_SECTIONS.map((section) => {
+            const items = APP_NAV.filter((n) => n.section === section.id);
+            return (
+              <div key={section.id} className="mb-5">
+                <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-wider text-fg-muted">
+                  {section.label}
+                </p>
+                <ul className="space-y-0.5">
+                  {items.map((item) => {
+                    const active = isNavActive(pathname, item.href);
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.id}>
+                        <Link
+                          href={item.href}
+                          onClick={onClose}
+                          className={cn(
+                            'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                            active
+                              ? 'bg-sidebar-active text-fg'
+                              : 'text-sidebar-fg/80 hover:bg-sidebar-hover hover:text-sidebar-fg',
+                          )}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
+  );
+}

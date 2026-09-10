@@ -1,22 +1,35 @@
-import React from 'react';
-import { AppShell } from '../shared/shell/AppShell.js';
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import { ThemeProvider } from '@/components/layout/theme-provider';
+import './globals.css';
 
-export interface RootLayoutProps {
-  children: React.ReactNode;
-}
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
-export default function RootLayout({ children }: RootLayoutProps) {
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: 'Jobinn',
+    template: '%s · Jobinn',
+  },
+  description: 'Job queues you can see — observe, diagnose, and retry.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <title>Jobinn Dashboard</title>
-        <meta name="description" content="Operational dashboard for Jobinn background jobs" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </head>
-      <body style={{ margin: 0, padding: 0 }}>
-        <AppShell currentPath="/">
-          {children}
-        </AppShell>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans`}>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

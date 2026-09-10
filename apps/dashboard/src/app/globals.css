@@ -1,0 +1,33 @@
+@import '@jobinn/tokens/css/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Next font wiring only — colors/spacing come from @jobinn/tokens.
+ */
+:root {
+  --jobinn-font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+  --jobinn-font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: var(--jobinn-color-brand);
+    color: var(--jobinn-color-fg);
+  }
+}

@@ -1,43 +1,65 @@
 /**
- * @jobinn/tokens — Primitive CSS Variables
+ * @jobinn/tokens — Primitive CSS Variables (ADR-VIS-002 Ash & Lime)
  */
 
 :root {
-  /* Ink Scale (Cool Slate) */
-  --jobinn-color-ink-0: #F8FAFC;
-  --jobinn-color-ink-50: #F1F5F9;
-  --jobinn-color-ink-100: #E2E8F0;
-  --jobinn-color-ink-200: #CBD5E1;
-  --jobinn-color-ink-300: #94A3B8;
-  --jobinn-color-ink-400: #64748B;
-  --jobinn-color-ink-500: #475569;
-  --jobinn-color-ink-600: #334155;
-  --jobinn-color-ink-700: #1E293B;
-  --jobinn-color-ink-800: #0F172A;
-  --jobinn-color-ink-900: #0B1220;
-  --jobinn-color-ink-1000: #070B14;
-  --jobinn-color-ink-1100: #05080F;
-  --jobinn-color-ink-1200: #03050A;
+  /* Ash scale (monochrome) */
+  --jobinn-color-ash-0: #FFFFFF;
+  --jobinn-color-ash-50: #FAFAF8;
+  --jobinn-color-ash-100: #F6F7F4;
+  --jobinn-color-ash-200: #E5E7EB;
+  --jobinn-color-ash-300: #D1D5DB;
+  --jobinn-color-ash-400: #9AA0A6;
+  --jobinn-color-ash-500: #5F6368;
+  --jobinn-color-ash-600: #3C4043;
+  --jobinn-color-ash-700: #1E1E1E;
+  --jobinn-color-ash-800: #111111;
+  --jobinn-color-ash-900: #0A0A0A;
 
-  /* Signal Scale (Electric Teal/Cyan) */
-  --jobinn-color-signal-50: #ECFEFF;
-  --jobinn-color-signal-100: #CFFAFE;
-  --jobinn-color-signal-200: #A5F3FC;
-  --jobinn-color-signal-300: #67E8F9;
-  --jobinn-color-signal-400: #22D3EE;
-  --jobinn-color-signal-500: #14B8A6;
-  --jobinn-color-signal-600: #0D9488;
-  --jobinn-color-signal-700: #0F766E;
+  /* Brand lime */
+  --jobinn-color-brand-50: #F7FFE6;
+  --jobinn-color-brand-100: #EEFFC2;
+  --jobinn-color-brand-200: #E3FF8A;
+  --jobinn-color-brand-300: #D9FF3F;
+  --jobinn-color-brand-400: #C6F238;
+  --jobinn-color-brand-500: #B4E42C;
+  --jobinn-color-brand-600: #9BC424;
+  --jobinn-color-brand-700: #7A9A1C;
 
-  /* Status Scales */
-  --jobinn-color-success-50: #ECFDF5;
-  --jobinn-color-success-100: #D1FAE5;
-  --jobinn-color-success-200: #A7F3D0;
-  --jobinn-color-success-300: #6EE7B7;
-  --jobinn-color-success-400: #34D399;
-  --jobinn-color-success-500: #10B981;
-  --jobinn-color-success-600: #059669;
-  --jobinn-color-success-700: #047857;
+  /* Legacy aliases (migration) */
+  --jobinn-color-ink-0: var(--jobinn-color-ash-0);
+  --jobinn-color-ink-50: var(--jobinn-color-ash-50);
+  --jobinn-color-ink-100: var(--jobinn-color-ash-100);
+  --jobinn-color-ink-200: var(--jobinn-color-ash-200);
+  --jobinn-color-ink-300: var(--jobinn-color-ash-300);
+  --jobinn-color-ink-400: var(--jobinn-color-ash-400);
+  --jobinn-color-ink-500: var(--jobinn-color-ash-500);
+  --jobinn-color-ink-600: var(--jobinn-color-ash-600);
+  --jobinn-color-ink-700: var(--jobinn-color-ash-700);
+  --jobinn-color-ink-800: var(--jobinn-color-ash-800);
+  --jobinn-color-ink-900: var(--jobinn-color-ash-900);
+  --jobinn-color-ink-1000: var(--jobinn-color-ash-900);
+  --jobinn-color-ink-1100: var(--jobinn-color-ash-900);
+  --jobinn-color-ink-1200: var(--jobinn-color-ash-900);
+
+  --jobinn-color-signal-50: var(--jobinn-color-brand-50);
+  --jobinn-color-signal-100: var(--jobinn-color-brand-100);
+  --jobinn-color-signal-200: var(--jobinn-color-brand-200);
+  --jobinn-color-signal-300: var(--jobinn-color-brand-300);
+  --jobinn-color-signal-400: var(--jobinn-color-brand-400);
+  --jobinn-color-signal-500: var(--jobinn-color-brand-500);
+  --jobinn-color-signal-600: var(--jobinn-color-brand-300);
+  --jobinn-color-signal-700: var(--jobinn-color-brand-500);
+
+  /* Status */
+  --jobinn-color-success-50: #F0FDF4;
+  --jobinn-color-success-100: #DCFCE7;
+  --jobinn-color-success-200: #BBF7D0;
+  --jobinn-color-success-300: #86EFAC;
+  --jobinn-color-success-400: #4ADE80;
+  --jobinn-color-success-500: #22C55E;
+  --jobinn-color-success-600: #16A34A;
+  --jobinn-color-success-700: #15803D;
 
   --jobinn-color-warning-50: #FFFBEB;
   --jobinn-color-warning-100: #FEF3C7;
@@ -57,16 +79,16 @@
   --jobinn-color-danger-600: #DC2626;
   --jobinn-color-danger-700: #B91C1C;
 
-  --jobinn-color-info-50: #F0F9FF;
-  --jobinn-color-info-100: #E0F2FE;
-  --jobinn-color-info-200: #BAE6FD;
-  --jobinn-color-info-300: #7DD3FC;
-  --jobinn-color-info-400: #38BDF8;
-  --jobinn-color-info-500: #0EA5E9;
-  --jobinn-color-info-600: #0284C7;
-  --jobinn-color-info-700: #0369A1;
+  --jobinn-color-info-50: #EFF6FF;
+  --jobinn-color-info-100: #DBEAFE;
+  --jobinn-color-info-200: #BFDBFE;
+  --jobinn-color-info-300: #93C5FD;
+  --jobinn-color-info-400: #60A5FA;
+  --jobinn-color-info-500: #3B82F6;
+  --jobinn-color-info-600: #2563EB;
+  --jobinn-color-info-700: #1D4ED8;
 
-  /* Spacing Scale (4px base / 8px rhythm) */
+  /* Spacing allowlist */
   --jobinn-space-0: 0px;
   --jobinn-space-1: 4px;
   --jobinn-space-2: 8px;
@@ -81,35 +103,51 @@
   --jobinn-space-20: 80px;
   --jobinn-space-24: 96px;
   --jobinn-space-32: 128px;
-  --jobinn-space-40: 160px;
-  --jobinn-space-48: 192px;
-  --jobinn-space-56: 224px;
-  --jobinn-space-64: 256px;
 
-  /* Radius Scale */
+  /* Radius: sm 8, md 12, lg 16, xl 24, pill 999 */
   --jobinn-radius-none: 0px;
-  --jobinn-radius-sm: 4px;
-  --jobinn-radius-md: 8px;
-  --jobinn-radius-lg: 12px;
-  --jobinn-radius-xl: 16px;
-  --jobinn-radius-full: 9999px;
+  --jobinn-radius-sm: 8px;
+  --jobinn-radius-md: 12px;
+  --jobinn-radius-lg: 16px;
+  --jobinn-radius-xl: 24px;
+  --jobinn-radius-full: 999px;
 
-  /* Shadow Scale (0–2 only) */
+  /* Shadows */
   --jobinn-shadow-0: none;
-  --jobinn-shadow-1: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08);
-  --jobinn-shadow-2: 0 4px 6px -1px rgba(15, 23, 42, 0.12), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
+  --jobinn-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --jobinn-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --jobinn-shadow-3: 0 20px 60px rgba(0, 0, 0, 0.12);
+  --jobinn-shadow-card: var(--jobinn-shadow-1);
+  --jobinn-shadow-dropdown: var(--jobinn-shadow-2);
+  --jobinn-shadow-modal: var(--jobinn-shadow-3);
 
   /* Typography */
-  --jobinn-font-sans: "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --jobinn-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --jobinn-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --jobinn-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --jobinn-font-feature-tabular: "tnum" 1, "lnum" 1;
+
+  --jobinn-text-display: 48px;
+  --jobinn-text-h1: 36px;
+  --jobinn-text-h2: 30px;
+  --jobinn-text-h3: 24px;
+  --jobinn-text-title: 20px;
+  --jobinn-text-body: 16px;
+  --jobinn-text-small: 14px;
+  --jobinn-text-caption: 12px;
+
+  /* Layout */
+  --jobinn-sidebar-width: 280px;
+  --jobinn-topbar-height: 72px;
+  --jobinn-content-max: 1280px;
+  --jobinn-page-max: 1440px;
+  --jobinn-container-pad: 32px;
+  --jobinn-container-pad-mobile: 16px;
 
   /* Motion */
   --jobinn-motion-duration-instant: 0ms;
   --jobinn-motion-duration-fast: 150ms;
   --jobinn-motion-duration-normal: 250ms;
   --jobinn-motion-duration-slow: 350ms;
-
   --jobinn-motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --jobinn-motion-ease-presence: cubic-bezier(0, 0, 0.2, 1);
   --jobinn-motion-ease-hierarchy: cubic-bezier(0.4, 0, 0.2, 1);
@@ -130,7 +168,6 @@
   --jobinn-z-toast: 1700;
   --jobinn-z-tooltip: 1800;
 
-  /* Focus Ring */
   --jobinn-focus-ring-width: 2px;
   --jobinn-focus-ring-offset: 2px;
 }
@@ -140,5 +177,11 @@
     --jobinn-motion-duration-fast: 0ms;
     --jobinn-motion-duration-normal: 0ms;
     --jobinn-motion-duration-slow: 0ms;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --jobinn-container-pad: var(--jobinn-container-pad-mobile);
   }
 }

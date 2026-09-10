@@ -1,34 +1,43 @@
 /**
- * @jobinn/tokens — Light Mode Semantic Tokens (Default)
+ * @jobinn/tokens — Light Mode Semantic Tokens (Ash & Lime default)
  */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces & Ink */
-  --jobinn-color-bg: var(--jobinn-color-ink-0);
-  --jobinn-color-bg-subtle: var(--jobinn-color-ink-50);
-  --jobinn-color-bg-muted: var(--jobinn-color-ink-100);
-  --jobinn-color-bg-emphasis: var(--jobinn-color-ink-800);
+  --jobinn-color-bg: var(--jobinn-color-ash-100);
+  --jobinn-color-bg-subtle: var(--jobinn-color-ash-50);
+  --jobinn-color-bg-muted: var(--jobinn-color-ash-200);
+  --jobinn-color-bg-emphasis: var(--jobinn-color-ash-800);
 
-  /* Foreground / Text */
-  --jobinn-color-fg: var(--jobinn-color-ink-800);
-  --jobinn-color-fg-muted: var(--jobinn-color-ink-500);
-  --jobinn-color-fg-subtle: var(--jobinn-color-ink-400);
-  --jobinn-color-fg-inverse: var(--jobinn-color-ink-0);
+  --jobinn-color-surface: var(--jobinn-color-ash-0);
+  --jobinn-color-surface-elevated: var(--jobinn-color-ash-50);
 
-  /* Borders */
-  --jobinn-color-border: var(--jobinn-color-ink-200);
-  --jobinn-color-border-strong: var(--jobinn-color-ink-300);
+  --jobinn-color-fg: var(--jobinn-color-ash-800);
+  --jobinn-color-fg-secondary: var(--jobinn-color-ash-500);
+  --jobinn-color-fg-muted: var(--jobinn-color-ash-400);
+  --jobinn-color-fg-subtle: var(--jobinn-color-ash-400);
+  --jobinn-color-fg-inverse: var(--jobinn-color-ash-0);
 
-  /* Accent (Electric Teal/Cyan) */
-  --jobinn-color-accent: var(--jobinn-color-signal-600);
-  --jobinn-color-accent-hover: var(--jobinn-color-signal-700);
-  --jobinn-color-accent-fg: #FFFFFF;
-  --jobinn-color-accent-muted: var(--jobinn-color-signal-50);
+  --jobinn-color-border: var(--jobinn-color-ash-200);
+  --jobinn-color-border-strong: var(--jobinn-color-ash-300);
 
-  /* Status Colors */
+  --jobinn-color-brand: var(--jobinn-color-brand-300);
+  --jobinn-color-brand-hover: var(--jobinn-color-brand-400);
+  --jobinn-color-brand-active: var(--jobinn-color-brand-500);
+  --jobinn-color-brand-fg: var(--jobinn-color-ash-800);
+
+  --jobinn-color-accent: var(--jobinn-color-brand);
+  --jobinn-color-accent-hover: var(--jobinn-color-brand-hover);
+  --jobinn-color-accent-fg: var(--jobinn-color-ash-800);
+  --jobinn-color-accent-muted: var(--jobinn-color-brand-50);
+
+  --jobinn-color-sidebar: var(--jobinn-color-ash-800);
+  --jobinn-color-sidebar-fg: #F8F8F8;
+  --jobinn-color-sidebar-hover: var(--jobinn-color-ash-700);
+  --jobinn-color-sidebar-active: var(--jobinn-color-brand);
+
   --jobinn-color-success: var(--jobinn-color-success-500);
   --jobinn-color-success-fg: var(--jobinn-color-success-700);
   --jobinn-color-warning: var(--jobinn-color-warning-500);
@@ -38,28 +47,25 @@
   --jobinn-color-info: var(--jobinn-color-info-500);
   --jobinn-color-info-fg: var(--jobinn-color-info-700);
 
-  /* Focus Ring */
-  --jobinn-color-focus: var(--jobinn-color-signal-600);
+  --jobinn-color-focus: var(--jobinn-color-brand-500);
 
-  /* Job State Semantic Tokens */
-  --jobinn-color-job-queued: var(--jobinn-color-ink-100);
-  --jobinn-color-job-queued-fg: var(--jobinn-color-ink-600);
-  --jobinn-color-job-running: var(--jobinn-color-signal-50);
-  --jobinn-color-job-running-fg: var(--jobinn-color-signal-700);
+  --jobinn-color-job-queued: var(--jobinn-color-ash-100);
+  --jobinn-color-job-queued-fg: var(--jobinn-color-ash-600);
+  --jobinn-color-job-running: var(--jobinn-color-info-50);
+  --jobinn-color-job-running-fg: var(--jobinn-color-info-700);
   --jobinn-color-job-succeeded: var(--jobinn-color-success-100);
   --jobinn-color-job-succeeded-fg: var(--jobinn-color-success-700);
   --jobinn-color-job-failed: var(--jobinn-color-danger-100);
   --jobinn-color-job-failed-fg: var(--jobinn-color-danger-700);
   --jobinn-color-job-retrying: var(--jobinn-color-warning-100);
   --jobinn-color-job-retrying-fg: var(--jobinn-color-warning-700);
-  --jobinn-color-job-cancelled: var(--jobinn-color-ink-100);
-  --jobinn-color-job-cancelled-fg: var(--jobinn-color-ink-500);
+  --jobinn-color-job-cancelled: var(--jobinn-color-ash-100);
+  --jobinn-color-job-cancelled-fg: var(--jobinn-color-ash-500);
 
-  /* Control Tokens */
-  --jobinn-control-bg: var(--jobinn-color-ink-0);
-  --jobinn-control-bg-hover: var(--jobinn-color-ink-50);
-  --jobinn-control-border: var(--jobinn-color-ink-300);
-  --jobinn-control-border-focus: var(--jobinn-color-signal-600);
-  --jobinn-control-fg: var(--jobinn-color-ink-800);
-  --jobinn-control-placeholder: var(--jobinn-color-ink-400);
+  --jobinn-control-bg: var(--jobinn-color-ash-0);
+  --jobinn-control-bg-hover: var(--jobinn-color-ash-50);
+  --jobinn-control-border: var(--jobinn-color-ash-300);
+  --jobinn-control-border-focus: var(--jobinn-color-brand-500);
+  --jobinn-control-fg: var(--jobinn-color-ash-800);
+  --jobinn-control-placeholder: var(--jobinn-color-ash-400);
 }
