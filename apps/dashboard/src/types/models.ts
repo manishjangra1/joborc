@@ -23,6 +23,7 @@ export interface Job {
   errorMessage?: string;
   payload?: Record<string, unknown>;
   workerId?: string;
+  projectId?: string;
 }
 
 export interface JobAttempt {
@@ -74,6 +75,7 @@ export interface ApiKey {
   lastUsedAt?: string;
   scopes: string[];
   revoked: boolean;
+  projectId?: string;
 }
 
 export interface MetricPoint {

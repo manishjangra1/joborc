@@ -1,11 +1,94 @@
+import type { Pool } from 'pg';
 import { UserRepository, UserRecord, CreateUserInput } from '@jobinn/application-identity';
 
 /**
- * In-memory / PostgreSQL adapter for UserRepository
+ * PostgreSQL adapter for UserRepository
+ * Table: identity.users
  * Enforces:
  * - Unique active email (citext)
  * - Soft-delete filtering (deleted_at IS NULL)
- * Cited from /docs/04-backend/auth/repositories.md and /docs/03-database/03-identity-organizations-schema.md
+ */
+export class PostgresUserRepository implements UserRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async create(input: CreateUserInput): Promise<UserRecord> {
+    const existing = await this.findActiveByEmail(input.email);
+    if (existing) {
+      const err = new Error(`User with email ${input.email} already exists`);
+      (err as unknown as { code: string }).code = 'JOBINN-AUTH-EMAIL-TAKEN';
+      throw err;
+    }
+
+    const query = `
+      INSERT INTO identity.users (id, email, password_hash, name, created_at, updated_at, deleted_at)
+      VALUES ($1, $2, $3, $4, NOW(), NOW(), NULL)
+      RETURNING id, email, password_hash, name, created_at, updated_at, deleted_at;
+    `;
+    const values = [input.id, input.email.trim().toLowerCase(), input.passwordHash, input.name ?? null];
+    const { rows } = await this.pool.query(query, values);
+    return this.mapRow(rows[0]);
+  }
+
+  async findActiveByEmail(email: string): Promise<UserRecord | null> {
+    const query = `
+      SELECT id, email, password_hash, name, created_at, updated_at, deleted_at
+      FROM identity.users
+      WHERE email = $1 AND deleted_at IS NULL
+      LIMIT 1;
+    `;
+    const { rows } = await this.pool.query(query, [email.trim().toLowerCase()]);
+    if (rows.length === 0) return null;
+    return this.mapRow(rows[0]);
+  }
+
+  async findActiveById(id: string): Promise<UserRecord | null> {
+    const query = `
+      SELECT id, email, password_hash, name, created_at, updated_at, deleted_at
+      FROM identity.users
+      WHERE id = $1 AND deleted_at IS NULL
+      LIMIT 1;
+    `;
+    const { rows } = await this.pool.query(query, [id]);
+    if (rows.length === 0) return null;
+    return this.mapRow(rows[0]);
+  }
+
+  async updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
+    const query = `
+      UPDATE identity.users
+      SET password_hash = $1, updated_at = NOW()
+      WHERE id = $2 AND deleted_at IS NULL;
+    `;
+    const res = await this.pool.query(query, [passwordHash, userId]);
+    if (res.rowCount === 0) {
+      throw new Error(`Active user not found: ${userId}`);
+    }
+  }
+
+  async softDelete(userId: string): Promise<void> {
+    const query = `
+      UPDATE identity.users
+      SET deleted_at = NOW(), updated_at = NOW()
+      WHERE id = $1;
+    `;
+    await this.pool.query(query, [userId]);
+  }
+
+  private mapRow(row: any): UserRecord {
+    return {
+      id: row.id,
+      email: row.email,
+      passwordHash: row.password_hash,
+      name: row.name,
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+      deletedAt: row.deleted_at ? new Date(row.deleted_at) : null,
+    };
+  }
+}
+
+/**
+ * In-memory fallback adapter for tests
  */
 export class InMemoryUserRepository implements UserRepository {
   private users: Map<string, UserRecord> = new Map();

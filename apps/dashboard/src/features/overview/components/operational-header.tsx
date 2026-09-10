@@ -17,7 +17,7 @@ import {
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { getMockSession } from '@/lib/session';
+import { useTenant } from '@/components/providers/tenant-provider';
 
 interface OperationalHeaderProps {
   onRefresh?: () => void;
@@ -30,7 +30,7 @@ export function OperationalHeader({
   onOpenReplay,
   isRefreshing,
 }: OperationalHeaderProps) {
-  const session = getMockSession();
+  const { activeOrg, activeProject } = useTenant();
   const [selectedEnv, setSelectedEnv] = React.useState<'production' | 'staging' | 'development'>('production');
   const [selectedRegion, setSelectedRegion] = React.useState('us-east-1');
   const [envOpen, setEnvOpen] = React.useState(false);

@@ -1,20 +1,64 @@
 'use client';
 
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, XCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { JobStatusBadge } from '@/components/ui/status-badge';
 import { formatDurationMs, formatRelativeTime } from '@/lib/format';
 import type { Job, JobAttempt } from '@/types/models';
+import { jobsApi } from '@/lib/api';
+import { useTenant } from '@/components/providers/tenant-provider';
 
 interface JobDetailViewProps {
   job: Job;
   attempts: JobAttempt[];
+  onRefresh?: () => void;
 }
 
-export function JobDetailView({ job, attempts }: JobDetailViewProps) {
-  const [retryNote, setRetryNote] = useState<string | null>(null);
+export function JobDetailView({ job, attempts, onRefresh }: JobDetailViewProps) {
+  const { activeOrg, activeProject } = useTenant();
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const [isActing, setIsActing] = useState(false);
+
+  const projectId = job.projectId || activeProject?.id;
+  const tenant = activeOrg?.id && projectId ? { orgId: activeOrg.id, projectId } : undefined;
+
+  const handleRetry = async () => {
+    if (!tenant) {
+      setActionStatus('Select a project (or open the job from a project) to replay.');
+      return;
+    }
+    try {
+      setIsActing(true);
+      setActionStatus(null);
+      await jobsApi.replay(job.id, tenant);
+      setActionStatus('Replay requested successfully');
+      onRefresh?.();
+    } catch (err: any) {
+      setActionStatus(`Replay failed: ${err?.message || 'Error'}`);
+    } finally {
+      setIsActing(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!tenant) {
+      setActionStatus('Select a project (or open the job from a project) to cancel.');
+      return;
+    }
+    try {
+      setIsActing(true);
+      setActionStatus(null);
+      await jobsApi.cancel(job.id, tenant);
+      setActionStatus('Job cancellation requested');
+      onRefresh?.();
+    } catch (err: any) {
+      setActionStatus(`Cancel failed: ${err?.message || 'Error'}`);
+    } finally {
+      setIsActing(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -37,24 +81,34 @@ export function JobDetailView({ job, attempts }: JobDetailViewProps) {
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            {/* UI label "Retry" maps to POST .../replay (P6 ADR) */}
             <Button
               variant="accent"
-              onClick={() =>
-                setRetryNote('Retry queued (mock) — maps to replay API')
-              }
+              onClick={handleRetry}
+              disabled={isActing || job.status === 'running'}
             >
-              <RotateCcw className="h-4 w-4" />
-              Retry
+              {isActing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RotateCcw className="h-4 w-4" />
+              )}
+              <span>Retry</span>
             </Button>
-            <Button variant="secondary">Cancel</Button>
+            <Button
+              variant="secondary"
+              onClick={handleCancel}
+              disabled={isActing || job.status === 'succeeded' || job.status === 'cancelled'}
+            >
+              <XCircle className="h-4 w-4" />
+              <span>Cancel</span>
+            </Button>
           </div>
         </CardContent>
-        {retryNote ? (
-          <p className="border-t border-border px-5 py-3 text-sm text-fg-secondary">
-            {retryNote}
-          </p>
-        ) : null}
+        {actionStatus && (
+          <div className="flex items-center gap-2 border-t border-border px-5 py-3 text-xs font-medium text-fg-secondary">
+            <CheckCircle2 className="h-4 w-4 text-accent" />
+            <span>{actionStatus}</span>
+          </div>
+        )}
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -32,12 +32,17 @@ export class AuthzPolicyEngine implements AuthorizePort {
 
     // 3. Human user session principal
     if (isUserPrincipal(principal)) {
-      if (!context?.organizationId) {
+      const orgId = context?.organizationId?.trim();
+      // Explicit empty organizationId is invalid for org-scoped checks (do not treat as user-level).
+      if (context && 'organizationId' in context && !orgId) {
+        return false;
+      }
+      if (!orgId) {
         // User-level operation outside org scope
         return true;
       }
 
-      const membership = await this.membershipRepo.getActive(context.organizationId, principal.userId);
+      const membership = await this.membershipRepo.getActive(orgId, principal.userId);
       if (!membership) {
         return false;
       }

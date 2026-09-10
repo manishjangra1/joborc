@@ -50,10 +50,12 @@
     "@jobinn/domain-metrics": "workspace:*",
     "@jobinn/contracts-metrics": "workspace:*",
     "@jobinn/application-metrics": "workspace:*",
-    "@jobinn/infra-metrics-postgres": "workspace:*"
+    "@jobinn/infra-metrics-postgres": "workspace:*",
+    "pg": "^8.13.3"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",
+    "@types/pg": "^8.11.11",
     "typescript": "^5.7.3"
   }
 }

@@ -94,7 +94,12 @@ export class V1Router {
         const res = await this.authController.signup(req.body as any);
         return {
           status: 201,
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(res.sessionToken
+              ? { 'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax` }
+              : {}),
+          },
           body: res,
         };
       }
@@ -400,10 +405,159 @@ export class V1Router {
             return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
           }
         }
+
+        // Organization self: /v1/organizations/{orgId}
+        if (orgSubPath === '') {
+          if (req.method === 'GET') {
+            const res = await this.orgsController.get(orgId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (req.method === 'PATCH' || req.method === 'PUT') {
+            const res = await this.orgsController.update(orgId, req.body as any, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (req.method === 'DELETE') {
+            await this.orgsController.delete(orgId, principal);
+            return { status: 204, headers: {}, body: null };
+          }
+        }
+
+        // Projects subroutes (/v1/organizations/{orgId}/projects...)
+        if (orgSubPath.startsWith('/projects') && this.projectsController) {
+          if (orgSubPath === '/projects' && req.method === 'POST') {
+            const res = await this.projectsController.create(orgId, req.body as any, principal);
+            return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/projects' && req.method === 'GET') {
+            const res = await this.projectsController.list(orgId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          const projectMatch = orgSubPath.match(/^\/projects\/([^/]+)$/);
+          if (projectMatch) {
+            const projectId = projectMatch[1]!;
+            if (req.method === 'GET') {
+              const res = await this.projectsController.get(projectId, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (req.method === 'PATCH' || req.method === 'PUT') {
+              const res = await this.projectsController.update(projectId, req.body as any, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (req.method === 'DELETE') {
+              await this.projectsController.delete(projectId, principal);
+              return { status: 204, headers: {}, body: null };
+            }
+          }
+
+          // Nested project API Keys (/v1/organizations/{orgId}/projects/{projectId}/api-keys...)
+          const projectApiKeysMatch = orgSubPath.match(/^\/projects\/([^/]+)\/api-keys(\/.*)?$/);
+          if (projectApiKeysMatch && this.apiKeysController) {
+            const projectId = projectApiKeysMatch[1]!;
+            const keySubPath = projectApiKeysMatch[2] || '';
+            if (keySubPath === '' && req.method === 'GET') {
+              const res = await this.apiKeysController.list(orgId, projectId, principal);
+              return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            if (keySubPath === '' && req.method === 'POST') {
+              const res = await this.apiKeysController.create(orgId, projectId, req.body as any, principal);
+              return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            const rotateMatch = keySubPath.match(/^\/([^/]+)\/rotate$/);
+            if (rotateMatch && req.method === 'POST') {
+              const keyId = rotateMatch[1]!;
+              const res = await this.apiKeysController.rotate(orgId, projectId, keyId, req.body as any, principal);
+              return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+            }
+            const singleKeyMatch = keySubPath.match(/^\/([^/]+)$/);
+            if (singleKeyMatch) {
+              const keyId = singleKeyMatch[1]!;
+              if (req.method === 'GET') {
+                const res = await this.apiKeysController.get(orgId, projectId, keyId, principal);
+                return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+              }
+              if (req.method === 'DELETE') {
+                await this.apiKeysController.revoke(orgId, projectId, keyId, principal);
+                return { status: 204, headers: {}, body: null };
+              }
+            }
+          }
+        }
       }
 
-      // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/...)
-      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/);
+      // Direct project resource routes (/v1/projects/{projectId})
+      const directProjectMatch = path.match(/^\/v1\/projects\/([^/]+)$/);
+      if (directProjectMatch && this.projectsController) {
+        const projectId = directProjectMatch[1]!;
+        if (req.method === 'GET') {
+          const res = await this.projectsController.get(projectId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        if (req.method === 'PATCH' || req.method === 'PUT') {
+          const res = await this.projectsController.update(projectId, req.body as any, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        if (req.method === 'DELETE') {
+          await this.projectsController.delete(projectId, principal);
+          return { status: 204, headers: {}, body: null };
+        }
+      }
+
+      // Direct project API Keys routes (/v1/projects/{projectId}/api-keys...)
+      const directApiKeysMatch = path.match(/^\/v1\/projects\/([^/]+)\/api-keys(\/.*)?$/);
+      if (directApiKeysMatch && this.apiKeysController) {
+        const projectId = directApiKeysMatch[1]!;
+        const keySubPath = directApiKeysMatch[2] || '';
+        let orgId = ((req.headers['x-organization-id'] as string) || '').trim();
+        if (!orgId && this.projectsController) {
+          const project = await this.projectsController.get(projectId, principal);
+          orgId = project.organizationId;
+        }
+        if (!orgId) {
+          return {
+            status: 400,
+            headers: { 'Content-Type': 'application/problem+json' },
+            body: {
+              type: 'https://jobinn.dev/errors/validation-error',
+              title: 'Validation Error',
+              status: 400,
+              detail: 'x-organization-id is required for /v1/projects/{projectId}/api-keys (or use /v1/organizations/{orgId}/projects/.../api-keys)',
+              code: 'JOBINN-VALIDATION-ORGANIZATION_ID',
+              instance: path,
+            },
+          };
+        }
+        if (keySubPath === '' && req.method === 'GET') {
+          const res = await this.apiKeysController.list(orgId, projectId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        if (keySubPath === '' && req.method === 'POST') {
+          const res = await this.apiKeysController.create(orgId, projectId, req.body as any, principal);
+          return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        const rotateMatch = keySubPath.match(/^\/([^/]+)\/rotate$/);
+        if (rotateMatch && req.method === 'POST') {
+          const keyId = rotateMatch[1]!;
+          const res = await this.apiKeysController.rotate(orgId, projectId, keyId, req.body as any, principal);
+          return { status: 201, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+        const singleKeyMatch = keySubPath.match(/^\/([^/]+)$/);
+        if (singleKeyMatch) {
+          const keyId = singleKeyMatch[1]!;
+          if (req.method === 'GET') {
+            const res = await this.apiKeysController.get(orgId, projectId, keyId, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (req.method === 'DELETE') {
+            await this.apiKeysController.revoke(orgId, projectId, keyId, principal);
+            return { status: 204, headers: {}, body: null };
+          }
+        }
+      }
+
+      // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...)
+      const projectRouteMatch =
+        path.match(/^\/v1\/organizations\/[^/]+\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/) ||
+        path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/);
       if (projectRouteMatch) {
         const projectId = projectRouteMatch[1]!;
         const resource = projectRouteMatch[2]!;

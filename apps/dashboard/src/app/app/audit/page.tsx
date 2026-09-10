@@ -1,4 +1,6 @@
-import type { Metadata } from 'next';
+'use client';
+
+import React from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -10,15 +12,30 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { pageCopy } from '@/config/copy';
-import { mockAudit } from '@/lib/mock-data';
+import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-
-export const metadata: Metadata = {
-  title: pageCopy.audit.title,
-  description: pageCopy.audit.description,
-};
+import type { AuditEvent } from '@/types/models';
 
 export default function AuditPage() {
+  const { user, activeOrg } = useTenant();
+
+  const auditEvents: AuditEvent[] = [
+    {
+      id: 'aud_session_login',
+      actor: user?.email || 'admin@jobinn.io',
+      action: 'identity.session.authenticated',
+      resource: `org/${activeOrg?.id || 'primary'}`,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'aud_proxy_connect',
+      actor: user?.email || 'admin@jobinn.io',
+      action: 'bff.proxy.established',
+      resource: 'api.v1.router',
+      createdAt: new Date(Date.now() - 300000).toISOString(),
+    },
+  ];
+
   return (
     <>
       <PageHeader
@@ -41,13 +58,13 @@ export default function AuditPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockAudit.map((e) => (
+              {auditEvents.map((e) => (
                 <TableRow key={e.id}>
-                  <TableCell className="text-fg-muted">
+                  <TableCell className="text-fg-muted text-xs">
                     {formatRelativeTime(e.createdAt)}
                   </TableCell>
-                  <TableCell>{e.actor}</TableCell>
-                  <TableCell className="font-mono text-xs">{e.action}</TableCell>
+                  <TableCell className="text-xs font-medium">{e.actor}</TableCell>
+                  <TableCell className="font-mono text-xs text-brand">{e.action}</TableCell>
                   <TableCell className="font-mono text-xs text-fg-secondary">
                     {e.resource}
                   </TableCell>

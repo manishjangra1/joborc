@@ -80,6 +80,10 @@ services:
       S3_FORCE_PATH_STYLE: "true"
       API_KEY_PEPPER: ${API_KEY_PEPPER:-dev_pepper_do_not_use_in_prod_32chars}
       JOBINN_ENVIRONMENT: local
+      # Prefer host/shell env; if unset, default false (fail-closed).
+      # Note: an exported shell value overrides root .env during compose interpolation.
+      JOBINN_FF_SCHEDULES: ${JOBINN_FF_SCHEDULES:-false}
+      JOBINN_FF_WORKFLOWS: ${JOBINN_FF_WORKFLOWS:-false}
     ports:
       - "8080:8080"
     healthcheck:

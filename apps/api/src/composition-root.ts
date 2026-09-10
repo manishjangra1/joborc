@@ -17,6 +17,14 @@ import {
   InMemoryEmailSender,
   SystemClock,
   InMemoryApiKeyCache,
+  PostgresUserRepository,
+  PostgresSessionRepository,
+  PostgresOrganizationRepository,
+  PostgresProjectRepository,
+  PostgresMembershipRepository,
+  PostgresApiKeyRepository,
+  PostgresOutboxRepository,
+  createPgPool,
 } from '@jobinn/infra-identity-auth';
 import {
   SignupUserCommand,
@@ -284,17 +292,21 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const apiKeyHasher = new HmacApiKeyHasher(env['JOBINN_PEPPER_SECRET'] ?? 'jobinn-default-pepper-key');
   const apiKeyCache = new InMemoryApiKeyCache();
   const emailSender = new InMemoryEmailSender();
-  const outbox = new InMemoryOutboxRepository();
   const idGenerator = new UuidV7Generator();
 
-  const userRepo = new InMemoryUserRepository();
-  const sessionRepo = new InMemorySessionRepository();
+  const pool = env['DATABASE_URL'] ? createPgPool(env['DATABASE_URL']) : undefined;
+
+  const userRepo = pool ? new PostgresUserRepository(pool) : new InMemoryUserRepository();
+  const sessionRepo = pool ? new PostgresSessionRepository(pool) : new InMemorySessionRepository();
   const magicLinkRepo = new InMemoryMagicLinkRepository();
-  const membershipRepo = new InMemoryMembershipRepository();
-  const orgRepo = new InMemoryOrganizationRepository(membershipRepo);
-  const projectRepo = new InMemoryProjectRepository();
+  const membershipRepo = pool ? new PostgresMembershipRepository(pool) : new InMemoryMembershipRepository();
+  const orgRepo = pool
+    ? new PostgresOrganizationRepository(pool)
+    : new InMemoryOrganizationRepository(membershipRepo);
+  const projectRepo = pool ? new PostgresProjectRepository(pool) : new InMemoryProjectRepository();
   const invitationRepo = new InMemoryInvitationRepository();
-  const apiKeyRepo = new InMemoryApiKeyRepository();
+  const apiKeyRepo = pool ? new PostgresApiKeyRepository(pool) : new InMemoryApiKeyRepository();
+  const outbox = pool ? new PostgresOutboxRepository(pool) : new InMemoryOutboxRepository();
 
   // 2. Core services & Policy Engine
   const authzPolicyEngine = new AuthzPolicyEngine(membershipRepo);

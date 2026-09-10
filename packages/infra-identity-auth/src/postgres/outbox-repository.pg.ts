@@ -1,10 +1,44 @@
+import type { Pool } from 'pg';
 import { OutboxPort } from '@jobinn/application-identity';
 import { IntegrationEventEnvelope } from '@jobinn/contracts-identity';
 
 /**
- * In-memory / PostgreSQL adapter for OutboxPort
- * Stores transactional outbox facts in identity.outbox_messages format.
- * Cited from /docs/04-backend/00-index.md §5.3 and /docs/03-database/03-identity-organizations-schema.md
+ * PostgreSQL adapter for OutboxPort
+ * Table: identity.outbox_messages
+ */
+export class PostgresOutboxRepository implements OutboxPort {
+  constructor(private readonly pool: Pool) {}
+
+  async append(event: IntegrationEventEnvelope): Promise<void> {
+    const orgId = event.jobinn?.organizationId || '00000000-0000-0000-0000-000000000000';
+    const projId = event.jobinn?.projectId ?? null;
+    const aggregateType = event.type.split('.')[1] || 'identity';
+    const aggregateId = event.subject || event.id;
+    const occurredAt = event.time ? new Date(event.time) : new Date();
+
+    const query = `
+      INSERT INTO identity.outbox_messages (
+        id, organization_id, project_id, aggregate_type, aggregate_id, event_type,
+        payload, headers, occurred_at, created_at, published_at, publish_attempts, available_at
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NULL, 0, NOW());
+    `;
+    await this.pool.query(query, [
+      event.id,
+      orgId,
+      projId,
+      aggregateType,
+      aggregateId,
+      event.type,
+      JSON.stringify(event.data ?? {}),
+      JSON.stringify(event.jobinn ?? {}),
+      occurredAt,
+    ]);
+  }
+}
+
+/**
+ * In-memory fallback adapter for tests
  */
 export class InMemoryOutboxRepository implements OutboxPort {
   private messages: IntegrationEventEnvelope[] = [];

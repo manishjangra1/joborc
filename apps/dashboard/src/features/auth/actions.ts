@@ -1,4 +1,5 @@
 import { loginSchema, signupSchema, type LoginFormData, type SignupFormData } from './schemas';
+import { authApi, ApiError } from '@/lib/api';
 
 export interface AuthActionResult {
   success: boolean;
@@ -16,13 +17,22 @@ export async function loginAction(data: LoginFormData): Promise<AuthActionResult
     };
   }
 
-  // Realistic mock network latency
-  await new Promise((resolve) => setTimeout(resolve, 600));
-
-  return {
-    success: true,
-    message: 'Authenticated successfully.',
-  };
+  try {
+    await authApi.login({
+      email: data.email,
+      password: data.password,
+    });
+    return {
+      success: true,
+      message: 'Authenticated successfully.',
+    };
+  } catch (err: any) {
+    const message = err instanceof ApiError ? err.userMessage : (err?.message || 'Authentication failed');
+    return {
+      success: false,
+      message,
+    };
+  }
 }
 
 export async function signupAction(data: SignupFormData): Promise<AuthActionResult> {
@@ -35,11 +45,22 @@ export async function signupAction(data: SignupFormData): Promise<AuthActionResu
     };
   }
 
-  // Realistic mock network latency
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  return {
-    success: true,
-    message: 'Account created successfully.',
-  };
+  try {
+    await authApi.signup({
+      email: data.email,
+      password: data.password,
+      name: data.name,
+    });
+    return {
+      success: true,
+      message: 'Account created successfully.',
+    };
+  } catch (err: any) {
+    const message = err instanceof ApiError ? err.userMessage : (err?.message || 'Signup failed');
+    return {
+      success: false,
+      message,
+    };
+  }
 }
+

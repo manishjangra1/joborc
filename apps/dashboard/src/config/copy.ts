@@ -79,6 +79,10 @@ export const pageCopy = {
     title: 'Create account',
     description: 'Start observing jobs in minutes.',
   },
+  selectWorkspace: {
+    title: 'Select workspace',
+    description: 'Choose an organization and project to open the console.',
+  },
   landing: {
     title: 'Jobinn',
     description: 'See every job. Diagnose every failure.',

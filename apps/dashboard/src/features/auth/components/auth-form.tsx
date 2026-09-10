@@ -61,7 +61,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       if (res.success) {
         setFormStatus('success');
         setTimeout(() => {
-          router.push('/app');
+          router.push('/select-workspace');
         }, 500);
       } else {
         setFormStatus('idle');
@@ -81,7 +81,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       if (res.success) {
         setFormStatus('success');
         setTimeout(() => {
-          router.push('/app');
+          router.push('/select-workspace');
         }, 500);
       } else {
         setFormStatus('idle');

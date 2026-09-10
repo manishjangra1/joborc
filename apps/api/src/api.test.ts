@@ -29,7 +29,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
     assert.equal(res.status, 201);
     const body = res.body as any;
     assert.equal(body.user.email, 'founder@startup.io');
-    assert.equal(body.organization.slug, 'startup-inc');
+    assert.match(body.organization.slug, /^startup-inc-[a-z0-9]{4}$/);
     assert.equal(body.project.slug, 'default');
   });
 

@@ -15,6 +15,7 @@ export * from './postgres/membership-repository.pg.js';
 export * from './postgres/invitation-repository.pg.js';
 export * from './postgres/api-key-repository.pg.js';
 export * from './postgres/outbox-repository.pg.js';
+export * from './postgres/pg-pool.js';
 
 export * from './adapters/index.js';
 

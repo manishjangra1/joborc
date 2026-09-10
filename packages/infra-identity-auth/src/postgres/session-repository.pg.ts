@@ -1,3 +1,4 @@
+import type { Pool } from 'pg';
 import {
   SessionRepository,
   SessionRecord,
@@ -6,13 +7,105 @@ import {
 } from '@jobinn/application-identity';
 
 /**
- * In-memory / PostgreSQL adapter for SessionRepository
- * Enforces:
- * - Constant-time lookup by tokenHash
- * - Revocation check (revoked_at IS NULL)
- * - Expiry check (expires_at > now())
- * - touchLastSeen throttled update
- * Cited from /docs/04-backend/auth/repositories.md and /docs/03-database/03-identity-organizations-schema.md
+ * PostgreSQL adapter for SessionRepository
+ * Table: identity.sessions
+ */
+export class PostgresSessionRepository implements SessionRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async create(input: CreateSessionInput): Promise<SessionRecord> {
+    const query = `
+      INSERT INTO identity.sessions (id, user_id, token_hash, expires_at, created_at, last_seen_at, revoked_at, user_agent, ip_inet)
+      VALUES ($1, $2, $3, $4, NOW(), NOW(), NULL, $5, $6)
+      RETURNING id, user_id, token_hash, expires_at, created_at, last_seen_at, revoked_at, user_agent, ip_inet;
+    `;
+    const { rows } = await this.pool.query(query, [
+      input.id,
+      input.userId,
+      input.tokenHash,
+      input.expiresAt,
+      input.userAgent ?? null,
+      input.ipInet ?? null,
+    ]);
+    return this.mapRow(rows[0]);
+  }
+
+  async getValidByTokenHash(tokenHash: string): Promise<SessionRecord | null> {
+    const query = `
+      SELECT id, user_id, token_hash, expires_at, created_at, last_seen_at, revoked_at, user_agent, ip_inet
+      FROM identity.sessions
+      WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > NOW()
+      LIMIT 1;
+    `;
+    const { rows } = await this.pool.query(query, [tokenHash]);
+    if (rows.length === 0) return null;
+    return this.mapRow(rows[0]);
+  }
+
+  async touchLastSeen(sessionId: string, at: Date): Promise<void> {
+    const query = `
+      UPDATE identity.sessions
+      SET last_seen_at = $1
+      WHERE id = $2;
+    `;
+    await this.pool.query(query, [at, sessionId]);
+  }
+
+  async revoke(sessionId: string, userId: string): Promise<void> {
+    const query = `
+      UPDATE identity.sessions
+      SET revoked_at = NOW()
+      WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL;
+    `;
+    await this.pool.query(query, [sessionId, userId]);
+  }
+
+  async revokeAllForUser(userId: string): Promise<number> {
+    const query = `
+      UPDATE identity.sessions
+      SET revoked_at = NOW()
+      WHERE user_id = $1 AND revoked_at IS NULL;
+    `;
+    const res = await this.pool.query(query, [userId]);
+    return res.rowCount ?? 0;
+  }
+
+  async listActiveForUser(userId: string): Promise<SessionMeta[]> {
+    const query = `
+      SELECT id, user_id, created_at, expires_at, last_seen_at, user_agent, ip_inet
+      FROM identity.sessions
+      WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > NOW()
+      ORDER BY created_at DESC;
+    `;
+    const { rows } = await this.pool.query(query, [userId]);
+    return rows.map((r: any) => ({
+      id: r.id,
+      userId: r.user_id,
+      createdAt: new Date(r.created_at),
+      expiresAt: new Date(r.expires_at),
+      lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at) : null,
+      userAgent: r.user_agent,
+      ipInet: r.ip_inet,
+    }));
+  }
+
+  private mapRow(row: any): SessionRecord {
+    return {
+      id: row.id,
+      userId: row.user_id,
+      tokenHash: row.token_hash,
+      expiresAt: new Date(row.expires_at),
+      createdAt: new Date(row.created_at),
+      lastSeenAt: row.last_seen_at ? new Date(row.last_seen_at) : null,
+      revokedAt: row.revoked_at ? new Date(row.revoked_at) : null,
+      userAgent: row.user_agent,
+      ipInet: row.ip_inet,
+    };
+  }
+}
+
+/**
+ * In-memory fallback adapter for tests
  */
 export class InMemorySessionRepository implements SessionRepository {
   private sessions: Map<string, SessionRecord> = new Map();
@@ -30,7 +123,6 @@ export class InMemorySessionRepository implements SessionRepository {
       userAgent: input.userAgent ?? null,
       ipInet: input.ipInet ?? null,
     };
-
     this.sessions.set(session.id, session);
     return { ...session };
   }
@@ -38,7 +130,7 @@ export class InMemorySessionRepository implements SessionRepository {
   async getValidByTokenHash(tokenHash: string): Promise<SessionRecord | null> {
     const now = new Date();
     for (const s of this.sessions.values()) {
-      if (s.tokenHash === tokenHash && s.revokedAt === null && s.expiresAt.getTime() > now.getTime()) {
+      if (s.tokenHash === tokenHash && s.revokedAt === null && s.expiresAt > now) {
         return { ...s };
       }
     }
@@ -47,7 +139,7 @@ export class InMemorySessionRepository implements SessionRepository {
 
   async touchLastSeen(sessionId: string, at: Date): Promise<void> {
     const s = this.sessions.get(sessionId);
-    if (s && s.revokedAt === null) {
+    if (s) {
       s.lastSeenAt = at;
     }
   }
@@ -60,8 +152,8 @@ export class InMemorySessionRepository implements SessionRepository {
   }
 
   async revokeAllForUser(userId: string): Promise<number> {
-    const now = new Date();
     let count = 0;
+    const now = new Date();
     for (const s of this.sessions.values()) {
       if (s.userId === userId && s.revokedAt === null) {
         s.revokedAt = now;
@@ -75,7 +167,7 @@ export class InMemorySessionRepository implements SessionRepository {
     const now = new Date();
     const result: SessionMeta[] = [];
     for (const s of this.sessions.values()) {
-      if (s.userId === userId && s.revokedAt === null && s.expiresAt.getTime() > now.getTime()) {
+      if (s.userId === userId && s.revokedAt === null && s.expiresAt > now) {
         result.push({
           id: s.id,
           userId: s.userId,
@@ -87,7 +179,6 @@ export class InMemorySessionRepository implements SessionRepository {
         });
       }
     }
-    result.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     return result;
   }
 

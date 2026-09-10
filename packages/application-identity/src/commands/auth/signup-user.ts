@@ -15,6 +15,7 @@ import {
   IDENTITY_EVENT_TYPES,
   IntegrationEventEnvelope,
 } from '@jobinn/contracts-identity';
+import { createHash, randomBytes } from 'node:crypto';
 
 export class SignupUserCommand {
   constructor(
@@ -25,7 +26,8 @@ export class SignupUserCommand {
     private readonly clock: Clock,
     private readonly orgRepo?: OrganizationRepository,
     private readonly projectRepo?: ProjectRepository,
-    private readonly membershipRepo?: MembershipRepository
+    private readonly membershipRepo?: MembershipRepository,
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
   ) {}
 
   async execute(dto: SignupRequestDto, options?: { createSession?: boolean }): Promise<SignupResponseDto> {
@@ -84,13 +86,21 @@ export class SignupUserCommand {
     let orgResult: { id: string; name: string; slug: string } | undefined;
     let projResult: { id: string; name: string; slug: string } | undefined;
 
-    // Optional bootstrap organization & default project
-    if (this.orgRepo && this.projectRepo && this.membershipRepo && dto.orgName) {
+    // Bootstrap organization & default project
+    if (this.orgRepo && this.projectRepo && this.membershipRepo) {
+      const resolvedOrgName = dto.orgName || (dto.name ? `${dto.name}'s Organization` : `${dto.email.split('@')[0]}'s Organization`);
+      const baseSlug = (dto.orgSlug ?? resolvedOrgName)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'workspace';
+      // Keep slug within domain/DB max (64); reserve 5 chars for uniqueness suffix "-xxxx"
+      const orgSlug = `${baseSlug.slice(0, 59)}-${Math.random().toString(36).slice(2, 6)}`.slice(0, 64);
+
       const orgId = generateUuidV7();
       const org = await this.orgRepo.create({
         id: orgId,
-        name: dto.orgName,
-        slug: dto.orgSlug ?? dto.orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: resolvedOrgName,
+        slug: orgSlug,
       });
 
       const memberId = generateUuidV7();
@@ -150,6 +160,19 @@ export class SignupUserCommand {
       });
     }
 
+    // Create session for immediate authentication
+    const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
+    const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
+    const sessionId = generateUuidV7();
+    const expiresAt = new Date(this.clock.now().getTime() + this.sessionTtlSeconds * 1000);
+
+    await this.sessionRepo.create({
+      id: sessionId,
+      userId: createdUser.id,
+      tokenHash,
+      expiresAt,
+    });
+
     return {
       user: {
         id: createdUser.id,
@@ -159,6 +182,7 @@ export class SignupUserCommand {
       },
       organization: orgResult,
       project: projResult,
+      sessionToken: rawSecret,
     };
   }
 }

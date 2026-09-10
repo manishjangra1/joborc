@@ -27,19 +27,6 @@ export function DashboardPreview() {
 
   return (
     <div className="w-full h-full flex flex-col justify-between py-2 select-none">
-      {/* Top Console Bar */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-mono text-fg-muted">
-          <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
-          <span className="font-semibold uppercase tracking-wider text-fg">
-            Jobinn Platform Console
-          </span>
-        </div>
-        <div className="text-[11px] font-mono text-fg-muted">
-          us-east-1 • 99.99% Uptime
-        </div>
-      </div>
-
       {/* Real Infrastructure Dashboard Window */}
       <div className="my-auto w-full max-w-[620px] mx-auto rounded-xl border border-border bg-surface shadow-[0_16px_40px_rgba(0,0,0,0.06)] overflow-hidden">
         {/* Window Chrome */}

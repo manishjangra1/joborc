@@ -6,8 +6,6 @@ import { LogoMark } from '@/components/ui/logo';
 import { AUTH_CONFIG } from '@/config/auth';
 import { cn } from '@/lib/utils';
 
-import { ThemeToggle } from '@/components/ui/theme-toggle';
-
 export interface AuthHeaderProps {
   title: string;
   className?: string;
@@ -30,7 +28,6 @@ export function AuthHeader({
             {AUTH_CONFIG.brand.name}
           </span>
         </Link>
-        <ThemeToggle />
       </div>
 
       <div>

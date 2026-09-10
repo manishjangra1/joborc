@@ -128,10 +128,16 @@ importers:
       '@jobinn/infra-storage-s3':
         specifier: workspace:*
         version: link:../../packages/infra-storage-s3
+      pg:
+        specifier: ^8.13.3
+        version: 8.23.0
     devDependencies:
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
+      '@types/pg':
+        specifier: ^8.11.11
+        version: 8.23.1
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -763,6 +769,9 @@ importers:
       '@jobinn/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
+      pg:
+        specifier: ^8.13.3
+        version: 8.23.0
     devDependencies:
       '@jobinn/config':
         specifier: workspace:*
@@ -770,6 +779,9 @@ importers:
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
+      '@types/pg':
+        specifier: ^8.11.11
+        version: 8.23.1
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

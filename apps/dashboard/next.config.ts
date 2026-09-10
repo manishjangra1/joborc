@@ -1,14 +1,43 @@
 import type { NextConfig } from 'next';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.join(__dirname, '../..');
+const rootEnvPath = path.join(projectRoot, '.env');
+
+// Automatically load root .env into process.env if present
+if (fs.existsSync(rootEnvPath)) {
+  if (typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(rootEnvPath);
+  } else {
+    const envContent = fs.readFileSync(rootEnvPath, 'utf8');
+    for (const line of envContent.split('\n')) {
+      const trimmed = line.trim();
+      if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+        const [key, ...rest] = trimmed.split('=');
+        const val = rest.join('=').trim();
+        if (key && !process.env[key.trim()]) {
+          process.env[key.trim()] = val.replace(/^["']|["']$/g, '');
+        }
+      }
+    }
+  }
+}
 
 const nextConfig: NextConfig = {
   output: 'standalone',
   transpilePackages: ['@jobinn/tokens'],
   // Monorepo: trace files from workspace root for Docker standalone
-  outputFileTracingRoot: path.join(__dirname, '../..'),
+  outputFileTracingRoot: projectRoot,
+  env: {
+    GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID,
+    API_URL: process.env.API_URL || 'http://localhost:8080',
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
+  },
 };
 
 export default nextConfig;
