@@ -15,8 +15,8 @@ export function AuthFooter({ mode, className }: AuthFooterProps) {
   const config = isLogin ? AUTH_CONFIG.login : AUTH_CONFIG.signup;
 
   return (
-    <footer className={cn('space-y-4 text-center select-none pt-2', className)}>
-      <p className="text-[14px] text-fg-secondary font-sans">
+    <footer className={cn('space-y-1.5 text-center select-none pt-1', className)}>
+      <p className="text-[12px] text-fg-secondary font-sans">
         {config.switchPrompt}{' '}
         <Link
           href={config.switchHref}
@@ -26,7 +26,7 @@ export function AuthFooter({ mode, className }: AuthFooterProps) {
         </Link>
       </p>
 
-      <p className="text-[12px] text-fg-muted font-sans leading-relaxed">
+      <p className="text-[11px] text-fg-muted font-sans leading-tight">
         By continuing, you agree to Jobinn’s{' '}
         <Link
           href={AUTH_CONFIG.legal.termsUrl}

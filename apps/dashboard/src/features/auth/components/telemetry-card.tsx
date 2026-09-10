@@ -36,12 +36,12 @@ export function TelemetryCard({ metric, className }: TelemetryCardProps) {
   return (
     <div
       className={cn(
-        'rounded-[12px] border border-border bg-surface/95 px-3.5 py-2.5 shadow-[0_8px_20px_rgba(0,0,0,0.06)] backdrop-blur-sm transition-all duration-200',
-        'hover:border-border-strong select-none',
+        'rounded-xl border border-border/80 bg-surface px-3.5 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.12)] transition-all duration-200 select-none',
+        'hover:border-border-strong hover:shadow-[0_16px_32px_rgba(0,0,0,0.16)]',
         className
       )}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
           {metric.label}
         </span>
@@ -60,7 +60,7 @@ export function TelemetryCard({ metric, className }: TelemetryCardProps) {
       </div>
 
       <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="font-mono text-base sm:text-lg font-bold tracking-tight text-fg">
+        <span className="font-mono text-base font-bold tracking-tight text-fg">
           {displayValue}
         </span>
         {metric.unit && (

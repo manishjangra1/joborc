@@ -11,7 +11,7 @@ export interface TrustIndicatorsProps {
 }
 
 function TrustIcon({ icon }: { icon: TrustBadgeConfig['icon'] }) {
-  const iconProps = { className: 'h-3.5 w-3.5 shrink-0 text-fg-muted' };
+  const iconProps = { className: 'h-3 w-3 shrink-0 text-fg-muted' };
   switch (icon) {
     case 'shield':
       return <ShieldCheck {...iconProps} />;
@@ -33,14 +33,14 @@ export function TrustIndicators({
   return (
     <div
       className={cn(
-        'grid grid-cols-2 sm:grid-cols-4 gap-2 pt-6 border-t border-border/70',
+        'grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2.5 border-t border-border/70',
         className
       )}
     >
       {badges.map((badge) => (
         <div
           key={badge.id}
-          className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] text-fg-muted font-medium select-none font-sans"
+          className="flex items-center justify-center sm:justify-start gap-1 text-[10px] text-fg-muted font-medium select-none font-sans"
         >
           <TrustIcon icon={badge.icon} />
           <span className="truncate">{badge.label}</span>

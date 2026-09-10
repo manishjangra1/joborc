@@ -49,14 +49,14 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     };
 
     return (
-      <div className={cn('space-y-2 text-left w-full', containerClassName)}>
+      <div className={cn('space-y-1 text-left w-full', containerClassName)}>
         <div className="flex items-center justify-between">
           <label
             htmlFor={id}
-            className="text-[14px] font-medium text-fg tracking-tight block select-none font-sans"
+            className="text-[13px] font-medium text-fg tracking-tight block select-none font-sans"
           >
             {label}
-            {required && <span className="text-danger ml-1" aria-hidden="true">*</span>}
+            {required && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
           </label>
           {rightAction && <div className="text-xs">{rightAction}</div>}
         </div>
@@ -74,8 +74,8 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             aria-invalid={!!error}
             aria-describedby={errorId || helperId}
             className={cn(
-              'h-[52px] w-full rounded-[12px] border bg-surface pl-4 pr-12 py-3 text-base text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-150',
-              'placeholder:text-fg-muted/70 font-sans',
+              'h-[42px] w-full rounded-[10px] border bg-surface pl-3.5 pr-10 py-2 text-[14px] text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-150',
+              'placeholder:text-fg-muted/60 font-sans',
               'focus:outline-none focus:ring-2 focus:ring-fg focus:border-fg',
               'disabled:cursor-not-allowed disabled:bg-surface-elevated/40 disabled:opacity-60',
               error
@@ -90,13 +90,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             type="button"
             tabIndex={-1}
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-fg-muted hover:text-fg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fg rounded-[6px]"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-fg-muted hover:text-fg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fg rounded-[4px]"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
+              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -104,7 +104,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         {capsLockActive && (
           <p
             role="status"
-            className="flex items-center gap-1.5 text-[12px] font-medium text-warning font-mono pt-0.5 animate-in fade-in duration-100"
+            className="flex items-center gap-1.5 text-[11px] font-medium text-warning font-mono pt-0.5 animate-in fade-in duration-100"
           >
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
             <span>Caps Lock is ON</span>
@@ -115,15 +115,15 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-[13px] font-medium text-danger pt-0.5 animate-in fade-in-50 duration-150 font-sans"
+            className="flex items-center gap-1 text-[12px] font-medium text-danger pt-0.5 animate-in fade-in-50 duration-150 font-sans"
           >
-            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            <AlertCircle className="h-3 w-3 shrink-0" />
             <span>{error}</span>
           </p>
         ) : helperText ? (
           <p
             id={helperId}
-            className="text-[13px] text-fg-muted leading-tight pt-0.5 font-sans"
+            className="text-[11px] text-fg-muted leading-tight pt-0.5 font-sans"
           >
             {helperText}
           </p>

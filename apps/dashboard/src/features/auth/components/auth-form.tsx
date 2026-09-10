@@ -98,7 +98,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       {generalError && (
         <div
           role="alert"
-          className="mb-5 rounded-[12px] border border-danger/20 bg-danger/5 p-3.5 text-xs text-danger font-medium font-sans animate-in fade-in duration-150"
+          className="mb-3 rounded-[8px] border border-danger/20 bg-danger/5 p-2.5 text-xs text-danger font-medium font-sans animate-in fade-in duration-150"
         >
           {generalError}
         </div>
@@ -107,7 +107,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       {isLogin ? (
         <form
           onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-          className="space-y-5"
+          className="space-y-3"
           noValidate
         >
           <FormField
@@ -133,7 +133,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             rightAction={
               <Link
                 href="#forgot"
-                className="text-[13px] font-medium text-fg-secondary hover:text-fg hover:underline transition-colors select-none font-sans"
+                className="text-[12px] font-medium text-fg-secondary hover:text-fg hover:underline transition-colors select-none font-sans"
               >
                 Forgot password?
               </Link>
@@ -142,15 +142,15 @@ export function AuthForm({ mode, className }: AuthFormProps) {
           />
 
           <div className="flex items-center justify-between pt-0.5">
-            <label className="flex items-center gap-2.5 text-[13px] text-fg-secondary cursor-pointer select-none font-sans">
+            <label className="flex items-center gap-2 text-[12px] text-fg-secondary cursor-pointer select-none font-sans">
               <input
                 type="checkbox"
                 id="rememberMe"
-                className="h-4 w-4 rounded border-border text-fg focus:ring-fg focus:ring-offset-0 transition-colors"
+                className="h-3.5 w-3.5 rounded border-border text-fg focus:ring-fg focus:ring-offset-0 transition-colors"
                 disabled={formStatus !== 'idle'}
                 {...loginForm.register('rememberMe')}
               />
-              <span>Remember this device for 30 days</span>
+              <span>Remember for 30 days</span>
             </label>
           </div>
 
@@ -158,24 +158,24 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             type="submit"
             disabled={formStatus !== 'idle'}
             className={cn(
-              'group relative flex h-[52px] w-full items-center justify-center rounded-[12px] bg-[#111111] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150',
+              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-[#111111] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-150',
               'hover:bg-[#1B1B1B] active:scale-[0.99] cursor-pointer',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1',
               'disabled:pointer-events-none disabled:opacity-80'
             )}
           >
             {formStatus === 'loading' ? (
               <span className="flex items-center gap-2 font-sans font-medium text-white/90">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>{config.submittingButton}</span>
               </span>
             ) : formStatus === 'success' ? (
               <span className="flex items-center gap-2 font-sans font-medium text-white">
-                <Check className="h-4 w-4 text-white animate-in zoom-in-50 duration-200" />
+                <Check className="h-3.5 w-3.5 text-white animate-in zoom-in-50 duration-200" />
                 <span>{config.successMessage}</span>
               </span>
             ) : (
-              <span className="font-sans text-[15px] font-medium tracking-tight">
+              <span className="font-sans text-[14px] font-medium tracking-tight">
                 {config.submitButton}
               </span>
             )}
@@ -184,7 +184,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       ) : (
         <form
           onSubmit={signupForm.handleSubmit(onSignupSubmit)}
-          className="space-y-5"
+          className="space-y-3"
           noValidate
         >
           <FormField
@@ -214,26 +214,25 @@ export function AuthForm({ mode, className }: AuthFormProps) {
           <PasswordField
             id="signup-password"
             label="Password"
-            placeholder="Minimum 8 characters"
+            placeholder="Min 8 characters"
             autoComplete="new-password"
             required
             disabled={formStatus !== 'idle'}
             error={signupForm.formState.errors.password?.message}
-            helperText="Include 8+ characters, uppercase letter, and number."
             {...signupForm.register('password')}
           />
 
           <div className="pt-0.5">
-            <label className="flex items-start gap-2.5 text-[13px] text-fg-secondary cursor-pointer select-none font-sans leading-snug">
+            <label className="flex items-start gap-2 text-[12px] text-fg-secondary cursor-pointer select-none font-sans leading-tight">
               <input
                 type="checkbox"
                 id="agreeToTerms"
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-fg focus:ring-fg focus:ring-offset-0 transition-colors"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border text-fg focus:ring-fg focus:ring-offset-0 transition-colors"
                 disabled={formStatus !== 'idle'}
                 {...signupForm.register('agreeToTerms')}
               />
               <span>
-                I agree to the{' '}
+                I agree to{' '}
                 <Link
                   href={AUTH_CONFIG.legal.termsUrl}
                   className="font-medium text-fg hover:underline"
@@ -251,7 +250,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
               </span>
             </label>
             {signupForm.formState.errors.agreeToTerms && (
-              <p className="mt-1 text-[12px] font-medium text-danger">
+              <p className="mt-0.5 text-[11px] font-medium text-danger">
                 {signupForm.formState.errors.agreeToTerms.message}
               </p>
             )}
@@ -261,24 +260,24 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             type="submit"
             disabled={formStatus !== 'idle'}
             className={cn(
-              'group relative flex h-[52px] w-full items-center justify-center rounded-[12px] bg-[#111111] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150',
+              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-[#111111] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-150',
               'hover:bg-[#1B1B1B] active:scale-[0.99] cursor-pointer',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1',
               'disabled:pointer-events-none disabled:opacity-80'
             )}
           >
             {formStatus === 'loading' ? (
               <span className="flex items-center gap-2 font-sans font-medium text-white/90">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>{config.submittingButton}</span>
               </span>
             ) : formStatus === 'success' ? (
               <span className="flex items-center gap-2 font-sans font-medium text-white">
-                <Check className="h-4 w-4 text-white animate-in zoom-in-50 duration-200" />
+                <Check className="h-3.5 w-3.5 text-white animate-in zoom-in-50 duration-200" />
                 <span>{config.successMessage}</span>
               </span>
             ) : (
-              <span className="font-sans text-[15px] font-medium tracking-tight">
+              <span className="font-sans text-[14px] font-medium tracking-tight">
                 {config.submitButton}
               </span>
             )}

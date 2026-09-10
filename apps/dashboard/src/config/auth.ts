@@ -53,9 +53,7 @@ export interface AuthConfig {
     homeUrl: string;
   };
   login: {
-    eyebrow: string;
     title: string;
-    description: string;
     submitButton: string;
     submittingButton: string;
     successMessage: string;
@@ -64,9 +62,7 @@ export interface AuthConfig {
     switchHref: string;
   };
   signup: {
-    eyebrow: string;
     title: string;
-    description: string;
     submitButton: string;
     submittingButton: string;
     successMessage: string;
@@ -106,20 +102,16 @@ export const AUTH_CONFIG: AuthConfig = {
     homeUrl: '/',
   },
   login: {
-    eyebrow: 'WELCOME TO JOBINN',
-    title: 'Welcome back',
-    description: 'Access your infrastructure dashboard.',
+    title: 'Sign in to Jobinn',
     submitButton: 'Sign in',
     submittingButton: 'Authenticating…',
     successMessage: 'Authenticated. Launching console…',
     switchPrompt: 'Don’t have an account?',
-    switchAction: 'Create one',
+    switchAction: 'Sign up',
     switchHref: '/signup',
   },
   signup: {
-    eyebrow: 'WELCOME TO JOBINN',
     title: 'Create your account',
-    description: 'Start running resilient background jobs today.',
     submitButton: 'Create account',
     submittingButton: 'Creating workspace…',
     successMessage: 'Workspace initialized. Redirecting…',
@@ -137,7 +129,7 @@ export const AUTH_CONFIG: AuthConfig = {
     { id: 'soc2', label: 'SOC 2 Type II', icon: 'shield' },
     { id: 'gdpr', label: 'GDPR Compliant', icon: 'lock' },
     { id: 'uptime', label: '99.99% Uptime', icon: 'activity' },
-    { id: 'encrypted', label: 'End-to-End Encrypted', icon: 'key' },
+    { id: 'encrypted', label: 'Encrypted', icon: 'key' },
   ],
   productShowcase: {
     badge: 'LIVE INFRASTRUCTURE TELEMETRY',

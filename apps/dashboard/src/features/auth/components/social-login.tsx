@@ -73,7 +73,7 @@ export function SocialLogin({
   className,
 }: SocialLoginProps) {
   return (
-    <div className={cn('flex flex-col gap-2.5 w-full', className)}>
+    <div className={cn('flex flex-col gap-2 w-full', className)}>
       {providers.map((provider) => (
         <button
           key={provider.id}
@@ -81,16 +81,16 @@ export function SocialLogin({
           disabled={disabled}
           onClick={() => onProviderSelect?.(provider.id)}
           className={cn(
-            'group relative flex h-[52px] w-full items-center justify-center rounded-[12px] border border-border bg-surface px-4 py-2.5 text-sm font-medium text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all duration-150',
+            'group relative flex h-[42px] w-full items-center justify-center rounded-[10px] border border-border bg-surface px-4 py-2 text-xs font-medium text-fg shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-all duration-150',
             'hover:bg-[#F9F9F8] hover:border-border-strong active:scale-[0.99] active:bg-surface-elevated',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1',
             'disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
           )}
         >
-          <span className="absolute left-4 flex items-center">
+          <span className="absolute left-3.5 flex items-center">
             <ProviderIcon id={provider.id} />
           </span>
-          <span className="font-sans text-[14px] font-medium tracking-tight">
+          <span className="font-sans text-[13px] font-medium tracking-tight">
             {provider.name}
           </span>
         </button>

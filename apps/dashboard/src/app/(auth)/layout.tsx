@@ -11,7 +11,7 @@ export default function RootAuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full bg-[#F7F7F4] dark:bg-[#0E0F11]">
+    <div className="h-screen w-full bg-bg text-fg overflow-hidden">
       {children}
     </div>
   );

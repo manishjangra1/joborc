@@ -14,12 +14,12 @@ export function AuthDivider({
   className,
 }: AuthDividerProps) {
   return (
-    <div className={cn('relative my-6 flex items-center justify-center', className)}>
+    <div className={cn('relative my-2.5 flex items-center justify-center', className)}>
       <div className="absolute inset-0 flex items-center" aria-hidden="true">
         <div className="w-full border-t border-border" />
       </div>
-      <div className="relative flex justify-center bg-surface px-3">
-        <span className="text-[11px] font-mono uppercase tracking-widest text-fg-muted font-medium">
+      <div className="relative flex justify-center bg-surface px-2.5">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium">
           {label}
         </span>
       </div>
