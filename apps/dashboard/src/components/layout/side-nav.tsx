@@ -37,9 +37,9 @@ export function SideNav({ open, onClose }: SideNavProps) {
         )}
       >
         <div className="flex h-topbar items-center justify-between px-4">
-          <Link href="/app" className="flex items-center gap-2.5" onClick={onClose}>
-            <LogoMark size={26} />
-            <span className="text-base font-semibold tracking-tight text-sidebar-fg">Jobinn</span>
+          <Link href="/app" className="flex items-center gap-3" onClick={onClose}>
+            <LogoMark size={34} />
+            <span className="text-lg font-semibold tracking-tight text-sidebar-fg">Jobinn</span>
           </Link>
           <Button
             variant="ghost"
@@ -72,7 +72,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           className={cn(
                             'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                             active
-                              ? 'bg-sidebar-active text-sidebar-fg font-semibold relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-sm before:bg-brand'
+                              ? 'bg-sidebar-active text-sidebar-fg font-semibold relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-sm before:bg-sidebar-fg'
                               : 'text-sidebar-fg/70 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >

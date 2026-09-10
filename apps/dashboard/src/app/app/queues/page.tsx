@@ -3,12 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
+import { Card, CardContent } from '@/components/ui/card';
 import { QueueCards } from '@/features/queues/queue-cards';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { pageCopy } from '@/config/copy';
+import { operateCopy } from '@/config/operate';
 import { queuesApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { errorMessage, mapQueue } from '@/lib/mappers';
@@ -46,11 +47,11 @@ export default function QueuesPage() {
 
   return (
     <PageFrame
-      title={pageCopy.queues.title}
-      description={pageCopy.queues.description}
+      title={operateCopy.queues.title}
+      description={operateCopy.queues.description}
       breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Queues' },
+        { label: operateCopy.common.home, href: '/app' },
+        { label: operateCopy.queues.title },
       ]}
       actions={
         <Button
@@ -58,10 +59,11 @@ export default function QueuesPage() {
           size="sm"
           onClick={() => void queuesQuery.refetch()}
           disabled={queuesQuery.isFetching}
-          className="flex items-center gap-2"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${queuesQuery.isFetching ? 'animate-spin' : ''}`} />
-          Refresh
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${queuesQuery.isFetching ? 'animate-spin' : ''}`}
+          />
+          {operateCopy.common.refresh}
         </Button>
       }
     >
@@ -72,23 +74,16 @@ export default function QueuesPage() {
           ))}
         </div>
       ) : queuesQuery.isError ? (
-        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-8 text-center">
-          <p className="text-sm font-medium text-danger">{errorMessage(queuesQuery.error)}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void queuesQuery.refetch()}
-            className="mt-3"
-          >
-            Retry
-          </Button>
-        </div>
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">{errorMessage(queuesQuery.error)}</p>
+            <Button variant="outline" size="sm" onClick={() => void queuesQuery.refetch()}>
+              {operateCopy.common.retry}
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
-        <QueueCards
-          queues={queuesQuery.data ?? []}
-          orgId={orgId!}
-          projectId={projectId!}
-        />
+        <QueueCards queues={queuesQuery.data ?? []} orgId={orgId!} projectId={projectId!} />
       )}
     </PageFrame>
   );

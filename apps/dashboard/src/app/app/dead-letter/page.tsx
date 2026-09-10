@@ -18,7 +18,7 @@ import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
-import { pageCopy } from '@/config/copy';
+import { operateCopy } from '@/config/operate';
 import { deadLetterApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime, truncateId } from '@/lib/format';
@@ -55,13 +55,15 @@ export default function DeadLetterPage() {
   if (!activeOrg) return <NoOrganizationState />;
   if (!activeProject) return <SelectProjectState />;
 
+  const rows = dlqQuery.data ?? [];
+
   return (
     <PageFrame
-      title={pageCopy.deadLetter.title}
-      description={pageCopy.deadLetter.description}
+      title={operateCopy.deadLetter.title}
+      description={operateCopy.deadLetter.description}
       breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Dead letter' },
+        { label: operateCopy.common.home, href: '/app' },
+        { label: operateCopy.deadLetter.title },
       ]}
       actions={
         <Button
@@ -69,54 +71,50 @@ export default function DeadLetterPage() {
           size="sm"
           onClick={() => void dlqQuery.refetch()}
           disabled={dlqQuery.isFetching}
-          className="flex items-center gap-2"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${dlqQuery.isFetching ? 'animate-spin' : ''}`} />
-          Refresh
+          {operateCopy.common.refresh}
         </Button>
       }
     >
-      <Card>
-        <CardContent className="p-0 pt-0">
-          {dlqQuery.isLoading ? (
-            <div className="space-y-2 p-5">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ) : dlqQuery.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-sm font-medium text-danger">{errorMessage(dlqQuery.error)}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void dlqQuery.refetch()}
-                className="mt-3"
-              >
-                Retry
-              </Button>
-            </div>
-          ) : (dlqQuery.data?.length ?? 0) === 0 ? (
-            <div className="p-5">
-              <EmptyState
-                icon={<Trash2 className="h-8 w-8" />}
-                title="Dead letter queue is empty"
-                description="Failed jobs that exhaust retries will appear here."
-              />
-            </div>
-          ) : (
+      {dlqQuery.isLoading ? (
+        <Card>
+          <CardContent className="space-y-2 p-5">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      ) : dlqQuery.isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">{errorMessage(dlqQuery.error)}</p>
+            <Button variant="outline" size="sm" onClick={() => void dlqQuery.refetch()}>
+              {operateCopy.common.retry}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<Trash2 className="h-8 w-8" />}
+          title={operateCopy.deadLetter.emptyTitle}
+          description={operateCopy.deadLetter.emptyDescription}
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-0 pt-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Job</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead>Attempts</TableHead>
-                  <TableHead>Dead-lettered</TableHead>
+                  <TableHead>{operateCopy.deadLetter.columns.job}</TableHead>
+                  <TableHead>{operateCopy.deadLetter.columns.type}</TableHead>
+                  <TableHead>{operateCopy.deadLetter.columns.reason}</TableHead>
+                  <TableHead>{operateCopy.deadLetter.columns.attempts}</TableHead>
+                  <TableHead>{operateCopy.deadLetter.columns.deadLettered}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {dlqQuery.data!.map((item) => (
+                {rows.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell>
                       <Link
@@ -126,7 +124,7 @@ export default function DeadLetterPage() {
                         {truncateId(item.jobId)}
                       </Link>
                     </TableCell>
-                    <TableCell className="font-medium">{item.jobType ?? '—'}</TableCell>
+                    <TableCell className="font-medium text-fg">{item.jobType ?? '—'}</TableCell>
                     <TableCell>
                       <p className="text-sm text-fg">{item.reasonCode}</p>
                       {item.reasonDetail ? (
@@ -135,17 +133,15 @@ export default function DeadLetterPage() {
                     </TableCell>
                     <TableCell>{item.attemptCount ?? '—'}</TableCell>
                     <TableCell className="text-fg-muted">
-                      {item.deadLetteredAt
-                        ? formatRelativeTime(item.deadLetteredAt)
-                        : '—'}
+                      {item.deadLetteredAt ? formatRelativeTime(item.deadLetteredAt) : '—'}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </PageFrame>
   );
 }

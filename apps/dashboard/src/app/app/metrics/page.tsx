@@ -2,11 +2,11 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageHeader } from '@/components/ui/page-header';
+import { PageFrame } from '@jobinn/ui';
 import { MetricCard } from '@/components/ui/metric-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Select } from '@/components/ui/select';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
@@ -19,10 +19,10 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ThroughputChart } from '@/components/charts/throughput-chart';
-import { pageCopy } from '@/config/copy';
+import { metricsCopy } from '@/config/observe-manage';
 import { ApiError, metricsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { formatNumber, formatRelativeTime } from '@/lib/format';
+import { formatNumber, formatRelativeTime, toDateInputValue } from '@/lib/format';
 import type { MetricPoint } from '@/types/models';
 import { Activity, Loader2, Plus, RefreshCw } from 'lucide-react';
 
@@ -76,7 +76,9 @@ function extractSeries(usage: UsageSummary | null | undefined): MetricPoint[] {
   });
 }
 
-function flattenDimensions(dimensions?: Record<string, unknown>): Array<{ key: string; value: string }> {
+function flattenDimensions(
+  dimensions?: Record<string, unknown>,
+): Array<{ key: string; value: string }> {
   if (!dimensions) return [];
   const rows: Array<{ key: string; value: string }> = [];
 
@@ -105,8 +107,8 @@ export default function MetricsPage() {
   const projectId = activeProject?.id;
 
   const [exportForm, setExportForm] = useState({
-    periodStart: new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10),
-    periodEnd: new Date().toISOString().slice(0, 10),
+    periodStart: toDateInputValue(new Date(Date.now() - 7 * 86400000)),
+    periodEnd: toDateInputValue(new Date()),
     granularity: 'day' as 'hour' | 'day',
   });
   const [exportError, setExportError] = useState<string | null>(null);
@@ -133,8 +135,8 @@ export default function MetricsPage() {
     mutationFn: async () => {
       if (!orgId) throw new ApiError('Organization is required', 400);
       return metricsApi.startExport(orgId, {
-        periodStart: new Date(exportForm.periodStart).toISOString(),
-        periodEnd: new Date(exportForm.periodEnd).toISOString(),
+        periodStart: new Date(`${exportForm.periodStart}T00:00:00`).toISOString(),
+        periodEnd: new Date(`${exportForm.periodEnd}T23:59:59`).toISOString(),
         granularity: exportForm.granularity,
         projectId: projectId ?? null,
       });
@@ -175,228 +177,236 @@ export default function MetricsPage() {
   const executions = Number(usageQuery.data?.dimensions?.executions ?? NaN);
 
   return (
-    <>
-      <PageHeader
-        title={pageCopy.metrics.title}
-        description={pageCopy.metrics.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Metrics' },
-        ]}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void usageQuery.refetch();
-              void exportsQuery.refetch();
-            }}
-            disabled={usageQuery.isFetching || exportsQuery.isFetching}
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${
-                usageQuery.isFetching || exportsQuery.isFetching ? 'animate-spin' : ''
-              }`}
-            />
-            Refresh
-          </Button>
-        }
-      />
+    <PageFrame
+      title={metricsCopy.page.title}
+      description={metricsCopy.page.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: metricsCopy.page.title },
+      ]}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void usageQuery.refetch();
+            void exportsQuery.refetch();
+          }}
+          disabled={usageQuery.isFetching || exportsQuery.isFetching}
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${
+              usageQuery.isFetching || exportsQuery.isFetching ? 'animate-spin' : ''
+            }`}
+          />
+          {metricsCopy.actions.refresh}
+        </Button>
+      }
+    >
+      <div className="space-y-6">
+        {usageQuery.isLoading ? (
+          <div className="flex h-64 items-center justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
+          </div>
+        ) : usageQuery.isError ? (
+          <Card>
+            <CardContent className="space-y-3 py-10 text-center">
+              <p className="text-sm font-medium text-danger">
+                {usageQuery.error instanceof ApiError
+                  ? usageQuery.error.userMessage
+                  : 'Failed to load metrics'}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => void usageQuery.refetch()}>
+                Try again
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <MetricCard
+                label="Executions"
+                value={Number.isFinite(executions) ? formatNumber(executions) : '—'}
+                hint={
+                  usageQuery.data?.periodStart && usageQuery.data?.periodEnd
+                    ? `${usageQuery.data.periodStart.slice(0, 10)} → ${usageQuery.data.periodEnd.slice(0, 10)}`
+                    : undefined
+                }
+              />
+              {dimensionRows
+                .filter((r) => r.key.startsWith('computeBuckets.'))
+                .slice(0, 3)
+                .map((row) => (
+                  <MetricCard
+                    key={row.key}
+                    label={row.key.replace('computeBuckets.', '')}
+                    value={row.value}
+                  />
+                ))}
+            </div>
 
-      {usageQuery.isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
-        </div>
-      ) : usageQuery.isError ? (
+            {chartSeries.length > 0 ? (
+              <ThroughputChart data={chartSeries} title="Usage series" />
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>{metricsCopy.usage.title}</CardTitle>
+                  <CardDescription>{metricsCopy.usage.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 pt-0">
+                  {dimensionRows.length === 0 ? (
+                    <div className="p-5 text-sm text-fg-muted">{metricsCopy.usage.empty}</div>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{metricsCopy.usage.field}</TableHead>
+                          <TableHead>{metricsCopy.usage.value}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {dimensionRows.map((row) => (
+                          <TableRow key={row.key}>
+                            <TableCell className="font-mono text-xs">{row.key}</TableCell>
+                            <TableCell>{row.value}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </>
+        )}
+
         <Card>
-          <CardContent className="space-y-3 py-10 text-center">
-            <p className="text-sm font-medium text-danger">
-              {usageQuery.error instanceof ApiError
-                ? usageQuery.error.userMessage
-                : 'Failed to load metrics'}
-            </p>
-            <Button variant="outline" size="sm" onClick={() => void usageQuery.refetch()}>
-              Try again
-            </Button>
+          <CardHeader>
+            <CardTitle>{metricsCopy.exports.title}</CardTitle>
+            <CardDescription>{metricsCopy.exports.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-fg">
+                  {metricsCopy.exports.periodStart}
+                </label>
+                <DateField
+                  aria-label={metricsCopy.exports.periodStart}
+                  value={exportForm.periodStart}
+                  max={exportForm.periodEnd}
+                  onValueChange={(periodStart) =>
+                    setExportForm((f) => ({ ...f, periodStart }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-fg">
+                  {metricsCopy.exports.periodEnd}
+                </label>
+                <DateField
+                  aria-label={metricsCopy.exports.periodEnd}
+                  value={exportForm.periodEnd}
+                  min={exportForm.periodStart}
+                  onValueChange={(periodEnd) => setExportForm((f) => ({ ...f, periodEnd }))}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-fg">
+                  {metricsCopy.exports.granularity}
+                </label>
+                <Select
+                  aria-label={metricsCopy.exports.granularity}
+                  value={exportForm.granularity}
+                  onValueChange={(v) =>
+                    setExportForm((f) => ({
+                      ...f,
+                      granularity: v as 'hour' | 'day',
+                    }))
+                  }
+                  options={metricsCopy.granularity.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
+                  disabled={startExportMutation.isPending}
+                  onClick={() => startExportMutation.mutate()}
+                >
+                  {startExportMutation.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  {metricsCopy.exports.start}
+                </Button>
+              </div>
+            </div>
+            {exportError ? <p className="text-xs text-danger">{exportError}</p> : null}
+
+            {exportsQuery.isLoading ? (
+              <div className="flex h-32 items-center justify-center">
+                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+              </div>
+            ) : exportsQuery.isError ? (
+              <p className="text-sm text-danger">
+                {exportsQuery.error instanceof ApiError
+                  ? exportsQuery.error.userMessage
+                  : 'Failed to load exports'}
+              </p>
+            ) : (exportsQuery.data ?? []).length === 0 ? (
+              <p className="text-sm text-fg-muted">{metricsCopy.exports.empty}</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{metricsCopy.exports.status}</TableHead>
+                    <TableHead>{metricsCopy.exports.period}</TableHead>
+                    <TableHead>{metricsCopy.exports.created}</TableHead>
+                    <TableHead>{metricsCopy.exports.download}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(exportsQuery.data ?? []).map((exp) => (
+                    <TableRow key={exp.id}>
+                      <TableCell>
+                        <Badge variant="default">{exp.status || '—'}</Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-fg-secondary">
+                        {(exp.periodStart || '').slice(0, 10)} → {(exp.periodEnd || '').slice(0, 10)}
+                      </TableCell>
+                      <TableCell className="text-xs text-fg-muted">
+                        {exp.createdAt ? formatRelativeTime(exp.createdAt) : '—'}
+                      </TableCell>
+                      <TableCell>
+                        {exp.downloadUrl ? (
+                          <a
+                            href={exp.downloadUrl}
+                            className="text-xs text-fg underline underline-offset-2 hover:text-fg-secondary"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {metricsCopy.exports.open}
+                          </a>
+                        ) : (
+                          <span className="text-xs text-fg-muted">
+                            {exp.errorMessage || '—'}
+                          </span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
-      ) : (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard
-              label="Executions"
-              value={Number.isFinite(executions) ? formatNumber(executions) : '—'}
-              hint={
-                usageQuery.data?.periodStart && usageQuery.data?.periodEnd
-                  ? `${usageQuery.data.periodStart.slice(0, 10)} → ${usageQuery.data.periodEnd.slice(0, 10)}`
-                  : undefined
-              }
-            />
-            {dimensionRows
-              .filter((r) => r.key.startsWith('computeBuckets.'))
-              .slice(0, 3)
-              .map((row) => (
-                <MetricCard key={row.key} label={row.key.replace('computeBuckets.', '')} value={row.value} />
-              ))}
-          </div>
-
-          {chartSeries.length > 0 ? (
-            <ThroughputChart data={chartSeries} title="Usage series" />
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>Usage fields</CardTitle>
-                <p className="text-xs text-fg-muted">
-                  No time series returned by the API. Showing scalar usage fields only.
-                </p>
-              </CardHeader>
-              <CardContent className="p-0 pt-0">
-                {dimensionRows.length === 0 ? (
-                  <div className="p-5 text-sm text-fg-muted">No usage dimensions returned.</div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Field</TableHead>
-                        <TableHead>Value</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {dimensionRows.map((row) => (
-                        <TableRow key={row.key}>
-                          <TableCell className="font-mono text-xs">{row.key}</TableCell>
-                          <TableCell>{row.value}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      <Card className="mt-6">
-        <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
-          <div>
-            <CardTitle>Exports</CardTitle>
-            <p className="text-xs text-fg-muted">Organization-scoped metrics export jobs.</p>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Period start</label>
-              <Input
-                type="date"
-                value={exportForm.periodStart}
-                onChange={(e) => setExportForm((f) => ({ ...f, periodStart: e.target.value }))}
-                className="rounded-[var(--jobinn-radius-sm)]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Period end</label>
-              <Input
-                type="date"
-                value={exportForm.periodEnd}
-                onChange={(e) => setExportForm((f) => ({ ...f, periodEnd: e.target.value }))}
-                className="rounded-[var(--jobinn-radius-sm)]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Granularity</label>
-              <Select
-                aria-label="Export granularity"
-                value={exportForm.granularity}
-                onValueChange={(v) =>
-                  setExportForm((f) => ({
-                    ...f,
-                    granularity: v as 'hour' | 'day',
-                  }))
-                }
-                options={[
-                  { value: 'day', label: 'Day' },
-                  { value: 'hour', label: 'Hour' },
-                ]}
-              />
-            </div>
-            <div className="flex items-end">
-              <Button
-                variant="accent"
-                size="sm"
-                className="w-full"
-                disabled={startExportMutation.isPending}
-                onClick={() => startExportMutation.mutate()}
-              >
-                {startExportMutation.isPending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Plus className="h-3.5 w-3.5" />
-                )}
-                Start export
-              </Button>
-            </div>
-          </div>
-          {exportError ? <p className="text-xs text-danger">{exportError}</p> : null}
-
-          {exportsQuery.isLoading ? (
-            <div className="flex h-32 items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-            </div>
-          ) : exportsQuery.isError ? (
-            <p className="text-sm text-danger">
-              {exportsQuery.error instanceof ApiError
-                ? exportsQuery.error.userMessage
-                : 'Failed to load exports'}
-            </p>
-          ) : (exportsQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-fg-muted">No exports yet.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Period</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Download</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(exportsQuery.data ?? []).map((exp) => (
-                  <TableRow key={exp.id}>
-                    <TableCell>
-                      <Badge variant="default">{exp.status || '—'}</Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-fg-secondary">
-                      {(exp.periodStart || '').slice(0, 10)} → {(exp.periodEnd || '').slice(0, 10)}
-                    </TableCell>
-                    <TableCell className="text-xs text-fg-muted">
-                      {exp.createdAt ? formatRelativeTime(exp.createdAt) : '—'}
-                    </TableCell>
-                    <TableCell>
-                      {exp.downloadUrl ? (
-                        <a
-                          href={exp.downloadUrl}
-                          className="text-xs text-fg underline"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Open
-                        </a>
-                      ) : (
-                        <span className="text-xs text-fg-muted">
-                          {exp.errorMessage || '—'}
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-    </>
+      </div>
+    </PageFrame>
   );
 }

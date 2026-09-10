@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Dialog } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { X, FolderPlus, Loader2, Sparkles } from 'lucide-react';
+import { projectModalCopy } from '@/config/team';
+import { FolderPlus, Loader2 } from 'lucide-react';
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -27,8 +29,6 @@ export function CreateProjectModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const targetOrgId = orgId || activeOrg?.id;
   const targetOrgName =
     orgName ||
@@ -40,6 +40,14 @@ export function CreateProjectModal({
     const val = e.target.value;
     setProjectName(val);
     setSlug(val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+  };
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setProjectName('');
+    setSlug('');
+    setError(null);
+    onClose();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,94 +71,100 @@ export function CreateProjectModal({
       if (onSuccess && newProj?.id) {
         onSuccess(newProj.id);
       }
-    } catch (err: any) {
-      setError(err?.userMessage || err?.message || 'Failed to create project.');
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'userMessage' in err
+          ? String((err as { userMessage?: string }).userMessage)
+          : err instanceof Error
+            ? err.message
+            : 'Failed to create project.';
+      setError(message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
-        <div className="relative w-full max-w-md rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-card animate-in zoom-in-95 duration-200">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-[var(--jobinn-radius-sm)] p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-accent/10 border border-accent/20 text-accent">
+    <Dialog
+      open={isOpen}
+      onClose={handleClose}
+      title={projectModalCopy.create.title}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleClose}
+            disabled={isSubmitting}
+          >
+            {projectModalCopy.create.cancel}
+          </Button>
+          <Button
+            type="submit"
+            form="create-project-form"
+            variant="primary"
+            size="sm"
+            disabled={isSubmitting || !projectName.trim()}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {projectModalCopy.create.submitting}
+              </>
+            ) : (
+              projectModalCopy.create.submit
+            )}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
             <FolderPlus className="h-5 w-5" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-fg">Create New Project</h3>
-            <p className="text-xs text-fg-muted">
-              Projects isolate queues, workers, jobs and API keys within{' '}
-              <span className="font-medium text-fg">{targetOrgName}</span>.
-            </p>
-          </div>
+          <p className="text-xs text-fg-muted">
+            {projectModalCopy.create.descriptionPrefix}{' '}
+            <span className="font-medium text-fg">{targetOrgName}</span>.
+          </p>
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-[var(--jobinn-radius-sm)] bg-danger/10 border border-danger/20 p-3 text-xs text-danger">
+        {error ? (
+          <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
             {error}
           </div>
-        )}
+        ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id="create-project-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-fg mb-1.5">
-              Project Name
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {projectModalCopy.create.nameLabel}
             </label>
             <Input
               type="text"
-              placeholder="e.g. Staging, Background-Workers, Billing-Service"
+              placeholder={projectModalCopy.create.namePlaceholder}
               value={projectName}
               onChange={handleNameChange}
               required
               autoFocus
-              className="w-full text-sm"
             />
           </div>
 
-          {projectName.trim() && (
+          {projectName.trim() ? (
             <div>
-              <label className="block text-xs font-medium text-fg-muted mb-1">
-                Generated Slug / Identifier
+              <label className="mb-1 block text-xs font-medium text-fg-muted">
+                {projectModalCopy.create.slugLabel}
               </label>
-              <div className="rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border/60 px-3 py-1.5 font-mono text-xs text-fg-secondary">
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-1.5 font-mono text-xs text-fg-secondary">
                 {slug || 'project-slug'}
               </div>
             </div>
-          )}
+          ) : null}
 
-          <div className="rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border/40 p-3">
-            <div className="flex items-center gap-2 text-xs text-fg-muted">
-              <Sparkles className="h-3.5 w-3.5 text-accent" />
-              <span>You can switch between projects or choose &ldquo;All Projects&rdquo; anytime.</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="accent" size="sm" disabled={isSubmitting || !projectName.trim()}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                'Create Project'
-              )}
-            </Button>
-          </div>
+          <p className="text-xs text-fg-muted">{projectModalCopy.create.tip}</p>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 }

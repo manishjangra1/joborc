@@ -3,10 +3,10 @@ import type { JobStatus } from '@/types/models';
 
 const jobVariant: Record<
   JobStatus,
-  'default' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | 'info'
+  'default' | 'success' | 'warning' | 'danger' | 'muted' | 'neutral'
 > = {
   queued: 'muted',
-  running: 'info',
+  running: 'neutral',
   succeeded: 'success',
   failed: 'danger',
   retrying: 'warning',
@@ -31,7 +31,7 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
 
 export function StatusBadge({ status }: { status: string }) {
   const normalized = status.toLowerCase();
-  let variant: 'default' | 'brand' | 'success' | 'warning' | 'danger' | 'muted' | 'info' = 'muted';
+  let variant: 'default' | 'success' | 'warning' | 'danger' | 'muted' | 'neutral' = 'muted';
   let icon = '•';
 
   if (
@@ -44,7 +44,7 @@ export function StatusBadge({ status }: { status: string }) {
     variant = 'success';
     icon = '✓';
   } else if (normalized === 'running') {
-    variant = 'info';
+    variant = 'neutral';
     icon = '⟳';
   } else if (normalized === 'failed' || normalized === 'offline') {
     variant = 'danger';

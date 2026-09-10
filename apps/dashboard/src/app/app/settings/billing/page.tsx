@@ -2,13 +2,14 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageHeader } from '@/components/ui/page-header';
+import { PageFrame } from '@jobinn/ui';
 import { MetricCard } from '@/components/ui/metric-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
   Table,
@@ -233,32 +234,30 @@ export default function BillingPage() {
     subscriptionQuery.isLoading || usageQuery.isLoading || catalogQuery.isLoading;
 
   return (
-    <>
-      <PageHeader
-        title={pageCopy.billing.title}
-        description={pageCopy.billing.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Settings', href: '/app/settings' },
-          { label: 'Billing' },
-        ]}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void subscriptionQuery.refetch();
-              void usageQuery.refetch();
-              void invoicesQuery.refetch();
-              void catalogQuery.refetch();
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
-        }
-      />
-
+    <PageFrame
+      title={pageCopy.billing.title}
+      description={pageCopy.billing.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: 'Settings', href: '/app/settings' },
+        { label: 'Billing' },
+      ]}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void subscriptionQuery.refetch();
+            void usageQuery.refetch();
+            void invoicesQuery.refetch();
+            void catalogQuery.refetch();
+          }}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Refresh
+        </Button>
+      }
+    >
       {actionError ? (
         <p className="mb-4 text-sm text-danger">{actionError}</p>
       ) : null}
@@ -308,21 +307,25 @@ export default function BillingPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Change plan</CardTitle>
+                <CardDescription>Preview and apply a catalog plan for this org.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 {catalogQuery.isError ? (
                   <p className="text-sm text-danger">Failed to load catalog</p>
                 ) : (
-                  <Select
-                    aria-label="Target plan"
-                    value={targetPlanCode}
-                    onValueChange={setTargetPlanCode}
-                    placeholder="Select plan"
-                    options={plans.map((p) => ({
-                      value: p.code,
-                      label: `${p.displayName || p.code} (v${p.version})`,
-                    }))}
-                  />
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-fg">Plan</label>
+                    <Select
+                      aria-label="Target plan"
+                      value={targetPlanCode}
+                      onValueChange={setTargetPlanCode}
+                      placeholder="Select plan"
+                      options={plans.map((p) => ({
+                        value: p.code,
+                        label: `${p.displayName || p.code} (v${p.version})`,
+                      }))}
+                    />
+                  </div>
                 )}
                 {selectedPlan?.description ? (
                   <p className="text-xs text-fg-muted">{selectedPlan.description}</p>
@@ -334,10 +337,14 @@ export default function BillingPage() {
                     disabled={previewMutation.isPending}
                     onClick={() => previewMutation.mutate()}
                   >
-                    Preview
+                    {previewMutation.isPending ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      'Preview'
+                    )}
                   </Button>
                   <Button
-                    variant="accent"
+                    variant="primary"
                     size="sm"
                     disabled={planChangeMutation.isPending || !targetPlanCode}
                     onClick={() => {
@@ -373,6 +380,7 @@ export default function BillingPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Spend limit</CardTitle>
+                <CardDescription>Cap monthly spend and overage behavior.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
@@ -386,7 +394,6 @@ export default function BillingPage() {
                     value={spendLimitDollars}
                     onChange={(e) => setSpendLimitDollars(e.target.value)}
                     placeholder="Leave empty for no cap"
-                    className="rounded-[var(--jobinn-radius-sm)]"
                   />
                 </div>
                 <div>
@@ -401,16 +408,15 @@ export default function BillingPage() {
                     ]}
                   />
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
+                  <Checkbox
                     checked={overageEnabled}
                     onChange={(e) => setOverageEnabled(e.target.checked)}
                   />
                   Overage enabled
                 </label>
                 <Button
-                  variant="accent"
+                  variant="primary"
                   size="sm"
                   disabled={spendLimitMutation.isPending}
                   onClick={() => spendLimitMutation.mutate()}
@@ -428,30 +434,31 @@ export default function BillingPage() {
           <Card>
             <CardHeader>
               <CardTitle>Usage</CardTitle>
+              <CardDescription>Current billing period consumption.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+            <CardContent className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-fg-muted">Period</p>
-                <p className="font-medium">
+                <p className="mb-1 text-xs font-medium text-fg-muted">Period</p>
+                <p className="font-medium text-fg">
                   {(usageQuery.data?.periodStart || '').slice(0, 10) || '—'} →{' '}
                   {(usageQuery.data?.periodEnd || '').slice(0, 10) || '—'}
                 </p>
               </div>
               <div>
-                <p className="text-fg-muted">Remaining executions</p>
-                <p className="font-medium">
+                <p className="mb-1 text-xs font-medium text-fg-muted">Remaining executions</p>
+                <p className="font-medium text-fg">
                   {formatNumber(usageQuery.data?.executions?.remaining ?? 0)}
                 </p>
               </div>
               <div>
-                <p className="text-fg-muted">Overage</p>
-                <p className="font-medium">
+                <p className="mb-1 text-xs font-medium text-fg-muted">Overage</p>
+                <p className="font-medium text-fg">
                   {formatNumber(usageQuery.data?.executions?.overage ?? 0)}
                 </p>
               </div>
               <div>
-                <p className="text-fg-muted">Seats</p>
-                <p className="font-medium">
+                <p className="mb-1 text-xs font-medium text-fg-muted">Seats</p>
+                <p className="font-medium text-fg">
                   {usageQuery.data?.seats?.used ?? 0} / {usageQuery.data?.seats?.included ?? 0}
                 </p>
               </div>
@@ -461,6 +468,7 @@ export default function BillingPage() {
           <Card>
             <CardHeader>
               <CardTitle>Invoices</CardTitle>
+              <CardDescription>Issued invoices for this organization.</CardDescription>
             </CardHeader>
             <CardContent className="p-0 pt-0">
               {invoicesQuery.isLoading ? (
@@ -505,7 +513,7 @@ export default function BillingPage() {
                               href={inv.hostedInvoiceUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-xs underline"
+                              className="text-xs text-fg underline underline-offset-2 hover:text-fg-secondary"
                             >
                               Open
                             </a>
@@ -522,6 +530,6 @@ export default function BillingPage() {
           </Card>
         </div>
       )}
-    </>
+    </PageFrame>
   );
 }

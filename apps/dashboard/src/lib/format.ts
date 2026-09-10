@@ -27,3 +27,22 @@ export function truncateId(id: string, head = 8, tail = 4): string {
   if (id.length <= head + tail + 1) return id;
   return `${id.slice(0, head)}…${id.slice(-tail)}`;
 }
+
+/** Format an ISO date (`YYYY-MM-DD` or full ISO) for display. */
+export function formatDate(iso: string, options?: Intl.DateTimeFormatOptions): string {
+  if (!iso) return '—';
+  const date = new Date(iso.includes('T') ? iso : `${iso}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat(
+    undefined,
+    options ?? { year: 'numeric', month: 'short', day: 'numeric' },
+  ).format(date);
+}
+
+/** Normalize to `YYYY-MM-DD` for date field values. */
+export function toDateInputValue(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}

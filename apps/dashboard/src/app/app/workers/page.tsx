@@ -1,14 +1,15 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Server } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
 import { Card, CardContent } from '@/components/ui/card';
 import { WorkersTable } from '@/features/workers/workers-table';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { pageCopy } from '@/config/copy';
+import { EmptyState } from '@/components/ui/empty-state';
+import { operateCopy } from '@/config/operate';
 import { workersApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { Button } from '@/components/ui/button';
@@ -41,13 +42,15 @@ export default function WorkersPage() {
   if (!activeOrg) return <NoOrganizationState />;
   if (!activeProject) return <SelectProjectState />;
 
+  const workers = workersQuery.data ?? [];
+
   return (
     <PageFrame
-      title={pageCopy.workers.title}
-      description={pageCopy.workers.description}
+      title={operateCopy.workers.title}
+      description={operateCopy.workers.description}
       breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Workers' },
+        { label: operateCopy.common.home, href: '/app' },
+        { label: operateCopy.workers.title },
       ]}
       actions={
         <Button
@@ -55,38 +58,44 @@ export default function WorkersPage() {
           size="sm"
           onClick={() => void workersQuery.refetch()}
           disabled={workersQuery.isFetching}
-          className="flex items-center gap-2"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${workersQuery.isFetching ? 'animate-spin' : ''}`} />
-          Refresh
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${workersQuery.isFetching ? 'animate-spin' : ''}`}
+          />
+          {operateCopy.common.refresh}
         </Button>
       }
     >
-      <Card>
-        <CardContent className="p-0 pt-0">
-          {workersQuery.isLoading ? (
-            <div className="space-y-2 p-5">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ) : workersQuery.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-sm font-medium text-danger">{errorMessage(workersQuery.error)}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void workersQuery.refetch()}
-                className="mt-3"
-              >
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <WorkersTable workers={workersQuery.data ?? []} />
-          )}
-        </CardContent>
-      </Card>
+      {workersQuery.isLoading ? (
+        <Card>
+          <CardContent className="space-y-2 p-5">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      ) : workersQuery.isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">{errorMessage(workersQuery.error)}</p>
+            <Button variant="outline" size="sm" onClick={() => void workersQuery.refetch()}>
+              {operateCopy.common.retry}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : workers.length === 0 ? (
+        <EmptyState
+          icon={<Server className="h-8 w-8" />}
+          title={operateCopy.workers.emptyTitle}
+          description={operateCopy.workers.emptyDescription}
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-0 pt-0">
+            <WorkersTable workers={workers} />
+          </CardContent>
+        </Card>
+      )}
     </PageFrame>
   );
 }

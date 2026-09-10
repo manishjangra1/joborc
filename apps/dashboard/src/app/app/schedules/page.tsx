@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageHeader } from '@/components/ui/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageFrame, Dialog } from '@jobinn/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -16,11 +16,10 @@ import {
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { pageCopy } from '@/config/copy';
+import { schedulesCopy } from '@/config/observe-manage';
 import { ApiError, schedulesApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import { Dialog } from '@jobinn/ui';
 import { CalendarClock, Loader2, Plus, RefreshCw } from 'lucide-react';
 
 type ScheduleRow = {
@@ -146,33 +145,33 @@ export default function SchedulesPage() {
   }
 
   return (
-    <>
-      <PageHeader
-        title={pageCopy.schedules.title}
-        description={pageCopy.schedules.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Scheduler' },
-        ]}
-        actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void schedulesQuery.refetch()}
-              disabled={schedulesQuery.isFetching}
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${schedulesQuery.isFetching ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
-            <Button variant="accent" size="sm" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
-              Create schedule
-            </Button>
-          </div>
-        }
-      />
-
+    <PageFrame
+      title={schedulesCopy.page.title}
+      description={schedulesCopy.page.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: 'Scheduler' },
+      ]}
+      actions={
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void schedulesQuery.refetch()}
+            disabled={schedulesQuery.isFetching}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${schedulesQuery.isFetching ? 'animate-spin' : ''}`}
+            />
+            {schedulesCopy.actions.refresh}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {schedulesCopy.actions.create}
+          </Button>
+        </div>
+      }
+    >
       {schedulesQuery.isLoading ? (
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
@@ -193,12 +192,12 @@ export default function SchedulesPage() {
       ) : schedules.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-8 w-8" />}
-          title="No schedules"
-          description="Create a cron schedule to enqueue recurring jobs."
+          title={schedulesCopy.empty.title}
+          description={schedulesCopy.empty.description}
           action={
-            <Button variant="accent" size="sm" onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
-              Create schedule
+              {schedulesCopy.actions.create}
             </Button>
           }
         />
@@ -227,7 +226,7 @@ export default function SchedulesPage() {
                         className={selected ? 'bg-surface-elevated' : undefined}
                         onClick={() => setSelectedId(s.id)}
                       >
-                        <TableCell className="font-medium">{s.name}</TableCell>
+                        <TableCell className="font-medium text-fg">{s.name}</TableCell>
                         <TableCell className="font-mono text-xs">
                           {s.cronExpression || '—'}
                         </TableCell>
@@ -261,12 +260,12 @@ export default function SchedulesPage() {
 
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Runs</CardTitle>
-              <p className="text-xs text-fg-muted">
+              <CardTitle>{schedulesCopy.runs.title}</CardTitle>
+              <CardDescription>
                 {effectiveSelectedId
                   ? `Schedule ${effectiveSelectedId}`
-                  : 'Select a schedule to inspect runs'}
-              </p>
+                  : schedulesCopy.runs.descriptionSelect}
+              </CardDescription>
             </CardHeader>
             <CardContent className="p-0 pt-0">
               {runsQuery.isLoading ? (
@@ -280,7 +279,7 @@ export default function SchedulesPage() {
                     : 'Failed to load runs'}
                 </div>
               ) : (runsQuery.data ?? []).length === 0 ? (
-                <div className="p-5 text-sm text-fg-muted">No runs for this schedule yet.</div>
+                <div className="p-5 text-sm text-fg-muted">{schedulesCopy.runs.empty}</div>
               ) : (
                 <Table>
                   <TableHeader>
@@ -301,7 +300,7 @@ export default function SchedulesPage() {
                             ? formatRelativeTime(run.firedAt || run.nominalFireAt!)
                             : '—'}
                         </TableCell>
-                        <TableCell className="font-mono text-xs truncate max-w-[120px]">
+                        <TableCell className="max-w-[120px] truncate font-mono text-xs">
                           {run.jobId || '—'}
                         </TableCell>
                       </TableRow>
@@ -322,7 +321,7 @@ export default function SchedulesPage() {
             setFormError(null);
           }
         }}
-        title="Create schedule"
+        title={schedulesCopy.dialog.title}
         footer={
           <div className="flex justify-end gap-2">
             <Button
@@ -331,10 +330,10 @@ export default function SchedulesPage() {
               onClick={() => setCreateOpen(false)}
               disabled={createMutation.isPending}
             >
-              Cancel
+              {schedulesCopy.dialog.cancel}
             </Button>
             <Button
-              variant="accent"
+              variant="primary"
               size="sm"
               disabled={
                 createMutation.isPending ||
@@ -347,7 +346,7 @@ export default function SchedulesPage() {
               {createMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                'Create'
+                schedulesCopy.dialog.submit
               )}
             </Button>
           </div>
@@ -355,44 +354,50 @@ export default function SchedulesPage() {
       >
         <div className="space-y-3 p-1">
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Name</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {schedulesCopy.dialog.nameLabel}
+            </label>
             <Input
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              placeholder="daily-digest"
-              className="rounded-[var(--jobinn-radius-sm)]"
+              placeholder={schedulesCopy.dialog.namePlaceholder}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Cron expression</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {schedulesCopy.dialog.cronLabel}
+            </label>
             <Input
               value={form.cronExpression}
               onChange={(e) => setForm((f) => ({ ...f, cronExpression: e.target.value }))}
-              placeholder="0 * * * *"
-              className="rounded-[var(--jobinn-radius-sm)] font-mono"
+              placeholder={schedulesCopy.dialog.cronPlaceholder}
+              className="font-mono"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Queue</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {schedulesCopy.dialog.queueLabel}
+            </label>
             <Input
               value={form.queue}
               onChange={(e) => setForm((f) => ({ ...f, queue: e.target.value }))}
-              placeholder="default"
-              className="rounded-[var(--jobinn-radius-sm)]"
+              placeholder={schedulesCopy.dialog.queuePlaceholder}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Job type</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {schedulesCopy.dialog.jobTypeLabel}
+            </label>
             <Input
               value={form.jobType}
               onChange={(e) => setForm((f) => ({ ...f, jobType: e.target.value }))}
-              placeholder="scheduled.job"
-              className="rounded-[var(--jobinn-radius-sm)] font-mono"
+              placeholder={schedulesCopy.dialog.jobTypePlaceholder}
+              className="font-mono"
             />
           </div>
           {formError ? <p className="text-xs text-danger">{formError}</p> : null}
         </div>
       </Dialog>
-    </>
+    </PageFrame>
   );
 }

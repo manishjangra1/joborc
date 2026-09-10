@@ -10,33 +10,22 @@ import {
 import { JobStatusBadge } from '@/components/ui/status-badge';
 import { formatRelativeTime, truncateId } from '@/lib/format';
 import type { Job } from '@/types/models';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ListTodo } from 'lucide-react';
+import { operateCopy } from '@/config/operate';
 
 interface JobsTableProps {
   jobs: Job[];
 }
 
 export function JobsTable({ jobs }: JobsTableProps) {
-  if (jobs.length === 0) {
-    return (
-      <EmptyState
-        icon={<ListTodo className="h-8 w-8" />}
-        title="No jobs yet"
-        description="Enqueue from the SDK to see jobs appear here."
-      />
-    );
-  }
-
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Job ID</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Queue</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Updated</TableHead>
+          <TableHead>{operateCopy.jobs.columns.id}</TableHead>
+          <TableHead>{operateCopy.jobs.columns.type}</TableHead>
+          <TableHead>{operateCopy.jobs.columns.queue}</TableHead>
+          <TableHead>{operateCopy.jobs.columns.status}</TableHead>
+          <TableHead>{operateCopy.jobs.columns.updated}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -50,7 +39,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
                 {truncateId(job.id)}
               </Link>
             </TableCell>
-            <TableCell className="font-medium">{job.jobType}</TableCell>
+            <TableCell className="font-medium text-fg">{job.jobType}</TableCell>
             <TableCell>
               <Link
                 href={`/app/queues/${encodeURIComponent(job.queue)}`}

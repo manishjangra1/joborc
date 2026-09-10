@@ -1,0 +1,106 @@
+import { pageCopy } from '@/config/copy';
+
+export const operateCopy = {
+  common: {
+    refresh: 'Refresh',
+    retry: 'Retry',
+    home: 'Home',
+    viewAll: 'View all',
+  },
+  overview: {
+    title: pageCopy.overview.title,
+    description: pageCopy.overview.description,
+    metrics: {
+      jobs: 'Jobs',
+      jobsHint: 'From recent list',
+      queues: 'Queues',
+      workers: 'Workers',
+      failed: 'Failed',
+      executionsHint: (n: string) => `${n} executions in period`,
+    },
+    recentJobs: {
+      title: 'Recent jobs',
+      description: 'Latest jobs in this project.',
+      emptyTitle: 'No jobs yet',
+      emptyDescription: 'Enqueue from the SDK to see jobs appear here.',
+    },
+    queues: {
+      title: 'Queues',
+      description: 'Registered queues for this project.',
+      emptyTitle: 'No queues',
+      emptyDescription: 'Queues appear when workers register or jobs are enqueued.',
+    },
+    schedules: {
+      title: 'Schedules',
+      enabled: 'enabled',
+      paused: 'paused',
+    },
+    workers: {
+      title: 'Workers',
+      noQueues: 'no queues',
+      active: 'active',
+    },
+    usageSeries: {
+      title: 'Usage series',
+      bucket: 'Bucket',
+      quantity: 'Quantity',
+    },
+  },
+  jobs: {
+    title: pageCopy.jobs.title,
+    description: pageCopy.jobs.description,
+    emptyTitle: 'No jobs yet',
+    emptyDescription: 'Enqueue from the SDK to see jobs appear here.',
+    columns: {
+      id: 'Job ID',
+      type: 'Type',
+      queue: 'Queue',
+      status: 'Status',
+      updated: 'Updated',
+    },
+    tabs: [
+      { label: 'All', value: 'all' as const },
+      { label: 'Queued', value: 'queued' as const },
+      { label: 'Running', value: 'running' as const },
+      { label: 'Succeeded', value: 'succeeded' as const },
+      { label: 'Failed', value: 'failed' as const },
+      { label: 'Cancelled', value: 'cancelled' as const },
+    ],
+  },
+  queues: {
+    title: pageCopy.queues.title,
+    description: pageCopy.queues.description,
+    emptyTitle: 'No queues',
+    emptyDescription: 'Queues appear when workers register or jobs are enqueued.',
+    concurrency: 'Concurrency',
+    priority: 'Priority',
+    pause: 'Pause',
+    resume: 'Resume',
+  },
+  workers: {
+    title: pageCopy.workers.title,
+    description: pageCopy.workers.description,
+    emptyTitle: 'No workers connected',
+    emptyDescription: 'Start a worker process to see presence and heartbeats.',
+    columns: {
+      worker: 'Worker',
+      activeJobs: 'Active jobs',
+      queues: 'Queues',
+      version: 'Version',
+      heartbeat: 'Heartbeat',
+    },
+  },
+  deadLetter: {
+    title: pageCopy.deadLetter.title,
+    description: pageCopy.deadLetter.description,
+    emptyTitle: 'Dead letter queue is empty',
+    emptyDescription: 'Failed jobs that exhaust retries will appear here.',
+    columns: {
+      job: 'Job',
+      type: 'Type',
+      reason: 'Reason',
+      attempts: 'Attempts',
+      deadLettered: 'Dead-lettered',
+    },
+  },
+} as const;

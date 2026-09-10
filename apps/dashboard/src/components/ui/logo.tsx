@@ -6,7 +6,8 @@ export interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-export function LogoMark({ size = 24, className, ...props }: LogoMarkProps) {
+/** Monochrome mark — black plate, white glyph (matches app B&W UI). */
+export function LogoMark({ size = 32, className, ...props }: LogoMarkProps) {
   return (
     <svg
       width={size}
@@ -18,24 +19,25 @@ export function LogoMark({ size = 24, className, ...props }: LogoMarkProps) {
       {...props}
     >
       <rect
-        x="12"
-        y="12"
-        width="104"
-        height="104"
-        rx="26"
-        fill="#111111"
-        stroke="rgba(217, 255, 63, 0.3)"
-        strokeWidth="3"
+        x="4"
+        y="4"
+        width="120"
+        height="120"
+        rx="22"
+        fill="#0A0A0A"
+        stroke="rgba(255, 255, 255, 0.4)"
+        strokeWidth="4"
       />
-      <circle cx="42" cy="42" r="8" fill="#D9FF3F" />
+      {/* Glyph scaled to fill the plate */}
+      <circle cx="38" cy="38" r="11" fill="#F5F5F5" />
       <path
-        d="M42 42H72C84 42 92 50 92 62C92 74 84 82 72 82H54"
-        stroke="#D9FF3F"
-        strokeWidth="8"
+        d="M38 38H78C94 38 104 48 104 64C104 80 94 90 78 90H54"
+        stroke="#F5F5F5"
+        strokeWidth="12"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="54" cy="82" r="8" fill="#D9FF3F" />
+      <circle cx="54" cy="90" r="11" fill="#F5F5F5" />
     </svg>
   );
 }
@@ -46,12 +48,12 @@ export interface LogoProps {
   showText?: boolean;
 }
 
-export function Logo({ className, markSize = 24, showText = true }: LogoProps) {
+export function Logo({ className, markSize = 32, showText = true }: LogoProps) {
   return (
-    <div className={cn('inline-flex items-center gap-2 select-none', className)}>
+    <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <LogoMark size={markSize} />
       {showText && (
-        <span className="font-semibold text-sm tracking-tight text-fg font-sans">
+        <span className="font-semibold text-base tracking-tight text-fg font-sans">
           Jobinn
         </span>
       )}

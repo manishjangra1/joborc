@@ -7,6 +7,8 @@ interface EmptyStateProps {
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** When true, omit outer border/bg for use inside an existing Card. */
+  embedded?: boolean;
 }
 
 export function EmptyState({
@@ -15,11 +17,15 @@ export function EmptyState({
   icon,
   action,
   className,
+  embedded = false,
 }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface-elevated px-6 py-16 text-center',
+        'flex flex-col items-center justify-center gap-3 text-center',
+        embedded
+          ? 'px-4 py-12'
+          : 'rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-6 py-16',
         className,
       )}
     >

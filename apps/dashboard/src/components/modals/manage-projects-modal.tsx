@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Dialog } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { X, FolderGit2, Plus, Trash2, Edit2, Check, Loader2, AlertCircle } from 'lucide-react';
+import { projectModalCopy } from '@/config/team';
+import { cn } from '@/lib/utils';
+import { AlertCircle, Check, Edit2, FolderGit2, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { CreateProjectModal } from './create-project-modal';
 
 interface ManageProjectsModalProps {
@@ -14,15 +17,20 @@ interface ManageProjectsModalProps {
 }
 
 export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProps) {
-  const { activeOrg, projects, activeProjectId, setActiveProjectId, updateProject, deleteProject } = useTenant();
+  const {
+    activeOrg,
+    projects,
+    activeProjectId,
+    setActiveProjectId,
+    updateProject,
+    deleteProject,
+  } = useTenant();
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   const startEdit = (p: { id: string; name: string }) => {
     setEditingProjectId(p.id);
@@ -37,8 +45,14 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
       setError(null);
       await updateProject(activeOrg.id, projectId, editName.trim());
       setEditingProjectId(null);
-    } catch (err: any) {
-      setError(err?.userMessage || err?.message || 'Failed to update project name.');
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'userMessage' in err
+          ? String((err as { userMessage?: string }).userMessage)
+          : err instanceof Error
+            ? err.message
+            : 'Failed to update project name.';
+      setError(message);
     } finally {
       setActionLoading(false);
     }
@@ -51,8 +65,14 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
       setError(null);
       await deleteProject(activeOrg.id, projectId);
       setDeletingProjectId(null);
-    } catch (err: any) {
-      setError(err?.userMessage || err?.message || 'Failed to delete project.');
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === 'object' && 'userMessage' in err
+          ? String((err as { userMessage?: string }).userMessage)
+          : err instanceof Error
+            ? err.message
+            : 'Failed to delete project.';
+      setError(message);
     } finally {
       setActionLoading(false);
     }
@@ -60,50 +80,57 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-150">
-        <div className="relative w-full max-w-xl rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute right-4 top-4 rounded-[var(--jobinn-radius-sm)] p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </button>
-
-          <div className="flex items-center justify-between mb-5 pr-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-accent/10 border border-accent/20 text-accent">
+      <Dialog
+        open={isOpen}
+        onClose={onClose}
+        title={projectModalCopy.manage.title}
+        style={{ maxWidth: '36rem' }}
+        footer={
+          <div className="flex w-full items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setActiveProjectId(null);
+                onClose();
+              }}
+            >
+              {projectModalCopy.manage.allProjects}
+            </Button>
+            <Button variant="primary" size="sm" onClick={onClose}>
+              {projectModalCopy.manage.done}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
                 <FolderGit2 className="h-5 w-5" />
               </div>
-              <div>
-                <h3 className="text-base font-semibold text-fg">Manage Projects</h3>
-                <p className="text-xs text-fg-muted">
-                  Organization: <span className="text-fg font-medium">{activeOrg?.name}</span> ({projects.length} project{projects.length === 1 ? '' : 's'})
-                </p>
-              </div>
+              <p className="text-xs text-fg-muted">
+                {projectModalCopy.manage.orgLabel}:{' '}
+                <span className="font-medium text-fg">{activeOrg?.name}</span> ({projects.length})
+              </p>
             </div>
-            <Button
-              variant="accent"
-              size="sm"
-              onClick={() => setCreateModalOpen(true)}
-              className="flex items-center gap-1.5"
-            >
+            <Button variant="primary" size="sm" onClick={() => setCreateModalOpen(true)}>
               <Plus className="h-3.5 w-3.5" />
-              <span>New Project</span>
+              {projectModalCopy.manage.newProject}
             </Button>
           </div>
 
-          {error && (
-            <div className="mb-4 rounded-[var(--jobinn-radius-sm)] bg-danger/10 border border-danger/20 p-3 text-xs text-danger flex items-center gap-2">
+          {error ? (
+            <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
-          )}
+          ) : null}
 
-          <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+          <div className="max-h-[380px] space-y-2 overflow-y-auto">
             {projects.length === 0 ? (
-              <div className="py-8 text-center text-fg-muted text-xs border border-dashed border-border rounded-[var(--jobinn-radius-sm)]">
-                No projects found in this organization. Create your first project to get started.
+              <div className="rounded-[var(--jobinn-radius-sm)] border border-dashed border-border py-8 text-center text-xs text-fg-muted">
+                {projectModalCopy.manage.empty}
               </div>
             ) : (
               projects.map((proj) => {
@@ -114,35 +141,38 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
                 return (
                   <div
                     key={proj.id}
-                    className={`flex items-center justify-between gap-3 p-3 rounded-[var(--jobinn-radius-sm)] border transition-all ${
-                      isSelected
-                        ? 'border-accent/40 bg-accent/5'
-                        : 'border-border/70 bg-surface-elevated hover:bg-surface-elevated'
-                    }`}
+                    className={cn(
+                      'flex items-center justify-between gap-3 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 transition-colors',
+                      isSelected && 'border-border-strong bg-surface',
+                    )}
                   >
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0 flex-1">
                       {isEditing ? (
                         <div className="flex items-center gap-2">
                           <Input
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="h-8 text-xs py-1"
+                            className="h-8 py-1 text-xs"
                             autoFocus
                           />
                           <Button
                             size="sm"
-                            variant="accent"
-                            className="h-8 px-2.5 text-xs"
+                            variant="primary"
+                            className="h-8 px-2.5"
                             disabled={actionLoading || !editName.trim()}
-                            onClick={() => handleSaveEdit(proj.id)}
+                            onClick={() => void handleSaveEdit(proj.id)}
                           >
-                            <Check className="h-3.5 w-3.5" />
+                            {actionLoading ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5" />
+                            )}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-8 px-2.5 text-xs"
+                            className="h-8 px-2.5"
                             onClick={() => setEditingProjectId(null)}
                           >
                             <X className="h-3.5 w-3.5" />
@@ -151,41 +181,43 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
                       ) : (
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-xs text-fg truncate">{proj.name}</span>
-                            {isSelected && (
-                              <Badge variant="brand" className="text-[10px] py-0 px-1.5 h-4">
-                                Active
-                              </Badge>
-                            )}
+                            <span className="truncate text-xs font-semibold text-fg">
+                              {proj.name}
+                            </span>
+                            {isSelected ? (
+                              <Badge variant="neutral">{projectModalCopy.manage.active}</Badge>
+                            ) : null}
                           </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[11px] font-mono text-fg-muted">slug: {proj.slug}</span>
-                            <span className="text-[10px] text-fg-muted">•</span>
-                            <span className="text-[11px] font-mono text-fg-muted truncate">id: {proj.id.slice(0, 8)}...</span>
+                          <div className="mt-0.5 flex items-center gap-2">
+                            <span className="font-mono text-[11px] text-fg-muted">
+                              {proj.slug}
+                            </span>
+                            <span className="text-[10px] text-fg-muted">·</span>
+                            <span className="truncate font-mono text-[11px] text-fg-muted">
+                              {proj.id}
+                            </span>
                           </div>
                         </div>
                       )}
                     </div>
 
-                    {!isEditing && (
-                      <div className="flex items-center gap-1.5 shrink-0">
+                    {!isEditing ? (
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-xs text-fg-muted hover:text-fg"
-                          onClick={() => {
-                            setActiveProjectId(proj.id);
-                          }}
-                          title="Switch to this project"
+                          onClick={() => setActiveProjectId(proj.id)}
                         >
-                          {isSelected ? 'Selected' : 'Select'}
+                          {isSelected
+                            ? projectModalCopy.manage.selected
+                            : projectModalCopy.manage.select}
                         </Button>
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0 text-fg-muted hover:text-fg"
+                          size="icon"
+                          className="h-7 w-7 text-fg-muted hover:text-fg"
                           onClick={() => startEdit(proj)}
-                          title="Rename project"
+                          aria-label="Rename project"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </Button>
@@ -194,58 +226,39 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
                             <Button
                               variant="danger"
                               size="sm"
-                              className="h-7 px-2 text-xs"
                               disabled={actionLoading}
-                              onClick={() => handleDelete(proj.id)}
+                              onClick={() => void handleDelete(proj.id)}
                             >
-                              Confirm
+                              {projectModalCopy.manage.confirmDelete}
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 px-2 text-xs"
                               onClick={() => setDeletingProjectId(null)}
                             >
-                              Cancel
+                              {projectModalCopy.manage.cancel}
                             </Button>
                           </div>
                         ) : (
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-7 w-7 p-0 text-fg-muted hover:text-danger"
+                            size="icon"
+                            className="h-7 w-7 text-fg-muted hover:text-danger"
                             onClick={() => setDeletingProjectId(proj.id)}
-                            title="Delete project"
+                            aria-label="Delete project"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         )}
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 );
               })
             )}
           </div>
-
-          <div className="mt-5 flex items-center justify-between border-t border-border/50 pt-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setActiveProjectId(null);
-                onClose();
-              }}
-              className="text-xs"
-            >
-              Select &ldquo;All Projects&rdquo;
-            </Button>
-            <Button variant="accent" size="sm" onClick={onClose}>
-              Done
-            </Button>
-          </div>
         </div>
-      </div>
+      </Dialog>
 
       <CreateProjectModal
         isOpen={createModalOpen}

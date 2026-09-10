@@ -2,11 +2,12 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageHeader } from '@/components/ui/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageFrame, Dialog } from '@jobinn/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
   Table,
@@ -16,11 +17,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { pageCopy } from '@/config/copy';
+import { webhooksCopy } from '@/config/observe-manage';
 import { ApiError, notificationsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import { Dialog } from '@jobinn/ui';
 import { Check, Copy, Loader2, Plus, RefreshCw, Webhook } from 'lucide-react';
 
 type Prefs = {
@@ -50,13 +50,6 @@ type Delivery = {
   createdAt?: string;
   deliveredAt?: string | null;
 };
-
-const PREF_FIELDS: Array<{ key: keyof Prefs; label: string }> = [
-  { key: 'emailSpendLimit', label: 'Spend limit alerts' },
-  { key: 'emailUsageThreshold', label: 'Usage threshold alerts' },
-  { key: 'emailInvoiceFinalized', label: 'Invoice finalized' },
-  { key: 'emailJobFailed', label: 'Job failed' },
-];
 
 export default function WebhooksPage() {
   const { activeOrg, isLoading: tenantLoading } = useTenant();
@@ -201,172 +194,245 @@ export default function WebhooksPage() {
   const prefs = prefsQuery.data ?? {};
 
   return (
-    <>
-      <PageHeader
-        title={pageCopy.webhooks.title}
-        description={pageCopy.webhooks.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Webhooks' },
-        ]}
-        actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                void prefsQuery.refetch();
-                void endpointsQuery.refetch();
-                void deliveriesQuery.refetch();
-              }}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
-            </Button>
-            <Button variant="accent" size="sm" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
-              Add endpoint
-            </Button>
-          </div>
-        }
-      />
-
-      {secretShown ? (
-        <Card className="mb-4 border-brand">
-          <CardContent className="space-y-2 pt-5">
-            <p className="text-sm font-medium text-fg">
-              Copy this webhook secret now — it will not be shown again.
-            </p>
-            <div className="flex items-center gap-2">
-              <pre className="flex-1 overflow-x-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs">
-                {secretShown}
-              </pre>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(secretShown);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                }}
-              >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? 'Copied' : 'Copy'}
+    <PageFrame
+      title={webhooksCopy.page.title}
+      description={webhooksCopy.page.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: webhooksCopy.page.title },
+      ]}
+      actions={
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void prefsQuery.refetch();
+              void endpointsQuery.refetch();
+              void deliveriesQuery.refetch();
+            }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            {webhooksCopy.actions.refresh}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {webhooksCopy.actions.addEndpoint}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        {secretShown ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{webhooksCopy.reveal.title}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-center gap-2">
+                <pre className="flex-1 overflow-x-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs text-fg">
+                  {secretShown}
+                </pre>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(secretShown);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  }}
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? webhooksCopy.reveal.copied : webhooksCopy.reveal.copy}
+                </Button>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setSecretShown(null)}>
+                {webhooksCopy.reveal.dismiss}
               </Button>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => setSecretShown(null)}>
-              Dismiss
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{webhooksCopy.preferences.title}</CardTitle>
+              <CardDescription>{webhooksCopy.preferences.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {prefsQuery.isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+              ) : prefsQuery.isError ? (
+                <p className="text-sm text-danger">
+                  {prefsQuery.error instanceof ApiError
+                    ? prefsQuery.error.userMessage
+                    : 'Failed to load preferences'}
+                </p>
+              ) : (
+                webhooksCopy.prefs.map(({ key, label }) => (
+                  <label
+                    key={key}
+                    className="flex cursor-pointer items-center justify-between gap-3 text-sm text-fg"
+                  >
+                    <span>{label}</span>
+                    <Checkbox
+                      checked={Boolean(prefs[key])}
+                      disabled={updatePrefsMutation.isPending}
+                      onChange={(e) =>
+                        updatePrefsMutation.mutate({ ...prefs, [key]: e.target.checked })
+                      }
+                    />
+                  </label>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{webhooksCopy.endpoints.title}</CardTitle>
+              <CardDescription>{webhooksCopy.endpoints.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0 pt-0">
+              {endpointsQuery.isLoading ? (
+                <div className="flex h-32 items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+                </div>
+              ) : endpointsQuery.isError ? (
+                <div className="p-5 text-sm text-danger">
+                  {endpointsQuery.error instanceof ApiError
+                    ? endpointsQuery.error.userMessage
+                    : 'Failed to load endpoints'}
+                </div>
+              ) : endpoints.length === 0 ? (
+                <div className="p-5 text-sm text-fg-muted">{webhooksCopy.endpoints.empty}</div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>URL</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {endpoints.map((endpoint) => (
+                      <TableRow
+                        key={endpoint.id}
+                        className={
+                          endpoint.id === effectiveEndpointId ? 'bg-surface-elevated' : undefined
+                        }
+                        onClick={() => setSelectedEndpointId(endpoint.id)}
+                      >
+                        <TableCell>
+                          <div className="max-w-[220px] truncate text-sm font-medium text-fg">
+                            {endpoint.url}
+                          </div>
+                          <div className="text-xs text-fg-muted">
+                            …{endpoint.secretLast4 || '????'}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={endpoint.status === 'enabled' ? 'success' : 'muted'}>
+                            {endpoint.status || '—'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                rotateMutation.mutate(endpoint.id);
+                              }}
+                              disabled={rotateMutation.isPending}
+                            >
+                              Rotate
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-danger"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (confirm('Delete this webhook endpoint?')) {
+                                  deleteMutation.mutate(endpoint.id);
+                                }
+                              }}
+                              disabled={deleteMutation.isPending}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
         <Card>
           <CardHeader>
-            <CardTitle>Notification preferences</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {prefsQuery.isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-            ) : prefsQuery.isError ? (
-              <p className="text-sm text-danger">
-                {prefsQuery.error instanceof ApiError
-                  ? prefsQuery.error.userMessage
-                  : 'Failed to load preferences'}
-              </p>
-            ) : (
-              PREF_FIELDS.map(({ key, label }) => (
-                <label key={key} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-fg">{label}</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(prefs[key])}
-                    disabled={updatePrefsMutation.isPending}
-                    onChange={(e) =>
-                      updatePrefsMutation.mutate({ ...prefs, [key]: e.target.checked })
-                    }
-                  />
-                </label>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Endpoints</CardTitle>
+            <CardTitle>{webhooksCopy.deliveries.title}</CardTitle>
+            <CardDescription>
+              {effectiveEndpointId
+                ? `Endpoint ${effectiveEndpointId}`
+                : webhooksCopy.deliveries.descriptionSelect}
+            </CardDescription>
           </CardHeader>
           <CardContent className="p-0 pt-0">
-            {endpointsQuery.isLoading ? (
+            {!effectiveEndpointId ? (
+              <div className="p-5 text-sm text-fg-muted">{webhooksCopy.deliveries.noneSelected}</div>
+            ) : deliveriesQuery.isLoading ? (
               <div className="flex h-32 items-center justify-center">
                 <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
               </div>
-            ) : endpointsQuery.isError ? (
+            ) : deliveriesQuery.isError ? (
               <div className="p-5 text-sm text-danger">
-                {endpointsQuery.error instanceof ApiError
-                  ? endpointsQuery.error.userMessage
-                  : 'Failed to load endpoints'}
+                {deliveriesQuery.error instanceof ApiError
+                  ? deliveriesQuery.error.userMessage
+                  : 'Failed to load deliveries'}
               </div>
-            ) : endpoints.length === 0 ? (
-              <div className="p-5 text-sm text-fg-muted">No webhook endpoints yet.</div>
+            ) : (deliveriesQuery.data ?? []).length === 0 ? (
+              <div className="p-5 text-sm text-fg-muted">{webhooksCopy.deliveries.empty}</div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>URL</TableHead>
+                    <TableHead>Event</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Attempt</TableHead>
+                    <TableHead>When</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {endpoints.map((endpoint) => (
-                    <TableRow
-                      key={endpoint.id}
-                      className={
-                        endpoint.id === effectiveEndpointId ? 'bg-surface-elevated' : undefined
-                      }
-                      onClick={() => setSelectedEndpointId(endpoint.id)}
-                    >
+                  {(deliveriesQuery.data ?? []).map((d) => (
+                    <TableRow key={d.id}>
+                      <TableCell className="font-mono text-xs">{d.eventType || '—'}</TableCell>
                       <TableCell>
-                        <div className="max-w-[220px] truncate text-sm font-medium">{endpoint.url}</div>
-                        <div className="text-xs text-fg-muted">
-                          …{endpoint.secretLast4 || '????'}
-                        </div>
+                        <Badge variant="default">{d.status || '—'}</Badge>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant={endpoint.status === 'enabled' ? 'success' : 'muted'}>
-                          {endpoint.status || '—'}
-                        </Badge>
+                      <TableCell className="text-xs">
+                        {d.attempt ?? '—'}
+                        {d.httpStatus != null ? ` · HTTP ${d.httpStatus}` : ''}
+                      </TableCell>
+                      <TableCell className="text-xs text-fg-muted">
+                        {d.createdAt ? formatRelativeTime(d.createdAt) : '—'}
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              rotateMutation.mutate(endpoint.id);
-                            }}
-                            disabled={rotateMutation.isPending}
-                          >
-                            Rotate
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-danger"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (confirm('Delete this webhook endpoint?')) {
-                                deleteMutation.mutate(endpoint.id);
-                              }
-                            }}
-                            disabled={deleteMutation.isPending}
-                          >
-                            Delete
-                          </Button>
-                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={replayMutation.isPending}
+                          onClick={() => replayMutation.mutate(d.id)}
+                        >
+                          {webhooksCopy.deliveries.replay}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -377,73 +443,6 @@ export default function WebhooksPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Deliveries</CardTitle>
-          <p className="text-xs text-fg-muted">
-            {effectiveEndpointId
-              ? `Endpoint ${effectiveEndpointId}`
-              : 'Select an endpoint to inspect deliveries'}
-          </p>
-        </CardHeader>
-        <CardContent className="p-0 pt-0">
-          {!effectiveEndpointId ? (
-            <div className="p-5 text-sm text-fg-muted">No endpoint selected.</div>
-          ) : deliveriesQuery.isLoading ? (
-            <div className="flex h-32 items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-            </div>
-          ) : deliveriesQuery.isError ? (
-            <div className="p-5 text-sm text-danger">
-              {deliveriesQuery.error instanceof ApiError
-                ? deliveriesQuery.error.userMessage
-                : 'Failed to load deliveries'}
-            </div>
-          ) : (deliveriesQuery.data ?? []).length === 0 ? (
-            <div className="p-5 text-sm text-fg-muted">No deliveries yet.</div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Event</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Attempt</TableHead>
-                  <TableHead>When</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(deliveriesQuery.data ?? []).map((d) => (
-                  <TableRow key={d.id}>
-                    <TableCell className="font-mono text-xs">{d.eventType || '—'}</TableCell>
-                    <TableCell>
-                      <Badge variant="default">{d.status || '—'}</Badge>
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {d.attempt ?? '—'}
-                      {d.httpStatus != null ? ` · HTTP ${d.httpStatus}` : ''}
-                    </TableCell>
-                    <TableCell className="text-xs text-fg-muted">
-                      {d.createdAt ? formatRelativeTime(d.createdAt) : '—'}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={replayMutation.isPending}
-                        onClick={() => replayMutation.mutate(d.id)}
-                      >
-                        Replay
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
       <Dialog
         open={createOpen}
         onClose={() => {
@@ -452,7 +451,7 @@ export default function WebhooksPage() {
             setFormError(null);
           }
         }}
-        title="Add webhook endpoint"
+        title={webhooksCopy.dialog.title}
         footer={
           <div className="flex justify-end gap-2">
             <Button
@@ -461,10 +460,10 @@ export default function WebhooksPage() {
               onClick={() => setCreateOpen(false)}
               disabled={createMutation.isPending}
             >
-              Cancel
+              {webhooksCopy.dialog.cancel}
             </Button>
             <Button
-              variant="accent"
+              variant="primary"
               size="sm"
               disabled={createMutation.isPending || !form.url.trim()}
               onClick={() => createMutation.mutate()}
@@ -472,7 +471,7 @@ export default function WebhooksPage() {
               {createMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                'Create'
+                webhooksCopy.dialog.submit
               )}
             </Button>
           </div>
@@ -480,37 +479,38 @@ export default function WebhooksPage() {
       >
         <div className="space-y-3 p-1">
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">URL</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {webhooksCopy.dialog.urlLabel}
+            </label>
             <Input
               value={form.url}
               onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-              placeholder="https://example.com/webhooks/jobinn"
-              className="rounded-[var(--jobinn-radius-sm)]"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Description</label>
-            <Input
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="Optional"
-              className="rounded-[var(--jobinn-radius-sm)]"
+              placeholder={webhooksCopy.dialog.urlPlaceholder}
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-fg">
-              Event filters (comma-separated)
+              {webhooksCopy.dialog.descriptionLabel}
+            </label>
+            <Input
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              placeholder={webhooksCopy.dialog.descriptionPlaceholder}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {webhooksCopy.dialog.filtersLabel}
             </label>
             <Input
               value={form.eventFilters}
               onChange={(e) => setForm((f) => ({ ...f, eventFilters: e.target.value }))}
-              placeholder="job.failed, invoice.finalized"
-              className="rounded-[var(--jobinn-radius-sm)]"
+              placeholder={webhooksCopy.dialog.filtersPlaceholder}
             />
           </div>
           {formError ? <p className="text-xs text-danger">{formError}</p> : null}
         </div>
       </Dialog>
-    </>
+    </PageFrame>
   );
 }

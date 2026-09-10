@@ -1,17 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { RefreshCw } from 'lucide-react';
+import { Layers, ListTodo, RefreshCw } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MetricCard } from '@/components/ui/metric-card';
 import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { JobsTable } from '@/features/jobs/jobs-table';
-import { formatNumber, formatRelativeTime } from '@/lib/format';
-import { pageCopy } from '@/config/copy';
+import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
+import { operateCopy } from '@/config/operate';
 import type { Job, MetricsUsage, Queue, Schedule, Worker } from '@/types/models';
-import { Layers, ListTodo } from 'lucide-react';
 
 interface OverviewDashboardProps {
   jobs: Job[];
@@ -35,16 +42,18 @@ export function OverviewDashboard({
   const failedCount = jobs.filter((j) => j.status === 'failed').length;
   const executions = metrics?.dimensions?.executions;
   const seriesEntries = metrics?.series
-    ? Object.entries(metrics.series).filter(([, points]) => Array.isArray(points) && points.length > 0)
+    ? Object.entries(metrics.series).filter(
+        ([, points]) => Array.isArray(points) && points.length > 0,
+      )
     : [];
 
   return (
     <PageFrame
-      title={pageCopy.overview.title}
-      description={pageCopy.overview.description}
+      title={operateCopy.overview.title}
+      description={operateCopy.overview.description}
       breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Overview' },
+        { label: operateCopy.common.home, href: '/app' },
+        { label: operateCopy.overview.title },
       ]}
       actions={
         onRefresh ? (
@@ -53,26 +62,37 @@ export function OverviewDashboard({
             size="sm"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-2"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Refresh
+            {operateCopy.common.refresh}
           </Button>
         ) : null
       }
     >
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard label="Jobs" value={formatNumber(jobs.length)} hint="From recent list" />
-          <MetricCard label="Queues" value={formatNumber(queues.length)} />
-          <MetricCard label="Workers" value={formatNumber(workers.length)} />
           <MetricCard
-            label="Failed"
+            label={operateCopy.overview.metrics.jobs}
+            value={formatNumber(jobs.length)}
+            hint={operateCopy.overview.metrics.jobsHint}
+          />
+          <MetricCard
+            label={operateCopy.overview.metrics.queues}
+            value={formatNumber(queues.length)}
+          />
+          <MetricCard
+            label={operateCopy.overview.metrics.workers}
+            value={formatNumber(workers.length)}
+          />
+          <MetricCard
+            label={operateCopy.overview.metrics.failed}
             value={formatNumber(failedCount)}
             tone={failedCount > 0 ? 'danger' : 'default'}
             hint={
               executions != null
-                ? `${formatNumber(Number(executions))} executions in period`
+                ? operateCopy.overview.metrics.executionsHint(
+                    formatNumber(Number(executions)),
+                  )
                 : undefined
             }
           />
@@ -81,36 +101,34 @@ export function OverviewDashboard({
         {seriesEntries.length > 0 ? (
           <Card>
             <CardHeader>
-              <CardTitle>Usage series</CardTitle>
+              <CardTitle>{operateCopy.overview.usageSeries.title}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-0 pt-0">
               {seriesEntries.map(([name, points]) => (
                 <div key={name}>
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-fg-muted">
+                  <p className="px-5 pb-2 text-xs font-medium uppercase tracking-wide text-fg-muted">
                     {name}
                   </p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-border text-left text-fg-muted">
-                          <th className="py-2 pr-4 font-medium">Bucket</th>
-                          <th className="py-2 font-medium">Quantity</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {points.slice(-12).map((p) => (
-                          <tr key={`${name}-${p.bucketStart}`} className="border-b border-border">
-                            <td className="py-2 pr-4 font-mono text-xs text-fg-secondary">
-                              {p.bucketStart}
-                            </td>
-                            <td className="py-2 tabular-nums text-fg">
-                              {formatNumber(p.quantity)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{operateCopy.overview.usageSeries.bucket}</TableHead>
+                        <TableHead>{operateCopy.overview.usageSeries.quantity}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {points.slice(-12).map((p) => (
+                        <TableRow key={`${name}-${p.bucketStart}`}>
+                          <TableCell className="font-mono text-xs text-fg-secondary">
+                            {p.bucketStart}
+                          </TableCell>
+                          <TableCell className="tabular-nums text-fg">
+                            {formatNumber(p.quantity)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               ))}
             </CardContent>
@@ -120,20 +138,27 @@ export function OverviewDashboard({
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Recent jobs</CardTitle>
-              <Link href="/app/jobs" className="text-xs font-medium text-fg-secondary hover:text-fg">
-                View all
+              <div>
+                <CardTitle>{operateCopy.overview.recentJobs.title}</CardTitle>
+                <CardDescription>
+                  {operateCopy.overview.recentJobs.description}
+                </CardDescription>
+              </div>
+              <Link
+                href="/app/jobs"
+                className="text-xs font-medium text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
+              >
+                {operateCopy.common.viewAll}
               </Link>
             </CardHeader>
             <CardContent className="p-0 pt-0">
               {jobs.length === 0 ? (
-                <div className="p-5">
-                  <EmptyState
-                    icon={<ListTodo className="h-8 w-8" />}
-                    title="No jobs yet"
-                    description="Enqueue from the SDK to see jobs appear here."
-                  />
-                </div>
+                <EmptyState
+                  embedded
+                  icon={<ListTodo className="h-8 w-8" />}
+                  title={operateCopy.overview.recentJobs.emptyTitle}
+                  description={operateCopy.overview.recentJobs.emptyDescription}
+                />
               ) : (
                 <JobsTable jobs={jobs.slice(0, 10)} />
               )}
@@ -142,22 +167,34 @@ export function OverviewDashboard({
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Queues</CardTitle>
-              <Link href="/app/queues" className="text-xs font-medium text-fg-secondary hover:text-fg">
-                View all
+              <div>
+                <CardTitle>{operateCopy.overview.queues.title}</CardTitle>
+                <CardDescription>
+                  {operateCopy.overview.queues.description}
+                </CardDescription>
+              </div>
+              <Link
+                href="/app/queues"
+                className="text-xs font-medium text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
+              >
+                {operateCopy.common.viewAll}
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               {queues.length === 0 ? (
                 <EmptyState
+                  embedded
                   icon={<Layers className="h-8 w-8" />}
-                  title="No queues"
-                  description="Queues appear when workers register or jobs are enqueued."
+                  title={operateCopy.overview.queues.emptyTitle}
+                  description={operateCopy.overview.queues.emptyDescription}
                 />
               ) : (
                 <ul className="divide-y divide-border">
                   {queues.map((q) => (
-                    <li key={q.id || q.name} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                    <li
+                      key={q.id || q.name}
+                      className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                    >
                       <div className="min-w-0">
                         <Link
                           href={`/app/queues/${encodeURIComponent(q.name)}`}
@@ -184,24 +221,29 @@ export function OverviewDashboard({
         {schedules.length > 0 ? (
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Schedules</CardTitle>
+              <CardTitle>{operateCopy.overview.schedules.title}</CardTitle>
               <Link
                 href="/app/schedules"
-                className="text-xs font-medium text-fg-secondary hover:text-fg"
+                className="text-xs font-medium text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
               >
-                View all
+                {operateCopy.common.viewAll}
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <ul className="divide-y divide-border">
                 {schedules.slice(0, 5).map((s) => (
-                  <li key={s.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={s.id}
+                    className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                  >
                     <div>
                       <p className="text-sm font-medium text-fg">{s.name}</p>
                       <p className="font-mono text-xs text-fg-muted">{s.cron || '—'}</p>
                     </div>
                     <span className="text-xs text-fg-secondary">
-                      {s.enabled ? 'enabled' : 'paused'}
+                      {s.enabled
+                        ? operateCopy.overview.schedules.enabled
+                        : operateCopy.overview.schedules.paused}
                     </span>
                   </li>
                 ))}
@@ -213,29 +255,34 @@ export function OverviewDashboard({
         {workers.length > 0 ? (
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Workers</CardTitle>
+              <CardTitle>{operateCopy.overview.workers.title}</CardTitle>
               <Link
                 href="/app/workers"
-                className="text-xs font-medium text-fg-secondary hover:text-fg"
+                className="text-xs font-medium text-fg-secondary underline-offset-2 hover:text-fg hover:underline"
               >
-                View all
+                {operateCopy.common.viewAll}
               </Link>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <ul className="divide-y divide-border">
                 {workers.slice(0, 5).map((w) => (
-                  <li key={w.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={w.id}
+                    className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                  >
                     <div className="min-w-0">
                       <Link
                         href={`/app/workers/${encodeURIComponent(w.id)}`}
                         className="font-mono text-sm font-medium text-fg hover:underline"
                       >
-                        {w.id}
+                        {truncateId(w.id, 12, 4)}
                       </Link>
                       <p className="truncate text-xs text-fg-muted">
-                        {w.queues.length > 0 ? w.queues.join(', ') : 'no queues'}
+                        {w.queues.length > 0
+                          ? w.queues.join(', ')
+                          : operateCopy.overview.workers.noQueues}
                         {' · '}
-                        {w.activeJobCount} active
+                        {w.activeJobCount} {operateCopy.overview.workers.active}
                       </p>
                     </div>
                     <span className="shrink-0 text-xs text-fg-muted">

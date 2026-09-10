@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageHeader } from '@/components/ui/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, PageFrame } from '@jobinn/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { pageCopy } from '@/config/copy';
+import { teamCopy } from '@/config/team';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,15 +23,7 @@ import { ApiError, orgsApi } from '@/lib/api';
 import { formatRelativeTime } from '@/lib/format';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
 import { ManageProjectsModal } from '@/components/modals/manage-projects-modal';
-import { Dialog } from '@jobinn/ui';
-import {
-  Building2,
-  FolderGit2,
-  Loader2,
-  Plus,
-  Settings,
-  Users,
-} from 'lucide-react';
+import { Building2, FolderGit2, Loader2, Plus, Settings, Users } from 'lucide-react';
 
 type Member = {
   id?: string;
@@ -153,8 +145,8 @@ export default function OrganizationsPage() {
     return (
       <EmptyState
         icon={<Users className="h-8 w-8" />}
-        title="Select an organization"
-        description="Team management requires an active organization."
+        title={teamCopy.emptyOrg.title}
+        description={teamCopy.emptyOrg.description}
       />
     );
   }
@@ -163,93 +155,86 @@ export default function OrganizationsPage() {
   const invitations = invitationsQuery.data ?? [];
 
   return (
-    <>
-      <PageHeader
-        title={pageCopy.organizations.title}
-        description={pageCopy.organizations.description}
-        breadcrumbs={[
-          { label: 'Home', href: '/app' },
-          { label: 'Team' },
-        ]}
-        actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCreateProjectOpen(true)}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              New project
-            </Button>
-            <Button variant="accent" size="sm" onClick={() => setInviteOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
-              Invite member
-            </Button>
-          </div>
-        }
-      />
-
-      <Card className="mb-6">
-        <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">
-                Active organization
-              </p>
-              <p className="text-lg font-semibold text-fg">{activeOrg?.name}</p>
-              <p className="text-xs text-fg-secondary">
-                Slug: <span className="font-mono text-fg">{activeOrg?.slug}</span>
-              </p>
-            </div>
-          </div>
-          <Badge variant="default" className="font-mono text-xs self-start sm:self-center">
-            {activeOrg?.id}
-          </Badge>
-        </CardContent>
-      </Card>
-
-      <div className="mb-6">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
-              <FolderGit2 className="h-4 w-4" />
-              Projects ({projects.length})
-            </h3>
-            <p className="text-xs text-fg-muted">
-              Projects isolate queues, jobs, and API keys within this organization.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setManageProjectsOpen(true)}>
-              <Settings className="h-3.5 w-3.5" />
-              Manage
-            </Button>
-            <Button variant="accent" size="sm" onClick={() => setCreateProjectOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
-              Create
-            </Button>
-          </div>
+    <PageFrame
+      title={teamCopy.page.title}
+      description={teamCopy.page.description}
+      breadcrumbs={[
+        { label: 'Home', href: '/app' },
+        { label: teamCopy.page.title },
+      ]}
+      actions={
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {teamCopy.actions.newProject}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setInviteOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {teamCopy.actions.inviteMember}
+          </Button>
         </div>
+      }
+    >
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>{teamCopy.organization.title}</CardTitle>
+            <CardDescription>{teamCopy.organization.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+                <Building2 className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-fg">{activeOrg?.name}</p>
+                <p className="text-xs text-fg-secondary">
+                  {teamCopy.organization.slugLabel}:{' '}
+                  <span className="font-mono text-fg">{activeOrg?.slug}</span>
+                </p>
+              </div>
+            </div>
+            <Badge variant="muted" className="self-start font-mono text-xs sm:self-center">
+              {activeOrg?.id}
+            </Badge>
+          </CardContent>
+        </Card>
 
         <Card>
+          <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <FolderGit2 className="h-4 w-4 text-fg-muted" />
+                {teamCopy.projects.title} ({projects.length})
+              </CardTitle>
+              <CardDescription>{teamCopy.projects.description}</CardDescription>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setManageProjectsOpen(true)}>
+                <Settings className="h-3.5 w-3.5" />
+                {teamCopy.actions.manage}
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => setCreateProjectOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                {teamCopy.actions.create}
+              </Button>
+            </div>
+          </CardHeader>
           <CardContent className="p-0 pt-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Slug</TableHead>
-                  <TableHead>Project ID</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{teamCopy.projects.columns.name}</TableHead>
+                  <TableHead>{teamCopy.projects.columns.slug}</TableHead>
+                  <TableHead>{teamCopy.projects.columns.id}</TableHead>
+                  <TableHead className="text-right">{teamCopy.projects.columns.action}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {projects.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="py-6 text-center text-xs text-fg-muted">
-                      No projects yet.
+                      {teamCopy.projects.empty}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -257,18 +242,20 @@ export default function OrganizationsPage() {
                     const selected = activeProjectId === p.id;
                     return (
                       <TableRow key={p.id}>
-                        <TableCell className="font-medium">{p.name}</TableCell>
+                        <TableCell className="font-medium text-fg">{p.name}</TableCell>
                         <TableCell className="font-mono text-xs text-fg-secondary">{p.slug}</TableCell>
                         <TableCell className="max-w-[160px] truncate font-mono text-xs text-fg-muted">
                           {p.id}
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
-                            variant={selected ? 'accent' : 'outline'}
+                            variant={selected ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setActiveProjectId(selected ? null : p.id)}
                           >
-                            {selected ? 'Clear filter' : 'Select'}
+                            {selected
+                              ? teamCopy.actions.clearProject
+                              : teamCopy.actions.selectProject}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -279,168 +266,176 @@ export default function OrganizationsPage() {
             </Table>
           </CardContent>
         </Card>
-      </div>
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Members</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 pt-0">
-            {membersQuery.isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-              </div>
-            ) : membersQuery.isError ? (
-              <div className="p-5 text-sm text-danger">
-                {membersQuery.error instanceof ApiError
-                  ? membersQuery.error.userMessage
-                  : 'Failed to load members'}
-              </div>
-            ) : members.length === 0 ? (
-              <div className="p-5 text-sm text-fg-muted">No members returned.</div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Member</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {members.map((m) => {
-                    const userId = memberUserId(m);
-                    const email = m.user?.email || m.email || '—';
-                    const name = m.user?.name || m.name || email;
-                    const role = (m.role || 'member') as 'owner' | 'member';
-                    return (
-                      <TableRow key={userId || email}>
-                        <TableCell>
-                          <div className="text-sm font-medium">{name}</div>
-                          <div className="text-xs text-fg-muted">{email}</div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={role === 'owner' ? 'brand' : 'default'}>{role}</Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex flex-wrap justify-end gap-1">
-                            {role !== 'owner' ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{teamCopy.members.title}</CardTitle>
+              <CardDescription>{teamCopy.members.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0 pt-0">
+              {membersQuery.isLoading ? (
+                <div className="flex h-32 items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+                </div>
+              ) : membersQuery.isError ? (
+                <div className="p-5 text-sm text-danger">
+                  {membersQuery.error instanceof ApiError
+                    ? membersQuery.error.userMessage
+                    : 'Failed to load members'}
+                </div>
+              ) : members.length === 0 ? (
+                <div className="p-5 text-sm text-fg-muted">{teamCopy.members.empty}</div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{teamCopy.members.columns.member}</TableHead>
+                      <TableHead>{teamCopy.members.columns.role}</TableHead>
+                      <TableHead className="text-right">
+                        {teamCopy.members.columns.actions}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {members.map((m) => {
+                      const userId = memberUserId(m);
+                      const email = m.user?.email || m.email || '—';
+                      const name = m.user?.name || m.name || email;
+                      const role = (m.role || 'member') as 'owner' | 'member';
+                      return (
+                        <TableRow key={userId || email}>
+                          <TableCell>
+                            <div className="text-sm font-medium text-fg">{name}</div>
+                            <div className="text-xs text-fg-muted">{email}</div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={role === 'owner' ? 'neutral' : 'default'}>
+                              {role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex flex-wrap justify-end gap-1">
+                              {role !== 'owner' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={changeRoleMutation.isPending || !userId}
+                                  onClick={() =>
+                                    changeRoleMutation.mutate({ userId, role: 'owner' })
+                                  }
+                                >
+                                  {teamCopy.members.makeOwner}
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={changeRoleMutation.isPending || !userId}
+                                  onClick={() =>
+                                    changeRoleMutation.mutate({ userId, role: 'member' })
+                                  }
+                                >
+                                  {teamCopy.members.makeMember}
+                                </Button>
+                              )}
+                              {role !== 'owner' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={transferMutation.isPending || !userId}
+                                  onClick={() => {
+                                    if (confirm(teamCopy.members.transferConfirm)) {
+                                      transferMutation.mutate(userId);
+                                    }
+                                  }}
+                                >
+                                  {teamCopy.members.transfer}
+                                </Button>
+                              ) : null}
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                disabled={changeRoleMutation.isPending || !userId}
-                                onClick={() =>
-                                  changeRoleMutation.mutate({ userId, role: 'owner' })
-                                }
-                              >
-                                Make owner
-                              </Button>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                disabled={changeRoleMutation.isPending || !userId}
-                                onClick={() =>
-                                  changeRoleMutation.mutate({ userId, role: 'member' })
-                                }
-                              >
-                                Make member
-                              </Button>
-                            )}
-                            {role !== 'owner' ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                disabled={transferMutation.isPending || !userId}
+                                className="text-danger"
+                                disabled={removeMutation.isPending || !userId}
                                 onClick={() => {
-                                  if (confirm('Transfer ownership to this member?')) {
-                                    transferMutation.mutate(userId);
+                                  if (confirm(teamCopy.members.removeConfirm)) {
+                                    removeMutation.mutate(userId);
                                   }
                                 }}
                               >
-                                Transfer
+                                {teamCopy.members.remove}
                               </Button>
-                            ) : null}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-danger"
-                              disabled={removeMutation.isPending || !userId}
-                              onClick={() => {
-                                if (confirm('Remove this member from the organization?')) {
-                                  removeMutation.mutate(userId);
-                                }
-                              }}
-                            >
-                              Remove
-                            </Button>
-                          </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{teamCopy.invitations.title}</CardTitle>
+              <CardDescription>{teamCopy.invitations.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0 pt-0">
+              {invitationsQuery.isLoading ? (
+                <div className="flex h-32 items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
+                </div>
+              ) : invitationsQuery.isError ? (
+                <div className="p-5 text-sm text-danger">
+                  {invitationsQuery.error instanceof ApiError
+                    ? invitationsQuery.error.userMessage
+                    : 'Failed to load invitations'}
+                </div>
+              ) : invitations.length === 0 ? (
+                <div className="p-5 text-sm text-fg-muted">{teamCopy.invitations.empty}</div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{teamCopy.invitations.columns.email}</TableHead>
+                      <TableHead>{teamCopy.invitations.columns.role}</TableHead>
+                      <TableHead>{teamCopy.invitations.columns.expires}</TableHead>
+                      <TableHead className="text-right">
+                        {teamCopy.invitations.columns.actions}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {invitations.map((inv) => (
+                      <TableRow key={inv.id}>
+                        <TableCell className="text-sm text-fg">{inv.email}</TableCell>
+                        <TableCell>
+                          <Badge variant="default">{inv.role || 'member'}</Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-fg-muted">
+                          {inv.expiresAt ? formatRelativeTime(inv.expiresAt) : '—'}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-danger"
+                            disabled={revokeInviteMutation.isPending}
+                            onClick={() => revokeInviteMutation.mutate(inv.id)}
+                          >
+                            {teamCopy.invitations.revoke}
+                          </Button>
                         </TableCell>
                       </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Invitations</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 pt-0">
-            {invitationsQuery.isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-              </div>
-            ) : invitationsQuery.isError ? (
-              <div className="p-5 text-sm text-danger">
-                {invitationsQuery.error instanceof ApiError
-                  ? invitationsQuery.error.userMessage
-                  : 'Failed to load invitations'}
-              </div>
-            ) : invitations.length === 0 ? (
-              <div className="p-5 text-sm text-fg-muted">No pending invitations.</div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Expires</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invitations.map((inv) => (
-                    <TableRow key={inv.id}>
-                      <TableCell className="text-sm">{inv.email}</TableCell>
-                      <TableCell>
-                        <Badge variant="default">{inv.role || 'member'}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-fg-muted">
-                        {inv.expiresAt ? formatRelativeTime(inv.expiresAt) : '—'}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-danger"
-                          disabled={revokeInviteMutation.isPending}
-                          onClick={() => revokeInviteMutation.mutate(inv.id)}
-                        >
-                          Revoke
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <CreateProjectModal
@@ -460,7 +455,7 @@ export default function OrganizationsPage() {
             setInviteError(null);
           }
         }}
-        title="Invite member"
+        title={teamCopy.inviteDialog.title}
         footer={
           <div className="flex justify-end gap-2">
             <Button
@@ -469,10 +464,10 @@ export default function OrganizationsPage() {
               onClick={() => setInviteOpen(false)}
               disabled={inviteMutation.isPending}
             >
-              Cancel
+              {teamCopy.inviteDialog.cancel}
             </Button>
             <Button
-              variant="accent"
+              variant="primary"
               size="sm"
               disabled={inviteMutation.isPending || !inviteEmail.trim()}
               onClick={() => inviteMutation.mutate()}
@@ -480,7 +475,7 @@ export default function OrganizationsPage() {
               {inviteMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                'Send invite'
+                teamCopy.inviteDialog.submit
               )}
             </Button>
           </div>
@@ -488,30 +483,33 @@ export default function OrganizationsPage() {
       >
         <div className="space-y-3 p-1">
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Email</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {teamCopy.inviteDialog.emailLabel}
+            </label>
             <Input
               type="email"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="teammate@company.com"
-              className="rounded-[var(--jobinn-radius-sm)]"
+              placeholder={teamCopy.inviteDialog.emailPlaceholder}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-fg">Role</label>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {teamCopy.inviteDialog.roleLabel}
+            </label>
             <Select
-              aria-label="Invitation role"
+              aria-label={teamCopy.inviteDialog.roleLabel}
               value={inviteRole}
               onValueChange={(v) => setInviteRole(v as 'owner' | 'member')}
-              options={[
-                { value: 'member', label: 'Member' },
-                { value: 'owner', label: 'Owner' },
-              ]}
+              options={teamCopy.inviteDialog.roles.map((role) => ({
+                value: role.value,
+                label: role.label,
+              }))}
             />
           </div>
           {inviteError ? <p className="text-xs text-danger">{inviteError}</p> : null}
         </div>
       </Dialog>
-    </>
+    </PageFrame>
   );
 }

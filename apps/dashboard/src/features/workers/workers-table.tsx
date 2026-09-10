@@ -9,33 +9,22 @@ import {
 } from '@/components/ui/table';
 import { formatRelativeTime, truncateId } from '@/lib/format';
 import type { Worker } from '@/types/models';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Server } from 'lucide-react';
+import { operateCopy } from '@/config/operate';
 
 interface WorkersTableProps {
   workers: Worker[];
 }
 
 export function WorkersTable({ workers }: WorkersTableProps) {
-  if (workers.length === 0) {
-    return (
-      <EmptyState
-        icon={<Server className="h-8 w-8" />}
-        title="No workers connected"
-        description="Start a worker process to see presence and heartbeats."
-      />
-    );
-  }
-
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Worker</TableHead>
-          <TableHead>Active jobs</TableHead>
-          <TableHead>Queues</TableHead>
-          <TableHead>Version</TableHead>
-          <TableHead>Heartbeat</TableHead>
+          <TableHead>{operateCopy.workers.columns.worker}</TableHead>
+          <TableHead>{operateCopy.workers.columns.activeJobs}</TableHead>
+          <TableHead>{operateCopy.workers.columns.queues}</TableHead>
+          <TableHead>{operateCopy.workers.columns.version}</TableHead>
+          <TableHead>{operateCopy.workers.columns.heartbeat}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

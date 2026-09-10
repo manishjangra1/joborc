@@ -3,29 +3,21 @@
 import { Suspense, useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { ListTodo, RefreshCw } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
 import { Card, CardContent } from '@/components/ui/card';
 import { JobsTable } from '@/features/jobs/jobs-table';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { pageCopy } from '@/config/copy';
+import { EmptyState } from '@/components/ui/empty-state';
+import { operateCopy } from '@/config/operate';
 import { jobsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import type { JobStatus } from '@/types/models';
 import { Button } from '@/components/ui/button';
 import { errorMessage, mapJob } from '@/lib/mappers';
 import { cn } from '@/lib/utils';
-
-const STATUS_TABS: Array<{ label: string; value: JobStatus | 'all' }> = [
-  { label: 'All', value: 'all' },
-  { label: 'Queued', value: 'queued' },
-  { label: 'Running', value: 'running' },
-  { label: 'Succeeded', value: 'succeeded' },
-  { label: 'Failed', value: 'failed' },
-  { label: 'Cancelled', value: 'cancelled' },
-];
 
 const VALID_STATUSES = new Set<JobStatus>([
   'queued',
@@ -88,13 +80,15 @@ function JobsPageInner() {
   if (!activeOrg) return <NoOrganizationState />;
   if (!activeProject) return <SelectProjectState />;
 
+  const jobs = jobsQuery.data ?? [];
+
   return (
     <PageFrame
-      title={pageCopy.jobs.title}
-      description={pageCopy.jobs.description}
+      title={operateCopy.jobs.title}
+      description={operateCopy.jobs.description}
       breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Jobs' },
+        { label: operateCopy.common.home, href: '/app' },
+        { label: operateCopy.jobs.title },
       ]}
       actions={
         <Button
@@ -102,15 +96,14 @@ function JobsPageInner() {
           size="sm"
           onClick={() => void jobsQuery.refetch()}
           disabled={jobsQuery.isFetching}
-          className="flex items-center gap-2"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${jobsQuery.isFetching ? 'animate-spin' : ''}`} />
-          Refresh
+          {operateCopy.common.refresh}
         </Button>
       }
       filters={
         <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
-          {STATUS_TABS.map((tab) => {
+          {operateCopy.jobs.tabs.map((tab) => {
             const active =
               tab.value === 'all' ? selectedStatus === undefined : selectedStatus === tab.value;
             return (
@@ -121,7 +114,7 @@ function JobsPageInner() {
                 className={cn(
                   'rounded-[var(--jobinn-radius-sm)] px-3 py-1.5 text-xs font-medium transition-colors',
                   active
-                    ? 'bg-fg text-surface shadow-sm'
+                    ? 'bg-fg text-surface'
                     : 'text-fg-secondary hover:bg-surface-elevated hover:text-fg',
                 )}
               >
@@ -132,31 +125,36 @@ function JobsPageInner() {
         </div>
       }
     >
-      <Card>
-        <CardContent className="p-0 pt-0">
-          {jobsQuery.isLoading ? (
-            <div className="space-y-2 p-5">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ) : jobsQuery.isError ? (
-            <div className="p-8 text-center">
-              <p className="text-sm font-medium text-danger">{errorMessage(jobsQuery.error)}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void jobsQuery.refetch()}
-                className="mt-3"
-              >
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <JobsTable jobs={jobsQuery.data ?? []} />
-          )}
-        </CardContent>
-      </Card>
+      {jobsQuery.isLoading ? (
+        <Card>
+          <CardContent className="space-y-2 p-5">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      ) : jobsQuery.isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-10 text-center">
+            <p className="text-sm font-medium text-danger">{errorMessage(jobsQuery.error)}</p>
+            <Button variant="outline" size="sm" onClick={() => void jobsQuery.refetch()}>
+              {operateCopy.common.retry}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : jobs.length === 0 ? (
+        <EmptyState
+          icon={<ListTodo className="h-8 w-8" />}
+          title={operateCopy.jobs.emptyTitle}
+          description={operateCopy.jobs.emptyDescription}
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-0 pt-0">
+            <JobsTable jobs={jobs} />
+          </CardContent>
+        </Card>
+      )}
     </PageFrame>
   );
 }

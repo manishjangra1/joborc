@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Layers, Loader2, Pause, Play } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { operateCopy } from '@/config/operate';
 import { queuesApi } from '@/lib/api';
 import { errorMessage } from '@/lib/mappers';
 import type { Queue } from '@/types/models';
@@ -40,8 +41,8 @@ export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
     return (
       <EmptyState
         icon={<Layers className="h-8 w-8" />}
-        title="No queues"
-        description="Queues appear when workers register or jobs are enqueued."
+        title={operateCopy.queues.emptyTitle}
+        description={operateCopy.queues.emptyDescription}
       />
     );
   }
@@ -64,14 +65,17 @@ export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
         {queues.map((q) => {
           const busy = actingName === q.name;
           return (
-            <Card key={q.id || q.name} className="h-full transition-colors hover:border-border-strong">
+            <Card
+              key={q.id || q.name}
+              className="h-full transition-colors hover:border-border-strong"
+            >
               <CardHeader className="flex-row items-start justify-between space-y-0">
                 <div className="min-w-0">
                   <Link href={`/app/queues/${encodeURIComponent(q.name)}`}>
                     <CardTitle className="font-mono text-base hover:underline">{q.name}</CardTitle>
                   </Link>
                   {q.description ? (
-                    <p className="mt-1 text-sm text-fg-secondary">{q.description}</p>
+                    <CardDescription className="mt-1">{q.description}</CardDescription>
                   ) : null}
                 </div>
                 <StatusBadge status={q.isPaused ? 'paused' : 'active'} />
@@ -79,11 +83,15 @@ export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-fg-muted">Concurrency</p>
+                    <p className="mb-1 text-xs font-medium text-fg-muted">
+                      {operateCopy.queues.concurrency}
+                    </p>
                     <p className="font-semibold text-fg">{q.concurrencyLimit}</p>
                   </div>
                   <div>
-                    <p className="text-fg-muted">Priority</p>
+                    <p className="mb-1 text-xs font-medium text-fg-muted">
+                      {operateCopy.queues.priority}
+                    </p>
                     <p className="font-semibold text-fg">{q.defaultPriority}</p>
                   </div>
                 </div>
@@ -108,7 +116,7 @@ export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
                   ) : (
                     <Pause className="h-3.5 w-3.5" />
                   )}
-                  <span>{q.isPaused ? 'Resume' : 'Pause'}</span>
+                  <span>{q.isPaused ? operateCopy.queues.resume : operateCopy.queues.pause}</span>
                 </Button>
               </CardContent>
             </Card>

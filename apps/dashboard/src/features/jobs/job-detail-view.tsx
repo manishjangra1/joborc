@@ -92,7 +92,7 @@ export function JobDetailView({ job, orgId, projectId, onRefresh }: JobDetailVie
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
-              variant="accent"
+              variant="primary"
               onClick={() => replayMutation.mutate()}
               disabled={isActing || job.status === 'running'}
             >

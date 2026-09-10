@@ -6,6 +6,7 @@ import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { jobsApi, queuesApi, workersApi, schedulesApi, metricsApi, ApiError } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import {
@@ -121,12 +122,14 @@ export default function OverviewPage() {
         ? firstError.userMessage
         : errorMessage(firstError);
     return (
-      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-8 text-center">
-        <p className="text-sm font-medium text-danger">{message}</p>
-        <Button variant="outline" size="sm" onClick={refetchAll} className="mt-3">
-          Retry
-        </Button>
-      </div>
+      <Card>
+        <CardContent className="space-y-3 py-10 text-center">
+          <p className="text-sm font-medium text-danger">{message}</p>
+          <Button variant="outline" size="sm" onClick={refetchAll}>
+            Retry
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 

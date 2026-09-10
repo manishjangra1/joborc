@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { controlOpenClass, controlSurfaceClass } from '@/components/ui/control-styles';
 
 export interface SelectOption {
   value: string;
@@ -96,12 +97,12 @@ export function Select({
           }
         }}
         className={cn(
-          'flex h-10 w-full items-center justify-between gap-2 rounded-[var(--jobinn-radius-sm)] border bg-surface px-3 text-left text-sm transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg',
+          'flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left text-sm transition-colors',
+          controlSurfaceClass,
+          open && controlOpenClass,
+          invalid &&
+            'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--jobinn-color-danger)_28%,transparent)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          invalid
-            ? 'border-danger focus-visible:ring-danger/30'
-            : 'border-border-strong hover:border-border-strong',
           selected ? 'text-fg' : 'text-fg-muted',
         )}
       >
@@ -109,7 +110,7 @@ export function Select({
         <ChevronDown
           className={cn(
             'h-4 w-4 shrink-0 text-fg-muted transition-transform',
-            open && 'rotate-180',
+            open && 'rotate-180 text-fg',
           )}
         />
       </button>
@@ -119,7 +120,7 @@ export function Select({
           ref={listRef}
           role="listbox"
           aria-activedescendant={value ? `select-option-${value}` : undefined}
-          className="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)]"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)]"
         >
           {options.map((option) => {
             const isSelected = option.value === value;
