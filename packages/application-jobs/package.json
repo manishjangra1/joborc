@@ -3,23 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./dist/index.js"
   },
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/application-jobs ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/application-jobs ok\""
+    "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
     "@jobinn/domain-jobs": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*"
+    "@jobinn/contracts-jobs": "workspace:*",
+    "@jobinn/domain-storage": "workspace:*",
+    "@jobinn/application-storage": "workspace:*"
   },
   "devDependencies": {
     "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }
 }

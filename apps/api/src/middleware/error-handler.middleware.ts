@@ -14,19 +14,42 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   const message = err instanceof Error ? err.message : 'Internal server error';
   const rawCode = (err as unknown as { code?: string })?.code;
 
-  switch (rawCode) {
-    case 'JOBINN-VALIDATION-PAYLOAD-TOO-LARGE':
-    case 'JOBINN-VALIDATION-INVALID-KEY':
-    case 'JOBINN-STORAGE-HASH-MISMATCH':
-      return {
-        type: 'https://jobinn.dev/errors/validation-error',
-        title: 'Validation Error',
-        status: 400,
-        detail: message,
-        code: rawCode,
-        instance,
-      };
+  // Prefix matching for Queue Service and domain errors
+  if (rawCode?.startsWith('JOBINN-VALIDATION-') || rawCode === 'JOBINN-JOB-PAYLOAD_TOO_LARGE' || rawCode === 'JOBINN-STORAGE-HASH-MISMATCH') {
+    return {
+      type: 'https://jobinn.dev/errors/validation-error',
+      title: 'Validation Error',
+      status: 400,
+      detail: message,
+      code: rawCode,
+      instance,
+    };
+  }
 
+  if (rawCode?.startsWith('JOBINN-NOT_FOUND-') || rawCode?.startsWith('JOBINN-NOT-FOUND-')) {
+    return {
+      type: 'https://jobinn.dev/errors/not-found',
+      title: 'Resource Not Found',
+      status: 404,
+      detail: message,
+      code: rawCode,
+      instance,
+    };
+  }
+
+  if (rawCode?.startsWith('JOBINN-CONFLICT-')) {
+    return {
+      type: 'https://jobinn.dev/errors/conflict',
+      title: 'Conflict',
+      status: 409,
+      detail: message,
+      code: rawCode,
+      instance,
+    };
+  }
+
+  switch (rawCode) {
+    case 'JOBINN-AUTH-UNAUTHORIZED':
     case IDENTITY_ERROR_CODES.AUTH_UNAUTHORIZED:
     case IDENTITY_ERROR_CODES.AUTH_INVALID_CREDENTIALS:
     case IDENTITY_ERROR_CODES.AUTH_SESSION_EXPIRED:
@@ -44,6 +67,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
+    case 'JOBINN-AUTH-FORBIDDEN':
     case 'JOBINN-FORBIDDEN':
     case IDENTITY_ERROR_CODES.AUTH_FORBIDDEN:
     case IDENTITY_ERROR_CODES.KEY_FORBIDDEN_SCOPE:

@@ -1,1 +1,1 @@
-{"root":["./src/index.ts"],"version":"5.9.3"}
+{"root":["./src/index.ts","./src/dto/dead-letter.dto.ts","./src/dto/enqueue-job.request.ts","./src/dto/job.dto.ts","./src/dto/queue.dto.ts","./src/events/job-events.ts"],"version":"5.9.3"}

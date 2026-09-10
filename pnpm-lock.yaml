@@ -47,6 +47,9 @@ importers:
       '@jobinn/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
+      '@jobinn/domain-jobs':
+        specifier: workspace:*
+        version: link:../../packages/domain-jobs
       '@jobinn/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
@@ -138,16 +141,31 @@ importers:
 
   packages/application-jobs:
     dependencies:
+      '@jobinn/application-storage':
+        specifier: workspace:*
+        version: link:../application-storage
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
       '@jobinn/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
+      '@jobinn/domain-storage':
+        specifier: workspace:*
+        version: link:../domain-storage
     devDependencies:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@jobinn/infra-jobs-postgres':
+        specifier: workspace:*
+        version: link:../infra-jobs-postgres
+      '@jobinn/infra-jobs-redis':
+        specifier: workspace:*
+        version: link:../infra-jobs-redis
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -226,6 +244,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -281,6 +302,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -342,6 +366,9 @@ importers:
       '@jobinn/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
+      '@jobinn/contracts-jobs':
+        specifier: workspace:*
+        version: link:../contracts-jobs
       '@jobinn/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
@@ -349,6 +376,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -371,6 +401,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

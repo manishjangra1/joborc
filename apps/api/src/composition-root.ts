@@ -69,6 +69,30 @@ import {
 } from '@jobinn/application-storage';
 import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
 import { MinioBlobStore } from '@jobinn/infra-storage-minio';
+import {
+  EnqueueJobUseCase,
+  CancelJobUseCase,
+  ReplayJobUseCase,
+  CompleteJobUseCase,
+  FailJobUseCase,
+  ExtendLeaseUseCase,
+  CreateQueueUseCase,
+  UpdateQueueUseCase,
+  GetJobQuery,
+  ListJobsQuery,
+  GetQueueQuery,
+  ListQueuesQuery,
+  ListDeadLettersQuery,
+} from '@jobinn/application-jobs';
+import {
+  InMemoryJobRepository,
+  InMemoryQueueRepository,
+  InMemoryIdempotencyRepository,
+  InMemoryAttemptRepository,
+  InMemoryDeadLetterRepository,
+  InMemoryUnitOfWorkFactory,
+} from '@jobinn/infra-jobs-postgres';
+import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
 
 import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
@@ -77,6 +101,7 @@ import { MembersController } from './control/organizations/members.controller.js
 import { InvitationsController } from './control/organizations/invitations.controller.js';
 import { ApiKeysController } from './control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from './control/storage/storage-admin.controller.js';
+import { JobsController, QueuesController, DeadLetterController } from './control/jobs/index.js';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
 import { V1Router } from './routes/v1-router.js';
@@ -92,6 +117,32 @@ export interface StorageContainer {
   readonly adminController: StorageAdminController;
 }
 
+export interface JobsContainer {
+  readonly jobRepository: InMemoryJobRepository;
+  readonly queueRepository: InMemoryQueueRepository;
+  readonly idempotencyRepository: InMemoryIdempotencyRepository;
+  readonly attemptRepository: InMemoryAttemptRepository;
+  readonly deadLetterRepository: InMemoryDeadLetterRepository;
+  readonly queuePort: InMemoryRedisQueuePort;
+  readonly uowFactory: InMemoryUnitOfWorkFactory;
+  readonly enqueueJobUseCase: EnqueueJobUseCase;
+  readonly cancelJobUseCase: CancelJobUseCase;
+  readonly replayJobUseCase: ReplayJobUseCase;
+  readonly completeJobUseCase: CompleteJobUseCase;
+  readonly failJobUseCase: FailJobUseCase;
+  readonly extendLeaseUseCase: ExtendLeaseUseCase;
+  readonly createQueueUseCase: CreateQueueUseCase;
+  readonly updateQueueUseCase: UpdateQueueUseCase;
+  readonly getJobQuery: GetJobQuery;
+  readonly listJobsQuery: ListJobsQuery;
+  readonly getQueueQuery: GetQueueQuery;
+  readonly listQueuesQuery: ListQueuesQuery;
+  readonly listDeadLettersQuery: ListDeadLettersQuery;
+  readonly jobsController: JobsController;
+  readonly queuesController: QueuesController;
+  readonly deadLetterController: DeadLetterController;
+}
+
 export interface ApiContainer {
   readonly environment: string;
   readonly router: V1Router;
@@ -104,6 +155,16 @@ export interface ApiContainer {
   readonly authenticateApiKey: AuthenticateApiKeyService;
   readonly authzPolicyEngine: AuthzPolicyEngine;
   readonly storage: StorageContainer;
+  readonly jobs: JobsContainer;
+}
+
+class UuidV7Generator {
+  private counter = 0;
+  generate(): string {
+    this.counter++;
+    const pad = this.counter.toString().padStart(12, '0');
+    return `018f8a2e-7c3b-7e11-9c1a-${pad}`;
+  }
 }
 
 export function createApiContainer(env: Record<string, string | undefined>): ApiContainer {
@@ -114,6 +175,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const apiKeyCache = new InMemoryApiKeyCache();
   const emailSender = new InMemoryEmailSender();
   const outbox = new InMemoryOutboxRepository();
+  const idGenerator = new UuidV7Generator();
 
   const userRepo = new InMemoryUserRepository();
   const sessionRepo = new InMemorySessionRepository();
@@ -245,7 +307,112 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     adminController: storageAdminController,
   };
 
-  // 7. Controllers
+  // 7. Jobs Container Wiring (per JOBINN-P4-QS-00 and P2-06)
+  const jobRepository = new InMemoryJobRepository();
+  const queueRepository = new InMemoryQueueRepository();
+  const idempotencyRepository = new InMemoryIdempotencyRepository();
+  const attemptRepository = new InMemoryAttemptRepository();
+  const deadLetterRepository = new InMemoryDeadLetterRepository();
+  const jobsUowFactory = new InMemoryUnitOfWorkFactory();
+  const queuePort = new InMemoryRedisQueuePort();
+
+  const enqueueJobUseCase = new EnqueueJobUseCase(
+    jobRepository,
+    queueRepository,
+    idempotencyRepository,
+    jobsUowFactory,
+    idGenerator,
+    clock,
+    blobStore as any,
+    storageConfig.payloadInlineThresholdBytes,
+    storageConfig.payloadMaxBytes
+  );
+  const cancelJobUseCase = new CancelJobUseCase(
+    jobRepository,
+    queueRepository,
+    queuePort,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+  const replayJobUseCase = new ReplayJobUseCase(
+    jobRepository,
+    queueRepository,
+    deadLetterRepository,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+  const completeJobUseCase = new CompleteJobUseCase(
+    jobRepository,
+    queueRepository,
+    attemptRepository,
+    queuePort,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+  const failJobUseCase = new FailJobUseCase(
+    jobRepository,
+    queueRepository,
+    attemptRepository,
+    deadLetterRepository,
+    queuePort,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+  const extendLeaseUseCase = new ExtendLeaseUseCase(queuePort);
+  const createQueueUseCase = new CreateQueueUseCase(queueRepository, jobsUowFactory, idGenerator, clock);
+  const updateQueueUseCase = new UpdateQueueUseCase(queueRepository, jobsUowFactory, idGenerator, clock);
+  const getJobQuery = new GetJobQuery(jobRepository, queueRepository, blobStore as any);
+  const listJobsQuery = new ListJobsQuery(jobRepository, queueRepository);
+  const getQueueQuery = new GetQueueQuery(queueRepository);
+  const listQueuesQuery = new ListQueuesQuery(queueRepository);
+  const listDeadLettersQuery = new ListDeadLettersQuery(deadLetterRepository, jobRepository);
+
+  const jobsController = new JobsController(
+    enqueueJobUseCase,
+    cancelJobUseCase,
+    replayJobUseCase,
+    getJobQuery,
+    listJobsQuery
+  );
+  const queuesController = new QueuesController(
+    createQueueUseCase,
+    updateQueueUseCase,
+    getQueueQuery,
+    listQueuesQuery
+  );
+  const deadLetterController = new DeadLetterController(listDeadLettersQuery);
+
+  const jobs: JobsContainer = {
+    jobRepository,
+    queueRepository,
+    idempotencyRepository,
+    attemptRepository,
+    deadLetterRepository,
+    queuePort,
+    uowFactory: jobsUowFactory,
+    enqueueJobUseCase,
+    cancelJobUseCase,
+    replayJobUseCase,
+    completeJobUseCase,
+    failJobUseCase,
+    extendLeaseUseCase,
+    createQueueUseCase,
+    updateQueueUseCase,
+    getJobQuery,
+    listJobsQuery,
+    getQueueQuery,
+    listQueuesQuery,
+    listDeadLettersQuery,
+    jobsController,
+    queuesController,
+    deadLetterController,
+  };
+
+  // 8. Auth & Identity Controllers
   const authController = new AuthController(
     signupCmd,
     loginCmd,
@@ -301,7 +468,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine
   );
 
-  // 8. Middlewares & Router
+  // 9. Middlewares & Router
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
   const router = new V1Router(
@@ -313,7 +480,10 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     apiKeysController,
     sessionAuth,
     apiKeyAuth,
-    storageAdminController
+    storageAdminController,
+    jobsController,
+    queuesController,
+    deadLetterController
   );
 
   return {
@@ -328,5 +498,6 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authenticateApiKey,
     authzPolicyEngine,
     storage,
+    jobs,
   };
 }

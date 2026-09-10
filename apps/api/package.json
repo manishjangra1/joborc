@@ -18,6 +18,7 @@
   "dependencies": {
     "@jobinn/config": "workspace:*",
     "@jobinn/domain-identity": "workspace:*",
+    "@jobinn/domain-jobs": "workspace:*",
     "@jobinn/domain-storage": "workspace:*",
     "@jobinn/contracts-jobs": "workspace:*",
     "@jobinn/contracts-identity": "workspace:*",
