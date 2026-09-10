@@ -6,6 +6,7 @@ import { Menu, X, ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
 import { LogoMark } from '@/components/ui/logo';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { cn } from '@/lib/utils';
 
 export function LandingNavbar() {
@@ -78,6 +79,8 @@ export function LandingNavbar() {
 
         {/* Right Action CTAs */}
         <div className="flex items-center gap-2.5">
+          <ThemeToggle className="border-border bg-surface shadow-sm" />
+
           <Link
             href={nav.cta.signIn.href}
             className="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated/60 rounded-[6px] transition-colors"
@@ -123,6 +126,10 @@ export function LandingNavbar() {
               </Link>
             ))}
             <hr className="border-border/60 my-2" />
+            <div className="flex items-center justify-between py-1">
+              <span className="text-xs font-medium text-fg-secondary">Interface Theme</span>
+              <ThemeToggle showLabel className="h-8 px-3" />
+            </div>
             <div className="flex flex-col gap-2 pt-1">
               <Link
                 href={nav.cta.signIn.href}

@@ -41,7 +41,11 @@ export interface Queue {
   health: QueueHealth;
   depth: number;
   processing: number;
+  delayed?: number;
   failed: number;
+  retrying?: number;
+  workersCount?: number;
+  avgRuntimeMs?: number;
   throughputPerMin: number;
   paused: boolean;
   description?: string;
@@ -57,6 +61,9 @@ export interface Worker {
   lastHeartbeatAt: string;
   version?: string;
   host?: string;
+  region?: string;
+  cpuUsage?: number;
+  memoryUsage?: number;
 }
 
 export interface ApiKey {
@@ -73,6 +80,11 @@ export interface MetricPoint {
   t: string;
   throughput: number;
   failures: number;
+  latencyP50?: number;
+  latencyP95?: number;
+  latencyP99?: number;
+  queueDepth?: number;
+  concurrency?: number;
 }
 
 export interface OverviewMetrics {
@@ -81,14 +93,31 @@ export interface OverviewMetrics {
   failures: number;
   workersOnline: number;
   avgRuntimeMs: number;
+  totalJobsToday?: number;
+  uptimePercentage?: number;
+  retryRate?: number;
+  p95LatencyMs?: number;
+  successRate?: number;
 }
+
+export type AlertCategory =
+  | 'queue'
+  | 'worker'
+  | 'api'
+  | 'scheduler'
+  | 'infrastructure'
+  | 'authentication';
 
 export interface AlertItem {
   id: string;
   severity: 'info' | 'warning' | 'danger';
+  category?: AlertCategory;
   title: string;
   message: string;
   createdAt: string;
+  acknowledged?: boolean;
+  affectedResource?: string;
+  rootCause?: string;
 }
 
 export interface Schedule {
@@ -99,14 +128,47 @@ export interface Schedule {
   jobType: string;
   enabled: boolean;
   nextRunAt: string;
+  lastRunStatus?: 'succeeded' | 'failed';
+}
+
+export interface WorkflowStep {
+  name: string;
+  status: 'succeeded' | 'running' | 'failed' | 'queued';
+  durationMs?: number;
 }
 
 export interface Workflow {
   id: string;
   name: string;
-  status: 'active' | 'draft' | 'paused';
+  status: 'active' | 'draft' | 'paused' | 'degraded';
   steps: number;
+  stepDetails?: WorkflowStep[];
   updatedAt: string;
+  runsToday?: number;
+  successRate?: number;
+  activeJobs?: number;
+}
+
+export interface Deployment {
+  id: string;
+  version: string;
+  commitHash: string;
+  commitMessage: string;
+  branch: string;
+  author: string;
+  deployedAt: string;
+  status: 'live' | 'canary' | 'rolling_back' | 'failed';
+  canaryPercentage?: number;
+  workersUpdated: number;
+  totalWorkers: number;
+}
+
+export interface ApiUsageMetric {
+  category: string;
+  requests24h: number;
+  errorRate: number;
+  avgLatencyMs: number;
+  trend: string;
 }
 
 export interface Integration {
@@ -132,3 +194,4 @@ export interface LogLine {
   source: string;
   createdAt: string;
 }
+

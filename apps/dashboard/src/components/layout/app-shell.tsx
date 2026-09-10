@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenuClick={() => setNavOpen(true)} />
         <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1500px]">{children}</div>
         </main>
       </div>
     </div>

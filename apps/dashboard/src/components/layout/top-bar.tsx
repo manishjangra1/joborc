@@ -3,6 +3,7 @@
 import { Menu, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { getMockSession } from '@/lib/session';
 
 interface TopBarProps {
@@ -34,6 +35,8 @@ export function TopBar({ onMenuClick }: TopBarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-3">
+        <ThemeToggle variant="outline" className="border-border" />
+
         <div className="hidden text-right sm:block">
           <p className="text-sm font-medium text-fg">{session.projectName}</p>
           <p className="text-xs text-fg-muted">{session.organizationName}</p>

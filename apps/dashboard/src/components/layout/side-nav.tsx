@@ -32,14 +32,14 @@ export function SideNav({ open, onClose }: SideNavProps) {
       />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col bg-sidebar text-sidebar-fg transition-transform lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col bg-sidebar text-sidebar-fg transition-transform lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-topbar items-center justify-between px-5">
+        <div className="flex h-topbar items-center justify-between px-4">
           <Link href="/app" className="flex items-center gap-2.5" onClick={onClose}>
-            <LogoMark size={28} />
-            <span className="text-base font-semibold tracking-tight text-fg">Jobinn</span>
+            <LogoMark size={26} />
+            <span className="text-base font-semibold tracking-tight text-sidebar-fg">Jobinn</span>
           </Link>
           <Button
             variant="ghost"
@@ -52,12 +52,12 @@ export function SideNav({ open, onClose }: SideNavProps) {
           </Button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 pb-6">
+        <nav className="flex-1 overflow-y-auto px-2.5 pb-6">
           {NAV_SECTIONS.map((section) => {
             const items = APP_NAV.filter((n) => n.section === section.id);
             return (
-              <div key={section.id} className="mb-5">
-                <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-wider text-fg-muted">
+              <div key={section.id} className="mb-4">
+                <p className="mb-1.5 px-2.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
                   {section.label}
                 </p>
                 <ul className="space-y-0.5">
@@ -70,14 +70,14 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           href={item.href}
                           onClick={onClose}
                           className={cn(
-                            'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                             active
-                              ? 'bg-sidebar-active text-fg'
+                              ? 'bg-sidebar-active text-fg font-semibold'
                               : 'text-sidebar-fg/80 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >
                           <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                          {item.label}
+                          <span className="truncate">{item.label}</span>
                         </Link>
                       </li>
                     );

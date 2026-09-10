@@ -17,7 +17,16 @@ export function LogoMark({ size = 24, className, ...props }: LogoMarkProps) {
       className={cn('shrink-0 select-none', className)}
       {...props}
     >
-      <rect x="12" y="12" width="104" height="104" rx="26" fill="#111111" />
+      <rect
+        x="12"
+        y="12"
+        width="104"
+        height="104"
+        rx="26"
+        fill="#111111"
+        stroke="rgba(217, 255, 63, 0.3)"
+        strokeWidth="3"
+      />
       <circle cx="42" cy="42" r="8" fill="#D9FF3F" />
       <path
         d="M42 42H72C84 42 92 50 92 62C92 74 84 82 72 82H54"
