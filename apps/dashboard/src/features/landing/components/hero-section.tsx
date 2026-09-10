@@ -33,15 +33,6 @@ export function HeroSection() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12 items-center">
           {/* LEFT COLUMN: Technical Copy & CTAs */}
           <div className="lg:col-span-6 space-y-6 text-left">
-            {/* Eyebrow badge */}
-            <div className="inline-flex items-center gap-2">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-fg-muted">
-                DEVELOPER INFRASTRUCTURE
-              </span>
-              <span className="text-border-strong">•</span>
-              <span className="text-[11px] font-mono text-fg-muted">v2.4 GA</span>
-            </div>
-
             {/* Main Headline */}
             <h1 className="font-sans text-4xl font-bold tracking-tight text-fg sm:text-5xl lg:text-[3.5rem] leading-[1.1]">
               The Operating System for{' '}

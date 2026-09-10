@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useTheme } from 'next-themes';
-import { Moon, Sun, Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
 import { LogoMark } from '@/components/ui/logo';
@@ -12,11 +11,8 @@ import { cn } from '@/lib/utils';
 export function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => {
       setScrolled(window.scrollY > 16);
     };
@@ -30,7 +26,7 @@ export function LandingNavbar() {
     { label: 'SDK', href: '#sdk' },
     { label: 'Architecture', href: '#architecture' },
     { label: 'Pricing', href: '#pricing' },
-    { label: 'Docs', href: '/app/docs' },
+    { label: 'FAQ', href: '#faq' },
   ];
 
   return (
@@ -68,32 +64,6 @@ export function LandingNavbar() {
 
         {/* Right Action Buttons */}
         <div className="flex items-center gap-3">
-          {/* GitHub link */}
-          <a
-            href="https://github.com/jobinn/jobinn"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex text-xs font-medium text-fg-secondary hover:text-fg transition-colors"
-          >
-            GitHub
-          </a>
-
-          {/* Theme Toggle */}
-          {mounted && (
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-surface text-fg-secondary hover:text-fg hover:bg-surface-elevated transition-colors"
-              aria-label="Toggle color theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-3.5 w-3.5" />
-              ) : (
-                <Moon className="h-3.5 w-3.5" />
-              )}
-            </button>
-          )}
-
           <Link
             href={LANDING_CONFIG.nav.cta.signIn.href}
             className="hidden sm:inline-flex text-xs font-medium text-fg-secondary hover:text-fg px-2 py-1 transition-colors"
@@ -138,14 +108,6 @@ export function LandingNavbar() {
                 {link.label}
               </Link>
             ))}
-            <a
-              href="https://github.com/jobinn/jobinn"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-fg-secondary hover:text-fg py-1"
-            >
-              GitHub
-            </a>
             <hr className="border-border my-1" />
             <div className="flex flex-col gap-2 pt-1">
               <Link
