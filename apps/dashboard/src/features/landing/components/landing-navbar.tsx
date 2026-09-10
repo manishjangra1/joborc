@@ -11,82 +11,96 @@ import { cn } from '@/lib/utils';
 export function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 12);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: 'Product', href: '#features' },
-    { label: 'Workflows', href: '#workflows' },
-    { label: 'SDK', href: '#sdk' },
-    { label: 'Architecture', href: '#architecture' },
-    { label: 'Pricing', href: '#pricing' },
-    { label: 'FAQ', href: '#faq' },
-  ];
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveHash(window.location.hash);
+    };
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const { brand, nav } = LANDING_CONFIG;
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full transition-colors duration-200 border-b',
+        'sticky top-0 z-50 w-full transition-all duration-300',
         scrolled
-          ? 'border-border bg-bg/90 backdrop-blur-md'
-          : 'border-border/40 bg-bg/60 backdrop-blur-sm'
+          ? 'border-b border-border/80 bg-bg/85 backdrop-blur-xl shadow-[0_1px_3px_0_rgba(0,0,0,0.02)]'
+          : 'border-b border-border/40 bg-bg/60 backdrop-blur-md'
       )}
     >
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-10">
-        {/* Brand Logo & Navigation Links */}
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 sm:px-8 lg:px-10">
+        {/* Brand Lockup */}
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <LogoMark size={26} />
-            <span className="text-sm font-bold tracking-tight text-fg">
-              {LANDING_CONFIG.brand.name}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group"
+          >
+            <LogoMark size={28} className="transition-transform group-hover:scale-[1.03]" />
+            <span className="font-sans text-base font-bold tracking-tight text-fg">
+              {brand.name}
             </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-fg-secondary">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="hover:text-fg transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="hidden lg:flex items-center gap-1">
+            {nav.links.map((link) => {
+              const isActive = activeHash === link.href;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={cn(
+                    'px-3 py-1.5 text-xs font-medium rounded-[6px] transition-all duration-150',
+                    isActive
+                      ? 'text-fg bg-surface-elevated font-semibold'
+                      : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated/70'
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
-        {/* Right Action Buttons */}
-        <div className="flex items-center gap-3">
+        {/* Right Action CTAs */}
+        <div className="flex items-center gap-2.5">
           <Link
-            href={LANDING_CONFIG.nav.cta.signIn.href}
-            className="hidden sm:inline-flex text-xs font-medium text-fg-secondary hover:text-fg px-2 py-1 transition-colors"
+            href={nav.cta.signIn.href}
+            className="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated/60 rounded-[6px] transition-colors"
           >
-            {LANDING_CONFIG.nav.cta.signIn.label}
+            {nav.cta.signIn.label}
           </Link>
 
           <Link
-            href={LANDING_CONFIG.nav.cta.startBuilding.href}
+            href={nav.cta.startBuilding.href}
             className={cn(
               buttonVariants({ variant: 'primary', size: 'sm' }),
-              'text-xs h-8 px-3'
+              'h-9 px-3.5 text-xs font-semibold shadow-sm group'
             )}
           >
-            <span>Start free</span>
-            <ArrowRight className="h-3 w-3" />
+            <span>{nav.cta.startBuilding.label}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
 
-          {/* Mobile menu trigger */}
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-surface text-fg md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-fg-secondary hover:text-fg hover:bg-surface-elevated transition-colors lg:hidden"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -94,33 +108,42 @@ export function LandingNavbar() {
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-surface px-6 py-5 md:hidden shadow-lg">
-          <nav className="flex flex-col gap-3 text-xs font-medium">
-            {navLinks.map((link) => (
+        <div className="border-b border-border bg-surface/95 backdrop-blur-xl px-6 py-5 lg:hidden shadow-lg animate-in slide-in-from-top-1 duration-200">
+          <nav className="flex flex-col gap-1.5">
+            {nav.links.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-fg-secondary hover:text-fg py-1"
+                className="px-3 py-2 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded-[6px] transition-colors"
               >
                 {link.label}
               </Link>
             ))}
-            <hr className="border-border my-1" />
+            <hr className="border-border/60 my-2" />
             <div className="flex flex-col gap-2 pt-1">
               <Link
-                href={LANDING_CONFIG.nav.cta.signIn.href}
-                className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'w-full justify-center')}
+                href={nav.cta.signIn.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  buttonVariants({ variant: 'secondary', size: 'sm' }),
+                  'w-full justify-center h-9 text-xs'
+                )}
               >
-                {LANDING_CONFIG.nav.cta.signIn.label}
+                {nav.cta.signIn.label}
               </Link>
               <Link
-                href={LANDING_CONFIG.nav.cta.startBuilding.href}
-                className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'w-full justify-center')}
+                href={nav.cta.startBuilding.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  buttonVariants({ variant: 'primary', size: 'sm' }),
+                  'w-full justify-center h-9 text-xs font-semibold'
+                )}
               >
-                Start free
+                <span>{nav.cta.startBuilding.label}</span>
+                <ArrowRight className="h-3.5 w-3.5 ml-1" />
               </Link>
             </div>
           </nav>
