@@ -136,7 +136,21 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
-  apps/cli: {}
+  apps/cli:
+    dependencies:
+      '@jobinn/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@jobinn/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
 
   apps/dashboard:
     dependencies:
@@ -904,14 +918,13 @@ importers:
         version: 5.9.3
 
   packages/sdk:
-    dependencies:
-      '@jobinn/contracts-jobs':
-        specifier: workspace:*
-        version: link:../contracts-jobs
     devDependencies:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

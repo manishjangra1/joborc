@@ -3,10 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "jobs": "./dist/main.js",
+    "jobinn": "./dist/main.js"
+  },
+  "main": "./dist/main.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "echo \"cli stub build ok\"",
+    "build": "tsc -b",
     "lint": "echo \"lint @jobinn/cli ok\"",
-    "typecheck": "echo \"typecheck @jobinn/cli ok\"",
-    "test": "echo \"test @jobinn/cli ok\""
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/tests/**/*.test.js"
+  },
+  "dependencies": {
+    "@jobinn/config": "workspace:*",
+    "@jobinn/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
   }
 }
