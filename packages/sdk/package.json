@@ -2,22 +2,35 @@
   "name": "@jobinn/sdk",
   "version": "0.1.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "import": "./dist/worker/index.js"
+    },
+    "./errors": {
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/sdk ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/sdk ok\""
-  },
-  "dependencies": {
-    "@jobinn/contracts-jobs": "workspace:*"
+    "test": "node --test dist/tests/**/*.test.js"
   },
   "devDependencies": {
     "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }
 }
