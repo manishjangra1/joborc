@@ -94,11 +94,11 @@ export function QueueAnalytics({ data, title = 'Queue & Execution Telemetry', cl
               <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gradThroughput" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="var(--jobinn-color-fg)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--jobinn-color-fg)" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="gradFailures" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.5} />
+                    <stop offset="5%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.2} />
                     <stop offset="95%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>

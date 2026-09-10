@@ -35,14 +35,10 @@ export function HealthHero({ metrics, queues = [], className }: HealthHeroProps)
         className,
       )}
     >
-      {/* Subtle background ambient highlight */}
+      {/* Subtle calm ambient indicator */}
       <div
-        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl opacity-30"
-        style={{
-          backgroundColor: isHealthy
-            ? 'var(--jobinn-color-brand)'
-            : 'var(--jobinn-color-warning)',
-        }}
+        className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full blur-2xl opacity-5 bg-success"
+        aria-hidden="true"
       />
 
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

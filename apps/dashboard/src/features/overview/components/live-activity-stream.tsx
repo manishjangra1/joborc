@@ -338,7 +338,7 @@ export function LiveActivityStream({
                       <div
                         className={cn(
                           'h-full rounded-full transition-all',
-                          cpu > 80 ? 'bg-danger' : cpu > 60 ? 'bg-warning' : 'bg-brand',
+                          cpu > 80 ? 'bg-danger' : cpu > 60 ? 'bg-warning' : 'bg-success',
                         )}
                         style={{ width: `${cpu}%` }}
                       />

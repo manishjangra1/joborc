@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { cn } from '@/lib/utils';
 import { getMockSession } from '@/lib/session';
 
@@ -144,8 +143,6 @@ export function OperationalHeader({
 
         {/* Operational Quick Actions */}
         <div className="flex items-center gap-2">
-          <ThemeToggle className="h-8 w-8" />
-
           <Button
             variant="outline"
             size="sm"
@@ -176,7 +173,7 @@ export function OperationalHeader({
 
           <Link
             href="/app/queues"
-            className={cn(buttonVariants({ variant: 'accent', size: 'sm' }), 'h-8 text-xs gap-1.5 font-medium')}
+            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'h-8 text-xs gap-1.5 font-medium')}
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Queue</span>

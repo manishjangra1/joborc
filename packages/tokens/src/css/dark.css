@@ -35,7 +35,7 @@
   --jobinn-color-sidebar: var(--jobinn-color-ash-900);
   --jobinn-color-sidebar-fg: #F8F8F8;
   --jobinn-color-sidebar-hover: var(--jobinn-color-ash-700);
-  --jobinn-color-sidebar-active: var(--jobinn-color-brand);
+  --jobinn-color-sidebar-active: var(--jobinn-color-ash-700);
 
   --jobinn-color-success: var(--jobinn-color-success-400);
   --jobinn-color-success-fg: var(--jobinn-color-success-100);

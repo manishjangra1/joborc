@@ -72,8 +72,8 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           className={cn(
                             'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                             active
-                              ? 'bg-sidebar-active text-fg font-semibold'
-                              : 'text-sidebar-fg/80 hover:bg-sidebar-hover hover:text-sidebar-fg',
+                              ? 'bg-sidebar-active text-sidebar-fg font-semibold relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-sm before:bg-brand'
+                              : 'text-sidebar-fg/70 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >
                           <Icon className="h-4 w-4 shrink-0" aria-hidden />
