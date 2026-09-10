@@ -158,20 +158,20 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             type="submit"
             disabled={formStatus !== 'idle'}
             className={cn(
-              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-[#111111] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-150',
-              'hover:bg-[#1B1B1B] active:scale-[0.99] cursor-pointer',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1',
+              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-fg px-4 py-2.5 text-xs font-semibold text-surface shadow-sm transition-all duration-150',
+              'hover:opacity-90 active:scale-[0.99] cursor-pointer',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1',
               'disabled:pointer-events-none disabled:opacity-80'
             )}
           >
             {formStatus === 'loading' ? (
-              <span className="flex items-center gap-2 font-sans font-medium text-white/90">
+              <span className="flex items-center gap-2 font-sans font-medium text-surface/90">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>{config.submittingButton}</span>
               </span>
             ) : formStatus === 'success' ? (
-              <span className="flex items-center gap-2 font-sans font-medium text-white">
-                <Check className="h-3.5 w-3.5 text-white animate-in zoom-in-50 duration-200" />
+              <span className="flex items-center gap-2 font-sans font-medium text-surface">
+                <Check className="h-3.5 w-3.5 text-surface animate-in zoom-in-50 duration-200" />
                 <span>{config.successMessage}</span>
               </span>
             ) : (
@@ -260,20 +260,20 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             type="submit"
             disabled={formStatus !== 'idle'}
             className={cn(
-              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-[#111111] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-150',
-              'hover:bg-[#1B1B1B] active:scale-[0.99] cursor-pointer',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1',
+              'group relative flex h-[44px] w-full items-center justify-center rounded-[10px] bg-fg px-4 py-2.5 text-xs font-semibold text-surface shadow-sm transition-all duration-150',
+              'hover:opacity-90 active:scale-[0.99] cursor-pointer',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1',
               'disabled:pointer-events-none disabled:opacity-80'
             )}
           >
             {formStatus === 'loading' ? (
-              <span className="flex items-center gap-2 font-sans font-medium text-white/90">
+              <span className="flex items-center gap-2 font-sans font-medium text-surface/90">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>{config.submittingButton}</span>
               </span>
             ) : formStatus === 'success' ? (
-              <span className="flex items-center gap-2 font-sans font-medium text-white">
-                <Check className="h-3.5 w-3.5 text-white animate-in zoom-in-50 duration-200" />
+              <span className="flex items-center gap-2 font-sans font-medium text-surface">
+                <Check className="h-3.5 w-3.5 text-surface animate-in zoom-in-50 duration-200" />
                 <span>{config.successMessage}</span>
               </span>
             ) : (
