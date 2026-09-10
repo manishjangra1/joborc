@@ -3,10 +3,31 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "echo \"dashboard stub build ok\"",
+    "build": "tsc -b",
     "lint": "echo \"lint @jobinn/dashboard ok\"",
-    "typecheck": "echo \"typecheck @jobinn/dashboard ok\"",
-    "test": "echo \"test @jobinn/dashboard ok\""
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@jobinn/tokens": "workspace:*",
+    "@jobinn/ui": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@jobinn/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
   }
 }
