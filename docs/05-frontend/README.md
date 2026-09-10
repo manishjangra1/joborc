@@ -161,6 +161,8 @@ Matches [`pages/00-index.md`](./pages/00-index.md) §19.
 | Cut screens | Workflows, builder, alerts, logs explorer, audit — **no SideNav / build order** until backend | P6-00 §6.1b |
 | Integrations → Webhooks | `/app/webhooks` bound to webhook-endpoints + notification-preferences | P6-21 |
 
+**Local operate smoke (empty lists vs unbuilt):** [`local-operate-smoke.md`](./local-operate-smoke.md) — seed script `infra/scripts/dev-seed-enqueue.sh`.
+
 ---
 
 ## 7. Implementation rule — Docs before code

@@ -54,6 +54,7 @@ export const webhooksCopy = {
   actions: {
     refresh: 'Refresh',
     addEndpoint: 'Add endpoint',
+    edit: 'Edit',
   },
   preferences: {
     title: 'Notification preferences',
@@ -79,6 +80,7 @@ export const webhooksCopy = {
   },
   dialog: {
     title: 'Add webhook endpoint',
+    editTitle: 'Edit webhook endpoint',
     urlLabel: 'URL',
     urlPlaceholder: 'https://example.com/webhooks/jobinn',
     descriptionLabel: 'Description',
@@ -87,6 +89,7 @@ export const webhooksCopy = {
     filtersPlaceholder: 'job.failed, invoice.finalized',
     cancel: 'Cancel',
     submit: 'Create',
+    save: 'Save',
   },
   prefs: [
     { key: 'emailSpendLimit' as const, label: 'Spend limit alerts' },
@@ -104,10 +107,17 @@ export const schedulesCopy = {
   actions: {
     refresh: 'Refresh',
     create: 'Create schedule',
+    edit: 'Edit',
+    pause: 'Pause',
+    resume: 'Resume',
   },
   empty: {
     title: 'No schedules',
     description: 'Create a cron schedule to enqueue recurring jobs.',
+  },
+  detail: {
+    title: 'Schedule',
+    description: 'Edit fields, pause or resume, and inspect recent runs.',
   },
   runs: {
     title: 'Runs',
@@ -116,6 +126,7 @@ export const schedulesCopy = {
   },
   dialog: {
     title: 'Create schedule',
+    editTitle: 'Edit schedule',
     nameLabel: 'Name',
     namePlaceholder: 'daily-digest',
     cronLabel: 'Cron expression',
@@ -126,6 +137,7 @@ export const schedulesCopy = {
     jobTypePlaceholder: 'scheduled.job',
     cancel: 'Cancel',
     submit: 'Create',
+    save: 'Save',
   },
 } as const;
 

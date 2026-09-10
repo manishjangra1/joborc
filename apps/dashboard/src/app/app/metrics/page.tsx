@@ -129,6 +129,45 @@ export default function MetricsPage() {
       const rows = await metricsApi.listExports(orgId!);
       return rows as ExportRow[];
     },
+    refetchInterval: (query) => {
+      const rows = query.state.data as ExportRow[] | undefined;
+      if (!rows?.length) return false;
+      const pending = rows.some((r) => {
+        const s = (r.status || '').toLowerCase();
+        return s === 'pending' || s === 'running' || s === 'processing';
+      });
+      return pending ? 3000 : false;
+    },
+  });
+
+  // Poll individual pending exports so downloadUrl appears without a full refresh.
+  const pendingExportIds = useMemo(
+    () =>
+      (exportsQuery.data ?? [])
+        .filter((r) => {
+          const s = (r.status || '').toLowerCase();
+          return s === 'pending' || s === 'running' || s === 'processing';
+        })
+        .map((r) => r.id),
+    [exportsQuery.data],
+  );
+
+  useQuery({
+    queryKey: ['metrics-exports-poll', orgId, pendingExportIds],
+    enabled: Boolean(orgId && pendingExportIds.length > 0),
+    queryFn: async () => {
+      await Promise.all(
+        pendingExportIds.map(async (exportId) => {
+          const latest = (await metricsApi.getExport(orgId!, exportId)) as ExportRow;
+          queryClient.setQueryData(['metrics-exports', orgId], (prev: ExportRow[] | undefined) => {
+            if (!prev) return prev;
+            return prev.map((row) => (row.id === exportId ? { ...row, ...latest } : row));
+          });
+        }),
+      );
+      return pendingExportIds;
+    },
+    refetchInterval: pendingExportIds.length > 0 ? 3000 : false,
   });
 
   const startExportMutation = useMutation({

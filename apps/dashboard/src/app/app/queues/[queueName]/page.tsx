@@ -215,7 +215,7 @@ export default function QueueDetailPage({
               </Button>
             </div>
           ) : (
-            <JobsTable jobs={jobs} />
+            <JobsTable jobs={jobs} orgId={orgId!} projectId={projectId!} />
           )}
         </CardContent>
       </Card>

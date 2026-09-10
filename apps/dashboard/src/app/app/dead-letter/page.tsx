@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
-import { RefreshCw, Trash2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -17,15 +17,17 @@ import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { operateCopy } from '@/config/operate';
-import { deadLetterApi } from '@/lib/api';
+import { deadLetterApi, jobsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime, truncateId } from '@/lib/format';
 import { errorMessage, mapDeadLetterJob } from '@/lib/mappers';
+import { cn } from '@/lib/utils';
 
 export default function DeadLetterPage() {
   const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
+  const queryClient = useQueryClient();
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
   const enabled = Boolean(orgId && projectId);
@@ -42,6 +44,31 @@ export default function DeadLetterPage() {
     },
     enabled,
   });
+
+  const replayMutation = useMutation({
+    mutationFn: (jobId: string) => jobsApi.replay(jobId, { orgId: orgId!, projectId: projectId! }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['dead-letter', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (jobId: string) => jobsApi.cancel(jobId, { orgId: orgId!, projectId: projectId! }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['dead-letter', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+    },
+  });
+
+  const busyId =
+    replayMutation.isPending
+      ? replayMutation.variables
+      : cancelMutation.isPending
+        ? cancelMutation.variables
+        : undefined;
+
+  const actionError = replayMutation.error || cancelMutation.error;
 
   if (tenantLoading) {
     return (
@@ -102,7 +129,10 @@ export default function DeadLetterPage() {
         />
       ) : (
         <Card>
-          <CardContent className="p-0 pt-0">
+          <CardContent className="space-y-2 p-0 pt-0">
+            {actionError ? (
+              <p className="px-5 pt-3 text-sm text-danger">{errorMessage(actionError)}</p>
+            ) : null}
             <Table>
               <TableHeader>
                 <TableRow>
@@ -111,32 +141,73 @@ export default function DeadLetterPage() {
                   <TableHead>{operateCopy.deadLetter.columns.reason}</TableHead>
                   <TableHead>{operateCopy.deadLetter.columns.attempts}</TableHead>
                   <TableHead>{operateCopy.deadLetter.columns.deadLettered}</TableHead>
+                  <TableHead className="text-right">
+                    {operateCopy.deadLetter.columns.actions}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>
-                      <Link
-                        href={`/app/jobs/${encodeURIComponent(item.jobId)}`}
-                        className="font-mono text-xs text-fg hover:underline"
-                      >
-                        {truncateId(item.jobId)}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="font-medium text-fg">{item.jobType ?? '—'}</TableCell>
-                    <TableCell>
-                      <p className="text-sm text-fg">{item.reasonCode}</p>
-                      {item.reasonDetail ? (
-                        <p className="text-xs text-fg-muted">{item.reasonDetail}</p>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>{item.attemptCount ?? '—'}</TableCell>
-                    <TableCell className="text-fg-muted">
-                      {item.deadLetteredAt ? formatRelativeTime(item.deadLetteredAt) : '—'}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {rows.map((item) => {
+                  const busy = busyId === item.jobId;
+                  return (
+                    <TableRow key={item.id}>
+                      <TableCell>
+                        <Link
+                          href={`/app/jobs/${encodeURIComponent(item.jobId)}`}
+                          className="font-mono text-xs text-fg hover:underline"
+                        >
+                          {truncateId(item.jobId)}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="font-medium text-fg">{item.jobType ?? '—'}</TableCell>
+                      <TableCell>
+                        <p className="text-sm text-fg">{item.reasonCode}</p>
+                        {item.reasonDetail ? (
+                          <p className="text-xs text-fg-muted">{item.reasonDetail}</p>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>{item.attemptCount ?? '—'}</TableCell>
+                      <TableCell className="text-fg-muted">
+                        {item.deadLetteredAt ? formatRelativeTime(item.deadLetteredAt) : '—'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Link
+                            href={`/app/jobs/${encodeURIComponent(item.jobId)}`}
+                            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
+                          >
+                            {operateCopy.common.open}
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={busy}
+                            onClick={() => replayMutation.mutate(item.jobId)}
+                          >
+                            {busy && replayMutation.variables === item.jobId ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              operateCopy.common.replay
+                            )}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-danger"
+                            disabled={busy}
+                            onClick={() => cancelMutation.mutate(item.jobId)}
+                          >
+                            {busy && cancelMutation.variables === item.jobId ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              operateCopy.common.cancel
+                            )}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>

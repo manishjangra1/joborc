@@ -21,7 +21,7 @@ import { webhooksCopy } from '@/config/observe-manage';
 import { ApiError, notificationsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import { Check, Copy, Loader2, Plus, RefreshCw, Webhook } from 'lucide-react';
+import { Check, Copy, Loader2, Pencil, Plus, RefreshCw, Webhook } from 'lucide-react';
 
 type Prefs = {
   emailSpendLimit?: boolean;
@@ -58,6 +58,8 @@ export default function WebhooksPage() {
 
   const [selectedEndpointId, setSelectedEndpointId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [secretShown, setSecretShown] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -130,6 +132,31 @@ export default function WebhooksPage() {
     },
     onError: (err: unknown) => {
       setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create endpoint');
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      if (!orgId || !editingId) throw new ApiError('Endpoint is required', 400);
+      const filters = form.eventFilters
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return notificationsApi.updateEndpoint(orgId, editingId, {
+        url: form.url.trim(),
+        description: form.description.trim() || undefined,
+        eventFilters: filters.length > 0 ? filters : undefined,
+      });
+    },
+    onSuccess: () => {
+      setEditOpen(false);
+      setEditingId(null);
+      setFormError(null);
+      setForm({ url: '', description: '', eventFilters: '' });
+      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+    },
+    onError: (err: unknown) => {
+      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to update endpoint');
     },
   });
 
@@ -215,7 +242,15 @@ export default function WebhooksPage() {
             <RefreshCw className="h-3.5 w-3.5" />
             {webhooksCopy.actions.refresh}
           </Button>
-          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setForm({ url: '', description: '', eventFilters: '' });
+              setFormError(null);
+              setCreateOpen(true);
+            }}
+          >
             <Plus className="h-3.5 w-3.5" />
             {webhooksCopy.actions.addEndpoint}
           </Button>
@@ -339,6 +374,25 @@ export default function WebhooksPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingId(endpoint.id);
+                                setForm({
+                                  url: endpoint.url,
+                                  description: endpoint.description || '',
+                                  eventFilters: (endpoint.eventFilters || []).join(', '),
+                                });
+                                setFormError(null);
+                                setEditOpen(true);
+                                setSelectedEndpointId(endpoint.id);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              {webhooksCopy.actions.edit}
+                            </Button>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -472,6 +526,76 @@ export default function WebhooksPage() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 webhooksCopy.dialog.submit
+              )}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3 p-1">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {webhooksCopy.dialog.urlLabel}
+            </label>
+            <Input
+              value={form.url}
+              onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+              placeholder={webhooksCopy.dialog.urlPlaceholder}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {webhooksCopy.dialog.descriptionLabel}
+            </label>
+            <Input
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              placeholder={webhooksCopy.dialog.descriptionPlaceholder}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {webhooksCopy.dialog.filtersLabel}
+            </label>
+            <Input
+              value={form.eventFilters}
+              onChange={(e) => setForm((f) => ({ ...f, eventFilters: e.target.value }))}
+              placeholder={webhooksCopy.dialog.filtersPlaceholder}
+            />
+          </div>
+          {formError ? <p className="text-xs text-danger">{formError}</p> : null}
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={editOpen}
+        onClose={() => {
+          if (!updateMutation.isPending) {
+            setEditOpen(false);
+            setEditingId(null);
+            setFormError(null);
+          }
+        }}
+        title={webhooksCopy.dialog.editTitle}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setEditOpen(false)}
+              disabled={updateMutation.isPending}
+            >
+              {webhooksCopy.dialog.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={updateMutation.isPending || !form.url.trim()}
+              onClick={() => updateMutation.mutate()}
+            >
+              {updateMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                webhooksCopy.dialog.save
               )}
             </Button>
           </div>

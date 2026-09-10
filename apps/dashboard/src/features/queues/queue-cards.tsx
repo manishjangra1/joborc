@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Layers, Loader2, Pause, Play } from 'lucide-react';
+import { Layers, Loader2, Pause, Play, Plus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
@@ -16,9 +16,10 @@ interface QueueCardsProps {
   queues: Queue[];
   orgId: string;
   projectId: string;
+  onCreate?: () => void;
 }
 
-export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
+export function QueueCards({ queues, orgId, projectId, onCreate }: QueueCardsProps) {
   const queryClient = useQueryClient();
 
   const pauseMutation = useMutation({
@@ -43,6 +44,14 @@ export function QueueCards({ queues, orgId, projectId }: QueueCardsProps) {
         icon={<Layers className="h-8 w-8" />}
         title={operateCopy.queues.emptyTitle}
         description={operateCopy.queues.emptyDescription}
+        action={
+          onCreate ? (
+            <Button variant="primary" size="sm" onClick={onCreate}>
+              <Plus className="h-3.5 w-3.5" />
+              {operateCopy.queues.create}
+            </Button>
+          ) : undefined
+        }
       />
     );
   }

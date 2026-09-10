@@ -17,6 +17,28 @@ export const teamCopy = {
     title: 'Active organization',
     description: 'Workspace that owns projects, members, and invitations.',
     slugLabel: 'Slug',
+    edit: 'Edit organization',
+    delete: 'Delete organization',
+    deleteConfirm:
+      'Delete this organization? Projects, members, and related data will be removed. This cannot be undone.',
+  },
+  orgDialog: {
+    title: 'Edit organization',
+    nameLabel: 'Name',
+    slugLabel: 'Slug',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  inviteAccept: {
+    title: 'Accept invitation',
+    description: 'Join the organization using your invitation token.',
+    missingToken: 'This link is missing an invitation token.',
+    success: 'Invitation accepted. You can now open the dashboard.',
+    submitting: 'Accepting…',
+    submit: 'Accept invitation',
+    goDashboard: 'Open dashboard',
+    loginHint: 'Sign in to accept this invitation.',
+    login: 'Sign in',
   },
   projects: {
     title: 'Projects',

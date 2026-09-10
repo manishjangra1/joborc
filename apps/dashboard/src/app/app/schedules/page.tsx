@@ -20,7 +20,7 @@ import { schedulesCopy } from '@/config/observe-manage';
 import { ApiError, schedulesApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
-import { CalendarClock, Loader2, Plus, RefreshCw } from 'lucide-react';
+import { CalendarClock, Loader2, Pencil, Plus, RefreshCw } from 'lucide-react';
 
 type ScheduleRow = {
   id: string;
@@ -44,6 +44,20 @@ type ScheduleRunRow = {
   errorMessage?: string | null;
 };
 
+type ScheduleForm = {
+  name: string;
+  cronExpression: string;
+  queue: string;
+  jobType: string;
+};
+
+const emptyForm = (): ScheduleForm => ({
+  name: '',
+  cronExpression: '0 * * * *',
+  queue: 'default',
+  jobType: 'scheduled.job',
+});
+
 function isActive(status?: string) {
   return (status || '').toLowerCase() === 'active';
 }
@@ -55,15 +69,11 @@ export default function SchedulesPage() {
   const projectId = activeProject?.id;
   const tenant = orgId && projectId ? { orgId, projectId } : null;
 
-  const [createOpen, setCreateOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    name: '',
-    cronExpression: '0 * * * *',
-    queue: 'default',
-    jobType: 'scheduled.job',
-  });
+  const [form, setForm] = useState<ScheduleForm>(emptyForm);
 
   const schedulesQuery = useQuery({
     queryKey: ['schedules', orgId, projectId],
@@ -79,6 +89,8 @@ export default function SchedulesPage() {
     if (selectedId && schedules.some((s) => s.id === selectedId)) return selectedId;
     return schedules[0]?.id ?? null;
   }, [selectedId, schedules]);
+
+  const selectedSchedule = schedules.find((s) => s.id === effectiveSelectedId) ?? null;
 
   const runsQuery = useQuery({
     queryKey: ['schedule-runs', orgId, projectId, effectiveSelectedId],
@@ -105,13 +117,35 @@ export default function SchedulesPage() {
       });
     },
     onSuccess: () => {
-      setCreateOpen(false);
+      setDialogMode(null);
       setFormError(null);
-      setForm({ name: '', cronExpression: '0 * * * *', queue: 'default', jobType: 'scheduled.job' });
+      setForm(emptyForm());
       void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
     },
     onError: (err: unknown) => {
       setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create schedule');
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenant || !editingId) throw new ApiError('Schedule is required', 400);
+      return schedulesApi.update(editingId, tenant, {
+        name: form.name.trim(),
+        cronExpression: form.cronExpression.trim(),
+        queue: form.queue.trim() || 'default',
+        jobType: form.jobType.trim(),
+      });
+    },
+    onSuccess: () => {
+      setDialogMode(null);
+      setEditingId(null);
+      setFormError(null);
+      setForm(emptyForm());
+      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+    },
+    onError: (err: unknown) => {
+      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to update schedule');
     },
   });
 
@@ -125,6 +159,28 @@ export default function SchedulesPage() {
       void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
     },
   });
+
+  const openCreate = () => {
+    setForm(emptyForm());
+    setFormError(null);
+    setEditingId(null);
+    setDialogMode('create');
+  };
+
+  const openEdit = (schedule: ScheduleRow) => {
+    setForm({
+      name: schedule.name || '',
+      cronExpression: schedule.cronExpression || '0 * * * *',
+      queue: schedule.queue || 'default',
+      jobType: schedule.jobType || 'scheduled.job',
+    });
+    setFormError(null);
+    setEditingId(schedule.id);
+    setSelectedId(schedule.id);
+    setDialogMode('edit');
+  };
+
+  const dialogPending = createMutation.isPending || updateMutation.isPending;
 
   if (tenantLoading) {
     return (
@@ -165,7 +221,7 @@ export default function SchedulesPage() {
             />
             {schedulesCopy.actions.refresh}
           </Button>
-          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+          <Button variant="primary" size="sm" onClick={openCreate}>
             <Plus className="h-3.5 w-3.5" />
             {schedulesCopy.actions.create}
           </Button>
@@ -195,7 +251,7 @@ export default function SchedulesPage() {
           title={schedulesCopy.empty.title}
           description={schedulesCopy.empty.description}
           action={
-            <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" size="sm" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" />
               {schedulesCopy.actions.create}
             </Button>
@@ -260,14 +316,65 @@ export default function SchedulesPage() {
 
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>{schedulesCopy.runs.title}</CardTitle>
-              <CardDescription>
-                {effectiveSelectedId
-                  ? `Schedule ${effectiveSelectedId}`
-                  : schedulesCopy.runs.descriptionSelect}
-              </CardDescription>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <CardTitle>{schedulesCopy.detail.title}</CardTitle>
+                  <CardDescription>
+                    {selectedSchedule
+                      ? selectedSchedule.name
+                      : schedulesCopy.runs.descriptionSelect}
+                  </CardDescription>
+                </div>
+                {selectedSchedule ? (
+                  <div className="flex shrink-0 gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEdit(selectedSchedule)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      {schedulesCopy.actions.edit}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={toggleMutation.isPending}
+                      onClick={() => toggleMutation.mutate(selectedSchedule)}
+                    >
+                      {isActive(selectedSchedule.status)
+                        ? schedulesCopy.actions.pause
+                        : schedulesCopy.actions.resume}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
             </CardHeader>
-            <CardContent className="p-0 pt-0">
+            <CardContent className="space-y-4 p-0 pt-0">
+              {selectedSchedule ? (
+                <div className="space-y-1 border-b border-border px-5 pb-4 text-xs text-fg-secondary">
+                  <p>
+                    Cron:{' '}
+                    <span className="font-mono text-fg">
+                      {selectedSchedule.cronExpression || '—'}
+                    </span>
+                  </p>
+                  <p>
+                    Queue:{' '}
+                    <span className="font-mono text-fg">
+                      {selectedSchedule.queue || 'default'}
+                    </span>
+                  </p>
+                  <p>
+                    Job type:{' '}
+                    <span className="font-mono text-fg">
+                      {selectedSchedule.jobType || '—'}
+                    </span>
+                  </p>
+                </div>
+              ) : null}
+              <div className="px-5 pb-2">
+                <p className="text-sm font-medium text-fg">{schedulesCopy.runs.title}</p>
+              </div>
               {runsQuery.isLoading ? (
                 <div className="flex h-40 items-center justify-center">
                   <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
@@ -314,21 +421,24 @@ export default function SchedulesPage() {
       )}
 
       <Dialog
-        open={createOpen}
+        open={dialogMode !== null}
         onClose={() => {
-          if (!createMutation.isPending) {
-            setCreateOpen(false);
+          if (!dialogPending) {
+            setDialogMode(null);
+            setEditingId(null);
             setFormError(null);
           }
         }}
-        title={schedulesCopy.dialog.title}
+        title={
+          dialogMode === 'edit' ? schedulesCopy.dialog.editTitle : schedulesCopy.dialog.title
+        }
         footer={
           <div className="flex justify-end gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setCreateOpen(false)}
-              disabled={createMutation.isPending}
+              onClick={() => setDialogMode(null)}
+              disabled={dialogPending}
             >
               {schedulesCopy.dialog.cancel}
             </Button>
@@ -336,15 +446,19 @@ export default function SchedulesPage() {
               variant="primary"
               size="sm"
               disabled={
-                createMutation.isPending ||
+                dialogPending ||
                 !form.name.trim() ||
                 !form.cronExpression.trim() ||
                 !form.jobType.trim()
               }
-              onClick={() => createMutation.mutate()}
+              onClick={() =>
+                dialogMode === 'edit' ? updateMutation.mutate() : createMutation.mutate()
+              }
             >
-              {createMutation.isPending ? (
+              {dialogPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : dialogMode === 'edit' ? (
+                schedulesCopy.dialog.save
               ) : (
                 schedulesCopy.dialog.submit
               )}

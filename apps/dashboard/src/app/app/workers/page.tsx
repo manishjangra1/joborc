@@ -88,6 +88,11 @@ export default function WorkersPage() {
           icon={<Server className="h-8 w-8" />}
           title={operateCopy.workers.emptyTitle}
           description={operateCopy.workers.emptyDescription}
+          action={
+            <pre className="max-w-lg overflow-x-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-2 text-left font-mono text-[11px] leading-relaxed text-fg-secondary">
+              {operateCopy.workers.emptyHint}
+            </pre>
+          }
         />
       ) : (
         <Card>

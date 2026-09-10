@@ -23,7 +23,7 @@ import { ApiError, orgsApi } from '@/lib/api';
 import { formatRelativeTime } from '@/lib/format';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
 import { ManageProjectsModal } from '@/components/modals/manage-projects-modal';
-import { Building2, FolderGit2, Loader2, Plus, Settings, Users } from 'lucide-react';
+import { Building2, FolderGit2, Loader2, Pencil, Plus, Settings, Users } from 'lucide-react';
 
 type Member = {
   id?: string;
@@ -47,13 +47,8 @@ function memberUserId(m: Member) {
 }
 
 export default function OrganizationsPage() {
-  const {
-    activeOrg,
-    projects,
-    activeProjectId,
-    setActiveProjectId,
-    isLoading: tenantLoading,
-  } = useTenant();
+  const { user, activeOrg, projects, activeProjectId, setActiveProjectId, isLoading: tenantLoading, refresh } =
+    useTenant();
   const queryClient = useQueryClient();
   const orgId = activeOrg?.id;
 
@@ -63,6 +58,9 @@ export default function OrganizationsPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<'owner' | 'member'>('member');
   const [inviteError, setInviteError] = useState<string | null>(null);
+  const [editOrgOpen, setEditOrgOpen] = useState(false);
+  const [orgForm, setOrgForm] = useState({ name: '', slug: '' });
+  const [orgFormError, setOrgFormError] = useState<string | null>(null);
 
   const membersQuery = useQuery({
     queryKey: ['org-members', orgId],
@@ -133,6 +131,34 @@ export default function OrganizationsPage() {
     },
   });
 
+  const updateOrgMutation = useMutation({
+    mutationFn: async () => {
+      if (!orgId) throw new ApiError('Organization is required', 400);
+      return orgsApi.update(orgId, {
+        name: orgForm.name.trim(),
+        slug: orgForm.slug.trim() || undefined,
+      });
+    },
+    onSuccess: async () => {
+      setEditOrgOpen(false);
+      setOrgFormError(null);
+      await refresh();
+    },
+    onError: (err: unknown) => {
+      setOrgFormError(err instanceof ApiError ? err.userMessage : 'Failed to update organization');
+    },
+  });
+
+  const deleteOrgMutation = useMutation({
+    mutationFn: async () => {
+      if (!orgId) throw new ApiError('Organization is required', 400);
+      return orgsApi.delete(orgId);
+    },
+    onSuccess: async () => {
+      await refresh();
+    },
+  });
+
   if (tenantLoading) {
     return (
       <div className="flex h-96 items-center justify-center">
@@ -153,6 +179,14 @@ export default function OrganizationsPage() {
 
   const members = membersQuery.data ?? [];
   const invitations = invitationsQuery.data ?? [];
+  const isOwner =
+    (activeOrg?.role || '').toLowerCase() === 'owner' ||
+    members.some(
+      (m) =>
+        (m.role || '').toLowerCase() === 'owner' &&
+        (memberUserId(m) === user?.id ||
+          (m.email || m.user?.email || '').toLowerCase() === (user?.email || '').toLowerCase()),
+    );
 
   return (
     <PageFrame
@@ -194,9 +228,45 @@ export default function OrganizationsPage() {
                 </p>
               </div>
             </div>
-            <Badge variant="muted" className="self-start font-mono text-xs sm:self-center">
-              {activeOrg?.id}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <Badge variant="muted" className="font-mono text-xs">
+                {activeOrg?.id}
+              </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setOrgForm({
+                    name: activeOrg?.name || '',
+                    slug: activeOrg?.slug || '',
+                  });
+                  setOrgFormError(null);
+                  setEditOrgOpen(true);
+                }}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {teamCopy.organization.edit}
+              </Button>
+              {isOwner ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger"
+                  disabled={deleteOrgMutation.isPending}
+                  onClick={() => {
+                    if (confirm(teamCopy.organization.deleteConfirm)) {
+                      deleteOrgMutation.mutate();
+                    }
+                  }}
+                >
+                  {deleteOrgMutation.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    teamCopy.organization.delete
+                  )}
+                </Button>
+              ) : null}
+            </div>
           </CardContent>
         </Card>
 
@@ -508,6 +578,64 @@ export default function OrganizationsPage() {
             />
           </div>
           {inviteError ? <p className="text-xs text-danger">{inviteError}</p> : null}
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={editOrgOpen}
+        onClose={() => {
+          if (!updateOrgMutation.isPending) {
+            setEditOrgOpen(false);
+            setOrgFormError(null);
+          }
+        }}
+        title={teamCopy.orgDialog.title}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setEditOrgOpen(false)}
+              disabled={updateOrgMutation.isPending}
+            >
+              {teamCopy.orgDialog.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={updateOrgMutation.isPending || !orgForm.name.trim()}
+              onClick={() => updateOrgMutation.mutate()}
+            >
+              {updateOrgMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                teamCopy.orgDialog.save
+              )}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3 p-1">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {teamCopy.orgDialog.nameLabel}
+            </label>
+            <Input
+              value={orgForm.name}
+              onChange={(e) => setOrgForm((f) => ({ ...f, name: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-fg">
+              {teamCopy.orgDialog.slugLabel}
+            </label>
+            <Input
+              value={orgForm.slug}
+              onChange={(e) => setOrgForm((f) => ({ ...f, slug: e.target.value }))}
+              className="font-mono"
+            />
+          </div>
+          {orgFormError ? <p className="text-xs text-danger">{orgFormError}</p> : null}
         </div>
       </Dialog>
     </PageFrame>

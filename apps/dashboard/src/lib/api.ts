@@ -162,6 +162,14 @@ export const orgsApi = {
       body: JSON.stringify(data),
     }),
   get: (orgId: string) => apiFetch<unknown>(`/organizations/${orgId}`, { orgId }),
+  update: (orgId: string, data: { name?: string; slug?: string }) =>
+    apiFetch<{ id: string; name: string; slug: string }>(`/organizations/${orgId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+      orgId,
+    }),
+  delete: (orgId: string) =>
+    apiFetch<void>(`/organizations/${orgId}`, { method: 'DELETE', orgId }),
   getProjects: (orgId: string) =>
     apiFetch<Array<{ id: string; name: string; slug: string; organizationId: string }>>(
       `/organizations/${orgId}/projects`,
@@ -263,6 +271,33 @@ export const jobsApi = {
   get: (jobId: string, tenant: { orgId: string; projectId: string }) => {
     const t = requireTenant(tenant);
     return apiFetch<Record<string, unknown>>(projectPath(t.orgId, t.projectId, `/jobs/${jobId}`), t);
+  },
+  enqueue: (
+    tenant: { orgId: string; projectId: string },
+    data: {
+      queue?: string;
+      jobType: string;
+      payload: unknown;
+      priority?: number;
+      delaySeconds?: number;
+      maxAttempts?: number;
+      timeoutSeconds?: number;
+      runAt?: string;
+    },
+    idempotencyKey?: string,
+  ) => {
+    const t = requireTenant(tenant);
+    const key =
+      idempotencyKey ||
+      (typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `enq-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    return apiFetch<Record<string, unknown>>(projectPath(t.orgId, t.projectId, '/jobs'), {
+      method: 'POST',
+      body: JSON.stringify(data),
+      headers: { 'Idempotency-Key': key },
+      ...t,
+    });
   },
   cancel: (jobId: string, tenant: { orgId: string; projectId: string }) => {
     const t = requireTenant(tenant);

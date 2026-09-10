@@ -9,11 +9,13 @@ export function middleware(request: NextRequest) {
 
   const isApp = pathname === '/app' || pathname.startsWith('/app/');
   const isSelectWorkspace = pathname === '/select-workspace' || pathname.startsWith('/select-workspace/');
+  const isInviteAccept =
+    pathname === '/invitations/accept' || pathname.startsWith('/invitations/accept/');
   const isAuthPage = pathname === '/login' || pathname === '/signup';
 
-  if ((isApp || isSelectWorkspace) && !hasSession) {
+  if ((isApp || isSelectWorkspace || isInviteAccept) && !hasSession) {
     const login = new URL('/login', request.url);
-    login.searchParams.set('next', pathname);
+    login.searchParams.set('next', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(login);
   }
 
@@ -25,5 +27,13 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/app/:path*', '/select-workspace', '/select-workspace/:path*', '/login', '/signup'],
+  matcher: [
+    '/app/:path*',
+    '/select-workspace',
+    '/select-workspace/:path*',
+    '/invitations/accept',
+    '/invitations/accept/:path*',
+    '/login',
+    '/signup',
+  ],
 };

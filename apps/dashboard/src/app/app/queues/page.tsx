@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { PageFrame } from '@jobinn/ui';
 import { Card, CardContent } from '@/components/ui/card';
 import { QueueCards } from '@/features/queues/queue-cards';
+import { CreateQueueDialog } from '@/features/queues/create-queue-dialog';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,6 +21,7 @@ export default function QueuesPage() {
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
   const enabled = Boolean(orgId && projectId);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const queuesQuery = useQuery({
     queryKey: ['queues', orgId, projectId],
@@ -54,17 +57,23 @@ export default function QueuesPage() {
         { label: operateCopy.queues.title },
       ]}
       actions={
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void queuesQuery.refetch()}
-          disabled={queuesQuery.isFetching}
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${queuesQuery.isFetching ? 'animate-spin' : ''}`}
-          />
-          {operateCopy.common.refresh}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void queuesQuery.refetch()}
+            disabled={queuesQuery.isFetching}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${queuesQuery.isFetching ? 'animate-spin' : ''}`}
+            />
+            {operateCopy.common.refresh}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            {operateCopy.queues.create}
+          </Button>
+        </div>
       }
     >
       {queuesQuery.isLoading ? (
@@ -83,8 +92,20 @@ export default function QueuesPage() {
           </CardContent>
         </Card>
       ) : (
-        <QueueCards queues={queuesQuery.data ?? []} orgId={orgId!} projectId={projectId!} />
+        <QueueCards
+          queues={queuesQuery.data ?? []}
+          orgId={orgId!}
+          projectId={projectId!}
+          onCreate={() => setCreateOpen(true)}
+        />
       )}
+
+      <CreateQueueDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        orgId={orgId!}
+        projectId={projectId!}
+      />
     </PageFrame>
   );
 }

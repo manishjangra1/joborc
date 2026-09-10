@@ -158,9 +158,17 @@ export function OverviewDashboard({
                   icon={<ListTodo className="h-8 w-8" />}
                   title={operateCopy.overview.recentJobs.emptyTitle}
                   description={operateCopy.overview.recentJobs.emptyDescription}
+                  action={
+                    <Link
+                      href="/app/jobs"
+                      className="inline-flex h-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-fg px-3 text-xs font-medium text-surface hover:opacity-90"
+                    >
+                      {operateCopy.jobs.enqueue}
+                    </Link>
+                  }
                 />
               ) : (
-                <JobsTable jobs={jobs.slice(0, 10)} />
+                <JobsTable jobs={jobs.slice(0, 10)} showActions={false} />
               )}
             </CardContent>
           </Card>
@@ -187,6 +195,14 @@ export function OverviewDashboard({
                   icon={<Layers className="h-8 w-8" />}
                   title={operateCopy.overview.queues.emptyTitle}
                   description={operateCopy.overview.queues.emptyDescription}
+                  action={
+                    <Link
+                      href="/app/queues"
+                      className="inline-flex h-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-fg px-3 text-xs font-medium text-surface hover:opacity-90"
+                    >
+                      {operateCopy.queues.create}
+                    </Link>
+                  }
                 />
               ) : (
                 <ul className="divide-y divide-border">
