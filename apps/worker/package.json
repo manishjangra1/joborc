@@ -8,7 +8,7 @@
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/worker ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/worker ok\"",
+    "test": "node --test dist/**/*.test.js",
     "dev": "node dist/main.js"
   },
   "dependencies": {

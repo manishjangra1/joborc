@@ -102,6 +102,17 @@ import { InvitationsController } from './control/organizations/invitations.contr
 import { ApiKeysController } from './control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from './control/storage/storage-admin.controller.js';
 import { JobsController, QueuesController, DeadLetterController } from './control/jobs/index.js';
+import { WorkerController } from './control/worker/index.js';
+import {
+  ClaimJobsUseCase,
+  HeartbeatUseCase,
+  CompleteJobWorkerUseCase,
+  FailJobWorkerUseCase,
+  ReclaimStalledLeasesUseCase,
+  ListWorkersQuery,
+  InMemoryWorkerPresenceRepository,
+  InMemoryConcurrencyPort,
+} from '@jobinn/application-workers';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
 import { V1Router } from './routes/v1-router.js';
@@ -143,6 +154,18 @@ export interface JobsContainer {
   readonly deadLetterController: DeadLetterController;
 }
 
+export interface WorkerContainer {
+  readonly presenceRepository: InMemoryWorkerPresenceRepository;
+  readonly concurrencyPort: InMemoryConcurrencyPort;
+  readonly claimJobsUseCase: ClaimJobsUseCase;
+  readonly heartbeatUseCase: HeartbeatUseCase;
+  readonly completeJobUseCase: CompleteJobWorkerUseCase;
+  readonly failJobUseCase: FailJobWorkerUseCase;
+  readonly reclaimStalledLeasesUseCase: ReclaimStalledLeasesUseCase;
+  readonly listWorkersQuery: ListWorkersQuery;
+  readonly workerController: WorkerController;
+}
+
 export interface ApiContainer {
   readonly environment: string;
   readonly router: V1Router;
@@ -156,6 +179,7 @@ export interface ApiContainer {
   readonly authzPolicyEngine: AuthzPolicyEngine;
   readonly storage: StorageContainer;
   readonly jobs: JobsContainer;
+  readonly worker: WorkerContainer;
 }
 
 class UuidV7Generator {
@@ -412,7 +436,83 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     deadLetterController,
   };
 
-  // 8. Auth & Identity Controllers
+  // 8. Worker Runtime Use Cases & Controller
+  const leaseSecret = env['JOBINN_LEASE_SECRET'] ?? 'jobinn-default-lease-secret-key-12345';
+  const workerPresenceRepo = new InMemoryWorkerPresenceRepository();
+  const workerConcurrencyPort = new InMemoryConcurrencyPort();
+
+  const claimJobsUseCase = new ClaimJobsUseCase(
+    jobRepository,
+    queueRepository,
+    attemptRepository,
+    queuePort,
+    workerConcurrencyPort,
+    workerPresenceRepo,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+
+  const heartbeatUseCase = new HeartbeatUseCase(queuePort, workerPresenceRepo, clock);
+
+  const completeJobWorkerUseCase = new CompleteJobWorkerUseCase(
+    jobRepository,
+    queueRepository,
+    attemptRepository,
+    queuePort,
+    workerConcurrencyPort,
+    workerPresenceRepo,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+
+  const failJobWorkerUseCase = new FailJobWorkerUseCase(
+    jobRepository,
+    queueRepository,
+    attemptRepository,
+    deadLetterRepository,
+    queuePort,
+    workerConcurrencyPort,
+    workerPresenceRepo,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+
+  const reclaimStalledLeasesUseCase = new ReclaimStalledLeasesUseCase(
+    jobRepository,
+    queuePort,
+    workerConcurrencyPort,
+    jobsUowFactory,
+    idGenerator,
+    clock
+  );
+
+  const listWorkersQuery = new ListWorkersQuery(workerPresenceRepo);
+
+  const workerController = new WorkerController(
+    claimJobsUseCase,
+    heartbeatUseCase,
+    completeJobWorkerUseCase,
+    failJobWorkerUseCase,
+    listWorkersQuery,
+    leaseSecret
+  );
+
+  const worker: WorkerContainer = {
+    presenceRepository: workerPresenceRepo,
+    concurrencyPort: workerConcurrencyPort,
+    claimJobsUseCase,
+    heartbeatUseCase,
+    completeJobUseCase: completeJobWorkerUseCase,
+    failJobUseCase: failJobWorkerUseCase,
+    reclaimStalledLeasesUseCase,
+    listWorkersQuery,
+    workerController,
+  };
+
+  // 9. Auth & Identity Controllers
   const authController = new AuthController(
     signupCmd,
     loginCmd,
@@ -468,7 +568,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine
   );
 
-  // 9. Middlewares & Router
+  // 10. Middlewares & Router
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
   const router = new V1Router(
@@ -483,7 +583,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     storageAdminController,
     jobsController,
     queuesController,
-    deadLetterController
+    deadLetterController,
+    workerController
   );
 
   return {
@@ -499,5 +600,6 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine,
     storage,
     jobs,
+    worker,
   };
 }

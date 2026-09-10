@@ -6,6 +6,7 @@ import { InvitationsController } from '../control/organizations/invitations.cont
 import { ApiKeysController } from '../control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from '../control/storage/storage-admin.controller.js';
 import { JobsController, QueuesController, DeadLetterController } from '../control/jobs/index.js';
+import { WorkerController } from '../control/worker/index.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
@@ -39,7 +40,8 @@ export class V1Router {
     public readonly storageAdminController?: StorageAdminController,
     public readonly jobsController?: JobsController,
     public readonly queuesController?: QueuesController,
-    public readonly deadLetterController?: DeadLetterController
+    public readonly deadLetterController?: DeadLetterController,
+    public readonly workerController?: WorkerController
   ) {}
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
@@ -251,8 +253,8 @@ export class V1Router {
         };
       }
 
-      // 3. Jobs & Queues routes (/v1/projects/{projectId}/...)
-      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs)(.*)$/);
+      // 3. Jobs, Queues & Worker routes (/v1/projects/{projectId}/...)
+      const projectRouteMatch = path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker)(.*)$/);
       if (projectRouteMatch) {
         const projectId = projectRouteMatch[1]!;
         const resource = projectRouteMatch[2]!;
@@ -374,6 +376,62 @@ export class V1Router {
           // GET /v1/projects/{projectId}/dead-letter-jobs
           if (subPath === '' && req.method === 'GET') {
             const res = await this.deadLetterController.list(projectId, query, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+        }
+
+        // 3.4 Worker runtime routes
+        if (resource === 'worker' && this.workerController) {
+          // POST /v1/projects/{projectId}/worker/claim
+          if (subPath === '/claim' && req.method === 'POST') {
+            const res = await this.workerController.claim(projectId, req.body as any, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // POST /v1/projects/{projectId}/worker/heartbeat
+          if (subPath === '/heartbeat' && req.method === 'POST') {
+            const res = await this.workerController.heartbeat(projectId, req.body as any, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // POST /v1/projects/{projectId}/worker/complete
+          if (subPath === '/complete' && req.method === 'POST') {
+            const res = await this.workerController.complete(projectId, req.body as any, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // POST /v1/projects/{projectId}/worker/fail
+          if (subPath === '/fail' && req.method === 'POST') {
+            const res = await this.workerController.fail(projectId, req.body as any, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+        }
+
+        // 3.5 Worker presence query
+        if (resource === 'workers' && this.workerController) {
+          // GET /v1/projects/{projectId}/workers
+          if (subPath === '' && req.method === 'GET') {
+            const res = await this.workerController.listWorkers(projectId, principal);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },

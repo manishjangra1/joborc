@@ -98,14 +98,14 @@ export class FakeJobRepository implements JobRepository {
   private jobs = new Map<string, JobRecord>();
 
   async insert(job: NewJobRecord): Promise<JobRecord> {
-    const record: JobRecord = { ...job };
+    const record: JobRecord = { ...job, deletedAt: job.deletedAt ?? null };
     this.jobs.set(record.id, record);
     return { ...record };
   }
 
   async get(tenant: TenantRef, id: string): Promise<JobRecord | null> {
     const job = this.jobs.get(id);
-    if (job && job.organizationId === tenant.organizationId && job.projectId === tenant.projectId && job.deletedAt === null) {
+    if (job && job.organizationId === tenant.organizationId && job.projectId === tenant.projectId && !job.deletedAt) {
       return { ...job };
     }
     return null;
@@ -115,7 +115,7 @@ export class FakeJobRepository implements JobRepository {
     const limit = query.limit ?? 50;
     const matched: JobRecord[] = [];
     for (const j of this.jobs.values()) {
-      if (j.organizationId !== tenant.organizationId || j.projectId !== tenant.projectId || j.deletedAt !== null) continue;
+      if (j.organizationId !== tenant.organizationId || j.projectId !== tenant.projectId || j.deletedAt) continue;
       if (query.status && j.status !== query.status) continue;
       if (query.queueId && j.queueId !== query.queueId) continue;
       if (query.jobType && j.jobType !== query.jobType) continue;
@@ -127,7 +127,7 @@ export class FakeJobRepository implements JobRepository {
 
   async casUpdate(tenant: TenantRef, id: string, expectedVersion: number, patch: JobPatch): Promise<JobRecord> {
     const job = this.jobs.get(id);
-    if (!job || job.organizationId !== tenant.organizationId || job.projectId !== tenant.projectId || job.deletedAt !== null) {
+    if (!job || job.organizationId !== tenant.organizationId || job.projectId !== tenant.projectId || job.deletedAt) {
       const err = new Error(`Job '${id}' not found`);
       (err as any).code = 'JOBINN-NOT_FOUND-JOB';
       throw err;
@@ -147,12 +147,12 @@ export class FakeJobRepository implements JobRepository {
     return { ...updated };
   }
 
-  async listRunnableForReconcile(batch = 100): Promise<JobRecord[]> {
+  async listRunnableForReconcile(batch: number): Promise<JobRecord[]> {
     const now = new Date();
     const matched: JobRecord[] = [];
-    for (const job of this.jobs.values()) {
-      if ((job.status === 'queued' || job.status === 'retrying') && job.runAt.getTime() <= now.getTime() && job.deletedAt === null) {
-        matched.push({ ...job });
+    for (const j of this.jobs.values()) {
+      if (!j.deletedAt && (j.status === 'queued' || j.status === 'retrying') && j.runAt.getTime() <= now.getTime()) {
+        matched.push({ ...j });
       }
     }
     return matched.slice(0, batch);
@@ -170,7 +170,7 @@ export class FakeQueueRepository implements QueueRepository {
 
   async getByName(tenant: TenantRef, name: string): Promise<QueueRecord | null> {
     for (const q of this.queues.values()) {
-      if (q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && q.name === name && q.deletedAt === null) {
+      if (q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && q.name === name && !q.deletedAt) {
         return { ...q };
       }
     }
@@ -179,7 +179,7 @@ export class FakeQueueRepository implements QueueRepository {
 
   async getById(tenant: TenantRef, id: string): Promise<QueueRecord | null> {
     const q = this.queues.get(id);
-    if (q && q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && q.deletedAt === null) {
+    if (q && q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && !q.deletedAt) {
       return { ...q };
     }
     return null;
@@ -188,7 +188,7 @@ export class FakeQueueRepository implements QueueRepository {
   async list(tenant: TenantRef, _cursor?: string | null, limit = 50): Promise<{ data: QueueRecord[]; nextCursor?: string | null }> {
     const matched: QueueRecord[] = [];
     for (const q of this.queues.values()) {
-      if (q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && q.deletedAt === null) {
+      if (q.organizationId === tenant.organizationId && q.projectId === tenant.projectId && !q.deletedAt) {
         matched.push({ ...q });
       }
     }

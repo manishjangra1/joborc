@@ -3,6 +3,7 @@
  */
 import { createWorkerContainer } from './composition-root.js';
 import { OrphanGcRunner } from './orphan-gc-runner.js';
+import { LeaseReclaimerRunner } from './lease-reclaimer-runner.js';
 
 export async function bootstrap(): Promise<void> {
   const container = createWorkerContainer(process.env);
@@ -12,7 +13,9 @@ export async function bootstrap(): Promise<void> {
       intervalMs: Number.isNaN(gcInterval) ? 3600000 : gcInterval,
     });
     gcRunner.start();
+
+    container.runtime.leaseReclaimerRunner.start();
   }
 }
 
-export { createWorkerContainer, OrphanGcRunner };
+export { createWorkerContainer, OrphanGcRunner, LeaseReclaimerRunner };

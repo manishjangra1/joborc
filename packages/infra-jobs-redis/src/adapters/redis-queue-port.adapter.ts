@@ -46,6 +46,12 @@ export class InMemoryRedisQueuePort implements QueuePort {
   // Paused queues set
   private pausedQueues: Set<string> = new Set();
 
+  constructor(private clock?: { now(): Date }) {}
+
+  private now(): Date {
+    return this.clock ? this.clock.now() : new Date();
+  }
+
   private getReadyKey(projectId: string, queueId: string): string {
     return `jobinn:${projectId}:q:${queueId}:ready`;
   }
@@ -63,7 +69,7 @@ export class InMemoryRedisQueuePort implements QueuePort {
   }
 
   async projectReady(projection: JobReadyProjection): Promise<void> {
-    const now = new Date();
+    const now = this.now();
     const isDelayed = projection.runAt.getTime() > now.getTime();
 
     if (isDelayed) {
@@ -94,7 +100,26 @@ export class InMemoryRedisQueuePort implements QueuePort {
       return [];
     }
 
+    const now = this.now();
+
+    // Promote delayed items that have matured
+    const delayedKey = this.getDelayedKey(req.scope.projectId, req.queueId);
+    const delayedMap = this.delayedZsets.get(delayedKey);
     const readyKey = this.getReadyKey(req.scope.projectId, req.queueId);
+
+    if (delayedMap && delayedMap.size > 0) {
+      if (!this.readyZsets.has(readyKey)) {
+        this.readyZsets.set(readyKey, new Map());
+      }
+      const readyMapTarget = this.readyZsets.get(readyKey)!;
+      for (const [jobId, item] of delayedMap.entries()) {
+        if (item.runAt.getTime() <= now.getTime()) {
+          delayedMap.delete(jobId);
+          readyMapTarget.set(jobId, item);
+        }
+      }
+    }
+
     const readyMap = this.readyZsets.get(readyKey);
     if (!readyMap || readyMap.size === 0) {
       return [];
@@ -105,7 +130,6 @@ export class InMemoryRedisQueuePort implements QueuePort {
     items.sort((a, b) => b.priority - a.priority || a.runAt.getTime() - b.runAt.getTime());
 
     const toLease = items.slice(0, req.maxMessages);
-    const now = new Date();
     const deadline = new Date(now.getTime() + req.visibilityTimeoutSeconds * 1000);
     const leasedMessages: LeasedMessage[] = [];
 
@@ -122,7 +146,7 @@ export class InMemoryRedisQueuePort implements QueuePort {
       const nextFence = (this.jobFenceCounters.get(item.jobId) ?? 0) + 1;
       this.jobFenceCounters.set(item.jobId, nextFence);
 
-      const leaseToken = `lease_${item.jobId}_f${nextFence}_${Date.now()}`;
+      const leaseToken = `lease_${item.jobId}_f${nextFence}_${now.getTime()}`;
       const leaseKey = this.getLeaseKey(req.scope.projectId, item.jobId);
 
       this.leases.set(leaseKey, {
@@ -146,11 +170,29 @@ export class InMemoryRedisQueuePort implements QueuePort {
     return leasedMessages;
   }
 
+  private matchLeaseFence(stored: StoredLease, leaseToken: string): boolean {
+    if (stored.leaseToken === leaseToken) {
+      return true;
+    }
+    if (leaseToken.includes('.')) {
+      try {
+        const headerAndPayload = leaseToken.split('.');
+        const claims = JSON.parse(Buffer.from(headerAndPayload[0]!, 'base64url').toString('utf8'));
+        if (typeof claims.fence === 'number') {
+          return stored.fenceToken === claims.fence;
+        }
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
   async ack(scope: TenantScope, jobId: string, leaseToken: string): Promise<void> {
     const leaseKey = this.getLeaseKey(scope.projectId, jobId);
     const stored = this.leases.get(leaseKey);
 
-    if (!stored || stored.leaseToken !== leaseToken) {
+    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
       throw new LeaseFenceConflictError(
         `Invalid or expired lease token for job '${jobId}'. Stored lease token does not match.`
       );
@@ -171,7 +213,7 @@ export class InMemoryRedisQueuePort implements QueuePort {
     const leaseKey = this.getLeaseKey(scope.projectId, jobId);
     const stored = this.leases.get(leaseKey);
 
-    if (!stored || stored.leaseToken !== leaseToken) {
+    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
       throw new LeaseFenceConflictError(
         `Invalid or expired lease token for job '${jobId}' on nack.`
       );
@@ -182,7 +224,7 @@ export class InMemoryRedisQueuePort implements QueuePort {
     this.inflightSets.get(inflightKey)?.delete(jobId);
 
     if (disposition.type === 'requeue') {
-      const now = new Date();
+      const now = this.now();
       const targetTime = disposition.availableAt ?? now;
       if (targetTime.getTime() > now.getTime()) {
         const delayedKey = this.getDelayedKey(scope.projectId, stored.queueId);
@@ -217,13 +259,13 @@ export class InMemoryRedisQueuePort implements QueuePort {
     const leaseKey = this.getLeaseKey(scope.projectId, jobId);
     const stored = this.leases.get(leaseKey);
 
-    if (!stored || stored.leaseToken !== leaseToken) {
+    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
       throw new LeaseFenceConflictError(
         `Invalid or expired lease token for job '${jobId}' on heartbeat extend.`
       );
     }
 
-    const now = new Date();
+    const now = this.now();
     const newDeadline = new Date(now.getTime() + visibilityTimeoutSeconds * 1000);
     stored.visibilityDeadline = newDeadline;
 

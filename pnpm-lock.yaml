@@ -32,6 +32,9 @@ importers:
       '@jobinn/application-storage':
         specifier: workspace:*
         version: link:../../packages/application-storage
+      '@jobinn/application-workers':
+        specifier: workspace:*
+        version: link:../../packages/application-workers
       '@jobinn/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -53,6 +56,9 @@ importers:
       '@jobinn/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
+      '@jobinn/domain-workers':
+        specifier: workspace:*
+        version: link:../../packages/domain-workers
       '@jobinn/infra-identity-auth':
         specifier: workspace:*
         version: link:../../packages/infra-identity-auth
@@ -157,12 +163,6 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
-      '@jobinn/infra-jobs-postgres':
-        specifier: workspace:*
-        version: link:../infra-jobs-postgres
-      '@jobinn/infra-jobs-redis':
-        specifier: workspace:*
-        version: link:../infra-jobs-redis
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
@@ -207,9 +207,15 @@ importers:
 
   packages/application-workers:
     dependencies:
+      '@jobinn/application-jobs':
+        specifier: workspace:*
+        version: link:../application-jobs
       '@jobinn/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
+      '@jobinn/domain-jobs':
+        specifier: workspace:*
+        version: link:../domain-jobs
       '@jobinn/domain-workers':
         specifier: workspace:*
         version: link:../domain-workers
@@ -217,6 +223,12 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@jobinn/infra-jobs-redis':
+        specifier: workspace:*
+        version: link:../infra-jobs-redis
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
@@ -335,6 +347,9 @@ importers:
       '@jobinn/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
       typescript:
         specifier: ^5.7.3
         version: 5.9.3

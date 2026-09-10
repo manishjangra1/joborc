@@ -14,12 +14,33 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   const message = err instanceof Error ? err.message : 'Internal server error';
   const rawCode = (err as unknown as { code?: string })?.code;
 
-  // Prefix matching for Queue Service and domain errors
-  if (rawCode?.startsWith('JOBINN-VALIDATION-') || rawCode === 'JOBINN-JOB-PAYLOAD_TOO_LARGE' || rawCode === 'JOBINN-STORAGE-HASH-MISMATCH') {
+  // Prefix matching for Queue Service, Worker Runtime, and domain errors
+  if (
+    rawCode?.startsWith('JOBINN-VALIDATION-') ||
+    rawCode === 'JOBINN-JOB-PAYLOAD_TOO_LARGE' ||
+    rawCode === 'JOBINN-STORAGE-HASH-MISMATCH' ||
+    rawCode === 'JOBINN-WORKER-INVALID_REQUEST' ||
+    rawCode === 'JOBINN-WORKER-SSRF_BLOCKED'
+  ) {
     return {
       type: 'https://jobinn.dev/errors/validation-error',
       title: 'Validation Error',
       status: 400,
+      detail: message,
+      code: rawCode,
+      instance,
+    };
+  }
+
+  if (
+    rawCode === 'JOBINN-WORKER-LEASE_INVALID' ||
+    rawCode === 'JOBINN-WORKER-LEASE_FENCE_CONFLICT' ||
+    rawCode === 'JOBINN-WORKER-CONFLICT'
+  ) {
+    return {
+      type: 'https://jobinn.dev/errors/conflict',
+      title: 'Conflict',
+      status: 409,
       detail: message,
       code: rawCode,
       instance,

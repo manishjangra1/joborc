@@ -30,4 +30,7 @@ export * from './queries/get-queue.query.js';
 export * from './queries/list-queues.query.js';
 export * from './queries/list-dead-letters.query.js';
 
+// Fakes
+export * from './fakes/in-memory-fakes.js';
+
 export const APPLICATION_JOBS_PACKAGE = '@jobinn/application-jobs';

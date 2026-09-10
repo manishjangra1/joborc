@@ -105,7 +105,8 @@ export class EnqueueJobUseCase {
       jobType: input.jobType,
       payload: input.payload,
       priority: input.priority ?? 0,
-      runAt: resolvedRunAt.toISOString(),
+      runAt: input.runAt ? resolvedRunAt.toISOString() : null,
+      delaySeconds: input.delaySeconds ?? null,
       maxAttempts: input.maxAttempts ?? 5,
       timeoutSeconds: input.timeoutSeconds ?? null,
     };
