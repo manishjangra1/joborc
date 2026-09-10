@@ -1,17 +1,19 @@
-export default function AuthLayout({
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Jobinn | Authentication',
+  description: 'Enterprise asynchronous background job orchestration platform.',
+};
+
+export default function RootAuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{
-        background:
-          'radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--jobinn-color-brand) 35%, transparent), transparent), var(--jobinn-color-bg)',
-      }}
-    >
+    <div className="min-h-screen w-full bg-[#F7F7F4] dark:bg-[#0E0F11]">
       {children}
     </div>
   );
 }
+
