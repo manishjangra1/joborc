@@ -13,6 +13,7 @@ import {
   StartMetricsExportRequestDto,
 } from '@jobinn/contracts-metrics';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class MetricsController {
   constructor(private readonly useCases: MetricsUseCases) {}
@@ -40,9 +41,10 @@ export class MetricsController {
   async getProjectUsage(
     projectId: string,
     query: Record<string, string>,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<MetricsUsageSummaryDto> {
-    const orgId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
     const start = query['period_start'] ? new Date(query['period_start']) : new Date(Date.now() - 30 * 86400000);
     const end = query['period_end'] ? new Date(query['period_end']) : new Date();
     const grain = (query['granularity'] as 'hour' | 'day') || 'day';
@@ -61,9 +63,10 @@ export class MetricsController {
     projectId: string,
     jobId: string,
     query: Record<string, string>,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<JobTimelineResponseDto> {
-    const orgId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
     const limit = query['limit'] ? parseInt(query['limit'], 10) : 200;
 
     return this.useCases.getJobTimeline({
@@ -78,9 +81,10 @@ export class MetricsController {
   async getJobLogs(
     projectId: string,
     jobId: string,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<JobLogsResponseDto> {
-    const orgId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
     return this.useCases.getJobLogs({
       organizationId: orgId,
       projectId,
@@ -124,11 +128,6 @@ export class MetricsController {
   ): Promise<MetricsExportDto> {
     this.assertTenantAccess(organizationId, principal);
     return this.useCases.getExport(organizationId, exportId);
-  }
-
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') return principal.organizationId;
-    return '';
   }
 
   private assertTenantAccess(organizationId: string, principal: Principal): void {

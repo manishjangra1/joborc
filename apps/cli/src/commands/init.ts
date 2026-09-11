@@ -14,7 +14,10 @@ export const initCommand: CommandModule = {
   examples: ['jobs init', 'jobs init --project proj_12345 --yes'],
   async run(argv: string[], ctx: CliContext): Promise<void> {
     const { options } = parseCommandArgs(argv);
-    const projectId = (options.project as string) || (options['project-id'] as string) || ctx.config.projectId || 'proj_default';
+    const projectId = (options.project as string) || (options['project-id'] as string) || ctx.config.projectId;
+    if (!projectId) {
+      throw new ArgvError('Missing project id. Pass --project-id or set JOBINN_PROJECT_ID.');
+    }
     const orgId = (options.org as string) || (options['org-id'] as string) || ctx.config.orgId || undefined;
 
     // 1. Create .jobinn/config.json

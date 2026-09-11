@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { useTenant } from '@/components/providers/tenant-provider';
 
 export function NoOrganizationState() {
-  const { createOrganization, createProject, user } = useTenant();
-  const [orgName, setOrgName] = useState(`${user?.displayName || 'My'}'s Workspace`);
+  const { createOrganization, user } = useTenant();
+  const [orgName, setOrgName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,10 +18,7 @@ export function NoOrganizationState() {
     try {
       setIsCreating(true);
       setError(null);
-      const newOrg = await createOrganization(orgName.trim());
-      if (newOrg?.id) {
-        await createProject(newOrg.id, 'Production');
-      }
+      await createOrganization(orgName.trim());
     } catch (err: any) {
       setError(err?.message || 'Failed to create organization');
       setIsCreating(false);
@@ -34,9 +31,10 @@ export function NoOrganizationState() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border text-fg">
           <Building2 className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 text-lg font-semibold text-fg">Create your workspace</h2>
+        <h2 className="mt-4 text-lg font-semibold text-fg">Create your organization</h2>
         <p className="mt-1 text-xs text-fg-muted">
-          Welcome to Jobinn! To start enqueuing and observing jobs, initialize your first organization workspace.
+          {user?.displayName ? `${user.displayName}, create` : 'Create'} an organization, then add a project
+          before enqueuing jobs.
         </p>
 
         {error && (
@@ -65,7 +63,7 @@ export function NoOrganizationState() {
             ) : (
               <Plus className="h-4 w-4" />
             )}
-            <span>Create Workspace</span>
+            <span>Create organization</span>
           </Button>
         </form>
       </div>

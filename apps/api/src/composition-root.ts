@@ -319,9 +319,6 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     passwordHasher,
     outbox,
     clock,
-    orgRepo,
-    projectRepo,
-    membershipRepo
   );
   const loginCmd = new LoginWithPasswordCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
   const requestMagicLinkCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
@@ -333,7 +330,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const listSessionsQuery = new ListSessionsQuery(sessionRepo);
 
   // 4. Organizations Use-Cases
-  const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+  const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
   const updateOrgCmd = new UpdateOrganizationCommand(orgRepo, outbox, clock);
   const deleteOrgCmd = new SoftDeleteOrganizationCommand(
     orgRepo,

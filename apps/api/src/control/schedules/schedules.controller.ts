@@ -17,6 +17,7 @@ import {
   CursorPage,
 } from '@jobinn/application-schedules';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export interface CreateScheduleHttpRequest {
   name: string;
@@ -70,11 +71,8 @@ export class SchedulesController {
     }
   }
 
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') {
-      return principal.organizationId;
-    }
-    return (principal as unknown as { organizationId?: string }).organizationId ?? 'default-org';
+  private extractOrgId(principal: Principal, organizationId?: string): string {
+    return resolveOrganizationId(principal, organizationId);
   }
 
   private authorizeProjectAccess(
@@ -106,11 +104,12 @@ export class SchedulesController {
   async create(
     projectId: string,
     body: CreateScheduleHttpRequest,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.createScheduleUseCase.execute({
       organizationId: orgId,
@@ -135,11 +134,12 @@ export class SchedulesController {
   async get(
     projectId: string,
     scheduleId: string,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.getScheduleUseCase.execute({
       organizationId: orgId,
@@ -151,11 +151,12 @@ export class SchedulesController {
   async list(
     projectId: string,
     query: { status?: any; kind?: any; cursor?: string; limit?: number },
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<CursorPage<ScheduleDto>> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.listSchedulesUseCase.execute({
       organizationId: orgId,
@@ -171,11 +172,12 @@ export class SchedulesController {
     projectId: string,
     scheduleId: string,
     body: UpdateScheduleHttpRequest,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.updateScheduleUseCase.execute({
       organizationId: orgId,
@@ -199,11 +201,12 @@ export class SchedulesController {
   async pause(
     projectId: string,
     scheduleId: string,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.pauseScheduleUseCase.execute({
       organizationId: orgId,
@@ -215,11 +218,12 @@ export class SchedulesController {
   async resume(
     projectId: string,
     scheduleId: string,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.resumeScheduleUseCase.execute({
       organizationId: orgId,
@@ -232,11 +236,12 @@ export class SchedulesController {
     projectId: string,
     scheduleId: string,
     query: { cursor?: string; limit?: number },
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<CursorPage<ScheduleRunDto>> {
     this.checkFeatureFlag();
     this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal);
+    const orgId = this.extractOrgId(principal, organizationId);
 
     return this.listScheduleRunsUseCase.execute({
       organizationId: orgId,

@@ -19,6 +19,7 @@ import {
   ListWorkersResponse,
 } from '@jobinn/application-workers';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class WorkerController {
   constructor(
@@ -29,13 +30,6 @@ export class WorkerController {
     private listWorkersQuery: ListWorkersQuery,
     private leaseSecret: string
   ) {}
-
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') {
-      return principal.organizationId;
-    }
-    return (principal as unknown as { organizationId?: string }).organizationId ?? 'default-org';
-  }
 
   private authorizeProjectAccess(projectId: string, principal: Principal): void {
     if (principal.type === 'api_key') {
@@ -50,7 +44,8 @@ export class WorkerController {
   async claim(
     projectId: string,
     body: ClaimJobsRequest,
-    principal: Principal | null
+    principal: Principal | null,
+    organizationId?: string,
   ): Promise<ClaimJobsResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
@@ -58,10 +53,10 @@ export class WorkerController {
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
-    const organizationId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
 
     return this.claimJobsUseCase.execute({
-      organizationId,
+      organizationId: orgId,
       projectId,
       request: body,
       leaseSecret: this.leaseSecret,
@@ -71,7 +66,8 @@ export class WorkerController {
   async heartbeat(
     projectId: string,
     body: HeartbeatRequest,
-    principal: Principal | null
+    principal: Principal | null,
+    organizationId?: string,
   ): Promise<HeartbeatResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
@@ -79,10 +75,10 @@ export class WorkerController {
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
-    const organizationId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
 
     return this.heartbeatUseCase.execute({
-      organizationId,
+      organizationId: orgId,
       projectId,
       request: body,
       leaseSecret: this.leaseSecret,
@@ -92,7 +88,8 @@ export class WorkerController {
   async complete(
     projectId: string,
     body: CompleteJobRequest,
-    principal: Principal | null
+    principal: Principal | null,
+    organizationId?: string,
   ): Promise<{ id: string; status: string }> {
     if (!principal) {
       const err = new Error('Authentication required');
@@ -100,10 +97,10 @@ export class WorkerController {
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
-    const organizationId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
 
     const res = await this.completeJobUseCase.execute({
-      organizationId,
+      organizationId: orgId,
       projectId,
       request: body,
       leaseSecret: this.leaseSecret,
@@ -118,7 +115,8 @@ export class WorkerController {
   async fail(
     projectId: string,
     body: FailJobRequest,
-    principal: Principal | null
+    principal: Principal | null,
+    organizationId?: string,
   ): Promise<{ id: string; status: string }> {
     if (!principal) {
       const err = new Error('Authentication required');
@@ -126,10 +124,10 @@ export class WorkerController {
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
-    const organizationId = this.extractOrgId(principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
 
     const res = await this.failJobUseCase.execute({
-      organizationId,
+      organizationId: orgId,
       projectId,
       request: body,
       leaseSecret: this.leaseSecret,

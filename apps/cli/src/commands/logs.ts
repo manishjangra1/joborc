@@ -22,7 +22,10 @@ export const logsCommand: CommandModule = {
       throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
     }
 
-    const projectId = ctx.config.projectId || 'proj_default';
+    const projectId = ctx.config.projectId;
+    if (!projectId) {
+      throw new ArgvError('Missing project id. Set JOBINN_PROJECT_ID or pass --project-id.');
+    }
     const attempt = options.attempt ? `?attempt=${options.attempt}` : '';
 
     const res = await ctx.httpClient.get<{ logs?: string[]; attempts?: Array<Record<string, unknown>> }>(

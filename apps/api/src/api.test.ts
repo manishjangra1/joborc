@@ -12,7 +12,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
     });
   });
 
-  it('POST /v1/auth/signup creates user, default org, project, and session', async () => {
+  it('POST /v1/auth/signup creates user and session without organization or project', async () => {
     const res = await container.router.handleRequest({
       method: 'POST',
       path: '/v1/auth/signup',
@@ -21,16 +21,15 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
         email: 'founder@startup.io',
         password: 'secure-password-123',
         name: 'Founder',
-        orgName: 'Startup Inc',
-        orgSlug: 'startup-inc',
       },
     });
 
     assert.equal(res.status, 201);
     const body = res.body as any;
     assert.equal(body.user.email, 'founder@startup.io');
-    assert.match(body.organization.slug, /^startup-inc-[a-z0-9]{4}$/);
-    assert.equal(body.project.slug, 'default');
+    assert.ok(body.sessionToken);
+    assert.equal(body.organization, undefined);
+    assert.equal(body.project, undefined);
   });
 
   it('POST /v1/auth/login returns session token and Set-Cookie header', async () => {
@@ -88,7 +87,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
   });
 
   it('Gateway API Key verification with Bearer token authentication', async () => {
-    // 1. Signup & create org
+    // 1. Signup & create org + project
     const signupRes = await container.authController.signup({
       email: 'admin@keys.io',
       password: 'password-123',
@@ -97,11 +96,12 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
       { name: 'Keys Org', slug: 'keys-org' },
       { type: 'user', userId: signupRes.user.id, sessionId: 's1' }
     );
-    const projects = await container.projectsController.list(
+    const project = await container.projectsController.create(
       org.id,
+      { name: 'Keys Project', slug: 'keys-project' },
       { type: 'user', userId: signupRes.user.id, sessionId: 's1' }
     );
-    const projectId = projects[0].id;
+    const projectId = project.id;
 
     // 2. Create API key
     const keyResult = await container.apiKeysController.create(
@@ -143,14 +143,18 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
         email: 'owner@acme.test',
         password: 'secure-password-123',
         name: 'Owner',
-        orgName: 'Acme',
-        orgSlug: 'acme',
       },
     });
     assert.equal(signup.status, 201);
     const token = (signup.body as { sessionToken: string }).sessionToken;
-    const orgId = (signup.body as { organization: { id: string } }).organization.id;
+    const userId = (signup.body as { user: { id: string } }).user.id;
     const auth = { authorization: `Bearer ${token}` };
+
+    const org = await container.orgsController.create(
+      { name: 'Acme', slug: 'acme' },
+      { type: 'user', userId, sessionId: 's1' },
+    );
+    const orgId = org.id;
 
     const sessions = await container.router.handleRequest({
       method: 'GET',

@@ -18,6 +18,7 @@ import {
   JobListResponse,
 } from '@jobinn/contracts-jobs';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export interface EnqueueJobHttpResponse {
   job: JobDto;
@@ -32,13 +33,6 @@ export class JobsController {
     private getJobQuery: GetJobQuery,
     private listJobsQuery: ListJobsQuery
   ) {}
-
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') {
-      return principal.organizationId;
-    }
-    return (principal as unknown as { organizationId?: string }).organizationId ?? 'default-org';
-  }
 
   private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
     if (principal.type === 'api_key') {
@@ -60,7 +54,8 @@ export class JobsController {
     body: EnqueueJobRequest,
     idempotencyKey: string | undefined,
     principal: Principal,
-    traceparent?: string
+    traceparent?: string,
+    organizationId?: string,
   ): Promise<EnqueueJobHttpResponse> {
     if (!idempotencyKey || idempotencyKey.trim() === '') {
       const err = new Error('Idempotency-Key header is required for job enqueue');
@@ -71,7 +66,7 @@ export class JobsController {
     this.authorizeProjectAccess(projectId, principal, 'jobs:enqueue');
 
     const result = await this.enqueueJobUseCase.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       queueName: body.queue,
       jobType: body.jobType,
@@ -97,12 +92,13 @@ export class JobsController {
       cursor?: string;
       limit?: number;
     },
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<JobListResponse> {
     this.authorizeProjectAccess(projectId, principal, 'jobs:read');
 
     return this.listJobsQuery.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       status: query.status,
       queue: query.queue,
@@ -112,21 +108,31 @@ export class JobsController {
     });
   }
 
-  async get(projectId: string, jobId: string, principal: Principal): Promise<JobDto> {
+  async get(
+    projectId: string,
+    jobId: string,
+    principal: Principal,
+    organizationId?: string,
+  ): Promise<JobDto> {
     this.authorizeProjectAccess(projectId, principal, 'jobs:read');
 
     return this.getJobQuery.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       jobId,
     });
   }
 
-  async cancel(projectId: string, jobId: string, principal: Principal): Promise<JobDto> {
+  async cancel(
+    projectId: string,
+    jobId: string,
+    principal: Principal,
+    organizationId?: string,
+  ): Promise<JobDto> {
     this.authorizeProjectAccess(projectId, principal, 'jobs:cancel');
 
     return this.cancelJobUseCase.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       jobId,
     });
@@ -136,12 +142,13 @@ export class JobsController {
     projectId: string,
     jobId: string,
     body: ReplayJobRequest | undefined,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<JobDto> {
     this.authorizeProjectAccess(projectId, principal, 'jobs:retry');
 
     return this.replayJobUseCase.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       jobId,
       resetAttempts: body?.resetAttempts,

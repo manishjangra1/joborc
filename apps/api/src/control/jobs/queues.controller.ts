@@ -17,6 +17,7 @@ import {
   QueueListResponse,
 } from '@jobinn/contracts-jobs';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class QueuesController {
   constructor(
@@ -25,13 +26,6 @@ export class QueuesController {
     private getQueueQuery: GetQueueQuery,
     private listQueuesQuery: ListQueuesQuery
   ) {}
-
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') {
-      return principal.organizationId;
-    }
-    return (principal as unknown as { organizationId?: string }).organizationId ?? 'default-org';
-  }
 
   private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
     if (principal.type === 'api_key') {
@@ -51,12 +45,13 @@ export class QueuesController {
   async create(
     projectId: string,
     body: CreateQueueRequest,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<QueueDto> {
     this.authorizeProjectAccess(projectId, principal, 'queues:read');
 
     return this.createQueueUseCase.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       ...body,
     });
@@ -65,23 +60,29 @@ export class QueuesController {
   async list(
     projectId: string,
     query: { cursor?: string; limit?: number },
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<QueueListResponse> {
     this.authorizeProjectAccess(projectId, principal, 'queues:read');
 
     return this.listQueuesQuery.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       cursor: query.cursor,
       limit: query.limit ? Number(query.limit) : undefined,
     });
   }
 
-  async get(projectId: string, queueName: string, principal: Principal): Promise<QueueDto> {
+  async get(
+    projectId: string,
+    queueName: string,
+    principal: Principal,
+    organizationId?: string,
+  ): Promise<QueueDto> {
     this.authorizeProjectAccess(projectId, principal, 'queues:read');
 
     return this.getQueueQuery.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       name: queueName,
     });
@@ -91,12 +92,13 @@ export class QueuesController {
     projectId: string,
     queueName: string,
     body: UpdateQueueRequest,
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<QueueDto> {
     this.authorizeProjectAccess(projectId, principal, 'queues:read');
 
     return this.updateQueueUseCase.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       name: queueName,
       ...body,

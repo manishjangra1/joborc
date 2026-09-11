@@ -45,11 +45,12 @@ interface TenantContextValue {
 
 const TenantContext = createContext<TenantContextValue | undefined>(undefined);
 
-function pickDefaultProjectId(projs: Project[], savedProjId: string | null): string | null {
+/** Only restore an explicitly saved selection — never invent first-in-list defaults. */
+function restoreSavedProjectId(projs: Project[], savedProjId: string | null): string | null {
   if (savedProjId && savedProjId !== 'all' && projs.some((p) => p.id === savedProjId)) {
     return savedProjId;
   }
-  return projs[0]?.id ?? null;
+  return null;
 }
 
 export function TenantProvider({ children }: { children: React.ReactNode }) {
@@ -91,7 +92,19 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       }
 
       const savedOrgId = typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_org') : null;
-      const targetOrg = orgs.find((o) => o.id === savedOrgId) || orgs[0]!;
+      const targetOrg = savedOrgId ? orgs.find((o) => o.id === savedOrgId) : undefined;
+
+      if (!targetOrg) {
+        setActiveOrgIdState(null);
+        setProjects([]);
+        setActiveProjectIdState(null);
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('jobinn_active_org');
+          localStorage.removeItem('jobinn_active_project');
+        }
+        return;
+      }
+
       setActiveOrgIdState(targetOrg.id);
 
       const projs = await orgsApi.getProjects(targetOrg.id);
@@ -99,10 +112,11 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
       const savedProjId =
         typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_project') : null;
-      const nextProjectId = pickDefaultProjectId(projs, savedProjId);
+      const nextProjectId = restoreSavedProjectId(projs, savedProjId);
       setActiveProjectIdState(nextProjectId);
-      if (typeof window !== 'undefined' && nextProjectId) {
-        localStorage.setItem('jobinn_active_project', nextProjectId);
+      if (typeof window !== 'undefined') {
+        if (nextProjectId) localStorage.setItem('jobinn_active_project', nextProjectId);
+        else localStorage.removeItem('jobinn_active_project');
       }
     } catch (err) {
       const message = err instanceof ApiError ? err.userMessage : 'Failed to load workspace';
@@ -129,16 +143,18 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     const projs = await orgsApi.getProjects(orgId);
     setProjects(projs);
 
-    let nextProjectId: string | null;
+    let nextProjectId: string | null = null;
     if (options && 'projectId' in options) {
       const requested = options.projectId ?? null;
-      nextProjectId =
-        requested && requested !== 'all' && projs.some((p) => p.id === requested)
-          ? requested
-          : pickDefaultProjectId(projs, null);
+      if (requested && requested !== 'all' && projs.some((p) => p.id === requested)) {
+        nextProjectId = requested;
+      }
     } else {
-      nextProjectId = pickDefaultProjectId(projs, null);
+      const savedProjId =
+        typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_project') : null;
+      nextProjectId = restoreSavedProjectId(projs, savedProjId);
     }
+
     setActiveProjectIdState(nextProjectId);
     if (typeof window !== 'undefined') {
       if (nextProjectId) localStorage.setItem('jobinn_active_project', nextProjectId);
@@ -159,9 +175,12 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     async (name: string): Promise<Organization> => {
       const newOrg = await orgsApi.create({ name });
       await loadData();
+      if (newOrg?.id) {
+        await setActiveOrgId(newOrg.id, { projectId: null });
+      }
       return newOrg;
     },
-    [loadData],
+    [loadData, setActiveOrgId],
   );
 
   const createProject = useCallback(async (orgId: string, name: string): Promise<Project> => {
@@ -189,19 +208,18 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       const updatedProjects = await orgsApi.getProjects(orgId);
       setProjects(updatedProjects);
       if (activeProjectId === projectId) {
-        const next = updatedProjects[0]?.id ?? null;
-        setActiveProjectIdState(next);
+        setActiveProjectIdState(null);
         if (typeof window !== 'undefined') {
-          if (next) localStorage.setItem('jobinn_active_project', next);
-          else localStorage.removeItem('jobinn_active_project');
+          localStorage.removeItem('jobinn_active_project');
         }
       }
     },
     [activeProjectId],
   );
 
-  const activeOrg =
-    organizations.find((o) => o.id === activeOrgId) || organizations[0] || null;
+  const activeOrg = activeOrgId
+    ? organizations.find((o) => o.id === activeOrgId) ?? null
+    : null;
   const activeProject = activeProjectId
     ? projects.find((p) => p.id === activeProjectId) || null
     : null;
@@ -215,7 +233,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         projects,
         activeProject,
         activeProjectId,
-        isAllProjects: !activeProjectId,
+        isAllProjects: Boolean(activeOrgId) && !activeProjectId,
         isLoading,
         error,
         setActiveOrgId,

@@ -46,12 +46,17 @@ describe('Domain Identity Aggregate Invariants', () => {
     assert.throws(() => Organization.create({ id: generateUuidV7(), name: 'Bad', slug: 'INVALID SLUG!' }));
   });
 
-  it('Project enforces project slug format and default project factory', () => {
+  it('Project enforces project slug format from name', () => {
     const orgId = generateUuidV7();
-    const defaultProj = Project.createDefault({ id: generateUuidV7(), organizationId: orgId });
-    assert.equal(defaultProj.slug, 'default');
-    assert.equal(defaultProj.name, 'Default Project');
-    assert.equal(defaultProj.organizationId, orgId);
+    const proj = Project.create({
+      id: generateUuidV7(),
+      organizationId: orgId,
+      name: 'Production',
+      slug: 'production',
+    });
+    assert.equal(proj.slug, 'production');
+    assert.equal(proj.name, 'Production');
+    assert.equal(proj.organizationId, orgId);
   });
 
   it('ApiKey enforces prefix length, scopes allowlist, and show-once invariants', () => {

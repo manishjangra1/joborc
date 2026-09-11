@@ -48,6 +48,13 @@ export class InMemoryQueueRepository implements QueueRepository {
         return { ...q };
       }
     }
+    // Fallback: uniqueness is (projectId, name). Recover when org on the
+    // record differs from the caller (e.g. session vs API key edge cases).
+    for (const q of this.queues.values()) {
+      if (q.projectId === tenant.projectId && q.name === name && q.deletedAt === null) {
+        return { ...q };
+      }
+    }
     return null;
   }
 

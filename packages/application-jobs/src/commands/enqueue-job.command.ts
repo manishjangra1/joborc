@@ -226,23 +226,35 @@ export class EnqueueJobUseCase {
       // 2. Resolve or auto-create queue
       let queue = await this.queueRepo.getByName(tenant, queueName);
       if (!queue) {
-        queue = await this.queueRepo.insert(
-          {
-            id: this.idGenerator.generate(),
-            organizationId: tenant.organizationId,
-            projectId: tenant.projectId,
-            name: queueName,
-            description: queueName === 'default' ? 'Default system queue' : null,
-            concurrencyLimit: 10,
-            defaultPriority: 0,
-            visibilityTimeoutSeconds: 30,
-            rateLimitPerSecond: null,
-            isPaused: false,
-            createdAt: now,
-            updatedAt: now,
-          },
-          uow
-        );
+        try {
+          queue = await this.queueRepo.insert(
+            {
+              id: this.idGenerator.generate(),
+              organizationId: tenant.organizationId,
+              projectId: tenant.projectId,
+              name: queueName,
+              description: queueName === 'default' ? 'Default system queue' : null,
+              concurrencyLimit: 10,
+              defaultPriority: 0,
+              visibilityTimeoutSeconds: 30,
+              rateLimitPerSecond: null,
+              isPaused: false,
+              createdAt: now,
+              updatedAt: now,
+            },
+            uow
+          );
+        } catch (err) {
+          // Concurrent create (dashboard / another enqueue) — reuse existing queue.
+          const code = (err as { code?: string } | null)?.code;
+          const msg = err instanceof Error ? err.message : String(err);
+          if (code === 'JOBINN-CONFLICT-QUEUE_EXISTS' || /already exists/i.test(msg)) {
+            queue = await this.queueRepo.getByName(tenant, queueName);
+            if (!queue) throw err;
+          } else {
+            throw err;
+          }
+        }
       }
 
       // 3. Create domain Job aggregate

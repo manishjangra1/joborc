@@ -11,6 +11,8 @@ describe('apps/worker — Worker Runtime Background Services', () => {
       WORKER_CONCURRENCY: '16',
       LEASE_RECLAIM_INTERVAL_MS: '500',
       VISIBILITY_TIMEOUT_SECONDS: '30',
+      JOBINN_ORG_ID: '018f0000-0000-7000-8000-000000000001',
+      JOBINN_PROJECT_ID: '018f0000-0000-7000-8000-000000000002',
     });
   });
 

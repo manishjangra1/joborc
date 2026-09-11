@@ -43,9 +43,12 @@ export async function createCliContext(options: CreateContextOptions): Promise<C
   const isOffline = Boolean(flags.offline);
 
   if (isOffline) {
+    if (!config.projectId) {
+      throw new Error('Offline mode requires --project-id or JOBINN_PROJECT_ID.');
+    }
     client = createJobinn({
       apiKey: config.apiKey ?? 'jk_offline_mock',
-      projectId: config.projectId ?? 'proj_mock_local',
+      projectId: config.projectId,
       baseUrl: config.baseUrl,
       fetch: createMockFetch(),
     });

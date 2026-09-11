@@ -1,7 +1,6 @@
 import { generateUuidV7 } from '@jobinn/domain-identity';
 import {
   OrganizationRepository,
-  ProjectRepository,
   MembershipRepository,
   OutboxPort,
   Clock,
@@ -15,7 +14,6 @@ import {
 export class CreateOrganizationCommand {
   constructor(
     private readonly orgRepo: OrganizationRepository,
-    private readonly projectRepo: ProjectRepository,
     private readonly membershipRepo: MembershipRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
@@ -37,15 +35,8 @@ export class CreateOrganizationCommand {
       role: 'owner',
     });
 
-    const projectId = generateUuidV7();
-    const project = await this.projectRepo.create({
-      id: projectId,
-      organizationId: org.id,
-      name: 'Default Project',
-      slug: 'default',
-    });
+    // No auto-created project — operators create projects explicitly.
 
-    // Transactional outbox events
     await this.outbox.append({
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.ORGANIZATION_CREATED,
@@ -56,18 +47,6 @@ export class CreateOrganizationCommand {
       datacontenttype: 'application/json',
       data: { organizationId: org.id, name: org.name, slug: org.slug, createdById: userId },
       jobinn: { organizationId: org.id },
-    });
-
-    await this.outbox.append({
-      id: generateUuidV7(),
-      type: IDENTITY_EVENT_TYPES.PROJECT_CREATED,
-      specversion: '1.0',
-      source: 'jobinn/identity',
-      time: this.clock.now().toISOString(),
-      subject: project.id,
-      datacontenttype: 'application/json',
-      data: { projectId: project.id, organizationId: org.id, name: project.name, slug: project.slug },
-      jobinn: { organizationId: org.id, projectId: project.id },
     });
 
     await this.outbox.append({

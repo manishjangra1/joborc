@@ -7,16 +7,10 @@
 import { ListDeadLettersQuery } from '@jobinn/application-jobs';
 import { DeadLetterListResponse } from '@jobinn/contracts-jobs';
 import { Principal } from '@jobinn/contracts-identity';
+import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class DeadLetterController {
   constructor(private listDeadLettersQuery: ListDeadLettersQuery) {}
-
-  private extractOrgId(principal: Principal): string {
-    if (principal.type === 'api_key') {
-      return principal.organizationId;
-    }
-    return (principal as unknown as { organizationId?: string }).organizationId ?? 'default-org';
-  }
 
   private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
     if (principal.type === 'api_key') {
@@ -36,12 +30,13 @@ export class DeadLetterController {
   async list(
     projectId: string,
     query: { cursor?: string; limit?: number },
-    principal: Principal
+    principal: Principal,
+    organizationId?: string,
   ): Promise<DeadLetterListResponse> {
     this.authorizeProjectAccess(projectId, principal, 'jobs:read');
 
     return this.listDeadLettersQuery.execute({
-      organizationId: this.extractOrgId(principal),
+      organizationId: resolveOrganizationId(principal, organizationId),
       projectId,
       cursor: query.cursor,
       limit: query.limit ? Number(query.limit) : undefined,

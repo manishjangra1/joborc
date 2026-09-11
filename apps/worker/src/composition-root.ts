@@ -115,8 +115,13 @@ class UuidV7Generator {
 
 export function createWorkerContainer(env: Record<string, string | undefined>): WorkerContainer {
   const parsed = Number.parseInt(env['WORKER_CONCURRENCY'] ?? '10', 10);
-  const organizationId = env['JOBINN_DEFAULT_ORG_ID'] ?? '018f0000-0000-7000-8000-000000000001';
-  const projectId = env['JOBINN_DEFAULT_PROJECT_ID'] ?? '018f0000-0000-7000-8000-000000000002';
+  const organizationId = env['JOBINN_ORG_ID'] ?? env['JOBINN_DEFAULT_ORG_ID'];
+  const projectId = env['JOBINN_PROJECT_ID'] ?? env['JOBINN_DEFAULT_PROJECT_ID'];
+  if (!organizationId?.trim() || !projectId?.trim()) {
+    throw new Error(
+      'Worker requires JOBINN_ORG_ID and JOBINN_PROJECT_ID (or JOBINN_DEFAULT_ORG_ID / JOBINN_DEFAULT_PROJECT_ID).',
+    );
+  }
 
   // Storage GC worker wiring
   const storageConfig: StorageConfigPort = {

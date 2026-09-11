@@ -44,6 +44,19 @@ export SEED_COUNT=5                   # optional
 
 Then refresh **Jobs** (and **Queues** if the queue was created by the first enqueue or via UI).
 
+## Standalone sample Next.js (`../jobinn-sample-next`)
+
+Consumer app lives **outside** this monorepo for independent testing:
+
+```bash
+cd ../jobinn-sample-next
+cp .env.example .env.local   # JOBINN_API_KEY + JOBINN_PROJECT_ID
+pnpm install && pnpm dev     # http://localhost:3010
+pnpm worker                  # second terminal
+```
+
+See that repo’s `README.md`. Requires `@jobinn/sdk` built in this monorepo (`pnpm --filter @jobinn/sdk build`).
+
 ## Worker presence (optional)
 
 Workers do not appear until a process claims/heartbeats. From the Node SDK (see `docs/06-sdk/08-examples.md`):

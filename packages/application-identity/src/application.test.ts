@@ -139,19 +139,17 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
   });
 
   describe('2. Organizations & RBAC Flows', () => {
-    it('Create organization creates default project and owner membership in one flow', async () => {
+    it('Create organization creates owner membership without a default project', async () => {
       const signupCmd = new SignupUserCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
       const user = await signupCmd.execute({ email: 'owner@acme.com', password: 'password-123' });
 
-      const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const org = await createOrgCmd.execute({ name: 'Acme International', slug: 'acme-intl' }, user.user.id);
 
       assert.equal(org.slug, 'acme-intl');
 
-      // Verify default project exists
       const projects = await projectRepo.listByOrg(org.id);
-      assert.equal(projects.length, 1);
-      assert.equal(projects[0].slug, 'default');
+      assert.equal(projects.length, 0);
 
       // Verify owner membership
       const membership = await membershipRepo.getActive(org.id, user.user.id);
@@ -161,7 +159,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       // Verify outbox has events
       const messages = outbox.events;
       assert.ok(messages.some((m) => m.type === 'jobinn.identity.organization.created.v1'));
-      assert.ok(messages.some((m) => m.type === 'jobinn.identity.project.created.v1'));
+      assert.ok(!messages.some((m) => m.type === 'jobinn.identity.project.created.v1'));
       assert.ok(messages.some((m) => m.type === 'jobinn.identity.membership.created.v1'));
     });
 
@@ -169,7 +167,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const signupCmd = new SignupUserCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
       const owner = await signupCmd.execute({ email: 'sole-owner@acme.com', password: 'password-123' });
 
-      const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const org = await createOrgCmd.execute({ name: 'Solo Org', slug: 'solo-org' }, owner.user.id);
 
       // Attempt to demote sole owner -> fails
@@ -192,7 +190,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const owner = await signupCmd.execute({ email: 'admin@acme.com', password: 'password-123' });
       const invitee = await signupCmd.execute({ email: 'newdev@acme.com', password: 'password-123' });
 
-      const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const org = await createOrgCmd.execute({ name: 'Acme Corp', slug: 'acme-corp' }, owner.user.id);
 
       const inviteCmd = new InviteMemberCommand(invitationRepo, membershipRepo, orgRepo, emailSender, outbox, clock);
@@ -213,10 +211,11 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const signupCmd = new SignupUserCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
       const user = await signupCmd.execute({ email: 'eng@acme.com', password: 'password-123' });
 
-      const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const org = await createOrgCmd.execute({ name: 'Key Org', slug: 'key-org' }, user.user.id);
-      const projects = await projectRepo.listByOrg(org.id);
-      const projectId = projects[0].id;
+      const createProjectCmd = new CreateProjectCommand(projectRepo, outbox, clock);
+      const project = await createProjectCmd.execute(org.id, { name: 'Key Project', slug: 'key-project' });
+      const projectId = project.id;
 
       // 1. Create API key
       const createKeyCmd = new CreateApiKeyCommand(apiKeyRepo, projectRepo, apiKeyHasher, outbox, clock);
@@ -271,7 +270,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const userA = await signupCmd.execute({ email: 'userA@orgA.com', password: 'password-123' });
       const userB = await signupCmd.execute({ email: 'userB@orgB.com', password: 'password-123' });
 
-      const createOrgCmd = new CreateOrganizationCommand(orgRepo, projectRepo, membershipRepo, outbox, clock);
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const orgA = await createOrgCmd.execute({ name: 'Org A', slug: 'org-a' }, userA.user.id);
       const orgB = await createOrgCmd.execute({ name: 'Org B', slug: 'org-b' }, userB.user.id);
 

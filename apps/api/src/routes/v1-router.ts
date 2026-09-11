@@ -643,13 +643,20 @@ export class V1Router {
       }
 
       // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...)
-      const projectRouteMatch =
-        path.match(/^\/v1\/organizations\/[^/]+\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/) ||
-        path.match(/^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/);
+      const orgProjectRouteMatch = path.match(
+        /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/,
+      );
+      const projectOnlyRouteMatch = path.match(
+        /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/,
+      );
+      const projectRouteMatch = orgProjectRouteMatch || projectOnlyRouteMatch;
       if (projectRouteMatch) {
-        const projectId = projectRouteMatch[1]!;
-        const resource = projectRouteMatch[2]!;
-        const subPath = projectRouteMatch[3]!;
+        const organizationId = orgProjectRouteMatch
+          ? orgProjectRouteMatch[1]!
+          : ((req.headers['x-organization-id'] as string) || '').trim() || undefined;
+        const projectId = orgProjectRouteMatch ? orgProjectRouteMatch[2]! : projectOnlyRouteMatch![1]!;
+        const resource = orgProjectRouteMatch ? orgProjectRouteMatch[3]! : projectOnlyRouteMatch![2]!;
+        const subPath = orgProjectRouteMatch ? orgProjectRouteMatch[4]! : projectOnlyRouteMatch![3]!;
 
         // 3.1 Jobs routes
         if (resource === 'jobs' && this.jobsController) {
@@ -657,7 +664,14 @@ export class V1Router {
           if (subPath === '' && req.method === 'POST') {
             const idempotencyKey = (req.headers['idempotency-key'] as string) || '';
             const traceparent = (req.headers['traceparent'] as string) || undefined;
-            const res = await this.jobsController.enqueue(projectId, req.body as any, idempotencyKey, principal, traceparent);
+            const res = await this.jobsController.enqueue(
+              projectId,
+              req.body as any,
+              idempotencyKey,
+              principal,
+              traceparent,
+              organizationId,
+            );
             const headers: Record<string, string> = { 'Content-Type': 'application/json' };
             if (res.isReplayed) {
               headers['Idempotency-Replayed'] = 'true';
@@ -671,7 +685,7 @@ export class V1Router {
 
           // GET /v1/projects/{projectId}/jobs (List Jobs)
           if (subPath === '' && req.method === 'GET') {
-            const res = await this.jobsController.list(projectId, query, principal);
+            const res = await this.jobsController.list(projectId, query, principal, organizationId);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -683,7 +697,7 @@ export class V1Router {
           const cancelMatch = subPath.match(/^\/([^/]+)\/cancel$/);
           if (cancelMatch && req.method === 'POST') {
             const jobId = cancelMatch[1]!;
-            const res = await this.jobsController.cancel(projectId, jobId, principal);
+            const res = await this.jobsController.cancel(projectId, jobId, principal, organizationId);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -695,7 +709,13 @@ export class V1Router {
           const replayMatch = subPath.match(/^\/([^/]+)\/replay$/);
           if (replayMatch && req.method === 'POST') {
             const jobId = replayMatch[1]!;
-            const res = await this.jobsController.replay(projectId, jobId, req.body as any, principal);
+            const res = await this.jobsController.replay(
+              projectId,
+              jobId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -707,7 +727,13 @@ export class V1Router {
           const timelineMatch = subPath.match(/^\/([^/]+)\/timeline$/);
           if (timelineMatch && req.method === 'GET' && this.metricsController) {
             const jobId = timelineMatch[1]!;
-            const res = await this.metricsController.getJobTimeline(projectId, jobId, query, principal);
+            const res = await this.metricsController.getJobTimeline(
+              projectId,
+              jobId,
+              query,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -719,7 +745,12 @@ export class V1Router {
           const logsMatch = subPath.match(/^\/([^/]+)\/logs$/);
           if (logsMatch && req.method === 'GET' && this.metricsController) {
             const jobId = logsMatch[1]!;
-            const res = await this.metricsController.getJobLogs(projectId, jobId, principal);
+            const res = await this.metricsController.getJobLogs(
+              projectId,
+              jobId,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -731,7 +762,7 @@ export class V1Router {
           const getJobMatch = subPath.match(/^\/([^/]+)$/);
           if (getJobMatch && req.method === 'GET') {
             const jobId = getJobMatch[1]!;
-            const res = await this.jobsController.get(projectId, jobId, principal);
+            const res = await this.jobsController.get(projectId, jobId, principal, organizationId);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -744,7 +775,12 @@ export class V1Router {
         if (resource === 'queues' && this.queuesController) {
           // POST /v1/projects/{projectId}/queues
           if (subPath === '' && req.method === 'POST') {
-            const res = await this.queuesController.create(projectId, req.body as any, principal);
+            const res = await this.queuesController.create(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 201,
               headers: { 'Content-Type': 'application/json' },
@@ -754,7 +790,7 @@ export class V1Router {
 
           // GET /v1/projects/{projectId}/queues
           if (subPath === '' && req.method === 'GET') {
-            const res = await this.queuesController.list(projectId, query, principal);
+            const res = await this.queuesController.list(projectId, query, principal, organizationId);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -766,7 +802,12 @@ export class V1Router {
           const queueNameMatch = subPath.match(/^\/([^/]+)$/);
           if (queueNameMatch && req.method === 'GET') {
             const queueName = queueNameMatch[1]!;
-            const res = await this.queuesController.get(projectId, queueName, principal);
+            const res = await this.queuesController.get(
+              projectId,
+              queueName,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -777,7 +818,13 @@ export class V1Router {
           // PATCH /v1/projects/{projectId}/queues/{queueName}
           if (queueNameMatch && req.method === 'PATCH') {
             const queueName = queueNameMatch[1]!;
-            const res = await this.queuesController.patch(projectId, queueName, req.body as any, principal);
+            const res = await this.queuesController.patch(
+              projectId,
+              queueName,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -790,7 +837,12 @@ export class V1Router {
         if (resource === 'dead-letter-jobs' && this.deadLetterController) {
           // GET /v1/projects/{projectId}/dead-letter-jobs
           if (subPath === '' && req.method === 'GET') {
-            const res = await this.deadLetterController.list(projectId, query, principal);
+            const res = await this.deadLetterController.list(
+              projectId,
+              query,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -803,7 +855,12 @@ export class V1Router {
         if (resource === 'worker' && this.workerController) {
           // POST /v1/projects/{projectId}/worker/claim
           if (subPath === '/claim' && req.method === 'POST') {
-            const res = await this.workerController.claim(projectId, req.body as any, principal);
+            const res = await this.workerController.claim(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -813,7 +870,12 @@ export class V1Router {
 
           // POST /v1/projects/{projectId}/worker/heartbeat
           if (subPath === '/heartbeat' && req.method === 'POST') {
-            const res = await this.workerController.heartbeat(projectId, req.body as any, principal);
+            const res = await this.workerController.heartbeat(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -823,7 +885,12 @@ export class V1Router {
 
           // POST /v1/projects/{projectId}/worker/complete
           if (subPath === '/complete' && req.method === 'POST') {
-            const res = await this.workerController.complete(projectId, req.body as any, principal);
+            const res = await this.workerController.complete(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -833,7 +900,12 @@ export class V1Router {
 
           // POST /v1/projects/{projectId}/worker/fail
           if (subPath === '/fail' && req.method === 'POST') {
-            const res = await this.workerController.fail(projectId, req.body as any, principal);
+            const res = await this.workerController.fail(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -859,7 +931,12 @@ export class V1Router {
         if (resource === 'schedules' && this.schedulesController) {
           // POST /v1/projects/{projectId}/schedules
           if (subPath === '' && req.method === 'POST') {
-            const res = await this.schedulesController.create(projectId, req.body as any, principal);
+            const res = await this.schedulesController.create(
+              projectId,
+              req.body as any,
+              principal,
+              organizationId,
+            );
             return {
               status: 201,
               headers: { 'Content-Type': 'application/json' },
@@ -869,7 +946,12 @@ export class V1Router {
 
           // GET /v1/projects/{projectId}/schedules
           if (subPath === '' && req.method === 'GET') {
-            const res = await this.schedulesController.list(projectId, query, principal);
+            const res = await this.schedulesController.list(
+              projectId,
+              query,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -885,7 +967,12 @@ export class V1Router {
 
             // GET /v1/projects/{projectId}/schedules/{scheduleId}
             if (action === '' && req.method === 'GET') {
-              const res = await this.schedulesController.get(projectId, scheduleId, principal);
+              const res = await this.schedulesController.get(
+                projectId,
+                scheduleId,
+                principal,
+                organizationId,
+              );
               return {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -895,7 +982,13 @@ export class V1Router {
 
             // PATCH /v1/projects/{projectId}/schedules/{scheduleId}
             if (action === '' && req.method === 'PATCH') {
-              const res = await this.schedulesController.update(projectId, scheduleId, req.body as any, principal);
+              const res = await this.schedulesController.update(
+                projectId,
+                scheduleId,
+                req.body as any,
+                principal,
+                organizationId,
+              );
               return {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -905,7 +998,12 @@ export class V1Router {
 
             // POST /v1/projects/{projectId}/schedules/{scheduleId}/pause
             if (action === '/pause' && req.method === 'POST') {
-              const res = await this.schedulesController.pause(projectId, scheduleId, principal);
+              const res = await this.schedulesController.pause(
+                projectId,
+                scheduleId,
+                principal,
+                organizationId,
+              );
               return {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -915,7 +1013,12 @@ export class V1Router {
 
             // POST /v1/projects/{projectId}/schedules/{scheduleId}/resume
             if (action === '/resume' && req.method === 'POST') {
-              const res = await this.schedulesController.resume(projectId, scheduleId, principal);
+              const res = await this.schedulesController.resume(
+                projectId,
+                scheduleId,
+                principal,
+                organizationId,
+              );
               return {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -925,7 +1028,13 @@ export class V1Router {
 
             // GET /v1/projects/{projectId}/schedules/{scheduleId}/runs
             if (action === '/runs' && req.method === 'GET') {
-              const res = await this.schedulesController.listRuns(projectId, scheduleId, query, principal);
+              const res = await this.schedulesController.listRuns(
+                projectId,
+                scheduleId,
+                query,
+                principal,
+                organizationId,
+              );
               return {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -939,7 +1048,12 @@ export class V1Router {
         if (resource === 'metrics' && this.metricsController) {
           // GET /v1/projects/{projectId}/metrics/usage
           if (subPath === '/usage' && req.method === 'GET') {
-            const res = await this.metricsController.getProjectUsage(projectId, query, principal);
+            const res = await this.metricsController.getProjectUsage(
+              projectId,
+              query,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },

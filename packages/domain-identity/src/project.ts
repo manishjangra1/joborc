@@ -35,16 +35,6 @@ export class Project {
     });
   }
 
-  static createDefault(input: { id: string; organizationId: string; now?: Date }): Project {
-    return Project.create({
-      id: input.id,
-      organizationId: input.organizationId,
-      name: 'Default Project',
-      slug: 'default',
-      now: input.now,
-    });
-  }
-
   get id(): string {
     return this.props.id;
   }
