@@ -7,7 +7,6 @@ import {
   Building2,
   ChevronRight,
   FolderGit2,
-  Layers,
   LogOut,
   Plus,
   RefreshCw,
@@ -19,11 +18,11 @@ import { Logo } from '@/components/ui/logo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { CreateOrganizationModal } from '@/components/modals/create-organization-modal';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
+import { cn } from '@/lib/utils';
 
 interface OrgWithProjects {
   id: string;
@@ -38,13 +37,14 @@ export default function SelectWorkspacePage() {
   const { user, setActiveOrgId, refresh } = useTenant();
 
   const [orgsList, setOrgsList] = useState<OrgWithProjects[]>([]);
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createOrgOpen, setCreateOrgOpen] = useState(false);
   const [createProjectOrgId, setCreateProjectOrgId] = useState<string | null>(null);
 
-  const fetchWorkspaces = useCallback(async (isInitial = false) => {
+  const fetchWorkspaces = useCallback(async (isInitial = false, targetOrgIdToSelect?: string) => {
     try {
       if (isInitial) {
         setInitialLoading(true);
@@ -64,6 +64,17 @@ export default function SelectWorkspacePage() {
         }),
       );
       setOrgsList(loadedOrgs);
+
+      // Select target organization or preserve current selection or pick first
+      setSelectedOrgId((prevSelected) => {
+        if (targetOrgIdToSelect && loadedOrgs.some((o) => o.id === targetOrgIdToSelect)) {
+          return targetOrgIdToSelect;
+        }
+        if (prevSelected && loadedOrgs.some((o) => o.id === prevSelected)) {
+          return prevSelected;
+        }
+        return loadedOrgs[0]?.id || null;
+      });
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'userMessage' in err
@@ -74,6 +85,7 @@ export default function SelectWorkspacePage() {
       setError(msg);
       if (isInitial) {
         setOrgsList([]);
+        setSelectedOrgId(null);
       }
     } finally {
       if (isInitial) {
@@ -103,12 +115,14 @@ export default function SelectWorkspacePage() {
 
   const displayName = user?.displayName || user?.email?.split('@')[0] || 'User';
   const initials = displayName.slice(0, 1).toUpperCase();
-  const createProjectOrg = orgsList.find((o) => o.id === createProjectOrgId);
+
+  const selectedOrg = orgsList.find((o) => o.id === selectedOrgId) || orgsList[0] || null;
+  const createProjectOrg = orgsList.find((o) => o.id === createProjectOrgId) || selectedOrg;
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       {/* Top Application Header */}
-      <header className="sticky top-0 z-30 flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-6">
+      <header className="sticky top-0 z-30 flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-6 lg:px-8 xl:px-12">
         <div className="flex items-center gap-3">
           <Logo markSize={28} />
         </div>
@@ -124,11 +138,11 @@ export default function SelectWorkspacePage() {
               {initials}
             </div>
             <div className="hidden flex-col sm:flex">
-              <span className="max-w-[130px] truncate text-xs font-medium text-fg leading-tight">
+              <span className="max-w-[140px] truncate text-xs font-medium text-fg leading-tight">
                 {displayName}
               </span>
               {user?.email ? (
-                <span className="max-w-[130px] truncate font-mono text-[10px] text-fg-muted leading-tight">
+                <span className="max-w-[140px] truncate font-mono text-[10px] text-fg-muted leading-tight">
                   {user.email}
                 </span>
               ) : null}
@@ -147,15 +161,23 @@ export default function SelectWorkspacePage() {
         </div>
       </header>
 
-      {/* Main Workspace Selection Area */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-        <PageHeader
-          title={pageCopy.selectWorkspace.title}
-          description={pageCopy.selectWorkspace.description}
-          actions={
-            <div className="flex items-center gap-2">
+      {/* Main Two-Pane Workspace Canvas */}
+      <main id="main" className="flex-1 px-4 py-8 sm:px-6 lg:px-8 xl:px-12">
+        <div className="w-full max-w-7xl 2xl:max-w-[1500px] space-y-6">
+          {/* Page Header */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border/60 pb-6">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-fg">
+                {pageCopy.selectWorkspace.title}
+              </h1>
+              <p className="text-sm text-fg-secondary">
+                {pageCopy.selectWorkspace.description}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 self-start sm:self-center">
               {isUpdating ? (
-                <div className="flex items-center gap-1.5 text-xs text-fg-muted animate-pulse">
+                <div className="flex items-center gap-1.5 text-xs text-fg-muted">
                   <RefreshCw className="h-3 w-3 animate-spin" />
                   <span>Syncing…</span>
                 </div>
@@ -165,207 +187,288 @@ export default function SelectWorkspacePage() {
                 New organization
               </Button>
             </div>
-          }
-        />
+          </div>
 
-        {/* Initial Loading Skeleton */}
-        {initialLoading ? (
-          <div className="space-y-6">
-            {[0, 1].map((i) => (
-              <div
-                key={i}
-                className="overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface"
-              >
-                <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 p-4 sm:px-6">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-9 w-9 rounded-[var(--jobinn-radius-sm)]" />
-                    <div className="space-y-1.5">
-                      <Skeleton className="h-4 w-40" />
-                      <Skeleton className="h-3 w-24" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-8 w-28 rounded-[var(--jobinn-radius-sm)]" />
+          {/* Initial Loading Skeleton */}
+          {initialLoading ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Left Pane Skeleton */}
+              <div className="lg:col-span-4 space-y-3">
+                <div className="flex items-center justify-between pb-1">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-7 w-20" />
                 </div>
-                <div className="divide-y divide-border">
-                  <div className="flex items-center justify-between p-4 sm:px-6">
-                    <div className="flex items-center gap-3">
-                      <Skeleton className="h-7 w-7 rounded-[var(--jobinn-radius-sm)]" />
-                      <div className="space-y-1">
-                        <Skeleton className="h-3.5 w-32" />
-                        <Skeleton className="h-2.5 w-20" />
-                      </div>
+                {[0, 1].map((i) => (
+                  <div key={i} className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 space-y-2">
+                    <div className="flex items-center gap-2.5">
+                      <Skeleton className="h-7 w-7 rounded" />
+                      <Skeleton className="h-4 w-28" />
                     </div>
-                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-3 w-36" />
                   </div>
+                ))}
+              </div>
+
+              {/* Right Pane Skeleton */}
+              <div className="lg:col-span-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 space-y-5">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-5 w-48" />
+                    <Skeleton className="h-3.5 w-32" />
+                  </div>
+                  <Skeleton className="h-8 w-28" />
+                </div>
+                <div className="space-y-3">
+                  <Skeleton className="h-16 w-full rounded" />
+                  <Skeleton className="h-16 w-full rounded" />
                 </div>
               </div>
-            ))}
-          </div>
-        ) : null}
-
-        {/* Error State */}
-        {!initialLoading && error ? (
-          <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-surface p-6 shadow-sm">
-            <div className="space-y-3">
-              <p className="text-sm font-medium text-danger">{error}</p>
-              <Button variant="outline" size="sm" onClick={() => fetchWorkspaces(true)}>
-                Try again
-              </Button>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {/* Empty Organizations List */}
-        {!initialLoading && !error && orgsList.length === 0 ? (
-          <EmptyState
-            icon={<Building2 className="h-8 w-8" />}
-            title="No organizations yet"
-            description="Create an organization to isolate billing, members, queues, and projects."
-            action={
-              <Button variant="primary" size="sm" onClick={() => setCreateOrgOpen(true)}>
-                <Plus className="h-3.5 w-3.5" />
-                Create organization
-              </Button>
-            }
-          />
-        ) : null}
+          {/* Error State */}
+          {!initialLoading && error ? (
+            <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-surface p-6 shadow-sm">
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-danger">{error}</p>
+                <Button variant="outline" size="sm" onClick={() => fetchWorkspaces(true)}>
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
-        {/* Organizations & Projects Structured Surface */}
-        {!initialLoading && !error && orgsList.length > 0 ? (
-          <div className="space-y-6">
-            {orgsList.map((org) => {
-              const projectCount = org.projects.length;
-              return (
-                <section
-                  key={org.id}
-                  aria-labelledby={`org-heading-${org.id}`}
-                  className="overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-sm transition-colors"
-                >
-                  {/* Organization Header */}
-                  <div className="flex flex-col gap-3 border-b border-border bg-surface-elevated/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-secondary">
-                        <Building2 className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2
-                            id={`org-heading-${org.id}`}
-                            className="truncate text-sm font-semibold tracking-tight text-fg sm:text-base"
-                          >
-                            {org.name}
-                          </h2>
-                          {org.role ? (
-                            <Badge variant="neutral" className="text-[10px] font-mono uppercase">
-                              {org.role}
-                            </Badge>
-                          ) : null}
-                        </div>
-                        <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-                          <span>
-                            {projectCount} {projectCount === 1 ? 'project' : 'projects'}
-                          </span>
-                          <span className="text-border">·</span>
-                          <span className="font-mono text-[11px] text-fg-secondary">{org.slug}</span>
-                        </p>
-                      </div>
-                    </div>
+          {/* Empty Account (0 Organizations) */}
+          {!initialLoading && !error && orgsList.length === 0 ? (
+            <EmptyState
+              icon={<Building2 className="h-8 w-8" />}
+              title="No organizations yet"
+              description="Create an organization to isolate billing, members, queues, and projects."
+              action={
+                <Button variant="primary" size="sm" onClick={() => setCreateOrgOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" />
+                  Create organization
+                </Button>
+              }
+            />
+          ) : null}
 
-                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCreateProjectOrgId(org.id)}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        New project
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleSelectWorkspace(org.id, null)}
-                        className="text-fg-secondary hover:text-fg"
-                      >
-                        <Layers className="h-3.5 w-3.5" />
-                        All projects
-                        <ArrowRight className="h-3 w-3" />
-                      </Button>
-                    </div>
+          {/* Two-Pane Layout: Left Orgs List / Right Projects Panel */}
+          {!initialLoading && !error && orgsList.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+              {/* Left Pane: Organizations List */}
+              <aside className="lg:col-span-4 space-y-3">
+                <div className="flex items-center justify-between pb-1">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                      Organizations
+                    </h2>
+                    <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-fg-muted border border-border">
+                      {orgsList.length}
+                    </span>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCreateOrgOpen(true)}
+                    className="h-7 px-2 text-xs text-fg-secondary hover:text-fg"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>New org</span>
+                  </Button>
+                </div>
 
-                  {/* Projects List or Empty State */}
-                  <div>
-                    {projectCount === 0 ? (
-                      <div className="px-5 py-8 text-center">
-                        <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface-elevated text-fg-muted mb-2.5">
-                          <FolderGit2 className="h-4 w-4" />
-                        </div>
-                        <p className="text-xs font-medium text-fg">No projects yet</p>
-                        <p className="mt-0.5 text-xs text-fg-muted max-w-sm mx-auto">
-                          Create your first project to start enqueuing and monitoring background jobs.
-                        </p>
-                        <div className="mt-3">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCreateProjectOrgId(org.id)}
+                <div className="space-y-2">
+                  {orgsList.map((org) => {
+                    const isSelected = selectedOrg?.id === org.id;
+                    const count = org.projects.length;
+                    return (
+                      <button
+                        key={org.id}
+                        type="button"
+                        onClick={() => setSelectedOrgId(org.id)}
+                        className={cn(
+                          'group flex w-full items-start justify-between gap-3 rounded-[var(--jobinn-radius-sm)] border p-3.5 text-left transition-all',
+                          isSelected
+                            ? 'border-fg bg-surface shadow-sm ring-1 ring-fg/10'
+                            : 'border-border bg-surface-elevated/40 hover:border-border-strong hover:bg-surface',
+                        )}
+                        aria-pressed={isSelected}
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div
+                            className={cn(
+                              'flex h-8 w-8 shrink-0 items-center justify-center rounded border transition-colors',
+                              isSelected
+                                ? 'border-fg/30 bg-surface-elevated text-fg'
+                                : 'border-border bg-surface text-fg-muted group-hover:text-fg',
+                            )}
                           >
-                            <Plus className="h-3.5 w-3.5" />
-                            Create project
-                          </Button>
+                            <Building2 className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="truncate text-sm font-semibold text-fg leading-tight">
+                                {org.name}
+                              </p>
+                              {org.role ? (
+                                <Badge variant="neutral" className="text-[9px] font-mono uppercase px-1 py-0">
+                                  {org.role}
+                                </Badge>
+                              ) : null}
+                            </div>
+                            <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-fg-muted truncate">
+                              <span>
+                                {count} {count === 1 ? 'project' : 'projects'}
+                              </span>
+                              <span className="text-border">·</span>
+                              <span className="truncate">{org.slug}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <ChevronRight
+                          className={cn(
+                            'h-4 w-4 shrink-0 transition-transform mt-1',
+                            isSelected
+                              ? 'text-fg translate-x-0.5'
+                              : 'text-fg-muted/60 group-hover:text-fg group-hover:translate-x-0.5',
+                          )}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              {/* Right Pane: Selected Organization's Projects */}
+              <div className="lg:col-span-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-sm space-y-6">
+                {selectedOrg ? (
+                  <>
+                    {/* Header for Selected Organization */}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+                          <Building2 className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h2 className="text-base font-semibold text-fg truncate">
+                              {selectedOrg.name}
+                            </h2>
+                            {selectedOrg.role ? (
+                              <Badge variant="neutral" className="text-[10px] font-mono uppercase">
+                                {selectedOrg.role}
+                              </Badge>
+                            ) : null}
+                          </div>
+                          <p className="font-mono text-xs text-fg-muted mt-0.5">
+                            {selectedOrg.projects.length}{' '}
+                            {selectedOrg.projects.length === 1 ? 'project' : 'projects'}
+                            <span className="mx-1.5 text-border">·</span>
+                            <span>{selectedOrg.slug}</span>
+                          </p>
                         </div>
                       </div>
-                    ) : (
-                      <ul className="divide-y divide-border">
-                        {org.projects.map((project) => (
-                          <li key={project.id}>
-                            <button
-                              type="button"
-                              onClick={() => handleSelectWorkspace(org.id, project.id)}
-                              className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fg sm:px-5"
-                              aria-label={`Open project ${project.name}`}
+
+                      <div className="flex items-center gap-2 self-start sm:self-center">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => setCreateProjectOrgId(selectedOrg.id)}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          New project
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Projects Content Area */}
+                    <div>
+                      {selectedOrg.projects.length === 0 ? (
+                        <div className="py-12 text-center rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface-elevated/20 p-6">
+                          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded border border-border bg-surface text-fg-muted mb-3">
+                            <FolderGit2 className="h-5 w-5" />
+                          </div>
+                          <p className="text-sm font-semibold text-fg">No projects yet</p>
+                          <p className="mt-1 text-xs text-fg-muted max-w-sm mx-auto">
+                            Create your first project in <span className="font-medium text-fg">{selectedOrg.name}</span> to start enqueuing and observing background jobs.
+                          </p>
+                          <div className="mt-4">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setCreateProjectOrgId(selectedOrg.id)}
                             >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-muted transition-colors group-hover:border-fg/20 group-hover:text-fg">
-                                  <FolderGit2 className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="truncate text-xs font-semibold text-fg sm:text-sm">
-                                    {project.name}
-                                  </p>
-                                  <p className="truncate font-mono text-[11px] text-fg-muted">
-                                    {project.slug}
-                                  </p>
-                                </div>
-                              </div>
+                              <Plus className="h-3.5 w-3.5" />
+                              Create project
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between pb-1">
+                            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                              Projects in {selectedOrg.name}
+                            </h3>
+                            <span className="text-xs font-mono text-fg-muted">
+                              {selectedOrg.projects.length} total
+                            </span>
+                          </div>
 
-                              <div className="flex shrink-0 items-center gap-2">
-                                <span className="text-xs font-medium text-fg-muted transition-colors group-hover:text-fg">
-                                  Open console
-                                </span>
-                                <ChevronRight className="h-4 w-4 text-fg-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-fg" />
-                              </div>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                          <div className="grid grid-cols-1 gap-2.5">
+                            {selectedOrg.projects.map((project) => (
+                              <button
+                                key={project.id}
+                                type="button"
+                                onClick={() => handleSelectWorkspace(selectedOrg.id, project.id)}
+                                className="group flex w-full items-center justify-between gap-4 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated/40 p-4 text-left transition-all hover:border-fg/40 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
+                                aria-label={`Open project ${project.name}`}
+                              >
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-border bg-surface text-fg-muted transition-colors group-hover:text-fg group-hover:border-fg/30">
+                                    <FolderGit2 className="h-4 w-4" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-semibold text-fg group-hover:text-fg transition-colors">
+                                      {project.name}
+                                    </p>
+                                    <p className="truncate font-mono text-xs text-fg-muted mt-0.5">
+                                      {project.slug}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-1.5 text-xs font-mono font-medium text-fg-secondary group-hover:text-fg transition-colors">
+                                  <span>Open console</span>
+                                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="py-12 text-center text-xs text-fg-muted">
+                    Select an organization from the left to view its projects.
                   </div>
-                </section>
-              );
-            })}
-          </div>
-        ) : null}
+                )}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </main>
 
       {/* Create Organization Modal */}
       <CreateOrganizationModal
         isOpen={createOrgOpen}
         onClose={() => setCreateOrgOpen(false)}
-        onSuccess={async () => {
+        onSuccess={async (newOrgId) => {
           setCreateOrgOpen(false);
           await refresh();
-          await fetchWorkspaces(false);
+          await fetchWorkspaces(false, newOrgId);
         }}
       />
 
@@ -378,12 +481,14 @@ export default function SelectWorkspacePage() {
           setCreateProjectOrgId(null);
         }}
         onSuccess={async () => {
+          const orgId = createProjectOrgId;
           setCreateProjectOrgId(null);
           await refresh();
-          await fetchWorkspaces(false);
+          await fetchWorkspaces(false, orgId ?? undefined);
         }}
       />
     </div>
   );
 }
+
 
