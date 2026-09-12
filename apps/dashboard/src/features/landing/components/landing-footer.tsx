@@ -6,42 +6,33 @@ import { LANDING_CONFIG } from '@/config/landing';
 import { LogoMark } from '@/components/ui/logo';
 import { ArrowUpRight } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-
 export function LandingFooter() {
   const { footer } = LANDING_CONFIG;
 
   return (
-    <footer className="border-t border-border bg-bg text-fg pt-16 pb-12">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-border/70">
+    <footer className="border-t border-border bg-bg text-fg pt-12 pb-10">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-10 border-b border-border">
           {/* Brand Col */}
           <div className="col-span-2 md:col-span-1 space-y-3">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <LogoMark size={24} />
-              <span className="text-sm font-bold tracking-tight text-fg">
+              <LogoMark size={28} />
+              <span className="text-base font-bold tracking-tight text-fg">
                 {LANDING_CONFIG.brand.name}
               </span>
             </Link>
-            <p className="text-xs text-fg-muted leading-relaxed">
-              The operating system for asynchronous work.
+            <p className="text-xs text-fg-muted leading-relaxed font-sans">
+              Reliable infrastructure for asynchronous work.
             </p>
-
-            {/* Inline System Status */}
-            <div className="pt-1">
-              <Badge variant="success" className="text-[10px] font-mono">
-                <span>✓ All Systems Operational</span>
-              </Badge>
-            </div>
           </div>
 
           {/* Nav Columns */}
           {footer.columns.map((col) => (
-            <div key={col.title} className="space-y-3">
+            <div key={col.title} className="space-y-2.5">
               <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-fg">
                 {col.title}
               </h4>
-              <ul className="space-y-2 text-xs">
+              <ul className="space-y-1.5 text-xs font-mono">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     {link.href.startsWith('http') ? (
@@ -69,13 +60,15 @@ export function LandingFooter() {
           ))}
         </div>
 
-        {/* Bottom copyright & attribution */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-fg-muted">
+        {/* Bottom copyright & compliance badges */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-muted">
           <p>© {new Date().getFullYear()} Jobinn Inc. Developer Infrastructure.</p>
-          <div className="flex items-center gap-4">
-            <span className="text-fg-muted">SOC 2 Type II Certified</span>
+          <div className="flex items-center gap-3">
+            <span>SOC 2 Type II Certified</span>
             <span>•</span>
-            <span className="text-fg-muted">HIPAA Ready</span>
+            <span>HIPAA Ready</span>
+            <span>•</span>
+            <span>Raft v2.4</span>
           </div>
         </div>
       </div>

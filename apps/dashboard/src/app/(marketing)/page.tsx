@@ -2,43 +2,35 @@ import type { Metadata } from 'next';
 import { LANDING_CONFIG } from '@/config/landing';
 import { LandingNavbar } from '@/features/landing/components/landing-navbar';
 import { HeroSection } from '@/features/landing/components/hero-section';
-import { ProductPreviewSection } from '@/features/landing/components/product-preview-section';
-import { TrustSection } from '@/features/landing/components/trust-section';
-import { ProblemSolutionSection } from '@/features/landing/components/problem-solution-section';
-import { FeatureGridSection } from '@/features/landing/components/feature-grid-section';
-import { WorkflowBuilderSection } from '@/features/landing/components/workflow-builder-section';
-import { SdkSection } from '@/features/landing/components/sdk-section';
-import { DashboardShowcaseSection } from '@/features/landing/components/dashboard-showcase-section';
-import { ArchitectureSection } from '@/features/landing/components/architecture-section';
-import { IntegrationsSection } from '@/features/landing/components/integrations-section';
+import { WorkflowFlowSection } from '@/features/landing/components/workflow-flow-section';
+import { CapabilitiesSection } from '@/features/landing/components/capabilities-section';
+import { DeveloperExperienceSection } from '@/features/landing/components/developer-experience-section';
+import { OperationalVisibilitySection } from '@/features/landing/components/operational-visibility-section';
 import { ReliabilitySection } from '@/features/landing/components/reliability-section';
-import { EnterpriseSection } from '@/features/landing/components/enterprise-section';
-import { PricingSection } from '@/features/landing/components/pricing-section';
-import { TestimonialsSection } from '@/features/landing/components/testimonials-section';
-import { FaqSection } from '@/features/landing/components/faq-section';
-import { CtaSection } from '@/features/landing/components/cta-section';
+import { InfrastructureScopeSection } from '@/features/landing/components/infrastructure-scope-section';
+import { FinalCtaSection } from '@/features/landing/components/final-cta-section';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
 
 export const metadata: Metadata = {
   title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
   description:
-    'The Operating System for Asynchronous Work. Queue background jobs, orchestrate resilient workflows, inspect distributed execution in real time, and replay failed attempts with zero infrastructure friction.',
+    'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
   keywords: [
-    'job queue',
     'background jobs',
-    'workflow orchestration',
-    'distributed scheduler',
-    'cron',
-    'developer infrastructure',
-    'retry engine',
-    'dead letter queue',
-    'async runtime',
+    'job queues',
+    'background job infrastructure',
+    'worker management',
+    'scheduled jobs',
+    'job processing',
+    'async jobs',
+    'job retries',
+    'distributed workers',
     'Jobinn',
   ],
   openGraph: {
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
     description:
-      'The Operating System for Asynchronous Work. Real-time background queues, DAG workflows, and 1-click failure replay.',
+      'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
     url: 'https://jobinn.dev',
     siteName: 'Jobinn',
     locale: 'en_US',
@@ -48,7 +40,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
     description:
-      'The Operating System for Asynchronous Work. Real-time background queues, DAG workflows, and 1-click failure replay.',
+      'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
   },
 };
 
@@ -58,55 +50,31 @@ export default function LandingPage() {
       {/* 1. Navigation */}
       <LandingNavbar />
 
-      {/* 2. Hero */}
+      {/* 2. Hero with Mental Model Execution Transit Visualizer */}
       <HeroSection />
 
-      {/* 3. Product Preview */}
-      <ProductPreviewSection />
+      {/* 3. Product Workflow: From Enqueue to Completion & State Machine */}
+      <WorkflowFlowSection />
 
-      {/* 4. Developer Trust */}
-      <TrustSection />
+      {/* 4. Core Capabilities (Asymmetric Layout & Product Surfaces) */}
+      <CapabilitiesSection />
 
-      {/* 5. Problem vs Solution */}
-      <ProblemSolutionSection />
+      {/* 5. Developer Experience (TypeScript, Python, Go, REST SDKs) */}
+      <DeveloperExperienceSection />
 
-      {/* 6. Feature Grid */}
-      <FeatureGridSection />
+      {/* 6. Operational Visibility (Realistic Execution Console & Structured Logs) */}
+      <OperationalVisibilitySection />
 
-      {/* 7. Workflow Builder */}
-      <WorkflowBuilderSection />
-
-      {/* 8. SDK Experience */}
-      <SdkSection />
-
-      {/* 9. Dashboard Showcase */}
-      <DashboardShowcaseSection />
-
-      {/* 10. Architecture */}
-      <ArchitectureSection />
-
-      {/* 11. Integrations */}
-      <IntegrationsSection />
-
-      {/* 12. Reliability */}
+      {/* 7. Reliability & Failure Handling (Retry Recovery Progression) */}
       <ReliabilitySection />
 
-      {/* 13. Enterprise Features */}
-      <EnterpriseSection />
+      {/* 8. Infrastructure Scope (Comparison Matrix) */}
+      <InfrastructureScopeSection />
 
-      {/* 14. Pricing Preview */}
-      <PricingSection />
+      {/* 9. Final Call to Action */}
+      <FinalCtaSection />
 
-      {/* 15. Testimonials */}
-      <TestimonialsSection />
-
-      {/* 16. FAQ */}
-      <FaqSection />
-
-      {/* 17. CTA */}
-      <CtaSection />
-
-      {/* 18. Footer */}
+      {/* 10. Footer */}
       <LandingFooter />
     </div>
   );

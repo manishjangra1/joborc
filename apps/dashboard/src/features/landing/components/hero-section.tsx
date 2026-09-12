@@ -2,334 +2,224 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  Activity,
-  ArrowRight,
-  Clock,
-  Layers,
-  Play,
-  RotateCcw,
-  Terminal,
-} from 'lucide-react';
+import { ArrowRight, Play, CheckCircle2, RotateCcw } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { StatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
 
 export function HeroSection() {
-  const [activeTab, setActiveTab] = useState<'live-queue' | 'worker-pool' | 'telemetry'>('live-queue');
-  const [replayedJobs, setReplayedJobs] = useState<Record<string, boolean>>({});
+  const { hero } = LANDING_CONFIG;
+  const [activeStep, setActiveStep] = useState<number>(2); // 0: Producer, 1: Queue, 2: Worker, 3: Completed
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  const handleReplay = (id: string) => {
-    setReplayedJobs((prev) => ({ ...prev, [id]: true }));
-    setTimeout(() => {
-      setReplayedJobs((prev) => ({ ...prev, [id]: false }));
-    }, 2000);
+  const steps = [
+    {
+      id: 'enqueue',
+      label: 'Your Application',
+      sub: 'POST /api/v1/jobs',
+      badge: 'PRODUCER',
+      info: 'Enqueue with idempotency key: inv_88192:settle',
+      statusColor: 'text-fg',
+    },
+    {
+      id: 'queue',
+      label: 'Job Queue Partition',
+      sub: 'billing-critical [Raft Index #49102]',
+      badge: 'DURABLE BUFFER',
+      info: 'Prioritized queue with concurrency throttle (16/16)',
+      statusColor: 'text-warning',
+    },
+    {
+      id: 'worker',
+      label: 'Worker Node',
+      sub: 'wrk-04 (us-east-1) [Lease 30s]',
+      badge: 'ACTIVE EXECUTION',
+      info: 'Claimed atomic lease, executing payment settlement',
+      statusColor: 'text-info',
+    },
+    {
+      id: 'completed',
+      label: 'Persisted State',
+      sub: 'SUCCEEDED (842ms • ACK)',
+      badge: 'DURABLY COMMITTED',
+      info: 'Receipt stored, logs indexed, telemetry updated',
+      statusColor: 'text-success',
+    },
+  ];
+
+  const triggerNext = () => {
+    setActiveStep((prev) => (prev + 1) % steps.length);
   };
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-border/60 bg-bg">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12 items-center">
-          {/* LEFT COLUMN: Technical Copy & CTAs */}
-          <div className="lg:col-span-6 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-fg-muted">
-                [ SYSTEM v1.0 ] // ASYNCHRONOUS ENGINE
-              </span>
-            </div>
+    <section className="relative overflow-hidden border-b border-border bg-bg pt-12 pb-16 sm:pt-16 sm:pb-20">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        {/* Top Text Content */}
+        <div className="mx-auto max-w-3xl text-center space-y-5">
+          {/* Headline */}
+          <h1 className="font-sans text-3xl font-bold tracking-tight text-fg sm:text-5xl lg:text-6xl sm:leading-[1.1]">
+            The operating system for <span className="text-fg">asynchronous work.</span>
+          </h1>
 
-            {/* Main Headline */}
-            <h1 className="font-sans text-4xl font-bold tracking-[-0.03em] sm:tracking-[-0.04em] text-fg sm:text-5xl lg:text-[3.5rem] leading-[1.08]">
-              The Operating System for{' '}
-              <span className="text-fg">Asynchronous Work.</span>
-            </h1>
+          {/* Subheading */}
+          <p className="mx-auto max-w-2xl text-sm sm:text-base text-fg-secondary leading-relaxed">
+            {hero.subheading}
+          </p>
 
-            {/* Subheading */}
-            <p className="max-w-xl text-sm sm:text-base text-fg-secondary leading-relaxed font-normal">
-              {LANDING_CONFIG.hero.subheading}
-            </p>
+          {/* CTAs */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href={hero.primaryCta.href}
+              className={cn(
+                buttonVariants({ variant: 'primary', size: 'lg' }),
+                'h-10 px-5 text-xs font-mono font-semibold gap-1.5 group'
+              )}
+            >
+              <span>{hero.primaryCta.label}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href={LANDING_CONFIG.hero.primaryCta.href}
-                className={cn(
-                  buttonVariants({ variant: 'primary', size: 'lg' }),
-                  'font-mono text-xs font-semibold h-11 px-5'
-                )}
-              >
-                <span>Start building free</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href={LANDING_CONFIG.hero.secondaryCta.href}
-                className={cn(
-                  buttonVariants({ variant: 'secondary', size: 'lg' }),
-                  'h-11 px-4 text-xs font-mono font-medium'
-                )}
-              >
-                <Terminal className="h-3.5 w-3.5 text-fg-secondary" />
-                <span>Live console demo</span>
-              </Link>
-            </div>
-
-            {/* Developer SDK Badges */}
-            <div className="pt-6 border-t border-border/60 space-y-2.5">
-              <p className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
-                Official SDKs:
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {LANDING_CONFIG.hero.sdkBadges.map((sdk) => (
-                  <Badge
-                    key={sdk.name}
-                    variant="default"
-                    className="px-2.5 py-1 text-xs font-mono text-fg bg-surface hover:border-border-strong transition-colors"
-                  >
-                    <span className="font-medium">{sdk.name}</span>
-                    <span className="text-[10px] text-fg-muted">{sdk.version}</span>
-                  </Badge>
-                ))}
-              </div>
-            </div>
+            <Link
+              href={hero.secondaryCta.href}
+              className={cn(
+                buttonVariants({ variant: 'secondary', size: 'lg' }),
+                'h-10 px-4 text-xs font-mono font-medium'
+              )}
+            >
+              <span>{hero.secondaryCta.label}</span>
+            </Link>
           </div>
 
-          {/* RIGHT COLUMN: Interactive Real Dashboard UI */}
-          <div className="lg:col-span-6">
-            <Card variant="inverted" className="overflow-hidden">
-              {/* Top Window Bar */}
-              <div className="flex h-10 items-center justify-between border-b border-border/30 bg-surface-elevated/40 px-4">
-                <div className="flex items-center gap-1.5">
-                  <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-                  <span className="ml-2 font-mono text-[11px] text-fg-muted">prod-east-cluster</span>
-                </div>
+          {/* Reassurance Metadata Strip */}
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-mono text-fg-muted">
+            {hero.technicalReassurance.map((item, i) => (
+              <div key={i} className="flex items-center gap-1.5">
+                <span className="text-fg-muted">•</span>
+                <span className="text-fg-secondary font-medium">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
 
-                <div className="flex items-center bg-surface rounded-[6px] p-0.5 border border-border text-[11px] font-mono">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('live-queue')}
-                    className={cn(
-                      'px-2 py-0.5 rounded-[4px] transition-colors',
-                      activeTab === 'live-queue' ? 'bg-fg text-surface font-medium' : 'text-fg-secondary hover:text-fg'
-                    )}
-                  >
-                    Queues
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('worker-pool')}
-                    className={cn(
-                      'px-2 py-0.5 rounded-[4px] transition-colors',
-                      activeTab === 'worker-pool' ? 'bg-fg text-surface font-medium' : 'text-fg-secondary hover:text-fg'
-                    )}
-                  >
-                    Workers
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('telemetry')}
-                    className={cn(
-                      'px-2 py-0.5 rounded-[4px] transition-colors',
-                      activeTab === 'telemetry' ? 'bg-fg text-surface font-medium' : 'text-fg-secondary hover:text-fg'
-                    )}
-                  >
-                    Telemetry
-                  </button>
-                </div>
+        {/* HERO TECHNICAL VISUALIZATION: The Asynchronous Execution Model */}
+        <div className="mt-12 sm:mt-16">
+          <div className="rounded border border-border bg-surface shadow-sm overflow-hidden">
+            {/* Visualizer Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-elevated px-4 py-2.5 text-xs font-mono">
+              <div className="flex items-center gap-2">
+                <span className="text-fg-muted font-bold text-[11px]">&gt;_</span>
+                <span className="font-semibold text-fg">EXECUTION TRANSIT MODEL</span>
+                <span className="text-fg-muted hidden sm:inline">|</span>
+                <span className="text-fg-muted text-[11px] hidden sm:inline">
+                  job_88a910 • queue: billing-critical
+                </span>
               </div>
 
-              {/* Panel Content */}
-              <div className="p-4 space-y-3.5 bg-bg">
-                {/* Metrics ribbon */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
-                    <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
-                      <span>Throughput</span>
-                      <Activity className="h-3 w-3 text-fg-muted" />
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-lg font-bold font-mono text-fg">4,280</span>
-                      <span className="text-[10px] text-fg-muted font-mono">/m</span>
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
-                    <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
-                      <span>Backlog</span>
-                      <Layers className="h-3 w-3 text-fg-muted" />
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-lg font-bold font-mono text-fg">14</span>
-                      <span className="text-[10px] text-success font-mono">optimal</span>
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3">
-                    <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono uppercase tracking-wider">
-                      <span>P99 Latency</span>
-                      <Clock className="h-3 w-3 text-fg-muted" />
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-lg font-bold font-mono text-fg">3.8ms</span>
-                      <span className="text-[10px] text-success font-mono">live</span>
-                    </div>
-                  </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={triggerNext}
+                  className="flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1 text-[11px] font-mono text-fg hover:bg-surface-elevated transition-colors cursor-pointer"
+                >
+                  <Play className="h-3 w-3 text-fg-secondary" />
+                  <span>Step transit</span>
+                </button>
+                <div className="flex items-center gap-1">
+                  {steps.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveStep(idx)}
+                      aria-label={`Go to step ${idx + 1}`}
+                      className={cn(
+                        'h-1.5 rounded-full transition-all cursor-pointer',
+                        activeStep === idx ? 'w-5 bg-fg' : 'w-2 bg-border-strong hover:bg-fg-muted'
+                      )}
+                    />
+                  ))}
                 </div>
+              </div>
+            </div>
 
-                {/* Main Dynamic View */}
-                {activeTab === 'live-queue' && (
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface overflow-hidden">
-                    <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-3 py-1.5 text-[11px] font-mono text-fg-muted">
-                      <span>ACTIVE EXECUTIONS</span>
-                      <span className="text-success text-[10px]">✓ STREAM CONNECTED</span>
-                    </div>
+            {/* Architecture Node Stream */}
+            <div className="p-4 sm:p-6 bg-bg">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+                {steps.map((step, idx) => {
+                  const isCurrent = activeStep === idx;
+                  const isPast = activeStep > idx;
 
-                    <div className="divide-y divide-border text-xs">
-                      {[
-                        {
-                          id: 'job_99a81',
-                          name: 'ai.generateEmbeddings',
-                          queue: 'ai-high',
-                          status: 'running' as const,
-                          latency: '420ms',
-                          worker: 'wrk-04',
-                        },
-                        {
-                          id: 'job_99a82',
-                          name: 'stripe.settleInvoice',
-                          queue: 'payments',
-                          status: 'completed' as const,
-                          latency: '110ms',
-                          worker: 'wrk-01',
-                        },
-                        {
-                          id: 'job_99a83',
-                          name: 'webhook.dispatchPayload',
-                          queue: 'webhooks',
-                          status: 'failed' as const,
-                          latency: '2400ms',
-                          worker: 'wrk-09',
-                        },
-                        {
-                          id: 'job_99a84',
-                          name: 'export.generatePdfReport',
-                          queue: 'reports',
-                          status: 'completed' as const,
-                          latency: '1420ms',
-                          worker: 'wrk-02',
-                        },
-                      ].map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between p-2.5 hover:bg-surface-elevated transition-colors"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <StatusBadge status={item.status} />
-                            <div className="truncate">
-                              <span className="font-mono text-xs font-medium text-fg block truncate">
-                                {item.name}
-                              </span>
-                              <span className="text-[10px] font-mono text-fg-muted">
-                                {item.id} • {item.queue}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            <span className="font-mono text-[11px] text-fg-secondary hidden sm:inline">
-                              {item.latency}
-                            </span>
-                            {item.status === 'failed' ? (
-                              <button
-                                type="button"
-                                onClick={() => handleReplay(item.id)}
-                                className={cn(
-                                  'flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[10px] font-mono border transition-all cursor-pointer',
-                                  replayedJobs[item.id]
-                                    ? 'bg-fg text-surface border-fg'
-                                    : 'bg-surface text-fg border-border hover:bg-surface-elevated'
-                                )}
-                              >
-                                <RotateCcw className={cn('h-2.5 w-2.5', replayedJobs[item.id] && 'animate-spin')} />
-                                <span>{replayedJobs[item.id] ? 'Replaying...' : 'Replay'}</span>
-                              </button>
-                            ) : (
-                              <span className="text-[10px] font-mono text-fg-muted">{item.worker}</span>
+                  return (
+                    <div
+                      key={step.id}
+                      onClick={() => setActiveStep(idx)}
+                      className={cn(
+                        'rounded border p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
+                        isCurrent
+                          ? 'border-border-strong bg-surface ring-1 ring-border-strong'
+                          : isPast
+                          ? 'border-border bg-surface/80 opacity-90'
+                          : 'border-border/60 bg-surface/40 opacity-70 hover:opacity-100 hover:border-border'
+                      )}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-[10px] font-mono">
+                          <span
+                            className={cn(
+                              'px-1.5 py-0.5 rounded font-medium',
+                              isCurrent
+                                ? 'bg-surface-elevated text-fg border border-border'
+                                : 'text-fg-muted'
                             )}
-                          </div>
+                          >
+                            0{idx + 1} &bull; {step.badge}
+                          </span>
+                          {isPast && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
+                          {isCurrent && (
+                            <span className="h-2 w-2 rounded-full bg-success animate-ping" />
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
-                {activeTab === 'worker-pool' && (
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
-                      <span>CONNECTED FLEET (12 NODES)</span>
-                      <span className="text-success text-[10px]">✓ HEALTHY</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                      {[
-                        { id: 'worker-us-east-1a', concurrency: '32/32', cpu: '48%' },
-                        { id: 'worker-us-east-1b', concurrency: '28/32', cpu: '41%' },
-                        { id: 'worker-eu-west-1a', concurrency: '16/32', cpu: '22%' },
-                        { id: 'worker-gpu-pool-01', concurrency: '8/8', cpu: '89%' },
-                      ].map((w) => (
-                        <div key={w.id} className="rounded-[var(--jobinn-radius-sm)] border border-border p-2 bg-surface-elevated">
-                          <div className="flex items-center justify-between text-fg text-xs font-medium">
-                            <span className="truncate">{w.id}</span>
-                            <span className="text-[10px] text-success">✓</span>
-                          </div>
-                          <div className="mt-1 flex justify-between text-[10px] text-fg-muted">
-                            <span>Slots: {w.concurrency}</span>
-                            <span>CPU: {w.cpu}</span>
-                          </div>
+                        <div>
+                          <p className="font-sans text-xs font-semibold text-fg tracking-tight">
+                            {step.label}
+                          </p>
+                          <p className="font-mono text-[11px] text-fg-muted truncate mt-0.5">
+                            {step.sub}
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </div>
 
-                {activeTab === 'telemetry' && (
-                  <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3.5 space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
-                      <span>EXECUTION HISTOGRAM</span>
-                      <span className="text-fg font-medium">99.992% SLA</span>
+                      <div className="mt-4 pt-2 border-t border-border/60 text-[11px] font-mono text-fg-secondary">
+                        {step.info}
+                      </div>
                     </div>
-                    {/* Simulated histogram */}
-                    <div className="flex items-end gap-1 h-16 pt-2">
-                      {[35, 45, 60, 50, 75, 80, 65, 90, 85, 95, 100, 92, 88, 96, 100, 94, 98].map((h, i) => (
-                        <div
-                          key={i}
-                          className="flex-1 rounded-t-[2px] bg-border-strong hover:bg-fg transition-all cursor-pointer"
-                          style={{ height: `${h}%` }}
-                          title={`Hour ${i}: ${h * 42} jobs`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex justify-between text-[10px] font-mono text-fg-muted">
-                      <span>24h ago</span>
-                      <span>12h ago</span>
-                      <span>Realtime</span>
-                    </div>
-                  </div>
-                )}
+                  );
+                })}
               </div>
 
-              {/* Bottom Quick Status Bar */}
-              <div className="flex items-center justify-between border-t border-border bg-surface-elevated px-4 py-2 text-[11px] font-mono text-fg-secondary">
-                <div className="flex items-center gap-1.5 text-fg-muted">
-                  <span className="text-success">✓</span>
-                  <span>Consensus synchronized • 0 lag</span>
+              {/* Transit Inspector Details Bar */}
+              <div className="mt-4 rounded border border-border bg-surface p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
+                <div className="flex items-center gap-3">
+                  <span className="text-[10px] uppercase tracking-wider text-fg-muted font-semibold">
+                    ACTIVE STATE:
+                  </span>
+                  <span className="rounded bg-surface-elevated px-2 py-0.5 text-fg font-medium border border-border">
+                    {steps[activeStep].label}
+                  </span>
+                  <span className="text-fg-secondary text-[11px] hidden md:inline">
+                    &rarr; {steps[activeStep].info}
+                  </span>
                 </div>
-                <Link href="/app" className="text-fg hover:underline font-medium flex items-center gap-1">
-                  Console <ArrowRight className="h-3 w-3" />
-                </Link>
+
+                <div className="flex items-center gap-3 text-[11px] text-fg-muted">
+                  <span>Partition: 0</span>
+                  <span>•</span>
+                  <span>Latency: 0.8ms</span>
+                  <span>•</span>
+                  <span className="text-success">At-least-once guaranteed</span>
+                </div>
               </div>
-            </Card>
+            </div>
           </div>
         </div>
       </div>

@@ -1,22 +1,3 @@
-export interface LandingFeature {
-  id: string;
-  title: string;
-  description: string;
-  tag: string;
-  highlight: string;
-}
-
-export interface WorkflowStep {
-  id: string;
-  name: string;
-  handler: string;
-  duration: string;
-  status: 'completed' | 'running' | 'idle';
-  retries: string;
-  input: string;
-  output: string;
-}
-
 export interface SdkSnippet {
   title: string;
   description: string;
@@ -27,249 +8,151 @@ export interface SdkLanguage {
   id: string;
   name: string;
   extension: string;
-  snippets: Record<string, SdkSnippet>;
+  snippets: {
+    enqueue: SdkSnippet;
+    worker: SdkSnippet;
+    workflow: SdkSnippet;
+    schedule: SdkSnippet;
+  };
 }
 
-export interface PricingPlan {
-  id: string;
-  name: string;
-  tagline: string;
-  priceMonthly: number;
-  priceAnnual: number;
-  periodLabel: string;
-  isPopular?: boolean;
-  cta: { label: string; href: string };
-  features: string[];
-}
-
-export interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-  category: 'general' | 'architecture' | 'performance' | 'enterprise';
-}
-
-export interface TestimonialItem {
-  quote: string;
-  author: string;
-  role: string;
-  companyCategory: string;
-  metrics: string;
-}
-
-export interface IntegrationItem {
-  name: string;
-  category: 'compute' | 'database' | 'devops' | 'alerting';
+export interface WorkflowStep {
+  number: string;
+  title: string;
   description: string;
-  badge: string;
+  detail: string;
+  badge?: string;
 }
 
-export interface ReliabilityMetric {
-  stat: string;
-  label: string;
-  detail: string;
+export interface JobStateDefinition {
+  state: 'SCHEDULED' | 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'RETRYING' | 'CANCELLED';
+  description: string;
+  badgeVariant: 'default' | 'success' | 'warning' | 'danger' | 'info';
+}
+
+export interface OperationalExecutionLog {
+  timestamp: string;
+  level: 'info' | 'warn' | 'error' | 'ack';
+  message: string;
+}
+
+export interface OperationalJobDemo {
+  id: string;
+  name: string;
+  queue: string;
+  status: 'succeeded' | 'running' | 'retrying' | 'failed';
+  workerId: string;
+  duration: string;
+  attempts: string;
+  startedAt: string;
+  completedAt: string;
+  payload: Record<string, unknown>;
+  logs: OperationalExecutionLog[];
+}
+
+export interface ReliabilityRetryStep {
+  attempt: number;
+  status: 'FAILED' | 'SUCCESS';
+  reason: string;
+  duration: string;
+  nextDelay?: string;
+}
+
+export interface InfrastructureComparisonItem {
+  primitive: string;
+  legacyStitchedStack: string;
+  jobinnEngine: string;
 }
 
 export const LANDING_CONFIG = {
   brand: {
     name: 'Jobinn',
-    tagline: 'The Operating System for Asynchronous Work',
-    badge: 'JOBINN v2.4 • DISTRIBUTED QUEUE & WORKFLOW ENGINE',
+    tagline: 'Reliable infrastructure for asynchronous work',
+    version: 'v2.4.2',
   },
+
   nav: {
     links: [
-      { label: 'Features', href: '#features' },
-      { label: 'Workflows', href: '#workflows' },
+      { label: 'Lifecycle', href: '#lifecycle' },
+      { label: 'Capabilities', href: '#capabilities' },
       { label: 'SDK', href: '#sdk' },
-      { label: 'Architecture', href: '#architecture' },
-      { label: 'Integrations', href: '#integrations' },
+      { label: 'Visibility', href: '#visibility' },
       { label: 'Reliability', href: '#reliability' },
-      { label: 'Pricing', href: '#pricing' },
-      { label: 'FAQ', href: '#faq' },
+      { label: 'Console', href: '/app' },
     ],
     cta: {
       signIn: { label: 'Sign in', href: '/login' },
-      startBuilding: { label: 'Start building', href: '/signup' },
+      startBuilding: { label: 'Get started', href: '/signup' },
     },
   },
+
   hero: {
-    eyebrow: 'DEVELOPER INFRASTRUCTURE',
-    headline: 'The Operating System for Asynchronous Work',
+    eyebrow: 'BACKGROUND JOB INFRASTRUCTURE',
+    headline: 'The operating system for asynchronous work.',
     subheading:
-      'Queue background jobs, orchestrate resilient workflows, inspect distributed execution in real time, and replay failed attempts with zero infrastructure friction.',
-    primaryCta: { label: 'Start building for free', href: '/signup' },
-    secondaryCta: { label: 'Explore live console', href: '/app' },
-    docsCta: { label: 'Create account', href: '/signup' },
-    sdkBadges: [
-      { name: 'TypeScript / Node', version: 'v2.4.1' },
-      { name: 'Python', version: 'v2.4.0' },
-      { name: 'Go', version: 'v1.18.2' },
-      { name: 'Rust', version: 'v0.9.4' },
+      'Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
+    primaryCta: { label: 'Get started', href: '/signup' },
+    secondaryCta: { label: 'Read the docs', href: '#sdk' },
+    technicalReassurance: [
+      { label: 'TypeScript SDK', desc: 'Type-safe contracts' },
+      { label: 'Retries & Backoff', desc: 'With jitter' },
+      { label: 'Scheduling', desc: 'Raft consensus locks' },
+      { label: 'Worker Orchestration', desc: 'Heartbeat liveness' },
     ],
   },
-  trust: {
-    headline: 'Trusted for mission-critical asynchronous workloads',
-    categories: [
-      { name: 'AI & LLM Pipelines', description: 'Batch inference, embeddings & agent chaining' },
-      { name: 'High-Scale SaaS', description: 'Webhooks, data export & tenant background tasks' },
-      { name: 'Fintech & Payments', description: 'Idempotent settlements, payouts & reconciliations' },
-      { name: 'Healthcare Systems', description: 'HIPAA-compliant document & ingestion pipelines' },
-      { name: 'Developer Tools', description: 'Build runners, test fleets & CI/CD triggers' },
-      { name: 'Infrastructure Ops', description: 'Snapshotting, metric rollups & database backups' },
-    ],
-  },
-  problemVsSolution: {
-    headline: 'Stop stitching fragile async plumbing',
-    subheading: 'Comparing legacy async queue setups with Jobinn unified developer runtime',
-    oldWay: {
-      title: 'Legacy Fragmented Stack',
-      badge: 'HIGH FRICTION',
-      items: [
-        { title: 'Redis / RabbitMQ', desc: 'Manual connection pooling, memory limits, and failover tuning.' },
-        { title: 'Separate Cron Daemons', desc: 'Single point of failure with zero distributed lease coordination.' },
-        { title: 'Custom Dead Letter Queues', desc: 'Buried JSON payloads requiring custom scripts to safely retry.' },
-        { title: 'Scattered APM & Logs', desc: 'No unified trace linking queue submission to final worker exit code.' },
-        { title: 'Bespoke Worker Autoscalers', desc: 'Slow scaling based on CPU heuristics instead of queue backlog lag.' },
-      ],
-      verdict: 'Result: Silent drops, operational debt, complex debugging.',
-    },
-    newWay: {
-      title: 'Jobinn Unified OS',
-      badge: 'DETERMINISTIC',
-      items: [
-        { title: 'Single SDK Entrypoint', desc: 'Enqueue jobs, schedule crons, and chain workflows with one client.' },
-        { title: 'Built-in State Machine', desc: 'Strict idempotency, backoff with jitter, and guaranteed at-least-once delivery.' },
-        { title: '1-Click Console Replay', desc: 'Inspect exact stack traces and trigger idempotent replays from the UI.' },
-        { title: 'Deep Live Observability', desc: 'Realtime per-job attempt timelines, worker heartbeats, and p99 latency.' },
-        { title: 'Backlog-Aware Concurrency', desc: 'Fair queue scheduling with automatic backpressure and rate limiting.' },
-      ],
-      verdict: 'Result: High reliability, instant observability, minutes to production.',
-    },
-  },
-  features: [
+
+  lifecycleSteps: [
     {
-      id: 'queue-engine',
-      title: 'Distributed Queue Engine',
-      description: 'Fair scheduling across tenants, priority queues, and concurrency limits per worker or queue.',
-      tag: 'CORE ENGINE',
-      highlight: 'Sub-millisecond enqueue latency',
+      number: '01',
+      title: 'Enqueue',
+      description: 'Your application creates a durable job with an idempotency key.',
+      detail: 'POST /api/v1/jobs',
+      badge: 'PRODUCER',
     },
     {
-      id: 'retries',
-      title: 'Smart Retries & Dead Letter',
-      description: 'Exponential backoff with full jitter, configurable max attempts, and safe 1-click UI replays.',
-      tag: 'FAULT TOLERANCE',
-      highlight: 'Zero lost jobs guarantee',
+      number: '02',
+      title: 'Schedule',
+      description: 'The platform determines exact execution time and allocates queue slots.',
+      detail: 'Lease allocation & concurrency check',
+      badge: 'COORDINATION',
     },
     {
-      id: 'scheduler',
-      title: 'Distributed Scheduler',
-      description: 'Microsecond-precision cron schedules and ISO intervals with distributed lease locking.',
-      tag: 'SCHEDULING',
-      highlight: 'Zero duplicate cron runs',
+      number: '03',
+      title: 'Execute',
+      description: 'A connected worker claims the atomic lease and executes the handler.',
+      detail: 'wrk-04 claimed lease #48102',
+      badge: 'WORKER',
     },
     {
-      id: 'workflows',
-      title: 'DAG Workflow Orchestration',
-      description: 'Chain multi-step jobs with conditional branching, step-level retries, and shared state.',
-      tag: 'ORCHESTRATION',
-      highlight: 'Declarative async graphs',
+      number: '04',
+      title: 'Retry',
+      description: 'Transient failures trigger jittered exponential backoff policies.',
+      detail: '1s → 5s → 25s → 2m',
+      badge: 'FAULT TOLERANCE',
     },
     {
-      id: 'workers',
-      title: 'Worker Fleet Management',
-      description: 'Automatic worker discovery, heartbeat liveness, graceful drain timeouts, and auto-balancing.',
-      tag: 'EXECUTION',
-      highlight: 'Active health heartbeats',
+      number: '05',
+      title: 'Complete',
+      description: 'The execution is persisted with final status, telemetry, and logs.',
+      detail: 'Duration 842ms • ACK',
+      badge: 'OBSERVABILITY',
     },
-    {
-      id: 'metrics',
-      title: 'Deep Execution Metrics',
-      description: 'P50/P95/P99 execution latency, queue depth, throughput per minute, and failure rate tracking.',
-      tag: 'OBSERVABILITY',
-      highlight: 'Real-time telemetry stream',
-    },
-    {
-      id: 'logs',
-      title: 'Structured Per-Job Logs',
-      description: 'Contextual stdout/stderr streams tagged by jobId, queue, attempt count, and worker instance.',
-      tag: 'DIAGNOSTICS',
-      highlight: 'Live structured stream',
-    },
-    {
-      id: 'alerts',
-      title: 'Proactive Alert Rules',
-      description: 'Instant notifications to Slack, PagerDuty, Discord, or Webhooks when SLOs or queue depths breach.',
-      tag: 'MONITORING',
-      highlight: 'Configurable error budgets',
-    },
-    {
-      id: 'integrations',
-      title: 'Native Cloud Integrations',
-      description: 'Deploy workers seamlessly on AWS, Kubernetes, Docker, Vercel, Supabase, and Railway.',
-      tag: 'ECOSYSTEM',
-      highlight: 'Drop-in runtime support',
-    },
-  ] as LandingFeature[],
-  workflowBuilder: {
-    headline: 'Orchestrate multi-step pipelines as code',
-    subheading: 'Visual DAG editor reflecting declarative code definitions with step-by-step state inspection.',
-    steps: [
-      {
-        id: 'step-1',
-        name: 'Document Ingestion',
-        handler: 'ingestDocument()',
-        duration: '142ms',
-        status: 'completed',
-        retries: '0 / 3',
-        input: '{ fileId: "doc_99a81b", sizeBytes: 4291002, format: "pdf" }',
-        output: '{ pages: 18, hash: "sha256:d8a7...", s3Uri: "s3://raw/doc.pdf" }',
-      },
-      {
-        id: 'step-2',
-        name: 'OCR & Text Extraction',
-        handler: 'extractOcrPayload()',
-        duration: '620ms',
-        status: 'completed',
-        retries: '1 / 3',
-        input: '{ s3Uri: "s3://raw/doc.pdf", model: "vision-ocr-v2" }',
-        output: '{ tokens: 14200, confidence: 0.994, entitiesDetected: 34 }',
-      },
-      {
-        id: 'step-3',
-        name: 'Image Preprocessing',
-        handler: 'generateThumbnails()',
-        duration: '210ms',
-        status: 'completed',
-        retries: '0 / 3',
-        input: '{ pages: 18, resolutions: [128, 512, 1024] }',
-        output: '{ assetsGenerated: 54, totalBytes: 1204890 }',
-      },
-      {
-        id: 'step-4',
-        name: 'Vector Embeddings',
-        handler: 'generateEmbeddings()',
-        duration: '480ms',
-        status: 'running',
-        retries: '0 / 3',
-        input: '{ tokens: 14200, vectorDim: 1536 }',
-        output: 'Streaming vector partitions...',
-      },
-      {
-        id: 'step-5',
-        name: 'Dispatch Webhook',
-        handler: 'notifyCustomerWebhook()',
-        duration: 'Pending',
-        status: 'idle',
-        retries: '0 / 3',
-        input: '{ targetUrl: "https://api.acme.com/v1/jobs/callback" }',
-        output: 'Awaiting upstream completion',
-      },
-    ] as WorkflowStep[],
-  },
+  ] as WorkflowStep[],
+
+  jobStates: [
+    { state: 'SCHEDULED', description: 'Awaiting scheduled timestamp or ISO cron trigger', badgeVariant: 'info' },
+    { state: 'QUEUED', description: 'Placed on priority partition buffer, waiting for worker lease', badgeVariant: 'default' },
+    { state: 'RUNNING', description: 'Claimed by active worker with live heartbeat lease', badgeVariant: 'info' },
+    { state: 'SUCCEEDED', description: 'Execution completed and acknowledged with zero errors', badgeVariant: 'success' },
+    { state: 'FAILED', description: 'Handler exited with exception; awaiting retry or DLQ', badgeVariant: 'danger' },
+    { state: 'RETRYING', description: 'Backoff timer active before next execution attempt', badgeVariant: 'warning' },
+    { state: 'CANCELLED', description: 'Explicitly aborted via console or REST API call', badgeVariant: 'default' },
+  ] as JobStateDefinition[],
+
   sdk: {
-    headline: 'One idiomatic SDK. Zero boilerplate.',
-    subheading: 'Type-safe client libraries with native async/await, automatic connection recovery, and telemetry.',
+    headline: 'Write the job. We handle the execution.',
+    subheading:
+      'Idiomatic type-safe clients for your production stack. Submit work in one line and define resilient worker handlers with complete observability.',
     languages: [
       {
         id: 'typescript',
@@ -277,95 +160,87 @@ export const LANDING_CONFIG = {
         extension: 'ts',
         snippets: {
           enqueue: {
-            title: 'Enqueue a background job',
-            description: 'Send payloads with priority, timeout, and custom idempotency key.',
+            title: 'Enqueue Background Job',
+            description: 'Enqueue durable work with idempotency, priority, and backoff policy.',
             code: `import { JobinnClient } from '@jobinn/sdk';
 
 const jobs = new JobinnClient({ apiKey: process.env.JOBINN_API_KEY });
 
-// Enqueue with strict idempotency and backoff
-const job = await jobs.enqueue('transcode-video', {
-  videoId: 'vid_9941a8',
-  resolutions: ['1080p', '4k'],
-  audioBitrate: 320,
+// Enqueue durable background job
+const job = await jobs.enqueue('process-invoice', {
+  invoiceId: 'inv_9981a',
+  amountUsd: 4900,
+  customerId: 'cus_3301',
 }, {
+  queue: 'billing',
   priority: 'high',
-  maxRetries: 5,
-  backoff: { type: 'exponential', initialMs: 1000, maxMs: 60000 },
-  idempotencyKey: 'vid_9941a8:transcode',
+  maxRetries: 3,
+  backoff: { type: 'exponential', initialMs: 1000, maxMs: 30000 },
+  idempotencyKey: 'inv_9981a:settle',
 });
 
-console.log(\`Job submitted: \${job.id} on queue \${job.queue}\`);`,
+console.log(\`Job \${job.id} enqueued to \${job.queue}\`);`,
+          },
+          worker: {
+            title: 'Define Worker Handler',
+            description: 'Workers poll or listen for leases, execute handlers, and auto-report heartbeats.',
+            code: `import { createWorker } from '@jobinn/sdk';
+
+const worker = createWorker({
+  queue: 'billing',
+  concurrency: 16,
+  handler: async (job) => {
+    const { invoiceId, amountUsd, customerId } = job.data;
+    
+    // Process billing task
+    const receipt = await stripe.charges.create({
+      amount: amountUsd,
+      customer: customerId,
+      metadata: { invoiceId, jobId: job.id },
+    });
+
+    return { receiptId: receipt.id, status: 'settled' };
+  },
+});
+
+await worker.start();`,
           },
           workflow: {
-            title: 'Define a resilient multi-step DAG',
-            description: 'Chain dependent tasks with step-level checkpointing and retry policies.',
+            title: 'DAG Workflow Orchestration',
+            description: 'Chain multi-step pipelines with step-level checkpointing and error isolation.',
             code: `import { defineWorkflow } from '@jobinn/sdk';
 
-export const videoPipeline = defineWorkflow('video-processing', async ({ step, payload }) => {
-  // Step 1: Extract audio track
-  const audio = await step.run('extract-audio', async () => {
-    return await extractAudioTrack(payload.videoUrl);
+export const documentPipeline = defineWorkflow('document-processing', async ({ step, payload }) => {
+  // Step 1: Download and parse document
+  const parsed = await step.run('parse-pdf', async () => {
+    return await parseDocument(payload.s3Key);
   });
 
-  // Step 2 & 3: Run speech transcription & visual encoding in parallel
-  const [transcript, renders] = await Promise.all([
-    step.run('transcribe-speech', () => transcribeAudio(audio.uri)),
-    step.run('render-thumbnails', () => createThumbnails(payload.videoUrl)),
+  // Step 2 & 3: Run OCR and embeddings in parallel
+  const [ocr, embeddings] = await Promise.all([
+    step.run('ocr-extract', () => extractText(parsed.buffer)),
+    step.run('generate-embeddings', () => embedVectors(parsed.text)),
   ]);
 
-  // Step 4: Index into search vector database
-  await step.run('vector-index', () => indexVideo({ transcript, renders }));
+  // Step 4: Persist indexed records
+  await step.run('index-search', () => saveIndex({ ocr, embeddings }));
 });`,
           },
           schedule: {
-            title: 'Register recurring distributed schedules',
-            description: 'Run recurring jobs with timezone awareness and distributed single-execution locks.',
+            title: 'Distributed Cron Schedules',
+            description: 'Register recurring jobs with timezone awareness and consensus lease locking.',
             code: `import { JobinnClient } from '@jobinn/sdk';
 
 const jobs = new JobinnClient();
 
-// High-precision cron schedule with timezone
-await jobs.schedule('daily-billing-reconciliation', {
+// Register distributed cron schedule
+await jobs.schedule('daily-reconciliation', {
   cron: '0 2 * * *',
   timezone: 'America/New_York',
-  queue: 'finance-critical',
-  payload: { auditRunType: 'automated-nightly' },
+  queue: 'maintenance',
+  payload: { runType: 'automated-nightly' },
   overlapPolicy: 'skip',
 });`,
-          },
-          delay: {
-            title: 'Delayed and scheduled job execution',
-            description: 'Defer job execution until a future ISO timestamp or relative duration.',
-            code: `import { JobinnClient } from '@jobinn/sdk';
-
-const jobs = new JobinnClient();
-
-// Defer execution by 3 hours
-await jobs.enqueue('send-trial-expiry-reminder', {
-  userId: 'usr_8812',
-  plan: 'pro-trial',
-}, {
-  delay: '3h', // Or pass ISO Date: new Date(Date.now() + 10800000)
-  queue: 'notifications',
-});`,
-          },
-          retry: {
-            title: 'Programmatic retry and replay',
-            description: 'Query failed jobs and trigger targeted replays programmatically.',
-            code: `import { JobinnClient } from '@jobinn/sdk';
-
-const jobs = new JobinnClient();
-
-// Fetch dead-letter items and replay with modified payload
-const failedJobs = await jobs.list({ status: 'failed', queue: 'payments' });
-
-for (const job of failedJobs) {
-  if (job.lastError?.includes('RATE_LIMIT_EXCEEDED')) {
-    await jobs.replay(job.id, { resetAttempts: true });
-    console.log(\`Replayed job \${job.id}\`);
-  }
-}`,
           },
         },
       },
@@ -375,82 +250,70 @@ for (const job of failedJobs) {
         extension: 'py',
         snippets: {
           enqueue: {
-            title: 'Enqueue a background job in Python',
-            description: 'Type-safe asynchronous and synchronous job submission.',
-            code: `from jobinn import JobinnClient, BackoffConfig
+            title: 'Enqueue in Python',
+            description: 'Async or synchronous client with native dataclass and typing support.',
+            code: `from jobinn import JobinnClient, BackoffPolicy
 
-client = JobinnClient()
+jobs = JobinnClient(api_key="jobinn_live_key")
 
-# Enqueue background task with exponential jitter
-job = client.enqueue(
-    queue="ai-inference",
-    name="generate-embeddings",
-    payload={"doc_id": "doc_9918", "model": "text-embedding-3-large"},
-    max_retries=4,
-    backoff=BackoffConfig(type="exponential", initial_ms=500, max_ms=30000),
-    idempotency_key="doc_9918_embed",
+# Enqueue background task
+job = await jobs.enqueue(
+    queue="billing",
+    name="process-invoice",
+    payload={"invoice_id": "inv_9981a", "amount_usd": 4900},
+    max_retries=3,
+    backoff=BackoffPolicy.exponential(initial_ms=1000, max_ms=30000),
+    idempotency_key="inv_9981a:settle",
 )
 
-print(f"Enqueued job: {job.id} [status={job.status}]")`,
+print(f"Submitted job: {job.id}")`,
+          },
+          worker: {
+            title: 'Python Worker Fleet',
+            description: 'Lightweight async worker loops with graceful shutdown signals.',
+            code: `from jobinn import Worker
+
+async def handle_invoice(job):
+    data = job.payload
+    result = await settle_invoice(data["invoice_id"], data["amount_usd"])
+    return {"status": "completed", "ref": result.id}
+
+worker = Worker(
+    queue="billing",
+    concurrency=10,
+    handler=handle_invoice,
+)
+
+if __name__ == "__main__":
+    worker.run()`,
           },
           workflow: {
-            title: 'Multi-step Python workflow definition',
-            description: 'Decorate Python async functions with workflow step runners.',
+            title: 'Python Workflow Pipeline',
+            description: 'Decorate multi-step pipelines with automated step resumption.',
             code: `from jobinn import workflow, StepContext
 
-@workflow("document-enrichment")
-async def document_pipeline(ctx: StepContext, payload: dict):
-    # Step 1
-    raw_text = await ctx.step("download-doc", lambda: fetch_document(payload["url"]))
-    
-    # Step 2: Parallel execution
-    entities, summary = await ctx.gather(
-        ctx.step("extract-entities", lambda: parse_entities(raw_text)),
-        ctx.step("generate-summary", lambda: summarize_llm(raw_text)),
+@workflow("document-processing")
+async def process_document(ctx: StepContext, payload: dict):
+    raw_doc = await ctx.step("fetch-doc", lambda: download_s3(payload["uri"]))
+    ocr_data, vectors = await ctx.gather(
+        ctx.step("ocr", lambda: run_ocr(raw_doc)),
+        ctx.step("embeddings", lambda: compute_embeddings(raw_doc)),
     )
-    
-    # Final step
-    return await ctx.step("save-results", lambda: db.store(entities, summary))`,
+    return await ctx.step("save", lambda: db.insert(ocr_data, vectors))`,
           },
           schedule: {
-            title: 'Cron scheduling in Python',
-            description: 'Distributed cron definition.',
+            title: 'Python Cron Schedules',
+            description: 'Distributed schedule registration.',
             code: `from jobinn import JobinnClient
 
-client = JobinnClient()
+jobs = JobinnClient()
 
-client.schedules.create(
-    name="cleanup-temp-artifacts",
-    cron="*/30 * * * *",
+jobs.schedules.create(
+    name="nightly-cleanup",
+    cron="0 3 * * *",
     queue="maintenance",
-    payload={"older_than_hours": 24},
+    payload={"retention_days": 30},
 )`,
-          },
-          delay: {
-            title: 'Delayed tasks in Python',
-            description: 'Relative delay or datetime scheduled tasks.',
-            code: `from datetime import timedelta
-from jobinn import JobinnClient
-
-client = JobinnClient()
-
-client.enqueue(
-    queue="marketing-drip",
-    payload={"user_id": "u_9921", "step": 2},
-    delay=timedelta(days=2),
-)`,
-          },
-          retry: {
-            title: 'Replay failed jobs in Python',
-            description: 'Dead letter queue triage.',
-            code: `from jobinn import JobinnClient
-
-client = JobinnClient()
-
-# Batch replay failed webhooks
-failed = client.jobs.list(status="failed", queue="webhooks")
-for job in failed:
-    client.jobs.replay(job.id)`,
           },
         },
       },
@@ -460,477 +323,273 @@ for job in failed:
         extension: 'go',
         snippets: {
           enqueue: {
-            title: 'Enqueue high-throughput jobs in Go',
-            description: 'High-performance gRPC / HTTP client with zero allocations.',
+            title: 'High-Throughput Enqueue in Go',
+            description: 'Zero-allocation Go client with connection pooling.',
             code: `package main
 
 import (
 	"context"
-	"log"
 	"github.com/jobinn/jobinn-go"
 )
 
 func main() {
-	client, err := jobinn.NewClient(jobinn.WithAPIKey("jobinn_live_key"))
-	if err != nil {
-		log.Fatal(err)
-	}
+	client := jobinn.NewClient(jobinn.WithAPIKey("jobinn_live_key"))
 
 	job, err := client.Enqueue(context.Background(), jobinn.JobOptions{
-		Queue:   "order-settlement",
-		Name:    "process-settlement",
-		Payload: map[string]interface{}{"orderId": "ord_8819"},
-		Retries: 3,
+		Queue:          "billing",
+		Name:           "process-invoice",
+		Payload:        map[string]any{"invoiceId": "inv_9981a", "amountUsd": 4900},
+		MaxRetries:     3,
+		IdempotencyKey: "inv_9981a:settle",
+	})
+	if err != nil {
+		panic(err)
+	}
+	_ = job
+}`,
+          },
+          worker: {
+            title: 'Go Worker Pool',
+            description: 'Goroutine worker pool with automatic lease management.',
+            code: `package main
+
+import (
+	"context"
+	"github.com/jobinn/jobinn-go/worker"
+)
+
+func main() {
+	w := worker.New(worker.Config{
+		Queue:       "billing",
+		Concurrency: 32,
+		Handler: func(ctx context.Context, job *worker.Job) error {
+			return SettleInvoice(job.Payload)
+		},
 	})
 
-	log.Printf("Submitted job ID: %s", job.ID)
+	w.Start(context.Background())
 }`,
           },
           workflow: {
-            title: 'Workflow DAG in Go',
-            description: 'Type-safe Go workflow engine.',
+            title: 'Go Workflow Engine',
+            description: 'Type-safe sequential and parallel step execution.',
             code: `package main
 
 import "github.com/jobinn/jobinn-go/workflow"
 
-func SettlementWorkflow(ctx *workflow.Context, payload OrderPayload) error {
-	var hold FundHold
-	if err := ctx.Step("reserve-funds", func() error {
-		return ReserveFunds(payload.UserID, payload.Amount, &hold)
+func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
+	var parsed ParsedDoc
+	if err := ctx.Step("parse-pdf", func() error {
+		return ParsePDF(payload.Key, &parsed)
 	}); err != nil {
 		return err
 	}
 
-	return ctx.Step("capture-payment", func() error {
-		return CaptureHold(hold.ID)
+	return ctx.Step("save-index", func() error {
+		return SaveIndex(parsed)
 	})
 }`,
           },
           schedule: {
-            title: 'Cron schedules in Go',
-            description: 'Register cron specs.',
+            title: 'Go Schedules',
+            description: 'Distributed cron specifications.',
             code: `client.Schedules.Create(ctx, jobinn.ScheduleSpec{
-	Name:     "nightly-sync",
-	CronExpr: "0 4 * * *",
-	Queue:    "sync-jobs",
-})`,
-          },
-          delay: {
-            title: 'Delayed tasks in Go',
-            description: 'Duration-based delays.',
-            code: `client.Enqueue(ctx, jobinn.JobOptions{
-	Queue: "reminders",
-	Delay: 48 * time.Hour,
-})`,
-          },
-          retry: {
-            title: 'Replay in Go',
-            description: 'Instant replay execution.',
-            code: `client.Jobs.Replay(ctx, "job_99182", jobinn.ReplayOptions{
-	ResetAttempts: true,
+	Name:     "daily-reconciliation",
+	CronExpr: "0 2 * * *",
+	Queue:    "maintenance",
 })`,
           },
         },
       },
       {
-        id: 'rust',
-        name: 'Rust',
-        extension: 'rs',
+        id: 'rest',
+        name: 'cURL / REST',
+        extension: 'sh',
         snippets: {
           enqueue: {
-            title: 'Async Rust worker & client',
-            description: 'Blazing-fast Tokio runtime client with strong typing.',
-            code: `use jobinn::{Client, JobOptions, Backoff};
-use serde_json::json;
-
-#[tokio::main]
-async fn main() -> Result<(), jobinn::Error> {
-    let client = Client::from_env()?;
-
-    let job = client.enqueue(
-        "image-resizing",
-        json!({ "image_id": "img_4410", "dimensions": [800, 600] }),
-        JobOptions::builder()
-            .priority(10)
-            .max_retries(4)
-            .backoff(Backoff::exponential(1000, 30000))
-            .build(),
-    ).await?;
-
-    println!("Job spawned: {}", job.id);
-    Ok(())
-}`,
+            title: 'Submit via HTTP REST API',
+            description: 'Direct REST endpoints for any language or edge function.',
+            code: `curl -X POST "https://api.jobinn.dev/v1/jobs" \\
+  -H "Authorization: Bearer jobinn_live_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "queue": "billing",
+    "name": "process-invoice",
+    "payload": {
+      "invoiceId": "inv_9981a",
+      "amountUsd": 4900
+    },
+    "maxRetries": 3,
+    "idempotencyKey": "inv_9981a:settle"
+  }'`,
+          },
+          worker: {
+            title: 'Claim Lease via REST API',
+            description: 'Lease polling for edge or serverless runtimes.',
+            code: `curl -X POST "https://api.jobinn.dev/v1/queues/billing/claim" \\
+  -H "Authorization: Bearer jobinn_live_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "workerId": "worker-edge-01", "leaseDurationMs": 30000 }'`,
           },
           workflow: {
-            title: 'Rust Workflow Engine',
-            description: 'Deterministic async state machines in Rust.',
-            code: `use jobinn::workflow::{Workflow, Step};
-
-async fn data_sync_pipeline(wf: &mut Workflow, id: String) -> Result<(), Error> {
-    let raw_data = wf.step("fetch_data", || fetch_remote_records(&id)).await?;
-    let sanitized = wf.step("sanitize", || clean_records(raw_data)).await?;
-    wf.step("insert_db", || database::batch_insert(sanitized)).await?;
-    Ok(())
-}`,
+            title: 'Trigger Workflow via REST API',
+            description: 'Instantiate DAG workflows with initial input payload.',
+            code: `curl -X POST "https://api.jobinn.dev/v1/workflows/document-processing/run" \\
+  -H "Authorization: Bearer jobinn_live_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "payload": { "s3Key": "docs/2026/contract.pdf" } }'`,
           },
           schedule: {
-            title: 'Rust Scheduled Tasks',
-            description: 'Distributed cron registrations.',
-            code: `client.create_schedule("daily-rollup", "0 0 * * *", "metrics").await?;`,
-          },
-          delay: {
-            title: 'Rust Delayed Jobs',
-            description: 'Duration delayed jobs.',
-            code: `client.enqueue_delayed("re-index", payload, Duration::from_secs(7200)).await?;`,
-          },
-          retry: {
-            title: 'Rust Replay',
-            description: 'Programmatic failure replay.',
-            code: `client.replay_job("job_failed_id").await?;`,
+            title: 'Create Cron Schedule via REST',
+            description: 'Programmatic schedule definitions via HTTP.',
+            code: `curl -X POST "https://api.jobinn.dev/v1/schedules" \\
+  -H "Authorization: Bearer jobinn_live_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "name": "nightly-cleanup",
+    "cron": "0 3 * * *",
+    "queue": "maintenance"
+  }'`,
           },
         },
       },
     ] as SdkLanguage[],
   },
-  dashboardShowcase: {
-    headline: 'Total operational clarity over your async fleet',
-    subheading: 'Eliminate guesswork with live attempt traces, memory profiling, queue latency heatmaps, and zero-downtime worker drains.',
-    tabs: [
-      {
-        id: 'queues',
-        label: 'Queue Health & Depth',
-        title: 'Realtime Backlog & Latency Inspection',
-        description: 'Observe active, pending, delayed, and dead-letter counts per queue with sub-second polling and rate-limit controls.',
-        stats: [
-          { label: 'Active Queues', value: '14' },
-          { label: 'Total Depth', value: '84,912' },
-          { label: 'Avg Wait Latency', value: '4.2ms' },
-          { label: 'Throughput', value: '12,400 / min' },
-        ],
-      },
-      {
-        id: 'workers',
-        label: 'Worker Fleet Telemetry',
-        title: 'Heartbeats, Concurrency & Graceful Drains',
-        description: 'Track connected worker nodes, dynamic thread utilization, heartbeat health status, and trigger graceful drains during deployments.',
-        stats: [
-          { label: 'Workers Online', value: '128' },
-          { label: 'Active Threads', value: '1,024' },
-          { label: 'Fleet Memory Util', value: '42%' },
-          { label: 'Heartbeat Health', value: '100% OK' },
-        ],
-      },
-      {
-        id: 'failures',
-        label: 'Failure Diagnosis & Replay',
-        title: 'Deep Stack Traces & 1-Click Idempotent Replays',
-        description: 'When jobs fail, view full runtime exceptions, input payloads, retry histories, and trigger immediate or scheduled replays directly from the console.',
-        stats: [
-          { label: 'Error Rate', value: '0.008%' },
-          { label: 'DLQ Items', value: '12' },
-          { label: 'Auto-Recovered', value: '99.4%' },
-          { label: 'Mean Time to Replay', value: '< 2s' },
-        ],
-      },
-      {
-        id: 'timeline',
-        label: 'Live Attempt Timeline',
-        title: 'Microsecond Execution Lifecycles',
-        description: 'Inspect exact transitions from scheduled -> queued -> picked up -> executing -> completed with step-level performance profiling.',
-        stats: [
-          { label: 'Queue Time', value: '1.2ms' },
-          { label: 'Execution Time', value: '88ms' },
-          { label: 'ACK Latency', value: '0.4ms' },
-          { label: 'Payload Overhead', value: 'Zero-Copy' },
-        ],
-      },
-    ],
+
+  operationalDemoJob: {
+    id: 'job_88a910',
+    name: 'send-invoice',
+    queue: 'billing-critical',
+    status: 'succeeded' as const,
+    workerId: 'worker-07',
+    duration: '842ms',
+    attempts: '1 / 3',
+    startedAt: '10:42:18.112 UTC',
+    completedAt: '10:42:18.954 UTC',
+    payload: {
+      invoiceId: 'inv_881920',
+      customerId: 'cus_99182',
+      amountUsd: 1450.0,
+      currency: 'USD',
+      autoPay: true,
+      recipient: 'billing@acme-corp.com',
+    },
+    logs: [
+      { timestamp: '10:42:18.112', level: 'info', message: 'job received on queue [billing-critical]' },
+      { timestamp: '10:42:18.114', level: 'info', message: 'atomic lease claimed by worker [worker-07]' },
+      { timestamp: '10:42:18.240', level: 'info', message: 'invoice payload inv_881920 validated and locked' },
+      { timestamp: '10:42:18.680', level: 'info', message: 'payment charge captured via payment gateway ($1,450.00)' },
+      { timestamp: '10:42:18.890', level: 'info', message: 'invoice receipt PDF rendered and dispatched to billing@acme-corp.com' },
+      { timestamp: '10:42:18.954', level: 'ack', message: 'job execution completed successfully in 842ms — lease acknowledged' },
+    ] as OperationalExecutionLog[],
   },
-  architecture: {
-    headline: 'Engineered for extreme reliability at scale',
-    subheading: 'High-availability distributed architecture with consensus-backed state replication and zero single point of failure.',
-    nodes: [
-      {
-        id: 'app',
-        title: 'Your Application',
-        subtitle: 'Node, Python, Go, Rust',
-        desc: 'Enqueues jobs and registers workflow definitions via gRPC or HTTP.',
-        type: 'source',
-      },
-      {
-        id: 'sdk',
-        title: 'Jobinn Client SDK',
-        subtitle: 'Smart Connection Pool',
-        desc: 'Automatic batching, compression, connection failover, and client-side validation.',
-        type: 'client',
-      },
-      {
-        id: 'core',
-        title: 'Jobinn Core Engine',
-        subtitle: 'Distributed State Machine',
-        desc: 'Raft consensus, partitioned queue indexes, fair scheduling, and lease coordination.',
-        type: 'engine',
-      },
-      {
-        id: 'workers',
-        title: 'Distributed Worker Fleet',
-        subtitle: 'Auto-scaling Compute',
-        desc: 'Stateless workers pulling tasks, executing logic, sending heartbeat leases, and reporting results.',
-        type: 'execution',
-      },
-      {
-        id: 'obs',
-        title: 'Telemetry & Storage',
-        subtitle: 'Logs, Metrics, Alerts',
-        desc: 'High-density time-series metrics, structured event streams, and real-time SSE push.',
-        type: 'sink',
-      },
-    ],
-  },
-  integrations: {
-    headline: 'Integrates natively with your existing stack',
-    subheading: 'Drop Jobinn into your cloud infrastructure, deployment pipelines, and alerting tools in under 5 minutes.',
-    items: [
-      { name: 'GitHub Actions', category: 'devops', description: 'Trigger CI/CD workflows and automated worker deployments.', badge: 'CI / CD' },
-      { name: 'Docker', category: 'compute', description: 'Run containerized workers with pre-built official images.', badge: 'Runtime' },
-      { name: 'AWS (ECS & Lambda)', category: 'compute', description: 'Scale worker tasks on Fargate, EKS, or serverless functions.', badge: 'Cloud' },
-      { name: 'Kubernetes', category: 'compute', description: 'Native K8s operator for automatic HPA scaling based on queue lag.', badge: 'K8s Operator' },
-      { name: 'Cloudflare Workers', category: 'compute', description: 'Enqueue background jobs directly from edge workers with sub-ms overhead.', badge: 'Edge' },
-      { name: 'Supabase', category: 'database', description: 'Trigger async jobs automatically from Postgres CDC and Database Webhooks.', badge: 'Database' },
-      { name: 'Railway', category: 'compute', description: '1-click worker template deployments with environment sync.', badge: 'PaaS' },
-      { name: 'Vercel', category: 'compute', description: 'Bypass serverless function execution timeouts with async background queues.', badge: 'Serverless' },
-      { name: 'Neon Postgres', category: 'database', description: 'Serverless database branches integration for background migration tasks.', badge: 'Serverless DB' },
-      { name: 'Slack', category: 'alerting', description: 'Instant failure notifications with 1-click retry buttons in channels.', badge: 'Alerts' },
-      { name: 'Discord', category: 'alerting', description: 'Rich webhook embeds for build alerts and queue SLO breaches.', badge: 'Alerts' },
-      { name: 'GitLab', category: 'devops', description: 'Native pipeline integration for test fleets and distributed build runners.', badge: 'CI / CD' },
-    ] as IntegrationItem[],
-  },
-  reliability: {
-    headline: 'Engineered for zero-loss, high-durability workloads',
-    subheading: 'Enterprise-grade guarantees so you never drop a transaction, webhook, or invoice.',
-    metrics: [
-      { stat: '99.99%', label: 'Engine Availability SLA', detail: 'Multi-AZ active clustering with automated failover in < 250ms.' },
-      { stat: 'Exactly-Once', label: 'Idempotency Guarantees', detail: 'Distributed idempotency keys prevent duplicate executions during network retries.' },
-      { stat: 'Sub-5ms', label: 'Enqueue & Dispatch Latency', detail: 'Optimized memory-mapped ring buffers for high-frequency micro-tasks.' },
-      { stat: 'Zero-Loss', label: 'Dead Letter Queue Retention', detail: 'Failed items persist safely for up to 90 days with full payload integrity.' },
-      { stat: 'Auto-Drain', label: 'Graceful Worker Recovery', detail: 'In-flight jobs are automatically re-assigned if a worker crashes or disconnects.' },
-      { stat: 'Multi-Region', label: 'Geo-Replication', detail: 'Cross-region state replication for disaster recovery and regional low latency.' },
-      { stat: 'AES-256', label: 'End-to-End Payload Encryption', detail: 'Payloads encrypted in transit (TLS 1.3) and at rest with customer-managed keys.' },
-      { stat: 'Immutable', label: 'Audit Log Trail', detail: 'Complete cryptographic event log of every manual replay, config edit, and token generation.' },
-    ] as ReliabilityMetric[],
-  },
-  enterprise: {
-    headline: 'Security, compliance, and control for global teams',
-    subheading: 'Built to meet the stringent security and governance requirements of modern enterprises.',
-    items: [
-      { title: 'SAML 2.0 & OIDC SSO', desc: 'Authenticate via Okta, Google Workspace, Azure Active Directory, or OneLogin with SCIM provisioning.' },
-      { title: 'Granular RBAC & Custom Roles', desc: 'Define precise permissions for operators, developers, auditors, and billing managers.' },
-      { title: 'Dedicated Isolated Clusters', desc: 'Run on dedicated multi-tenant or single-tenant infrastructure with custom SLA guarantees.' },
-      { title: 'Bring Your Own Cloud (BYOC)', desc: 'Deploy Jobinn core engines and worker fleets inside your private AWS, GCP, or Azure VPC.' },
-      { title: 'PrivateLink & VPC Peering', desc: 'Route SDK and worker traffic over private cloud backbones without public internet traversal.' },
-      { title: 'SOC 2 Type II & HIPAA Ready', desc: 'Comprehensive compliance certifications, signed BAAs, and annual third-party penetration audits.' },
-      { title: 'Custom Data Retention Policies', desc: 'Configure automatic purging of job payloads and execution logs to satisfy GDPR and CCPA rules.' },
-      { title: '24/7 Dedicated SRE Support', desc: 'Guaranteed 15-minute response times for critical incidents with named technical account managers.' },
-    ],
-  },
-  pricing: {
-    headline: 'Transparent, predictable developer pricing',
-    subheading: 'Start free on the developer tier and scale seamlessly to hundreds of millions of monthly jobs.',
-    discountBadge: 'Save 20% with annual billing',
-    plans: [
-      {
-        id: 'free',
-        name: 'Developer',
-        tagline: 'Everything you need to build and ship async jobs for prototypes and indie apps.',
-        priceMonthly: 0,
-        priceAnnual: 0,
-        periodLabel: 'forever free',
-        cta: { label: 'Start building free', href: '/signup' },
-        features: [
-          'Up to 100,000 jobs / month',
-          '3 concurrent queues',
-          '5 connected workers',
-          '7-day log & payload retention',
-          'Standard retry engine & backoff',
-          'Community Discord support',
-        ],
-      },
-      {
-        id: 'pro',
-        name: 'Pro',
-        tagline: 'For fast-growing products requiring high throughput, workflows, and instant alerts.',
-        priceMonthly: 49,
-        priceAnnual: 39,
-        periodLabel: 'per project / month',
-        isPopular: true,
-        cta: { label: 'Start 14-day trial', href: '/signup?plan=pro' },
-        features: [
-          'Up to 5,000,000 jobs / month',
-          'Unlimited queues & priority routing',
-          '50 connected workers',
-          '30-day log & payload retention',
-          'DAG Workflow Orchestration',
-          'Slack & PagerDuty alert integrations',
-          '1-click Dead Letter Queue replay',
-          'Priority email & ticket support',
-        ],
-      },
-      {
-        id: 'enterprise',
-        name: 'Enterprise',
-        tagline: 'Custom scale, dedicated clusters, BYOC deployment, and 99.99% uptime SLAs.',
-        priceMonthly: 499,
-        priceAnnual: 399,
-        periodLabel: 'starting / month',
-        cta: { label: 'Contact solutions team', href: '/signup?plan=enterprise' },
-        features: [
-          'Unlimited monthly jobs & throughput',
-          'Dedicated or BYOC VPC deployment',
-          'Unlimited workers & queues',
-          '90-day retention or custom S3 sink',
-          'SAML 2.0 SSO & SCIM provisioning',
-          'Custom RBAC & audit log exports',
-          '99.99% SLA with 15-min SRE support',
-          'Signed BAA & SOC 2 reports',
-        ],
-      },
-    ] as PricingPlan[],
-  },
-  testimonials: {
-    headline: 'Engineered for teams who demand zero async downtime',
-    items: [
-      {
-        quote:
-          'Migrating our AI document indexing pipeline to Jobinn cut our failed job recovery time from 45 minutes to a single button click. The visibility into queue latency is unrivaled.',
-        author: 'Staff Backend Architect',
-        role: 'Leading AI Document Platform',
-        companyCategory: 'AI & Machine Learning Infrastructure',
-        metrics: '12M+ monthly jobs • 99.99% reliability',
-      },
-      {
-        quote:
-          'We replaced our fragile Celery and Redis setup with Jobinn. We no longer worry about memory limits or silent drops during sudden invoice generation traffic spikes.',
-        author: 'VP of Engineering',
-        role: 'Global SaaS Billing System',
-        companyCategory: 'High-Scale Fintech',
-        metrics: '400k peak jobs/hour • 0 lost payloads',
-      },
-      {
-        quote:
-          'The developer experience is extraordinary. We went from reading the SDK docs to running multi-step DAG workflows in production in under an afternoon.',
-        author: 'Head of Infrastructure',
-        role: 'Developer Platform & Cloud Tooling',
-        companyCategory: 'Developer Infrastructure',
-        metrics: '35+ microservices integrated',
-      },
-    ] as TestimonialItem[],
-  },
-  faq: {
-    headline: 'Frequently asked questions',
-    subheading: 'Technical answers about Jobinn architecture, throughput, idempotency, and security.',
-    items: [
-      {
-        id: 'faq-1',
-        category: 'general',
-        question: 'How is Jobinn different from traditional queues like Redis/BullMQ or Celery?',
-        answer:
-          'Traditional queues require you to manage Redis instances, handle memory exhaustion, build custom dead-letter retry UIs, configure separate cron daemons, and stitch together disjointed APM tools. Jobinn is a complete operating system: you get distributed queues, cron scheduling, DAG workflows, smart exponential backoff, real-time attempt tracing, and 1-click replay in one unified, type-safe platform.',
-      },
-      {
-        id: 'faq-2',
-        category: 'performance',
-        question: 'What is the enqueue and dispatch latency overhead?',
-        answer:
-          'Jobinn is optimized for low-latency workloads. Enqueueing via our lightweight SDK takes less than 3ms over HTTP/2 or sub-millisecond over gRPC with persistent connections. Dispatch to listening workers occurs in under 5ms under standard network conditions.',
-      },
-      {
-        id: 'faq-3',
-        category: 'architecture',
-        question: 'How does Jobinn ensure jobs are not executed multiple times?',
-        answer:
-          'Jobinn supports strict distributed idempotency keys. When you submit a job with an idempotency key (e.g. `order_8819:charge`), repeated enqueue calls within the deduplication window return the existing job reference without spawning duplicate executions. Workers also maintain lease locks with heartbeat checks to prevent split-brain processing.',
-      },
-      {
-        id: 'faq-4',
-        category: 'enterprise',
-        question: 'Can we run worker processes inside our own private cloud or VPC?',
-        answer:
-          'Yes. Jobinn workers are stateless compute nodes that can run anywhere: AWS ECS/EKS, Google Cloud Run, Kubernetes, bare-metal servers, or local developer machines. Workers poll Jobinn securely over outbound TLS connections, meaning you never need to open inbound firewall ports into your private network.',
-      },
-      {
-        id: 'faq-5',
-        category: 'architecture',
-        question: 'What happens when a worker crashes mid-execution?',
-        answer:
-          'Jobinn workers send periodic heartbeats (default every 5 seconds). If a worker crashes or drops off the network without acknowledging or completing a job, Jobinn detects the lease timeout, increments the attempt counter, logs the crash event, and seamlessly re-queues the job to an available healthy worker following your backoff rules.',
-      },
-      {
-        id: 'faq-6',
-        category: 'general',
-        question: 'Is there a self-hosted or open-source edition?',
-        answer:
-          'The Jobinn Client SDKs, CLI tools, and local development emulator are completely open source. For production workloads, we offer Jobinn Cloud (multi-tenant managed), Jobinn Dedicated Clusters, and Bring Your Own Cloud (BYOC) deployment packages for enterprise teams.',
-      },
-    ] as FaqItem[],
-  },
-  cta: {
-    badge: 'ZERO INFRASTRUCTURE HEADACHES',
-    headline: 'Ready to eliminate async infrastructure debt?',
+
+  retryLifecycleData: [
+    {
+      attempt: 1,
+      status: 'FAILED',
+      reason: 'HTTP 504 Gateway Timeout (payment provider unresponsive after 2000ms)',
+      duration: '2,004ms',
+      nextDelay: 'Backoff interval 1.0s (+ 120ms jitter)',
+    },
+    {
+      attempt: 2,
+      status: 'FAILED',
+      reason: 'Connection reset by peer (socket hang up)',
+      duration: '840ms',
+      nextDelay: 'Backoff interval 5.0s (+ 340ms jitter)',
+    },
+    {
+      attempt: 3,
+      status: 'SUCCESS',
+      reason: 'HTTP 200 OK — charge captured and receipt committed',
+      duration: '842ms',
+    },
+  ] as ReliabilityRetryStep[],
+
+  infrastructureScope: [
+    {
+      primitive: 'Queue Storage & Buffer',
+      legacyStitchedStack: 'Manual Redis memory config, maxclients limits, persistent disk sync',
+      jobinnEngine: 'Durable partitioned storage with sub-millisecond append & zero-drop guarantee',
+    },
+    {
+      primitive: 'Worker Lease Coordination',
+      legacyStitchedStack: 'Custom Redis SETNX locks, split-brain race conditions, dangling locks',
+      jobinnEngine: 'Raft consensus lease manager with automatic heartbeat expiration & steal',
+    },
+    {
+      primitive: 'Retries & Exponential Backoff',
+      legacyStitchedStack: 'Ad-hoc setTimeout, unjittered retries that stampede downstream databases',
+      jobinnEngine: 'Deterministic exponential backoff with full jitter & isolated dead-letter triage',
+    },
+    {
+      primitive: 'Distributed Cron Scheduling',
+      legacyStitchedStack: 'Single-node cron daemons without high availability or duplicate prevention',
+      jobinnEngine: 'Consensus-backed distributed scheduler with timezone & overlap policies',
+    },
+    {
+      primitive: 'Operational Visibility',
+      legacyStitchedStack: 'Scattered logs in Datadog/CloudWatch with no trace back to the job payload',
+      jobinnEngine: 'Unified per-job execution timeline with input payloads, attempts, and live logs',
+    },
+    {
+      primitive: 'Concurrency & Rate Limiting',
+      legacyStitchedStack: 'Complex token-bucket scripts in Redis prone to drift under worker scaling',
+      jobinnEngine: 'Strict tenant and queue partition concurrency throttles enforced at engine core',
+    },
+  ] as InfrastructureComparisonItem[],
+
+  finalCta: {
+    headline: 'Ready to move asynchronous work out of your application?',
     subheading:
-      'Join thousands of developers shipping resilient background jobs and workflows in minutes. No credit card required.',
-    primaryCta: { label: 'Start building free', href: '/signup' },
-    secondaryCta: { label: 'Sign in', href: '/login' },
-    terminalCommand: 'npm install @jobinn/sdk',
+      'Eliminate queue boilerplate, flaky cron daemons, and invisible background failures. Start building on hardened infrastructure in minutes.',
+    primaryCta: { label: 'Get started free', href: '/signup' },
+    secondaryCta: { label: 'Explore live console', href: '/app' },
+    installCommand: 'pnpm add @jobinn/sdk',
   },
+
   footer: {
     columns: [
       {
-        title: 'Product',
+        title: 'Platform',
         links: [
-          { label: 'Queue Engine', href: '#features' },
-          { label: 'Workflows', href: '#workflows' },
-          { label: 'Scheduler', href: '#features' },
+          { label: 'Job Queues', href: '#capabilities' },
+          { label: 'Worker Fleet', href: '#capabilities' },
+          { label: 'Scheduler', href: '#lifecycle' },
+          { label: 'Observability', href: '#visibility' },
           { label: 'Live Console', href: '/app' },
-          { label: 'Integrations', href: '#integrations' },
-          { label: 'Pricing', href: '#pricing' },
         ],
       },
       {
-        title: 'Resources',
+        title: 'Developers',
         links: [
-          { label: 'Sign in', href: '/login' },
-          { label: 'SDK Reference', href: '#sdk' },
-          { label: 'Architecture Guide', href: '#architecture' },
-          { label: 'API Reference', href: '/app/settings/api-keys' },
-          { label: 'Changelog', href: '/app' },
-          { label: 'System Status', href: 'https://status.jobinn.dev' },
+          { label: 'TypeScript SDK', href: '#sdk' },
+          { label: 'Python SDK', href: '#sdk' },
+          { label: 'Go SDK', href: '#sdk' },
+          { label: 'REST API Reference', href: '#sdk' },
+          { label: 'CLI Tooling', href: '#sdk' },
         ],
       },
       {
-        title: 'Ecosystem',
+        title: 'Infrastructure',
         links: [
-          { label: 'GitHub', href: 'https://github.com/jobinn/jobinn' },
-          { label: 'Discord Community', href: 'https://discord.gg/jobinn' },
-          { label: 'Node.js SDK', href: 'https://npmjs.com/package/@jobinn/sdk' },
-          { label: 'Python SDK', href: 'https://pypi.org/project/jobinn' },
-          { label: 'Go SDK', href: 'https://github.com/jobinn/jobinn-go' },
+          { label: 'Raft Consensus', href: '#reliability' },
+          { label: 'Fault Tolerance', href: '#reliability' },
+          { label: 'Dead-Letter Queue', href: '/app/dead-letter' },
+          { label: 'Security & Compliance', href: '#reliability' },
+          { label: 'System Status', href: '/app' },
         ],
       },
       {
-        title: 'Company & Legal',
+        title: 'Organization',
         links: [
-          { label: 'About', href: '#' },
-          { label: 'Security & Compliance', href: '#enterprise' },
-          { label: 'Privacy Policy', href: '#' },
-          { label: 'Terms of Service', href: '#' },
-          { label: 'SOC 2 Report', href: '#enterprise' },
-          { label: 'Contact Support', href: 'mailto:support@jobinn.dev' },
+          { label: 'Console Login', href: '/login' },
+          { label: 'Create Account', href: '/signup' },
+          { label: 'GitHub Repository', href: 'https://github.com/jobinn/jobinn' },
+          { label: 'Changelog', href: '#lifecycle' },
         ],
       },
     ],
-    status: {
-      statusText: 'All systems operational',
-      pingMs: '99.99% uptime',
-    },
   },
 };

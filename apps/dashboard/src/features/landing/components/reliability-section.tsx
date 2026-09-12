@@ -1,41 +1,154 @@
+'use client';
+
 import React from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
-import { SectionContainer } from '@/components/ui/section-container';
+import { ShieldCheck, RotateCcw, AlertTriangle, CheckCircle2, Lock, ArrowDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function ReliabilitySection() {
-  const { reliability } = LANDING_CONFIG;
+  const { retryLifecycleData } = LANDING_CONFIG;
 
   return (
-    <SectionContainer
-      id="reliability"
-      eyebrow="HIGH DURABILITY"
-      title={reliability.headline}
-      subtitle={reliability.subheading}
-      className="bg-bg"
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {reliability.metrics.map((metric, idx) => (
-          <div
-            key={idx}
-            className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 transition-colors hover:border-border-strong"
-          >
+    <section id="reliability" className="py-16 sm:py-24 border-b border-border bg-surface-elevated">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="max-w-3xl mb-12 sm:mb-16">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-muted mb-3">
+            <span>RESILIENCE ENGINE</span>
+          </div>
+          <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
+            Failure is part of the system.
+          </h2>
+          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+            Networks drop connections. Downstream services timeout. Jobinn ensures failed executions recover automatically without dropping payloads or corrupting state.
+          </p>
+        </div>
+
+        {/* Retry Attempt Progression Timeline Visualizer */}
+        <div className="rounded border border-border bg-surface p-5 sm:p-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-border">
             <div>
-              <span className="text-xl font-bold font-mono tracking-tight text-fg block">
-                {metric.stat}
+              <span className="text-xs font-mono uppercase tracking-wider text-fg-muted font-semibold">
+                EXECUTION RECOVERY TRACE
               </span>
-              <h4 className="text-xs font-semibold font-mono uppercase tracking-wider text-fg mt-2">
-                {metric.label}
-              </h4>
-              <p className="text-xs text-fg-muted leading-relaxed mt-1">
-                {metric.detail}
-              </p>
+              <h3 className="text-sm font-bold text-fg font-sans mt-0.5">
+                Automated Transient Failure Recovery
+              </h3>
             </div>
-            <div className="mt-4 pt-2.5 border-t border-border/60 flex items-center gap-1 text-[10px] font-mono text-success">
-              <span>✓ SLA Guaranteed</span>
+            <div className="flex items-center gap-2 text-xs font-mono text-fg-secondary">
+              <span>Policy: maxRetries = 3</span>
+              <span>•</span>
+              <span className="text-success font-medium">Auto-Recovered</span>
             </div>
           </div>
-        ))}
+
+          {/* Timeline Nodes */}
+          <div className="pt-6 space-y-4">
+            {retryLifecycleData.map((step, idx) => (
+              <React.Fragment key={step.attempt}>
+                <div
+                  className={cn(
+                    'rounded border p-4 font-mono text-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+                    step.status === 'SUCCESS'
+                      ? 'border-success/40 bg-success/5 text-fg'
+                      : 'border-danger/30 bg-danger/5 text-fg'
+                  )}
+                >
+                  <div className="flex items-start sm:items-center gap-3">
+                    <span
+                      className={cn(
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-bold',
+                        step.status === 'SUCCESS'
+                          ? 'bg-success text-bg font-bold'
+                          : 'bg-danger text-bg font-bold'
+                      )}
+                    >
+                      0{step.attempt}
+                    </span>
+
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            'font-bold text-xs uppercase',
+                            step.status === 'SUCCESS' ? 'text-success' : 'text-danger'
+                          )}
+                        >
+                          Attempt {step.attempt}: {step.status}
+                        </span>
+                        <span className="text-fg-muted text-[11px]">({step.duration})</span>
+                      </div>
+                      <p className="text-fg-secondary text-xs mt-0.5">{step.reason}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-[11px] text-fg-muted shrink-0 sm:text-right font-mono">
+                    {step.status === 'SUCCESS' ? (
+                      <span className="text-success font-semibold flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Persisted & Acked
+                      </span>
+                    ) : (
+                      <span className="text-fg-secondary">
+                        {step.nextDelay}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {step.nextDelay && (
+                  <div className="flex items-center justify-center py-0.5 text-fg-muted">
+                    <ArrowDown className="h-3.5 w-3.5 animate-bounce opacity-60" />
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+
+          {/* Reliability Guarantees Grid */}
+          <div className="mt-8 pt-6 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+            <div className="space-y-1">
+              <span className="font-semibold text-fg flex items-center gap-1.5">
+                <RotateCcw className="h-3.5 w-3.5 text-fg-secondary" />
+                Jittered Backoff
+              </span>
+              <p className="text-fg-muted leading-relaxed text-[11px]">
+                Decorrelated jitter prevents synchronized worker thundering herds.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <span className="font-semibold text-fg flex items-center gap-1.5">
+                <Lock className="h-3.5 w-3.5 text-fg-secondary" />
+                Strict Idempotency
+              </span>
+              <p className="text-fg-muted leading-relaxed text-[11px]">
+                Unique keys guarantee identical payloads execute exactly once.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <span className="font-semibold text-fg flex items-center gap-1.5">
+                <AlertTriangle className="h-3.5 w-3.5 text-fg-secondary" />
+                Dead-Letter Isolation
+              </span>
+              <p className="text-fg-muted leading-relaxed text-[11px]">
+                Exhausted attempts route safely to DLQ with zero data loss.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <span className="font-semibold text-fg flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-fg-secondary" />
+                Raft State Consensus
+              </span>
+              <p className="text-fg-muted leading-relaxed text-[11px]">
+                Leases and state transitions replicated across clustered nodes.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-    </SectionContainer>
+    </section>
   );
 }
