@@ -183,9 +183,6 @@ export function HeroSection() {
                             0{idx + 1} &bull; {step.badge}
                           </span>
                           {isPast && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
-                          {isCurrent && (
-                            <span className="h-2 w-2 rounded-full bg-brand animate-ping" />
-                          )}
                         </div>
 
                         <div>

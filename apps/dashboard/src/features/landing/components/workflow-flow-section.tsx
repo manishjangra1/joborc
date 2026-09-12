@@ -99,7 +99,6 @@ export function WorkflowFlowSection() {
                       >
                         <div className="flex items-center justify-between text-[11px] mb-1">
                           <span className="font-bold">{st.state}</span>
-                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
                         </div>
                         <span className="text-[10px] opacity-80 line-clamp-2 leading-tight block">
                           {st.description}
