@@ -1,23 +1,22 @@
 'use client';
 
-import { use } from 'react';
+import { use, useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { PageFrame } from '@jobinn/ui';
-import { MetricCard } from '@/components/ui/metric-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { pageCopy } from '@/config/copy';
 import { workersApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { formatRelativeTime } from '@/lib/format';
+import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { errorMessage, mapWorker } from '@/lib/mappers';
+import { ArrowLeft, Cpu, Layers, RefreshCw, Server } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Server } from 'lucide-react';
 
 export default function WorkerDetailPage({
   params,
@@ -38,13 +37,56 @@ export default function WorkerDetailPage({
       return list.map(mapWorker);
     },
     enabled,
+    refetchInterval: 5000,
   });
+
+  const worker = (workersQuery.data ?? []).find((w) => w.id === workerId);
+
+  const isLive = worker?.lastHeartbeatAt
+    ? Date.now() - new Date(worker.lastHeartbeatAt).getTime() < 90000
+    : false;
+
+  const status = isLive
+    ? (worker?.activeJobCount || 0) > 0
+      ? 'active'
+      : 'idle'
+    : 'offline';
+
+  const metricItems = useMemo<MetricItem[]>(() => {
+    if (!worker) return [];
+    return [
+      {
+        label: 'Active Jobs',
+        value: formatNumber(worker.activeJobCount),
+        tone: worker.activeJobCount > 0 ? 'brand' : 'default',
+      },
+      {
+        label: 'Assigned Queues',
+        value: formatNumber(worker.queues.length),
+        hint: worker.queues.length === 0 ? 'Listens to all' : undefined,
+      },
+      {
+        label: 'Engine Version',
+        value: worker.version || 'v1.0.0',
+      },
+      {
+        label: 'Heartbeat Status',
+        value: isLive ? 'Connected' : 'Offline',
+        tone: isLive ? 'success' : 'danger',
+        hint: worker.lastHeartbeatAt ? formatRelativeTime(worker.lastHeartbeatAt) : 'Never',
+      },
+    ];
+  }, [worker, isLive]);
 
   if (tenantLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-24 w-full" />
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-48 w-full rounded-lg" />
       </div>
     );
   }
@@ -55,25 +97,25 @@ export default function WorkerDetailPage({
   if (workersQuery.isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-8 w-24" />
         </div>
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-48 w-full rounded-lg" />
       </div>
     );
   }
 
   if (workersQuery.isError) {
     return (
-      <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-8 text-center">
-        <p className="text-sm font-medium text-danger">{errorMessage(workersQuery.error)}</p>
+      <div className="rounded-lg border border-danger/40 bg-danger/10 p-6 text-center text-xs">
+        <p className="font-mono text-danger">{errorMessage(workersQuery.error)}</p>
         <Button
           variant="outline"
           size="sm"
           onClick={() => void workersQuery.refetch()}
-          className="mt-3"
+          className="mt-3 font-mono"
         >
           Retry
         </Button>
@@ -81,20 +123,19 @@ export default function WorkerDetailPage({
     );
   }
 
-  const worker = (workersQuery.data ?? []).find((w) => w.id === workerId);
-
   if (!worker) {
     return (
       <EmptyState
         icon={<Server className="h-8 w-8" />}
         title="Worker not found"
-        description={`No connected worker with ID ${workerId} in this project.`}
+        description={`No registered compute worker matches ID "${truncateId(workerId, 16, 4)}".`}
         action={
           <Link
             href="/app/workers"
-            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }))}
+            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'gap-1.5')}
           >
-            Back to workers
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to workers</span>
           </Link>
         }
       />
@@ -102,68 +143,109 @@ export default function WorkerDetailPage({
   }
 
   return (
-    <PageFrame
-      title={worker.id}
-      description={pageCopy.workerDetail.description}
-      breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Workers', href: '/app/workers' },
-        { label: worker.id },
-      ]}
-    >
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Active jobs" value={String(worker.activeJobCount)} />
-        <MetricCard label="Version" value={worker.version ?? '—'} />
-        <MetricCard
-          label="Started"
-          value={worker.startedAt ? formatRelativeTime(worker.startedAt) : '—'}
-        />
-        <MetricCard
-          label="Last heartbeat"
-          value={worker.lastHeartbeatAt ? formatRelativeTime(worker.lastHeartbeatAt) : '—'}
-        />
-      </div>
+    <div className="space-y-4">
+      {/* Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
+            <Link href="/app/workers" className="hover:text-fg">
+              workers
+            </Link>
+            <span>/</span>
+            <span className="text-fg-secondary">{truncateId(worker.id, 12, 4)}</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-semibold tracking-tight text-fg font-mono">
+              {worker.id}
+            </h1>
+            <StatusBadge status={status} />
+          </div>
+        </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Bound queues</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {worker.queues.length > 0 ? (
-              worker.queues.map((q) => (
-                <Link
-                  key={q}
-                  href={`/app/queues?queue=${encodeURIComponent(q)}`}
-                  className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-1 font-mono text-sm hover:border-border-strong"
-                >
-                  {q}
-                </Link>
-              ))
+        <div className="flex items-center gap-2">
+          <Link
+            href="/app/workers"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 gap-1.5 px-2.5 text-xs font-mono')}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Workers</span>
+          </Link>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void workersQuery.refetch()}
+            disabled={workersQuery.isFetching}
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+          >
+            <RefreshCw
+              className={cn('h-3 w-3', workersQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted')}
+            />
+            <span>{workersQuery.isFetching ? 'Syncing…' : 'Refresh'}</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Summary Metric Strip */}
+      <MetricStrip metrics={metricItems} />
+
+      {/* Detail Sections */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Assigned Queues */}
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+            <Layers className="h-4 w-4 text-brand" />
+            <h2 className="text-sm font-semibold tracking-tight text-fg">Assigned Queues</h2>
+          </div>
+          <div className="pt-3">
+            {worker.queues.length === 0 ? (
+              <p className="text-xs font-mono text-fg-muted">
+                Worker listens globally across all registered queues.
+              </p>
             ) : (
-              <span className="text-xs text-fg-muted">No bound queues</span>
+              <div className="flex flex-wrap gap-1.5">
+                {worker.queues.map((q) => (
+                  <Link
+                    key={q}
+                    href={`/app/queues?queue=${encodeURIComponent(q)}`}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2.5 py-1 font-mono text-xs text-fg hover:border-brand"
+                  >
+                    <span>{q}</span>
+                  </Link>
+                ))}
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Presence</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <div className="flex justify-between gap-4">
-              <span className="text-fg-muted">Last claim</span>
+        {/* Runtime Diagnostics */}
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+            <Cpu className="h-4 w-4 text-brand" />
+            <h2 className="text-sm font-semibold tracking-tight text-fg">Runtime Diagnostics</h2>
+          </div>
+          <div className="space-y-2 pt-3 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
+              <span className="text-fg-muted">Node ID</span>
+              <span className="text-fg font-semibold">{worker.id}</span>
+            </div>
+            <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
+              <span className="text-fg-muted">Jobinn Engine</span>
+              <span className="text-fg">{worker.version || 'v1.0.0'}</span>
+            </div>
+            <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
+              <span className="text-fg-muted">Concurrency Load</span>
+              <span className="text-fg">{worker.activeJobCount} active jobs</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-fg-muted">Last Pulse</span>
               <span className="text-fg">
-                {worker.lastClaimAt ? formatRelativeTime(worker.lastClaimAt) : '—'}
+                {worker.lastHeartbeatAt ? formatRelativeTime(worker.lastHeartbeatAt) : '—'}
               </span>
             </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-fg-muted">Project</span>
-              <span className="font-mono text-xs text-fg">{worker.projectId || '—'}</span>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
-    </PageFrame>
+    </div>
   );
 }
