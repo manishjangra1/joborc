@@ -44,7 +44,7 @@ export interface AuthConfig {
 export const AUTH_CONFIG: AuthConfig = {
   brand: {
     name: 'Jobinn',
-    tagline: 'The operating system for asynchronous work.',
+    tagline: 'Build background jobs. Jobinn runs the rest.',
     homeUrl: '/',
   },
   socialProviders: [

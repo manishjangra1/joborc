@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Building2,
-  ChevronRight,
+  ChevronDown,
   FolderGit2,
   LogOut,
   Plus,
@@ -22,7 +22,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { CreateOrganizationModal } from '@/components/modals/create-organization-modal';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
-import { cn } from '@/lib/utils';
 
 interface OrgWithProjects {
   id: string;
@@ -37,14 +36,26 @@ export default function SelectWorkspacePage() {
   const { user, setActiveOrgId, refresh } = useTenant();
 
   const [orgsList, setOrgsList] = useState<OrgWithProjects[]>([]);
-  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createOrgOpen, setCreateOrgOpen] = useState(false);
   const [createProjectOrgId, setCreateProjectOrgId] = useState<string | null>(null);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  const fetchWorkspaces = useCallback(async (isInitial = false, targetOrgIdToSelect?: string) => {
+  const userDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (userDropdownRef.current && !userDropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const fetchWorkspaces = useCallback(async (isInitial = false) => {
     try {
       if (isInitial) {
         setInitialLoading(true);
@@ -64,17 +75,6 @@ export default function SelectWorkspacePage() {
         }),
       );
       setOrgsList(loadedOrgs);
-
-      // Select target organization or preserve current selection or pick first
-      setSelectedOrgId((prevSelected) => {
-        if (targetOrgIdToSelect && loadedOrgs.some((o) => o.id === targetOrgIdToSelect)) {
-          return targetOrgIdToSelect;
-        }
-        if (prevSelected && loadedOrgs.some((o) => o.id === prevSelected)) {
-          return prevSelected;
-        }
-        return loadedOrgs[0]?.id || null;
-      });
     } catch (err: unknown) {
       const msg =
         err && typeof err === 'object' && 'userMessage' in err
@@ -85,7 +85,6 @@ export default function SelectWorkspacePage() {
       setError(msg);
       if (isInitial) {
         setOrgsList([]);
-        setSelectedOrgId(null);
       }
     } finally {
       if (isInitial) {
@@ -115,57 +114,81 @@ export default function SelectWorkspacePage() {
 
   const displayName = user?.displayName || user?.email?.split('@')[0] || 'User';
   const initials = displayName.slice(0, 1).toUpperCase();
-
-  const selectedOrg = orgsList.find((o) => o.id === selectedOrgId) || orgsList[0] || null;
-  const createProjectOrg = orgsList.find((o) => o.id === createProjectOrgId) || selectedOrg;
+  const createProjectOrg = orgsList.find((o) => o.id === createProjectOrgId);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
-      {/* Top Application Header */}
-      <header className="sticky top-0 z-30 flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-6 lg:px-8 xl:px-12">
+      {/* Top Application Header (Identical to /app topbar) */}
+      <header className="sticky top-0 z-30 flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <Logo markSize={28} />
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ThemeToggle variant="outline" className="border-border" />
 
-          <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5">
-            <div
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-fg text-[11px] font-semibold text-surface"
-              aria-hidden
+          {/* User Account Menu */}
+          <div className="relative" ref={userDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
+              aria-expanded={userDropdownOpen}
+              aria-label="User account menu"
             >
-              {initials}
-            </div>
-            <div className="hidden flex-col sm:flex">
-              <span className="max-w-[140px] truncate text-xs font-medium text-fg leading-tight">
-                {displayName}
-              </span>
-              {user?.email ? (
-                <span className="max-w-[140px] truncate font-mono text-[10px] text-fg-muted leading-tight">
-                  {user.email}
-                </span>
-              ) : null}
-            </div>
-          </div>
+              <div
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-fg text-xs font-semibold text-surface"
+                aria-hidden
+              >
+                {initials}
+              </div>
+              <div className="hidden text-left sm:block">
+                <p className="max-w-[130px] truncate font-medium leading-tight text-fg">
+                  {displayName}
+                </p>
+                {user?.email ? (
+                  <p className="max-w-[130px] truncate font-mono text-[10px] leading-tight text-fg-muted">
+                    {user.email}
+                  </p>
+                ) : null}
+              </div>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${
+                  userDropdownOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="text-fg-secondary hover:text-danger hover:bg-danger/10"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign out</span>
-          </Button>
+            {userDropdownOpen && (
+              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2 shadow-lg">
+                <div className="border-b border-border px-2 py-1.5 pb-2">
+                  <p className="text-xs font-semibold text-fg">{displayName}</p>
+                  <p className="truncate font-mono text-[11px] text-fg-muted">
+                    {user?.email || 'signed in'}
+                  </p>
+                </div>
+
+                <div className="mt-2 space-y-0.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Main Two-Pane Workspace Canvas */}
-      <main id="main" className="flex-1 px-4 py-8 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-7xl 2xl:max-w-[1500px] space-y-6">
+      {/* Main Content Area (Matches /app alignment & grid) */}
+      <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1500px] space-y-6">
           {/* Page Header */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border/60 pb-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border/60 pb-5">
             <div className="space-y-1">
               <h1 className="text-2xl font-semibold tracking-tight text-fg">
                 {pageCopy.selectWorkspace.title}
@@ -189,40 +212,48 @@ export default function SelectWorkspacePage() {
             </div>
           </div>
 
+          {/* Section Heading */}
+          {!initialLoading && orgsList.length > 0 ? (
+            <div className="flex items-center justify-between pt-1">
+              <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                Organizations
+              </h2>
+              <span className="font-mono text-xs text-fg-muted">
+                {orgsList.length} {orgsList.length === 1 ? 'organization' : 'organizations'}
+              </span>
+            </div>
+          ) : null}
+
           {/* Initial Loading Skeleton */}
           {initialLoading ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left Pane Skeleton */}
-              <div className="lg:col-span-4 space-y-3">
-                <div className="flex items-center justify-between pb-1">
-                  <Skeleton className="h-3.5 w-24" />
-                  <Skeleton className="h-3.5 w-12" />
-                </div>
-                {[0, 1].map((i) => (
-                  <div key={i} className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 space-y-2">
-                    <div className="flex items-center gap-2.5">
-                      <Skeleton className="h-7 w-7 rounded" />
-                      <Skeleton className="h-4 w-28" />
-                    </div>
-                    <Skeleton className="h-3 w-36" />
+            <div className="space-y-8">
+              {[0, 1].map((i) => (
+                <div key={i} className="space-y-3.5">
+                  <div className="flex items-center gap-3 border-b border-border/40 pb-2.5">
+                    <Skeleton className="h-7 w-7 rounded-[var(--jobinn-radius-sm)]" />
+                    <Skeleton className="h-4 w-48" />
                   </div>
-                ))}
-              </div>
-
-              {/* Right Pane Skeleton */}
-              <div className="lg:col-span-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 space-y-5">
-                <div className="flex items-center justify-between border-b border-border pb-4">
-                  <div className="space-y-1.5">
-                    <Skeleton className="h-5 w-48" />
-                    <Skeleton className="h-3.5 w-32" />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {[0, 1, 2].map((j) => (
+                      <div
+                        key={j}
+                        className="flex min-h-[130px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4"
+                      >
+                        <div className="space-y-3">
+                          <Skeleton className="h-8 w-8 rounded-[var(--jobinn-radius-sm)]" />
+                          <div className="space-y-1.5">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-24" />
+                          </div>
+                        </div>
+                        <div className="border-t border-border/40 pt-3">
+                          <Skeleton className="h-3 w-20" />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <Skeleton className="h-8 w-28" />
                 </div>
-                <div className="space-y-3">
-                  <Skeleton className="h-16 w-full rounded" />
-                  <Skeleton className="h-16 w-full rounded" />
-                </div>
-              </div>
+              ))}
             </div>
           ) : null}
 
@@ -238,7 +269,7 @@ export default function SelectWorkspacePage() {
             </div>
           ) : null}
 
-          {/* Empty Account (0 Organizations) */}
+          {/* Empty Organizations State */}
           {!initialLoading && !error && orgsList.length === 0 ? (
             <EmptyState
               icon={<Building2 className="h-8 w-8" />}
@@ -253,198 +284,92 @@ export default function SelectWorkspacePage() {
             />
           ) : null}
 
-          {/* Two-Pane Layout: Left Orgs List / Right Projects Panel */}
+          {/* Organization Resource Sections with Project Cards Grid */}
           {!initialLoading && !error && orgsList.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-              {/* Left Pane: Organizations List */}
-              <aside className="lg:col-span-4 space-y-3">
-                <div className="flex items-center justify-between pb-1">
-                  <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
-                    Organizations
-                  </h2>
-                  <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-fg-muted border border-border">
-                    {orgsList.length} total
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {orgsList.map((org) => {
-                    const isSelected = selectedOrg?.id === org.id;
-                    const count = org.projects.length;
-                    return (
-                      <button
-                        key={org.id}
-                        type="button"
-                        onClick={() => setSelectedOrgId(org.id)}
-                        className={cn(
-                          'group flex w-full items-start justify-between gap-3 rounded-[var(--jobinn-radius-sm)] border p-3.5 text-left transition-all',
-                          isSelected
-                            ? 'border-fg bg-surface shadow-sm ring-1 ring-fg/10'
-                            : 'border-border bg-surface-elevated/40 hover:border-border-strong hover:bg-surface',
-                        )}
-                        aria-pressed={isSelected}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <div
-                            className={cn(
-                              'flex h-8 w-8 shrink-0 items-center justify-center rounded border transition-colors',
-                              isSelected
-                                ? 'border-fg/30 bg-surface-elevated text-fg'
-                                : 'border-border bg-surface text-fg-muted group-hover:text-fg',
-                            )}
-                          >
-                            <Building2 className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="truncate text-sm font-semibold text-fg leading-tight">
-                                {org.name}
-                              </p>
-                              {org.role ? (
-                                <Badge variant="neutral" className="text-[9px] font-mono uppercase px-1 py-0">
-                                  {org.role}
-                                </Badge>
-                              ) : null}
-                            </div>
-                            <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-fg-muted truncate">
-                              <span>
-                                {count} {count === 1 ? 'project' : 'projects'}
-                              </span>
-                              <span className="text-border">·</span>
-                              <span className="truncate">{org.slug}</span>
-                            </p>
-                          </div>
-                        </div>
-
-                        <ChevronRight
-                          className={cn(
-                            'h-4 w-4 shrink-0 transition-transform mt-1',
-                            isSelected
-                              ? 'text-fg translate-x-0.5'
-                              : 'text-fg-muted/60 group-hover:text-fg group-hover:translate-x-0.5',
-                          )}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
-
-              {/* Right Pane: Selected Organization's Projects */}
-              <div className="lg:col-span-8 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-6 shadow-sm space-y-6">
-                {selectedOrg ? (
-                  <>
-                    {/* Header for Selected Organization */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
-                          <Building2 className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h2 className="text-base font-semibold text-fg truncate">
-                              {selectedOrg.name}
-                            </h2>
-                            {selectedOrg.role ? (
-                              <Badge variant="neutral" className="text-[10px] font-mono uppercase">
-                                {selectedOrg.role}
-                              </Badge>
-                            ) : null}
-                          </div>
-                          <p className="font-mono text-xs text-fg-muted mt-0.5">
-                            {selectedOrg.projects.length}{' '}
-                            {selectedOrg.projects.length === 1 ? 'project' : 'projects'}
-                            <span className="mx-1.5 text-border">·</span>
-                            <span>{selectedOrg.slug}</span>
-                          </p>
-                        </div>
+            <div className="space-y-8">
+              {orgsList.map((org) => {
+                const projectCount = org.projects.length;
+                return (
+                  <section
+                    key={org.id}
+                    aria-labelledby={`org-heading-${org.id}`}
+                    className="space-y-3.5"
+                  >
+                    {/* Organization Header */}
+                    <div className="flex items-center gap-3 border-b border-border/40 pb-2.5 min-w-0">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-secondary">
+                        <Building2 className="h-3.5 w-3.5" />
                       </div>
-
-                      <div className="flex items-center gap-2 self-start sm:self-center">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setCreateProjectOrgId(selectedOrg.id)}
+                      <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                        <h2
+                          id={`org-heading-${org.id}`}
+                          className="truncate text-sm font-semibold tracking-tight text-fg sm:text-base"
                         >
-                          <Plus className="h-3.5 w-3.5" />
-                          New project
-                        </Button>
+                          {org.name}
+                        </h2>
+                        {org.role ? (
+                          <Badge variant="neutral" className="text-[10px] font-mono uppercase">
+                            {org.role}
+                          </Badge>
+                        ) : null}
+                        <span className="text-border">·</span>
+                        <span className="font-mono text-xs text-fg-muted">
+                          {org.slug}
+                        </span>
+                        <span className="text-border">·</span>
+                        <span className="font-mono text-xs text-fg-muted">
+                          {projectCount} {projectCount === 1 ? 'project' : 'projects'}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Projects Content Area */}
-                    <div>
-                      {selectedOrg.projects.length === 0 ? (
-                        <div className="py-12 text-center rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface-elevated/20 p-6">
-                          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded border border-border bg-surface text-fg-muted mb-3">
-                            <FolderGit2 className="h-5 w-5" />
-                          </div>
-                          <p className="text-sm font-semibold text-fg">No projects yet</p>
-                          <p className="mt-1 text-xs text-fg-muted max-w-sm mx-auto">
-                            Create your first project in <span className="font-medium text-fg">{selectedOrg.name}</span> to start enqueuing and observing background jobs.
-                          </p>
-                          <div className="mt-4">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setCreateProjectOrgId(selectedOrg.id)}
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                              Create project
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between pb-1">
-                            <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
-                              Projects in {selectedOrg.name}
-                            </h3>
-                            <span className="text-xs font-mono text-fg-muted">
-                              {selectedOrg.projects.length} total
-                            </span>
+                    {/* Project Cards Grid */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {org.projects.map((project) => (
+                        <button
+                          key={project.id}
+                          type="button"
+                          onClick={() => handleSelectWorkspace(org.id, project.id)}
+                          className="group flex min-h-[136px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-fg/30 hover:bg-surface-elevated hover:shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
+                          aria-label={`Open project ${project.name}`}
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg-muted group-hover:text-fg group-hover:border-fg/20 transition-colors">
+                              <FolderGit2 className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <h3 className="truncate text-sm font-medium text-fg group-hover:text-fg">
+                                {project.name}
+                              </h3>
+                              <p className="mt-0.5 truncate font-mono text-xs text-fg-muted">
+                                {project.slug}
+                              </p>
+                            </div>
                           </div>
 
-                          <div className="grid grid-cols-1 gap-2.5">
-                            {selectedOrg.projects.map((project) => (
-                              <button
-                                key={project.id}
-                                type="button"
-                                onClick={() => handleSelectWorkspace(selectedOrg.id, project.id)}
-                                className="group flex w-full items-center justify-between gap-4 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated/40 p-4 text-left transition-all hover:border-fg/40 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
-                                aria-label={`Open project ${project.name}`}
-                              >
-                                <div className="flex min-w-0 items-center gap-3">
-                                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-border bg-surface text-fg-muted transition-colors group-hover:text-fg group-hover:border-fg/30">
-                                    <FolderGit2 className="h-4 w-4" />
-                                  </div>
-                                  <div className="min-w-0">
-                                    <p className="truncate text-sm font-semibold text-fg group-hover:text-fg transition-colors">
-                                      {project.name}
-                                    </p>
-                                    <p className="truncate font-mono text-xs text-fg-muted mt-0.5">
-                                      {project.slug}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="flex shrink-0 items-center gap-1.5 text-xs font-mono font-medium text-fg-secondary group-hover:text-fg transition-colors">
-                                  <span>Open console</span>
-                                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
-                                </div>
-                              </button>
-                            ))}
+                          <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-2.5 text-xs font-mono text-fg-muted group-hover:text-fg transition-colors">
+                            <span>Open console</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                           </div>
+                        </button>
+                      ))}
+
+                      {/* Quick Add Project Card */}
+                      <button
+                        type="button"
+                        onClick={() => setCreateProjectOrgId(org.id)}
+                        className="group flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface/40 p-4 text-xs text-fg-muted transition-all hover:border-fg/40 hover:bg-surface-elevated/40 hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
+                        aria-label={`Create new project in ${org.name}`}
+                      >
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-fg-muted group-hover:border-fg/30 group-hover:text-fg transition-colors">
+                          <Plus className="h-4 w-4" />
                         </div>
-                      )}
+                        <span className="font-medium">New project</span>
+                      </button>
                     </div>
-                  </>
-                ) : (
-                  <div className="py-12 text-center text-xs text-fg-muted">
-                    Select an organization from the left to view its projects.
-                  </div>
-                )}
-              </div>
+                  </section>
+                );
+              })}
             </div>
           ) : null}
         </div>
@@ -454,10 +379,10 @@ export default function SelectWorkspacePage() {
       <CreateOrganizationModal
         isOpen={createOrgOpen}
         onClose={() => setCreateOrgOpen(false)}
-        onSuccess={async (newOrgId) => {
+        onSuccess={async () => {
           setCreateOrgOpen(false);
           await refresh();
-          await fetchWorkspaces(false, newOrgId);
+          await fetchWorkspaces(false);
         }}
       />
 
@@ -470,14 +395,14 @@ export default function SelectWorkspacePage() {
           setCreateProjectOrgId(null);
         }}
         onSuccess={async () => {
-          const orgId = createProjectOrgId;
           setCreateProjectOrgId(null);
           await refresh();
-          await fetchWorkspaces(false, orgId ?? undefined);
+          await fetchWorkspaces(false);
         }}
       />
     </div>
   );
 }
+
 
 

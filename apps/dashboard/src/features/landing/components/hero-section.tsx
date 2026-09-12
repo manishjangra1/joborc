@@ -57,7 +57,8 @@ export function HeroSection() {
         <div className="mx-auto max-w-3xl text-center space-y-5">
           {/* Headline */}
           <h1 className="font-sans text-3xl font-bold tracking-tight text-fg sm:text-5xl lg:text-6xl sm:leading-[1.1]">
-            The operating system for <span className="text-fg">asynchronous work.</span>
+            {/* The operating system for <span className="text-fg">asynchronous work.</span> */}
+            Build background jobs. Jobinn runs the rest.
           </h1>
 
           {/* Subheading */}

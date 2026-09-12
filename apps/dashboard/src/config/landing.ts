@@ -88,7 +88,7 @@ export const LANDING_CONFIG = {
 
   hero: {
     eyebrow: 'BACKGROUND JOB INFRASTRUCTURE',
-    headline: 'The operating system for asynchronous work.',
+    headline: 'Build background jobs. Jobinn runs the rest.',
     subheading:
       'Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
     primaryCta: { label: 'Get started', href: '/signup' },

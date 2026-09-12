@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Specify Jobinn’s **marketing landing** so Phase 12 ships a technical, credible first impression: **“The Operating System for Asynchronous Work.”** The page must sell the **enqueue → observe → diagnose → retry** loop with honest product language — not generic AI-SaaS purple gradients or cream/terracotta clichés.
+Specify Jobinn’s **marketing landing** so Phase 12 ships a technical, credible first impression: **“Build background jobs. Jobinn runs the rest.”** The page must sell the **enqueue → observe → diagnose → retry** loop with honest product language — not generic AI-SaaS purple gradients or cream/terracotta clichés.
 
 Landing introduces Ash & Lime (monochrome + `#D9FF3F`), drives **Sign in / Start building**, and deep-links docs/SDK. It does **not** redefine the authenticated ops shell.
 

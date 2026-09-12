@@ -35,7 +35,7 @@ Without Phase 5, Phase 6 invents one-off hex colors, ad-hoc type scales, purple 
 
 Parent gate: [`../README.md`](../README.md) — *Design system before pages. Never build pages first.*
 
-**Product line:** “The Operating System for Asynchronous Work.” Feel: enterprise infrastructure SaaS — never consumer-style.
+**Product line:** “Build background jobs. Jobinn runs the rest.” Feel: enterprise infrastructure SaaS — never consumer-style.
 
 ---
 
@@ -144,7 +144,7 @@ Icons, a11y deep-dive, responsive density, layout shell primitives, and componen
 | Motion | 2–3 intentional roles: presence, hierarchy, feedback — not decoration |
 | Default mode | **Light**; dark and high-contrast are first-class, auto-derived from tokens via `data-theme` / next-themes |
 
-**Product line:** “The Operating System for Asynchronous Work.”
+**Product line:** “Build background jobs. Jobinn runs the rest.”
 
 **Why this fits Jobinn:** Jobinn is developer infrastructure (queues, jobs, workers, schedules). Personas hire it for **clarity under operational stress**, not lifestyle branding. Ash neutrals read as precision tooling (Stripe/Vercel/Linear/GitHub-adjacent discipline). Lime is a single memorable accent that means “platform pulse” without purple SaaS cliché, teal nostalgia, or warm editorial cream.
 
