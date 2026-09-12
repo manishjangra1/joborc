@@ -195,8 +195,8 @@ export default function SelectWorkspacePage() {
               {/* Left Pane Skeleton */}
               <div className="lg:col-span-4 space-y-3">
                 <div className="flex items-center justify-between pb-1">
-                  <Skeleton className="h-4 w-28" />
-                  <Skeleton className="h-7 w-20" />
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-3.5 w-12" />
                 </div>
                 {[0, 1].map((i) => (
                   <div key={i} className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 space-y-2">
@@ -259,23 +259,12 @@ export default function SelectWorkspacePage() {
               {/* Left Pane: Organizations List */}
               <aside className="lg:col-span-4 space-y-3">
                 <div className="flex items-center justify-between pb-1">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
-                      Organizations
-                    </h2>
-                    <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-fg-muted border border-border">
-                      {orgsList.length}
-                    </span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setCreateOrgOpen(true)}
-                    className="h-7 px-2 text-xs text-fg-secondary hover:text-fg"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>New org</span>
-                  </Button>
+                  <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-muted">
+                    Organizations
+                  </h2>
+                  <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-fg-muted border border-border">
+                    {orgsList.length} total
+                  </span>
                 </div>
 
                 <div className="space-y-2">
