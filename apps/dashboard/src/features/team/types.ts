@@ -1,3 +1,5 @@
+export type TeamViewTab = 'projects' | 'members' | 'invitations';
+
 export interface Member {
   id?: string;
   userId?: string;

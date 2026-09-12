@@ -13,9 +13,9 @@ import {
   FolderGit2,
   Users,
   ShieldCheck,
+  Shield,
 } from 'lucide-react';
 import { Organization } from './types';
-import { cn } from '@/lib/utils';
 
 interface OrgSummaryBarProps {
   organization: Organization;
@@ -55,54 +55,56 @@ export function OrgSummaryBar({
   const handleCopy = (text: string, field: 'id' | 'slug') => {
     void navigator.clipboard.writeText(text);
     setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 1600);
+    setTimeout(() => setCopiedField(null), 1500);
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-      {/* Identity info */}
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+      {/* Identity */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
-          <Building2 className="h-5 w-5 text-fg-secondary" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <Building2 className="h-4.5 w-4.5 text-fg-secondary" />
         </div>
 
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="truncate text-sm font-semibold text-fg sm:text-base">
               {organization.name}
             </h2>
-            <Badge variant="neutral" className="capitalize text-[10px] sm:text-[11px]">
-              <ShieldCheck className="h-3 w-3 mr-1 text-fg-muted" />
+            <Badge variant="neutral" className="capitalize text-[10px]">
+              {isOwner ? (
+                <ShieldCheck className="h-3 w-3 mr-1 text-fg-muted" />
+              ) : (
+                <Shield className="h-3 w-3 mr-1 text-fg-muted" />
+              )}
               {organization.role || (isOwner ? 'Owner' : 'Member')}
             </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-fg-secondary">
-            <span className="font-mono text-[11px] text-fg-muted">slug:</span>
             <button
               type="button"
               onClick={() => handleCopy(organization.slug, 'slug')}
-              className="group inline-flex items-center gap-1 font-mono text-[11px] text-fg hover:text-brand transition-colors"
-              title="Click to copy slug"
+              className="group inline-flex items-center gap-1 font-mono text-[11px] text-fg-muted hover:text-fg transition-colors"
+              title="Copy slug"
             >
-              <span>{organization.slug}</span>
+              <span>slug: <span className="text-fg">{organization.slug}</span></span>
               {copiedField === 'slug' ? (
                 <Check className="h-3 w-3 text-emerald-500" />
               ) : (
-                <Copy className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity text-fg-muted" />
+                <Copy className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
               )}
             </button>
 
             <span className="text-border-strong hidden sm:inline">·</span>
 
-            {/* Technical ID */}
             <button
               type="button"
               onClick={() => handleCopy(organization.id, 'id')}
               className="group inline-flex items-center gap-1 font-mono text-[11px] text-fg-muted hover:text-fg transition-colors"
-              title="Click to copy Organization ID"
+              title="Copy ID"
             >
-              <span>id: {organization.id ? `${organization.id.slice(0, 8)}…` : '—'}</span>
+              <span>id: {organization.id ? `${organization.id.slice(0, 10)}…` : '—'}</span>
               {copiedField === 'id' ? (
                 <Check className="h-3 w-3 text-emerald-500" />
               ) : (
@@ -113,9 +115,8 @@ export function OrgSummaryBar({
         </div>
       </div>
 
-      {/* Stats and actions */}
+      {/* Counts and Actions */}
       <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t border-border/50 sm:border-0">
-        {/* Count chips */}
         <div className="flex items-center gap-2 text-xs text-fg-muted">
           <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-fg-secondary border border-border">
             <FolderGit2 className="h-3 w-3 text-fg-muted" />
@@ -127,7 +128,6 @@ export function OrgSummaryBar({
           </span>
         </div>
 
-        {/* Action Controls */}
         <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
@@ -139,14 +139,13 @@ export function OrgSummaryBar({
             Edit
           </Button>
 
-          {/* Action dropdown menu */}
           <div className="relative" ref={menuRef}>
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-fg-muted hover:text-fg hover:bg-surface-elevated"
               onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Organization actions"
+              aria-label="Workspace actions"
               aria-expanded={menuOpen}
             >
               <MoreVertical className="h-4 w-4" />
@@ -154,12 +153,12 @@ export function OrgSummaryBar({
 
             {menuOpen && (
               <div
-                className="absolute right-0 z-50 mt-1 w-52 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100"
+                className="absolute right-0 z-50 mt-1 w-52 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
                 role="menu"
               >
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-fg hover:bg-surface-elevated transition-colors"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
                   onClick={() => {
                     setMenuOpen(false);
                     onEdit();
@@ -172,7 +171,7 @@ export function OrgSummaryBar({
 
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-fg hover:bg-surface-elevated transition-colors"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
                   onClick={() => {
                     setMenuOpen(false);
                     handleCopy(organization.id, 'id');
@@ -185,7 +184,7 @@ export function OrgSummaryBar({
 
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-fg hover:bg-surface-elevated transition-colors"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
                   onClick={() => {
                     setMenuOpen(false);
                     handleCopy(organization.slug, 'slug');
@@ -201,7 +200,7 @@ export function OrgSummaryBar({
                     <div className="my-1 border-t border-border" role="separator" />
                     <button
                       type="button"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-danger hover:bg-danger/10 transition-colors"
+                      className="flex w-full items-center gap-2 px-3 py-2 text-danger hover:bg-danger/10 transition-colors"
                       onClick={() => {
                         setMenuOpen(false);
                         onDelete();
