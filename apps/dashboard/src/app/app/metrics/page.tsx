@@ -2,103 +2,56 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageFrame } from '@jobinn/ui';
-import { MetricCard } from '@/components/ui/metric-card';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { Select } from '@/components/ui/select';
-import { EmptyState } from '@/components/ui/empty-state';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { ThroughputChart } from '@/components/charts/throughput-chart';
+import { Skeleton } from '@/components/ui/skeleton';
+import { NoOrganizationState } from '@/components/ui/no-organization-state';
+import { SelectProjectState } from '@/components/ui/select-project-state';
 import { metricsCopy } from '@/config/observe-manage';
 import { ApiError, metricsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { formatNumber, formatRelativeTime, toDateInputValue } from '@/lib/format';
-import type { MetricPoint } from '@/types/models';
-import { Activity, Loader2, Plus, RefreshCw } from 'lucide-react';
+import { formatNumber, toDateInputValue } from '@/lib/format';
+import {
+  parseTimeSeriesData,
+  parseUsageDimensions,
+} from '@/features/metrics/metric-dimension-utils';
+import { MetricsTrendChart } from '@/features/metrics/metrics-trend-chart';
+import { MetricsBreakdownTable } from '@/features/metrics/metrics-breakdown-table';
+import {
+  MetricsExportPanel,
+  type ExportRecord,
+} from '@/features/metrics/metrics-export-panel';
+import {
+  AlertTriangle,
+  Calendar,
+  Layers,
+  RefreshCw,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type UsageSummary = {
+  organizationId?: string;
+  projectId?: string | null;
   periodStart?: string;
   periodEnd?: string;
-  granularity?: string;
-  dimensions?: Record<string, unknown>;
+  granularity?: 'hour' | 'day';
+  dimensions?: {
+    executions?: number;
+    computeBuckets?: {
+      le1s?: number;
+      le10s?: number;
+      le60s?: number;
+      le15m?: number;
+      gt15m?: number;
+    };
+    [key: string]: unknown;
+  };
   series?: Record<string, Array<{ bucketStart: string; quantity: number }>>;
 };
 
-type ExportRow = {
-  id: string;
-  status?: string;
-  periodStart?: string;
-  periodEnd?: string;
-  granularity?: string;
-  downloadUrl?: string | null;
-  createdAt?: string;
-  errorMessage?: string | null;
-};
-
-function extractSeries(usage: UsageSummary | null | undefined): MetricPoint[] {
-  const series = usage?.series;
-  if (!series || typeof series !== 'object') return [];
-
-  const preferred =
-    series.executions ||
-    series.throughput ||
-    series.jobs ||
-    Object.values(series).find((v) => Array.isArray(v) && v.length > 0);
-
-  if (!Array.isArray(preferred) || preferred.length === 0) return [];
-
-  const failures = Array.isArray(series.failures) ? series.failures : [];
-
-  return preferred.map((point, index) => {
-    const t = point.bucketStart
-      ? new Date(point.bucketStart).toLocaleString(undefined, {
-          month: 'short',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : String(index);
-    return {
-      t,
-      throughput: Number(point.quantity) || 0,
-      failures: Number(failures[index]?.quantity) || 0,
-    };
-  });
-}
-
-function flattenDimensions(
-  dimensions?: Record<string, unknown>,
-): Array<{ key: string; value: string }> {
-  if (!dimensions) return [];
-  const rows: Array<{ key: string; value: string }> = [];
-
-  for (const [key, value] of Object.entries(dimensions)) {
-    if (value == null) continue;
-    if (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') {
-      rows.push({ key, value: String(value) });
-      continue;
-    }
-    if (typeof value === 'object' && !Array.isArray(value)) {
-      for (const [nestedKey, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-        if (typeof nestedValue === 'number' || typeof nestedValue === 'string') {
-          rows.push({ key: `${key}.${nestedKey}`, value: String(nestedValue) });
-        }
-      }
-    }
-  }
-
-  return rows;
-}
+type TimeRangePreset = '24h' | '7d' | '30d' | 'custom';
 
 export default function MetricsPage() {
   const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
@@ -106,41 +59,97 @@ export default function MetricsPage() {
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
 
-  const [exportForm, setExportForm] = useState({
-    periodStart: toDateInputValue(new Date(Date.now() - 7 * 86400000)),
-    periodEnd: toDateInputValue(new Date()),
-    granularity: 'day' as 'hour' | 'day',
-  });
+  // Global Time Range Selection
+  const [preset, setPreset] = useState<TimeRangePreset>('30d');
+  const [customStart, setCustomStart] = useState<string>(() =>
+    toDateInputValue(new Date(Date.now() - 30 * 86400000)),
+  );
+  const [customEnd, setCustomEnd] = useState<string>(() =>
+    toDateInputValue(new Date()),
+  );
+  const [customGranularity, setCustomGranularity] = useState<'hour' | 'day'>('day');
   const [exportError, setExportError] = useState<string | null>(null);
 
+  // Compute actual date bounds and granularity from preset
+  const { periodStart, periodEnd, granularity, periodLabel } = useMemo(() => {
+    const now = new Date();
+    if (preset === '24h') {
+      const start = new Date(now.getTime() - 24 * 3600000);
+      return {
+        periodStart: start.toISOString(),
+        periodEnd: now.toISOString(),
+        granularity: 'hour' as const,
+        periodLabel: 'Last 24 hours',
+      };
+    }
+    if (preset === '7d') {
+      const start = new Date(now.getTime() - 7 * 86400000);
+      return {
+        periodStart: start.toISOString(),
+        periodEnd: now.toISOString(),
+        granularity: 'day' as const,
+        periodLabel: 'Last 7 days',
+      };
+    }
+    if (preset === '30d') {
+      const start = new Date(now.getTime() - 30 * 86400000);
+      return {
+        periodStart: start.toISOString(),
+        periodEnd: now.toISOString(),
+        granularity: 'day' as const,
+        periodLabel: 'Last 30 days',
+      };
+    }
+
+    // Custom
+    const start = new Date(`${customStart}T00:00:00`);
+    const end = new Date(`${customEnd}T23:59:59`);
+    return {
+      periodStart: start.toISOString(),
+      periodEnd: end.toISOString(),
+      granularity: customGranularity,
+      periodLabel: `${customStart} → ${customEnd}`,
+    };
+  }, [preset, customStart, customEnd, customGranularity]);
+
+  // Query Usage Data
   const usageQuery = useQuery({
-    queryKey: ['metrics-usage', orgId, projectId],
+    queryKey: ['metrics-usage', orgId, projectId, periodStart, periodEnd, granularity],
     enabled: Boolean(orgId && projectId),
     queryFn: async () => {
-      const res = await metricsApi.getOverview({ orgId: orgId!, projectId: projectId! });
+      const res = await metricsApi.getOverview({
+        orgId: orgId!,
+        projectId: projectId!,
+        query: {
+          period_start: periodStart,
+          period_end: periodEnd,
+          granularity,
+        },
+      });
       return res as UsageSummary;
     },
   });
 
+  // Query Exports List
   const exportsQuery = useQuery({
     queryKey: ['metrics-exports', orgId],
     enabled: Boolean(orgId),
     queryFn: async () => {
       const rows = await metricsApi.listExports(orgId!);
-      return rows as ExportRow[];
+      return rows as ExportRecord[];
     },
     refetchInterval: (query) => {
-      const rows = query.state.data as ExportRow[] | undefined;
+      const rows = query.state.data as ExportRecord[] | undefined;
       if (!rows?.length) return false;
-      const pending = rows.some((r) => {
+      const hasActive = rows.some((r) => {
         const s = (r.status || '').toLowerCase();
         return s === 'pending' || s === 'running' || s === 'processing';
       });
-      return pending ? 3000 : false;
+      return hasActive ? 3000 : false;
     },
   });
 
-  // Poll individual pending exports so downloadUrl appears without a full refresh.
+  // Poll individual active exports so downloadUrl appears seamlessly
   const pendingExportIds = useMemo(
     () =>
       (exportsQuery.data ?? [])
@@ -158,8 +167,8 @@ export default function MetricsPage() {
     queryFn: async () => {
       await Promise.all(
         pendingExportIds.map(async (exportId) => {
-          const latest = (await metricsApi.getExport(orgId!, exportId)) as ExportRow;
-          queryClient.setQueryData(['metrics-exports', orgId], (prev: ExportRow[] | undefined) => {
+          const latest = (await metricsApi.getExport(orgId!, exportId)) as ExportRecord;
+          queryClient.setQueryData(['metrics-exports', orgId], (prev: ExportRecord[] | undefined) => {
             if (!prev) return prev;
             return prev.map((row) => (row.id === exportId ? { ...row, ...latest } : row));
           });
@@ -170,13 +179,18 @@ export default function MetricsPage() {
     refetchInterval: pendingExportIds.length > 0 ? 3000 : false,
   });
 
+  // Start Export Mutation
   const startExportMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (form: {
+      periodStart: string;
+      periodEnd: string;
+      granularity: 'hour' | 'day';
+    }) => {
       if (!orgId) throw new ApiError('Organization is required', 400);
       return metricsApi.startExport(orgId, {
-        periodStart: new Date(`${exportForm.periodStart}T00:00:00`).toISOString(),
-        periodEnd: new Date(`${exportForm.periodEnd}T23:59:59`).toISOString(),
-        granularity: exportForm.granularity,
+        periodStart: new Date(`${form.periodStart}T00:00:00`).toISOString(),
+        periodEnd: new Date(`${form.periodEnd}T23:59:59`).toISOString(),
+        granularity: form.granularity,
         projectId: projectId ?? null,
       });
     },
@@ -189,263 +203,279 @@ export default function MetricsPage() {
     },
   });
 
-  const chartSeries = useMemo(() => extractSeries(usageQuery.data), [usageQuery.data]);
-  const dimensionRows = useMemo(
-    () => flattenDimensions(usageQuery.data?.dimensions),
-    [usageQuery.data],
+  // Parse structured data for charts & breakdown
+  const parsedDimensions = useMemo(
+    () => parseUsageDimensions(usageQuery.data?.dimensions),
+    [usageQuery.data?.dimensions],
   );
 
+  const timeSeriesData = useMemo(
+    () => parseTimeSeriesData(usageQuery.data?.series, granularity),
+    [usageQuery.data?.series, granularity],
+  );
+
+  // Generate compact summary MetricStrip items
+  const summaryMetricItems = useMemo<MetricItem[]>(() => {
+    const rawDimensions = usageQuery.data?.dimensions;
+    const executions = Number(rawDimensions?.executions ?? 0);
+    const buckets = rawDimensions?.computeBuckets;
+
+    const le1s = Number(buckets?.le1s ?? rawDimensions?.['compute_b_le_1s'] ?? 0);
+    const le10s = Number(buckets?.le10s ?? rawDimensions?.['compute_b_le_10s'] ?? 0);
+    const le60s = Number(buckets?.le60s ?? rawDimensions?.['compute_b_le_60s'] ?? 0);
+    const le15m = Number(buckets?.le15m ?? rawDimensions?.['compute_b_le_15m'] ?? 0);
+    const gt15m = Number(buckets?.gt15m ?? rawDimensions?.['compute_b_gt_15m'] ?? 0);
+
+    const items: MetricItem[] = [
+      {
+        label: 'Executions',
+        value: Number.isFinite(executions) ? formatNumber(executions) : '0',
+        tone: executions > 0 ? 'brand' : 'default',
+        hint: periodLabel,
+      },
+      {
+        label: 'Compute ≤ 1s',
+        value: formatNumber(le1s),
+        hint: executions > 0 ? `${Math.round((le1s / executions) * 100)}%` : undefined,
+      },
+      {
+        label: 'Compute ≤ 10s',
+        value: formatNumber(le10s),
+        hint: executions > 0 ? `${Math.round((le10s / executions) * 100)}%` : undefined,
+      },
+      {
+        label: 'Compute ≤ 60s',
+        value: formatNumber(le60s),
+        hint: executions > 0 ? `${Math.round((le60s / executions) * 100)}%` : undefined,
+      },
+    ];
+
+    if (le15m > 0 || gt15m > 0) {
+      items.push({
+        label: 'Compute > 60s',
+        value: formatNumber(le15m + gt15m),
+        hint: executions > 0 ? `${Math.round(((le15m + gt15m) / executions) * 100)}%` : undefined,
+      });
+    }
+
+    return items;
+  }, [usageQuery.data?.dimensions, periodLabel]);
+
+  // Tenant Loading State
   if (tenantLoading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-fg-muted" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <div className="space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <Skeleton className="h-8 w-20" />
+        </div>
+        <Skeleton className="h-10 w-full rounded-md" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+        <Skeleton className="h-48 w-full rounded-lg" />
       </div>
     );
   }
 
-  if (!orgId || !projectId) {
-    return (
-      <EmptyState
-        icon={<Activity className="h-8 w-8" />}
-        title={!orgId ? 'Select an organization' : 'Select a project'}
-        description="Project metrics require both an organization and a project."
-      />
-    );
-  }
+  if (!activeOrg) return <NoOrganizationState />;
+  if (!activeProject) return <SelectProjectState />;
 
-  const executions = Number(usageQuery.data?.dimensions?.executions ?? NaN);
+  const isSyncing = usageQuery.isFetching || exportsQuery.isFetching;
 
   return (
-    <PageFrame
-      title={metricsCopy.page.title}
-      description={metricsCopy.page.description}
-      breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: metricsCopy.page.title },
-      ]}
-      actions={
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            void usageQuery.refetch();
-            void exportsQuery.refetch();
-          }}
-          disabled={usageQuery.isFetching || exportsQuery.isFetching}
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${
-              usageQuery.isFetching || exportsQuery.isFetching ? 'animate-spin' : ''
-            }`}
-          />
-          {metricsCopy.actions.refresh}
-        </Button>
-      }
-    >
-      <div className="space-y-6">
-        {usageQuery.isLoading ? (
-          <div className="flex h-64 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-fg-muted" />
+    <div className="space-y-4">
+      {/* 1. Compact Page Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
+            <span>app</span>
+            <span>/</span>
+            <span className="text-fg-secondary">metrics</span>
           </div>
-        ) : usageQuery.isError ? (
-          <Card>
-            <CardContent className="space-y-3 py-10 text-center">
-              <p className="text-sm font-medium text-danger">
-                {usageQuery.error instanceof ApiError
-                  ? usageQuery.error.userMessage
-                  : 'Failed to load metrics'}
-              </p>
-              <Button variant="outline" size="sm" onClick={() => void usageQuery.refetch()}>
-                Try again
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <MetricCard
-                label="Executions"
-                value={Number.isFinite(executions) ? formatNumber(executions) : '—'}
-                hint={
-                  usageQuery.data?.periodStart && usageQuery.data?.periodEnd
-                    ? `${usageQuery.data.periodStart.slice(0, 10)} → ${usageQuery.data.periodEnd.slice(0, 10)}`
-                    : undefined
-                }
-              />
-              {dimensionRows
-                .filter((r) => r.key.startsWith('computeBuckets.'))
-                .slice(0, 3)
-                .map((row) => (
-                  <MetricCard
-                    key={row.key}
-                    label={row.key.replace('computeBuckets.', '')}
-                    value={row.value}
-                  />
-                ))}
-            </div>
+          <h1 className="text-xl font-semibold tracking-tight text-fg">
+            {metricsCopy.page.title}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {metricsCopy.page.description}
+          </p>
+        </div>
 
-            {chartSeries.length > 0 ? (
-              <ThroughputChart data={chartSeries} title="Usage series" />
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{metricsCopy.usage.title}</CardTitle>
-                  <CardDescription>{metricsCopy.usage.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0 pt-0">
-                  {dimensionRows.length === 0 ? (
-                    <div className="p-5 text-sm text-fg-muted">{metricsCopy.usage.empty}</div>
-                  ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{metricsCopy.usage.field}</TableHead>
-                          <TableHead>{metricsCopy.usage.value}</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {dimensionRows.map((row) => (
-                          <TableRow key={row.key}>
-                            <TableCell className="font-mono text-xs">{row.key}</TableCell>
-                            <TableCell>{row.value}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </>
-        )}
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void usageQuery.refetch();
+              void exportsQuery.refetch();
+            }}
+            disabled={isSyncing}
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+          >
+            <RefreshCw
+              className={cn('h-3 w-3', isSyncing ? 'animate-spin text-brand' : 'text-fg-muted')}
+            />
+            <span>{isSyncing ? 'Syncing…' : metricsCopy.actions.refresh}</span>
+          </Button>
+        </div>
+      </header>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{metricsCopy.exports.title}</CardTitle>
-            <CardDescription>{metricsCopy.exports.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-fg">
-                  {metricsCopy.exports.periodStart}
-                </label>
+      {/* 2. Global Time Range & Granularity Control */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Preset Buttons */}
+          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
+            <button
+              type="button"
+              onClick={() => setPreset('24h')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                preset === '24h'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg',
+              )}
+            >
+              Last 24h
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreset('7d')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                preset === '7d'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg',
+              )}
+            >
+              7 days
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreset('30d')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                preset === '30d'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg',
+              )}
+            >
+              30 days
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreset('custom')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                preset === 'custom'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg',
+              )}
+            >
+              Custom
+            </button>
+          </div>
+
+          {/* Custom Date Pickers & Granularity if Custom is selected */}
+          {preset === 'custom' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="w-36">
                 <DateField
-                  aria-label={metricsCopy.exports.periodStart}
-                  value={exportForm.periodStart}
-                  max={exportForm.periodEnd}
-                  onValueChange={(periodStart) =>
-                    setExportForm((f) => ({ ...f, periodStart }))
-                  }
+                  aria-label="Start date"
+                  value={customStart}
+                  max={customEnd}
+                  onValueChange={setCustomStart}
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-fg">
-                  {metricsCopy.exports.periodEnd}
-                </label>
+              <span className="text-xs text-fg-muted font-mono">→</span>
+              <div className="w-36">
                 <DateField
-                  aria-label={metricsCopy.exports.periodEnd}
-                  value={exportForm.periodEnd}
-                  min={exportForm.periodStart}
-                  onValueChange={(periodEnd) => setExportForm((f) => ({ ...f, periodEnd }))}
+                  aria-label="End date"
+                  value={customEnd}
+                  min={customStart}
+                  onValueChange={setCustomEnd}
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-fg">
-                  {metricsCopy.exports.granularity}
-                </label>
+              <div className="w-28">
                 <Select
-                  aria-label={metricsCopy.exports.granularity}
-                  value={exportForm.granularity}
-                  onValueChange={(v) =>
-                    setExportForm((f) => ({
-                      ...f,
-                      granularity: v as 'hour' | 'day',
-                    }))
-                  }
-                  options={metricsCopy.granularity.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                  }))}
+                  aria-label="Granularity"
+                  value={customGranularity}
+                  onValueChange={(v) => setCustomGranularity(v as 'hour' | 'day')}
+                  options={[
+                    { value: 'hour', label: 'Hourly' },
+                    { value: 'day', label: 'Daily' },
+                  ]}
                 />
               </div>
-              <div className="flex items-end">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full"
-                  disabled={startExportMutation.isPending}
-                  onClick={() => startExportMutation.mutate()}
-                >
-                  {startExportMutation.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  {metricsCopy.exports.start}
-                </Button>
-              </div>
             </div>
-            {exportError ? <p className="text-xs text-danger">{exportError}</p> : null}
+          )}
+        </div>
 
-            {exportsQuery.isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-              </div>
-            ) : exportsQuery.isError ? (
-              <p className="text-sm text-danger">
-                {exportsQuery.error instanceof ApiError
-                  ? exportsQuery.error.userMessage
-                  : 'Failed to load exports'}
-              </p>
-            ) : (exportsQuery.data ?? []).length === 0 ? (
-              <p className="text-sm text-fg-muted">{metricsCopy.exports.empty}</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{metricsCopy.exports.status}</TableHead>
-                    <TableHead>{metricsCopy.exports.period}</TableHead>
-                    <TableHead>{metricsCopy.exports.created}</TableHead>
-                    <TableHead>{metricsCopy.exports.download}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(exportsQuery.data ?? []).map((exp) => (
-                    <TableRow key={exp.id}>
-                      <TableCell>
-                        <Badge variant="default">{exp.status || '—'}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-fg-secondary">
-                        {(exp.periodStart || '').slice(0, 10)} → {(exp.periodEnd || '').slice(0, 10)}
-                      </TableCell>
-                      <TableCell className="text-xs text-fg-muted">
-                        {exp.createdAt ? formatRelativeTime(exp.createdAt) : '—'}
-                      </TableCell>
-                      <TableCell>
-                        {exp.downloadUrl ? (
-                          <a
-                            href={exp.downloadUrl}
-                            className="text-xs text-fg underline underline-offset-2 hover:text-fg-secondary"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {metricsCopy.exports.open}
-                          </a>
-                        ) : (
-                          <span className="text-xs text-fg-muted">
-                            {exp.errorMessage || '—'}
-                          </span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-1.5 text-xs font-mono text-fg-muted">
+          <Calendar className="h-3.5 w-3.5 text-fg-secondary" />
+          <span>{periodLabel}</span>
+          <span className="text-border-strong">•</span>
+          <span className="capitalize">{granularity} resolution</span>
+        </div>
       </div>
-    </PageFrame>
+
+      {/* Query Error Banner */}
+      {usageQuery.isError && (
+        <div className="flex items-center justify-between rounded-lg border border-danger/40 bg-danger/10 p-3 text-xs">
+          <div className="flex items-center gap-2 text-danger">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              {usageQuery.error instanceof ApiError
+                ? usageQuery.error.userMessage
+                : 'Unable to load project usage metrics.'}
+            </span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void usageQuery.refetch()}
+            className="h-7 px-2.5 text-xs font-mono"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {/* 3. Summary Metric Strip */}
+      {usageQuery.isLoading ? (
+        <Skeleton className="h-20 w-full rounded-lg" />
+      ) : (
+        <MetricStrip metrics={summaryMetricItems} />
+      )}
+
+      {/* 4. Real Usage Trend Surface */}
+      {usageQuery.isLoading ? (
+        <Skeleton className="h-72 w-full rounded-lg" />
+      ) : (
+        <MetricsTrendChart
+          data={timeSeriesData}
+          periodLabel={periodLabel}
+        />
+      )}
+
+      {/* 5. Usage Breakdown */}
+      {usageQuery.isLoading ? (
+        <Skeleton className="h-48 w-full rounded-lg" />
+      ) : (
+        <MetricsBreakdownTable dimensions={parsedDimensions} />
+      )}
+
+      {/* 6. Exports Section */}
+      <MetricsExportPanel
+        exports={exportsQuery.data ?? []}
+        isLoading={exportsQuery.isLoading}
+        isExporting={startExportMutation.isPending}
+        exportError={exportError}
+        onStartExport={(form) => startExportMutation.mutate(form)}
+        defaultStartDate={toDateInputValue(new Date(Date.now() - 7 * 86400000))}
+        defaultEndDate={toDateInputValue(new Date())}
+      />
+    </div>
   );
 }

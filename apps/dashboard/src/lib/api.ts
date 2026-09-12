@@ -425,11 +425,13 @@ export const schedulesApi = {
 // ---------------------------------------------------------------------------
 
 export const metricsApi = {
-  getOverview: (params: { orgId: string; projectId: string }) =>
-    apiFetch<Record<string, unknown>>(
-      projectPath(params.orgId, params.projectId, '/metrics/usage'),
+  getOverview: (params: { orgId: string; projectId: string; query?: Record<string, string> }) => {
+    const qs = params.query ? `?${new URLSearchParams(params.query)}` : '';
+    return apiFetch<Record<string, unknown>>(
+      projectPath(params.orgId, params.projectId, `/metrics/usage${qs}`),
       { orgId: params.orgId, projectId: params.projectId },
-    ),
+    );
+  },
   getOrgUsage: (orgId: string, query?: Record<string, string>) => {
     const qs = query ? `?${new URLSearchParams(query)}` : '';
     return apiFetch<Record<string, unknown>>(`/organizations/${orgId}/metrics/usage${qs}`, { orgId });
