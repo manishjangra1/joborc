@@ -111,15 +111,10 @@ export default function SettingsPage() {
       {/* Standard Jobinn Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
         <div>
-          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
-            <span>app</span>
-            <span>/</span>
-            <span className="text-fg-secondary">settings</span>
-          </div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">
             {settingsCopy.page.title}
           </h1>
-          <p className="text-xs text-fg-muted">
+          <p className="text-xs text-fg-muted mt-0.5">
             {settingsCopy.page.description}
           </p>
         </div>

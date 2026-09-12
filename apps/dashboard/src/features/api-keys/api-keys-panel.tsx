@@ -235,17 +235,10 @@ export function ApiKeysPanel() {
       {/* Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
         <div>
-          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
-            <span>app</span>
-            <span>/</span>
-            <span>settings</span>
-            <span>/</span>
-            <span className="text-fg-secondary">api-keys</span>
-          </div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">
             {apiKeysCopy.page.title}
           </h1>
-          <p className="text-xs text-fg-muted">
+          <p className="text-xs text-fg-muted mt-0.5">
             {apiKeysCopy.page.description}
           </p>
         </div>

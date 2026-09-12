@@ -96,11 +96,6 @@ export function OverviewDashboard({
       {/* Compact Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-1">
-            <span>app</span>
-            <span>/</span>
-            <span className="text-fg-secondary">overview</span>
-          </div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">
             {operateCopy.overview.title}
           </h1>
