@@ -18,6 +18,7 @@ export interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   invalid?: boolean;
+  size?: 'sm' | 'md';
   className?: string;
   id?: string;
   'aria-label'?: string;
@@ -30,6 +31,7 @@ export function Select({
   placeholder = 'Select…',
   disabled = false,
   invalid = false,
+  size = 'md',
   className,
   id,
   'aria-label': ariaLabel,
@@ -71,8 +73,10 @@ export function Select({
     onValueChange?.(enabledOptions[nextIndex]!.value);
   };
 
+  const isSm = size === 'sm';
+
   return (
-    <div ref={rootRef} className={cn('relative w-full', className)}>
+    <div ref={rootRef} className={cn('relative inline-block', className)}>
       <button
         id={id}
         type="button"
@@ -97,19 +101,21 @@ export function Select({
           }
         }}
         className={cn(
-          'flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left text-sm transition-colors',
+          'flex w-full items-center justify-between gap-2 text-left transition-colors cursor-pointer select-none',
+          isSm ? 'h-8 px-2.5 text-xs font-mono' : 'h-10 px-3.5 text-sm',
           controlSurfaceClass,
           open && controlOpenClass,
           invalid &&
             'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--jobinn-color-danger)_28%,transparent)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          selected ? 'text-fg' : 'text-fg-muted',
+          selected ? 'text-fg font-medium' : 'text-fg-muted',
         )}
       >
         <span className="truncate">{selected?.label ?? placeholder}</span>
         <ChevronDown
           className={cn(
-            'h-4 w-4 shrink-0 text-fg-muted transition-transform',
+            'shrink-0 text-fg-muted transition-transform',
+            isSm ? 'h-3.5 w-3.5' : 'h-4 w-4',
             open && 'rotate-180 text-fg',
           )}
         />
@@ -120,7 +126,10 @@ export function Select({
           ref={listRef}
           role="listbox"
           aria-activedescendant={value ? `select-option-${value}` : undefined}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)]"
+          className={cn(
+            'absolute left-0 right-0 w-full z-50 mt-1 max-h-60 overflow-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)]',
+            isSm ? 'text-xs font-mono' : 'text-sm',
+          )}
         >
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -138,20 +147,22 @@ export function Select({
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors',
+                    'flex w-full items-center gap-2 px-2.5 text-left transition-colors cursor-pointer',
+                    isSm ? 'py-1.5 text-xs' : 'py-2 text-sm',
                     'disabled:cursor-not-allowed disabled:opacity-50',
                     isSelected
                       ? 'bg-surface-elevated font-medium text-fg'
-                      : 'text-fg hover:bg-surface-elevated',
+                      : 'text-fg-secondary hover:bg-surface-elevated hover:text-fg',
                   )}
                 >
                   <Check
                     className={cn(
-                      'h-3.5 w-3.5 shrink-0',
+                      'shrink-0',
+                      isSm ? 'h-3 w-3' : 'h-3.5 w-3.5',
                       isSelected ? 'text-brand opacity-100' : 'opacity-0',
                     )}
                   />
-                  <span className="truncate">{option.label}</span>
+                  <span className="truncate flex-1">{option.label}</span>
                 </button>
               </li>
             );

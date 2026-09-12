@@ -201,7 +201,7 @@ export function OverviewDashboard({
                       >
                         <TableCell className="py-2">
                           <Link
-                            href={`/app/jobs/${encodeURIComponent(job.id)}`}
+                            href={`/app/jobs?jobId=${encodeURIComponent(job.id)}`}
                             className="font-mono text-xs text-fg hover:text-brand hover:underline"
                           >
                             {truncateId(job.id, 8, 4)}
