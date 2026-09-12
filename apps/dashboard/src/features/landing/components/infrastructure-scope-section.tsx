@@ -23,39 +23,39 @@ export function InfrastructureScopeSection() {
           </p>
         </div>
 
-        {/* Comparison Matrix Table */}
-        <div className="rounded border border-border bg-surface overflow-hidden shadow-sm">
+        {/* Comparison Matrix Table with crisp borders */}
+        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border bg-surface-elevated text-[11px] text-fg-muted">
+                <tr className="border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] text-[11px] text-neutral-300">
                   <th className="py-3 px-4 sm:px-6 font-semibold uppercase tracking-wider w-1/4">
                     Infrastructure Primitive
                   </th>
-                  <th className="py-3 px-4 sm:px-6 font-semibold uppercase tracking-wider w-3/8 text-fg-muted">
+                  <th className="py-3 px-4 sm:px-6 font-semibold uppercase tracking-wider w-3/8 text-neutral-400">
                     Fragile DIY Plumbing
                   </th>
-                  <th className="py-3 px-4 sm:px-6 font-semibold uppercase tracking-wider w-3/8 text-fg">
+                  <th className="py-3 px-4 sm:px-6 font-semibold uppercase tracking-wider w-3/8 text-white">
                     Jobinn Engine
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800 text-neutral-900 dark:text-neutral-100">
                 {infrastructureScope.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-surface-elevated/50 transition-colors">
-                    <td className="py-3.5 px-4 sm:px-6 font-bold text-fg">
+                  <tr key={idx} className="hover:bg-neutral-50 dark:hover:bg-[#141414] transition-colors">
+                    <td className="py-3.5 px-4 sm:px-6 font-bold text-neutral-900 dark:text-white">
                       {item.primitive}
                     </td>
-                    <td className="py-3.5 px-4 sm:px-6 text-fg-muted leading-relaxed">
+                    <td className="py-3.5 px-4 sm:px-6 text-neutral-600 dark:text-neutral-400 leading-relaxed">
                       <div className="flex items-start gap-2">
                         <X className="h-3.5 w-3.5 text-danger shrink-0 mt-0.5 opacity-80" />
                         <span>{item.legacyStitchedStack}</span>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 sm:px-6 text-fg-secondary leading-relaxed bg-surface-elevated/20">
+                    <td className="py-3.5 px-4 sm:px-6 text-neutral-900 dark:text-white leading-relaxed bg-neutral-50/60 dark:bg-surface-elevated/20">
                       <div className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
-                        <span className="text-fg">{item.jobinnEngine}</span>
+                        <span className="font-medium text-neutral-900 dark:text-white">{item.jobinnEngine}</span>
                       </div>
                     </td>
                   </tr>

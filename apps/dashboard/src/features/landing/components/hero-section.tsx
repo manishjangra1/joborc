@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Play, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowRight, Play, CheckCircle2 } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 export function HeroSection() {
   const { hero } = LANDING_CONFIG;
   const [activeStep, setActiveStep] = useState<number>(2); // 0: Producer, 1: Queue, 2: Worker, 3: Completed
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   const steps = [
     {
@@ -101,16 +100,16 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* HERO TECHNICAL VISUALIZATION: The Asynchronous Execution Model */}
+        {/* HERO TECHNICAL VISUALIZATION: The Asynchronous Execution Model with crisp borders */}
         <div className="mt-12 sm:mt-16">
-          <div className="rounded border border-border bg-surface shadow-sm overflow-hidden">
+          <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden">
             {/* Visualizer Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-elevated px-4 py-2.5 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-2.5 text-xs font-mono text-white">
               <div className="flex items-center gap-2">
-                <span className="text-fg-muted font-bold text-[11px]">&gt;_</span>
-                <span className="font-semibold text-fg">EXECUTION TRANSIT MODEL</span>
-                <span className="text-fg-muted hidden sm:inline">|</span>
-                <span className="text-fg-muted text-[11px] hidden sm:inline">
+                <span className="text-neutral-400 font-bold text-[11px]">&gt;_</span>
+                <span className="font-semibold text-white">EXECUTION TRANSIT MODEL</span>
+                <span className="text-neutral-600 hidden sm:inline">|</span>
+                <span className="text-neutral-400 text-[11px] hidden sm:inline">
                   job_88a910 • queue: billing-critical
                 </span>
               </div>
@@ -119,9 +118,9 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={triggerNext}
-                  className="flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1 text-[11px] font-mono text-fg hover:bg-surface-elevated transition-colors cursor-pointer"
+                  className="flex items-center gap-1 rounded border border-[#333333] bg-[#1A1A1A] text-white px-2.5 py-1 text-[11px] font-mono hover:bg-[#252525] transition-colors cursor-pointer"
                 >
-                  <Play className="h-3 w-3 text-fg-secondary" />
+                  <Play className="h-3 w-3 text-neutral-300" />
                   <span>Step transit</span>
                 </button>
                 <div className="flex items-center gap-1">
@@ -133,7 +132,9 @@ export function HeroSection() {
                       aria-label={`Go to step ${idx + 1}`}
                       className={cn(
                         'h-1.5 rounded-full transition-all cursor-pointer',
-                        activeStep === idx ? 'w-5 bg-fg' : 'w-2 bg-border-strong hover:bg-fg-muted'
+                        activeStep === idx
+                          ? 'w-5 bg-white'
+                          : 'w-2 bg-neutral-700 hover:bg-neutral-500'
                       )}
                     />
                   ))}
@@ -142,7 +143,7 @@ export function HeroSection() {
             </div>
 
             {/* Architecture Node Stream */}
-            <div className="p-4 sm:p-6 bg-bg">
+            <div className="p-4 sm:p-6 bg-neutral-50 dark:bg-[#0D0D0D]">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
                 {steps.map((step, idx) => {
                   const isCurrent = activeStep === idx;
@@ -153,12 +154,12 @@ export function HeroSection() {
                       key={step.id}
                       onClick={() => setActiveStep(idx)}
                       className={cn(
-                        'rounded border p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
+                        'rounded p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
                         isCurrent
-                          ? 'border-border-strong bg-surface ring-1 ring-border-strong'
+                          ? 'border-2 border-neutral-900 bg-white ring-1 ring-neutral-900 text-neutral-900 dark:border-neutral-400 dark:bg-[#1C1C1C] dark:text-white dark:ring-neutral-400'
                           : isPast
-                          ? 'border-border bg-surface/80 opacity-90'
-                          : 'border-border/60 bg-surface/40 opacity-70 hover:opacity-100 hover:border-border'
+                          ? 'border border-neutral-300 bg-white/90 text-neutral-800 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200'
+                          : 'border border-neutral-200 bg-white/60 text-neutral-500 dark:border-neutral-800/60 dark:bg-[#111111]/80 dark:text-neutral-400 hover:border-neutral-400 dark:hover:border-neutral-700'
                       )}
                     >
                       <div className="space-y-2">
@@ -167,8 +168,8 @@ export function HeroSection() {
                             className={cn(
                               'px-1.5 py-0.5 rounded font-medium',
                               isCurrent
-                                ? 'bg-surface-elevated text-fg border border-border'
-                                : 'text-fg-muted'
+                                ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-bold'
+                                : 'bg-neutral-100 text-neutral-600 dark:bg-[#222222] dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700'
                             )}
                           >
                             0{idx + 1} &bull; {step.badge}
@@ -180,16 +181,16 @@ export function HeroSection() {
                         </div>
 
                         <div>
-                          <p className="font-sans text-xs font-semibold text-fg tracking-tight">
+                          <p className="font-sans text-xs font-semibold text-neutral-900 dark:text-white tracking-tight">
                             {step.label}
                           </p>
-                          <p className="font-mono text-[11px] text-fg-muted truncate mt-0.5">
+                          <p className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
                             {step.sub}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-2 border-t border-border/60 text-[11px] font-mono text-fg-secondary">
+                      <div className="mt-4 pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-mono text-neutral-600 dark:text-neutral-300">
                         {step.info}
                       </div>
                     </div>
@@ -198,25 +199,25 @@ export function HeroSection() {
               </div>
 
               {/* Transit Inspector Details Bar */}
-              <div className="mt-4 rounded border border-border bg-surface p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
+              <div className="mt-4 rounded border border-neutral-300 bg-white text-neutral-900 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-300 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono shadow-xs">
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] uppercase tracking-wider text-fg-muted font-semibold">
+                  <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">
                     ACTIVE STATE:
                   </span>
-                  <span className="rounded bg-surface-elevated px-2 py-0.5 text-fg font-medium border border-border">
+                  <span className="rounded bg-neutral-100 text-neutral-900 dark:bg-[#222222] dark:text-white px-2 py-0.5 font-bold border border-neutral-300 dark:border-neutral-700">
                     {steps[activeStep].label}
                   </span>
-                  <span className="text-fg-secondary text-[11px] hidden md:inline">
+                  <span className="text-neutral-600 dark:text-neutral-400 text-[11px] hidden md:inline">
                     &rarr; {steps[activeStep].info}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] text-fg-muted">
+                <div className="flex items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
                   <span>Partition: 0</span>
                   <span>•</span>
                   <span>Latency: 0.8ms</span>
                   <span>•</span>
-                  <span className="text-success">At-least-once guaranteed</span>
+                  <span className="text-success font-medium">At-least-once guaranteed</span>
                 </div>
               </div>
             </div>

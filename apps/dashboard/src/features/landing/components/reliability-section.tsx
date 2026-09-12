@@ -24,18 +24,18 @@ export function ReliabilitySection() {
           </p>
         </div>
 
-        {/* Retry Attempt Progression Timeline Visualizer */}
-        <div className="rounded border border-border bg-surface p-5 sm:p-8 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-border">
+        {/* Retry Attempt Progression Timeline Visualizer with crisp borders */}
+        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] p-5 sm:p-8 shadow-sm text-neutral-900 dark:text-white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-neutral-200 dark:border-neutral-800">
             <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-fg-muted font-semibold">
+              <span className="text-xs font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold">
                 EXECUTION RECOVERY TRACE
               </span>
-              <h3 className="text-sm font-bold text-fg font-sans mt-0.5">
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-white font-sans mt-0.5">
                 Automated Transient Failure Recovery
               </h3>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-fg-secondary">
+            <div className="flex items-center gap-2 text-xs font-mono text-neutral-600 dark:text-neutral-300">
               <span>Policy: maxRetries = 3</span>
               <span>•</span>
               <span className="text-success font-medium">Auto-Recovered</span>
@@ -44,14 +44,14 @@ export function ReliabilitySection() {
 
           {/* Timeline Nodes */}
           <div className="pt-6 space-y-4">
-            {retryLifecycleData.map((step, idx) => (
+            {retryLifecycleData.map((step) => (
               <React.Fragment key={step.attempt}>
                 <div
                   className={cn(
-                    'rounded border p-4 font-mono text-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+                    'rounded border p-4 font-mono text-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs',
                     step.status === 'SUCCESS'
-                      ? 'border-success/40 bg-success/5 text-fg'
-                      : 'border-danger/30 bg-danger/5 text-fg'
+                      ? 'border-success/40 bg-success/5 text-neutral-900 dark:text-white'
+                      : 'border-danger/30 bg-danger/5 text-neutral-900 dark:text-white'
                   )}
                 >
                   <div className="flex items-start sm:items-center gap-3">
@@ -59,8 +59,8 @@ export function ReliabilitySection() {
                       className={cn(
                         'flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-bold',
                         step.status === 'SUCCESS'
-                          ? 'bg-success text-bg font-bold'
-                          : 'bg-danger text-bg font-bold'
+                          ? 'bg-success text-black font-bold'
+                          : 'bg-danger text-white font-bold'
                       )}
                     >
                       0{step.attempt}
@@ -76,20 +76,20 @@ export function ReliabilitySection() {
                         >
                           Attempt {step.attempt}: {step.status}
                         </span>
-                        <span className="text-fg-muted text-[11px]">({step.duration})</span>
+                        <span className="text-neutral-500 dark:text-neutral-400 text-[11px]">({step.duration})</span>
                       </div>
-                      <p className="text-fg-secondary text-xs mt-0.5">{step.reason}</p>
+                      <p className="text-neutral-700 dark:text-neutral-300 text-xs mt-0.5">{step.reason}</p>
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-fg-muted shrink-0 sm:text-right font-mono">
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400 shrink-0 sm:text-right font-mono">
                     {step.status === 'SUCCESS' ? (
                       <span className="text-success font-semibold flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Persisted & Acked
                       </span>
                     ) : (
-                      <span className="text-fg-secondary">
+                      <span className="text-neutral-700 dark:text-neutral-300 font-medium">
                         {step.nextDelay}
                       </span>
                     )}
@@ -97,7 +97,7 @@ export function ReliabilitySection() {
                 </div>
 
                 {step.nextDelay && (
-                  <div className="flex items-center justify-center py-0.5 text-fg-muted">
+                  <div className="flex items-center justify-center py-0.5 text-neutral-400 dark:text-neutral-500">
                     <ArrowDown className="h-3.5 w-3.5 animate-bounce opacity-60" />
                   </div>
                 )}
@@ -106,43 +106,43 @@ export function ReliabilitySection() {
           </div>
 
           {/* Reliability Guarantees Grid */}
-          <div className="mt-8 pt-6 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+          <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
             <div className="space-y-1">
-              <span className="font-semibold text-fg flex items-center gap-1.5">
-                <RotateCcw className="h-3.5 w-3.5 text-fg-secondary" />
+              <span className="font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                <RotateCcw className="h-3.5 w-3.5 text-neutral-500" />
                 Jittered Backoff
               </span>
-              <p className="text-fg-muted leading-relaxed text-[11px]">
+              <p className="text-neutral-500 leading-relaxed text-[11px]">
                 Decorrelated jitter prevents synchronized worker thundering herds.
               </p>
             </div>
 
             <div className="space-y-1">
-              <span className="font-semibold text-fg flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-fg-secondary" />
+              <span className="font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                <Lock className="h-3.5 w-3.5 text-neutral-500" />
                 Strict Idempotency
               </span>
-              <p className="text-fg-muted leading-relaxed text-[11px]">
+              <p className="text-neutral-500 leading-relaxed text-[11px]">
                 Unique keys guarantee identical payloads execute exactly once.
               </p>
             </div>
 
             <div className="space-y-1">
-              <span className="font-semibold text-fg flex items-center gap-1.5">
-                <AlertTriangle className="h-3.5 w-3.5 text-fg-secondary" />
+              <span className="font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                <AlertTriangle className="h-3.5 w-3.5 text-neutral-500" />
                 Dead-Letter Isolation
               </span>
-              <p className="text-fg-muted leading-relaxed text-[11px]">
+              <p className="text-neutral-500 leading-relaxed text-[11px]">
                 Exhausted attempts route safely to DLQ with zero data loss.
               </p>
             </div>
 
             <div className="space-y-1">
-              <span className="font-semibold text-fg flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-fg-secondary" />
+              <span className="font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-neutral-500" />
                 Raft State Consensus
               </span>
-              <p className="text-fg-muted leading-relaxed text-[11px]">
+              <p className="text-neutral-500 leading-relaxed text-[11px]">
                 Leases and state transitions replicated across clustered nodes.
               </p>
             </div>

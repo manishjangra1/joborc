@@ -19,8 +19,8 @@
   --jobinn-color-fg-subtle: var(--jobinn-color-ash-400);
   --jobinn-color-fg-inverse: var(--jobinn-color-ash-800);
 
-  --jobinn-color-border: var(--jobinn-color-ash-700);
-  --jobinn-color-border-strong: var(--jobinn-color-ash-600);
+  --jobinn-color-border: #2C2C2C;
+  --jobinn-color-border-strong: #444444;
 
   --jobinn-color-brand: var(--jobinn-color-brand-300);
   --jobinn-color-brand-hover: var(--jobinn-color-brand-400);

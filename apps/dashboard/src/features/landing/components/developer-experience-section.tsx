@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { CodeBlock } from '@/components/ui/code-block';
 import { cn } from '@/lib/utils';
-import { Check, Copy } from 'lucide-react';
 
 export function DeveloperExperienceSection() {
   const { sdk } = LANDING_CONFIG;
@@ -40,16 +39,16 @@ export function DeveloperExperienceSection() {
           </p>
         </div>
 
-        {/* Code Showcase Terminal Window */}
-        <div className="rounded border border-border bg-surface shadow-sm overflow-hidden">
+        {/* Code Showcase Terminal Window with crisp borders */}
+        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden">
           {/* Top Bar: Language tabs & Action buttons */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border bg-surface-elevated px-4 py-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-3 text-white">
             {/* Language Selector */}
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
                 SDK:
               </span>
-              <div className="flex bg-surface rounded p-0.5 border border-border">
+              <div className="flex bg-[#1A1A1A] rounded p-0.5 border border-[#333333]">
                 {sdk.languages.map((lang) => (
                   <button
                     key={lang.id}
@@ -58,8 +57,8 @@ export function DeveloperExperienceSection() {
                     className={cn(
                       'px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer',
                       selectedLanguage === lang.id
-                        ? 'bg-fg text-surface font-semibold shadow-xs'
-                        : 'text-fg-secondary hover:text-fg'
+                        ? 'bg-white text-black font-bold shadow-xs'
+                        : 'text-neutral-400 hover:text-white'
                     )}
                   >
                     {lang.name}
@@ -78,8 +77,8 @@ export function DeveloperExperienceSection() {
                   className={cn(
                     'px-2.5 py-1 rounded text-xs font-mono transition-colors whitespace-nowrap cursor-pointer',
                     selectedAction === tab.id
-                      ? 'bg-surface border border-border-strong text-fg font-medium'
-                      : 'text-fg-muted hover:text-fg border border-transparent'
+                      ? 'bg-[#222222] border border-[#444444] text-white font-medium'
+                      : 'text-neutral-400 hover:text-white border border-transparent'
                   )}
                 >
                   {tab.label}
@@ -89,12 +88,12 @@ export function DeveloperExperienceSection() {
           </div>
 
           {/* Description Strip */}
-          <div className="px-4 py-2.5 bg-bg/50 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono">
-            <div className="text-fg-secondary">
-              <span className="font-semibold text-fg mr-2">{currentSnippet.title}:</span>
+          <div className="px-4 py-2.5 bg-[#0A0A0A] dark:bg-[#0D0D0D] border-b border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-white">
+            <div className="text-neutral-300">
+              <span className="font-semibold text-white mr-2">{currentSnippet.title}:</span>
               <span>{currentSnippet.description}</span>
             </div>
-            <div className="text-[11px] text-fg-muted font-mono shrink-0">
+            <div className="text-[11px] text-neutral-500 font-mono shrink-0">
               Zero native dependencies
             </div>
           </div>

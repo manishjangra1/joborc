@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, Terminal } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface CodeBlockProps {
@@ -36,36 +36,36 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg font-mono shadow-sm',
+        'group relative overflow-hidden bg-white text-neutral-900 dark:bg-[#0A0A0A] dark:text-[#FAFAF8] font-mono',
         className
       )}
     >
       {/* Code Header Bar */}
-      <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated px-4 text-xs text-fg-secondary">
+      <div className="flex h-10 items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-400">
         <div className="flex items-center gap-2">
-          <span className="text-fg-muted font-mono text-xs">&gt;_</span>
-          <span className="font-medium text-fg">
+          <span className="text-neutral-400 font-mono text-xs">&gt;_</span>
+          <span className="font-semibold text-neutral-900 dark:text-white">
             {filename || `example.${language}`}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="uppercase text-[11px] font-mono text-fg-muted">
+          <span className="uppercase text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
             {language === 'typescript' ? 'TS' : language.toUpperCase()}
           </span>
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-fg hover:bg-surface transition-colors border border-transparent hover:border-border cursor-pointer"
+            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors border border-transparent hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer"
             aria-label="Copy code to clipboard"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-fg" />
-                <span className="text-fg">Copied</span>
+                <Check className="h-3.5 w-3.5 text-success" />
+                <span className="text-success">Copied</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-fg-secondary" />
+                <Copy className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                 <span>Copy</span>
               </>
             )}
@@ -74,12 +74,12 @@ export function CodeBlock({
       </div>
 
       {/* Code Area */}
-      <div className="overflow-x-auto p-4 text-xs leading-relaxed sm:text-sm bg-surface">
+      <div className="overflow-x-auto p-4 text-xs leading-relaxed sm:text-sm bg-white dark:bg-[#0A0A0A]">
         <pre className="flex">
           {showLineNumbers && (
             <div
               aria-hidden="true"
-              className="mr-5 flex select-none flex-col text-right font-mono text-fg-muted/60"
+              className="mr-5 flex select-none flex-col text-right font-mono text-neutral-400 dark:text-neutral-600"
             >
               {lines.map((_, i) => (
                 <span key={i} className="px-1">
@@ -88,7 +88,7 @@ export function CodeBlock({
               ))}
             </div>
           )}
-          <code className="flex-1 font-mono text-fg">
+          <code className="flex-1 font-mono text-neutral-900 dark:text-neutral-100">
             {lines.map((line, idx) => (
               <div key={idx} className="whitespace-pre">
                 {line}
