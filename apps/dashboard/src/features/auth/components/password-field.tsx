@@ -3,7 +3,6 @@
 import React, { forwardRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { Input } from '@/components/ui/input';
 
 export interface PasswordFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -44,9 +43,9 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     };
 
     return (
-      <div className={cn('w-full space-y-1 text-left', containerClassName)}>
+      <div className={cn('w-full space-y-1.5 text-left', containerClassName)}>
         <div className="flex items-center justify-between">
-          <label htmlFor={id} className="block text-xs font-medium text-fg">
+          <label htmlFor={id} className="block text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200 select-none">
             {label}
             {required ? (
               <span className="ml-0.5 text-danger" aria-hidden="true">
@@ -58,7 +57,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         </div>
 
         <div className="relative">
-          <Input
+          <input
             ref={ref}
             id={id}
             name={id}
@@ -70,7 +69,16 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             onBlur={() => setCapsLockActive(false)}
             aria-invalid={!!error}
             aria-describedby={errorId || helperId}
-            className={cn('pr-10', className)}
+            className={cn(
+              'h-9 w-full rounded border px-3 pr-9 text-xs sm:text-sm font-sans transition-all',
+              'border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-[#141414]',
+              'text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500',
+              'hover:border-neutral-400 dark:hover:border-neutral-500',
+              'focus:outline-none focus:border-neutral-900 dark:focus:border-white focus:bg-white dark:focus:bg-[#181818] focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white',
+              'disabled:cursor-not-allowed disabled:opacity-60',
+              error && 'border-danger dark:border-danger focus:border-danger dark:focus:border-danger focus:ring-danger',
+              className
+            )}
             {...props}
           />
 
@@ -78,7 +86,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             type="button"
             tabIndex={-1}
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[var(--jobinn-radius-sm)] p-1.5 text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-fg"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-900 dark:focus-visible:ring-white cursor-pointer"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -90,7 +98,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         </div>
 
         {capsLockActive ? (
-          <p role="status" className="pt-0.5 font-mono text-[11px] font-medium text-warning">
+          <p role="status" className="pt-0.5 font-mono text-[10px] font-medium text-warning">
             Caps Lock is ON
           </p>
         ) : null}
@@ -99,13 +107,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1 pt-0.5 text-xs font-medium text-danger"
+            className="flex items-center gap-1 pt-0.5 text-[11px] font-mono font-medium text-danger"
           >
             <AlertCircle className="h-3 w-3 shrink-0" />
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p id={helperId} className="pt-0.5 text-xs text-fg-muted">
+          <p id={helperId} className="pt-0.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
             {helperText}
           </p>
         ) : null}

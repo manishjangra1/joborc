@@ -15,34 +15,36 @@ export function AuthFooter({ mode, className }: AuthFooterProps) {
   const config = isLogin ? AUTH_CONFIG.login : AUTH_CONFIG.signup;
 
   return (
-    <footer className={cn('space-y-1.5 text-center select-none pt-1', className)}>
-      <p className="text-[12px] text-fg-secondary font-sans">
-        {config.switchPrompt}{' '}
+    <footer className={cn('flex flex-col items-center gap-2 text-center select-none pt-1', className)}>
+      <div className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 font-sans">
+        <span>{config.switchPrompt}</span>
         <Link
           href={config.switchHref}
-          className="font-medium text-fg hover:underline transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-fg rounded-[2px]"
+          className="font-semibold text-neutral-900 dark:text-white hover:underline transition-all underline-offset-4"
         >
-          {config.switchAction}
+          {config.switchAction} &rarr;
         </Link>
-      </p>
+      </div>
 
-      <p className="text-[11px] text-fg-muted font-sans leading-tight">
-        By continuing, you agree to Jobinn’s{' '}
-        <Link
-          href={AUTH_CONFIG.legal.termsUrl}
-          className="text-fg-secondary underline underline-offset-2 hover:text-fg transition-colors"
-        >
-          {AUTH_CONFIG.legal.termsLabel}
-        </Link>{' '}
-        and{' '}
-        <Link
-          href={AUTH_CONFIG.legal.privacyUrl}
-          className="text-fg-secondary underline underline-offset-2 hover:text-fg transition-colors"
-        >
-          {AUTH_CONFIG.legal.privacyLabel}
-        </Link>
-        .
-      </p>
+      {isLogin && (
+        <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-sans leading-relaxed max-w-sm">
+          By continuing, you agree to Jobinn’s{' '}
+          <Link
+            href={AUTH_CONFIG.legal.termsUrl}
+            className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-2 transition-colors"
+          >
+            {AUTH_CONFIG.legal.termsLabel}
+          </Link>{' '}
+          &amp;{' '}
+          <Link
+            href={AUTH_CONFIG.legal.privacyUrl}
+            className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-2 transition-colors"
+          >
+            {AUTH_CONFIG.legal.privacyLabel}
+          </Link>
+          .
+        </p>
+      )}
     </footer>
   );
 }

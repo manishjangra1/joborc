@@ -1,40 +1,28 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { LogoMark } from '@/components/ui/logo';
-import { AUTH_CONFIG } from '@/config/auth';
 import { cn } from '@/lib/utils';
 
 export interface AuthHeaderProps {
   title: string;
+  subtitle: string;
   className?: string;
 }
 
 export function AuthHeader({
   title,
+  subtitle,
   className,
 }: AuthHeaderProps) {
   return (
-    <header className={cn('space-y-4 text-left', className)}>
-      <div className="flex items-center justify-between">
-        <Link
-          href={AUTH_CONFIG.brand.homeUrl}
-          className="group inline-flex items-center gap-2.5 transition-transform duration-150 active:scale-95"
-          aria-label={`${AUTH_CONFIG.brand.name} home`}
-        >
-          <LogoMark size={28} className="transition-opacity group-hover:opacity-90" />
-          <span className="text-base font-bold tracking-tight text-fg font-sans">
-            {AUTH_CONFIG.brand.name}
-          </span>
-        </Link>
-      </div>
+    <header className={cn('space-y-1 text-left', className)}>
+      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white font-sans">
+        {title}
+      </h1>
 
-      <div>
-        <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-fg leading-tight font-sans">
-          {title}
-        </h1>
-      </div>
+      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
+        {subtitle}
+      </p>
     </header>
   );
 }

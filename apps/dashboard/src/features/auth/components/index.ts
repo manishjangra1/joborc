@@ -5,5 +5,5 @@ export * from './form-field';
 export * from './password-field';
 export * from './auth-form';
 export * from './auth-footer';
-export * from './dashboard-preview';
 export * from './magic-link-form';
+export * from './social-login';
