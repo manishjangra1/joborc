@@ -3,7 +3,7 @@ import { pageCopy } from '@/config/copy';
 export const apiKeysCopy = {
   page: {
     title: pageCopy.apiKeys.title,
-    description: pageCopy.apiKeys.description,
+    description: 'Manage credentials used to authenticate your applications with Jobinn.',
   },
   actions: {
     refresh: 'Refresh',
