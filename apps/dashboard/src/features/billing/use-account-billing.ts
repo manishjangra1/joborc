@@ -16,42 +16,46 @@ import type {
 } from './types';
 
 export function useAccountBilling() {
-  const { user, organizations: tenantOrgs, activeOrg, refresh: refreshTenant } = useTenant();
+  const { user, organizations: tenantOrgs, activeOrg, isLoading: tenantLoading, refresh: refreshTenant } = useTenant();
   const queryClient = useQueryClient();
 
-  // 1. Fetch user's organizations and projects breakdown
-  const orgsWithProjectsQuery = useQuery({
-    queryKey: ['billing-account-orgs', user?.id],
-    queryFn: async (): Promise<OrganizationSummary[]> => {
-      const orgList = await orgsApi.list();
-      const results: OrganizationSummary[] = [];
+  // Primary organization ID for billing mutations / API synchronization
+  const primaryOrgId = useMemo(() => {
+    return activeOrg?.id || (tenantOrgs.length > 0 ? tenantOrgs[0].id : undefined);
+  }, [activeOrg?.id, tenantOrgs]);
 
-      for (const org of orgList) {
-        try {
-          const projs = await orgsApi.getProjects(org.id);
-          results.push({
-            id: org.id,
-            name: org.name,
-            slug: org.slug,
-            role: org.role,
-            projectCount: projs.length,
-            projects: projs.map((p) => ({ id: p.id, name: p.name, slug: p.slug })),
-          });
-        } catch {
-          results.push({
-            id: org.id,
-            name: org.name,
-            slug: org.slug,
-            role: org.role,
-            projectCount: 0,
-            projects: [],
-          });
-        }
-      }
-      return results;
+  // 1. Fetch user's organizations and projects breakdown (parallelized and deduplicated)
+  const orgsWithProjectsQuery = useQuery({
+    queryKey: ['billing-account-orgs', tenantOrgs.map((o) => o.id).join(',')],
+    queryFn: async (): Promise<OrganizationSummary[]> => {
+      if (tenantOrgs.length === 0) return [];
+      return Promise.all(
+        tenantOrgs.map(async (org) => {
+          try {
+            const projs = await orgsApi.getProjects(org.id);
+            return {
+              id: org.id,
+              name: org.name,
+              slug: org.slug,
+              role: org.role,
+              projectCount: projs.length,
+              projects: projs.map((p) => ({ id: p.id, name: p.name, slug: p.slug })),
+            };
+          } catch {
+            return {
+              id: org.id,
+              name: org.name,
+              slug: org.slug,
+              role: org.role,
+              projectCount: 0,
+              projects: [],
+            };
+          }
+        })
+      );
     },
-    enabled: Boolean(user?.id),
-    staleTime: 30000,
+    enabled: !tenantLoading && tenantOrgs.length > 0,
+    staleTime: 60000,
   });
 
   const organizations = orgsWithProjectsQuery.data ?? tenantOrgs.map((o) => ({
@@ -67,13 +71,6 @@ export function useAccountBilling() {
     return organizations.reduce((acc, org) => acc + org.projectCount, 0);
   }, [organizations]);
 
-  // Primary organization ID for billing mutations / API synchronization
-  const primaryOrgId = useMemo(() => {
-    if (activeOrg?.id) return activeOrg.id;
-    if (organizations.length > 0) return organizations[0].id;
-    return undefined;
-  }, [activeOrg?.id, organizations]);
-
   // 2. Fetch Pricing Catalog (Canonical Plan Source of Truth)
   const catalogQuery = useQuery({
     queryKey: ['billing-pricing-catalog'],
@@ -87,7 +84,7 @@ export function useAccountBilling() {
       }
       return [];
     },
-    staleTime: 60000,
+    staleTime: 120000,
   });
 
   // 3. Fetch Subscription for Billing Account
@@ -98,6 +95,7 @@ export function useAccountBilling() {
       const res = await billingApi.getSubscription(primaryOrgId!);
       return res as unknown as AccountSubscription;
     },
+    staleTime: 30000,
   });
 
   // 4. Fetch Usage for Billing Account
@@ -117,6 +115,7 @@ export function useAccountBilling() {
         seats?: { included?: number; used?: number };
       };
     },
+    staleTime: 30000,
   });
 
   // 5. Fetch Invoices for Billing Account
@@ -128,6 +127,7 @@ export function useAccountBilling() {
       const res = await billingApi.listInvoices(primaryOrgId);
       return (res || []) as InvoiceItem[];
     },
+    staleTime: 30000,
   });
 
   const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
@@ -312,13 +312,13 @@ export function useAccountBilling() {
   }, [queryClient, refreshTenant]);
 
   const isLoading =
+    tenantLoading ||
     catalogQuery.isLoading ||
-    subscriptionQuery.isLoading ||
-    usageQuery.isLoading ||
-    orgsWithProjectsQuery.isLoading;
+    (Boolean(primaryOrgId) && (subscriptionQuery.isLoading || usageQuery.isLoading)) ||
+    (tenantOrgs.length > 0 && orgsWithProjectsQuery.isLoading);
 
   const isError =
-    catalogQuery.isError && subscriptionQuery.isError;
+    !tenantLoading && catalogQuery.isError && subscriptionQuery.isError;
 
   const errorMessage =
     catalogQuery.error instanceof ApiError
