@@ -5,6 +5,7 @@
 
 export interface WorkerPresenceItem {
   workerId: string;
+  organizationId: string;
   projectId: string;
   queues: string[];
   version?: string;

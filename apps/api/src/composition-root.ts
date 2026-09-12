@@ -91,6 +91,14 @@ import {
   GetQueueQuery,
   ListQueuesQuery,
   ListDeadLettersQuery,
+  JobsOutboxRelay,
+  type JobRepository,
+  type QueueRepository,
+  type IdempotencyRepository,
+  type AttemptRepository,
+  type DeadLetterRepository,
+  type QueuePort,
+  type UnitOfWorkFactory,
 } from '@jobinn/application-jobs';
 import {
   InMemoryJobRepository,
@@ -99,8 +107,19 @@ import {
   InMemoryAttemptRepository,
   InMemoryDeadLetterRepository,
   InMemoryUnitOfWorkFactory,
+  PgJobRepository,
+  PgQueueRepository,
+  PgIdempotencyRepository,
+  PgAttemptRepository,
+  PgDeadLetterRepository,
+  PgUnitOfWorkFactory,
+  PgJobsOutboxStore,
 } from '@jobinn/infra-jobs-postgres';
-import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
+import {
+  InMemoryRedisQueuePort,
+  RedisQueuePort,
+  RedisWorkerPresenceRepository,
+} from '@jobinn/infra-jobs-redis';
 import {
   CreateScheduleUseCase,
   UpdateScheduleUseCase,
@@ -133,6 +152,7 @@ import {
   ListWorkersQuery,
   InMemoryWorkerPresenceRepository,
   InMemoryConcurrencyPort,
+  type WorkerPresenceRepository,
 } from '@jobinn/application-workers';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
@@ -184,13 +204,14 @@ export interface StorageContainer {
 }
 
 export interface JobsContainer {
-  readonly jobRepository: InMemoryJobRepository;
-  readonly queueRepository: InMemoryQueueRepository;
-  readonly idempotencyRepository: InMemoryIdempotencyRepository;
-  readonly attemptRepository: InMemoryAttemptRepository;
-  readonly deadLetterRepository: InMemoryDeadLetterRepository;
-  readonly queuePort: InMemoryRedisQueuePort;
-  readonly uowFactory: InMemoryUnitOfWorkFactory;
+  readonly jobRepository: JobRepository;
+  readonly queueRepository: QueueRepository;
+  readonly idempotencyRepository: IdempotencyRepository;
+  readonly attemptRepository: AttemptRepository;
+  readonly deadLetterRepository: DeadLetterRepository;
+  readonly queuePort: QueuePort;
+  readonly uowFactory: UnitOfWorkFactory;
+  readonly outboxRelay: JobsOutboxRelay;
   readonly enqueueJobUseCase: EnqueueJobUseCase;
   readonly cancelJobUseCase: CancelJobUseCase;
   readonly replayJobUseCase: ReplayJobUseCase;
@@ -210,7 +231,7 @@ export interface JobsContainer {
 }
 
 export interface WorkerContainer {
-  readonly presenceRepository: InMemoryWorkerPresenceRepository;
+  readonly presenceRepository: WorkerPresenceRepository;
   readonly concurrencyPort: InMemoryConcurrencyPort;
   readonly claimJobsUseCase: ClaimJobsUseCase;
   readonly heartbeatUseCase: HeartbeatUseCase;
@@ -295,6 +316,10 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const idGenerator = new UuidV7Generator();
 
   const pool = env['DATABASE_URL'] ? createPgPool(env['DATABASE_URL']) : undefined;
+
+  if (env['NODE_ENV'] === 'production' && !env['DATABASE_URL']) {
+    throw new Error('DATABASE_URL is required in production');
+  }
 
   const userRepo = pool ? new PostgresUserRepository(pool) : new InMemoryUserRepository();
   const sessionRepo = pool ? new PostgresSessionRepository(pool) : new InMemorySessionRepository();
@@ -546,13 +571,37 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   };
 
   // 7. Jobs Container Wiring (per JOBINN-P4-QS-00 and P2-06)
-  const jobRepository = new InMemoryJobRepository();
-  const queueRepository = new InMemoryQueueRepository();
-  const idempotencyRepository = new InMemoryIdempotencyRepository();
-  const attemptRepository = new InMemoryAttemptRepository();
-  const deadLetterRepository = new InMemoryDeadLetterRepository();
-  const jobsUowFactory = new InMemoryUnitOfWorkFactory();
-  const queuePort = new InMemoryRedisQueuePort();
+  const jobRepository = pool ? new PgJobRepository(pool) : new InMemoryJobRepository();
+  const queueRepository = pool ? new PgQueueRepository(pool) : new InMemoryQueueRepository();
+  const idempotencyRepository = pool
+    ? new PgIdempotencyRepository(pool)
+    : new InMemoryIdempotencyRepository();
+  const attemptRepository = pool ? new PgAttemptRepository(pool) : new InMemoryAttemptRepository();
+  const deadLetterRepository = pool
+    ? new PgDeadLetterRepository(pool)
+    : new InMemoryDeadLetterRepository();
+
+  let jobsUowFactory: UnitOfWorkFactory;
+  let outboxStore: PgJobsOutboxStore | InMemoryUnitOfWorkFactory['globalOutbox'];
+  if (pool) {
+    jobsUowFactory = new PgUnitOfWorkFactory(pool);
+    outboxStore = new PgJobsOutboxStore(pool);
+  } else {
+    const inMemoryUowFactory = new InMemoryUnitOfWorkFactory();
+    jobsUowFactory = inMemoryUowFactory;
+    outboxStore = inMemoryUowFactory.globalOutbox;
+  }
+
+  let queuePort: QueuePort;
+  if (env['REDIS_URL']) {
+    const redisPort = new RedisQueuePort(env['REDIS_URL']);
+    void redisPort.connect();
+    queuePort = redisPort;
+  } else {
+    queuePort = new InMemoryRedisQueuePort();
+  }
+
+  const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort);
 
   const enqueueJobUseCase = new EnqueueJobUseCase(
     jobRepository,
@@ -572,7 +621,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
         }
         throw new QuotaExceededError('executions', 0);
       }
-    }
+    },
+    queuePort,
   );
   const cancelJobUseCase = new CancelJobUseCase(
     jobRepository,
@@ -641,6 +691,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     deadLetterRepository,
     queuePort,
     uowFactory: jobsUowFactory,
+    outboxRelay,
     enqueueJobUseCase,
     cancelJobUseCase,
     replayJobUseCase,
@@ -661,7 +712,14 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
 
   // 8. Worker Runtime Use Cases & Controller
   const leaseSecret = env['JOBINN_LEASE_SECRET'] ?? 'jobinn-default-lease-secret-key-12345';
-  const workerPresenceRepo = new InMemoryWorkerPresenceRepository();
+  let workerPresenceRepo: WorkerPresenceRepository;
+  if (env['REDIS_URL']) {
+    const redisPresence = new RedisWorkerPresenceRepository(env['REDIS_URL']);
+    void redisPresence.connect();
+    workerPresenceRepo = redisPresence;
+  } else {
+    workerPresenceRepo = new InMemoryWorkerPresenceRepository();
+  }
   const workerConcurrencyPort = new InMemoryConcurrencyPort();
 
   const claimJobsUseCase = new ClaimJobsUseCase(

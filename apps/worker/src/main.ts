@@ -21,9 +21,17 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
     container.runtime.leaseReclaimerRunner.start();
     console.log('[jobinn-worker] LeaseReclaimerRunner and OrphanGcRunner active.');
 
+    const outboxRelayIntervalMs = Number.parseInt(env['OUTBOX_RELAY_INTERVAL_MS'] ?? '1000', 10);
+    const outboxRelayTimer = setInterval(() => {
+      void container.runtime.outboxRelay.tick().catch((err) => {
+        console.error('[jobinn-worker] JobsOutboxRelay tick error:', err);
+      });
+    }, Number.isNaN(outboxRelayIntervalMs) ? 1000 : outboxRelayIntervalMs);
+
     // Graceful shutdown handling
     const shutdown = () => {
       console.log('[jobinn-worker] Shutting down worker runners...');
+      clearInterval(outboxRelayTimer);
       gcRunner.stop();
       container.runtime.leaseReclaimerRunner.stop();
       console.log('[jobinn-worker] Shutdown complete.');

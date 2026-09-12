@@ -1,8 +1,7 @@
 /**
- * @jobinn/infra-jobs-postgres — Job Repository
- * Strictly per /docs/04-backend/queue-service/repositories.md §10.2 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.3
+ * @jobinn/infra-jobs-postgres — Postgres Job Repository
  */
-
+import type { Pool } from 'pg';
 import {
   JobRepository,
   TenantRef,
@@ -13,81 +12,133 @@ import {
   CursorPage,
   UnitOfWork,
 } from '@jobinn/application-jobs';
+import { codedError, query, resolveQueryClient } from './pg-client.js';
+import { JobRow, mapJobRow } from './pg-mappers.js';
 
-export class InMemoryJobRepository implements JobRepository {
-  private jobs: Map<string, JobRecord> = new Map();
+export class PgJobRepository implements JobRepository {
+  constructor(private readonly pool: Pool) {}
 
-  async insert(job: NewJobRecord, _uow?: UnitOfWork): Promise<JobRecord> {
-    const record: JobRecord = { ...job };
-    this.jobs.set(record.id, record);
-    return { ...record };
+  async insert(job: NewJobRecord, uow?: UnitOfWork): Promise<JobRecord> {
+    const client = resolveQueryClient(this.pool, uow);
+    const result = await query<JobRow>(
+      client,
+      `
+        INSERT INTO jobs.jobs (
+          id, organization_id, project_id, queue_id, job_type, status, priority,
+          run_at, version, attempt_count, max_attempts, idempotency_key,
+          payload_storage, payload_inline, payload_ref, payload_sha256, payload_bytes,
+          timeout_seconds, locked_by_worker_id, lock_fenced_at, last_error_code,
+          last_error_message, scheduled_job_id, traceparent,
+          created_at, updated_at, started_at, finished_at, deleted_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7,
+          $8, $9, $10, $11, $12,
+          $13, $14, $15, $16, $17,
+          $18, $19, $20, $21,
+          $22, $23, $24,
+          $25, $26, $27, $28, $29
+        )
+        RETURNING *
+      `,
+      [
+        job.id,
+        job.organizationId,
+        job.projectId,
+        job.queueId,
+        job.jobType,
+        job.status,
+        job.priority,
+        job.runAt,
+        job.version,
+        job.attemptCount,
+        job.maxAttempts,
+        job.idempotencyKey ?? null,
+        job.payloadStorage,
+        job.payloadInline ?? null,
+        job.payloadRef ?? null,
+        job.payloadSha256 ?? null,
+        job.payloadBytes,
+        job.timeoutSeconds ?? null,
+        job.lockedByWorkerId ?? null,
+        job.lockFencedAt ?? null,
+        job.lastErrorCode ?? null,
+        job.lastErrorMessage ?? null,
+        job.scheduledJobId ?? null,
+        job.traceparent ?? null,
+        job.createdAt,
+        job.updatedAt,
+        job.startedAt ?? null,
+        job.finishedAt ?? null,
+        job.deletedAt ?? null,
+      ],
+    );
+    return mapJobRow(result.rows[0]!);
   }
 
   async get(tenant: TenantRef, id: string): Promise<JobRecord | null> {
-    const job = this.jobs.get(id);
-    if (
-      job &&
-      job.organizationId === tenant.organizationId &&
-      job.projectId === tenant.projectId &&
-      job.deletedAt === null
-    ) {
-      return { ...job };
+    const result = await query<JobRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.jobs
+        WHERE id = $1
+          AND organization_id = $2
+          AND project_id = $3
+          AND deleted_at IS NULL
+      `,
+      [id, tenant.organizationId, tenant.projectId],
+    );
+    if (result.rows.length === 0) {
+      return null;
     }
-    return null;
+    return mapJobRow(result.rows[0]!);
   }
 
-  async list(tenant: TenantRef, query: JobListQuery): Promise<CursorPage<JobRecord>> {
-    const limit = query.limit ?? 50;
-    const matched: JobRecord[] = [];
+  async list(tenant: TenantRef, queryParams: JobListQuery): Promise<CursorPage<JobRecord>> {
+    const limit = queryParams.limit ?? 50;
+    const conditions = [
+      'organization_id = $1',
+      'project_id = $2',
+      'deleted_at IS NULL',
+    ];
+    const params: unknown[] = [tenant.organizationId, tenant.projectId];
+    let idx = 3;
 
-    for (const job of this.jobs.values()) {
-      if (
-        job.organizationId !== tenant.organizationId ||
-        job.projectId !== tenant.projectId ||
-        job.deletedAt !== null
-      ) {
-        continue;
-      }
-
-      if (query.status && job.status !== query.status) {
-        continue;
-      }
-      if (query.queueId && job.queueId !== query.queueId) {
-        continue;
-      }
-      if (query.jobType && job.jobType !== query.jobType) {
-        continue;
-      }
-
-      matched.push({ ...job });
+    if (queryParams.status) {
+      conditions.push(`status = $${idx++}`);
+      params.push(queryParams.status);
+    }
+    if (queryParams.queueId) {
+      conditions.push(`queue_id = $${idx++}`);
+      params.push(queryParams.queueId);
+    }
+    if (queryParams.jobType) {
+      conditions.push(`job_type = $${idx++}`);
+      params.push(queryParams.jobType);
+    }
+    if (queryParams.cursor) {
+      conditions.push(
+        `(created_at < $${idx} OR (created_at = $${idx} AND id < $${idx + 1}))`,
+      );
+      params.push(queryParams.cursor.createdAt, queryParams.cursor.id);
+      idx += 2;
     }
 
-    // Sort by created_at DESC, id DESC
-    matched.sort((a, b) => {
-      const timeDiff = b.createdAt.getTime() - a.createdAt.getTime();
-      if (timeDiff !== 0) return timeDiff;
-      return b.id.localeCompare(a.id);
-    });
+    params.push(limit + 1);
+    const sql = `
+      SELECT * FROM jobs.jobs
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY created_at DESC, id DESC
+      LIMIT $${idx}
+    `;
 
-    let startIndex = 0;
-    if (query.cursor) {
-      const cursorTime = query.cursor.createdAt.getTime();
-      const cursorId = query.cursor.id;
-      const idx = matched.findIndex((j) => {
-        const jTime = j.createdAt.getTime();
-        return jTime < cursorTime || (jTime === cursorTime && j.id.localeCompare(cursorId) < 0);
-      });
-      if (idx !== -1) {
-        startIndex = idx;
-      } else {
-        startIndex = matched.length;
-      }
-    }
+    const result = await query<JobRow>(this.pool, sql, params);
+    const hasMore = result.rows.length > limit;
+    const pageRows = hasMore ? result.rows.slice(0, limit) : result.rows;
+    const data = pageRows.map(mapJobRow);
 
-    const page = matched.slice(startIndex, startIndex + limit);
     let nextCursor: string | null = null;
-    if (startIndex + limit < matched.length && page.length > 0) {
-      const lastItem = page[page.length - 1]!;
+    if (hasMore && data.length > 0) {
+      const lastItem = data[data.length - 1]!;
       const rawCursor = JSON.stringify({
         c: lastItem.createdAt.toISOString(),
         i: lastItem.id,
@@ -95,10 +146,7 @@ export class InMemoryJobRepository implements JobRepository {
       nextCursor = Buffer.from(rawCursor).toString('base64url');
     }
 
-    return {
-      data: page,
-      nextCursor,
-    };
+    return { data, nextCursor };
   }
 
   async casUpdate(
@@ -106,68 +154,103 @@ export class InMemoryJobRepository implements JobRepository {
     id: string,
     expectedVersion: number,
     patch: JobPatch,
-    _uow?: UnitOfWork
+    uow?: UnitOfWork,
   ): Promise<JobRecord> {
-    const job = this.jobs.get(id);
-    if (
-      !job ||
-      job.organizationId !== tenant.organizationId ||
-      job.projectId !== tenant.projectId ||
-      job.deletedAt !== null
-    ) {
-      const err = new Error(`Job '${id}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-JOB';
-      throw err;
+    const existing = await this.get(tenant, id);
+    if (!existing) {
+      throw codedError(`Job '${id}' not found`, 'JOBINN-NOT_FOUND-JOB');
     }
 
-    if (job.version !== expectedVersion) {
-      const err = new Error(
-        `Optimistic concurrency conflict on job '${id}'. Expected version ${expectedVersion}, got ${job.version}`
+    const client = resolveQueryClient(this.pool, uow);
+    const sets = ['version = version + 1', 'updated_at = now()'];
+    const params: unknown[] = [];
+    let paramIdx = 1;
+
+    if (patch.status !== undefined) {
+      sets.push(`status = $${paramIdx++}`);
+      params.push(patch.status);
+    }
+    if (patch.runAt !== undefined) {
+      sets.push(`run_at = $${paramIdx++}`);
+      params.push(patch.runAt);
+    }
+    if (patch.attemptCount !== undefined) {
+      sets.push(`attempt_count = $${paramIdx++}`);
+      params.push(patch.attemptCount);
+    }
+    if (patch.maxAttempts !== undefined) {
+      sets.push(`max_attempts = $${paramIdx++}`);
+      params.push(patch.maxAttempts);
+    }
+    if (patch.lockedByWorkerId !== undefined) {
+      sets.push(`locked_by_worker_id = $${paramIdx++}`);
+      params.push(patch.lockedByWorkerId);
+    }
+    if (patch.lockFencedAt !== undefined) {
+      sets.push(`lock_fenced_at = $${paramIdx++}`);
+      params.push(patch.lockFencedAt);
+    }
+    if (patch.lastErrorCode !== undefined) {
+      sets.push(`last_error_code = $${paramIdx++}`);
+      params.push(patch.lastErrorCode);
+    }
+    if (patch.lastErrorMessage !== undefined) {
+      sets.push(`last_error_message = $${paramIdx++}`);
+      params.push(patch.lastErrorMessage);
+    }
+    if (patch.startedAt !== undefined) {
+      sets.push(`started_at = $${paramIdx++}`);
+      params.push(patch.startedAt);
+    }
+    if (patch.finishedAt !== undefined) {
+      sets.push(`finished_at = $${paramIdx++}`);
+      params.push(patch.finishedAt);
+    }
+    if (patch.deletedAt !== undefined) {
+      sets.push(`deleted_at = $${paramIdx++}`);
+      params.push(patch.deletedAt);
+    }
+
+    params.push(id, tenant.organizationId, tenant.projectId, expectedVersion);
+
+    const result = await query<JobRow>(
+      client,
+      `
+        UPDATE jobs.jobs
+        SET ${sets.join(', ')}
+        WHERE id = $${paramIdx++}
+          AND organization_id = $${paramIdx++}
+          AND project_id = $${paramIdx++}
+          AND version = $${paramIdx++}
+          AND deleted_at IS NULL
+        RETURNING *
+      `,
+      params,
+    );
+
+    if (result.rowCount === 0) {
+      throw codedError(
+        `Optimistic concurrency conflict on job '${id}'. Expected version ${expectedVersion}`,
+        'JOBINN-CONFLICT-VERSION',
       );
-      (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-VERSION';
-      throw err;
     }
 
-    const updated: JobRecord = {
-      ...job,
-      status: patch.status !== undefined ? patch.status : job.status,
-      runAt: patch.runAt !== undefined ? patch.runAt : job.runAt,
-      attemptCount: patch.attemptCount !== undefined ? patch.attemptCount : job.attemptCount,
-      maxAttempts: patch.maxAttempts !== undefined ? patch.maxAttempts : job.maxAttempts,
-      lockedByWorkerId: patch.lockedByWorkerId !== undefined ? patch.lockedByWorkerId : job.lockedByWorkerId,
-      lockFencedAt: patch.lockFencedAt !== undefined ? patch.lockFencedAt : job.lockFencedAt,
-      lastErrorCode: patch.lastErrorCode !== undefined ? patch.lastErrorCode : job.lastErrorCode,
-      lastErrorMessage: patch.lastErrorMessage !== undefined ? patch.lastErrorMessage : job.lastErrorMessage,
-      startedAt: patch.startedAt !== undefined ? patch.startedAt : job.startedAt,
-      finishedAt: patch.finishedAt !== undefined ? patch.finishedAt : job.finishedAt,
-      deletedAt: patch.deletedAt !== undefined ? patch.deletedAt : job.deletedAt,
-      version: job.version + 1,
-      updatedAt: new Date(),
-    };
-
-    this.jobs.set(id, updated);
-    return { ...updated };
+    return mapJobRow(result.rows[0]!);
   }
 
   async listRunnableForReconcile(batch = 100): Promise<JobRecord[]> {
-    const now = new Date();
-    const matched: JobRecord[] = [];
-
-    for (const job of this.jobs.values()) {
-      if (
-        (job.status === 'queued' || job.status === 'retrying') &&
-        job.runAt.getTime() <= now.getTime() &&
-        job.deletedAt === null
-      ) {
-        matched.push({ ...job });
-      }
-    }
-
-    matched.sort((a, b) => b.priority - a.priority || a.createdAt.getTime() - b.createdAt.getTime());
-    return matched.slice(0, batch);
-  }
-
-  clear(): void {
-    this.jobs.clear();
+    const result = await query<JobRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.jobs
+        WHERE status IN ('queued', 'retrying')
+          AND run_at <= now()
+          AND deleted_at IS NULL
+        ORDER BY priority DESC, created_at ASC
+        LIMIT $1
+      `,
+      [batch],
+    );
+    return result.rows.map(mapJobRow);
   }
 }

@@ -141,7 +141,8 @@ export class WorkerController {
 
   async listWorkers(
     projectId: string,
-    principal: Principal | null
+    principal: Principal | null,
+    organizationId?: string,
   ): Promise<ListWorkersResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
@@ -149,8 +150,10 @@ export class WorkerController {
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
+    const orgId = resolveOrganizationId(principal, organizationId);
 
     return this.listWorkersQuery.execute({
+      organizationId: orgId,
       projectId,
     });
   }

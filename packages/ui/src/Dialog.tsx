@@ -51,7 +51,9 @@ export const Dialog: React.FC<DialogProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 'var(--jobinn-space-4)',
-        backgroundColor: 'color-mix(in srgb, var(--jobinn-color-fg) 45%, transparent)',
+        backgroundColor: 'var(--jobinn-color-backdrop, rgba(0, 0, 0, 0.7))',
+        backdropFilter: 'blur(4px)',
+        WebkitBackdropFilter: 'blur(4px)',
         boxSizing: 'border-box',
       } as React.CSSProperties}
       onClick={onClose}

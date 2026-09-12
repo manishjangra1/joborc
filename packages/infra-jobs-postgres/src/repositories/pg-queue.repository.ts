@@ -1,8 +1,7 @@
 /**
- * @jobinn/infra-jobs-postgres — Queue Repository
- * Strictly per /docs/04-backend/queue-service/repositories.md §10.1 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.2
+ * @jobinn/infra-jobs-postgres — Postgres Queue Repository
  */
-
+import type { Pool } from 'pg';
 import {
   QueueRepository,
   TenantRef,
@@ -11,142 +10,207 @@ import {
   QueuePatch,
   UnitOfWork,
 } from '@jobinn/application-jobs';
+import { codedError, isUniqueViolation, query, resolveQueryClient } from './pg-client.js';
+import { QueueRow, mapQueueRow } from './pg-mappers.js';
 
-export class InMemoryQueueRepository implements QueueRepository {
-  private queues: Map<string, QueueRecord> = new Map();
+export class PgQueueRepository implements QueueRepository {
+  constructor(private readonly pool: Pool) {}
 
-  async insert(queue: NewQueueRecord, _uow?: UnitOfWork): Promise<QueueRecord> {
-    // Unique check: (project_id, name) active
-    for (const q of this.queues.values()) {
-      if (
-        q.projectId === queue.projectId &&
-        q.name === queue.name &&
-        q.deletedAt === null
-      ) {
-        const err = new Error(`Queue '${queue.name}' already exists in project '${queue.projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-QUEUE_EXISTS';
-        throw err;
+  async insert(queue: NewQueueRecord, uow?: UnitOfWork): Promise<QueueRecord> {
+    const client = resolveQueryClient(this.pool, uow);
+    try {
+      const result = await query<QueueRow>(
+        client,
+        `
+          INSERT INTO jobs.queues (
+            id, organization_id, project_id, name, description,
+            concurrency_limit, default_priority, visibility_timeout_seconds,
+            rate_limit_per_second, is_paused, created_at, updated_at, deleted_at
+          ) VALUES (
+            $1, $2, $3, $4, $5,
+            $6, $7, $8,
+            $9, $10, $11, $12, $13
+          )
+          RETURNING *
+        `,
+        [
+          queue.id,
+          queue.organizationId,
+          queue.projectId,
+          queue.name,
+          queue.description ?? null,
+          queue.concurrencyLimit,
+          queue.defaultPriority,
+          queue.visibilityTimeoutSeconds,
+          queue.rateLimitPerSecond ?? null,
+          queue.isPaused,
+          queue.createdAt,
+          queue.updatedAt,
+          queue.deletedAt ?? null,
+        ],
+      );
+      return mapQueueRow(result.rows[0]!);
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        throw codedError(
+          `Queue '${queue.name}' already exists in project '${queue.projectId}'`,
+          'JOBINN-CONFLICT-QUEUE_EXISTS',
+        );
       }
+      throw err;
     }
-
-    const record: QueueRecord = {
-      ...queue,
-      deletedAt: queue.deletedAt ?? null,
-    };
-    this.queues.set(record.id, record);
-    return { ...record };
   }
 
   async getByName(tenant: TenantRef, name: string): Promise<QueueRecord | null> {
-    for (const q of this.queues.values()) {
-      if (
-        q.organizationId === tenant.organizationId &&
-        q.projectId === tenant.projectId &&
-        q.name === name &&
-        q.deletedAt === null
-      ) {
-        return { ...q };
-      }
+    const result = await query<QueueRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.queues
+        WHERE organization_id = $1
+          AND project_id = $2
+          AND name = $3
+          AND deleted_at IS NULL
+      `,
+      [tenant.organizationId, tenant.projectId, name],
+    );
+    if (result.rows.length === 0) {
+      return null;
     }
-    // Fallback: uniqueness is (projectId, name). Recover when org on the
-    // record differs from the caller (e.g. session vs API key edge cases).
-    for (const q of this.queues.values()) {
-      if (q.projectId === tenant.projectId && q.name === name && q.deletedAt === null) {
-        return { ...q };
-      }
-    }
-    return null;
+    return mapQueueRow(result.rows[0]!);
   }
 
   async getById(tenant: TenantRef, id: string): Promise<QueueRecord | null> {
-    const q = this.queues.get(id);
-    if (
-      q &&
-      q.organizationId === tenant.organizationId &&
-      q.projectId === tenant.projectId &&
-      q.deletedAt === null
-    ) {
-      return { ...q };
+    const result = await query<QueueRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.queues
+        WHERE id = $1
+          AND organization_id = $2
+          AND project_id = $3
+          AND deleted_at IS NULL
+      `,
+      [id, tenant.organizationId, tenant.projectId],
+    );
+    if (result.rows.length === 0) {
+      return null;
     }
-    return null;
+    return mapQueueRow(result.rows[0]!);
   }
 
   async list(
     tenant: TenantRef,
     cursor?: string | null,
-    limit = 50
+    limit = 50,
   ): Promise<{ data: QueueRecord[]; nextCursor?: string | null }> {
-    const matched: QueueRecord[] = [];
-    for (const q of this.queues.values()) {
-      if (
-        q.organizationId === tenant.organizationId &&
-        q.projectId === tenant.projectId &&
-        q.deletedAt === null
-      ) {
-        matched.push({ ...q });
-      }
-    }
-
-    matched.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-    let startIndex = 0;
+    const params: unknown[] = [tenant.organizationId, tenant.projectId];
+    let cursorCondition = '';
     if (cursor) {
-      const idx = matched.findIndex((q) => q.id === cursor);
-      if (idx !== -1) {
-        startIndex = idx + 1;
-      }
+      cursorCondition = `
+        AND (created_at, id) < (
+          SELECT created_at, id FROM jobs.queues
+          WHERE id = $3 AND organization_id = $1 AND project_id = $2
+        )
+      `;
+      params.push(cursor);
     }
+    params.push(limit + 1);
 
-    const page = matched.slice(startIndex, startIndex + limit);
+    const result = await query<QueueRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.queues
+        WHERE organization_id = $1
+          AND project_id = $2
+          AND deleted_at IS NULL
+          ${cursorCondition}
+        ORDER BY created_at DESC, id DESC
+        LIMIT $${params.length}
+      `,
+      params,
+    );
+
+    const hasMore = result.rows.length > limit;
+    const pageRows = hasMore ? result.rows.slice(0, limit) : result.rows;
+    const data = pageRows.map(mapQueueRow);
     const nextCursor =
-      startIndex + limit < matched.length && page.length > 0
-        ? page[page.length - 1]!.id
-        : null;
+      hasMore && data.length > 0 ? data[data.length - 1]!.id : null;
 
-    return {
-      data: page,
-      nextCursor,
-    };
+    return { data, nextCursor };
   }
 
   async update(
     tenant: TenantRef,
     name: string,
     patch: QueuePatch,
-    _uow?: UnitOfWork
+    uow?: UnitOfWork,
   ): Promise<QueueRecord> {
     const existing = await this.getByName(tenant, name);
     if (!existing) {
-      const err = new Error(`Queue '${name}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-QUEUE';
-      throw err;
+      throw codedError(`Queue '${name}' not found`, 'JOBINN-NOT_FOUND-QUEUE');
     }
 
-    const updated: QueueRecord = {
-      ...existing,
-      description: patch.description !== undefined ? patch.description : existing.description,
-      concurrencyLimit: patch.concurrencyLimit !== undefined ? patch.concurrencyLimit : existing.concurrencyLimit,
-      defaultPriority: patch.defaultPriority !== undefined ? patch.defaultPriority : existing.defaultPriority,
-      visibilityTimeoutSeconds: patch.visibilityTimeoutSeconds !== undefined ? patch.visibilityTimeoutSeconds : existing.visibilityTimeoutSeconds,
-      rateLimitPerSecond: patch.rateLimitPerSecond !== undefined ? patch.rateLimitPerSecond : existing.rateLimitPerSecond,
-      isPaused: patch.isPaused !== undefined ? patch.isPaused : existing.isPaused,
-      updatedAt: new Date(),
-    };
+    const client = resolveQueryClient(this.pool, uow);
+    const sets = ['updated_at = now()'];
+    const params: unknown[] = [];
+    let idx = 1;
 
-    this.queues.set(updated.id, updated);
-    return { ...updated };
-  }
-
-  async softDelete(tenant: TenantRef, name: string, _uow?: UnitOfWork): Promise<void> {
-    const existing = await this.getByName(tenant, name);
-    if (existing) {
-      existing.deletedAt = new Date();
-      existing.updatedAt = new Date();
-      this.queues.set(existing.id, existing);
+    if (patch.description !== undefined) {
+      sets.push(`description = $${idx++}`);
+      params.push(patch.description);
     }
+    if (patch.concurrencyLimit !== undefined) {
+      sets.push(`concurrency_limit = $${idx++}`);
+      params.push(patch.concurrencyLimit);
+    }
+    if (patch.defaultPriority !== undefined) {
+      sets.push(`default_priority = $${idx++}`);
+      params.push(patch.defaultPriority);
+    }
+    if (patch.visibilityTimeoutSeconds !== undefined) {
+      sets.push(`visibility_timeout_seconds = $${idx++}`);
+      params.push(patch.visibilityTimeoutSeconds);
+    }
+    if (patch.rateLimitPerSecond !== undefined) {
+      sets.push(`rate_limit_per_second = $${idx++}`);
+      params.push(patch.rateLimitPerSecond);
+    }
+    if (patch.isPaused !== undefined) {
+      sets.push(`is_paused = $${idx++}`);
+      params.push(patch.isPaused);
+    }
+
+    params.push(tenant.organizationId, tenant.projectId, name);
+
+    const result = await query<QueueRow>(
+      client,
+      `
+        UPDATE jobs.queues
+        SET ${sets.join(', ')}
+        WHERE organization_id = $${idx++}
+          AND project_id = $${idx++}
+          AND name = $${idx++}
+          AND deleted_at IS NULL
+        RETURNING *
+      `,
+      params,
+    );
+
+    return mapQueueRow(result.rows[0]!);
   }
 
-  clear(): void {
-    this.queues.clear();
+  async softDelete(tenant: TenantRef, name: string, uow?: UnitOfWork): Promise<void> {
+    const client = resolveQueryClient(this.pool, uow);
+    await query(
+      client,
+      `
+        UPDATE jobs.queues
+        SET deleted_at = now(), updated_at = now()
+        WHERE organization_id = $1
+          AND project_id = $2
+          AND name = $3
+          AND deleted_at IS NULL
+      `,
+      [tenant.organizationId, tenant.projectId, name],
+    );
   }
 }

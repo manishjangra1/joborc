@@ -2,6 +2,8 @@
  * @jobinn/infra-jobs-redis — Redis QueuePort and Hot Lease Adapters
  */
 
-export * from './adapters/redis-queue-port.adapter.js';
+export { InMemoryRedisQueuePort } from './adapters/in-memory-redis-queue-port.adapter.js';
+export { RedisQueuePort } from './adapters/redis-queue-port.adapter.js';
+export { RedisWorkerPresenceRepository } from './adapters/redis-worker-presence.repository.js';
 
 export const INFRA_JOBS_REDIS_PACKAGE = '@jobinn/infra-jobs-redis';

@@ -918,7 +918,11 @@ export class V1Router {
         if (resource === 'workers' && this.workerController) {
           // GET /v1/projects/{projectId}/workers
           if (subPath === '' && req.method === 'GET') {
-            const res = await this.workerController.listWorkers(projectId, principal);
+            const res = await this.workerController.listWorkers(
+              projectId,
+              principal,
+              organizationId,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },

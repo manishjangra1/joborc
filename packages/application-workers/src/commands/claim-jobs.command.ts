@@ -243,7 +243,11 @@ export class ClaimJobsUseCase {
     }
 
     // 6. Update or register WorkerPresence
-    const existingPresence = await this.presenceRepo.findByWorkerId(projectId, workerIdentity.value);
+    const existingPresence = await this.presenceRepo.findByWorkerId(
+      organizationId,
+      projectId,
+      workerIdentity.value,
+    );
     const now = this.clock.now();
     if (existingPresence) {
       existingPresence.touchClaim(now, claimedJobs.length);
@@ -251,6 +255,7 @@ export class ClaimJobsUseCase {
     } else {
       const newPresence = new WorkerPresence({
         workerId: workerIdentity.value,
+        organizationId,
         projectId,
         queues: request.queues ?? ['*'],
         startedAt: now,

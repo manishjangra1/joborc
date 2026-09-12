@@ -16,10 +16,20 @@ import {
   InMemoryConcurrencyPort,
 } from '@jobinn/application-workers';
 import {
+  JobsOutboxRelay,
+  type JobRepository,
+  type QueuePort,
+  type UnitOfWorkFactory,
+} from '@jobinn/application-jobs';
+import { createPgPool } from '@jobinn/infra-identity-auth';
+import {
   InMemoryJobRepository,
   InMemoryUnitOfWorkFactory,
+  PgJobRepository,
+  PgUnitOfWorkFactory,
+  PgJobsOutboxStore,
 } from '@jobinn/infra-jobs-postgres';
-import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
+import { InMemoryRedisQueuePort, RedisQueuePort } from '@jobinn/infra-jobs-redis';
 import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
 import { MinioBlobStore } from '@jobinn/infra-storage-minio';
 import { LeaseReclaimerRunner } from './lease-reclaimer-runner.js';
@@ -71,10 +81,11 @@ export interface SchedulerWorkerContainer {
 }
 
 export interface WorkerRuntimeContainer {
-  readonly jobRepository: InMemoryJobRepository;
-  readonly queuePort: InMemoryRedisQueuePort;
+  readonly jobRepository: JobRepository;
+  readonly queuePort: QueuePort;
   readonly concurrencyPort: InMemoryConcurrencyPort;
-  readonly uowFactory: InMemoryUnitOfWorkFactory;
+  readonly uowFactory: UnitOfWorkFactory;
+  readonly outboxRelay: JobsOutboxRelay;
   readonly reclaimStalledLeasesUseCase: ReclaimStalledLeasesUseCase;
   readonly leaseReclaimerRunner: LeaseReclaimerRunner;
 }
@@ -156,13 +167,39 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
 
   const orphanGcUseCase = new OrphanGcUseCase(blobStore, orphanLedger, storageConfig, eventEmitter);
 
+  if (env['NODE_ENV'] === 'production' && !env['DATABASE_URL']) {
+    throw new Error('DATABASE_URL is required in production');
+  }
+
+  const pool = env['DATABASE_URL'] ? createPgPool(env['DATABASE_URL']) : undefined;
+
   // Worker Runtime wiring
   const clock = new SystemClock();
   const idGenerator = new UuidV7Generator();
-  const jobRepository = new InMemoryJobRepository();
-  const queuePort = new InMemoryRedisQueuePort();
+  const jobRepository = pool ? new PgJobRepository(pool) : new InMemoryJobRepository();
+
+  let uowFactory: UnitOfWorkFactory;
+  let outboxStore: PgJobsOutboxStore | InMemoryUnitOfWorkFactory['globalOutbox'];
+  if (pool) {
+    uowFactory = new PgUnitOfWorkFactory(pool);
+    outboxStore = new PgJobsOutboxStore(pool);
+  } else {
+    const inMemoryUowFactory = new InMemoryUnitOfWorkFactory();
+    uowFactory = inMemoryUowFactory;
+    outboxStore = inMemoryUowFactory.globalOutbox;
+  }
+
+  let queuePort: QueuePort;
+  if (env['REDIS_URL']) {
+    const redisPort = new RedisQueuePort(env['REDIS_URL']);
+    void redisPort.connect();
+    queuePort = redisPort;
+  } else {
+    queuePort = new InMemoryRedisQueuePort();
+  }
+
+  const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort);
   const concurrencyPort = new InMemoryConcurrencyPort();
-  const uowFactory = new InMemoryUnitOfWorkFactory();
 
   const reclaimStalledLeasesUseCase = new ReclaimStalledLeasesUseCase(
     jobRepository,
@@ -298,6 +335,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
       queuePort,
       concurrencyPort,
       uowFactory,
+      outboxRelay,
       reclaimStalledLeasesUseCase,
       leaseReclaimerRunner,
     },

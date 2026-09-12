@@ -5,6 +5,7 @@
 
 export interface WorkerPresenceData {
   readonly workerId: string;
+  readonly organizationId: string;
   readonly projectId: string;
   readonly queues: readonly string[];
   readonly version?: string;
@@ -16,6 +17,7 @@ export interface WorkerPresenceData {
 
 export class WorkerPresence {
   readonly workerId: string;
+  readonly organizationId: string;
   readonly projectId: string;
   readonly queues: readonly string[];
   readonly version?: string;
@@ -26,6 +28,7 @@ export class WorkerPresence {
 
   constructor(data: WorkerPresenceData) {
     this.workerId = data.workerId;
+    this.organizationId = data.organizationId;
     this.projectId = data.projectId;
     this.queues = [...data.queues];
     this.version = data.version;

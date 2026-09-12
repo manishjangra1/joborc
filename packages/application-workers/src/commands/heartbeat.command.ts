@@ -53,7 +53,11 @@ export class HeartbeatUseCase {
     );
 
     // 4. Update worker presence heartbeat
-    const presence = await this.presenceRepo.findByWorkerId(projectId, token.claims.workerId);
+    const presence = await this.presenceRepo.findByWorkerId(
+      organizationId,
+      projectId,
+      token.claims.workerId,
+    );
     if (presence) {
       presence.touchHeartbeat(this.clock.now());
       await this.presenceRepo.save(presence, 60);

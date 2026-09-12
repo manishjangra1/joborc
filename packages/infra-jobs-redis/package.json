@@ -17,8 +17,10 @@
   "dependencies": {
     "@jobinn/domain-jobs": "workspace:*",
     "@jobinn/domain-queues": "workspace:*",
+    "@jobinn/domain-workers": "workspace:*",
     "@jobinn/application-jobs": "workspace:*",
-    "@jobinn/application-queues": "workspace:*"
+    "@jobinn/application-queues": "workspace:*",
+    "redis": "^4.7.0"
   },
   "devDependencies": {
     "@jobinn/config": "workspace:*",

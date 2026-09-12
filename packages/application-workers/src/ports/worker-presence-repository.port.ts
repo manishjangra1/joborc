@@ -7,7 +7,11 @@ import { WorkerPresence } from '@jobinn/domain-workers';
 
 export interface WorkerPresenceRepository {
   save(presence: WorkerPresence, ttlSeconds?: number): Promise<void>;
-  findByWorkerId(projectId: string, workerId: string): Promise<WorkerPresence | null>;
-  listByProject(projectId: string): Promise<WorkerPresence[]>;
-  remove(projectId: string, workerId: string): Promise<void>;
+  findByWorkerId(
+    organizationId: string,
+    projectId: string,
+    workerId: string,
+  ): Promise<WorkerPresence | null>;
+  listByOrganizationProject(organizationId: string, projectId: string): Promise<WorkerPresence[]>;
+  remove(organizationId: string, projectId: string, workerId: string): Promise<void>;
 }

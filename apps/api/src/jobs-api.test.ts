@@ -1,6 +1,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApiContainer, ApiContainer } from './composition-root.js';
+import { InMemoryUnitOfWorkFactory } from '@jobinn/infra-jobs-postgres';
 
 describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
   let container: ApiContainer;
@@ -80,7 +81,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     assert.equal(job.payloadStorage, 'inline');
 
     // Verify outbox row in container
-    const outbox = container.jobs.uowFactory.globalOutbox.messages;
+    const outbox = (container.jobs.uowFactory as InMemoryUnitOfWorkFactory).globalOutbox.messages;
     assert.equal(outbox.length, 1);
     assert.equal(outbox[0]?.eventType, 'jobinn.jobs.job.enqueued.v1');
     assert.equal(outbox[0]?.aggregateId, job.id);

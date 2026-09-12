@@ -1,8 +1,7 @@
 /**
- * @jobinn/infra-jobs-postgres — Attempt Repository
- * Strictly per /docs/04-backend/queue-service/repositories.md §10.4 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.4
+ * @jobinn/infra-jobs-postgres — Postgres Attempt Repository
  */
-
+import type { Pool } from 'pg';
 import {
   AttemptRepository,
   TenantRef,
@@ -11,80 +10,153 @@ import {
   FinalizeAttemptInput,
   UnitOfWork,
 } from '@jobinn/application-jobs';
+import { codedError, isUniqueViolation, query, resolveQueryClient } from './pg-client.js';
 
-export class InMemoryAttemptRepository implements AttemptRepository {
-  private attempts: Map<string, AttemptRecord> = new Map();
+interface AttemptRow {
+  id: string;
+  organization_id: string;
+  project_id: string;
+  job_id: string;
+  attempt_number: number;
+  status: AttemptRecord['status'];
+  worker_id: string | null;
+  lease_token: string | null;
+  error_code: string | null;
+  error_message: string | null;
+  started_at: Date;
+  finished_at: Date | null;
+  duration_ms: number | null;
+  created_at: Date;
+}
+
+function mapAttemptRow(row: AttemptRow): AttemptRecord {
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    projectId: row.project_id,
+    jobId: row.job_id,
+    attemptNumber: row.attempt_number,
+    status: row.status,
+    workerId: row.worker_id,
+    leaseToken: row.lease_token,
+    errorCode: row.error_code,
+    errorMessage: row.error_message,
+    startedAt: new Date(row.started_at),
+    finishedAt: row.finished_at ? new Date(row.finished_at) : null,
+    durationMs: row.duration_ms,
+    createdAt: new Date(row.created_at),
+  };
+}
+
+export class PgAttemptRepository implements AttemptRepository {
+  constructor(private readonly pool: Pool) {}
 
   async insertRunning(
     attempt: NewAttemptRecord,
-    _uow?: UnitOfWork
+    uow?: UnitOfWork,
   ): Promise<AttemptRecord> {
-    // Unique on (job_id, attempt_number)
-    for (const a of this.attempts.values()) {
-      if (
-        a.jobId === attempt.jobId &&
-        a.attemptNumber === attempt.attemptNumber
-      ) {
-        const err = new Error(
-          `Attempt #${attempt.attemptNumber} already exists for job '${attempt.jobId}'`
+    const client = resolveQueryClient(this.pool, uow);
+    try {
+      const result = await query<AttemptRow>(
+        client,
+        `
+          INSERT INTO jobs.job_attempts (
+            id, organization_id, project_id, job_id, attempt_number, status,
+            worker_id, lease_token, error_code, error_message,
+            started_at, finished_at, duration_ms, created_at
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6,
+            $7, $8, $9, $10,
+            $11, $12, $13, $14
+          )
+          RETURNING *
+        `,
+        [
+          attempt.id,
+          attempt.organizationId,
+          attempt.projectId,
+          attempt.jobId,
+          attempt.attemptNumber,
+          attempt.status,
+          attempt.workerId ?? null,
+          attempt.leaseToken ?? null,
+          attempt.errorCode ?? null,
+          attempt.errorMessage ?? null,
+          attempt.startedAt,
+          attempt.finishedAt ?? null,
+          attempt.durationMs ?? null,
+          attempt.createdAt,
+        ],
+      );
+      return mapAttemptRow(result.rows[0]!);
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        throw codedError(
+          `Attempt #${attempt.attemptNumber} already exists for job '${attempt.jobId}'`,
+          'JOBINN-CONFLICT-ATTEMPT_NUMBER',
         );
-        (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-ATTEMPT_NUMBER';
-        throw err;
       }
+      throw err;
     }
-
-    const record: AttemptRecord = { ...attempt };
-    this.attempts.set(record.id, record);
-    return { ...record };
   }
 
   async finalize(
     tenant: TenantRef,
     attemptId: string,
     result: FinalizeAttemptInput,
-    _uow?: UnitOfWork
+    uow?: UnitOfWork,
   ): Promise<AttemptRecord> {
-    const attempt = this.attempts.get(attemptId);
-    if (
-      !attempt ||
-      attempt.organizationId !== tenant.organizationId ||
-      attempt.projectId !== tenant.projectId
-    ) {
-      const err = new Error(`Attempt '${attemptId}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-ATTEMPT';
-      throw err;
+    const client = resolveQueryClient(this.pool, uow);
+    const durationMs =
+      result.durationMs ??
+      null;
+
+    const updateResult = await query<AttemptRow>(
+      client,
+      `
+        UPDATE jobs.job_attempts
+        SET
+          status = $4,
+          error_code = $5,
+          error_message = $6,
+          finished_at = $7,
+          duration_ms = COALESCE($8, EXTRACT(EPOCH FROM ($7 - started_at)) * 1000)::int
+        WHERE id = $1
+          AND organization_id = $2
+          AND project_id = $3
+        RETURNING *
+      `,
+      [
+        attemptId,
+        tenant.organizationId,
+        tenant.projectId,
+        result.status,
+        result.errorCode ?? null,
+        result.errorMessage ?? null,
+        result.finishedAt,
+        durationMs,
+      ],
+    );
+
+    if (updateResult.rows.length === 0) {
+      throw codedError(`Attempt '${attemptId}' not found`, 'JOBINN-NOT_FOUND-ATTEMPT');
     }
 
-    const updated: AttemptRecord = {
-      ...attempt,
-      status: result.status,
-      errorCode: result.errorCode ?? null,
-      errorMessage: result.errorMessage ?? null,
-      finishedAt: result.finishedAt,
-      durationMs: result.durationMs ?? (result.finishedAt.getTime() - attempt.startedAt.getTime()),
-    };
-
-    this.attempts.set(attemptId, updated);
-    return { ...updated };
+    return mapAttemptRow(updateResult.rows[0]!);
   }
 
   async listForJob(tenant: TenantRef, jobId: string): Promise<AttemptRecord[]> {
-    const matched: AttemptRecord[] = [];
-    for (const a of this.attempts.values()) {
-      if (
-        a.organizationId === tenant.organizationId &&
-        a.projectId === tenant.projectId &&
-        a.jobId === jobId
-      ) {
-        matched.push({ ...a });
-      }
-    }
-
-    matched.sort((a, b) => b.attemptNumber - a.attemptNumber);
-    return matched;
-  }
-
-  clear(): void {
-    this.attempts.clear();
+    const result = await query<AttemptRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.job_attempts
+        WHERE organization_id = $1
+          AND project_id = $2
+          AND job_id = $3
+        ORDER BY attempt_number DESC
+      `,
+      [tenant.organizationId, tenant.projectId, jobId],
+    );
+    return result.rows.map(mapAttemptRow);
   }
 }

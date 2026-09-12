@@ -18,6 +18,7 @@
     "@jobinn/application-workers": "workspace:*",
     "@jobinn/domain-storage": "workspace:*",
     "@jobinn/application-storage": "workspace:*",
+    "@jobinn/infra-identity-auth": "workspace:*",
     "@jobinn/infra-jobs-postgres": "workspace:*",
     "@jobinn/infra-jobs-redis": "workspace:*",
     "@jobinn/infra-storage-s3": "workspace:*",

@@ -6,32 +6,42 @@ import { WorkerPresence } from '@jobinn/domain-workers';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 
 export class InMemoryWorkerPresenceRepository implements WorkerPresenceRepository {
-  // Key: `${projectId}:${workerId}` -> WorkerPresence
+  // Key: `${organizationId}:${projectId}:${workerId}` -> WorkerPresence
   private store = new Map<string, WorkerPresence>();
 
+  private key(organizationId: string, projectId: string, workerId: string): string {
+    return `${organizationId}:${projectId}:${workerId}`;
+  }
+
   async save(presence: WorkerPresence, _ttlSeconds?: number): Promise<void> {
-    const key = `${presence.projectId}:${presence.workerId}`;
+    const key = this.key(presence.organizationId, presence.projectId, presence.workerId);
     this.store.set(key, presence);
   }
 
-  async findByWorkerId(projectId: string, workerId: string): Promise<WorkerPresence | null> {
-    const key = `${projectId}:${workerId}`;
-    return this.store.get(key) ?? null;
+  async findByWorkerId(
+    organizationId: string,
+    projectId: string,
+    workerId: string,
+  ): Promise<WorkerPresence | null> {
+    return this.store.get(this.key(organizationId, projectId, workerId)) ?? null;
   }
 
-  async listByProject(projectId: string): Promise<WorkerPresence[]> {
+  async listByOrganizationProject(
+    organizationId: string,
+    projectId: string,
+  ): Promise<WorkerPresence[]> {
+    const prefix = `${organizationId}:${projectId}:`;
     const results: WorkerPresence[] = [];
     for (const [key, val] of this.store.entries()) {
-      if (key.startsWith(`${projectId}:`)) {
+      if (key.startsWith(prefix)) {
         results.push(val);
       }
     }
     return results;
   }
 
-  async remove(projectId: string, workerId: string): Promise<void> {
-    const key = `${projectId}:${workerId}`;
-    this.store.delete(key);
+  async remove(organizationId: string, projectId: string, workerId: string): Promise<void> {
+    this.store.delete(this.key(organizationId, projectId, workerId));
   }
 
   clear(): void {

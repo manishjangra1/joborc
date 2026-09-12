@@ -32,5 +32,6 @@ export * from './queries/list-dead-letters.query.js';
 
 // Fakes
 export * from './fakes/in-memory-fakes.js';
+export * from './relay/jobs-outbox-relay.js';
 
 export const APPLICATION_JOBS_PACKAGE = '@jobinn/application-jobs';

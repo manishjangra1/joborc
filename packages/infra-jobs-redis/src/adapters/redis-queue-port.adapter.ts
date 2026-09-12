@@ -1,8 +1,13 @@
 /**
- * @jobinn/infra-jobs-redis — Redis QueuePort Adapter
- * Strictly per /docs/02-architecture/06-queue-layer.md §5.5, §12.1 and /docs/04-backend/queue-service/README.md §10
+ * @jobinn/infra-jobs-redis — Redis QueuePort Adapter (production)
+ * Key layout mirrors InMemoryRedisQueuePort:
+ *   jobinn:{projectId}:q:{queueId}:ready     ZSET score = -priority*1e15 + runAtMs
+ *   jobinn:{projectId}:q:{queueId}:delayed   ZSET score = runAtMs
+ *   jobinn:{projectId}:q:{queueId}:inflight  SET
+ *   jobinn:{projectId}:lease:{jobId}         HASH
+ *   jobinn:{projectId}:fence:{jobId}         STRING counter
+ *   jobinn:paused:{projectId}:{queueId}      STRING
  */
-
 import {
   QueuePort,
   TenantScope,
@@ -12,175 +17,150 @@ import {
   NackDisposition,
 } from '@jobinn/application-jobs';
 import { LeaseFenceConflictError } from '@jobinn/domain-jobs';
+import { createClient, type RedisClientType } from 'redis';
 
-interface StoredLease {
-  workerId: string;
-  leaseToken: string;
-  fenceToken: number;
-  visibilityDeadline: Date;
-  queueId: string;
+function readyScore(priority: number, runAt: Date): number {
+  return -priority * 1e15 + runAt.getTime();
 }
 
-interface QueuedItem {
-  jobId: string;
-  priority: number;
-  runAt: Date;
-}
+export class RedisQueuePort implements QueuePort {
+  private client: RedisClientType | null = null;
 
-export class InMemoryRedisQueuePort implements QueuePort {
-  // Key: `jobinn:{projectId}:q:{queueId}:ready` -> map of jobId -> QueuedItem
-  private readyZsets: Map<string, Map<string, QueuedItem>> = new Map();
+  constructor(
+    private readonly redisUrl: string,
+    private clock?: { now(): Date },
+  ) {}
 
-  // Key: `jobinn:{projectId}:q:{queueId}:delayed` -> map of jobId -> QueuedItem
-  private delayedZsets: Map<string, Map<string, QueuedItem>> = new Map();
+  async connect(): Promise<void> {
+    if (this.client?.isOpen) return;
+    this.client = createClient({ url: this.redisUrl });
+    this.client.on('error', (err: unknown) => {
+      console.error('[RedisQueuePort]', err);
+    });
+    await this.client.connect();
+  }
 
-  // Key: `jobinn:{projectId}:lease:{jobId}` -> StoredLease
-  private leases: Map<string, StoredLease> = new Map();
+  async disconnect(): Promise<void> {
+    if (this.client?.isOpen) {
+      await this.client.quit();
+    }
+    this.client = null;
+  }
 
-  // Key: `jobinn:{projectId}:q:{queueId}:inflight` -> Set of jobId
-  private inflightSets: Map<string, Set<string>> = new Map();
-
-  // Monotonic fence counter per job
-  private jobFenceCounters: Map<string, number> = new Map();
-
-  // Paused queues set
-  private pausedQueues: Set<string> = new Set();
-
-  constructor(private clock?: { now(): Date }) {}
+  private async redis(): Promise<RedisClientType> {
+    if (!this.client?.isOpen) {
+      await this.connect();
+    }
+    return this.client!;
+  }
 
   private now(): Date {
     return this.clock ? this.clock.now() : new Date();
   }
 
-  private getReadyKey(projectId: string, queueId: string): string {
+  private readyKey(projectId: string, queueId: string): string {
     return `jobinn:${projectId}:q:${queueId}:ready`;
   }
-
-  private getDelayedKey(projectId: string, queueId: string): string {
+  private delayedKey(projectId: string, queueId: string): string {
     return `jobinn:${projectId}:q:${queueId}:delayed`;
   }
-
-  private getInflightKey(projectId: string, queueId: string): string {
+  private inflightKey(projectId: string, queueId: string): string {
     return `jobinn:${projectId}:q:${queueId}:inflight`;
   }
-
-  private getLeaseKey(projectId: string, jobId: string): string {
+  private leaseKey(projectId: string, jobId: string): string {
     return `jobinn:${projectId}:lease:${jobId}`;
+  }
+  private fenceKey(projectId: string, jobId: string): string {
+    return `jobinn:${projectId}:fence:${jobId}`;
+  }
+  private pausedKey(projectId: string, queueId: string): string {
+    return `jobinn:paused:${projectId}:${queueId}`;
   }
 
   async projectReady(projection: JobReadyProjection): Promise<void> {
+    const r = await this.redis();
     const now = this.now();
-    const isDelayed = projection.runAt.getTime() > now.getTime();
+    const member = JSON.stringify({
+      jobId: projection.jobId,
+      priority: projection.priority,
+      runAt: projection.runAt.toISOString(),
+    });
 
-    if (isDelayed) {
-      const key = this.getDelayedKey(projection.projectId, projection.queueId);
-      if (!this.delayedZsets.has(key)) {
-        this.delayedZsets.set(key, new Map());
-      }
-      this.delayedZsets.get(key)!.set(projection.jobId, {
-        jobId: projection.jobId,
-        priority: projection.priority,
-        runAt: projection.runAt,
+    if (projection.runAt.getTime() > now.getTime()) {
+      await r.zAdd(this.delayedKey(projection.projectId, projection.queueId), {
+        score: projection.runAt.getTime(),
+        value: member,
       });
     } else {
-      const key = this.getReadyKey(projection.projectId, projection.queueId);
-      if (!this.readyZsets.has(key)) {
-        this.readyZsets.set(key, new Map());
-      }
-      this.readyZsets.get(key)!.set(projection.jobId, {
-        jobId: projection.jobId,
-        priority: projection.priority,
-        runAt: projection.runAt,
+      await r.zAdd(this.readyKey(projection.projectId, projection.queueId), {
+        score: readyScore(projection.priority, projection.runAt),
+        value: member,
       });
     }
   }
 
   async lease(req: LeaseRequest): Promise<LeasedMessage[]> {
-    if (this.pausedQueues.has(`${req.scope.projectId}:${req.queueId}`)) {
+    const r = await this.redis();
+    if (await r.exists(this.pausedKey(req.scope.projectId, req.queueId))) {
       return [];
     }
 
     const now = this.now();
+    const delayedKey = this.delayedKey(req.scope.projectId, req.queueId);
+    const readyKey = this.readyKey(req.scope.projectId, req.queueId);
 
-    // Promote delayed items that have matured
-    const delayedKey = this.getDelayedKey(req.scope.projectId, req.queueId);
-    const delayedMap = this.delayedZsets.get(delayedKey);
-    const readyKey = this.getReadyKey(req.scope.projectId, req.queueId);
-
-    if (delayedMap && delayedMap.size > 0) {
-      if (!this.readyZsets.has(readyKey)) {
-        this.readyZsets.set(readyKey, new Map());
-      }
-      const readyMapTarget = this.readyZsets.get(readyKey)!;
-      for (const [jobId, item] of delayedMap.entries()) {
-        if (item.runAt.getTime() <= now.getTime()) {
-          delayedMap.delete(jobId);
-          readyMapTarget.set(jobId, item);
-        }
-      }
+    // Promote matured delayed jobs
+    const due = await r.zRangeByScore(delayedKey, 0, now.getTime());
+    for (const member of due) {
+      const parsed = JSON.parse(member) as { jobId: string; priority: number; runAt: string };
+      await r.zRem(delayedKey, member);
+      await r.zAdd(readyKey, {
+        score: readyScore(parsed.priority, new Date(parsed.runAt)),
+        value: member,
+      });
     }
 
-    const readyMap = this.readyZsets.get(readyKey);
-    if (!readyMap || readyMap.size === 0) {
-      return [];
-    }
-
-    const items = Array.from(readyMap.values());
-    // Sort by priority DESC, runAt ASC
-    items.sort((a, b) => b.priority - a.priority || a.runAt.getTime() - b.runAt.getTime());
-
-    const toLease = items.slice(0, req.maxMessages);
+    const members = await r.zRange(readyKey, 0, req.maxMessages - 1);
+    const leased: LeasedMessage[] = [];
     const deadline = new Date(now.getTime() + req.visibilityTimeoutSeconds * 1000);
-    const leasedMessages: LeasedMessage[] = [];
+    const inflight = this.inflightKey(req.scope.projectId, req.queueId);
 
-    const inflightKey = this.getInflightKey(req.scope.projectId, req.queueId);
-    if (!this.inflightSets.has(inflightKey)) {
-      this.inflightSets.set(inflightKey, new Set());
-    }
-    const inflightSet = this.inflightSets.get(inflightKey)!;
-
-    for (const item of toLease) {
-      readyMap.delete(item.jobId);
-      inflightSet.add(item.jobId);
-
-      const nextFence = (this.jobFenceCounters.get(item.jobId) ?? 0) + 1;
-      this.jobFenceCounters.set(item.jobId, nextFence);
-
-      const leaseToken = `lease_${item.jobId}_f${nextFence}_${now.getTime()}`;
-      const leaseKey = this.getLeaseKey(req.scope.projectId, item.jobId);
-
-      this.leases.set(leaseKey, {
+    for (const member of members) {
+      const removed = await r.zRem(readyKey, member);
+      if (removed === 0) continue;
+      const parsed = JSON.parse(member) as { jobId: string; priority: number; runAt: string };
+      const fence = await r.incr(this.fenceKey(req.scope.projectId, parsed.jobId));
+      const leaseToken = `lease_${parsed.jobId}_f${fence}_${now.getTime()}`;
+      await r.hSet(this.leaseKey(req.scope.projectId, parsed.jobId), {
         workerId: req.workerId,
         leaseToken,
-        fenceToken: nextFence,
-        visibilityDeadline: deadline,
+        fenceToken: String(fence),
+        visibilityDeadline: deadline.toISOString(),
         queueId: req.queueId,
       });
-
-      leasedMessages.push({
-        jobId: item.jobId,
+      await r.sAdd(inflight, parsed.jobId);
+      leased.push({
+        jobId: parsed.jobId,
         queueId: req.queueId,
         workerId: req.workerId,
         leaseToken,
-        fenceToken: nextFence,
+        fenceToken: fence,
         visibilityDeadline: deadline,
       });
     }
 
-    return leasedMessages;
+    return leased;
   }
 
-  private matchLeaseFence(stored: StoredLease, leaseToken: string): boolean {
-    if (stored.leaseToken === leaseToken) {
-      return true;
-    }
+  private matchLeaseFence(
+    stored: { leaseToken: string; fenceToken: string },
+    leaseToken: string,
+  ): boolean {
+    if (stored.leaseToken === leaseToken) return true;
     if (leaseToken.includes('.')) {
       try {
-        const headerAndPayload = leaseToken.split('.');
-        const claims = JSON.parse(Buffer.from(headerAndPayload[0]!, 'base64url').toString('utf8'));
-        if (typeof claims.fence === 'number') {
-          return stored.fenceToken === claims.fence;
-        }
+        const claims = JSON.parse(Buffer.from(leaseToken.split('.')[0]!, 'base64url').toString('utf8'));
+        return typeof claims.fence === 'number' && String(claims.fence) === stored.fenceToken;
       } catch {
         return false;
       }
@@ -188,63 +168,48 @@ export class InMemoryRedisQueuePort implements QueuePort {
     return false;
   }
 
-  async ack(scope: TenantScope, jobId: string, leaseToken: string): Promise<void> {
-    const leaseKey = this.getLeaseKey(scope.projectId, jobId);
-    const stored = this.leases.get(leaseKey);
-
-    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
+  private async requireLease(scope: TenantScope, jobId: string, leaseToken: string) {
+    const r = await this.redis();
+    const key = this.leaseKey(scope.projectId, jobId);
+    const stored = await r.hGetAll(key);
+    if (!stored.leaseToken || !this.matchLeaseFence(stored as { leaseToken: string; fenceToken: string }, leaseToken)) {
       throw new LeaseFenceConflictError(
-        `Invalid or expired lease token for job '${jobId}'. Stored lease token does not match.`
+        `Invalid or expired lease token for job '${jobId}'. Stored lease token does not match.`,
       );
     }
+    return { r, key, stored };
+  }
 
-    this.leases.delete(leaseKey);
-
-    const inflightKey = this.getInflightKey(scope.projectId, stored.queueId);
-    this.inflightSets.get(inflightKey)?.delete(jobId);
+  async ack(scope: TenantScope, jobId: string, leaseToken: string): Promise<void> {
+    const { r, key, stored } = await this.requireLease(scope, jobId, leaseToken);
+    await r.del(key);
+    await r.sRem(this.inflightKey(scope.projectId, stored.queueId!), jobId);
   }
 
   async nack(
     scope: TenantScope,
     jobId: string,
     leaseToken: string,
-    disposition: NackDisposition
+    disposition: NackDisposition,
   ): Promise<void> {
-    const leaseKey = this.getLeaseKey(scope.projectId, jobId);
-    const stored = this.leases.get(leaseKey);
-
-    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
-      throw new LeaseFenceConflictError(
-        `Invalid or expired lease token for job '${jobId}' on nack.`
-      );
-    }
-
-    this.leases.delete(leaseKey);
-    const inflightKey = this.getInflightKey(scope.projectId, stored.queueId);
-    this.inflightSets.get(inflightKey)?.delete(jobId);
+    const { r, key, stored } = await this.requireLease(scope, jobId, leaseToken);
+    const queueId = stored.queueId!;
+    await r.del(key);
+    await r.sRem(this.inflightKey(scope.projectId, queueId), jobId);
 
     if (disposition.type === 'requeue') {
       const now = this.now();
       const targetTime = disposition.availableAt ?? now;
+      const member = JSON.stringify({ jobId, priority: 0, runAt: targetTime.toISOString() });
       if (targetTime.getTime() > now.getTime()) {
-        const delayedKey = this.getDelayedKey(scope.projectId, stored.queueId);
-        if (!this.delayedZsets.has(delayedKey)) {
-          this.delayedZsets.set(delayedKey, new Map());
-        }
-        this.delayedZsets.get(delayedKey)!.set(jobId, {
-          jobId,
-          priority: 0,
-          runAt: targetTime,
+        await r.zAdd(this.delayedKey(scope.projectId, queueId), {
+          score: targetTime.getTime(),
+          value: member,
         });
       } else {
-        const readyKey = this.getReadyKey(scope.projectId, stored.queueId);
-        if (!this.readyZsets.has(readyKey)) {
-          this.readyZsets.set(readyKey, new Map());
-        }
-        this.readyZsets.get(readyKey)!.set(jobId, {
-          jobId,
-          priority: 0,
-          runAt: targetTime,
+        await r.zAdd(this.readyKey(scope.projectId, queueId), {
+          score: readyScore(0, targetTime),
+          value: member,
         });
       }
     }
@@ -254,67 +219,39 @@ export class InMemoryRedisQueuePort implements QueuePort {
     scope: TenantScope,
     jobId: string,
     leaseToken: string,
-    visibilityTimeoutSeconds: number
+    visibilityTimeoutSeconds: number,
   ): Promise<{ visibilityDeadline: Date }> {
-    const leaseKey = this.getLeaseKey(scope.projectId, jobId);
-    const stored = this.leases.get(leaseKey);
-
-    if (!stored || !this.matchLeaseFence(stored, leaseToken)) {
-      throw new LeaseFenceConflictError(
-        `Invalid or expired lease token for job '${jobId}' on heartbeat extend.`
-      );
-    }
-
-    const now = this.now();
-    const newDeadline = new Date(now.getTime() + visibilityTimeoutSeconds * 1000);
-    stored.visibilityDeadline = newDeadline;
-
+    const { r, key } = await this.requireLease(scope, jobId, leaseToken);
+    const newDeadline = new Date(this.now().getTime() + visibilityTimeoutSeconds * 1000);
+    await r.hSet(key, { visibilityDeadline: newDeadline.toISOString() });
     return { visibilityDeadline: newDeadline };
   }
 
   async remove(scope: TenantScope, queueId: string, jobId: string): Promise<void> {
-    const readyKey = this.getReadyKey(scope.projectId, queueId);
-    this.readyZsets.get(readyKey)?.delete(jobId);
-
-    const delayedKey = this.getDelayedKey(scope.projectId, queueId);
-    this.delayedZsets.get(delayedKey)?.delete(jobId);
-
-    const inflightKey = this.getInflightKey(scope.projectId, queueId);
-    this.inflightSets.get(inflightKey)?.delete(jobId);
-
-    const leaseKey = this.getLeaseKey(scope.projectId, jobId);
-    this.leases.delete(leaseKey);
+    const r = await this.redis();
+    // Members are JSON; scan both sets for matching jobId
+    for (const key of [this.readyKey(scope.projectId, queueId), this.delayedKey(scope.projectId, queueId)]) {
+      const members = await r.zRange(key, 0, -1);
+      for (const m of members) {
+        try {
+          const parsed = JSON.parse(m) as { jobId: string };
+          if (parsed.jobId === jobId) await r.zRem(key, m);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    await r.sRem(this.inflightKey(scope.projectId, queueId), jobId);
+    await r.del(this.leaseKey(scope.projectId, jobId));
   }
 
   async pause(scope: TenantScope, queueId: string): Promise<void> {
-    this.pausedQueues.add(`${scope.projectId}:${queueId}`);
+    const r = await this.redis();
+    await r.set(this.pausedKey(scope.projectId, queueId), '1');
   }
 
   async resume(scope: TenantScope, queueId: string): Promise<void> {
-    this.pausedQueues.delete(`${scope.projectId}:${queueId}`);
-  }
-
-  // Inspection helpers for testing & reconciliation
-  isReady(projectId: string, queueId: string, jobId: string): boolean {
-    const readyKey = this.getReadyKey(projectId, queueId);
-    return this.readyZsets.get(readyKey)?.has(jobId) ?? false;
-  }
-
-  isDelayed(projectId: string, queueId: string, jobId: string): boolean {
-    const delayedKey = this.getDelayedKey(projectId, queueId);
-    return this.delayedZsets.get(delayedKey)?.has(jobId) ?? false;
-  }
-
-  getLease(projectId: string, jobId: string): StoredLease | undefined {
-    return this.leases.get(this.getLeaseKey(projectId, jobId));
-  }
-
-  clear(): void {
-    this.readyZsets.clear();
-    this.delayedZsets.clear();
-    this.leases.clear();
-    this.inflightSets.clear();
-    this.jobFenceCounters.clear();
-    this.pausedQueues.clear();
+    const r = await this.redis();
+    await r.del(this.pausedKey(scope.projectId, queueId));
   }
 }

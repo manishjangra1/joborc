@@ -512,7 +512,10 @@ describe('Worker Runtime — Domain and Application Tests', () => {
         leaseSecret: LEASE_SECRET,
       });
 
-      const listRes = await listWorkersQuery.execute({ projectId: PROJECT_ID });
+      const listRes = await listWorkersQuery.execute({
+        organizationId: ORG_ID,
+        projectId: PROJECT_ID,
+      });
       assert.equal(listRes.workers.length, 1);
       assert.equal(listRes.workers[0]!.workerId, 'worker-presence-1');
       assert.equal(listRes.workers[0]!.activeJobCount, 1);

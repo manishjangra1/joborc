@@ -121,6 +121,9 @@
   --jobinn-shadow-dropdown: var(--jobinn-shadow-2);
   --jobinn-shadow-modal: var(--jobinn-shadow-3);
 
+  /* Backdrop / Overlay */
+  --jobinn-color-backdrop: rgba(0, 0, 0, 0.7);
+
   /* Typography */
   --jobinn-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --jobinn-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

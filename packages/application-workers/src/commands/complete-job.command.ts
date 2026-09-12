@@ -157,7 +157,11 @@ export class CompleteJobWorkerUseCase {
       await this.concurrencyPort.release(projectId, updated.queueId, 1);
 
       // 10. Update worker presence
-      const presence = await this.presenceRepo.findByWorkerId(projectId, token.claims.workerId);
+      const presence = await this.presenceRepo.findByWorkerId(
+        organizationId,
+        projectId,
+        token.claims.workerId,
+      );
       if (presence) {
         presence.jobFinished();
         await this.presenceRepo.save(presence, 60);

@@ -81,8 +81,16 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
       console.log(`[jobinn-api] HTTP Server listening on http://0.0.0.0:${port}`);
     });
 
+    const outboxRelayIntervalMs = Number.parseInt(env['OUTBOX_RELAY_INTERVAL_MS'] ?? '1000', 10);
+    const outboxRelayTimer = setInterval(() => {
+      void container.jobs.outboxRelay.tick().catch((err) => {
+        console.error('[jobinn-api] JobsOutboxRelay tick error:', err);
+      });
+    }, Number.isNaN(outboxRelayIntervalMs) ? 1000 : outboxRelayIntervalMs);
+
     const shutdown = () => {
       console.log('[jobinn-api] Received termination signal. Closing server...');
+      clearInterval(outboxRelayTimer);
       server.close(() => {
         console.log('[jobinn-api] HTTP Server closed cleanly.');
         process.exit(0);

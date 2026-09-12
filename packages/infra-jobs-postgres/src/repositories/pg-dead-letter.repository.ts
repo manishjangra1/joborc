@@ -1,8 +1,7 @@
 /**
- * @jobinn/infra-jobs-postgres — Dead Letter Repository
- * Strictly per /docs/04-backend/queue-service/repositories.md §10.5 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.5
+ * @jobinn/infra-jobs-postgres — Postgres Dead Letter Repository
  */
-
+import type { Pool } from 'pg';
 import {
   DeadLetterRepository,
   TenantRef,
@@ -11,81 +10,138 @@ import {
   CursorPage,
   UnitOfWork,
 } from '@jobinn/application-jobs';
+import { query, resolveQueryClient } from './pg-client.js';
 
-export class InMemoryDeadLetterRepository implements DeadLetterRepository {
-  private deadLetters: Map<string, DeadLetterRecord> = new Map();
+interface DeadLetterRow {
+  id: string;
+  organization_id: string;
+  project_id: string;
+  job_id: string;
+  queue_id: string;
+  reason_code: string;
+  reason_detail: string | null;
+  last_attempt_id: string | null;
+  dead_lettered_at: Date;
+  redriven_at: Date | null;
+  created_at: Date;
+}
 
-  async insert(row: NewDeadLetterRecord, _uow?: UnitOfWork): Promise<DeadLetterRecord> {
-    // Unique on job_id
-    for (const dl of this.deadLetters.values()) {
-      if (dl.jobId === row.jobId) {
-        // Overwrite or update
-        const record: DeadLetterRecord = { ...row };
-        this.deadLetters.set(dl.id, record);
-        return { ...record };
-      }
-    }
+function mapDeadLetterRow(row: DeadLetterRow): DeadLetterRecord {
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    projectId: row.project_id,
+    jobId: row.job_id,
+    queueId: row.queue_id,
+    reasonCode: row.reason_code,
+    reasonDetail: row.reason_detail,
+    lastAttemptId: row.last_attempt_id,
+    deadLetteredAt: new Date(row.dead_lettered_at),
+    redrivenAt: row.redriven_at ? new Date(row.redriven_at) : null,
+    createdAt: new Date(row.created_at),
+  };
+}
 
-    const record: DeadLetterRecord = { ...row };
-    this.deadLetters.set(record.id, record);
-    return { ...record };
+export class PgDeadLetterRepository implements DeadLetterRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async insert(row: NewDeadLetterRecord, uow?: UnitOfWork): Promise<DeadLetterRecord> {
+    const client = resolveQueryClient(this.pool, uow);
+    const result = await query<DeadLetterRow>(
+      client,
+      `
+        INSERT INTO jobs.dead_letter_jobs (
+          id, organization_id, project_id, job_id, queue_id,
+          reason_code, reason_detail, last_attempt_id,
+          dead_lettered_at, redriven_at, created_at
+        ) VALUES (
+          $1, $2, $3, $4, $5,
+          $6, $7, $8,
+          $9, $10, $11
+        )
+        ON CONFLICT (job_id) DO UPDATE SET
+          organization_id = EXCLUDED.organization_id,
+          project_id = EXCLUDED.project_id,
+          queue_id = EXCLUDED.queue_id,
+          reason_code = EXCLUDED.reason_code,
+          reason_detail = EXCLUDED.reason_detail,
+          last_attempt_id = EXCLUDED.last_attempt_id,
+          dead_lettered_at = EXCLUDED.dead_lettered_at,
+          redriven_at = EXCLUDED.redriven_at,
+          created_at = EXCLUDED.created_at
+        RETURNING *
+      `,
+      [
+        row.id,
+        row.organizationId,
+        row.projectId,
+        row.jobId,
+        row.queueId,
+        row.reasonCode,
+        row.reasonDetail ?? null,
+        row.lastAttemptId ?? null,
+        row.deadLetteredAt,
+        row.redrivenAt ?? null,
+        row.createdAt,
+      ],
+    );
+    return mapDeadLetterRow(result.rows[0]!);
   }
 
   async getByJobId(tenant: TenantRef, jobId: string): Promise<DeadLetterRecord | null> {
-    for (const dl of this.deadLetters.values()) {
-      if (
-        dl.organizationId === tenant.organizationId &&
-        dl.projectId === tenant.projectId &&
-        dl.jobId === jobId
-      ) {
-        return { ...dl };
-      }
+    const result = await query<DeadLetterRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.dead_letter_jobs
+        WHERE job_id = $1
+          AND organization_id = $2
+          AND project_id = $3
+      `,
+      [jobId, tenant.organizationId, tenant.projectId],
+    );
+    if (result.rows.length === 0) {
+      return null;
     }
-    return null;
+    return mapDeadLetterRow(result.rows[0]!);
   }
 
   async list(
     tenant: TenantRef,
     cursor?: { deadLetteredAt: Date; id: string } | null,
-    limit = 50
+    limit = 50,
   ): Promise<CursorPage<DeadLetterRecord>> {
-    const matched: DeadLetterRecord[] = [];
-    for (const dl of this.deadLetters.values()) {
-      if (
-        dl.organizationId === tenant.organizationId &&
-        dl.projectId === tenant.projectId &&
-        dl.redrivenAt === null
-      ) {
-        matched.push({ ...dl });
-      }
-    }
+    const conditions = [
+      'organization_id = $1',
+      'project_id = $2',
+      'redriven_at IS NULL',
+    ];
+    const params: unknown[] = [tenant.organizationId, tenant.projectId];
+    let idx = 3;
 
-    // Sort by dead_lettered_at DESC, id DESC
-    matched.sort((a, b) => {
-      const timeDiff = b.deadLetteredAt.getTime() - a.deadLetteredAt.getTime();
-      if (timeDiff !== 0) return timeDiff;
-      return b.id.localeCompare(a.id);
-    });
-
-    let startIndex = 0;
     if (cursor) {
-      const cursorTime = cursor.deadLetteredAt.getTime();
-      const cursorId = cursor.id;
-      const idx = matched.findIndex((d) => {
-        const dTime = d.deadLetteredAt.getTime();
-        return dTime < cursorTime || (dTime === cursorTime && d.id.localeCompare(cursorId) < 0);
-      });
-      if (idx !== -1) {
-        startIndex = idx;
-      } else {
-        startIndex = matched.length;
-      }
+      conditions.push(
+        `(dead_lettered_at < $${idx} OR (dead_lettered_at = $${idx} AND id < $${idx + 1}))`,
+      );
+      params.push(cursor.deadLetteredAt, cursor.id);
+      idx += 2;
     }
 
-    const page = matched.slice(startIndex, startIndex + limit);
+    params.push(limit + 1);
+    const sql = `
+      SELECT * FROM jobs.dead_letter_jobs
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY dead_lettered_at DESC, id DESC
+      LIMIT $${idx}
+    `;
+
+    const result = await query<DeadLetterRow>(this.pool, sql, params);
+    const hasMore = result.rows.length > limit;
+    const pageRows = hasMore ? result.rows.slice(0, limit) : result.rows;
+    const data = pageRows.map(mapDeadLetterRow);
+
     let nextCursor: string | null = null;
-    if (startIndex + limit < matched.length && page.length > 0) {
-      const lastItem = page[page.length - 1]!;
+    if (hasMore && data.length > 0) {
+      const lastItem = data[data.length - 1]!;
       const rawCursor = JSON.stringify({
         c: lastItem.deadLetteredAt.toISOString(),
         i: lastItem.id,
@@ -93,26 +149,26 @@ export class InMemoryDeadLetterRepository implements DeadLetterRepository {
       nextCursor = Buffer.from(rawCursor).toString('base64url');
     }
 
-    return {
-      data: page,
-      nextCursor,
-    };
+    return { data, nextCursor };
   }
 
   async markRedriven(
     tenant: TenantRef,
     jobId: string,
     redrivenAt: Date,
-    _uow?: UnitOfWork
+    uow?: UnitOfWork,
   ): Promise<void> {
-    const dl = await this.getByJobId(tenant, jobId);
-    if (dl) {
-      dl.redrivenAt = redrivenAt;
-      this.deadLetters.set(dl.id, dl);
-    }
-  }
-
-  clear(): void {
-    this.deadLetters.clear();
+    const client = resolveQueryClient(this.pool, uow);
+    await query(
+      client,
+      `
+        UPDATE jobs.dead_letter_jobs
+        SET redriven_at = $4
+        WHERE job_id = $1
+          AND organization_id = $2
+          AND project_id = $3
+      `,
+      [jobId, tenant.organizationId, tenant.projectId, redrivenAt],
+    );
   }
 }

@@ -21,6 +21,7 @@ import { IdempotencyRepository } from '../ports/idempotency-repository.port.js';
 import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
 import { IdGeneratorPort } from '../ports/id-generator.port.js';
 import { ClockPort } from '../ports/clock.port.js';
+import { QueuePort } from '../ports/queue-port.js';
 
 export interface EnqueueJobInput {
   organizationId: string;
@@ -54,7 +55,8 @@ export class EnqueueJobUseCase {
     private blobStore?: BlobStorePort,
     private inlineThresholdBytes = 32768, // 32 KiB
     private maxPayloadBytes = 262144, // 256 KiB
-    private entitlementAuthorizer?: (organizationId: string) => Promise<void>
+    private entitlementAuthorizer?: (organizationId: string) => Promise<void>,
+    private queuePort?: QueuePort,
   ) {}
 
   async execute(input: EnqueueJobInput): Promise<EnqueueJobResult> {
@@ -159,29 +161,14 @@ export class EnqueueJobUseCase {
     await uow.begin();
 
     try {
-      // 1. Reserve or check Idempotency Key
-      const idempotencyResult = await this.idempotencyRepo.tryInsert(
-        {
-          id: this.idGenerator.generate(),
-          organizationId: tenant.organizationId,
-          projectId: tenant.projectId,
-          key: input.idempotencyKey,
-          jobId,
-          requestHash: requestFingerprint,
-          createdAt: now,
-          expiresAt: new Date(now.getTime() + 86400 * 1000 * 30), // 30 days
-        },
-        uow
-      );
-
-      if (idempotencyResult.type === 'conflict') {
-        const existing = idempotencyResult.existingRecord;
-        if (existing.requestHash && existing.requestHash !== requestFingerprint) {
+      // 1. Fast-path idempotent replay (must run before job insert — FK on idempotency_keys.job_id)
+      const existingIdem = await this.idempotencyRepo.get(tenant, input.idempotencyKey, uow);
+      if (existingIdem) {
+        if (existingIdem.requestHash && existingIdem.requestHash !== requestFingerprint) {
           throw new IdempotencyConflictError(input.idempotencyKey);
         }
 
-        // Replay original job
-        const existingJob = await this.jobRepo.get(tenant, existing.jobId);
+        const existingJob = await this.jobRepo.get(tenant, existingIdem.jobId);
         await uow.rollback();
 
         if (!existingJob) {
@@ -280,7 +267,7 @@ export class EnqueueJobUseCase {
         maxAllowedPayloadBytes: this.maxPayloadBytes,
       });
 
-      // 4. Insert into JobRepository in TX
+      // 4. Insert job first (idempotency_keys.job_id FK requires jobs row)
       const inserted = await this.jobRepo.insert(
         {
           id: jobAggregate.id,
@@ -316,7 +303,66 @@ export class EnqueueJobUseCase {
         uow
       );
 
-      // 5. Append Outbox Message (same TX)
+      // 5. Reserve idempotency key after job insert (unique race → replay winner)
+      const idempotencyResult = await this.idempotencyRepo.tryInsert(
+        {
+          id: this.idGenerator.generate(),
+          organizationId: tenant.organizationId,
+          projectId: tenant.projectId,
+          key: input.idempotencyKey,
+          jobId: inserted.id,
+          requestHash: requestFingerprint,
+          createdAt: now,
+          expiresAt: new Date(now.getTime() + 86400 * 1000 * 30), // 30 days
+        },
+        uow
+      );
+
+      if (idempotencyResult.type === 'conflict') {
+        const existing = idempotencyResult.existingRecord;
+        if (existing.requestHash && existing.requestHash !== requestFingerprint) {
+          throw new IdempotencyConflictError(input.idempotencyKey);
+        }
+        await uow.rollback();
+        const existingJob = await this.jobRepo.get(tenant, existing.jobId);
+        if (!existingJob) {
+          throw new ValidationError('Previous idempotent job was not found', 'JOBINN-NOT_FOUND-JOB');
+        }
+        const existingQueue = await this.queueRepo.getById(tenant, existingJob.queueId);
+        return {
+          job: {
+            id: existingJob.id,
+            projectId: existingJob.projectId,
+            queue: existingQueue?.name ?? 'default',
+            queueId: existingJob.queueId,
+            jobType: existingJob.jobType,
+            status: existingJob.status,
+            priority: existingJob.priority,
+            runAt: existingJob.runAt.toISOString(),
+            attemptCount: existingJob.attemptCount,
+            maxAttempts: existingJob.maxAttempts,
+            payload: existingJob.payloadStorage === 'inline' ? existingJob.payloadInline : undefined,
+            payloadStorage: existingJob.payloadStorage,
+            payloadBytes: existingJob.payloadBytes,
+            payloadSha256: existingJob.payloadSha256,
+            timeoutSeconds: existingJob.timeoutSeconds,
+            lockedByWorkerId: existingJob.lockedByWorkerId,
+            lockFencedAt: existingJob.lockFencedAt?.toISOString() ?? null,
+            lastErrorCode: existingJob.lastErrorCode,
+            lastErrorMessage: existingJob.lastErrorMessage,
+            scheduledJobId: existingJob.scheduledJobId,
+            traceparent: existingJob.traceparent,
+            version: existingJob.version,
+            createdAt: existingJob.createdAt.toISOString(),
+            updatedAt: existingJob.updatedAt.toISOString(),
+            startedAt: existingJob.startedAt?.toISOString() ?? null,
+            finishedAt: existingJob.finishedAt?.toISOString() ?? null,
+          },
+          isReplayed: true,
+        };
+      }
+
+      // 6. Append Outbox Message (same TX)
       const event: JobEnqueuedEvent = {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_ENQUEUED,
@@ -348,10 +394,10 @@ export class EnqueueJobUseCase {
 
       await uow.outbox.append(event);
 
-      // 6. Commit single database transaction
+      // 7. Commit single database transaction
       await uow.commit();
 
-      return {
+      const result: EnqueueJobResult = {
         job: {
           id: inserted.id,
           projectId: inserted.projectId,
@@ -382,6 +428,24 @@ export class EnqueueJobUseCase {
         },
         isReplayed: false,
       };
+
+      // 8. Project after commit (outbox relay recovers on failure — do not rollback)
+      if (this.queuePort) {
+        try {
+          await this.queuePort.projectReady({
+            organizationId: tenant.organizationId,
+            projectId: tenant.projectId,
+            queueId: queue.id,
+            jobId: inserted.id,
+            priority: inserted.priority,
+            runAt: inserted.runAt,
+          });
+        } catch {
+          // Durable job remains; relay will project.
+        }
+      }
+
+      return result;
     } catch (err) {
       await uow.rollback();
       throw err;
