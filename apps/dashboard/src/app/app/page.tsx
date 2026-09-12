@@ -6,7 +6,6 @@ import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { jobsApi, queuesApi, workersApi, schedulesApi, metricsApi, ApiError } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import {
@@ -71,14 +70,19 @@ export default function OverviewPage() {
 
   if (tenantLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
+      <div className="space-y-5">
+        <div className="flex items-center justify-between pb-4 border-b border-border/80">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-6 w-36" />
+          </div>
+          <Skeleton className="h-8 w-24" />
         </div>
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <Skeleton className="h-64 rounded-lg lg:col-span-8" />
+          <Skeleton className="h-64 rounded-lg lg:col-span-4" />
+        </div>
       </div>
     );
   }
@@ -104,14 +108,19 @@ export default function OverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
+      <div className="space-y-5">
+        <div className="flex items-center justify-between pb-4 border-b border-border/80">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-6 w-36" />
+          </div>
+          <Skeleton className="h-8 w-24" />
         </div>
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <Skeleton className="h-64 rounded-lg lg:col-span-8" />
+          <Skeleton className="h-64 rounded-lg lg:col-span-4" />
+        </div>
       </div>
     );
   }
@@ -122,14 +131,12 @@ export default function OverviewPage() {
         ? firstError.userMessage
         : errorMessage(firstError);
     return (
-      <Card>
-        <CardContent className="space-y-3 py-10 text-center">
-          <p className="text-sm font-medium text-danger">{message}</p>
-          <Button variant="outline" size="sm" onClick={refetchAll}>
-            Retry
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="rounded-lg border border-danger/30 bg-danger/5 p-6 text-center space-y-3">
+        <p className="text-sm font-medium text-danger">{message}</p>
+        <Button variant="outline" size="sm" onClick={refetchAll}>
+          Retry
+        </Button>
+      </div>
     );
   }
 
