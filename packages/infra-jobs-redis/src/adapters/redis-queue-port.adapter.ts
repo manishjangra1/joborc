@@ -23,6 +23,18 @@ function readyScore(priority: number, runAt: Date): number {
   return -priority * 1e15 + runAt.getTime();
 }
 
+function extractJobId(member: string): string {
+  if (member.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(member) as { jobId?: string };
+      if (parsed.jobId) return parsed.jobId;
+    } catch {
+      return member;
+    }
+  }
+  return member;
+}
+
 export class RedisQueuePort implements QueuePort {
   private client: RedisClientType | null = null;
 
@@ -80,21 +92,39 @@ export class RedisQueuePort implements QueuePort {
   async projectReady(projection: JobReadyProjection): Promise<void> {
     const r = await this.redis();
     const now = this.now();
-    const member = JSON.stringify({
-      jobId: projection.jobId,
-      priority: projection.priority,
-      runAt: projection.runAt.toISOString(),
-    });
+    const delayedKey = this.delayedKey(projection.projectId, projection.queueId);
+    const readyKey = this.readyKey(projection.projectId, projection.queueId);
+    const inflightKey = this.inflightKey(projection.projectId, projection.queueId);
+    const leaseKey = this.leaseKey(projection.projectId, projection.jobId);
+    const jobId = projection.jobId;
+
+    // Guard: If job is currently in-flight or has an active lease, never re-project into ready/delayed
+    const isInflight = await r.sIsMember(inflightKey, jobId);
+    const hasLease = await r.exists(leaseKey);
+    if (isInflight || hasLease > 0) {
+      return;
+    }
+
+    // Clean up any existing member for this jobId across ready/delayed to ensure idempotency
+    for (const key of [readyKey, delayedKey]) {
+      await r.zRem(key, jobId);
+      const members = await r.zRange(key, 0, -1);
+      for (const m of members) {
+        if (extractJobId(m) === jobId) {
+          await r.zRem(key, m);
+        }
+      }
+    }
 
     if (projection.runAt.getTime() > now.getTime()) {
-      await r.zAdd(this.delayedKey(projection.projectId, projection.queueId), {
+      await r.zAdd(delayedKey, {
         score: projection.runAt.getTime(),
-        value: member,
+        value: jobId,
       });
     } else {
-      await r.zAdd(this.readyKey(projection.projectId, projection.queueId), {
+      await r.zAdd(readyKey, {
         score: readyScore(projection.priority, projection.runAt),
-        value: member,
+        value: jobId,
       });
     }
   }
@@ -112,11 +142,11 @@ export class RedisQueuePort implements QueuePort {
     // Promote matured delayed jobs
     const due = await r.zRangeByScore(delayedKey, 0, now.getTime());
     for (const member of due) {
-      const parsed = JSON.parse(member) as { jobId: string; priority: number; runAt: string };
+      const jobId = extractJobId(member);
       await r.zRem(delayedKey, member);
       await r.zAdd(readyKey, {
-        score: readyScore(parsed.priority, new Date(parsed.runAt)),
-        value: member,
+        score: readyScore(0, now),
+        value: jobId,
       });
     }
 
@@ -128,19 +158,19 @@ export class RedisQueuePort implements QueuePort {
     for (const member of members) {
       const removed = await r.zRem(readyKey, member);
       if (removed === 0) continue;
-      const parsed = JSON.parse(member) as { jobId: string; priority: number; runAt: string };
-      const fence = await r.incr(this.fenceKey(req.scope.projectId, parsed.jobId));
-      const leaseToken = `lease_${parsed.jobId}_f${fence}_${now.getTime()}`;
-      await r.hSet(this.leaseKey(req.scope.projectId, parsed.jobId), {
+      const jobId = extractJobId(member);
+      const fence = await r.incr(this.fenceKey(req.scope.projectId, jobId));
+      const leaseToken = `lease_${jobId}_f${fence}_${now.getTime()}`;
+      await r.hSet(this.leaseKey(req.scope.projectId, jobId), {
         workerId: req.workerId,
         leaseToken,
         fenceToken: String(fence),
         visibilityDeadline: deadline.toISOString(),
         queueId: req.queueId,
       });
-      await r.sAdd(inflight, parsed.jobId);
+      await r.sAdd(inflight, jobId);
       leased.push({
-        jobId: parsed.jobId,
+        jobId,
         queueId: req.queueId,
         workerId: req.workerId,
         leaseToken,
@@ -200,16 +230,15 @@ export class RedisQueuePort implements QueuePort {
     if (disposition.type === 'requeue') {
       const now = this.now();
       const targetTime = disposition.availableAt ?? now;
-      const member = JSON.stringify({ jobId, priority: 0, runAt: targetTime.toISOString() });
       if (targetTime.getTime() > now.getTime()) {
         await r.zAdd(this.delayedKey(scope.projectId, queueId), {
           score: targetTime.getTime(),
-          value: member,
+          value: jobId,
         });
       } else {
         await r.zAdd(this.readyKey(scope.projectId, queueId), {
           score: readyScore(0, targetTime),
-          value: member,
+          value: jobId,
         });
       }
     }
@@ -229,15 +258,12 @@ export class RedisQueuePort implements QueuePort {
 
   async remove(scope: TenantScope, queueId: string, jobId: string): Promise<void> {
     const r = await this.redis();
-    // Members are JSON; scan both sets for matching jobId
     for (const key of [this.readyKey(scope.projectId, queueId), this.delayedKey(scope.projectId, queueId)]) {
+      await r.zRem(key, jobId);
       const members = await r.zRange(key, 0, -1);
       for (const m of members) {
-        try {
-          const parsed = JSON.parse(m) as { jobId: string };
-          if (parsed.jobId === jobId) await r.zRem(key, m);
-        } catch {
-          /* ignore */
+        if (extractJobId(m) === jobId) {
+          await r.zRem(key, m);
         }
       }
     }

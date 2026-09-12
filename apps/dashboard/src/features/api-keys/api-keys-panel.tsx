@@ -68,7 +68,16 @@ export function ApiKeysPanel() {
         ...tenant,
         data: {
           name: name.trim() || `API Key (${new Date().toISOString().slice(0, 10)})`,
-          scopes: ['jobs:enqueue', 'jobs:read', 'queues:read'],
+          scopes: [
+            'jobs:enqueue',
+            'jobs:read',
+            'jobs:cancel',
+            'jobs:retry',
+            'queues:read',
+            'workers:run',
+            'schedules:read',
+            'schedules:write',
+          ],
         },
       });
     },

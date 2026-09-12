@@ -6,6 +6,7 @@ import * as path from 'node:path';
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { writeProjectConfig } from '../config/profiles.js';
+import { ArgvError } from '../errors/cli-error.js';
 
 export const initCommand: CommandModule = {
   name: 'init',

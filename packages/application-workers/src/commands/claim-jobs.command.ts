@@ -126,8 +126,14 @@ export class ClaimJobsUseCase {
         }
 
         const job = Job.reconstitute(existingRecord);
-        if (job.status === 'succeeded' || job.status === 'cancelled') {
-          await this.queuePort.remove(tenant, queue.id, leased.jobId);
+        if (job.status !== 'queued' && job.status !== 'retrying') {
+          if (
+            job.status === 'succeeded' ||
+            job.status === 'cancelled' ||
+            job.status === 'failed'
+          ) {
+            await this.queuePort.remove(tenant, queue.id, leased.jobId);
+          }
           await this.concurrencyPort.release(projectId, queue.id, 1);
           continue;
         }
@@ -228,8 +234,6 @@ export class ClaimJobsUseCase {
           console.error('ClaimJobsUseCase error:', err);
           await uow.rollback();
           await this.concurrencyPort.release(projectId, queue.id, 1);
-          // Drop lease in redis so it's not held on CAS failure
-          await this.queuePort.remove(tenant, queue.id, leased.jobId);
           continue;
         }
       }

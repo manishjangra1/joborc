@@ -34,8 +34,10 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
 
   if (
     rawCode === 'JOBINN-WORKER-LEASE_INVALID' ||
+    rawCode === 'JOBINN-WORKER-LEASE_FENCE' ||
     rawCode === 'JOBINN-WORKER-LEASE_FENCE_CONFLICT' ||
-    rawCode === 'JOBINN-WORKER-CONFLICT'
+    rawCode === 'JOBINN-WORKER-CONFLICT' ||
+    rawCode?.startsWith('JOBINN-WORKER-LEASE_')
   ) {
     return {
       type: 'https://jobinn.dev/errors/conflict',
