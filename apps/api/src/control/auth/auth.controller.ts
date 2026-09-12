@@ -8,6 +8,8 @@ import {
   ChangePasswordCommand,
   GetCurrentUserQuery,
   ListSessionsQuery,
+  OAuthLoginCommand,
+  OAuthLoginRequestDto,
 } from '@jobinn/application-identity';
 import {
   SignupRequestDto,
@@ -35,7 +37,8 @@ export class AuthController {
     private readonly revokeAllSessionsCmd: RevokeAllSessionsCommand,
     private readonly changePasswordCmd: ChangePasswordCommand,
     private readonly meQuery: GetCurrentUserQuery,
-    private readonly listSessionsQuery: ListSessionsQuery
+    private readonly listSessionsQuery: ListSessionsQuery,
+    private readonly oauthLoginCmd?: OAuthLoginCommand
   ) {}
 
   async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
@@ -44,6 +47,15 @@ export class AuthController {
 
   async login(body: LoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
     return this.loginCmd.execute(body, meta);
+  }
+
+  async oauthLogin(body: OAuthLoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
+    if (!this.oauthLoginCmd) {
+      const err = new Error('OAuth login command is not configured');
+      (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.oauthLoginCmd.execute(body, meta);
   }
 
   async requestMagicLink(body: MagicLinkRequestDto, baseUrl?: string): Promise<{ success: boolean }> {

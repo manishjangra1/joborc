@@ -1,0 +1,104 @@
+import { generateUuidV7 } from '@jobinn/domain-identity';
+import {
+  UserRepository,
+  SessionRepository,
+  OutboxPort,
+  Clock,
+} from '../../ports/index.js';
+import {
+  LoginResponseDto,
+  IDENTITY_EVENT_TYPES,
+} from '@jobinn/contracts-identity';
+import { createHash, randomBytes } from 'node:crypto';
+
+export interface OAuthLoginRequestDto {
+  email: string;
+  name?: string;
+  provider: string;
+}
+
+export class OAuthLoginCommand {
+  constructor(
+    private readonly userRepo: UserRepository,
+    private readonly sessionRepo: SessionRepository,
+    private readonly outbox: OutboxPort,
+    private readonly clock: Clock,
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
+  ) {}
+
+  async execute(
+    dto: OAuthLoginRequestDto,
+    meta?: { userAgent?: string; ipInet?: string }
+  ): Promise<LoginResponseDto> {
+    const email = dto.email.trim().toLowerCase();
+    let user = await this.userRepo.findActiveByEmail(email);
+
+    if (!user) {
+      const userId = generateUuidV7();
+      user = await this.userRepo.create({
+        id: userId,
+        email,
+        name: dto.name ?? null,
+        passwordHash: null,
+      });
+
+      await this.outbox.append({
+        id: generateUuidV7(),
+        type: IDENTITY_EVENT_TYPES.USER_CREATED,
+        specversion: '1.0',
+        source: 'jobinn/identity',
+        time: this.clock.now().toISOString(),
+        subject: user.id,
+        datacontenttype: 'application/json',
+        data: {
+          userId: user.id,
+          email: user.email,
+          name: user.name,
+          provider: dto.provider,
+        },
+        jobinn: {},
+      });
+    }
+
+    const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
+    const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
+    const sessionId = generateUuidV7();
+    const expiresAt = new Date(this.clock.now().getTime() + this.sessionTtlSeconds * 1000);
+
+    await this.sessionRepo.create({
+      id: sessionId,
+      userId: user.id,
+      tokenHash,
+      expiresAt,
+      userAgent: meta?.userAgent ?? null,
+      ipInet: meta?.ipInet ?? null,
+    });
+
+    await this.outbox.append({
+      id: generateUuidV7(),
+      type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
+      specversion: '1.0',
+      source: 'jobinn/identity',
+      time: this.clock.now().toISOString(),
+      subject: user.id,
+      datacontenttype: 'application/json',
+      data: {
+        userId: user.id,
+        sessionId,
+        email: user.email,
+        method: `oauth_${dto.provider}`,
+      },
+      jobinn: {},
+    });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name ?? undefined,
+      },
+      sessionToken: rawSecret,
+      expiresAt: expiresAt.toISOString(),
+    };
+  }
+}

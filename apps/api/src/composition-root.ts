@@ -29,6 +29,7 @@ import {
 import {
   SignupUserCommand,
   LoginWithPasswordCommand,
+  OAuthLoginCommand,
   RequestMagicLinkCommand,
   RedeemMagicLinkCommand,
   RevokeSessionCommand,
@@ -360,6 +361,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     clock,
   );
   const loginCmd = new LoginWithPasswordCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
+  const oauthLoginCmd = new OAuthLoginCommand(userRepo, sessionRepo, outbox, clock);
   const requestMagicLinkCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
   const redeemMagicLinkCmd = new RedeemMagicLinkCommand(userRepo, sessionRepo, magicLinkRepo, outbox, clock);
   const revokeSessionCmd = new RevokeSessionCommand(sessionRepo, outbox, clock);
@@ -823,7 +825,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     revokeAllSessionsCmd,
     changePasswordCmd,
     meQuery,
-    listSessionsQuery
+    listSessionsQuery,
+    oauthLoginCmd
   );
 
   const orgsController = new OrganizationsController(

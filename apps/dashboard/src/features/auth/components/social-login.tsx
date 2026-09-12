@@ -75,8 +75,8 @@ export function SocialLogin({
     if (onProviderSelect) {
       onProviderSelect(providerId);
     } else {
-      // Default OAuth route redirect
-      window.location.href = `/api/auth/${providerId}`;
+      // Direct redirect to proxy OAuth entrypoint
+      window.location.href = `/api/proxy/auth/oauth/${providerId}`;
     }
   };
 

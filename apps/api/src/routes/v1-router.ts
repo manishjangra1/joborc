@@ -137,6 +137,21 @@ export class V1Router {
         };
       }
 
+      if (path === '/v1/auth/oauth/session' && req.method === 'POST') {
+        const res = await this.authController.oauthLogin(req.body as any, {
+          userAgent: (req.headers['user-agent'] as string) || undefined,
+          ipInet: (req.headers['x-forwarded-for'] as string) || undefined,
+        });
+        return {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+          },
+          body: res,
+        };
+      }
+
       if (path.startsWith('/v1/auth/oauth/')) {
         const parts = path.split('/');
         const provider = parts[4] || 'unknown';
