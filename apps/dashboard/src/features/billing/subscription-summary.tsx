@@ -1,11 +1,11 @@
 'use client';
 
-import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatNumber, formatDate } from '@/lib/format';
-import { Zap, Calendar, ArrowUpRight, DollarSign, CheckCircle2 } from 'lucide-react';
+import { formatDate } from '@/lib/format';
+import { CreditCard, Calendar, Zap, DollarSign, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { billingCopy } from '@/config/observe-manage';
 import type { PlanCatalogItem, AccountSubscription, AccountUsageSummary } from './types';
 
 interface SubscriptionSummaryProps {
@@ -41,89 +41,67 @@ export function SubscriptionSummary({
 
   const spendCapCents = subscription?.spendLimit?.monthlySpendCapCents;
   const spendMode = subscription?.spendLimit?.mode === 'hard_stop' ? 'Hard stop' : 'Alert only';
-  const overageEnabled = subscription?.spendLimit?.overageEnabled ?? activePlan?.allowsOverage;
 
   return (
-    <Card className="relative overflow-hidden border-border bg-surface">
-      {/* Subtle brand accent line */}
-      <div className="absolute left-0 top-0 h-full w-[3px] bg-brand" />
-
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Plan Info */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
-                Current Subscription
-              </span>
-              <Badge variant="default" className="bg-brand/10 text-brand border-brand/20 font-medium">
-                <CheckCircle2 className="mr-1 h-3 w-3" />
-                {subscription?.status === 'active' || !subscription?.status ? 'Active' : subscription.status}
-              </Badge>
-              {activePlan?.allowsOverage ? (
-                <span className="text-[11px] text-fg-muted">
-                  · Overage allowed
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-fg">{planName}</h2>
-              <span className="text-sm font-medium text-fg-secondary">{priceDisplay}</span>
-            </div>
-
-            <p className="max-w-xl text-xs text-fg-secondary">
-              {activePlan?.description ||
-                'Standard developer subscription managing execution capacity, concurrency, and workspace limits.'}
-            </p>
-          </div>
-
-          {/* Quick Details & Actions */}
-          <div className="flex flex-col gap-3 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3.5 sm:min-w-[280px]">
-            <div className="flex items-center justify-between gap-4 text-xs">
-              <span className="flex items-center gap-1.5 text-fg-muted">
-                <Calendar className="h-3.5 w-3.5 text-fg-muted" />
-                Billing cycle:
-              </span>
-              <span className="font-mono text-fg">{renewsDate}</span>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 text-xs">
-              <span className="flex items-center gap-1.5 text-fg-muted">
-                <Zap className="h-3.5 w-3.5 text-fg-muted" />
-                Resets in:
-              </span>
-              <span className="font-medium text-fg">
-                {usageSummary.daysRemaining != null
-                  ? `${usageSummary.daysRemaining} days`
-                  : '—'}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 border-t border-border pt-2 text-xs">
-              <span className="flex items-center gap-1.5 text-fg-muted">
-                <DollarSign className="h-3.5 w-3.5 text-fg-muted" />
-                Spend limit:
-              </span>
-              <span className="font-medium text-fg">
-                {spendCapCents != null ? `$${(spendCapCents / 100).toFixed(0)} (${spendMode})` : 'Uncapped'}
-              </span>
-            </div>
-
-            <div className="mt-1 flex items-center gap-2 pt-1">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={onOpenPlans}
-                className="w-full text-xs font-medium"
-              >
-                Change plan
-                <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+      {/* Plan Identity */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <CreditCard className="h-4.5 w-4.5 text-fg-secondary" />
         </div>
-      </CardContent>
-    </Card>
+
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold text-fg sm:text-base">
+              {planName} Plan
+            </h2>
+            <span className="font-mono text-xs text-fg-secondary">
+              {priceDisplay}
+            </span>
+            <Badge variant="default" className="bg-brand/10 text-brand border-brand/20 font-mono text-[10px]">
+              <CheckCircle2 className="mr-1 h-3 w-3" />
+              {subscription?.status === 'active' || !subscription?.status
+                ? billingCopy.summary.activeStatus
+                : subscription.status}
+            </Badge>
+          </div>
+
+          <p className="truncate text-xs text-fg-muted max-w-md sm:max-w-xl">
+            {activePlan?.description ||
+              'Standard developer subscription managing execution capacity, concurrency, and workspace limits.'}
+          </p>
+        </div>
+      </div>
+
+      {/* Meta & CTA */}
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t border-border/50 sm:border-0">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+          <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-fg-secondary border border-border">
+            <Calendar className="h-3 w-3 text-fg-muted" />
+            <span>Cycle: {renewsDate}</span>
+            {usageSummary.daysRemaining != null ? (
+              <span className="text-fg-muted">({usageSummary.daysRemaining}d left)</span>
+            ) : null}
+          </span>
+
+          <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-fg-secondary border border-border">
+            <DollarSign className="h-3 w-3 text-fg-muted" />
+            <span>
+              {spendCapCents != null ? `$${(spendCapCents / 100).toFixed(0)} (${spendMode})` : billingCopy.summary.uncapped}
+            </span>
+          </span>
+        </div>
+
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={onOpenPlans}
+          className="h-8 gap-1 px-3 text-xs font-medium"
+        >
+          <span>{billingCopy.actions.changePlan}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+    </div>
   );
 }

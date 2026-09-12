@@ -1,67 +1,15 @@
 'use client';
 
-import React from 'react';
+import * as React from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { formatNumber, formatDate } from '@/lib/format';
-import { AlertTriangle, Clock, Layers, ShieldAlert } from 'lucide-react';
-import type { AccountUsageSummary, QuotaMetric } from './types';
+import { AlertTriangle, Clock } from 'lucide-react';
+import { billingCopy } from '@/config/observe-manage';
+import { cn } from '@/lib/utils';
+import type { AccountUsageSummary } from './types';
 
 interface UsageQuotasProps {
   usageSummary: AccountUsageSummary;
-}
-
-type QuotaSeverity = 'normal' | 'approaching' | 'near_limit' | 'exceeded';
-
-function getQuotaStatus(used: number, included: number, unlimited?: boolean): {
-  percent: number;
-  severity: QuotaSeverity;
-  label: string;
-} {
-  if (unlimited || included <= 0) {
-    return { percent: 0, severity: 'normal', label: 'Unlimited' };
-  }
-
-  const percent = Math.min(100, Math.round((used / included) * 100));
-  const rawRatio = used / included;
-
-  if (rawRatio >= 1.0) {
-    return { percent: 100, severity: 'exceeded', label: 'Quota reached' };
-  }
-  if (rawRatio >= 0.9) {
-    return { percent, severity: 'near_limit', label: `${percent}% used` };
-  }
-  if (rawRatio >= 0.75) {
-    return { percent, severity: 'approaching', label: `${percent}% used` };
-  }
-  return { percent, severity: 'normal', label: `${percent}% used` };
-}
-
-function getProgressBarClasses(severity: QuotaSeverity) {
-  switch (severity) {
-    case 'exceeded':
-      return 'bg-danger';
-    case 'near_limit':
-      return 'bg-warning';
-    case 'approaching':
-      return 'bg-warning/80';
-    case 'normal':
-    default:
-      return 'bg-brand';
-  }
-}
-
-function getStatusBadgeClasses(severity: QuotaSeverity) {
-  switch (severity) {
-    case 'exceeded':
-      return 'text-danger bg-danger/10 border-danger/20';
-    case 'near_limit':
-      return 'text-warning bg-warning/10 border-warning/20';
-    case 'approaching':
-      return 'text-warning bg-warning/10 border-warning/20';
-    case 'normal':
-    default:
-      return 'text-fg-secondary bg-surface-elevated border-border';
-  }
 }
 
 export function UsageQuotas({ usageSummary }: UsageQuotasProps) {
@@ -70,125 +18,125 @@ export function UsageQuotas({ usageSummary }: UsageQuotasProps) {
       ? `${formatDate(usageSummary.periodStart)} → ${formatDate(usageSummary.periodEnd)}`
       : 'Current billing period';
 
+  const execUsed = usageSummary.executions.used;
+  const execIncluded = usageSummary.executions.included;
+  const execPercent =
+    execIncluded > 0 ? Math.min(100, Math.round((execUsed / execIncluded) * 100)) : 0;
+
   return (
     <Card className="border-border bg-surface">
-      <CardHeader className="flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-1 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="text-base font-semibold text-fg">Usage & Quotas</CardTitle>
-          <CardDescription className="text-xs text-fg-muted">
-            Aggregated consumption across all organizations and projects in your billing account.
+          <CardTitle className="text-sm font-semibold tracking-tight text-fg sm:text-base">
+            {billingCopy.quotas.title}
+          </CardTitle>
+          <CardDescription className="text-xs text-fg-muted mt-0.5">
+            {billingCopy.quotas.description}
           </CardDescription>
         </div>
-        <div className="flex items-center gap-2 text-xs text-fg-muted">
+        <div className="flex items-center gap-2 text-xs font-mono text-fg-muted">
           <Clock className="h-3.5 w-3.5" />
           <span>{periodLabel}</span>
           {usageSummary.daysRemaining != null ? (
-            <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-medium text-fg">
+            <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-medium text-fg border border-border">
               {usageSummary.daysRemaining}d left
             </span>
           ) : null}
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-5">
-        {/* Execution Highlight Row */}
-        <div className="mb-5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
+      <CardContent className="p-3.5 sm:p-4 space-y-3.5">
+        {/* Execution Meter Banner */}
+        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 sm:p-3.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-fg">Job Executions</span>
+                <span className="text-xs font-semibold text-fg">
+                  {billingCopy.quotas.jobExecutions}
+                </span>
                 {usageSummary.executions.overage > 0 ? (
-                  <span className="flex items-center gap-1 rounded border border-warning/20 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
+                  <span className="flex items-center gap-1 rounded border border-warning/20 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium font-mono text-warning">
                     <AlertTriangle className="h-3 w-3" />
-                    {formatNumber(usageSummary.executions.overage)} overage executions
+                    {formatNumber(usageSummary.executions.overage)} {billingCopy.quotas.overageExecutions}
                   </span>
                 ) : null}
               </div>
               <p className="text-[11px] text-fg-muted">
-                Metered units billed per run attempt. Resets at cycle close.
+                {billingCopy.quotas.executionsSub}
               </p>
             </div>
 
-            <div className="flex items-baseline gap-2 font-mono">
-              <span className="text-xl font-bold text-fg">
-                {formatNumber(usageSummary.executions.used)}
+            <div className="flex items-baseline gap-1.5 font-mono">
+              <span className="text-lg font-bold text-fg">
+                {formatNumber(execUsed)}
               </span>
               <span className="text-xs text-fg-muted">
-                / {usageSummary.executions.included === -1 ? 'Unlimited' : formatNumber(usageSummary.executions.included)}
+                / {execIncluded === -1 ? billingCopy.quotas.unlimited : formatNumber(execIncluded)}
               </span>
             </div>
           </div>
 
-          {/* Execution Progress Bar */}
-          {usageSummary.executions.included !== -1 ? (
-            <div className="mt-3 space-y-1.5">
-              {(() => {
-                const status = getQuotaStatus(
-                  usageSummary.executions.used,
-                  usageSummary.executions.included
-                );
-                return (
-                  <>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
-                      <div
-                        className={`h-full transition-all duration-300 ${getProgressBarClasses(
-                          status.severity
-                        )}`}
-                        style={{ width: `${status.percent}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-fg-muted">
-                      <span>{status.percent}% consumed</span>
-                      <span>
-                        {formatNumber(usageSummary.executions.remaining)} remaining
-                      </span>
-                    </div>
-                  </>
-                );
-              })()}
+          {/* Progress Bar */}
+          {execIncluded !== -1 ? (
+            <div className="mt-2.5 space-y-1">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                <div
+                  className="h-full bg-brand transition-all duration-300"
+                  style={{ width: `${Math.max(execPercent > 0 ? 3 : 0, execPercent)}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
+                <span>{execPercent}% {billingCopy.quotas.consumed}</span>
+                <span>
+                  {formatNumber(usageSummary.executions.remaining)} {billingCopy.quotas.remaining}
+                </span>
+              </div>
             </div>
           ) : null}
         </div>
 
         {/* Quota Grid */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {usageSummary.quotas
             .filter((q) => q.dimension !== 'executions')
             .map((quota) => {
-              const status = getQuotaStatus(quota.used, quota.included, quota.unlimited);
+              const used = quota.used;
+              const included = quota.included;
+              const unlimited = quota.unlimited || included <= 0;
+              const ratio = unlimited ? 0 : Math.min(100, Math.round((used / included) * 100));
+
               return (
                 <div
                   key={quota.dimension}
-                  className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3.5"
+                  className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-2.5 sm:p-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-medium text-fg">{quota.label}</span>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-mono font-medium ${getStatusBadgeClasses(
-                        status.severity
-                      )}`}
-                    >
-                      {quota.unlimited ? 'Unlimited' : status.label}
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-medium text-fg-muted truncate">
+                      {quota.label}
+                    </span>
+                    <span className="text-[10px] font-mono text-fg-muted">
+                      {unlimited ? '∞' : `${ratio}%`}
                     </span>
                   </div>
 
-                  <div className="mt-3 space-y-2">
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-sm font-semibold text-fg">
-                        {formatNumber(quota.used)}
+                  <div className="mt-2 space-y-1.5">
+                    <div className="flex items-baseline justify-between font-mono">
+                      <span className="text-sm font-semibold text-fg">
+                        {formatNumber(used)}
                       </span>
-                      <span className="text-xs text-fg-muted">
-                        limit: {quota.unlimited ? '∞' : formatNumber(quota.included)}
+                      <span className="text-[11px] text-fg-muted">
+                        / {unlimited ? '∞' : formatNumber(included)}
                       </span>
                     </div>
 
-                    {!quota.unlimited && quota.included > 0 ? (
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                    {!unlimited ? (
+                      <div className="h-1 w-full overflow-hidden rounded-full bg-surface">
                         <div
-                          className={`h-full transition-all duration-300 ${getProgressBarClasses(
-                            status.severity
-                          )}`}
-                          style={{ width: `${status.percent}%` }}
+                          className={cn(
+                            'h-full transition-all duration-300',
+                            ratio > 100 ? 'bg-danger' : ratio >= 90 ? 'bg-warning' : 'bg-brand'
+                          )}
+                          style={{ width: `${Math.max(ratio > 0 ? 4 : 0, Math.min(100, ratio))}%` }}
                         />
                       </div>
                     ) : null}

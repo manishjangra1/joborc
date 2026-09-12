@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import * as React from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { AlertCircle, ArrowUpRight, Check, Loader2, ShieldAlert, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, Loader2, ShieldAlert, Sparkles } from 'lucide-react';
 import { formatNumber } from '@/lib/format';
+import { billingCopy } from '@/config/observe-manage';
 import type { PlanCatalogItem } from './types';
 
 interface PlanChangeDialogProps {
@@ -63,9 +64,8 @@ export function PlanChangeDialog({
           setPreviewLoading(false);
         }
       })
-      .catch((err: unknown) => {
+      .catch(() => {
         if (isMounted) {
-          // If preview endpoint fails gracefully, continue without blocking
           setPreviewLoading(false);
         }
       });
@@ -123,7 +123,11 @@ export function PlanChangeDialog({
           ) : (
             <ShieldAlert className="h-4 w-4 text-warning" />
           )}
-          <span>{isUpgrade ? `Upgrade to ${targetPlan.displayName}` : `Downgrade to ${targetPlan.displayName}`}</span>
+          <span>
+            {isUpgrade
+              ? `${billingCopy.dialog.upgradeTitle} ${targetPlan.displayName}`
+              : `${billingCopy.dialog.downgradeTitle} ${targetPlan.displayName}`}
+          </span>
         </div>
       }
       footer={
@@ -134,8 +138,9 @@ export function PlanChangeDialog({
             size="sm"
             onClick={onClose}
             disabled={isPending}
+            className="h-8 text-xs font-mono"
           >
-            Cancel
+            {billingCopy.dialog.cancel}
           </Button>
           <Button
             type="button"
@@ -143,16 +148,17 @@ export function PlanChangeDialog({
             size="sm"
             onClick={handleConfirm}
             disabled={isPending || exceedsProjectLimit}
+            className="h-8 text-xs font-medium"
           >
             {isPending ? (
               <>
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                Applying change…
+                {billingCopy.dialog.applying}
               </>
             ) : isUpgrade ? (
-              'Confirm upgrade'
+              billingCopy.dialog.confirmUpgrade
             ) : (
-              'Confirm downgrade'
+              billingCopy.dialog.confirmDowngrade
             )}
           </Button>
         </div>
@@ -161,7 +167,7 @@ export function PlanChangeDialog({
       <div className="space-y-4 text-xs">
         {/* Error notification */}
         {error ? (
-          <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger">
+          <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -191,9 +197,9 @@ export function PlanChangeDialog({
             <div className="flex items-center gap-2 text-fg">
               <Check className="h-3.5 w-3.5 text-brand shrink-0" />
               <span>
-                <strong>{targetExecutions === -1 ? 'Unlimited' : formatNumber(targetExecutions)}</strong> executions / month
+                <strong className="font-mono">{targetExecutions === -1 ? billingCopy.quotas.unlimited : formatNumber(targetExecutions)}</strong> executions / month
                 {targetExecutions > currentExecutions ? (
-                  <span className="ml-1 text-[10px] text-brand font-medium">
+                  <span className="ml-1 text-[10px] text-brand font-mono font-medium">
                     (+{formatNumber(targetExecutions - currentExecutions)})
                   </span>
                 ) : null}
@@ -203,7 +209,7 @@ export function PlanChangeDialog({
             <div className="flex items-center gap-2 text-fg">
               <Check className="h-3.5 w-3.5 text-brand shrink-0" />
               <span>
-                <strong>{targetProjectLimit === -1 ? 'Unlimited' : targetProjectLimit}</strong> {targetProjectLimit === 1 ? 'project' : 'projects'}
+                <strong className="font-mono">{targetProjectLimit === -1 ? billingCopy.quotas.unlimited : targetProjectLimit}</strong> {targetProjectLimit === 1 ? 'project' : 'projects'}
               </span>
             </div>
 
@@ -218,15 +224,15 @@ export function PlanChangeDialog({
 
         {/* Invoice Preview */}
         {previewLoading ? (
-          <div className="flex items-center justify-center p-3 text-fg-muted">
-            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+          <div className="flex items-center justify-center p-3 text-fg-muted font-mono text-[11px]">
+            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-brand" />
             Calculating invoice estimate…
           </div>
         ) : preview ? (
           <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 space-y-1.5">
             <div className="flex items-center justify-between font-medium text-fg">
               <span>Estimated due now:</span>
-              <span className="font-mono text-sm">
+              <span className="font-mono text-sm font-semibold">
                 {centsToDollars(preview.estimatedTotalCents)} {preview.currency || 'USD'}
               </span>
             </div>

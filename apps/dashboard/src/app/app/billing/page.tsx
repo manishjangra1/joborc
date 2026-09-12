@@ -1,21 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
-import { PageFrame } from '@jobinn/ui';
+import * as React from 'react';
+import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import { useAccountBilling } from '@/features/billing/use-account-billing';
-import { BillingHeader } from '@/features/billing/billing-header';
-import { SubscriptionSummary } from '@/features/billing/subscription-summary';
-import { UsageQuotas } from '@/features/billing/usage-quotas';
-import { PlanCatalogComparison } from '@/features/billing/plan-catalog-comparison';
-import { OrganizationsBreakdown } from '@/features/billing/organizations-breakdown';
-import { InvoicesTable } from '@/features/billing/invoices-table';
-import { PlanChangeDialog } from '@/features/billing/plan-change-dialog';
-import { SpendLimitDialog } from '@/features/billing/spend-limit-dialog';
-import type { PlanCatalogItem, SpendLimitConfig } from '@/features/billing/types';
+import { AlertCircle } from 'lucide-react';
+import {
+  BillingHeader,
+  SubscriptionSummary,
+  UsageQuotas,
+  PlanCatalogComparison,
+  OrganizationsBreakdown,
+  InvoicesTable,
+  PlanChangeDialog,
+  SpendLimitDialog,
+  useAccountBilling,
+  type PlanCatalogItem,
+  type SpendLimitConfig,
+} from '@/features/billing';
 
 export default function BillingPage() {
   const {
@@ -68,18 +71,61 @@ export default function BillingPage() {
     await spendLimitMutation.mutateAsync(config);
   };
 
+  // Loading Skeleton State (Standardized)
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <div className="space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-8 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+        <div className="grid gap-4 md:grid-cols-4">
+          <Skeleton className="h-80 w-full rounded-lg" />
+          <Skeleton className="h-80 w-full rounded-lg" />
+          <Skeleton className="h-80 w-full rounded-lg" />
+          <Skeleton className="h-80 w-full rounded-lg" />
+        </div>
+      </div>
+    );
+  }
+
+  // Error State
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <BillingHeader
+          account={accountDetails}
+          isRefreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
+        />
+        <Card className="border-danger/20 bg-danger/5">
+          <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-3">
+            <AlertCircle className="h-8 w-8 text-danger" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-fg">Unable to load billing data</p>
+              <p className="text-xs text-fg-muted font-mono">{errorMessage}</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={handleRefresh}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <PageFrame
-      title="Billing"
-      description="Plans, usage, quotas, and invoices for your billing account."
-      breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Settings', href: '/app/settings' },
-        { label: 'Billing' },
-      ]}
-      className="space-y-6"
-    >
-      {/* Account Header */}
+    <div className="space-y-6">
+      {/* Standardized Single Page Header */}
       <BillingHeader
         account={accountDetails}
         isRefreshing={isRefreshing}
@@ -87,66 +133,37 @@ export default function BillingPage() {
         onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
       />
 
-      {/* Loading Skeleton State */}
-      {isLoading ? (
-        <div className="space-y-6">
-          <div className="h-36 w-full animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-          <div className="h-64 w-full animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-          <div className="grid gap-4 md:grid-cols-4">
-            <div className="h-80 animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-            <div className="h-80 animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-            <div className="h-80 animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-            <div className="h-80 animate-pulse rounded-[var(--jobinn-radius-sm)] border border-border bg-surface" />
-          </div>
-        </div>
-      ) : isError ? (
-        <Card className="border-danger/20 bg-danger/5">
-          <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-danger" />
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-fg">Unable to load billing data</p>
-              <p className="text-xs text-fg-muted">{errorMessage}</p>
-            </div>
-            <Button variant="outline" size="sm" onClick={handleRefresh}>
-              Try again
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {/* Active Subscription Summary */}
-          <SubscriptionSummary
-            subscription={subscription}
-            activePlan={activePlan}
-            usageSummary={usageSummary}
-            onOpenPlans={handleOpenPlans}
-            onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
-          />
+      {/* 1. Active Subscription Summary */}
+      <SubscriptionSummary
+        subscription={subscription}
+        activePlan={activePlan}
+        usageSummary={usageSummary}
+        onOpenPlans={handleOpenPlans}
+        onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
+      />
 
-          {/* Usage & Quotas */}
-          <UsageQuotas usageSummary={usageSummary} />
+      {/* 2. Usage & Quotas Consumption */}
+      <UsageQuotas usageSummary={usageSummary} />
 
-          {/* Plan Catalog & Comparison */}
-          <PlanCatalogComparison
-            catalog={catalog}
-            currentPlanCode={subscription?.planCode || 'free'}
-            onSelectPlan={handleSelectPlan}
-          />
+      {/* 3. Plan Catalog & Feature Comparison */}
+      <PlanCatalogComparison
+        catalog={catalog}
+        currentPlanCode={subscription?.planCode || 'free'}
+        onSelectPlan={handleSelectPlan}
+      />
 
-          {/* Organizations Breakdown & Invoices Grid */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <OrganizationsBreakdown
-              organizations={organizations}
-              totalProjects={accountDetails.totalProjects}
-            />
+      {/* 4. Organizations Breakdown & Invoices Grid */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <OrganizationsBreakdown
+          organizations={organizations}
+          totalProjects={accountDetails.totalProjects}
+        />
 
-            <InvoicesTable
-              invoices={invoices}
-              isLoading={invoicesLoading}
-            />
-          </div>
-        </div>
-      )}
+        <InvoicesTable
+          invoices={invoices}
+          isLoading={invoicesLoading}
+        />
+      </div>
 
       {/* Plan Upgrade / Downgrade Confirmation Dialog */}
       <PlanChangeDialog
@@ -166,6 +183,6 @@ export default function BillingPage() {
         currentSpendLimit={subscription?.spendLimit}
         onSave={handleSaveSpendLimit}
       />
-    </PageFrame>
+    </div>
   );
 }

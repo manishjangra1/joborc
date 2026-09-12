@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import * as React from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/table';
 import { formatDate } from '@/lib/format';
 import { ExternalLink, FileText, Receipt } from 'lucide-react';
+import { billingCopy } from '@/config/observe-manage';
 import type { InvoiceItem } from './types';
 
 interface InvoicesTableProps {
@@ -59,14 +60,16 @@ function getInvoiceStatusBadge(status?: string) {
 export function InvoicesTable({ invoices, isLoading }: InvoicesTableProps) {
   return (
     <Card className="border-border bg-surface">
-      <CardHeader className="flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-1 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="text-base font-semibold text-fg">Invoice History</CardTitle>
-          <CardDescription className="text-xs text-fg-muted">
-            Billing statements and receipts for your account.
+          <CardTitle className="text-sm font-semibold tracking-tight text-fg sm:text-base">
+            {billingCopy.invoices.title}
+          </CardTitle>
+          <CardDescription className="text-xs text-fg-muted mt-0.5">
+            {billingCopy.invoices.description}
           </CardDescription>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-fg-muted">
+        <div className="flex items-center gap-1.5 text-xs font-mono text-fg-muted">
           <Receipt className="h-3.5 w-3.5" />
           <span>{invoices.length} {invoices.length === 1 ? 'statement' : 'statements'}</span>
         </div>
@@ -83,21 +86,21 @@ export function InvoicesTable({ invoices, isLoading }: InvoicesTableProps) {
             <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated text-fg-muted">
               <FileText className="h-4 w-4" />
             </div>
-            <p className="text-xs font-medium text-fg">No invoices yet</p>
+            <p className="text-xs font-medium text-fg">{billingCopy.invoices.emptyTitle}</p>
             <p className="max-w-xs text-[11px] text-fg-muted">
-              Invoices will appear here once your billing account has a billable transaction or cycle close.
+              {billingCopy.invoices.emptyDescription}
             </p>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow className="border-b border-border bg-surface-elevated/40 text-[11px]">
-                <TableHead className="font-semibold text-fg">Invoice</TableHead>
-                <TableHead className="font-semibold text-fg">Period</TableHead>
-                <TableHead className="font-semibold text-fg">Date</TableHead>
-                <TableHead className="font-semibold text-fg">Amount</TableHead>
-                <TableHead className="font-semibold text-fg">Status</TableHead>
-                <TableHead className="text-right font-semibold text-fg">Action</TableHead>
+                <TableHead className="font-semibold text-fg">{billingCopy.invoices.headers.invoice}</TableHead>
+                <TableHead className="font-semibold text-fg">{billingCopy.invoices.headers.period}</TableHead>
+                <TableHead className="font-semibold text-fg">{billingCopy.invoices.headers.date}</TableHead>
+                <TableHead className="font-semibold text-fg">{billingCopy.invoices.headers.amount}</TableHead>
+                <TableHead className="font-semibold text-fg">{billingCopy.invoices.headers.status}</TableHead>
+                <TableHead className="text-right font-semibold text-fg">{billingCopy.invoices.headers.action}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -126,7 +129,8 @@ export function InvoicesTable({ invoices, isLoading }: InvoicesTableProps) {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline underline-offset-2"
                       >
-                        Receipt <ExternalLink className="h-3 w-3" />
+                        <span>{billingCopy.invoices.receipt}</span>
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                     ) : (
                       <span className="text-[11px] text-fg-muted">—</span>

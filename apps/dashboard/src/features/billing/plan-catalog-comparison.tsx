@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import * as React from 'react';
+import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Check, Minus, ArrowRight, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatNumber } from '@/lib/format';
+import { billingCopy } from '@/config/observe-manage';
+import { cn } from '@/lib/utils';
 import type { PlanCatalogItem } from './types';
 
 interface PlanCatalogComparisonProps {
@@ -44,26 +46,28 @@ export function PlanCatalogComparison({
 
   return (
     <Card id="plans-section" className="border-border bg-surface">
-      <CardHeader className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="text-base font-semibold text-fg">Subscription Plans</CardTitle>
-          <CardDescription className="text-xs text-fg-muted">
-            Choose the execution capacity and infrastructure features for your workload.
+          <CardTitle className="text-sm font-semibold tracking-tight text-fg sm:text-base">
+            {billingCopy.plans.title}
+          </CardTitle>
+          <CardDescription className="text-xs text-fg-muted mt-0.5">
+            {billingCopy.plans.description}
           </CardDescription>
         </div>
         <Button
           variant="outline"
           size="sm"
           onClick={() => setShowMatrix(!showMatrix)}
-          className="h-8 text-xs font-medium"
+          className="h-8 text-xs font-mono"
         >
           {showMatrix ? (
             <>
-              Hide feature matrix <ChevronUp className="ml-1 h-3.5 w-3.5" />
+              {billingCopy.actions.hideFeatures} <ChevronUp className="ml-1 h-3.5 w-3.5" />
             </>
           ) : (
             <>
-              Compare all features <ChevronDown className="ml-1 h-3.5 w-3.5" />
+              {billingCopy.actions.compareFeatures} <ChevronDown className="ml-1 h-3.5 w-3.5" />
             </>
           )}
         </Button>
@@ -84,8 +88,8 @@ export function PlanCatalogComparison({
                 ? '$0'
                 : price?.amountCents != null
                 ? `$${(price.amountCents / 100).toFixed(0)}`
-                : 'Custom';
-            const intervalText = price?.amountCents === 0 || !price ? '/ month' : `/${price.interval || 'mo'}`;
+                : '$0';
+            const intervalText = price?.amountCents === 0 || !price ? '/ month' : `/${price.interval || 'month'}`;
 
             const execQuota =
               plan.includedQuotas.find((q) => q.dimension === 'executions')?.quantity ?? 25000;
@@ -101,18 +105,19 @@ export function PlanCatalogComparison({
             return (
               <div
                 key={plan.code}
-                className={`relative flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border p-4 transition-colors ${
+                className={cn(
+                  'relative flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border p-4 transition-colors',
                   isCurrent
                     ? 'border-brand/40 bg-surface-elevated shadow-sm'
                     : 'border-border bg-surface-elevated/50 hover:border-border-hover'
-                }`}
+                )}
               >
                 {/* Active Plan Indicator */}
                 {isCurrent ? (
                   <div className="absolute right-3 top-3">
-                    <span className="flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
+                    <span className="flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-[10px] font-semibold font-mono text-brand border border-brand/20">
                       <ShieldCheck className="h-3 w-3" />
-                      Current plan
+                      {billingCopy.plans.currentPlanBadge}
                     </span>
                   </div>
                 ) : null}
@@ -121,18 +126,18 @@ export function PlanCatalogComparison({
                 <div className="space-y-3">
                   <div>
                     <h3 className="text-base font-bold text-fg">{plan.displayName}</h3>
-                    <p className="mt-1 min-h-[32px] text-xs text-fg-muted">
+                    <p className="mt-1 min-h-[32px] text-xs text-fg-muted leading-relaxed">
                       {plan.description || 'Infrastructure plan tailored for your job requirements.'}
                     </p>
                   </div>
 
                   {/* Price */}
                   <div className="border-y border-border py-2.5">
-                    <div className="flex items-baseline gap-1">
-                      <span className="font-mono text-2xl font-bold tracking-tight text-fg">
+                    <div className="flex items-baseline gap-1 font-mono">
+                      <span className="text-2xl font-bold tracking-tight text-fg">
                         {priceText}
                       </span>
-                      <span className="text-xs text-fg-muted">{intervalText}</span>
+                      <span className="text-xs text-fg-muted font-sans">{intervalText}</span>
                     </div>
                   </div>
 
@@ -141,35 +146,35 @@ export function PlanCatalogComparison({
                     <div className="flex items-center gap-2 text-fg">
                       <Check className="h-3.5 w-3.5 text-brand shrink-0" />
                       <span>
-                        <strong>{execQuota === -1 ? 'Unlimited' : formatNumber(execQuota)}</strong> executions/mo
+                        <strong className="font-mono">{execQuota === -1 ? billingCopy.quotas.unlimited : formatNumber(execQuota)}</strong> executions/mo
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-fg">
                       <Check className="h-3.5 w-3.5 text-brand shrink-0" />
                       <span>
-                        <strong>{projQuota === -1 ? 'Unlimited' : projQuota}</strong> {projQuota === 1 ? 'project' : 'projects'}
+                        <strong className="font-mono">{projQuota === -1 ? billingCopy.quotas.unlimited : projQuota}</strong> {projQuota === 1 ? 'project' : 'projects'}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-fg">
                       <Check className="h-3.5 w-3.5 text-brand shrink-0" />
                       <span>
-                        <strong>{concurrencyQuota === -1 ? 'Unlimited' : concurrencyQuota}</strong> concurrent workers
+                        <strong className="font-mono">{concurrencyQuota === -1 ? billingCopy.quotas.unlimited : concurrencyQuota}</strong> concurrent workers
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-fg">
                       <Check className="h-3.5 w-3.5 text-brand shrink-0" />
                       <span>
-                        <strong>{retentionQuota === -1 ? '365' : retentionQuota} days</strong> log retention
+                        <strong className="font-mono">{retentionQuota === -1 ? '365' : retentionQuota} days</strong> log retention
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-fg">
                       <Check className="h-3.5 w-3.5 text-brand shrink-0" />
                       <span>
-                        <strong>{seatsQuota === -1 ? 'Unlimited' : seatsQuota}</strong> {seatsQuota === 1 ? 'seat' : 'seats'}
+                        <strong className="font-mono">{seatsQuota === -1 ? billingCopy.quotas.unlimited : seatsQuota}</strong> {seatsQuota === 1 ? 'seat' : 'seats'}
                       </span>
                     </div>
 
@@ -196,33 +201,33 @@ export function PlanCatalogComparison({
                       variant="outline"
                       size="sm"
                       disabled
-                      className="w-full text-xs font-medium opacity-80 cursor-default"
+                      className="w-full text-xs font-medium opacity-80 cursor-default h-8"
                     >
-                      Active plan
+                      {billingCopy.plans.activePlanButton}
                     </Button>
                   ) : plan.code === 'enterprise' ? (
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => onSelectPlan(plan.code)}
-                      className="w-full text-xs font-medium"
+                      className="w-full text-xs font-medium h-8"
                     >
-                      Contact sales
+                      {billingCopy.actions.contactSales}
                     </Button>
                   ) : (
                     <Button
                       variant={isUpgrade ? 'primary' : 'outline'}
                       size="sm"
                       onClick={() => onSelectPlan(plan.code)}
-                      className="w-full text-xs font-medium"
+                      className="w-full text-xs font-medium h-8"
                     >
                       {isUpgrade ? (
                         <>
-                          Upgrade to {plan.displayName}
+                          <span>{billingCopy.actions.upgrade} to {plan.displayName}</span>
                           <ArrowRight className="ml-1 h-3.5 w-3.5" />
                         </>
                       ) : (
-                        `Downgrade to ${plan.displayName}`
+                        <span>{billingCopy.actions.downgrade} to {plan.displayName}</span>
                       )}
                     </Button>
                   )}
@@ -250,7 +255,7 @@ export function PlanCatalogComparison({
                 {/* Core Limits */}
                 <tr className="bg-surface-elevated/40">
                   <td colSpan={sortedPlans.length + 1} className="p-2.5 font-semibold text-fg-secondary">
-                    Core Limits
+                    {billingCopy.plans.categories.coreLimits}
                   </td>
                 </tr>
                 <tr>
@@ -259,7 +264,7 @@ export function PlanCatalogComparison({
                     const q = p.includedQuotas.find((x) => x.dimension === 'executions')?.quantity;
                     return (
                       <td key={p.code} className="p-3 font-mono text-fg-secondary">
-                        {q === -1 ? 'Custom/Unlimited' : formatNumber(q ?? 0)}
+                        {q === -1 ? billingCopy.quotas.unlimited : formatNumber(q ?? 0)}
                       </td>
                     );
                   })}
@@ -281,7 +286,7 @@ export function PlanCatalogComparison({
                     const q = p.includedQuotas.find((x) => x.dimension === 'projects')?.quantity;
                     return (
                       <td key={p.code} className="p-3 font-mono text-fg-secondary">
-                        {q === -1 ? 'Unlimited' : q}
+                        {q === -1 ? billingCopy.quotas.unlimited : q}
                       </td>
                     );
                   })}
@@ -301,7 +306,7 @@ export function PlanCatalogComparison({
                 {/* Execution Capabilities */}
                 <tr className="bg-surface-elevated/40">
                   <td colSpan={sortedPlans.length + 1} className="p-2.5 font-semibold text-fg-secondary">
-                    Capabilities
+                    {billingCopy.plans.categories.capabilities}
                   </td>
                 </tr>
                 <tr>
@@ -310,7 +315,7 @@ export function PlanCatalogComparison({
                     const q = p.includedQuotas.find((x) => x.dimension === 'schedules')?.quantity;
                     return (
                       <td key={p.code} className="p-3 font-mono text-fg-secondary">
-                        {q === -1 ? 'Unlimited' : `${q} schedules`}
+                        {q === -1 ? billingCopy.quotas.unlimited : `${q} schedules`}
                       </td>
                     );
                   })}
@@ -343,7 +348,7 @@ export function PlanCatalogComparison({
                 {/* Security & Team */}
                 <tr className="bg-surface-elevated/40">
                   <td colSpan={sortedPlans.length + 1} className="p-2.5 font-semibold text-fg-secondary">
-                    Team & Enterprise
+                    {billingCopy.plans.categories.teamEnterprise}
                   </td>
                 </tr>
                 <tr>
