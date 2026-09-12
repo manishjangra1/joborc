@@ -18,7 +18,7 @@ export const SETTINGS_RELATED_LINKS: SettingsRelatedLink[] = [
     icon: KeyRound,
   },
   {
-    href: '/app/settings/billing',
+    href: '/app/billing',
     title: pageCopy.billing.title,
     description: pageCopy.billing.description,
     icon: CreditCard,

@@ -34,7 +34,7 @@ export const APP_NAV: NavItem[] = [
   { id: 'webhooks', label: 'Webhooks', href: '/app/webhooks', icon: Webhook, section: 'manage' },
   { id: 'api-keys', label: 'API keys', href: '/app/settings/api-keys', icon: KeyRound, section: 'manage' },
   { id: 'org', label: 'Team', href: '/app/organizations', icon: Users, section: 'manage' },
-  { id: 'billing', label: 'Billing', href: '/app/settings/billing', icon: CreditCard, section: 'manage' },
+  { id: 'billing', label: 'Billing', href: '/app/billing', icon: CreditCard, section: 'manage' },
   { id: 'settings', label: 'Settings', href: '/app/settings', icon: Settings, section: 'manage' },
 ];
 
@@ -46,5 +46,8 @@ export const NAV_SECTIONS: { id: NavItem['section']; label: string }[] = [
 
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === '/app') return pathname === '/app';
+  if (href === '/app/billing' && (pathname === '/app/billing' || pathname.startsWith('/app/settings/billing'))) {
+    return true;
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
