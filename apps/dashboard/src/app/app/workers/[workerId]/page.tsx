@@ -134,7 +134,7 @@ export default function WorkerDetailPage({
               worker.queues.map((q) => (
                 <Link
                   key={q}
-                  href={`/app/queues/${encodeURIComponent(q)}`}
+                  href={`/app/queues?queue=${encodeURIComponent(q)}`}
                   className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-1 font-mono text-sm hover:border-border-strong"
                 >
                   {q}

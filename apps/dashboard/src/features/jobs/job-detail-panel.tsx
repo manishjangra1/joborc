@@ -279,7 +279,7 @@ export function JobDetailPanel({
                   Queue
                 </span>
                 <Link
-                  href={`/app/queues/${encodeURIComponent(job.queue)}`}
+                  href={`/app/queues?queue=${encodeURIComponent(job.queue)}`}
                   className="mt-0.5 truncate font-mono text-xs font-semibold text-fg hover:text-brand hover:underline"
                 >
                   {job.queue}

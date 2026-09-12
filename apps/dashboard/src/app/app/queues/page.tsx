@@ -1,27 +1,121 @@
 'use client';
 
-import { useState } from 'react';
+import * as React from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
-import { PageFrame } from '@jobinn/ui';
-import { Card, CardContent } from '@/components/ui/card';
-import { QueueCards } from '@/features/queues/queue-cards';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Activity,
+  Layers,
+  PauseCircle,
+  PlayCircle,
+  Plus,
+  RefreshCw,
+  Search,
+  Sliders,
+  X,
+} from 'lucide-react';
+import { QueuesTable } from '@/features/queues/queues-table';
+import { QueueDetailPanel } from '@/features/queues/queue-detail-panel';
 import { CreateQueueDialog } from '@/features/queues/create-queue-dialog';
+import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
+import { Select, type SelectOption } from '@/components/ui/select';
 import { operateCopy } from '@/config/operate';
 import { queuesApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { errorMessage, mapQueue } from '@/lib/mappers';
+import { controlSurfaceClass } from '@/components/ui/control-styles';
+import { cn } from '@/lib/utils';
+import type { Queue } from '@/types/models';
 
-export default function QueuesPage() {
+const STATUS_OPTIONS: SelectOption[] = [
+  { label: 'All statuses', value: 'all' },
+  { label: 'Active', value: 'active' },
+  { label: 'Paused', value: 'paused' },
+];
+
+function QueuesPageInner() {
   const { activeOrg, activeProject, isLoading: tenantLoading } = useTenant();
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
   const enabled = Boolean(orgId && projectId);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [createOpen, setCreateOpen] = useState(false);
+
+  // Local state for selected queue name for instantaneous split-view transitions
+  const [selectedQueueName, setSelectedQueueName] = useState<string | null>(
+    () => searchParams.get('queue') || null,
+  );
+
+  // Synchronize URL search params when selectedQueueName changes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const currentParam = url.searchParams.get('queue') || null;
+    if (currentParam !== selectedQueueName) {
+      if (selectedQueueName) {
+        url.searchParams.set('queue', selectedQueueName);
+      } else {
+        url.searchParams.delete('queue');
+      }
+      window.history.replaceState(null, '', url.toString());
+    }
+  }, [selectedQueueName]);
+
+  // Sync with browser back/forward history navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const url = new URL(window.location.href);
+      setSelectedQueueName(url.searchParams.get('queue') || null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const statusFilter = searchParams.get('status')?.trim() || 'all';
+  const searchQuery = searchParams.get('search')?.trim() || '';
+
+  const updateFilters = useCallback(
+    (updates: { status?: string | null; search?: string | null }) => {
+      const next = new URLSearchParams(searchParams.toString());
+
+      if (updates.status !== undefined) {
+        if (!updates.status || updates.status === 'all') next.delete('status');
+        else next.set('status', updates.status);
+      }
+
+      if (updates.search !== undefined) {
+        const trimmed = updates.search?.trim();
+        if (!trimmed) next.delete('search');
+        else next.set('search', trimmed);
+      }
+
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
+    },
+    [pathname, router, searchParams],
+  );
+
+  const handleToggleQueue = useCallback((name: string) => {
+    setSelectedQueueName((prev) => (prev === name ? null : name));
+  }, []);
+
+  const handleCloseQueue = useCallback(() => {
+    setSelectedQueueName(null);
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setSelectedQueueName(null);
+    router.replace(pathname);
+  }, [pathname, router]);
 
   const queuesQuery = useQuery({
     queryKey: ['queues', orgId, projectId],
@@ -32,15 +126,73 @@ export default function QueuesPage() {
     enabled,
   });
 
+  const queues = useMemo(() => queuesQuery.data ?? [], [queuesQuery.data]);
+
+  // Filter queues by search query and active/paused status
+  const filteredQueues = useMemo(() => {
+    return queues.filter((q) => {
+      if (statusFilter === 'active' && q.isPaused) return false;
+      if (statusFilter === 'paused' && !q.isPaused) return false;
+
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesName = q.name.toLowerCase().includes(query);
+        const matchesDesc = q.description?.toLowerCase().includes(query) ?? false;
+        if (!matchesName && !matchesDesc) return false;
+      }
+
+      return true;
+    });
+  }, [queues, statusFilter, searchQuery]);
+
+  // High-density summary stats for MetricStrip
+  const metricItems: MetricItem[] = useMemo(() => {
+    const total = queues.length;
+    const active = queues.filter((q) => !q.isPaused).length;
+    const paused = queues.filter((q) => q.isPaused).length;
+    const maxConcurrency = queues.reduce(
+      (max, q) => Math.max(max, q.concurrencyLimit),
+      0,
+    );
+
+    return [
+      {
+        label: 'Total Queues',
+        value: total,
+      },
+      {
+        label: 'Active Queues',
+        value: active,
+        tone: 'success',
+      },
+      {
+        label: 'Paused Queues',
+        value: paused,
+        tone: paused > 0 ? 'warning' : 'default',
+      },
+      {
+        label: 'Max Concurrency',
+        value: maxConcurrency,
+      },
+    ];
+  }, [queues]);
+
   if (tenantLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-40" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 w-full" />
-          ))}
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <div className="space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-8 w-28" />
+          </div>
         </div>
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-10 w-full rounded-md" />
+        <Skeleton className="h-80 w-full rounded-lg" />
       </div>
     );
   }
@@ -48,64 +200,233 @@ export default function QueuesPage() {
   if (!activeOrg) return <NoOrganizationState />;
   if (!activeProject) return <SelectProjectState />;
 
+  const hasActiveFilters = Boolean(
+    (statusFilter && statusFilter !== 'all') || searchQuery,
+  );
+
   return (
-    <PageFrame
-      title={operateCopy.queues.title}
-      description={operateCopy.queues.description}
-      breadcrumbs={[
-        { label: operateCopy.common.home, href: '/app' },
-        { label: operateCopy.queues.title },
-      ]}
-      actions={
+    <div className="space-y-4">
+      {/* Compact Page Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-1">
+            <span>app</span>
+            <span>/</span>
+            <span className="text-fg-secondary">queues</span>
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-fg">
+            {operateCopy.queues.title}
+          </h1>
+        </div>
+
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => void queuesQuery.refetch()}
             disabled={queuesQuery.isFetching}
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 ${queuesQuery.isFetching ? 'animate-spin' : ''}`}
+              className={`h-3 w-3 ${queuesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
             />
-            {operateCopy.common.refresh}
+            <span>{queuesQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
           </Button>
-          <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setCreateOpen(true)}
+            className="h-8 gap-1.5 px-3 text-xs font-medium"
+          >
             <Plus className="h-3.5 w-3.5" />
-            {operateCopy.queues.create}
+            <span>{operateCopy.queues.create}</span>
           </Button>
         </div>
-      }
-    >
+      </header>
+
+      {/* Summary Metric Strip */}
       {queuesQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 w-full" />
-          ))}
-        </div>
-      ) : queuesQuery.isError ? (
-        <Card>
-          <CardContent className="space-y-3 py-10 text-center">
-            <p className="text-sm font-medium text-danger">{errorMessage(queuesQuery.error)}</p>
-            <Button variant="outline" size="sm" onClick={() => void queuesQuery.refetch()}>
-              {operateCopy.common.retry}
-            </Button>
-          </CardContent>
-        </Card>
+        <Skeleton className="h-16 w-full rounded-lg" />
       ) : (
-        <QueueCards
-          queues={queuesQuery.data ?? []}
-          orgId={orgId!}
-          projectId={projectId!}
-          onCreate={() => setCreateOpen(true)}
-        />
+        <MetricStrip metrics={metricItems} />
       )}
 
+      {/* Unified Compact Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => updateFilters({ search: e.target.value })}
+              placeholder="Search queues by name, description…"
+              className={cn(
+                controlSurfaceClass,
+                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+              )}
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => updateFilters({ search: '' })}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Standardized Custom Status Dropdown */}
+          <Select
+            size="sm"
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onValueChange={(val) => updateFilters({ status: val })}
+            className="w-36"
+            aria-label="Filter by queue status"
+          />
+        </div>
+
+        {/* Clear Filters button */}
+        {hasActiveFilters ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearAllFilters}
+            className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
+          >
+            <X className="h-3 w-3" />
+            <span>Reset filters</span>
+          </Button>
+        ) : null}
+      </div>
+
+      {/* Split Master-Detail Layout */}
+      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
+        {/* Master Pane: Queues Table (anchored left, squeezes smoothly from right) */}
+        <div className="min-w-0 flex-1 w-full">
+          <section className="rounded-lg border border-border bg-surface overflow-hidden">
+            {queuesQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+            ) : queuesQuery.isError ? (
+              <div className="p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-danger">
+                  {errorMessage(queuesQuery.error)}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void queuesQuery.refetch()}
+                  className="h-8 text-xs font-mono"
+                >
+                  {operateCopy.common.retry}
+                </Button>
+              </div>
+            ) : filteredQueues.length === 0 ? (
+              <div className="p-8 text-center">
+                <EmptyState
+                  embedded
+                  icon={<Layers className="h-7 w-7 text-fg-muted" />}
+                  title={
+                    hasActiveFilters
+                      ? 'No queues match your filters'
+                      : operateCopy.queues.emptyTitle
+                  }
+                  description={
+                    hasActiveFilters
+                      ? 'Try broadening your search or resetting active filters.'
+                      : operateCopy.queues.emptyDescription
+                  }
+                  action={
+                    hasActiveFilters ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={clearAllFilters}
+                        className="h-8 text-xs font-mono"
+                      >
+                        Reset filters
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setCreateOpen(true)}
+                        className="h-8 text-xs font-medium"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>{operateCopy.queues.create}</span>
+                      </Button>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <QueuesTable
+                queues={filteredQueues}
+                orgId={orgId!}
+                projectId={projectId!}
+                onSelectQueue={handleToggleQueue}
+                selectedQueueName={selectedQueueName}
+              />
+            )}
+          </section>
+        </div>
+
+        {/* Detail Pane: Smooth slide in and width expansion strictly from right side */}
+        <AnimatePresence>
+          {selectedQueueName ? (
+            <motion.aside
+              key="queue-detail-panel"
+              initial={{ width: 0, opacity: 0, x: 32 }}
+              animate={{ width: 'auto', opacity: 1, x: 0 }}
+              exit={{ width: 0, opacity: 0, x: 32 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="shrink-0 overflow-hidden sticky top-[calc(var(--jobinn-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
+            >
+              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
+                <QueueDetailPanel
+                  queueName={selectedQueueName}
+                  onClose={handleCloseQueue}
+                  orgId={orgId!}
+                  projectId={projectId!}
+                />
+              </div>
+            </motion.aside>
+          ) : null}
+        </AnimatePresence>
+      </div>
+
+      {/* Create Queue Dialog */}
       <CreateQueueDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         orgId={orgId!}
         projectId={projectId!}
       />
-    </PageFrame>
+    </div>
+  );
+}
+
+export default function QueuesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-32" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      }
+    >
+      <QueuesPageInner />
+    </Suspense>
   );
 }

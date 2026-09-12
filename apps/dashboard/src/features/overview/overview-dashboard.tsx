@@ -214,7 +214,7 @@ export function OverviewDashboard({
                         </TableCell>
                         <TableCell className="py-2">
                           <Link
-                            href={`/app/queues/${encodeURIComponent(job.queue)}`}
+                            href={`/app/queues?queue=${encodeURIComponent(job.queue)}`}
                             className="text-xs text-fg-secondary hover:text-fg font-mono"
                           >
                             {job.queue}
@@ -282,7 +282,7 @@ export function OverviewDashboard({
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-1.5">
                           <Link
-                            href={`/app/queues/${encodeURIComponent(q.name)}`}
+                            href={`/app/queues?queue=${encodeURIComponent(q.name)}`}
                             className="font-mono text-xs font-medium text-fg hover:text-brand hover:underline truncate"
                           >
                             {q.name}

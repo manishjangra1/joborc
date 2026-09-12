@@ -144,7 +144,7 @@ export function JobsTable({
                   {/* Queue Column */}
                   <TableCell className="py-2.5" onClick={(e) => e.stopPropagation()}>
                     <Link
-                      href={`/app/queues/${encodeURIComponent(job.queue)}`}
+                      href={`/app/queues?queue=${encodeURIComponent(job.queue)}`}
                       className="inline-flex items-center rounded border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary hover:border-border-strong hover:text-fg transition-colors"
                     >
                       {job.queue}
