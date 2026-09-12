@@ -71,4 +71,15 @@
   --jobinn-control-border-focus: var(--jobinn-color-brand-500);
   --jobinn-control-fg: var(--jobinn-color-ash-800);
   --jobinn-control-placeholder: var(--jobinn-color-ash-400);
+
+  /* Infrastructure Background & Visual Texture Tokens */
+  --jobinn-infra-page-bg: #F7F7F5;
+  --jobinn-infra-grid-line: rgba(0, 0, 0, 0.038);
+  --jobinn-infra-grid-strong: rgba(0, 0, 0, 0.075);
+  --jobinn-infra-crosshair: rgba(0, 0, 0, 0.16);
+  --jobinn-infra-node: rgba(0, 0, 0, 0.22);
+  --jobinn-infra-line-subtle: rgba(0, 0, 0, 0.06);
+  --jobinn-infra-radial-glow: rgba(0, 0, 0, 0.03);
+  --jobinn-infra-scanline: rgba(0, 0, 0, 0.02);
+  --jobinn-infra-noise-opacity: 0.025;
 }

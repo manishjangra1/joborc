@@ -9,10 +9,15 @@ import {
   Sliders,
   TerminalSquare,
 } from 'lucide-react';
+import { SectionBackground } from './section-background';
 
 export function CapabilitiesSection() {
   return (
-    <section id="capabilities" className="py-16 sm:py-24 border-b border-border bg-bg">
+    <SectionBackground
+      variant="grid"
+      crosshairs={true}
+      className="py-16 sm:py-24 border-b border-border bg-bg"
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
@@ -267,6 +272,6 @@ export function CapabilitiesSection() {
           </div>
         </div>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

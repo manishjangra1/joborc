@@ -3,16 +3,21 @@
 import React from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { Check, X } from 'lucide-react';
+import { SectionBackground } from './section-background';
+import { TechnicalCardFrame } from './technical-card-frame';
 
 export function InfrastructureScopeSection() {
   const { infrastructureScope } = LANDING_CONFIG;
 
   return (
-    <section className="py-16 sm:py-24 border-b border-border bg-bg">
+    <SectionBackground
+      variant="technical"
+      className="py-16 sm:py-24 border-b border-border bg-bg"
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
             <span className="text-brand font-bold text-[10px]">●</span>
             <span>ENGINEERING ARCHITECTURE</span>
           </div>
@@ -24,8 +29,13 @@ export function InfrastructureScopeSection() {
           </p>
         </div>
 
-        {/* Comparison Matrix Table with crisp borders */}
-        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm">
+        {/* Comparison Matrix Table with framing */}
+        <TechnicalCardFrame
+          headerTag="MATRIX // COMPARISON"
+          ambientGlow={true}
+          cornerMarkers={true}
+        >
+          <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs border-collapse">
               <thead>
@@ -65,7 +75,8 @@ export function InfrastructureScopeSection() {
             </table>
           </div>
         </div>
+      </TechnicalCardFrame>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

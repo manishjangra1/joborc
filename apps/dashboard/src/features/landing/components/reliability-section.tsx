@@ -4,16 +4,21 @@ import React from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { ShieldCheck, RotateCcw, AlertTriangle, CheckCircle2, Lock, ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SectionBackground } from './section-background';
+import { TechnicalCardFrame } from './technical-card-frame';
 
 export function ReliabilitySection() {
   const { retryLifecycleData } = LANDING_CONFIG;
 
   return (
-    <section id="reliability" className="py-16 sm:py-24 border-b border-border bg-surface-elevated">
+    <SectionBackground
+      variant="state"
+      className="py-16 sm:py-24 border-b border-border bg-surface-elevated/40"
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
             <span className="text-brand font-bold text-[10px]">●</span>
             <span>RESILIENCE ENGINE</span>
           </div>
@@ -25,8 +30,13 @@ export function ReliabilitySection() {
           </p>
         </div>
 
-        {/* Retry Attempt Progression Timeline Visualizer with crisp borders */}
-        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] p-5 sm:p-8 shadow-sm text-neutral-900 dark:text-white">
+        {/* Retry Attempt Progression Timeline Visualizer with framing */}
+        <TechnicalCardFrame
+          headerTag="RECOVERY // FAULT-TOLERANCE"
+          ambientGlow={true}
+          cornerMarkers={true}
+        >
+          <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] p-5 sm:p-8 shadow-sm text-neutral-900 dark:text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-neutral-200 dark:border-neutral-800">
             <div>
               <span className="text-xs font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 font-semibold">
@@ -149,7 +159,8 @@ export function ReliabilitySection() {
             </div>
           </div>
         </div>
+      </TechnicalCardFrame>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

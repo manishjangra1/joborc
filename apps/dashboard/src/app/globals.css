@@ -65,3 +65,62 @@
     --tw-ring-color: transparent;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Infrastructure Background & Texture System Utilities                       */
+/* -------------------------------------------------------------------------- */
+
+@layer utilities {
+  /* Subtle SVG Noise Layer (zero external asset, GPU friendly) */
+  .bg-infra-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  /* Precision Technical Grid */
+  .bg-infra-grid {
+    background-size: 32px 32px;
+    background-image: 
+      linear-gradient(to right, var(--jobinn-infra-grid-line, rgba(0,0,0,0.038)) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--jobinn-infra-grid-line, rgba(0,0,0,0.038)) 1px, transparent 1px);
+  }
+
+  /* Fine Dotted Grid */
+  .bg-infra-dots {
+    background-size: 24px 24px;
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      var(--jobinn-infra-crosshair, rgba(0,0,0,0.14)) 1px,
+      transparent 0
+    );
+  }
+
+  /* Terminal Scanline Texture */
+  .bg-infra-scanlines {
+    background-size: 100% 4px;
+    background-image: linear-gradient(
+      to bottom,
+      var(--jobinn-infra-scanline, rgba(0,0,0,0.025)) 50%,
+      transparent 50%
+    );
+  }
+
+  /* Horizontal Telemetry Tracks */
+  .bg-infra-data-tracks {
+    background-size: 100% 48px;
+    background-image: linear-gradient(
+      to bottom,
+      var(--jobinn-infra-line-subtle, rgba(0,0,0,0.04)) 1px,
+      transparent 1px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

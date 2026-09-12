@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { LANDING_CONFIG } from '@/config/landing';
 import { ArrowUpRight, RotateCcw, CheckCircle2, Terminal } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SectionBackground } from './section-background';
+import { TechnicalCardFrame } from './technical-card-frame';
 
 export function OperationalVisibilitySection() {
   const { operationalDemoJob } = LANDING_CONFIG;
@@ -21,11 +23,14 @@ export function OperationalVisibilitySection() {
   };
 
   return (
-    <section id="visibility" className="py-16 sm:py-24 border-b border-border bg-bg">
+    <SectionBackground
+      variant="data"
+      className="py-16 sm:py-24 border-b border-border bg-bg"
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
             <span className="text-brand font-bold text-[10px]">●</span>
             <span>OPERATIONAL OBSERVABILITY</span>
           </div>
@@ -37,8 +42,13 @@ export function OperationalVisibilitySection() {
           </p>
         </div>
 
-        {/* Real Product Execution Console Panel with crisp borders */}
-        <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden text-neutral-900 dark:text-[#FAFAF8]">
+        {/* Real Product Execution Console Panel with framing */}
+        <TechnicalCardFrame
+          headerTag="OBSERVABILITY // TELEMETRY"
+          ambientGlow={true}
+          cornerMarkers={true}
+        >
+          <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden text-neutral-900 dark:text-[#FAFAF8]">
           {/* Top Panel Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-3 text-xs font-mono text-white">
             <div className="flex items-center gap-2.5">
@@ -170,7 +180,8 @@ export function OperationalVisibilitySection() {
             </div>
           </div>
         </div>
+      </TechnicalCardFrame>
       </div>
-    </section>
+    </SectionBackground>
   );
 }
