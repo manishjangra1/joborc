@@ -14,16 +14,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatRelativeTime } from '@/lib/format';
 import { ApiKeyRow } from './types';
-import {
-  RotateCw,
-  Trash2,
-  Copy,
-  Check,
-  ChevronRight,
-  Shield,
-  KeyRound,
-  ExternalLink,
-} from 'lucide-react';
+import { RotateCw, Trash2, Copy, Check, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ApiKeysTableProps {
@@ -42,8 +33,8 @@ export function ApiKeysTable({
   onSelectKey,
   onRotateKey,
   onRevokeKey,
-  isRotatePending,
-  isRevokePending,
+  isRotatePending = false,
+  isRevokePending = false,
 }: ApiKeysTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -55,10 +46,10 @@ export function ApiKeysTable({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="w-full">
       {/* Desktop & Tablet Table */}
-      <div className="hidden sm:block overflow-x-auto rounded-lg border border-border bg-surface">
-        <Table>
+      <div className="hidden sm:block">
+        <Table className="min-w-[680px]">
           <TableHeader className="bg-surface-elevated/40">
             <TableRow className="border-b border-border">
               <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Name</TableHead>
@@ -92,7 +83,7 @@ export function ApiKeysTable({
                 >
                   {/* Name + Environment Tag */}
                   <TableCell className="px-4 py-2.5">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 whitespace-nowrap">
                       <span className="font-medium text-fg text-xs group-hover:text-brand transition-colors">
                         {k.name}
                       </span>
@@ -111,7 +102,7 @@ export function ApiKeysTable({
 
                   {/* Key Prefix (Monospace with copy) */}
                   <TableCell className="px-4 py-2.5">
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary whitespace-nowrap">
                       <span className="text-fg font-medium">{prefix}</span>
                       <span className="text-fg-muted">••••••••</span>
                       <button
@@ -131,17 +122,17 @@ export function ApiKeysTable({
 
                   {/* Scopes */}
                   <TableCell className="px-4 py-2.5">
-                    <div className="flex items-center gap-1 flex-wrap max-w-xs">
+                    <div className="flex items-center gap-1 whitespace-nowrap">
                       {visibleScopes.map((scope) => (
                         <span
                           key={scope}
-                          className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-fg-secondary"
+                          className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-fg-secondary shrink-0"
                         >
                           {scope}
                         </span>
                       ))}
                       {remainingCount > 0 && (
-                        <span className="text-[10px] font-mono text-fg-muted px-1 py-0.5 rounded bg-surface-elevated/40 border border-border/50">
+                        <span className="text-[10px] font-mono text-fg-muted px-1 py-0.5 rounded bg-surface-elevated/40 border border-border/50 shrink-0">
                           +{remainingCount} more
                         </span>
                       )}
@@ -220,19 +211,20 @@ export function ApiKeysTable({
       </div>
 
       {/* Mobile Card List (<640px) */}
-      <div className="sm:hidden space-y-2.5">
+      <div className="sm:hidden space-y-2 p-2">
         {keys.map((k) => {
           const isRevoked = Boolean(k.revokedAt);
+          const isSelected = k.id === selectedKeyId;
           const prefix = k.keyPrefix || k.prefix || 'jk_...';
           const isTest = prefix.startsWith('jk_test_');
-          const scopes = Array.isArray(k.scopes) ? k.scopes : [];
 
           return (
             <div
               key={k.id}
               onClick={() => onSelectKey(k)}
               className={cn(
-                'rounded-lg border border-border bg-surface p-3.5 space-y-3 cursor-pointer transition-colors active:bg-surface-elevated',
+                'rounded-lg border border-border bg-surface p-3 space-y-2.5 cursor-pointer transition-colors active:bg-surface-elevated',
+                isSelected && 'border-brand/60 bg-surface-elevated/80',
                 isRevoked && 'opacity-60'
               )}
             >

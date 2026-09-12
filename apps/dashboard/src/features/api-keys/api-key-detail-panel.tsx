@@ -2,12 +2,10 @@
 
 import * as React from 'react';
 import { useState } from 'react';
-import { Drawer } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Badge } from '@/components/ui/badge';
 import { ApiKeyRow } from './types';
-import { getScopeDef, SCOPE_CATEGORIES } from './scopes-catalog';
+import { SCOPE_CATEGORIES } from './scopes-catalog';
 import { formatRelativeTime } from '@/lib/format';
 import {
   KeyRound,
@@ -16,37 +14,36 @@ import {
   Copy,
   Check,
   Shield,
-  Clock,
-  User,
   Terminal,
+  X,
   ExternalLink,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface ApiKeyDetailDrawerProps {
-  open: boolean;
-  apiKey: ApiKeyRow | null;
+interface ApiKeyDetailPanelProps {
+  apiKey: ApiKeyRow;
   onClose: () => void;
   onRotate: (key: ApiKeyRow) => void;
   onRevoke: (key: ApiKeyRow) => void;
+  isRotatePending?: boolean;
+  isRevokePending?: boolean;
 }
 
-export function ApiKeyDetailDrawer({
-  open,
+export function ApiKeyDetailPanel({
   apiKey,
   onClose,
   onRotate,
   onRevoke,
-}: ApiKeyDetailDrawerProps) {
+  isRotatePending = false,
+  isRevokePending = false,
+}: ApiKeyDetailPanelProps) {
   const [copiedPrefix, setCopiedPrefix] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
-
-  if (!apiKey) return null;
 
   const isRevoked = Boolean(apiKey.revokedAt);
   const prefix = apiKey.keyPrefix || apiKey.prefix || 'jk_...';
   const isTest = prefix.startsWith('jk_test_');
-  const envLabel = isTest ? 'Test' : 'Live';
+  const envLabel = isTest ? 'test' : 'live';
   const scopes = Array.isArray(apiKey.scopes) ? apiKey.scopes : [];
 
   const handleCopy = (text: string, type: 'prefix' | 'id') => {
@@ -61,40 +58,54 @@ export function ApiKeyDetailDrawer({
   };
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      size="lg"
-      title={
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-brand" />
-          <span className="font-semibold text-fg">{apiKey.name}</span>
-          <span
-            className={cn(
-              'px-1.5 py-0.5 rounded text-[10px] font-mono font-medium',
-              isTest
-                ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30'
-                : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/30'
-            )}
-          >
-            {envLabel}
-          </span>
-          <StatusBadge status={isRevoked ? 'revoked' : 'active'} />
+    <div className="flex flex-col rounded-lg border border-border bg-surface text-fg shadow-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
+        <div className="flex items-center gap-2 min-w-0 pr-2">
+          <KeyRound className="h-4 w-4 text-brand shrink-0" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h3 className="text-sm font-semibold tracking-tight text-fg truncate">
+                {apiKey.name}
+              </h3>
+              <span
+                className={cn(
+                  'px-1.5 py-0.5 rounded text-[10px] font-mono font-medium',
+                  isTest
+                    ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30'
+                    : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/30'
+                )}
+              >
+                {envLabel}
+              </span>
+              <StatusBadge status={isRevoked ? 'revoked' : 'active'} />
+            </div>
+            <p className="text-[11px] text-fg-muted font-mono truncate">ID: {apiKey.id}</p>
+          </div>
         </div>
-      }
-      description={`Credential ID: ${apiKey.id}`}
-    >
-      <div className="space-y-5 text-xs">
-        {/* Credential Metadata Card */}
-        <div className="rounded-lg border border-border bg-surface-elevated/40 p-4 space-y-3">
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors shrink-0"
+          aria-label="Close panel"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Body Content */}
+      <div className="p-4 space-y-4 max-h-[calc(100vh-14rem)] overflow-y-auto">
+        {/* Credential Metadata Box */}
+        <div className="rounded-lg border border-border bg-surface-elevated/40 p-3.5 space-y-3">
           <div className="text-[11px] font-semibold text-fg tracking-tight uppercase text-fg-muted">
             Credential Metadata
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-            {/* Safe Key Representation */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5 text-xs">
+            {/* Key Prefix */}
             <div className="space-y-1">
-              <span className="text-[11px] text-fg-muted">Key Identifier</span>
+              <span className="text-[11px] text-fg-muted">Key Prefix</span>
               <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg bg-surface px-2.5 py-1.5 rounded border border-border">
                 <span className="truncate">{prefix}••••••••</span>
                 <button
@@ -132,15 +143,15 @@ export function ApiKeyDetailDrawer({
               </div>
             </div>
 
-            {/* Created At */}
+            {/* Created */}
             <div className="space-y-0.5">
               <span className="text-[11px] text-fg-muted">Created</span>
               <div className="text-fg font-medium">
                 {apiKey.createdAt ? (
                   <>
                     <span>{formatRelativeTime(apiKey.createdAt)}</span>
-                    <span className="text-[10px] text-fg-muted font-mono ml-1.5 block sm:inline">
-                      ({new Date(apiKey.createdAt).toLocaleString()})
+                    <span className="text-[10px] text-fg-muted font-mono ml-1.5 block">
+                      {new Date(apiKey.createdAt).toLocaleDateString()}
                     </span>
                   </>
                 ) : (
@@ -149,15 +160,15 @@ export function ApiKeyDetailDrawer({
               </div>
             </div>
 
-            {/* Last Used At */}
+            {/* Last Used */}
             <div className="space-y-0.5">
               <span className="text-[11px] text-fg-muted">Last Used</span>
               <div className="text-fg font-medium">
                 {apiKey.lastUsedAt ? (
                   <>
                     <span>{formatRelativeTime(apiKey.lastUsedAt)}</span>
-                    <span className="text-[10px] text-fg-muted font-mono ml-1.5 block sm:inline">
-                      ({new Date(apiKey.lastUsedAt).toLocaleString()})
+                    <span className="text-[10px] text-fg-muted font-mono ml-1.5 block">
+                      {new Date(apiKey.lastUsedAt).toLocaleDateString()}
                     </span>
                   </>
                 ) : (
@@ -166,18 +177,13 @@ export function ApiKeyDetailDrawer({
               </div>
             </div>
 
-            {/* Revoked At (if applicable) */}
+            {/* Revoked Notice if applicable */}
             {isRevoked && (
-              <div className="space-y-0.5 sm:col-span-2 text-danger">
+              <div className="space-y-0.5 sm:col-span-2 text-danger pt-1 border-t border-danger/20">
                 <span className="text-[11px] text-danger/80">Revoked</span>
-                <div className="font-medium">
+                <div className="font-medium text-xs">
                   {apiKey.revokedAt ? (
-                    <>
-                      <span>{formatRelativeTime(apiKey.revokedAt)}</span>
-                      <span className="text-[10px] text-danger/70 font-mono ml-1.5">
-                        ({new Date(apiKey.revokedAt).toLocaleString()})
-                      </span>
-                    </>
+                    <span>Revoked on {new Date(apiKey.revokedAt).toLocaleString()}</span>
                   ) : (
                     'Revoked'
                   )}
@@ -187,15 +193,15 @@ export function ApiKeyDetailDrawer({
           </div>
         </div>
 
-        {/* Scopes & Permissions Matrix */}
-        <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
+        {/* Assigned Scopes */}
+        <div className="rounded-lg border border-border bg-surface p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 font-semibold text-fg tracking-tight">
+            <div className="flex items-center gap-1.5 font-semibold text-fg text-xs tracking-tight">
               <Shield className="h-4 w-4 text-brand" />
               <span>Assigned Scopes ({scopes.length})</span>
             </div>
             <span className="text-[10px] text-fg-muted font-mono">
-              {scopes.length} active permissions
+              {scopes.length} permissions
             </span>
           </div>
 
@@ -207,7 +213,7 @@ export function ApiKeyDetailDrawer({
               return (
                 <div key={cat.category} className="space-y-1.5">
                   <div className="text-[11px] font-medium text-fg-muted">{cat.category}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-1 gap-1.5">
                     {activeInCat.map((scope) => (
                       <div
                         key={scope.id}
@@ -233,55 +239,51 @@ export function ApiKeyDetailDrawer({
         </div>
 
         {/* Integration Example */}
-        <div className="rounded-lg border border-border bg-surface p-4 space-y-2.5">
-          <div className="flex items-center gap-1.5 font-semibold text-fg tracking-tight">
+        <div className="rounded-lg border border-border bg-surface p-3.5 space-y-2">
+          <div className="flex items-center gap-1.5 font-semibold text-fg text-xs tracking-tight">
             <Terminal className="h-4 w-4 text-fg-muted" />
-            <span>Developer Integration</span>
+            <span>Developer Authentication</span>
           </div>
 
           <p className="text-[11px] text-fg-muted">
-            Authenticate HTTP API or Worker SDK requests by passing the secret in the Authorization header:
+            Authenticate HTTP API or Worker SDK requests by passing your key in the Bearer token header:
           </p>
 
-          <pre className="rounded bg-surface-elevated p-3 font-mono text-[11px] text-fg-secondary overflow-x-auto leading-relaxed border border-border">
-            {`# Example curl authentication
-curl -X GET "https://api.jobinn.dev/v1/projects/${apiKey.projectId || '{project_id}'}/jobs" \\
-  -H "Authorization: Bearer <YOUR_API_KEY>" \\
-  -H "Content-Type: application/json"`}
+          <pre className="rounded bg-surface-elevated p-2.5 font-mono text-[11px] text-fg-secondary overflow-x-auto leading-relaxed border border-border">
+            {`curl -X GET "https://api.jobinn.dev/v1/projects/${apiKey.projectId || '{projectId}'}/jobs" \\
+  -H "Authorization: Bearer <YOUR_API_KEY>"`}
           </pre>
         </div>
-
-        {/* Lifecycle Actions */}
-        {!isRevoked && (
-          <div className="flex items-center justify-between border-t border-border pt-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onClose();
-                onRotate(apiKey);
-              }}
-              className="text-xs"
-            >
-              <RotateCw className="h-3.5 w-3.5 mr-1.5 text-warning" />
-              Rotate key
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onClose();
-                onRevoke(apiKey);
-              }}
-              className="text-xs text-danger hover:bg-danger/10 hover:border-danger/40"
-            >
-              <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-              Revoke key
-            </Button>
-          </div>
-        )}
       </div>
-    </Drawer>
+
+      {/* Footer Lifecycle Actions */}
+      {!isRevoked && (
+        <div className="flex items-center justify-between border-t border-border/80 p-3 bg-surface-elevated/20">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onRotate(apiKey)}
+            disabled={isRotatePending || isRevokePending}
+            className="h-8 gap-1.5 px-3 text-xs font-mono text-fg hover:text-warning"
+          >
+            <RotateCw className="h-3.5 w-3.5 text-warning" />
+            <span>Rotate key</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onRevoke(apiKey)}
+            disabled={isRotatePending || isRevokePending}
+            className="h-8 gap-1.5 px-3 text-xs font-mono text-danger hover:bg-danger/10 hover:border-danger/40"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Revoke key</span>
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

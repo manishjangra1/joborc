@@ -62,8 +62,8 @@ export function EndpointsTable({
   };
 
   return (
-    <div className="overflow-x-auto">
-      <Table>
+    <div className="w-full">
+      <Table className="min-w-[700px]">
         <TableHeader className="bg-surface-elevated/40">
             <TableRow className="border-b border-border">
               <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">

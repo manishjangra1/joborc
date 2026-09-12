@@ -71,8 +71,8 @@ export function QueuesTable({
         </div>
       ) : null}
 
-      <div className="overflow-x-auto">
-        <Table>
+      <div className="w-full">
+        <Table className="min-w-[700px]">
           <TableHeader>
             <TableRow className="border-b border-border bg-surface-elevated/30 hover:bg-surface-elevated/30">
               <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">

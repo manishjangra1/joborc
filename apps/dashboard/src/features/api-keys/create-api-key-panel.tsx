@@ -2,47 +2,33 @@
 
 import * as React from 'react';
 import { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
 import { SCOPE_CATEGORIES, SCOPE_PRESETS, API_KEY_SCOPES } from './scopes-catalog';
 import { ApiKeyEnvironment } from './types';
-import { KeyRound, Shield, Loader2, Sparkles, CheckSquare, Square } from 'lucide-react';
+import { KeyRound, Shield, Loader2, Plus, X, CheckSquare, Square, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface CreateApiKeyDialogProps {
-  open: boolean;
+interface CreateApiKeyPanelProps {
   onClose: () => void;
   onSubmit: (data: { name: string; env: ApiKeyEnvironment; scopes: string[] }) => Promise<void>;
   isPending: boolean;
-  formError: string | null;
+  formError?: string | null;
 }
 
-export function CreateApiKeyDialog({
-  open,
+export function CreateApiKeyPanel({
   onClose,
   onSubmit,
   isPending,
   formError,
-}: CreateApiKeyDialogProps) {
+}: CreateApiKeyPanelProps) {
   const [name, setName] = useState('');
   const [env, setEnv] = useState<ApiKeyEnvironment>('live');
   const [selectedScopes, setSelectedScopes] = useState<string[]>(
     API_KEY_SCOPES.map((s) => s.id) // Default to full access
   );
   const [validationError, setValidationError] = useState<string | null>(null);
-
-  // Reset state when opening
-  React.useEffect(() => {
-    if (open) {
-      setName('');
-      setEnv('live');
-      setSelectedScopes(API_KEY_SCOPES.map((s) => s.id));
-      setValidationError(null);
-    }
-  }, [open]);
 
   const toggleScope = (scopeId: string) => {
     setSelectedScopes((prev) =>
@@ -65,68 +51,60 @@ export function CreateApiKeyDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setValidationError('Please provide a name for this API key');
+    setValidationError(null);
+
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setValidationError('Please provide a name for this API key.');
       return;
     }
     if (selectedScopes.length === 0) {
-      setValidationError('At least one scope must be selected');
+      setValidationError('At least one scope permission must be selected.');
       return;
     }
-    setValidationError(null);
-    await onSubmit({
-      name: name.trim(),
-      env,
-      scopes: selectedScopes,
-    });
+
+    try {
+      await onSubmit({
+        name: trimmedName,
+        env,
+        scopes: selectedScopes,
+      });
+    } catch (err: unknown) {
+      setValidationError(err instanceof Error ? err.message : 'Failed to create API key.');
+    }
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={() => {
-        if (!isPending) onClose();
-      }}
-      title={
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-brand" />
-          <span className="text-sm font-semibold text-fg">Create API key</span>
-        </div>
-      }
-      footer={
-        <div className="flex items-center justify-between w-full">
-          <div className="text-[11px] text-fg-muted font-mono">
-            {selectedScopes.length} of {API_KEY_SCOPES.length} scopes selected
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={onClose} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSubmit}
-              disabled={isPending || !name.trim() || selectedScopes.length === 0}
-            >
-              {isPending ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                  Generating key...
-                </>
-              ) : (
-                'Create API key'
-              )}
-            </Button>
+    <div className="flex flex-col rounded-lg border border-border bg-surface text-fg shadow-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
+        <div className="flex items-center gap-2 min-w-0 pr-2">
+          <KeyRound className="h-4 w-4 text-brand shrink-0" />
+          <div>
+            <h3 className="text-sm font-semibold tracking-tight text-fg">Create API key</h3>
+            <p className="text-[11px] text-fg-muted truncate">
+              Generate a credential to authenticate external applications and workers.
+            </p>
           </div>
         </div>
-      }
-    >
-      <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
+
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isPending}
+          className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
+          aria-label="Close panel"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Form Body */}
+      <form onSubmit={handleSubmit} className="p-4 space-y-4">
         {/* Name Input */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-fg flex items-center justify-between">
-            <span>Key name</span>
-            <span className="text-[11px] text-fg-muted font-normal">Identifies where this key is used</span>
+        <div className="space-y-1">
+          <label className="block text-xs font-medium text-fg">
+            Key name <span className="text-danger">*</span>
           </label>
           <Input
             value={name}
@@ -135,19 +113,23 @@ export function CreateApiKeyDialog({
               if (validationError) setValidationError(null);
             }}
             placeholder="e.g. Production Worker Fleet or CI Job Enqueuer"
-            autoFocus
             disabled={isPending}
             className="text-xs font-mono placeholder:font-sans"
+            autoFocus
           />
+          <p className="text-[11px] text-fg-muted">
+            A descriptive label to identify this credential across your organization.
+          </p>
         </div>
 
-        {/* Environment Selector */}
+        {/* Environment Selection */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-fg">Environment</label>
+          <label className="block text-xs font-medium text-fg">Environment</label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setEnv('live')}
+              disabled={isPending}
               className={cn(
                 'flex flex-col items-start p-2.5 rounded-md border text-left transition-colors',
                 env === 'live'
@@ -160,12 +142,13 @@ export function CreateApiKeyDialog({
                 <span>Live Key</span>
                 <span className="text-[10px] font-mono text-fg-muted ml-auto">jk_live_...</span>
               </div>
-              <p className="text-[11px] text-fg-muted mt-0.5">Production jobs, queues, and worker runtimes</p>
+              <p className="text-[11px] text-fg-muted mt-0.5">Production jobs, queues, and runtimes</p>
             </button>
 
             <button
               type="button"
               onClick={() => setEnv('test')}
+              disabled={isPending}
               className={cn(
                 'flex flex-col items-start p-2.5 rounded-md border text-left transition-colors',
                 env === 'test'
@@ -178,18 +161,19 @@ export function CreateApiKeyDialog({
                 <span>Test Key</span>
                 <span className="text-[10px] font-mono text-fg-muted ml-auto">jk_test_...</span>
               </div>
-              <p className="text-[11px] text-fg-muted mt-0.5">Staging, CI pipelines, and local testing</p>
+              <p className="text-[11px] text-fg-muted mt-0.5">Staging, CI pipelines, and local tests</p>
             </button>
           </div>
         </div>
 
-        {/* Scope Presets */}
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center justify-between">
+        {/* Scope Presets and Matrix */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between flex-wrap gap-1">
             <label className="text-xs font-medium text-fg flex items-center gap-1.5">
               <Shield className="h-3.5 w-3.5 text-fg-muted" />
-              <span>Scopes & Permissions</span>
+              <span>Scopes & Permissions <span className="text-danger">*</span></span>
             </label>
+
             <div className="flex items-center gap-1">
               <span className="text-[10px] text-fg-muted mr-1">Presets:</span>
               {SCOPE_PRESETS.map((preset) => {
@@ -201,6 +185,7 @@ export function CreateApiKeyDialog({
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset.scopes)}
+                    disabled={isPending}
                     className={cn(
                       'px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors',
                       isActive
@@ -216,7 +201,7 @@ export function CreateApiKeyDialog({
           </div>
 
           {/* Categorized Scope Matrix */}
-          <div className="max-h-64 overflow-y-auto rounded-md border border-border bg-surface divide-y divide-border/60">
+          <div className="max-h-60 overflow-y-auto rounded-md border border-border bg-surface divide-y divide-border/60">
             {SCOPE_CATEGORIES.map((cat) => {
               const catScopeIds = cat.scopes.map((s) => s.id);
               const allChecked = catScopeIds.every((id) => selectedScopes.includes(id));
@@ -230,6 +215,7 @@ export function CreateApiKeyDialog({
                       <button
                         type="button"
                         onClick={() => toggleCategory(catScopeIds)}
+                        disabled={isPending}
                         className="text-fg-muted hover:text-fg transition-colors"
                       >
                         {allChecked ? (
@@ -265,6 +251,7 @@ export function CreateApiKeyDialog({
                           <Checkbox
                             checked={isChecked}
                             onChange={() => toggleScope(scope.id)}
+                            disabled={isPending}
                             className="mt-0.5 h-3.5 w-3.5"
                           />
                           <div className="min-w-0">
@@ -285,13 +272,53 @@ export function CreateApiKeyDialog({
           </div>
         </div>
 
-        {/* Error Feedback */}
+        {/* Validation / Form Error */}
         {(validationError || formError) && (
-          <div className="rounded-md border border-danger/40 bg-danger/10 p-2.5 text-xs text-danger">
-            {validationError || formError}
+          <div className="flex items-center gap-2 rounded-md bg-danger/10 border border-danger/20 p-2.5 text-xs text-danger">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{validationError || formError}</span>
           </div>
         )}
+
+        {/* Action Footer */}
+        <div className="flex items-center justify-between border-t border-border/80 pt-3">
+          <div className="text-[11px] text-fg-muted font-mono">
+            {selectedScopes.length} of {API_KEY_SCOPES.length} scopes
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              disabled={isPending}
+              className="h-8 px-3 text-xs font-mono"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isPending || !name.trim() || selectedScopes.length === 0}
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+            >
+              {isPending ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Generating…</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Create API key</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
       </form>
-    </Dialog>
+    </div>
   );
 }

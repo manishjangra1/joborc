@@ -3,22 +3,35 @@
 import * as React from 'react';
 import { useState, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Plus, RefreshCw, ShieldAlert, Key, CheckCircle2, Clock } from 'lucide-react';
-import { PageFrame } from '@jobinn/ui';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { controlSurfaceClass } from '@/components/ui/control-styles';
+import { formatNumber, formatRelativeTime } from '@/lib/format';
+import { apiKeysCopy } from '@/config/observe-manage';
+import { operateCopy } from '@/config/operate';
 import { ApiError, apiKeysApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { apiKeysCopy } from '@/config/observe-manage';
+import { cn } from '@/lib/utils';
+import {
+  KeyRound,
+  Plus,
+  RefreshCw,
+  Search,
+  X,
+  ShieldAlert,
+  Loader2,
+} from 'lucide-react';
 
 import { ApiKeyRow, ApiKeyEnvironment } from './types';
 import { ApiKeysTable } from './api-keys-table';
-import { CreateApiKeyDialog } from './create-api-key-dialog';
+import { CreateApiKeyPanel } from './create-api-key-panel';
+import { ApiKeyDetailPanel } from './api-key-detail-panel';
 import { RotateApiKeyDialog } from './rotate-api-key-dialog';
 import { RevokeApiKeyDialog } from './revoke-api-key-dialog';
-import { ApiKeyRevealModal } from './api-key-reveal-modal';
-import { ApiKeyDetailDrawer } from './api-key-detail-drawer';
+import { SecretRevealBanner } from './secret-reveal-banner';
 
 function extractPlaintextKey(res: unknown): string | null {
   if (!res || typeof res !== 'object') return null;
@@ -35,17 +48,25 @@ export function ApiKeysPanel() {
   const projectId = activeProject?.id;
   const tenant = orgId && projectId ? { orgId, projectId } : null;
 
-  // Modals & Panels State
+  // Search & Filter State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'revoked'>('all');
+
+  // In-Layout Panels & Dialogs State
+  const [selectedKey, setSelectedKey] = useState<ApiKeyRow | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [rotateTarget, setRotateTarget] = useState<ApiKeyRow | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<ApiKeyRow | null>(null);
-  const [selectedKey, setSelectedKey] = useState<ApiKeyRow | null>(null);
 
-  // Secret Reveal Modal State
-  const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
-  const [revealedKeyName, setRevealedKeyName] = useState<string | undefined>(undefined);
+  // Secret Reveal Banner State
+  const [revealedSecret, setRevealedSecret] = useState<{
+    secret: string;
+    keyName?: string;
+    title: string;
+    description: string;
+  } | null>(null);
 
   // Fetch API keys
   const keysQuery = useQuery({
@@ -53,6 +74,76 @@ export function ApiKeysPanel() {
     enabled: Boolean(tenant),
     queryFn: async () => (await apiKeysApi.list(tenant!)) as ApiKeyRow[],
   });
+
+  const keys = useMemo(() => keysQuery.data ?? [], [keysQuery.data]);
+
+  // Keep selected key synced with data updates
+  const effectiveSelectedKey = useMemo(() => {
+    if (!selectedKey) return null;
+    return keys.find((k) => k.id === selectedKey.id) ?? selectedKey;
+  }, [selectedKey, keys]);
+
+  // Filtered keys
+  const filteredKeys = useMemo(() => {
+    return keys.filter((k) => {
+      const isRevoked = Boolean(k.revokedAt);
+      if (statusFilter === 'active' && isRevoked) return false;
+      if (statusFilter === 'revoked' && !isRevoked) return false;
+      if (!searchQuery.trim()) return true;
+
+      const q = searchQuery.trim().toLowerCase();
+      const prefix = k.keyPrefix || k.prefix || '';
+      const matchesName = k.name.toLowerCase().includes(q);
+      const matchesPrefix = prefix.toLowerCase().includes(q);
+      const matchesId = k.id.toLowerCase().includes(q);
+      const matchesScopes = (k.scopes || []).some((s) => s.toLowerCase().includes(q));
+
+      return matchesName || matchesPrefix || matchesId || matchesScopes;
+    });
+  }, [keys, statusFilter, searchQuery]);
+
+  const activeCount = useMemo(() => keys.filter((k) => !k.revokedAt).length, [keys]);
+  const revokedCount = useMemo(() => keys.filter((k) => Boolean(k.revokedAt)).length, [keys]);
+
+  // Metric Strip calculation
+  const metricItems = useMemo<MetricItem[]>(() => {
+    const total = keys.length;
+    const active = activeCount;
+    const revoked = revokedCount;
+
+    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recentlyUsed = keys.filter((k) => {
+      if (!k.lastUsedAt) return false;
+      const t = new Date(k.lastUsedAt).getTime();
+      return !isNaN(t) && t >= thirtyDaysAgo;
+    }).length;
+
+    return [
+      {
+        label: 'Active Keys',
+        value: formatNumber(active),
+        tone: active > 0 ? 'success' : 'default',
+        hint: `${active} of ${total} credentials`,
+      },
+      {
+        label: 'Total Credentials',
+        value: formatNumber(total),
+        hint: 'Machine API keys',
+      },
+      {
+        label: 'Used (30d)',
+        value: formatNumber(recentlyUsed),
+        tone: recentlyUsed > 0 ? 'brand' : 'default',
+        hint: 'Active SDK traffic',
+      },
+      {
+        label: 'Revoked',
+        value: formatNumber(revoked),
+        tone: revoked > 0 ? 'default' : 'success',
+        hint: revoked === 0 ? 'Clean security posture' : `${revoked} invalidated`,
+      },
+    ];
+  }, [keys, activeCount, revokedCount]);
 
   // Create Key Mutation
   const createMutation = useMutation({
@@ -67,17 +158,22 @@ export function ApiKeysPanel() {
       });
     },
     onSuccess: (res, variables) => {
-      const key = extractPlaintextKey(res);
-      if (key) {
-        setRevealedSecret(key);
-        setRevealedKeyName(variables.name);
+      const secret = extractPlaintextKey(res);
+      if (secret) {
+        setRevealedSecret({
+          secret,
+          keyName: variables.name,
+          title: 'API key created successfully',
+          description:
+            'Store this secret in your environment configuration (.env) or secrets manager. You will not be able to view it again after dismissing.',
+        });
       }
       setCreateOpen(false);
       setFormError(null);
       void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
     },
     onError: (err: unknown) => {
-      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create API key');
+      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create API key.');
     },
   });
 
@@ -88,10 +184,10 @@ export function ApiKeysPanel() {
       return apiKeysApi.revoke(keyId, tenant);
     },
     onSuccess: () => {
-      setRevokeTarget(null);
       if (selectedKey && revokeTarget && selectedKey.id === revokeTarget.id) {
         setSelectedKey(null);
       }
+      setRevokeTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
     },
   });
@@ -103,254 +199,319 @@ export function ApiKeysPanel() {
       return apiKeysApi.rotate(keyId, tenant, { revokeExisting: true });
     },
     onSuccess: (res, keyId) => {
-      const key = extractPlaintextKey(res);
-      if (key) {
-        setRevealedSecret(key);
-        setRevealedKeyName(rotateTarget?.name ? `${rotateTarget.name} (Rotated)` : 'Rotated Key');
+      const secret = extractPlaintextKey(res);
+      if (secret) {
+        setRevealedSecret({
+          secret,
+          keyName: rotateTarget?.name ? `${rotateTarget.name} (Rotated)` : 'Rotated Key',
+          title: 'API key rotated successfully',
+          description:
+            'Your new API key secret is ready. The previous credential has been revoked immediately per rotation security policy.',
+        });
       }
-      setRotateTarget(null);
       if (selectedKey && selectedKey.id === keyId) {
         setSelectedKey(null);
       }
+      setRotateTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
     },
   });
 
-  const keys = useMemo(() => keysQuery.data ?? [], [keysQuery.data]);
+  const handleOpenCreate = () => {
+    setSelectedKey(null);
+    setCreateOpen(true);
+    setFormError(null);
+  };
 
-  // Summary Metrics (Derived from actual backend data)
-  const metrics = useMemo(() => {
-    const total = keys.length;
-    const active = keys.filter((k) => !k.revokedAt).length;
-    const revoked = keys.filter((k) => Boolean(k.revokedAt)).length;
-    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    const recentlyUsed = keys.filter((k) => {
-      if (!k.lastUsedAt) return false;
-      const t = new Date(k.lastUsedAt).getTime();
-      return !isNaN(t) && t >= thirtyDaysAgo;
-    }).length;
+  const handleSelectKey = (key: ApiKeyRow) => {
+    setCreateOpen(false);
+    setSelectedKey((prev) => (prev?.id === key.id ? null : key));
+  };
 
-    return { total, active, revoked, recentlyUsed };
-  }, [keys]);
-
-  if (!orgId || !projectId) {
-    return (
-      <EmptyState
-        icon={<KeyRound className="h-8 w-8" />}
-        title={!orgId ? apiKeysCopy.gate.orgTitle : apiKeysCopy.gate.projectTitle}
-        description={apiKeysCopy.gate.description}
-      />
-    );
-  }
+  const hasSidePanel = Boolean(createOpen || effectiveSelectedKey);
 
   return (
-    <PageFrame
-      title={apiKeysCopy.page.title}
-      description={apiKeysCopy.page.description}
-      breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: 'Settings', href: '/app/settings' },
-        { label: apiKeysCopy.page.title },
-      ]}
-      actions={
+    <div className="space-y-4">
+      {/* Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
+            <span>app</span>
+            <span>/</span>
+            <span>settings</span>
+            <span>/</span>
+            <span className="text-fg-secondary">api-keys</span>
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-fg">
+            {apiKeysCopy.page.title}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {apiKeysCopy.page.description}
+          </p>
+        </div>
+
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => void keysQuery.refetch()}
             disabled={keysQuery.isFetching}
-            className="h-8 text-xs font-medium"
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 mr-1.5 ${keysQuery.isFetching ? 'animate-spin' : ''}`}
+              className={cn(
+                'h-3 w-3',
+                keysQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
+              )}
             />
-            {apiKeysCopy.actions.refresh}
+            <span>{keysQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
           </Button>
+
           <Button
             variant="primary"
             size="sm"
-            onClick={() => setCreateOpen(true)}
-            className="h-8 text-xs font-medium"
+            onClick={handleOpenCreate}
+            className="h-8 gap-1.5 px-3 text-xs font-medium"
           >
-            <Plus className="h-3.5 w-3.5 mr-1.5" />
-            {apiKeysCopy.actions.create}
+            <Plus className="h-3.5 w-3.5" />
+            <span>{apiKeysCopy.actions.create}</span>
           </Button>
         </div>
-      }
-    >
-      <div className="space-y-4">
-        {/* Compact Developer Metrics Strip */}
-        {keys.length > 0 && !keysQuery.isLoading && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="rounded-lg border border-border bg-surface p-3 space-y-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span>Active Keys</span>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-              </div>
-              <div className="text-lg font-semibold font-mono text-fg">{metrics.active}</div>
-            </div>
+      </header>
 
-            <div className="rounded-lg border border-border bg-surface p-3 space-y-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span>Total Credentials</span>
-                <Key className="h-3.5 w-3.5 text-fg-muted" />
-              </div>
-              <div className="text-lg font-semibold font-mono text-fg">{metrics.total}</div>
-            </div>
+      {/* Secret Reveal Banner (One-time Display) */}
+      {revealedSecret && (
+        <SecretRevealBanner
+          secret={revealedSecret.secret}
+          keyName={revealedSecret.keyName}
+          title={revealedSecret.title}
+          description={revealedSecret.description}
+          onDismiss={() => setRevealedSecret(null)}
+        />
+      )}
 
-            <div className="rounded-lg border border-border bg-surface p-3 space-y-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span>Used (30d)</span>
-                <Clock className="h-3.5 w-3.5 text-brand" />
-              </div>
-              <div className="text-lg font-semibold font-mono text-fg">{metrics.recentlyUsed}</div>
-            </div>
+      {/* Summary Metric Strip */}
+      {keysQuery.isLoading ? (
+        <Skeleton className="h-16 w-full rounded-lg" />
+      ) : (
+        <MetricStrip metrics={metricItems} />
+      )}
 
-            <div className="rounded-lg border border-border bg-surface p-3 space-y-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span>Revoked</span>
-                <ShieldAlert className="h-3.5 w-3.5 text-fg-muted" />
-              </div>
-              <div className="text-lg font-semibold font-mono text-fg-muted">{metrics.revoked}</div>
-            </div>
-          </div>
-        )}
-
-        {/* Loading State */}
-        {keysQuery.isLoading ? (
-          <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-4 w-20" />
-            </div>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
-                <div className="space-y-1">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-3 w-20" />
-                </div>
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-7 w-28" />
-              </div>
-            ))}
-          </div>
-        ) : keysQuery.isError ? (
-          /* Error State */
-          <div className="rounded-lg border border-danger/40 bg-surface p-8 text-center space-y-3">
-            <ShieldAlert className="h-8 w-8 text-danger mx-auto" />
-            <div className="space-y-1">
-              <div className="text-sm font-semibold text-fg">Unable to load API keys</div>
-              <p className="text-xs text-fg-muted max-w-sm mx-auto">
-                {keysQuery.error instanceof ApiError
-                  ? keysQuery.error.userMessage
-                  : 'An error occurred while fetching credentials for this project.'}
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void keysQuery.refetch()}
-              className="text-xs"
-            >
-              Retry request
-            </Button>
-          </div>
-        ) : keys.length === 0 ? (
-          /* Empty State */
-          <EmptyState
-            icon={<KeyRound className="h-8 w-8 text-brand" />}
-            title="No API keys yet"
-            description="Create an API key credential to authenticate your SDK workers, microservices, and CI pipelines with Jobinn."
-            action={
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setCreateOpen(true)}
-                className="text-xs font-medium"
+      {/* Unified Search & Status Filter Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
+          {/* Search */}
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search keys by name, prefix, scope, ID…"
+              className={cn(
+                controlSurfaceClass,
+                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
+              )}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
               >
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Create API key
-              </Button>
-            }
-          />
-        ) : (
-          /* Main Credential Table */
-          <ApiKeysTable
-            keys={keys}
-            selectedKeyId={selectedKey?.id}
-            onSelectKey={(k) => setSelectedKey(k)}
-            onRotateKey={(k) => setRotateTarget(k)}
-            onRevokeKey={(k) => setRevokeTarget(k)}
-            isRotatePending={rotateMutation.isPending}
-            isRevokePending={revokeMutation.isPending}
-          />
-        )}
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {/* Status Filter */}
+          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('all')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'all'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              All ({keys.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('active')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'active'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              Active ({activeCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('revoked')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'revoked'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              Revoked ({revokedCount})
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Create API Key Dialog */}
-      <CreateApiKeyDialog
-        open={createOpen}
-        onClose={() => {
-          setCreateOpen(false);
-          setFormError(null);
-        }}
-        onSubmit={async (data) => {
-          await createMutation.mutateAsync(data);
-        }}
-        isPending={createMutation.isPending}
-        formError={formError}
-      />
+      {/* Split Master-Detail Layout */}
+      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
+        {/* Master Table Pane */}
+        <div className="min-w-0 flex-1 w-full">
+          <section className="rounded-lg border border-border bg-surface overflow-hidden">
+            {keysQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+            ) : keysQuery.isError ? (
+              <div className="p-6 text-center space-y-3">
+                <ShieldAlert className="h-8 w-8 text-danger mx-auto" />
+                <p className="text-sm font-medium text-danger">
+                  {keysQuery.error instanceof ApiError
+                    ? keysQuery.error.userMessage
+                    : 'Failed to load API keys.'}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void keysQuery.refetch()}
+                  className="h-8 text-xs font-mono"
+                >
+                  {operateCopy.common.retry}
+                </Button>
+              </div>
+            ) : filteredKeys.length === 0 && keys.length === 0 ? (
+              <div className="p-4 text-center">
+                <EmptyState
+                  embedded
+                  icon={<KeyRound className="h-8 w-8 text-brand" />}
+                  title={apiKeysCopy.empty.title}
+                  description={apiKeysCopy.empty.description}
+                  action={
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={handleOpenCreate}
+                      className="h-8 text-xs font-medium"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{apiKeysCopy.actions.create}</span>
+                    </Button>
+                  }
+                />
+              </div>
+            ) : filteredKeys.length === 0 ? (
+              <div className="p-4 text-center">
+                <EmptyState
+                  embedded
+                  icon={<KeyRound className="h-8 w-8 text-fg-muted" />}
+                  title="No API keys match your filter"
+                  description="Try adjusting your search query or status filter."
+                  action={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setStatusFilter('all');
+                      }}
+                      className="h-8 text-xs font-mono"
+                    >
+                      Reset filters
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <ApiKeysTable
+                keys={filteredKeys}
+                selectedKeyId={effectiveSelectedKey?.id}
+                onSelectKey={handleSelectKey}
+                onRotateKey={(k) => setRotateTarget(k)}
+                onRevokeKey={(k) => setRevokeTarget(k)}
+                isRotatePending={rotateMutation.isPending}
+                isRevokePending={revokeMutation.isPending}
+              />
+            )}
+          </section>
+        </div>
 
-      {/* Rotate API Key Dialog */}
+        {/* In-Layout Right Side Panel (Smooth slide in without overlay) */}
+        <AnimatePresence>
+          {hasSidePanel && (
+            <motion.aside
+              key={
+                createOpen
+                  ? 'create-api-key-panel'
+                  : `detail-${effectiveSelectedKey?.id}`
+              }
+              initial={{ width: 0, opacity: 0, x: 32 }}
+              animate={{ width: 'auto', opacity: 1, x: 0 }}
+              exit={{ width: 0, opacity: 0, x: 32 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="shrink-0 overflow-hidden sticky top-[calc(var(--jobinn-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
+            >
+              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
+                {createOpen ? (
+                  <CreateApiKeyPanel
+                    onClose={() => setCreateOpen(false)}
+                    onSubmit={async (data) => {
+                      await createMutation.mutateAsync(data);
+                    }}
+                    isPending={createMutation.isPending}
+                    formError={formError}
+                  />
+                ) : effectiveSelectedKey ? (
+                  <ApiKeyDetailPanel
+                    apiKey={effectiveSelectedKey}
+                    onClose={() => setSelectedKey(null)}
+                    onRotate={(k) => setRotateTarget(k)}
+                    onRevoke={(k) => setRevokeTarget(k)}
+                    isRotatePending={rotateMutation.isPending}
+                    isRevokePending={revokeMutation.isPending}
+                  />
+                ) : null}
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Rotate Confirmation Dialog */}
       <RotateApiKeyDialog
         open={Boolean(rotateTarget)}
         apiKey={rotateTarget}
         onClose={() => setRotateTarget(null)}
-        onConfirm={async (keyId) => {
-          await rotateMutation.mutateAsync(keyId);
+        onConfirm={async (id) => {
+          await rotateMutation.mutateAsync(id);
         }}
         isPending={rotateMutation.isPending}
       />
 
-      {/* Revoke API Key Dialog */}
+      {/* Revoke Confirmation Dialog */}
       <RevokeApiKeyDialog
         open={Boolean(revokeTarget)}
         apiKey={revokeTarget}
         onClose={() => setRevokeTarget(null)}
-        onConfirm={async (keyId) => {
-          await revokeMutation.mutateAsync(keyId);
+        onConfirm={async (id) => {
+          await revokeMutation.mutateAsync(id);
         }}
         isPending={revokeMutation.isPending}
       />
-
-      {/* Show-Once Secret Reveal Modal */}
-      <ApiKeyRevealModal
-        open={Boolean(revealedSecret)}
-        plaintextKey={revealedSecret}
-        keyName={revealedKeyName}
-        onClose={() => {
-          setRevealedSecret(null);
-          setRevealedKeyName(undefined);
-        }}
-      />
-
-      {/* API Key Inspection Drawer */}
-      <ApiKeyDetailDrawer
-        open={Boolean(selectedKey)}
-        apiKey={selectedKey}
-        onClose={() => setSelectedKey(null)}
-        onRotate={(k) => {
-          setSelectedKey(null);
-          setRotateTarget(k);
-        }}
-        onRevoke={(k) => {
-          setSelectedKey(null);
-          setRevokeTarget(k);
-        }}
-      />
-    </PageFrame>
+    </div>
   );
 }

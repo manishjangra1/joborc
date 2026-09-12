@@ -3,12 +3,13 @@ import { cn } from '@/lib/utils';
 
 export function Table({
   className,
+  containerClassName,
   ...props
-}: React.HTMLAttributes<HTMLTableElement>) {
+}: React.HTMLAttributes<HTMLTableElement> & { containerClassName?: string }) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className={cn('w-full overflow-x-auto', containerClassName)}>
       <table
-        className={cn('w-full caption-bottom text-sm', className)}
+        className={cn('w-full min-w-full caption-bottom text-sm', className)}
         {...props}
       />
     </div>
@@ -53,7 +54,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        'h-11 px-4 text-left align-middle text-xs font-medium uppercase tracking-wide text-fg-muted',
+        'h-10 px-4 text-left align-middle text-xs font-medium uppercase tracking-wide text-fg-muted whitespace-nowrap',
         className,
       )}
       {...props}
@@ -66,6 +67,6 @@ export function TableCell({
   ...props
 }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn('px-4 py-3 align-middle text-fg', className)} {...props} />
+    <td className={cn('px-4 py-2.5 align-middle text-fg whitespace-nowrap', className)} {...props} />
   );
 }
