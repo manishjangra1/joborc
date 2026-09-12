@@ -10,10 +10,12 @@ export interface WebhookDeliveryDto {
   endpointId: string;
   eventId: string;
   eventType: string;
+  payload?: Record<string, unknown>;
   attempt: number;
   maxAttempts: number;
   status: WebhookDeliveryStatus;
   httpStatus?: number | null;
+  durationMs?: number | null;
   lastError?: string | null;
   nextAttemptAt: string;
   deliveredAt?: string | null;

@@ -6,13 +6,17 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
   },
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @jobinn/contracts-notifications ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/contracts-notifications ok\""
+    "test": "node --test dist/**/*.test.js"
   },
   "devDependencies": {
     "@jobinn/config": "workspace:*",

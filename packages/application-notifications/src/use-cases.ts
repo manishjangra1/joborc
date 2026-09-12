@@ -9,6 +9,7 @@ import {
   HmacSigner,
   WebhookEndpointNotFoundError,
   DeliveryNotFoundError,
+  InvalidWebhookEventFilterError,
 } from '@jobinn/domain-notifications';
 import {
   WebhookEndpointRepository,
@@ -26,6 +27,7 @@ import {
   WebhookDeliveryDto,
   NotificationPreferenceDto,
   NOTIFICATION_EVENT_TYPES,
+  isValidWebhookEventFilter,
 } from '@jobinn/contracts-notifications';
 
 export interface NotificationsUseCasesDependencies {
@@ -55,6 +57,13 @@ export class NotificationsUseCases {
     },
     actorId?: string
   ): Promise<{ endpoint: WebhookEndpointDto; secret: string }> {
+    if (params.eventFilters && params.eventFilters.length > 0) {
+      const invalid = params.eventFilters.filter((f) => !isValidWebhookEventFilter(f));
+      if (invalid.length > 0) {
+        throw new InvalidWebhookEventFilterError(invalid);
+      }
+    }
+
     const { rawSecret, last4 } = WebhookEndpoint.generateSecret();
     const ciphertext = await this.deps.secretResolver.encrypt(rawSecret);
 
@@ -122,6 +131,13 @@ export class NotificationsUseCases {
     },
     actorId?: string
   ): Promise<WebhookEndpointDto> {
+    if (params.eventFilters && params.eventFilters.length > 0) {
+      const invalid = params.eventFilters.filter((f) => !isValidWebhookEventFilter(f));
+      if (invalid.length > 0) {
+        throw new InvalidWebhookEventFilterError(invalid);
+      }
+    }
+
     const ep = await this.deps.endpointRepo.findById(organizationId, id);
     if (!ep) throw new WebhookEndpointNotFoundError(id);
 
@@ -436,6 +452,7 @@ export class NotificationsUseCases {
       endpointId: d.endpointId,
       eventId: d.eventId,
       eventType: d.eventType,
+      payload: d.payload,
       attempt: d.attempt,
       maxAttempts: d.maxAttempts,
       status: d.status,

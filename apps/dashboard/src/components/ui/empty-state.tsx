@@ -22,21 +22,24 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 text-center',
+        'flex flex-col items-center justify-center gap-3.5 text-center',
         embedded
           ? 'px-4 py-12'
           : 'rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-6 py-16',
         className,
       )}
     >
-      {icon ? <div className="text-fg-muted">{icon}</div> : null}
-      <div className="space-y-1">
-        <h3 className="text-base font-semibold text-fg">{title}</h3>
+      {icon ? <div className="text-fg-muted flex items-center justify-center">{icon}</div> : null}
+      <div className="flex flex-col items-center text-center space-y-1 max-w-lg">
+        <h3 className="text-base font-semibold text-fg text-center">{title}</h3>
         {description ? (
-          <p className="max-w-md text-sm text-fg-secondary">{description}</p>
+          <p className="max-w-md text-sm text-fg-secondary text-center mx-auto leading-relaxed">
+            {description}
+          </p>
         ) : null}
       </div>
-      {action}
+      {action ? <div className="mt-1 flex items-center justify-center">{action}</div> : null}
     </div>
   );
 }
+

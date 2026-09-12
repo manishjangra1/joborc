@@ -163,6 +163,9 @@ importers:
       '@hookform/resolvers':
         specifier: ^5.9.1
         version: 5.9.1(react-hook-form@7.87.0(react@19.3.0))(zod@4.6.1)
+      '@jobinn/contracts-notifications':
+        specifier: workspace:*
+        version: link:../../packages/contracts-notifications
       '@jobinn/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

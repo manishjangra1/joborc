@@ -1,169 +1,248 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import * as React from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PageFrame, Dialog } from '@jobinn/ui';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Dialog } from '@jobinn/ui';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
+import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { EmptyState } from '@/components/ui/empty-state';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
+import { controlSurfaceClass } from '@/components/ui/control-styles';
+import { formatNumber, formatRelativeTime } from '@/lib/format';
 import { webhooksCopy } from '@/config/observe-manage';
+import { operateCopy } from '@/config/operate';
 import { ApiError, notificationsApi } from '@/lib/api';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { formatRelativeTime } from '@/lib/format';
-import { Check, Copy, Loader2, Pencil, Plus, RefreshCw, Webhook } from 'lucide-react';
-
-type Prefs = {
-  emailSpendLimit?: boolean;
-  emailUsageThreshold?: boolean;
-  emailInvoiceFinalized?: boolean;
-  emailJobFailed?: boolean;
-};
-
-type Endpoint = {
-  id: string;
-  url: string;
-  description?: string | null;
-  status?: string;
-  eventFilters?: string[];
-  secretLast4?: string;
-  createdAt?: string;
-};
-
-type Delivery = {
-  id: string;
-  eventType?: string;
-  status?: string;
-  attempt?: number;
-  httpStatus?: number | null;
-  lastError?: string | null;
-  createdAt?: string;
-  deliveredAt?: string | null;
-};
+import { cn } from '@/lib/utils';
+import {
+  EndpointsTable,
+  EndpointDetailPanel,
+  CreateEndpointPanel,
+  EditEndpointPanel,
+  DeliveryDetailDialog,
+  RotateSecretDialog,
+  SecretRevealBanner,
+  NotificationPrefsDialog,
+  type WebhookEndpoint,
+  type WebhookDelivery,
+  type NotificationPreferences,
+} from '@/features/webhooks';
+import {
+  Webhook,
+  Plus,
+  RefreshCw,
+  Mail,
+  Search,
+  X,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 
 export default function WebhooksPage() {
   const { activeOrg, isLoading: tenantLoading } = useTenant();
   const queryClient = useQueryClient();
   const orgId = activeOrg?.id;
 
-  const [selectedEndpointId, setSelectedEndpointId] = useState<string | null>(null);
+  // Search and Filter State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'enabled' | 'disabled'>('all');
+
+  // In-Layout Panels & Modals State
+  const [selectedEndpoint, setSelectedEndpoint] = useState<WebhookEndpoint | null>(null);
+  const [editingEndpoint, setEditingEndpoint] = useState<WebhookEndpoint | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [secretShown, setSecretShown] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    url: '',
-    description: '',
-    eventFilters: '',
-  });
+  const [rotatingEndpoint, setRotatingEndpoint] = useState<WebhookEndpoint | null>(null);
+  const [deletingEndpoint, setDeletingEndpoint] = useState<WebhookEndpoint | null>(null);
+  const [inspectedDelivery, setInspectedDelivery] = useState<WebhookDelivery | null>(null);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [revealedSecret, setRevealedSecret] = useState<{
+    secret: string;
+    title: string;
+    description: string;
+  } | null>(null);
 
-  const prefsQuery = useQuery({
-    queryKey: ['notification-preferences', orgId],
-    enabled: Boolean(orgId),
-    queryFn: async () => (await notificationsApi.getPreferences(orgId!)) as Prefs,
-  });
-
+  // 1. Fetch Webhook Endpoints
   const endpointsQuery = useQuery({
     queryKey: ['webhook-endpoints', orgId],
     enabled: Boolean(orgId),
-    queryFn: async () => (await notificationsApi.listEndpoints(orgId!)) as Endpoint[],
+    queryFn: async () => {
+      const res = await notificationsApi.listEndpoints(orgId!);
+      return (res ?? []) as WebhookEndpoint[];
+    },
   });
 
-  const endpoints = endpointsQuery.data ?? [];
-  const effectiveEndpointId = useMemo(() => {
-    if (selectedEndpointId && endpoints.some((e) => e.id === selectedEndpointId)) {
-      return selectedEndpointId;
-    }
-    return endpoints[0]?.id ?? null;
-  }, [selectedEndpointId, endpoints]);
+  const endpoints = useMemo(() => endpointsQuery.data ?? [], [endpointsQuery.data]);
 
+  // 2. Keep selected endpoint in sync if updated in cache
+  const effectiveSelectedEndpoint = useMemo(() => {
+    if (!selectedEndpoint) return null;
+    return endpoints.find((e) => e.id === selectedEndpoint.id) ?? selectedEndpoint;
+  }, [selectedEndpoint, endpoints]);
+
+  // 3. Fetch Deliveries for the currently opened endpoint
   const deliveriesQuery = useQuery({
-    queryKey: ['webhook-deliveries', orgId, effectiveEndpointId],
-    enabled: Boolean(orgId && effectiveEndpointId),
-    queryFn: async () =>
-      (await notificationsApi.listDeliveries(orgId!, effectiveEndpointId!)) as Delivery[],
-  });
-
-  const updatePrefsMutation = useMutation({
-    mutationFn: async (next: Prefs) => {
-      if (!orgId) throw new ApiError('Organization is required', 400);
-      return notificationsApi.updatePreferences(orgId, next);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['notification-preferences', orgId] });
+    queryKey: ['webhook-deliveries', orgId, effectiveSelectedEndpoint?.id],
+    enabled: Boolean(orgId && effectiveSelectedEndpoint?.id),
+    queryFn: async () => {
+      const res = await notificationsApi.listDeliveries(orgId!, effectiveSelectedEndpoint!.id);
+      return (res ?? []) as WebhookDelivery[];
     },
   });
 
+  const deliveries = useMemo(() => deliveriesQuery.data ?? [], [deliveriesQuery.data]);
+
+  // 4. Fetch Notification Preferences
+  const prefsQuery = useQuery({
+    queryKey: ['notification-preferences', orgId],
+    enabled: Boolean(orgId),
+    queryFn: async () => {
+      const res = await notificationsApi.getPreferences(orgId!);
+      return (res ?? {}) as NotificationPreferences;
+    },
+  });
+
+  // Filtered Endpoints
+  const filteredEndpoints = useMemo(() => {
+    return endpoints.filter((ep) => {
+      if (statusFilter === 'enabled' && ep.status !== 'enabled') return false;
+      if (statusFilter === 'disabled' && ep.status !== 'disabled') return false;
+      if (!searchQuery) return true;
+      const q = searchQuery.toLowerCase();
+      const matchesUrl = ep.url.toLowerCase().includes(q);
+      const matchesDesc = (ep.description || '').toLowerCase().includes(q);
+      const matchesFilters = (ep.eventFilters || []).some((f) => f.toLowerCase().includes(q));
+      return matchesUrl || matchesDesc || matchesFilters;
+    });
+  }, [endpoints, statusFilter, searchQuery]);
+
+  const enabledCount = useMemo(
+    () => endpoints.filter((e) => e.status === 'enabled').length,
+    [endpoints]
+  );
+  const disabledCount = useMemo(
+    () => endpoints.filter((e) => e.status === 'disabled').length,
+    [endpoints]
+  );
+
+  // Standard Metric Strip Items
+  const metricItems = useMemo<MetricItem[]>(() => {
+    const total = endpoints.length;
+    const enabled = enabledCount;
+
+    // Distinct subscribed event topics across all endpoints
+    const distinctTopics = new Set<string>();
+    for (const ep of endpoints) {
+      if (ep.eventFilters) {
+        for (const filter of ep.eventFilters) {
+          distinctTopics.add(filter);
+        }
+      }
+    }
+
+    const deliveries24h = deliveries.length;
+    const failed24h = deliveries.filter(
+      (d) => d.status === 'failed_permanently' || (d.httpStatus && d.httpStatus >= 400)
+    ).length;
+
+    const successCount = deliveries.filter(
+      (d) => d.status === 'delivered' || (d.httpStatus && d.httpStatus >= 200 && d.httpStatus < 300)
+    ).length;
+
+    const successRate = deliveries24h > 0 ? (successCount / deliveries24h) * 100 : null;
+
+    return [
+      {
+        label: 'Total Endpoints',
+        value: formatNumber(total),
+        tone: total > 0 ? 'brand' : 'default',
+        hint: `${enabled} active`,
+      },
+      {
+        label: 'Subscribed Topics',
+        value: formatNumber(distinctTopics.size),
+        hint: 'Event filters',
+      },
+      {
+        label: 'Deliveries (24h)',
+        value: formatNumber(deliveries24h),
+        hint: 'Total dispatched',
+      },
+      {
+        label: 'Failed (24h)',
+        value: formatNumber(failed24h),
+        tone: failed24h > 0 ? 'danger' : 'success',
+        hint: failed24h === 0 ? 'Healthy' : 'Needs attention',
+      },
+      {
+        label: 'Success Rate',
+        value: successRate != null ? `${successRate.toFixed(1)}%` : '—',
+        tone:
+          successRate != null && successRate >= 99
+            ? 'success'
+            : successRate != null && successRate < 90
+              ? 'danger'
+              : 'default',
+        hint: deliveries24h > 0 ? 'Operational' : 'No traffic',
+      },
+    ];
+  }, [endpoints, enabledCount, deliveries]);
+
+  // Mutations
   const createMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (params: { url: string; description?: string; eventFilters?: string[] }) => {
       if (!orgId) throw new ApiError('Organization is required', 400);
-      const filters = form.eventFilters
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return notificationsApi.createEndpoint(orgId, {
-        url: form.url.trim(),
-        description: form.description.trim() || undefined,
-        eventFilters: filters.length > 0 ? filters : undefined,
-      });
+      return notificationsApi.createEndpoint(orgId, params);
     },
     onSuccess: (res) => {
-      const secret =
-        (res as { secret?: string; plaintextSecret?: string })?.secret ||
-        (res as { plaintextSecret?: string })?.plaintextSecret ||
-        null;
-      if (secret) setSecretShown(secret);
+      const data = res as {
+        secret?: string;
+        plaintextSecret?: string;
+        endpoint?: WebhookEndpoint;
+      };
+      const secret = data.secret || data.plaintextSecret;
+      if (secret) {
+        setRevealedSecret({
+          secret,
+          title: 'Webhook endpoint created',
+          description:
+            'Save your signing secret now. It is used to generate HMAC signatures for event payloads and will not be displayed again.',
+        });
+      }
       setCreateOpen(false);
-      setFormError(null);
-      setForm({ url: '', description: '', eventFilters: '' });
       void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
-    },
-    onError: (err: unknown) => {
-      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create endpoint');
+      if (data.endpoint) {
+        setSelectedEndpoint(data.endpoint);
+      }
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: async () => {
-      if (!orgId || !editingId) throw new ApiError('Endpoint is required', 400);
-      const filters = form.eventFilters
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return notificationsApi.updateEndpoint(orgId, editingId, {
-        url: form.url.trim(),
-        description: form.description.trim() || undefined,
-        eventFilters: filters.length > 0 ? filters : undefined,
-      });
+    mutationFn: async (params: {
+      url?: string;
+      description?: string;
+      status?: 'enabled' | 'disabled';
+      eventFilters?: string[];
+    }) => {
+      if (!orgId || !editingEndpoint) throw new ApiError('Endpoint is required', 400);
+      return notificationsApi.updateEndpoint(orgId, editingEndpoint.id, params);
     },
-    onSuccess: () => {
-      setEditOpen(false);
-      setEditingId(null);
-      setFormError(null);
-      setForm({ url: '', description: '', eventFilters: '' });
+    onSuccess: (updated) => {
+      setEditingEndpoint(null);
       void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
-    },
-    onError: (err: unknown) => {
-      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to update endpoint');
+      if (updated) {
+        setSelectedEndpoint(updated as WebhookEndpoint);
+      }
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: async (endpointId: string) => {
+  const toggleStatusMutation = useMutation({
+    mutationFn: async (endpoint: WebhookEndpoint) => {
       if (!orgId) throw new ApiError('Organization is required', 400);
-      return notificationsApi.deleteEndpoint(orgId, endpointId);
+      const nextStatus = endpoint.status === 'enabled' ? 'disabled' : 'enabled';
+      return notificationsApi.updateEndpoint(orgId, endpoint.id, { status: nextStatus });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
@@ -176,465 +255,477 @@ export default function WebhooksPage() {
       return notificationsApi.rotateSecret(orgId, endpointId);
     },
     onSuccess: (res) => {
-      const secret =
-        (res as { newSecret?: string; secret?: string; plaintextSecret?: string }).newSecret ||
-        (res as { secret?: string }).secret ||
-        (res as { plaintextSecret?: string }).plaintextSecret ||
-        null;
-      if (secret) setSecretShown(secret);
+      const data = res as {
+        newSecret?: string;
+        secret?: string;
+        plaintextSecret?: string;
+      };
+      const secret = data.newSecret || data.secret || data.plaintextSecret;
+      if (secret) {
+        setRevealedSecret({
+          secret,
+          title: 'Signing secret rotated successfully',
+          description:
+            'Your new webhook signing secret is ready. The previous secret remains active in dual-signing mode for a 24-hour grace period.',
+        });
+      }
+      setRotatingEndpoint(null);
+      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (endpointId: string) => {
+      if (!orgId) throw new ApiError('Organization is required', 400);
+      return notificationsApi.deleteEndpoint(orgId, endpointId);
+    },
+    onSuccess: () => {
+      if (selectedEndpoint && deletingEndpoint && selectedEndpoint.id === deletingEndpoint.id) {
+        setSelectedEndpoint(null);
+      }
+      setDeletingEndpoint(null);
       void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
     },
   });
 
   const replayMutation = useMutation({
     mutationFn: async (deliveryId: string) => {
-      if (!orgId || !effectiveEndpointId) {
-        throw new ApiError('Endpoint is required', 400);
-      }
-      return notificationsApi.replayDelivery(orgId, effectiveEndpointId, deliveryId);
+      if (!orgId || !effectiveSelectedEndpoint) throw new ApiError('Endpoint is required', 400);
+      return notificationsApi.replayDelivery(orgId, effectiveSelectedEndpoint.id, deliveryId);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['webhook-deliveries', orgId, effectiveEndpointId],
+        queryKey: ['webhook-deliveries', orgId, effectiveSelectedEndpoint?.id],
       });
     },
   });
 
+  const updatePrefsMutation = useMutation({
+    mutationFn: async (next: NotificationPreferences) => {
+      if (!orgId) throw new ApiError('Organization is required', 400);
+      return notificationsApi.updatePreferences(orgId, next as Record<string, unknown>);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['notification-preferences', orgId] });
+    },
+  });
+
+  const handleRefresh = () => {
+    void endpointsQuery.refetch();
+    if (effectiveSelectedEndpoint?.id) {
+      void deliveriesQuery.refetch();
+    }
+    void prefsQuery.refetch();
+  };
+
+  const handleOpenCreate = () => {
+    setSelectedEndpoint(null);
+    setEditingEndpoint(null);
+    setCreateOpen(true);
+  };
+
+  const handleSelectEndpoint = (ep: WebhookEndpoint) => {
+    setCreateOpen(false);
+    setEditingEndpoint(null);
+    setSelectedEndpoint((prev) => (prev?.id === ep.id ? null : ep));
+  };
+
+  const handleOpenEdit = (ep: WebhookEndpoint) => {
+    setCreateOpen(false);
+    setSelectedEndpoint(null);
+    setEditingEndpoint(ep);
+  };
+
+  const hasSidePanel = Boolean(createOpen || editingEndpoint || effectiveSelectedEndpoint);
+
   if (tenantLoading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-fg-muted" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-border/80">
+          <div className="space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-8 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-10 w-full rounded-md" />
+        <Skeleton className="h-80 w-full rounded-lg" />
       </div>
     );
   }
 
-  if (!orgId) {
-    return (
-      <EmptyState
-        icon={<Webhook className="h-8 w-8" />}
-        title="Select an organization"
-        description="Webhooks and notification preferences are organization-scoped."
-      />
-    );
+  if (!activeOrg) {
+    return <NoOrganizationState />;
   }
 
-  const prefs = prefsQuery.data ?? {};
-
   return (
-    <PageFrame
-      title={webhooksCopy.page.title}
-      description={webhooksCopy.page.description}
-      breadcrumbs={[
-        { label: 'Home', href: '/app' },
-        { label: webhooksCopy.page.title },
-      ]}
-      actions={
+    <div className="space-y-4">
+      {/* Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
+            <span>app</span>
+            <span>/</span>
+            <span className="text-fg-secondary">webhooks</span>
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-fg">
+            {webhooksCopy.page.title}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {webhooksCopy.page.description}
+          </p>
+        </div>
+
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              void prefsQuery.refetch();
-              void endpointsQuery.refetch();
-              void deliveriesQuery.refetch();
-            }}
+            onClick={() => setPrefsOpen(true)}
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            {webhooksCopy.actions.refresh}
+            <Mail className="h-3.5 w-3.5 text-fg-muted" />
+            <span>Email Alerts</span>
           </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={endpointsQuery.isFetching}
+            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+          >
+            <RefreshCw
+              className={cn(
+                'h-3 w-3',
+                endpointsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
+              )}
+            />
+            <span>{endpointsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+          </Button>
+
           <Button
             variant="primary"
             size="sm"
-            onClick={() => {
-              setForm({ url: '', description: '', eventFilters: '' });
-              setFormError(null);
-              setCreateOpen(true);
-            }}
+            onClick={handleOpenCreate}
+            className="h-8 gap-1.5 px-3 text-xs font-medium"
           >
             <Plus className="h-3.5 w-3.5" />
-            {webhooksCopy.actions.addEndpoint}
+            <span>{webhooksCopy.actions.addEndpoint}</span>
           </Button>
         </div>
-      }
-    >
-      <div className="space-y-6">
-        {secretShown ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{webhooksCopy.reveal.title}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <pre className="flex-1 overflow-x-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 font-mono text-xs text-fg">
-                  {secretShown}
-                </pre>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(secretShown);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? webhooksCopy.reveal.copied : webhooksCopy.reveal.copy}
-                </Button>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => setSecretShown(null)}>
-                {webhooksCopy.reveal.dismiss}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : null}
+      </header>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>{webhooksCopy.preferences.title}</CardTitle>
-              <CardDescription>{webhooksCopy.preferences.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {prefsQuery.isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-              ) : prefsQuery.isError ? (
-                <p className="text-sm text-danger">
-                  {prefsQuery.error instanceof ApiError
-                    ? prefsQuery.error.userMessage
-                    : 'Failed to load preferences'}
-                </p>
-              ) : (
-                webhooksCopy.prefs.map(({ key, label }) => (
-                  <label
-                    key={key}
-                    className="flex cursor-pointer items-center justify-between gap-3 text-sm text-fg"
-                  >
-                    <span>{label}</span>
-                    <Checkbox
-                      checked={Boolean(prefs[key])}
-                      disabled={updatePrefsMutation.isPending}
-                      onChange={(e) =>
-                        updatePrefsMutation.mutate({ ...prefs, [key]: e.target.checked })
-                      }
-                    />
-                  </label>
-                ))
+      {/* Secret Reveal Banner (One-time Display) */}
+      {revealedSecret && (
+        <SecretRevealBanner
+          secret={revealedSecret.secret}
+          title={revealedSecret.title}
+          description={revealedSecret.description}
+          onDismiss={() => setRevealedSecret(null)}
+        />
+      )}
+
+      {/* Summary Metric Strip */}
+      {endpointsQuery.isLoading ? (
+        <Skeleton className="h-16 w-full rounded-lg" />
+      ) : (
+        <MetricStrip metrics={metricItems} />
+      )}
+
+      {/* Unified Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
+          {/* Search */}
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search endpoints by URL, event, description…"
+              className={cn(
+                controlSurfaceClass,
+                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{webhooksCopy.endpoints.title}</CardTitle>
-              <CardDescription>{webhooksCopy.endpoints.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0 pt-0">
-              {endpointsQuery.isLoading ? (
-                <div className="flex h-32 items-center justify-center">
-                  <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-                </div>
-              ) : endpointsQuery.isError ? (
-                <div className="p-5 text-sm text-danger">
-                  {endpointsQuery.error instanceof ApiError
-                    ? endpointsQuery.error.userMessage
-                    : 'Failed to load endpoints'}
-                </div>
-              ) : endpoints.length === 0 ? (
-                <div className="p-5 text-sm text-fg-muted">{webhooksCopy.endpoints.empty}</div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>URL</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {endpoints.map((endpoint) => (
-                      <TableRow
-                        key={endpoint.id}
-                        className={
-                          endpoint.id === effectiveEndpointId ? 'bg-surface-elevated' : undefined
-                        }
-                        onClick={() => setSelectedEndpointId(endpoint.id)}
-                      >
-                        <TableCell>
-                          <div className="max-w-[220px] truncate text-sm font-medium text-fg">
-                            {endpoint.url}
-                          </div>
-                          <div className="text-xs text-fg-muted">
-                            …{endpoint.secretLast4 || '????'}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={endpoint.status === 'enabled' ? 'success' : 'muted'}>
-                            {endpoint.status || '—'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingId(endpoint.id);
-                                setForm({
-                                  url: endpoint.url,
-                                  description: endpoint.description || '',
-                                  eventFilters: (endpoint.eventFilters || []).join(', '),
-                                });
-                                setFormError(null);
-                                setEditOpen(true);
-                                setSelectedEndpointId(endpoint.id);
-                              }}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                              {webhooksCopy.actions.edit}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                rotateMutation.mutate(endpoint.id);
-                              }}
-                              disabled={rotateMutation.isPending}
-                            >
-                              Rotate
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-danger"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (confirm('Delete this webhook endpoint?')) {
-                                  deleteMutation.mutate(endpoint.id);
-                                }
-                              }}
-                              disabled={deleteMutation.isPending}
-                            >
-                              Delete
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{webhooksCopy.deliveries.title}</CardTitle>
-            <CardDescription>
-              {effectiveEndpointId
-                ? `Endpoint ${effectiveEndpointId}`
-                : webhooksCopy.deliveries.descriptionSelect}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0 pt-0">
-            {!effectiveEndpointId ? (
-              <div className="p-5 text-sm text-fg-muted">{webhooksCopy.deliveries.noneSelected}</div>
-            ) : deliveriesQuery.isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-fg-muted" />
-              </div>
-            ) : deliveriesQuery.isError ? (
-              <div className="p-5 text-sm text-danger">
-                {deliveriesQuery.error instanceof ApiError
-                  ? deliveriesQuery.error.userMessage
-                  : 'Failed to load deliveries'}
-              </div>
-            ) : (deliveriesQuery.data ?? []).length === 0 ? (
-              <div className="p-5 text-sm text-fg-muted">{webhooksCopy.deliveries.empty}</div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Attempt</TableHead>
-                    <TableHead>When</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(deliveriesQuery.data ?? []).map((d) => (
-                    <TableRow key={d.id}>
-                      <TableCell className="font-mono text-xs">{d.eventType || '—'}</TableCell>
-                      <TableCell>
-                        <Badge variant="default">{d.status || '—'}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        {d.attempt ?? '—'}
-                        {d.httpStatus != null ? ` · HTTP ${d.httpStatus}` : ''}
-                      </TableCell>
-                      <TableCell className="text-xs text-fg-muted">
-                        {d.createdAt ? formatRelativeTime(d.createdAt) : '—'}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={replayMutation.isPending}
-                          onClick={() => replayMutation.mutate(d.id)}
-                        >
-                          {webhooksCopy.deliveries.replay}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+              >
+                <X className="h-3 w-3" />
+              </button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+
+          {/* Status Filter */}
+          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('all')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'all'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              All ({endpoints.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('enabled')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'enabled'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              Enabled ({enabledCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('disabled')}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                statusFilter === 'disabled'
+                  ? 'bg-surface text-fg font-semibold shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
+              )}
+            >
+              Disabled ({disabledCount})
+            </button>
+          </div>
+        </div>
       </div>
 
-      <Dialog
-        open={createOpen}
-        onClose={() => {
-          if (!createMutation.isPending) {
-            setCreateOpen(false);
-            setFormError(null);
-          }
-        }}
-        title={webhooksCopy.dialog.title}
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCreateOpen(false)}
-              disabled={createMutation.isPending}
-            >
-              {webhooksCopy.dialog.cancel}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={createMutation.isPending || !form.url.trim()}
-              onClick={() => createMutation.mutate()}
-            >
-              {createMutation.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                webhooksCopy.dialog.submit
-              )}
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-3 p-1">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.urlLabel}
-            </label>
-            <Input
-              value={form.url}
-              onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-              placeholder={webhooksCopy.dialog.urlPlaceholder}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.descriptionLabel}
-            </label>
-            <Input
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder={webhooksCopy.dialog.descriptionPlaceholder}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.filtersLabel}
-            </label>
-            <Input
-              value={form.eventFilters}
-              onChange={(e) => setForm((f) => ({ ...f, eventFilters: e.target.value }))}
-              placeholder={webhooksCopy.dialog.filtersPlaceholder}
-            />
-          </div>
-          {formError ? <p className="text-xs text-danger">{formError}</p> : null}
+      {/* Split Master-Detail Layout */}
+      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
+        {/* Master Pane */}
+        <div className="min-w-0 flex-1 w-full">
+          <section className="rounded-lg border border-border bg-surface overflow-hidden">
+            {endpointsQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+            ) : endpointsQuery.isError ? (
+              <div className="p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-danger">
+                  {endpointsQuery.error instanceof ApiError
+                    ? endpointsQuery.error.userMessage
+                    : 'Failed to load webhook endpoints.'}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void endpointsQuery.refetch()}
+                  className="h-8 text-xs font-mono"
+                >
+                  {operateCopy.common.retry}
+                </Button>
+              </div>
+            ) : filteredEndpoints.length === 0 && endpoints.length === 0 ? (
+              <div className="p-4 text-center">
+                <EmptyState
+                  embedded
+                  icon={<Webhook className="h-8 w-8 text-brand" />}
+                  title={webhooksCopy.endpoints.emptyTitle}
+                  description={webhooksCopy.endpoints.emptyDescription}
+                  action={
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={handleOpenCreate}
+                      className="h-8 text-xs font-medium"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{webhooksCopy.actions.addEndpoint}</span>
+                    </Button>
+                  }
+                />
+              </div>
+            ) : filteredEndpoints.length === 0 ? (
+              <div className="p-4 text-center">
+                <EmptyState
+                  embedded
+                  icon={<Webhook className="h-8 w-8 text-fg-muted" />}
+                  title="No webhook endpoints match your filter"
+                  description="Try adjusting your search terms or status filters."
+                  action={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setStatusFilter('all');
+                      }}
+                      className="h-8 text-xs font-mono"
+                    >
+                      Reset filters
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <EndpointsTable
+                endpoints={filteredEndpoints}
+                selectedEndpointId={effectiveSelectedEndpoint?.id}
+                onSelectEndpoint={handleSelectEndpoint}
+                onAddEndpoint={handleOpenCreate}
+                onEditEndpoint={handleOpenEdit}
+                onRotateSecret={(ep) => setRotatingEndpoint(ep)}
+                onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
+                onDeleteEndpoint={(ep) => setDeletingEndpoint(ep)}
+              />
+            )}
+          </section>
         </div>
-      </Dialog>
 
-      <Dialog
-        open={editOpen}
-        onClose={() => {
-          if (!updateMutation.isPending) {
-            setEditOpen(false);
-            setEditingId(null);
-            setFormError(null);
-          }
+        {/* In-Layout Right-Side Panel (Smooth slide in without overlay) */}
+        <AnimatePresence>
+          {hasSidePanel && (
+            <motion.aside
+              key={
+                createOpen
+                  ? 'create-endpoint-panel'
+                  : editingEndpoint
+                    ? `edit-${editingEndpoint.id}`
+                    : `view-${effectiveSelectedEndpoint?.id}`
+              }
+              initial={{ width: 0, opacity: 0, x: 32 }}
+              animate={{ width: 'auto', opacity: 1, x: 0 }}
+              exit={{ width: 0, opacity: 0, x: 32 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="shrink-0 overflow-hidden sticky top-[calc(var(--jobinn-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
+            >
+              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
+                {createOpen ? (
+                  <CreateEndpointPanel
+                    onClose={() => setCreateOpen(false)}
+                    onSubmit={async (params) => {
+                      await createMutation.mutateAsync(params);
+                    }}
+                    isPending={createMutation.isPending}
+                  />
+                ) : editingEndpoint ? (
+                  <EditEndpointPanel
+                    endpoint={editingEndpoint}
+                    onClose={() => setEditingEndpoint(null)}
+                    onSubmit={async (params) => {
+                      await updateMutation.mutateAsync(params);
+                    }}
+                    isPending={updateMutation.isPending}
+                  />
+                ) : effectiveSelectedEndpoint ? (
+                  <EndpointDetailPanel
+                    endpoint={effectiveSelectedEndpoint}
+                    deliveries={deliveries}
+                    isLoadingDeliveries={deliveriesQuery.isLoading}
+                    onClose={() => setSelectedEndpoint(null)}
+                    onEdit={(ep) => handleOpenEdit(ep)}
+                    onRotateSecret={(ep) => setRotatingEndpoint(ep)}
+                    onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
+                    onDelete={(ep) => setDeletingEndpoint(ep)}
+                    onInspectDelivery={(d) => setInspectedDelivery(d)}
+                    onReplayDelivery={(id) => replayMutation.mutate(id)}
+                    isReplaying={replayMutation.isPending}
+                  />
+                ) : null}
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Delivery Inspection Dialog */}
+      <DeliveryDetailDialog
+        delivery={inspectedDelivery}
+        endpoint={effectiveSelectedEndpoint}
+        open={Boolean(inspectedDelivery)}
+        onClose={() => setInspectedDelivery(null)}
+        onReplay={(id) => replayMutation.mutate(id)}
+        isReplaying={replayMutation.isPending}
+      />
+
+      {/* Rotate Secret Dialog */}
+      <RotateSecretDialog
+        open={Boolean(rotatingEndpoint)}
+        endpoint={rotatingEndpoint}
+        onClose={() => setRotatingEndpoint(null)}
+        onConfirm={async (id) => {
+          await rotateMutation.mutateAsync(id);
         }}
-        title={webhooksCopy.dialog.editTitle}
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setEditOpen(false)}
-              disabled={updateMutation.isPending}
-            >
-              {webhooksCopy.dialog.cancel}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={updateMutation.isPending || !form.url.trim()}
-              onClick={() => updateMutation.mutate()}
-            >
-              {updateMutation.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                webhooksCopy.dialog.save
-              )}
-            </Button>
+        isPending={rotateMutation.isPending}
+      />
+
+      {/* Delete Endpoint Confirmation Dialog */}
+      {deletingEndpoint && (
+        <Dialog
+          open={Boolean(deletingEndpoint)}
+          onClose={() => {
+            if (!deleteMutation.isPending) setDeletingEndpoint(null);
+          }}
+          title="Delete Webhook Endpoint"
+          footer={
+            <div className="flex items-center justify-end gap-2 w-full">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeletingEndpoint(null)}
+                disabled={deleteMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => deleteMutation.mutate(deletingEndpoint.id)}
+                disabled={deleteMutation.isPending}
+                className="bg-danger hover:bg-danger/90 text-white"
+              >
+                {deleteMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                    Deleting...
+                  </>
+                ) : (
+                  'Delete endpoint'
+                )}
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-2 text-xs text-fg-muted">
+            <p>
+              Are you sure you want to delete the endpoint{' '}
+              <strong className="font-mono text-fg">{deletingEndpoint.url}</strong>?
+            </p>
+            <p className="text-danger">
+              This action cannot be undone. Webhook deliveries scheduled for this endpoint will be permanently stopped.
+            </p>
           </div>
-        }
-      >
-        <div className="space-y-3 p-1">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.urlLabel}
-            </label>
-            <Input
-              value={form.url}
-              onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-              placeholder={webhooksCopy.dialog.urlPlaceholder}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.descriptionLabel}
-            </label>
-            <Input
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder={webhooksCopy.dialog.descriptionPlaceholder}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-fg">
-              {webhooksCopy.dialog.filtersLabel}
-            </label>
-            <Input
-              value={form.eventFilters}
-              onChange={(e) => setForm((f) => ({ ...f, eventFilters: e.target.value }))}
-              placeholder={webhooksCopy.dialog.filtersPlaceholder}
-            />
-          </div>
-          {formError ? <p className="text-xs text-danger">{formError}</p> : null}
-        </div>
-      </Dialog>
-    </PageFrame>
+        </Dialog>
+      )}
+
+      {/* Email Notification Alerts Configuration Dialog */}
+      <NotificationPrefsDialog
+        open={prefsOpen}
+        onClose={() => setPrefsOpen(false)}
+        preferences={prefsQuery.data ?? {}}
+        onUpdate={async (prefs) => {
+          await updatePrefsMutation.mutateAsync(prefs);
+        }}
+        isLoading={prefsQuery.isLoading}
+        isSaving={updatePrefsMutation.isPending}
+      />
+    </div>
   );
 }

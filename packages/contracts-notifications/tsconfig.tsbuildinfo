@@ -1,1 +1,1 @@
-{"root":["./src/index.ts","./src/dto/notification-preference.dto.ts","./src/dto/webhook-delivery.dto.ts","./src/dto/webhook-endpoint.dto.ts","./src/events/notification-events.ts"],"version":"5.9.3"}
+{"root":["./src/index.ts","./src/dto/notification-preference.dto.ts","./src/dto/webhook-delivery.dto.ts","./src/dto/webhook-endpoint.dto.ts","./src/events/notification-events.ts","./src/registry/webhook-events.registry.test.ts","./src/registry/webhook-events.registry.ts"],"version":"5.9.3"}

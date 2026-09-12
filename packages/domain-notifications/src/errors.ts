@@ -36,3 +36,15 @@ export class DeliveryNotFoundError extends NotificationsDomainError {
     super(`Webhook delivery '${id}' not found.`, 'JOBINN-NOT-FOUND', 404, false);
   }
 }
+
+export class InvalidWebhookEventFilterError extends NotificationsDomainError {
+  constructor(invalidFilters: string[]) {
+    super(
+      `Invalid webhook event filter(s): ${invalidFilters.join(', ')}. Events must exist in the authoritative registry or use valid wildcard syntax.`,
+      'JOBINN-WEBHOOK-EVENT-INVALID',
+      400,
+      false
+    );
+  }
+}
+
