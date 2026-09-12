@@ -210,7 +210,7 @@ export function ProductPreviewSection() {
                     <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium">
                       Input Payload
                     </span>
-                    <div className="rounded-[6px] border border-border bg-fg p-2.5 font-mono text-[11px] text-fg-inverse overflow-x-auto">
+                    <div className="rounded-[6px] border border-border bg-surface-elevated p-2.5 font-mono text-[11px] text-fg overflow-x-auto">
                       <pre>{currentJob.payload}</pre>
                     </div>
                   </div>

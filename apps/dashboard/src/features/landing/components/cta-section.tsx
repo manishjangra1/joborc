@@ -7,6 +7,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { ArrowRight, Check, Copy, Terminal, Github } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+import { Card } from '@/components/ui/card';
+
 export function CtaSection() {
   const { cta } = LANDING_CONFIG;
   const [copied, setCopied] = useState(false);
@@ -24,31 +26,31 @@ export function CtaSection() {
   return (
     <section className="py-20 sm:py-28 border-b border-border bg-surface-elevated">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-fg p-8 sm:p-14 text-center text-fg-inverse shadow-card">
-          <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/40 bg-fg px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest text-fg-inverse/80 mb-6">
+        <Card variant="inverted" padding="lg" className="text-center p-8 sm:p-14">
+          <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/40 bg-surface-elevated/40 px-2.5 py-1 text-[11px] font-mono uppercase tracking-widest text-fg-muted mb-6">
             <span>{cta.badge}</span>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight sm:text-4xl max-w-2xl mx-auto leading-tight">
+          <h2 className="text-2xl font-bold tracking-[-0.03em] sm:text-4xl max-w-2xl mx-auto leading-tight text-fg">
             {cta.headline}
           </h2>
 
-          <p className="mt-3 max-w-lg mx-auto text-xs sm:text-sm text-fg-inverse/60 leading-relaxed">
+          <p className="mt-3 max-w-lg mx-auto text-xs sm:text-sm text-fg-secondary leading-relaxed">
             {cta.subheading}
           </p>
 
           {/* Terminal install command */}
           <div className="mt-7 flex justify-center">
-            <div className="flex items-center gap-2.5 rounded-[8px] border border-border/30 bg-fg px-3.5 py-2 font-mono text-xs text-fg-inverse/80">
-              <Terminal className="h-3.5 w-3.5 text-fg-inverse/60" />
+            <div className="flex items-center gap-2.5 rounded-[6px] border border-border/40 bg-surface-elevated/40 px-3.5 py-2 font-mono text-xs text-fg">
+              <Terminal className="h-3.5 w-3.5 text-fg-secondary" />
               <span>{cta.terminalCommand}</span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="ml-2 flex items-center gap-1 rounded bg-fg px-2 py-0.5 text-[10px] text-fg-inverse hover:bg-fg transition-colors cursor-pointer"
+                className="ml-2 flex items-center gap-1 rounded bg-surface border border-border/40 px-2 py-0.5 text-[10px] text-fg hover:bg-surface-elevated transition-colors cursor-pointer"
                 aria-label="Copy install command"
               >
-                {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
+                {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3 text-fg-secondary" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -58,15 +60,21 @@ export function CtaSection() {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={cta.primaryCta.href}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] bg-fg-inverse px-5 text-xs font-semibold text-fg hover:opacity-90 transition-opacity shadow-sm"
+              className={cn(
+                buttonVariants({ variant: 'primary', size: 'lg' }),
+                'text-xs font-mono font-semibold'
+              )}
             >
               <span>{cta.primaryCta.label}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 ml-1" />
             </Link>
 
             <Link
               href={cta.secondaryCta.href}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border/40 bg-fg px-4 text-xs font-medium text-fg-inverse hover:opacity-90 transition-colors"
+              className={cn(
+                buttonVariants({ variant: 'secondary', size: 'lg' }),
+                'text-xs font-mono font-medium'
+              )}
             >
               <span>{cta.secondaryCta.label}</span>
             </Link>
@@ -75,13 +83,16 @@ export function CtaSection() {
               href="https://github.com/jobinn/jobinn"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border/40 bg-fg px-4 text-xs font-medium text-fg-inverse hover:opacity-90 transition-colors"
+              className={cn(
+                buttonVariants({ variant: 'outline', size: 'lg' }),
+                'text-xs font-mono font-medium'
+              )}
             >
               <Github className="h-3.5 w-3.5" />
               <span>GitHub</span>
             </a>
           </div>
-        </div>
+        </Card>
       </div>
     </section>
   );

@@ -106,7 +106,7 @@ export function WorkflowBuilderSection() {
               <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
                 Input Payload
               </span>
-              <div className="rounded-[6px] border border-border bg-fg p-3 font-mono text-xs text-fg-inverse overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-surface p-3 font-mono text-xs text-fg overflow-x-auto">
                 <pre>{activeStep.input}</pre>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function WorkflowBuilderSection() {
               <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted font-medium block mb-1.5">
                 Checkpoint Output
               </span>
-              <div className="rounded-[6px] border border-border bg-fg p-3 font-mono text-xs text-fg-inverse/60 overflow-x-auto">
+              <div className="rounded-[6px] border border-border bg-surface p-3 font-mono text-xs text-fg-secondary overflow-x-auto">
                 <pre>{activeStep.output}</pre>
               </div>
             </div>

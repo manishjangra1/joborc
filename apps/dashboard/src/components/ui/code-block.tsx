@@ -36,34 +36,36 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-fg text-fg-inverse shadow-card font-mono',
+        'group relative overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg font-mono shadow-sm',
         className
       )}
     >
       {/* Code Header Bar */}
-      <div className="flex h-10 items-center justify-between border-b border-border/20 bg-fg px-4 text-xs text-fg-inverse/60">
+      <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated px-4 text-xs text-fg-secondary">
         <div className="flex items-center gap-2">
-          <Terminal className="h-3.5 w-3.5 text-brand" />
-          <span className="font-medium text-fg-inverse/80">
+          <span className="text-fg-muted font-mono text-xs">&gt;_</span>
+          <span className="font-medium text-fg">
             {filename || `example.${language}`}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="uppercase text-[10px] tracking-wider text-fg-inverse/60">{language}</span>
+          <span className="uppercase text-[11px] font-mono text-fg-muted">
+            {language === 'typescript' ? 'TS' : language.toUpperCase()}
+          </span>
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-fg-inverse hover:bg-fg transition-colors focus:outline-none focus:ring-1 focus:ring-brand"
+            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-fg hover:bg-surface transition-colors border border-transparent hover:border-border cursor-pointer"
             aria-label="Copy code to clipboard"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-brand" />
-                <span className="text-brand">Copied</span>
+                <Check className="h-3.5 w-3.5 text-fg" />
+                <span className="text-fg">Copied</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5 text-fg-secondary" />
                 <span>Copy</span>
               </>
             )}
@@ -72,12 +74,12 @@ export function CodeBlock({
       </div>
 
       {/* Code Area */}
-      <div className="overflow-x-auto p-4 text-xs leading-relaxed sm:text-sm">
+      <div className="overflow-x-auto p-4 text-xs leading-relaxed sm:text-sm bg-surface">
         <pre className="flex">
           {showLineNumbers && (
             <div
               aria-hidden="true"
-              className="mr-4 flex select-none flex-col text-right font-mono text-fg-inverse/40"
+              className="mr-5 flex select-none flex-col text-right font-mono text-fg-muted/60"
             >
               {lines.map((_, i) => (
                 <span key={i} className="px-1">
@@ -86,7 +88,7 @@ export function CodeBlock({
               ))}
             </div>
           )}
-          <code className="flex-1 font-mono text-fg-inverse">
+          <code className="flex-1 font-mono text-fg">
             {lines.map((line, idx) => (
               <div key={idx} className="whitespace-pre">
                 {line}

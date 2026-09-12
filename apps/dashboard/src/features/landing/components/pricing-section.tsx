@@ -8,6 +8,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { Check, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+import { Card } from '@/components/ui/card';
+
 export function PricingSection() {
   const { pricing } = LANDING_CONFIG;
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
@@ -22,14 +24,14 @@ export function PricingSection() {
     >
       {/* Monthly / Annual Switcher */}
       <div className="flex items-center justify-center gap-3 mb-10">
-        <div className="flex items-center bg-surface rounded-[8px] p-0.5 border border-border">
+        <div className="flex items-center bg-surface-elevated rounded-[8px] p-1 border border-border">
           <button
             type="button"
             onClick={() => setBillingCycle('monthly')}
             className={cn(
               'px-3 py-1 rounded-[6px] text-xs font-mono transition-colors cursor-pointer',
               billingCycle === 'monthly'
-                ? 'bg-fg text-surface font-medium shadow-sm'
+                ? 'bg-fg text-surface font-semibold shadow-sm'
                 : 'text-fg-secondary hover:text-fg'
             )}
           >
@@ -41,7 +43,7 @@ export function PricingSection() {
             className={cn(
               'px-3 py-1 rounded-[6px] text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5',
               billingCycle === 'annual'
-                ? 'bg-fg text-surface font-medium shadow-sm'
+                ? 'bg-fg text-surface font-semibold shadow-sm'
                 : 'text-fg-secondary hover:text-fg'
             )}
           >
@@ -59,25 +61,25 @@ export function PricingSection() {
           const price = billingCycle === 'annual' ? plan.priceAnnual : plan.priceMonthly;
 
           return (
-            <div
+            <Card
               key={plan.id}
+              variant={plan.isPopular ? 'inverted' : 'default'}
+              padding="lg"
               className={cn(
-                'flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border p-6 sm:p-7 transition-colors',
-                plan.isPopular
-                  ? 'border-fg bg-surface shadow-card relative'
-                  : 'border-border bg-surface hover:border-border-strong'
+                'flex flex-col justify-between relative',
+                plan.isPopular && 'border-fg'
               )}
             >
               {plan.isPopular && (
-                <div className="absolute -top-3 left-6 rounded-[4px] bg-fg px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-surface">
+                <div className="absolute -top-3 left-6 rounded-[4px] bg-fg px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-surface shadow-sm">
                   POPULAR
                 </div>
               )}
 
               <div>
-                <div className="border-b border-border pb-4 mb-5">
-                  <h3 className="text-lg font-bold text-fg">{plan.name}</h3>
-                  <p className="text-xs text-fg-muted mt-1 min-h-[32px]">{plan.tagline}</p>
+                <div className="border-b border-border/40 pb-4 mb-5">
+                  <h3 className="text-lg font-bold text-fg tracking-tight">{plan.name}</h3>
+                  <p className="text-xs text-fg-secondary mt-1 min-h-[32px] leading-relaxed">{plan.tagline}</p>
                   <div className="mt-3 flex items-baseline gap-1">
                     <span className="text-3xl font-bold font-mono text-fg">
                       ${price}
@@ -104,7 +106,7 @@ export function PricingSection() {
                 </div>
               </div>
 
-              <div className="mt-7 pt-4 border-t border-border">
+              <div className="mt-7 pt-4 border-t border-border/40">
                 <Link
                   href={plan.cta.href}
                   className={cn(
@@ -112,14 +114,14 @@ export function PricingSection() {
                       variant: plan.isPopular ? 'primary' : 'secondary',
                       size: 'sm',
                     }),
-                    'w-full justify-center text-xs h-9'
+                    'w-full justify-center text-xs font-mono font-semibold h-9'
                   )}
                 >
                   <span>{plan.cta.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
                 </Link>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>

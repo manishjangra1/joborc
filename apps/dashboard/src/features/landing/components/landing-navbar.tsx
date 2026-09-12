@@ -64,7 +64,7 @@ export function LandingNavbar() {
                   key={link.label}
                   href={link.href}
                   className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-[6px] transition-all duration-150',
+                    'px-3 py-1.5 text-xs font-mono rounded-[6px] transition-all duration-150',
                     isActive
                       ? 'text-fg bg-surface-elevated font-semibold'
                       : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated'
@@ -83,7 +83,7 @@ export function LandingNavbar() {
 
           <Link
             href={nav.cta.signIn.href}
-            className="hidden sm:inline-flex px-3 py-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded-[6px] transition-colors"
+            className="hidden sm:inline-flex px-3 py-1.5 text-xs font-mono font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded-[6px] transition-colors"
           >
             {nav.cta.signIn.label}
           </Link>
@@ -92,7 +92,7 @@ export function LandingNavbar() {
             href={nav.cta.startBuilding.href}
             className={cn(
               buttonVariants({ variant: 'primary', size: 'sm' }),
-              'h-9 px-3.5 text-xs font-semibold shadow-sm group'
+              'h-9 px-3.5 text-xs font-mono font-semibold shadow-sm group'
             )}
           >
             <span>{nav.cta.startBuilding.label}</span>

@@ -6,6 +6,8 @@ import { LANDING_CONFIG } from '@/config/landing';
 import { LogoMark } from '@/components/ui/logo';
 import { ArrowUpRight } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+
 export function LandingFooter() {
   const { footer } = LANDING_CONFIG;
 
@@ -26,9 +28,10 @@ export function LandingFooter() {
             </p>
 
             {/* Inline System Status */}
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-fg-secondary pt-1">
-              <span className="text-success">✓</span>
-              <span>All Systems Operational</span>
+            <div className="pt-1">
+              <Badge variant="success" className="text-[10px] font-mono">
+                <span>✓ All Systems Operational</span>
+              </Badge>
             </div>
           </div>
 

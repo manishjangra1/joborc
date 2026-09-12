@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
 
@@ -28,19 +30,25 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-border/60">
+    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-border/60 bg-bg">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12 items-center">
           {/* LEFT COLUMN: Technical Copy & CTAs */}
           <div className="lg:col-span-6 space-y-6 text-left">
+            <div className="inline-flex items-center gap-2">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-fg-muted">
+                [ SYSTEM v1.0 ] // ASYNCHRONOUS ENGINE
+              </span>
+            </div>
+
             {/* Main Headline */}
-            <h1 className="font-sans text-4xl font-bold tracking-tight text-fg sm:text-5xl lg:text-[3.5rem] leading-[1.1]">
+            <h1 className="font-sans text-4xl font-bold tracking-[-0.03em] sm:tracking-[-0.04em] text-fg sm:text-5xl lg:text-[3.5rem] leading-[1.08]">
               The Operating System for{' '}
               <span className="text-fg">Asynchronous Work.</span>
             </h1>
 
             {/* Subheading */}
-            <p className="max-w-xl text-base text-fg-secondary sm:text-lg leading-relaxed font-normal">
+            <p className="max-w-xl text-sm sm:text-base text-fg-secondary leading-relaxed font-normal">
               {LANDING_CONFIG.hero.subheading}
             </p>
 
@@ -50,7 +58,7 @@ export function HeroSection() {
                 href={LANDING_CONFIG.hero.primaryCta.href}
                 className={cn(
                   buttonVariants({ variant: 'primary', size: 'lg' }),
-                  'font-medium text-sm h-11 px-5'
+                  'font-mono text-xs font-semibold h-11 px-5'
                 )}
               >
                 <span>Start building free</span>
@@ -60,7 +68,7 @@ export function HeroSection() {
                 href={LANDING_CONFIG.hero.secondaryCta.href}
                 className={cn(
                   buttonVariants({ variant: 'secondary', size: 'lg' }),
-                  'h-11 px-4 text-sm font-medium'
+                  'h-11 px-4 text-xs font-mono font-medium'
                 )}
               >
                 <Terminal className="h-3.5 w-3.5 text-fg-secondary" />
@@ -69,19 +77,20 @@ export function HeroSection() {
             </div>
 
             {/* Developer SDK Badges */}
-            <div className="pt-6 border-t border-border/60 space-y-2">
+            <div className="pt-6 border-t border-border/60 space-y-2.5">
               <p className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Official SDKs:
               </p>
               <div className="flex flex-wrap gap-2">
                 {LANDING_CONFIG.hero.sdkBadges.map((sdk) => (
-                  <div
+                  <Badge
                     key={sdk.name}
-                    className="flex items-center gap-1.5 rounded-[4px] border border-border bg-surface px-2 py-1 text-xs font-mono text-fg transition-colors"
+                    variant="default"
+                    className="px-2.5 py-1 text-xs font-mono text-fg bg-surface hover:border-border-strong transition-colors"
                   >
-                    <span className="font-medium text-fg">{sdk.name}</span>
+                    <span className="font-medium">{sdk.name}</span>
                     <span className="text-[10px] text-fg-muted">{sdk.version}</span>
-                  </div>
+                  </Badge>
                 ))}
               </div>
             </div>
@@ -89,9 +98,9 @@ export function HeroSection() {
 
           {/* RIGHT COLUMN: Interactive Real Dashboard UI */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-card overflow-hidden">
+            <Card variant="inverted" className="overflow-hidden">
               {/* Top Window Bar */}
-              <div className="flex h-10 items-center justify-between border-b border-border bg-surface-elevated px-4">
+              <div className="flex h-10 items-center justify-between border-b border-border/30 bg-surface-elevated/40 px-4">
                 <div className="flex items-center gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
                   <div className="h-2.5 w-2.5 rounded-full bg-border-strong" />
@@ -320,7 +329,7 @@ export function HeroSection() {
                   Console <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
