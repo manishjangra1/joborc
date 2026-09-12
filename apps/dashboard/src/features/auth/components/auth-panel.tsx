@@ -33,7 +33,7 @@ export function AuthPanel({ mode, className }: AuthPanelProps) {
       {/* Top Chrome Header Strip matching Homepage Panels */}
       <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-[#141414] px-4 py-2 text-xs font-mono">
         <div className="flex items-center gap-2">
-          <span className="text-neutral-500 dark:text-neutral-400 font-bold text-[11px]">&gt;_</span>
+          <span className="text-brand font-bold text-[11px]">&gt;_</span>
           <span className="font-semibold text-neutral-900 dark:text-white text-[11px] tracking-wider uppercase">
             {config.eyebrow}
           </span>

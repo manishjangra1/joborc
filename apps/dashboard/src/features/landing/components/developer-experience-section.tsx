@@ -28,7 +28,8 @@ export function DeveloperExperienceSection() {
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-muted mb-3">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
+            <span className="text-brand font-bold text-[10px]">●</span>
             <span>DEVELOPER EXPERIENCE</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
@@ -77,7 +78,7 @@ export function DeveloperExperienceSection() {
                   className={cn(
                     'px-2.5 py-1 rounded text-xs font-mono transition-colors whitespace-nowrap cursor-pointer',
                     selectedAction === tab.id
-                      ? 'bg-[#222222] border border-[#444444] text-white font-medium'
+                      ? 'bg-[#222222] border border-brand/50 text-white font-medium shadow-xs'
                       : 'text-neutral-400 hover:text-white border border-transparent'
                   )}
                 >

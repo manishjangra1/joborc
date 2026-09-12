@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'mono' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,11 +30,11 @@ const sizeStyles: Record<ButtonSize, React.CSSProperties> = {
   },
 };
 
-/** Ash & Lime: primary = black, accent = lime */
+/** Jobinn brand primary + monochrome secondary */
 const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
-    backgroundColor: 'var(--jobinn-color-fg)',
-    color: 'var(--jobinn-color-fg-inverse)',
+    backgroundColor: 'var(--jobinn-color-brand)',
+    color: 'var(--jobinn-color-brand-fg)',
     border: '1px solid transparent',
   },
   secondary: {
@@ -50,6 +50,11 @@ const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   accent: {
     backgroundColor: 'var(--jobinn-color-brand)',
     color: 'var(--jobinn-color-brand-fg)',
+    border: '1px solid transparent',
+  },
+  mono: {
+    backgroundColor: 'var(--jobinn-color-fg)',
+    color: 'var(--jobinn-color-fg-inverse)',
     border: '1px solid transparent',
   },
   danger: {

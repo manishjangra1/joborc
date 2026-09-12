@@ -261,7 +261,7 @@ export function DateField({
                   'relative flex h-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] text-xs outline-none transition-colors',
                   'disabled:cursor-not-allowed disabled:opacity-30',
                   isSelected
-                    ? 'bg-fg font-semibold text-surface'
+                    ? 'bg-brand font-semibold text-brand-fg'
                     : 'text-fg hover:bg-surface-elevated',
                   !isSelected && isToday && 'font-semibold',
                 )}
@@ -270,7 +270,7 @@ export function DateField({
                 {!isSelected && isToday ? (
                   <span
                     aria-hidden
-                    className="absolute bottom-1 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-fg"
+                    className="absolute bottom-1 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-brand"
                   />
                 ) : null}
               </button>

@@ -31,7 +31,7 @@ export function Tabs({ tabs, value, onChange, className }: TabsProps) {
             className={cn(
               'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
               active
-                ? 'bg-surface text-fg shadow-card'
+                ? 'bg-surface text-fg font-semibold shadow-xs relative after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-0.5 after:rounded-full after:bg-brand'
                 : 'text-fg-secondary hover:text-fg',
             )}
           >

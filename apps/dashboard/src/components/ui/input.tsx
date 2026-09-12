@@ -4,7 +4,7 @@ import { controlSurfaceClass } from '@/components/ui/control-styles';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
-/** Shared text field — Ash & Lime control tokens (matches DateField / Select). */
+/** Shared text field — Ash control tokens (matches DateField / Select). */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => (
     <input

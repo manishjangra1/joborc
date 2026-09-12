@@ -74,7 +74,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
               'border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-[#141414]',
               'text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500',
               'hover:border-neutral-400 dark:hover:border-neutral-500',
-              'focus:outline-none focus:border-neutral-900 dark:focus:border-white focus:bg-white dark:focus:bg-[#181818] focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white',
+              'focus:outline-none focus:border-brand dark:focus:border-brand focus:bg-white dark:focus:bg-[#181818] focus:ring-1 focus:ring-brand',
               'disabled:cursor-not-allowed disabled:opacity-60',
               error && 'border-danger dark:border-danger focus:border-danger dark:focus:border-danger focus:ring-danger',
               className

@@ -27,6 +27,7 @@ export function FinalCtaSection() {
         {/* Inverted High-Contrast Callout Card */}
         <div className="rounded border border-[#262626] bg-[#0A0A0A] text-[#FAFAF8] dark:border-[#D1D5DB] dark:bg-[#FAFAF8] dark:text-[#0A0A0A] p-8 sm:p-14 text-center max-w-4xl mx-auto shadow-sm">
           <div className="inline-flex items-center gap-1.5 rounded border border-[#333333] bg-[#181818] text-neutral-300 dark:border-[#D1D5DB] dark:bg-[#E5E7EB] dark:text-neutral-700 px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest mb-4">
+            <span className="text-brand font-bold text-[10px]">●</span>
             <span>GET STARTED TODAY</span>
           </div>
 
@@ -69,8 +70,8 @@ export function FinalCtaSection() {
             <Link
               href={finalCta.primaryCta.href}
               className={cn(
-                'h-10 px-5 text-xs font-mono font-semibold gap-1.5 group inline-flex items-center justify-center rounded transition-colors',
-                'bg-white text-black hover:bg-neutral-200 dark:bg-[#0A0A0A] dark:text-white dark:hover:bg-neutral-800'
+                buttonVariants({ variant: 'primary', size: 'lg' }),
+                'h-10 px-5 text-xs font-mono font-semibold gap-1.5 group'
               )}
             >
               <span>{finalCta.primaryCta.label}</span>

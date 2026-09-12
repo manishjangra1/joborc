@@ -28,7 +28,7 @@ export function LogoMark({ size = 32, className, ...props }: LogoMarkProps) {
         stroke="rgba(255, 255, 255, 0.4)"
         strokeWidth="4"
       />
-      {/* Glyph scaled to fill the plate */}
+      {/* Glyph scaled to fill the plate with Burnt Signal Orange terminal node */}
       <circle cx="38" cy="38" r="11" fill="#F5F5F5" />
       <path
         d="M38 38H78C94 38 104 48 104 64C104 80 94 90 78 90H54"
@@ -37,7 +37,7 @@ export function LogoMark({ size = 32, className, ...props }: LogoMarkProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="54" cy="90" r="11" fill="#F5F5F5" />
+      <circle cx="54" cy="90" r="11" fill="var(--jobinn-color-brand)" />
     </svg>
   );
 }

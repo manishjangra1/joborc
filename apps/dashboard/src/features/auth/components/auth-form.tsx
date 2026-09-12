@@ -151,7 +151,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
                 id="rememberMe"
                 type="checkbox"
                 disabled={formStatus !== 'idle'}
-                className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-neutral-900 dark:accent-white cursor-pointer"
+                className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-brand cursor-pointer"
                 {...loginForm.register('rememberMe')}
               />
               <span>Remember for 30 days</span>
@@ -163,7 +163,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             disabled={formStatus !== 'idle'}
             className={cn(
               'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-black dark:hover:bg-neutral-100',
+              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
               'disabled:pointer-events-none disabled:opacity-60'
             )}
           >
@@ -232,7 +232,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
                 id="agreeToTerms"
                 type="checkbox"
                 disabled={formStatus !== 'idle'}
-                className="mt-0.5 h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-neutral-900 dark:accent-white cursor-pointer"
+                className="mt-0.5 h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-brand cursor-pointer"
                 {...signupForm.register('agreeToTerms')}
               />
               <span>
@@ -265,7 +265,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             disabled={formStatus !== 'idle'}
             className={cn(
               'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-black dark:hover:bg-neutral-100',
+              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
               'disabled:pointer-events-none disabled:opacity-60'
             )}
           >

@@ -14,7 +14,7 @@ export interface MetricTileProps {
     tone?: 'positive' | 'negative' | 'neutral';
   };
   sparklineData?: number[];
-  status?: 'healthy' | 'warning' | 'danger' | 'neutral';
+  status?: 'healthy' | 'warning' | 'danger' | 'neutral' | 'brand';
   subtext?: string;
   className?: string;
   onClick?: () => void;
@@ -50,6 +50,7 @@ export function MetricTile({
     warning: 'bg-warning',
     danger: 'bg-danger',
     neutral: 'bg-fg-muted',
+    brand: 'bg-brand',
   };
 
   const deltaColors = {
@@ -63,7 +64,9 @@ export function MetricTile({
       ? 'var(--jobinn-color-danger)'
       : status === 'warning'
         ? 'var(--jobinn-color-warning)'
-        : 'var(--jobinn-color-fg)';
+        : status === 'brand'
+          ? 'var(--jobinn-color-brand)'
+          : 'var(--jobinn-color-fg)';
 
   return (
     <div

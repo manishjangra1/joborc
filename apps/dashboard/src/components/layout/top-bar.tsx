@@ -89,10 +89,10 @@ export function TopBar({ onMenuClick }: TopBarProps) {
           <button
             type="button"
             onClick={() => router.push('/select-workspace')}
-            className="hidden sm:flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs text-fg-secondary hover:border-accent/40 hover:bg-surface-elevated transition-colors"
+            className="hidden sm:flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs text-fg-secondary hover:border-border-strong hover:bg-surface-elevated transition-colors"
             title="Switch Workspace / Organization"
           >
-            <Building2 className="h-3.5 w-3.5 text-accent" />
+            <Building2 className="h-3.5 w-3.5 text-fg-muted" />
             <span className="font-semibold text-fg truncate max-w-[130px]">{orgName}</span>
           </button>
 
@@ -102,13 +102,13 @@ export function TopBar({ onMenuClick }: TopBarProps) {
             <button
               type="button"
               onClick={() => setProjDropdownOpen(!projDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg transition-all hover:border-accent/40 focus:outline-none focus:ring-1 focus:ring-accent"
+              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg transition-all hover:border-border-strong focus:outline-none focus:ring-1 focus:ring-brand"
               aria-label="Switch Project"
             >
               {isAllProjects ? (
                 <Layers className="h-3.5 w-3.5 text-fg-muted" />
               ) : (
-                <FolderGit2 className="h-3.5 w-3.5 text-accent" />
+                <FolderGit2 className="h-3.5 w-3.5 text-fg-muted" />
               )}
               <span className="truncate max-w-[140px]">{projDisplay}</span>
               <ChevronDown
@@ -145,14 +145,14 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                           }}
                           className={`flex w-full items-center justify-between rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs transition-colors ${
                             isSelected
-                              ? 'bg-accent/10 font-semibold text-accent'
+                              ? 'bg-brand/10 font-semibold text-brand'
                               : 'text-fg hover:bg-surface-elevated'
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <FolderGit2
                               className={`h-3.5 w-3.5 shrink-0 ${
-                                isSelected ? 'text-accent' : 'text-fg-muted'
+                                isSelected ? 'text-brand' : 'text-fg-muted'
                               }`}
                             />
                             <div className="min-w-0 truncate">
@@ -163,7 +163,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                             </div>
                           </div>
                           {isSelected ? (
-                            <Check className="ml-1 h-3.5 w-3.5 shrink-0 text-accent" />
+                            <Check className="ml-1 h-3.5 w-3.5 shrink-0 text-brand" />
                           ) : null}
                         </button>
                       );
@@ -180,7 +180,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                       setProjDropdownOpen(false);
                       setCreateProjectOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs font-medium text-accent transition-colors hover:bg-accent/10"
+                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs font-medium text-fg hover:text-brand transition-colors hover:bg-surface-elevated"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Create new project</span>
@@ -253,7 +253,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                         setUserDropdownOpen(false);
                         router.push('/select-workspace');
                       }}
-                      className="text-[10px] font-medium text-accent hover:underline"
+                      className="text-[10px] font-medium text-fg-secondary hover:text-fg underline"
                     >
                       View all
                     </button>
@@ -269,7 +269,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                         }}
                         className={`flex w-full items-center justify-between rounded-[var(--jobinn-radius-sm)] px-2 py-1.5 text-left text-xs transition-colors ${
                           activeOrg?.id === org.id
-                            ? 'bg-accent/10 font-semibold text-accent'
+                            ? 'bg-brand/10 font-semibold text-brand'
                             : 'text-fg hover:bg-surface-elevated'
                         }`}
                       >
@@ -278,7 +278,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                           <span className="truncate">{org.name}</span>
                         </div>
                         {activeOrg?.id === org.id ? (
-                          <Check className="h-3.5 w-3.5 text-accent" />
+                          <Check className="h-3.5 w-3.5 text-brand" />
                         ) : null}
                       </button>
                     ))}

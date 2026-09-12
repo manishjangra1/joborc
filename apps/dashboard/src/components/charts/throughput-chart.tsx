@@ -18,7 +18,7 @@ interface ThroughputChartProps {
   title?: string;
 }
 
-/** Recharts palette: gray (throughput) + brand lime accent + danger for failures. */
+/** Recharts palette: brand (throughput) + semantic danger for failures. */
 export function ThroughputChart({
   data,
   title = 'Throughput',
@@ -33,8 +33,8 @@ export function ThroughputChart({
           <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="throughputFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--jobinn-color-fg-muted)" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="var(--jobinn-color-fg-muted)" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="failureFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.35} />
@@ -65,7 +65,7 @@ export function ThroughputChart({
               type="monotone"
               dataKey="throughput"
               name="Jobs/min"
-              stroke="var(--jobinn-color-fg-secondary)"
+              stroke="var(--jobinn-color-brand)"
               fill="url(#throughputFill)"
               strokeWidth={2}
             />

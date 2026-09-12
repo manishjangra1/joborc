@@ -8,11 +8,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-fg text-surface hover:opacity-90 active:scale-[0.99] shadow-sm',
+          'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99] focus-visible:ring-brand',
         secondary:
           'bg-surface text-fg border border-border hover:bg-surface-elevated hover:border-border-strong active:scale-[0.99]',
         accent:
-          'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:scale-[0.99]',
+          'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active active:scale-[0.99]',
+        mono:
+          'bg-fg text-surface hover:opacity-90 active:scale-[0.99] shadow-sm',
         ghost:
           'text-fg-secondary hover:text-fg hover:bg-surface-elevated',
         outline:

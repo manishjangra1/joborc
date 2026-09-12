@@ -5,7 +5,7 @@ interface MetricCardProps {
   label: string;
   value: string;
   hint?: string;
-  tone?: 'default' | 'danger' | 'success';
+  tone?: 'default' | 'danger' | 'success' | 'brand';
   className?: string;
 }
 
@@ -25,6 +25,7 @@ export function MetricCard({
             'text-2xl font-semibold tracking-tight',
             tone === 'danger' && 'text-danger',
             tone === 'success' && 'text-success',
+            tone === 'brand' && 'text-brand',
             tone === 'default' && 'text-fg',
           )}
         >

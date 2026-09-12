@@ -43,7 +43,7 @@ export function CodeBlock({
       {/* Code Header Bar */}
       <div className="flex h-10 items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-400">
         <div className="flex items-center gap-2">
-          <span className="text-neutral-400 font-mono text-xs">&gt;_</span>
+          <span className="text-brand font-mono text-xs font-bold">&gt;_</span>
           <span className="font-semibold text-neutral-900 dark:text-white">
             {filename || `example.${language}`}
           </span>

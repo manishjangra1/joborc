@@ -54,10 +54,15 @@ export function HeroSection() {
     <section className="relative overflow-hidden border-b border-border bg-bg pt-12 pb-16 sm:pt-16 sm:pb-20">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Top Text Content */}
-        <div className="mx-auto max-w-3xl text-center space-y-5">
+        <div className="mx-auto max-w-3xl text-center space-y-4">
+          {/* Eyebrow with Burnt Signal Orange Marker */}
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono tracking-wider text-fg-secondary">
+            <span className="text-brand font-bold text-[10px]">●</span>
+            <span className="uppercase font-semibold">{hero.eyebrow}</span>
+          </div>
+
           {/* Headline */}
           <h1 className="font-sans text-3xl font-bold tracking-tight text-fg sm:text-5xl lg:text-6xl sm:leading-[1.1]">
-            {/* The operating system for <span className="text-fg">asynchronous work.</span> */}
             Build background jobs. Jobinn runs the rest.
           </h1>
 
@@ -107,7 +112,7 @@ export function HeroSection() {
             {/* Visualizer Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-2.5 text-xs font-mono text-white">
               <div className="flex items-center gap-2">
-                <span className="text-neutral-400 font-bold text-[11px]">&gt;_</span>
+                <span className="text-brand font-bold text-[11px]">&gt;_</span>
                 <span className="font-semibold text-white">EXECUTION TRANSIT MODEL</span>
                 <span className="text-neutral-600 hidden sm:inline">|</span>
                 <span className="text-neutral-400 text-[11px] hidden sm:inline">
@@ -134,7 +139,7 @@ export function HeroSection() {
                       className={cn(
                         'h-1.5 rounded-full transition-all cursor-pointer',
                         activeStep === idx
-                          ? 'w-5 bg-white'
+                          ? 'w-5 bg-brand'
                           : 'w-2 bg-neutral-700 hover:bg-neutral-500'
                       )}
                     />
@@ -157,7 +162,7 @@ export function HeroSection() {
                       className={cn(
                         'rounded p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
                         isCurrent
-                          ? 'border-2 border-neutral-900 bg-white ring-1 ring-neutral-900 text-neutral-900 dark:border-neutral-400 dark:bg-[#1C1C1C] dark:text-white dark:ring-neutral-400'
+                          ? 'border-2 border-brand/80 bg-white ring-1 ring-brand/30 text-neutral-900 dark:border-brand/70 dark:bg-[#1C1C1C] dark:text-white dark:ring-brand/20'
                           : isPast
                           ? 'border border-neutral-300 bg-white/90 text-neutral-800 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200'
                           : 'border border-neutral-200 bg-white/60 text-neutral-500 dark:border-neutral-800/60 dark:bg-[#111111]/80 dark:text-neutral-400 hover:border-neutral-400 dark:hover:border-neutral-700'
@@ -169,7 +174,7 @@ export function HeroSection() {
                             className={cn(
                               'px-1.5 py-0.5 rounded font-medium',
                               isCurrent
-                                ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-bold'
+                                ? 'bg-brand text-brand-fg font-bold'
                                 : 'bg-neutral-100 text-neutral-600 dark:bg-[#222222] dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700'
                             )}
                           >
@@ -177,7 +182,7 @@ export function HeroSection() {
                           </span>
                           {isPast && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
                           {isCurrent && (
-                            <span className="h-2 w-2 rounded-full bg-success animate-ping" />
+                            <span className="h-2 w-2 rounded-full bg-brand animate-ping" />
                           )}
                         </div>
 
@@ -205,7 +210,7 @@ export function HeroSection() {
                   <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">
                     ACTIVE STATE:
                   </span>
-                  <span className="rounded bg-neutral-100 text-neutral-900 dark:bg-[#222222] dark:text-white px-2 py-0.5 font-bold border border-neutral-300 dark:border-neutral-700">
+                  <span className="rounded bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand px-2 py-0.5 font-bold border border-brand/30">
                     {steps[activeStep].label}
                   </span>
                   <span className="text-neutral-600 dark:text-neutral-400 text-[11px] hidden md:inline">

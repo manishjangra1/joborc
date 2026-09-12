@@ -14,7 +14,8 @@ export function WorkflowFlowSection() {
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-muted mb-3">
+          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
+            <span className="text-brand font-bold text-[10px]">●</span>
             <span>DETERMINISTIC PIPELINE</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
@@ -85,13 +86,13 @@ export function WorkflowFlowSection() {
                     className={cn(
                       'p-3 rounded text-left font-mono transition-all cursor-pointer',
                       isSelected
-                        ? 'border-2 border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black font-bold ring-1 ring-neutral-900 dark:ring-white'
+                        ? 'border-2 border-brand/90 bg-brand/5 text-neutral-900 dark:border-brand/90 dark:bg-[#181818] dark:text-white font-bold ring-1 ring-brand/30'
                         : 'border border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-[#141414] text-neutral-700 dark:text-neutral-300 hover:border-neutral-500 dark:hover:border-neutral-600'
                     )}
                   >
                     <div className="flex items-center justify-between text-[11px] mb-1">
                       <span className="font-bold">{st.state}</span>
-                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-success" />}
+                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
                     </div>
                     <span className="text-[10px] opacity-80 line-clamp-2 leading-tight block">
                       {st.description}

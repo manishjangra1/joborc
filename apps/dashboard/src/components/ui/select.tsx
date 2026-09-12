@@ -148,7 +148,7 @@ export function Select({
                   <Check
                     className={cn(
                       'h-3.5 w-3.5 shrink-0',
-                      isSelected ? 'text-fg opacity-100' : 'opacity-0',
+                      isSelected ? 'text-brand opacity-100' : 'opacity-0',
                     )}
                   />
                   <span className="truncate">{option.label}</span>

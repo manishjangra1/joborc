@@ -330,11 +330,11 @@ export default function SelectWorkspacePage() {
                           key={project.id}
                           type="button"
                           onClick={() => handleSelectWorkspace(org.id, project.id)}
-                          className="group flex min-h-[136px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-fg/30 hover:bg-surface-elevated hover:shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
+                          className="group flex min-h-[136px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-border-strong hover:bg-surface-elevated hover:shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
                           aria-label={`Open project ${project.name}`}
                         >
                           <div className="space-y-2.5">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg-muted group-hover:text-fg group-hover:border-fg/20 transition-colors">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg-muted group-hover:text-fg group-hover:border-border-strong transition-colors">
                               <FolderGit2 className="h-4 w-4" />
                             </div>
                             <div>
@@ -358,7 +358,7 @@ export default function SelectWorkspacePage() {
                       <button
                         type="button"
                         onClick={() => setCreateProjectOrgId(org.id)}
-                        className="group flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface/40 p-4 text-xs text-fg-muted transition-all hover:border-fg/40 hover:bg-surface-elevated/40 hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fg"
+                        className="group flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface/40 p-4 text-xs text-fg-muted transition-all hover:border-border-strong hover:bg-surface-elevated/40 hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
                         aria-label={`Create new project in ${org.name}`}
                       >
                         <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-fg-muted group-hover:border-fg/30 group-hover:text-fg transition-colors">

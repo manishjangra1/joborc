@@ -160,7 +160,7 @@ export function JobDetailView({ job, orgId, projectId, onRefresh }: JobDetailVie
               <div className="space-y-4">
                 {timelineQuery.data!.map((ev) => (
                   <div key={ev.id || `${ev.eventType}-${ev.occurredAt}`} className="relative border-l-2 border-border pl-4">
-                    <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-fg" />
+                    <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-brand ring-2 ring-surface" />
                     <p className="text-sm font-medium text-fg">{ev.eventType}</p>
                     <p className="mt-1 text-xs text-fg-muted">
                       {ev.occurredAt ? formatRelativeTime(ev.occurredAt) : '—'}

@@ -16,15 +16,15 @@
   --jobinn-color-ash-800: #111111;
   --jobinn-color-ash-900: #0A0A0A;
 
-  /* Brand lime */
-  --jobinn-color-brand-50: #F7FFE6;
-  --jobinn-color-brand-100: #EEFFC2;
-  --jobinn-color-brand-200: #E3FF8A;
-  --jobinn-color-brand-300: #D9FF3F;
-  --jobinn-color-brand-400: #C6F238;
-  --jobinn-color-brand-500: #B4E42C;
-  --jobinn-color-brand-600: #9BC424;
-  --jobinn-color-brand-700: #7A9A1C;
+  /* Brand Burnt Signal Orange */
+  --jobinn-color-brand-50: #FDF6F0;
+  --jobinn-color-brand-100: #F9E8DE;
+  --jobinn-color-brand-200: #F3D1BD;
+  --jobinn-color-brand-300: #E9A884;
+  --jobinn-color-brand-400: #D87E50;
+  --jobinn-color-brand-500: #C65D2E;
+  --jobinn-color-brand-600: #B04D22;
+  --jobinn-color-brand-700: #8E3C18;
 
   /* Legacy aliases (migration) */
   --jobinn-color-ink-0: var(--jobinn-color-ash-0);

@@ -23,14 +23,14 @@ export const primitiveAsh = {
 } as const;
 
 export const primitiveBrand = {
-  50: '#F7FFE6',
-  100: '#EEFFC2',
-  200: '#E3FF8A',
-  300: '#D9FF3F',
-  400: '#C6F238',
-  500: '#B4E42C',
-  600: '#9BC424',
-  700: '#7A9A1C',
+  50: '#FDF6F0',
+  100: '#F9E8DE',
+  200: '#F3D1BD',
+  300: '#E9A884',
+  400: '#D87E50',
+  500: '#C65D2E',
+  600: '#B04D22',
+  700: '#8E3C18',
 } as const;
 
 export const primitiveSuccess = {

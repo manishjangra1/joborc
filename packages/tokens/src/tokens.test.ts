@@ -58,9 +58,9 @@ describe('@jobinn/tokens', () => {
     assert.equal(primitiveShadow[0], 'none');
   });
 
-  test('Ash & Lime brand accent is neon lime', () => {
-    assert.equal(primitiveColors.brand[300], '#D9FF3F');
-    assert.equal(lightSemanticColors.brand, '#D9FF3F');
+  test('Jobinn brand accent is Burnt Signal Orange', () => {
+    assert.equal(primitiveColors.brand[500], '#C65D2E');
+    assert.equal(lightSemanticColors.brand, '#C65D2E');
     assert.equal(lightSemanticColors.bg, '#F6F7F4');
     assert.equal(lightSemanticColors.sidebar, '#111111');
   });

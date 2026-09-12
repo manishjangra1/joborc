@@ -72,7 +72,7 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
             disabled={loading}
             className={cn(
               'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-black dark:hover:bg-neutral-100',
+              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
               'disabled:pointer-events-none disabled:opacity-60'
             )}
           >
@@ -106,7 +106,7 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
             disabled={loading}
             className={cn(
               'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] dark:bg-white dark:text-black dark:hover:bg-neutral-100',
+              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
               'disabled:pointer-events-none disabled:opacity-60'
             )}
           >
