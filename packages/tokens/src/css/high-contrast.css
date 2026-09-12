@@ -32,6 +32,9 @@
   --jobinn-color-accent-fg: #000000;
   --jobinn-color-accent-muted: #2A3310;
 
+  --jobinn-color-selection: rgba(255, 255, 255, 0.30);
+  --jobinn-color-selection-fg: inherit;
+
   --jobinn-color-sidebar: #000000;
   --jobinn-color-sidebar-fg: #FFFFFF;
   --jobinn-color-sidebar-hover: #1E1E1E;

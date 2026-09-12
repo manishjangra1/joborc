@@ -14,7 +14,7 @@ export function AuthLayout({ mode, className }: AuthLayoutProps) {
   return (
     <main
       className={cn(
-        'relative h-screen max-h-screen w-full bg-bg text-fg selection:bg-fg selection:text-surface flex flex-col lg:flex-row overflow-hidden',
+        'relative h-screen max-h-screen w-full bg-bg text-fg flex flex-col lg:flex-row overflow-hidden',
         className
       )}
     >

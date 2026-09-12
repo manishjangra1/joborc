@@ -33,6 +33,9 @@
   --jobinn-color-accent-fg: var(--jobinn-color-ash-800);
   --jobinn-color-accent-muted: var(--jobinn-color-brand-50);
 
+  --jobinn-color-selection: rgba(0, 0, 0, 0.10);
+  --jobinn-color-selection-fg: inherit;
+
   --jobinn-color-sidebar: var(--jobinn-color-ash-800);
   --jobinn-color-sidebar-fg: #F8F8F8;
   --jobinn-color-sidebar-hover: var(--jobinn-color-ash-700);

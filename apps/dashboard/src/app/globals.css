@@ -25,8 +25,8 @@
   }
 
   ::selection {
-    background: var(--jobinn-color-brand);
-    color: var(--jobinn-color-fg);
+    background: var(--jobinn-color-selection, rgba(255, 255, 255, 0.15));
+    color: var(--jobinn-color-selection-fg, inherit);
   }
 
   /* Kill browser blue on checkboxes / radios — black/white Ash accent */

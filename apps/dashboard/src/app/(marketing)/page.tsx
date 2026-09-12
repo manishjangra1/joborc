@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg selection:bg-brand selection:text-fg">
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
       {/* 1. Navigation */}
       <LandingNavbar />
 
