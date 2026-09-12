@@ -24,24 +24,18 @@ export function FinalCtaSection() {
   };
 
   return (
-    <SectionBackground
-      variant="cta"
-      glow="brand"
-      className="py-16 sm:py-24 border-b border-border bg-surface-elevated/30"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>GET STARTED</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <TechnicalCardFrame
-          headerTag="SYS // INITIALIZE"
-          ambientGlow={true}
-          cornerMarkers={true}
-          containerClassName="max-w-4xl mx-auto"
-        >
+        <TechnicalCardFrame containerClassName="max-w-4xl mx-auto">
           {/* Inverted High-Contrast Callout Card */}
           <div className="rounded border border-[#262626] bg-[#0A0A0A] text-[#FAFAF8] dark:border-[#D1D5DB] dark:bg-[#FAFAF8] dark:text-[#0A0A0A] p-8 sm:p-14 text-center shadow-sm">
-          <div className="inline-flex items-center gap-1.5 rounded border border-[#333333] bg-[#181818] text-neutral-300 dark:border-[#D1D5DB] dark:bg-[#E5E7EB] dark:text-neutral-700 px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest mb-4">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>GET STARTED TODAY</span>
-          </div>
 
           <h2 className="text-2xl font-bold tracking-tight text-white dark:text-[#0A0A0A] sm:text-3xl lg:text-4xl max-w-2xl mx-auto leading-tight">
             {finalCta.headline}

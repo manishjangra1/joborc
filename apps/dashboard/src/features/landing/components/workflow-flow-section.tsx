@@ -12,21 +12,21 @@ export function WorkflowFlowSection() {
   const [selectedState, setSelectedState] = useState<string>('RUNNING');
 
   return (
-    <SectionBackground
-      variant="pipeline"
-      className="py-16 sm:py-24 border-b border-border bg-surface-elevated/40"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>DETERMINISTIC PIPELINE</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>DETERMINISTIC PIPELINE</span>
-          </div>
+        <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16 space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
             From enqueue to completion.
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+          <p className="text-sm sm:text-base text-fg-secondary leading-relaxed">
             One unified lifecycle guarantees durability from the instant your application dispatches a payload to final state commitment.
           </p>
         </div>
@@ -36,12 +36,12 @@ export function WorkflowFlowSection() {
           {lifecycleSteps.map((step) => (
             <div
               key={step.number}
-              className="rounded border border-neutral-300/80 dark:border-neutral-800/90 hover:border-neutral-900 dark:hover:border-neutral-500 bg-white/95 dark:bg-[#111111]/95 text-neutral-900 dark:text-white p-4 flex flex-col justify-between transition-colors shadow-2xs backdrop-blur-[2px]"
+              className="rounded border border-border bg-surface text-fg p-4 flex flex-col justify-between transition-colors shadow-2xs"
             >
               <div>
                 <div className="flex items-center justify-between text-xs font-mono mb-3">
                   <span className="text-sm font-bold font-mono text-fg">{step.number}</span>
-                  <span className="text-[10px] font-mono uppercase text-neutral-600 dark:text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-[#1C1C1C] border border-neutral-200 dark:border-neutral-700">
+                  <span className="text-[10px] font-mono uppercase text-fg-secondary px-1.5 py-0.5 rounded bg-surface-elevated border border-border">
                     {step.badge}
                   </span>
                 </div>
@@ -49,12 +49,12 @@ export function WorkflowFlowSection() {
                 <h3 className="font-sans text-sm font-semibold tracking-tight">
                   {step.title}
                 </h3>
-                <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                <p className="mt-1.5 text-xs text-fg-secondary leading-relaxed">
                   {step.description}
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-neutral-200 dark:border-neutral-800 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+              <div className="mt-5 pt-3 border-t border-border font-mono text-[11px] text-fg-muted">
                 <code>{step.detail}</code>
               </div>
             </div>
@@ -63,11 +63,7 @@ export function WorkflowFlowSection() {
 
         {/* 2. Job State Machine Architecture Visualizer */}
         <div className="mt-12">
-          <TechnicalCardFrame
-            headerTag="ENGINE // RAFT-FSM"
-            ambientGlow={true}
-            cornerMarkers={true}
-          >
+          <TechnicalCardFrame>
             <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] p-5 sm:p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200 dark:border-neutral-800">
                 <div>

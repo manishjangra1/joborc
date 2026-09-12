@@ -13,22 +13,21 @@ import { SectionBackground } from './section-background';
 
 export function CapabilitiesSection() {
   return (
-    <SectionBackground
-      variant="grid"
-      crosshairs={true}
-      className="py-16 sm:py-24 border-b border-border bg-bg"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>CORE PRIMITIVES</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>CORE PRIMITIVES</span>
-          </div>
+        <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16 space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
             Built for real background work.
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+          <p className="text-sm sm:text-base text-fg-secondary leading-relaxed">
             Hardened developer infrastructure designed for predictable throughput, fault tolerance, and zero operational mystery.
           </p>
         </div>

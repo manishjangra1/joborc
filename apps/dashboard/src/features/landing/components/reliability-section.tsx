@@ -11,31 +11,27 @@ export function ReliabilitySection() {
   const { retryLifecycleData } = LANDING_CONFIG;
 
   return (
-    <SectionBackground
-      variant="state"
-      className="py-16 sm:py-24 border-b border-border bg-surface-elevated/40"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>RESILIENCE ENGINE</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>RESILIENCE ENGINE</span>
-          </div>
+        <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16 space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
             Failure is part of the system.
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+          <p className="text-sm sm:text-base text-fg-secondary leading-relaxed">
             Networks drop connections. Downstream services timeout. Jobinn ensures failed executions recover automatically without dropping payloads or corrupting state.
           </p>
         </div>
 
-        {/* Retry Attempt Progression Timeline Visualizer with framing */}
-        <TechnicalCardFrame
-          headerTag="RECOVERY // FAULT-TOLERANCE"
-          ambientGlow={true}
-          cornerMarkers={true}
-        >
+        {/* Retry Attempt Progression Timeline Visualizer */}
+        <TechnicalCardFrame>
           <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] p-5 sm:p-8 shadow-sm text-neutral-900 dark:text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-neutral-200 dark:border-neutral-800">
             <div>

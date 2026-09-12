@@ -10,7 +10,6 @@ import { ReliabilitySection } from '@/features/landing/components/reliability-se
 import { InfrastructureScopeSection } from '@/features/landing/components/infrastructure-scope-section';
 import { FinalCtaSection } from '@/features/landing/components/final-cta-section';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
-import { TechnicalDivider } from '@/features/landing/components/technical-divider';
 
 export const metadata: Metadata = {
   title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
@@ -47,50 +46,32 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="relative flex min-h-screen flex-col bg-bg text-fg selection:bg-brand/20">
+    <div className="relative flex min-h-screen flex-col bg-bg text-fg">
       {/* 1. Navigation */}
       <LandingNavbar />
 
-      {/* 2. Hero with Mental Model Execution Transit Visualizer (Grid + Radial Glow) */}
+      {/* 2. Hero with Mental Model Execution Transit Visualizer */}
       <HeroSection />
 
-      {/* Technical Divider 01 */}
-      <TechnicalDivider label="01 // PIPELINE" tag="[SYNC:RAFT]" />
-
-      {/* 3. Product Workflow: From Enqueue to Completion & State Machine (Pipeline Tracks) */}
+      {/* 3. Product Workflow: From Enqueue to Completion & State Machine */}
       <WorkflowFlowSection />
 
-      {/* Technical Divider 02 */}
-      <TechnicalDivider label="02 // PRIMITIVES" tag="[ISOLATION:STRICT]" />
-
-      {/* 4. Core Capabilities (Asymmetric Layout & Product Surfaces over Precision Grid) */}
+      {/* 4. Core Capabilities */}
       <CapabilitiesSection />
 
-      {/* Technical Divider 03 */}
-      <TechnicalDivider label="03 // RUNTIME" tag="[SDK:POLYGLOT]" />
-
-      {/* 5. Developer Experience (SDK Code Console with Terminal Scanlines) */}
+      {/* 5. Developer Experience */}
       <DeveloperExperienceSection />
 
-      {/* Technical Divider 04 */}
-      <TechnicalDivider label="04 // TELEMETRY" tag="[TRACE:100%]" />
-
-      {/* 6. Operational Visibility (Realistic Execution Console with Observability Streams) */}
+      {/* 6. Operational Visibility */}
       <OperationalVisibilitySection />
 
-      {/* Technical Divider 05 */}
-      <TechnicalDivider label="05 // RESILIENCE" tag="[RECOVERY:AUTO]" />
-
-      {/* 7. Reliability & Failure Handling (Retry Recovery Progression with State Graph) */}
+      {/* 7. Reliability & Failure Handling */}
       <ReliabilitySection />
 
-      {/* Technical Divider 06 */}
-      <TechnicalDivider label="06 // ARCHITECTURE" tag="[SPEC:HARDENED]" />
-
-      {/* 8. Infrastructure Scope (Comparison Matrix over Matrix Alignment Grid) */}
+      {/* 8. Infrastructure Scope */}
       <InfrastructureScopeSection />
 
-      {/* 9. Final Call to Action (Focal Glow & Bounded Framing) */}
+      {/* 9. Final Call to Action */}
       <FinalCtaSection />
 
       {/* 10. Footer */}

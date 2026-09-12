@@ -10,31 +10,27 @@ export function InfrastructureScopeSection() {
   const { infrastructureScope } = LANDING_CONFIG;
 
   return (
-    <SectionBackground
-      variant="technical"
-      className="py-16 sm:py-24 border-b border-border bg-bg"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>ENGINEERING ARCHITECTURE</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>ENGINEERING ARCHITECTURE</span>
-          </div>
+        <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16 space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
             Infrastructure you don&apos;t have to build.
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+          <p className="text-sm sm:text-base text-fg-secondary leading-relaxed">
             Stop stitching fragile DIY queues, ad-hoc retry timeouts, and uncoordinated cron daemons. Build your production systems on hardened primitives.
           </p>
         </div>
 
-        {/* Comparison Matrix Table with framing */}
-        <TechnicalCardFrame
-          headerTag="MATRIX // COMPARISON"
-          ambientGlow={true}
-          cornerMarkers={true}
-        >
+        {/* Comparison Matrix Table */}
+        <TechnicalCardFrame>
           <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs border-collapse">

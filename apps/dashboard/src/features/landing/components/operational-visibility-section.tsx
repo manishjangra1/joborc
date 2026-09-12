@@ -23,31 +23,27 @@ export function OperationalVisibilitySection() {
   };
 
   return (
-    <SectionBackground
-      variant="data"
-      className="py-16 sm:py-24 border-b border-border bg-bg"
-    >
+    <SectionBackground className="py-16 sm:py-24 border-b border-border">
+      {/* Centered Eyebrow Badge Over Section Border Line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+        <div className="inline-flex items-center rounded border border-border bg-bg px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary shadow-xs">
+          <span>OPERATIONAL OBSERVABILITY</span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-widest text-fg-secondary mb-3 shadow-2xs">
-            <span className="text-brand font-bold text-[10px]">●</span>
-            <span>OPERATIONAL OBSERVABILITY</span>
-          </div>
+        <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16 space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
             See what every job did.
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-fg-secondary leading-relaxed">
+          <p className="text-sm sm:text-base text-fg-secondary leading-relaxed">
             Eliminate guesswork. Inspect exact runtime payloads, attempt timelines, worker hostnames, and live structured stdout/stderr streams.
           </p>
         </div>
 
-        {/* Real Product Execution Console Panel with framing */}
-        <TechnicalCardFrame
-          headerTag="OBSERVABILITY // TELEMETRY"
-          ambientGlow={true}
-          cornerMarkers={true}
-        >
+        {/* Real Product Execution Console Panel */}
+        <TechnicalCardFrame>
           <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden text-neutral-900 dark:text-[#FAFAF8]">
           {/* Top Panel Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-3 text-xs font-mono text-white">

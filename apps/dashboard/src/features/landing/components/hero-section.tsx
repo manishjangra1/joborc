@@ -53,53 +53,16 @@ export function HeroSection() {
   };
 
   return (
-    <SectionBackground
-      variant="grid"
-      glow="center"
-      crosshairs={true}
-      className="pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-border bg-bg"
-    >
-      {/* Abstract Distributed System Map Pattern behind hero headline & visualizer */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-5 select-none overflow-hidden"
-        aria-hidden="true"
-      >
-        <svg
-          className="absolute top-8 left-1/2 -translate-x-1/2 w-[1100px] h-[340px] opacity-40 dark:opacity-50 stroke-fg/[0.12] dark:stroke-fg/[0.18]"
-          fill="none"
-          viewBox="0 0 1100 340"
-        >
-          {/* Subtle connecting transit tracks */}
-          <path
-            d="M 50 120 H 280 L 360 60 H 740 L 820 120 H 1050"
-            strokeDasharray="4 4"
-            strokeWidth="1"
-          />
-          <path
-            d="M 120 220 H 380 L 460 280 H 640 L 720 220 H 980"
-            strokeDasharray="2 3"
-            strokeWidth="1"
-          />
-          {/* Fine Node Markers */}
-          <circle cx="280" cy="120" r="3" className="fill-fg/20" />
-          <circle cx="360" cy="60" r="2.5" className="fill-fg/30" />
-          <circle cx="740" cy="60" r="2.5" className="fill-fg/30" />
-          <circle cx="820" cy="120" r="3" className="fill-brand/40" />
-          <circle cx="380" cy="220" r="2.5" className="fill-fg/20" />
-          <circle cx="720" cy="220" r="2.5" className="fill-brand/40" />
-        </svg>
-      </div>
-
+    <SectionBackground className="pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-border">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Top Text Content */}
         <div className="mx-auto max-w-3xl text-center space-y-4">
-          {/* Eyebrow with Burnt Signal Orange Marker */}
-          <div className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono tracking-wider text-fg-secondary shadow-2xs">
-            <span className="text-brand font-bold text-[10px]">●</span>
+          {/* Eyebrow */}
+          <div className="inline-flex items-center rounded border border-border bg-surface px-2.5 py-0.5 text-[11px] font-mono tracking-wider text-fg-secondary shadow-2xs">
             <span className="uppercase font-semibold">{hero.eyebrow}</span>
           </div>
 
-          {/* Headline with subtle focal atmosphere */}
+          {/* Headline */}
           <h1 className="font-sans text-3xl font-bold tracking-tight text-fg sm:text-5xl lg:text-6xl sm:leading-[1.1]">
             Build background jobs. Jobinn runs the rest.
           </h1>
@@ -146,12 +109,7 @@ export function HeroSection() {
 
         {/* HERO TECHNICAL VISUALIZATION: The Asynchronous Execution Model */}
         <div className="mt-12 sm:mt-16">
-          <TechnicalCardFrame
-            headerTag="SYS // RUNTIME"
-            ambientGlow={true}
-            surroundingGrid={true}
-            cornerMarkers={true}
-          >
+          <TechnicalCardFrame>
             <div className="rounded border border-neutral-900 dark:border-neutral-700 bg-white dark:bg-[#0A0A0A] shadow-sm overflow-hidden">
               {/* Visualizer Top Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-[#0A0A0A] dark:bg-[#141414] px-4 py-2.5 text-xs font-mono text-white">
