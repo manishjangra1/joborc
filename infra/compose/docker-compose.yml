@@ -148,8 +148,9 @@ services:
       S3_REGION: us-east-1
       S3_FORCE_PATH_STYLE: "true"
       WORKER_CONCURRENCY: "10"
-      JOBORC_ORG_ID: ${JOBORC_ORG_ID:-018f0000-0000-7000-8000-000000000001}
-      JOBORC_PROJECT_ID: ${JOBORC_PROJECT_ID:-018f0000-0000-7000-8000-000000000002}
+      # Set after signup (your org/project). No hardcoded sample tenant.
+      JOBORC_ORG_ID: ${JOBORC_ORG_ID:-}
+      JOBORC_PROJECT_ID: ${JOBORC_PROJECT_ID:-}
       JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-true}
       JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
       JOBORC_PEPPER_SECRET: ${JOBORC_PEPPER_SECRET:-dev_pepper_do_not_use_in_prod_32chars}

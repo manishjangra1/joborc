@@ -130,30 +130,47 @@ export async function up(pgm) {
       id, plan_code, plan_version, currency, interval, unit_amount_cents, paddle_price_id
     ) VALUES
       ('018f0000-0000-7000-8000-00000000a001', 'free', 1, 'usd', 'month', 0, NULL),
-      ('018f0000-0000-7000-8000-00000000a002', 'pro', 1, 'usd', 'month', 2900, NULL),
-      ('018f0000-0000-7000-8000-00000000a003', 'pro', 1, 'usd', 'year', 29000, NULL),
-      ('018f0000-0000-7000-8000-00000000a004', 'team', 1, 'usd', 'month', 9900, NULL),
-      ('018f0000-0000-7000-8000-00000000a005', 'team', 1, 'usd', 'year', 99000, NULL)
+      ('018f0000-0000-7000-8000-00000000a002', 'pro', 1, 'usd', 'month', 1900, NULL),
+      ('018f0000-0000-7000-8000-00000000a003', 'pro', 1, 'usd', 'year', 19000, NULL),
+      ('018f0000-0000-7000-8000-00000000a004', 'team', 1, 'usd', 'month', 4900, NULL),
+      ('018f0000-0000-7000-8000-00000000a005', 'team', 1, 'usd', 'year', 49000, NULL)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO billing.plan_included_quotas (plan_code, plan_version, dimension, quantity)
     VALUES
       ('free', 1, 'executions', 25000),
       ('free', 1, 'concurrency', 5),
+      ('free', 1, 'retention_tier_days', 3),
+      ('free', 1, 'seats', 1),
+      ('free', 1, 'projects', 1),
+      ('free', 1, 'schedules', 5),
       ('pro', 1, 'executions', 500000),
-      ('pro', 1, 'concurrency', 50),
-      ('team', 1, 'executions', 2000000),
-      ('team', 1, 'concurrency', 200)
+      ('pro', 1, 'concurrency', 25),
+      ('pro', 1, 'retention_tier_days', 14),
+      ('pro', 1, 'seats', 3),
+      ('pro', 1, 'projects', 5),
+      ('pro', 1, 'schedules', 50),
+      ('team', 1, 'executions', 3000000),
+      ('team', 1, 'concurrency', 100),
+      ('team', 1, 'retention_tier_days', 30),
+      ('team', 1, 'seats', 5),
+      ('team', 1, 'projects', 25),
+      ('team', 1, 'schedules', 500)
     ON CONFLICT (plan_code, plan_version, dimension) DO NOTHING;
 
     INSERT INTO billing.plan_features (plan_code, plan_version, feature_key, is_enabled, limit_value)
     VALUES
       ('free', 1, 'schedules', true, 5),
       ('free', 1, 'webhooks', true, 2),
-      ('pro', 1, 'schedules', true, 100),
+      ('free', 1, 'workflows', false, NULL),
+      ('pro', 1, 'schedules', true, 50),
       ('pro', 1, 'webhooks', true, 25),
-      ('team', 1, 'schedules', true, NULL),
-      ('team', 1, 'webhooks', true, NULL)
+      ('pro', 1, 'workflows', true, NULL),
+      ('team', 1, 'schedules', true, 500),
+      ('team', 1, 'webhooks', true, NULL),
+      ('team', 1, 'workflows', true, NULL),
+      ('team', 1, 'sso', true, NULL),
+      ('team', 1, 'audit_export', true, NULL)
     ON CONFLICT (plan_code, plan_version, feature_key) DO NOTHING;
   `);
 }

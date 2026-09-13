@@ -82,14 +82,16 @@ export function PlanCatalogComparison({
             const isUpgrade = planOrder > currentOrder;
             const isDowngrade = planOrder < currentOrder;
 
-            const price = plan.prices?.[0];
+            const price =
+              plan.prices?.find((p) => p.interval === 'month') ?? plan.prices?.[0];
             const priceText =
               price?.amountCents === 0
                 ? '$0'
                 : price?.amountCents != null
                   ? `$${(price.amountCents / 100).toFixed(0)}`
                   : '$0';
-            const intervalText = price?.amountCents === 0 || !price ? '/ month' : `/${price.interval || 'month'}`;
+            const intervalText =
+              price?.amountCents === 0 || !price ? '/ month' : `/${price.interval || 'month'}`;
 
             const execQuota =
               plan.includedQuotas.find((q) => q.dimension === 'executions')?.quantity ?? 25000;

@@ -1,12 +1,11 @@
 /**
  * @joborc/application-billing — Standard Plan Catalog Seed
- * Aligns strictly with /docs/00-product/07-pricing-strategy.md §19–§20
+ * Launch self-serve: Free / Pro $19 / Team $49 (annual ≈ 2 months free).
  */
 
 import { Plan, PlanPrice, PlanFeature } from '@joborc/domain-billing';
 
 export function createStandardPlanCatalog(): Plan[] {
-  // 1. FREE PLAN
   const freeIncludedQuotas = new Map<string, number>([
     ['executions', 25000],
     ['concurrency', 5],
@@ -15,9 +14,10 @@ export function createStandardPlanCatalog(): Plan[] {
     ['projects', 1],
     ['schedules', 5],
   ]);
-  const freeOverageRates = new Map<string, number>(); // No overage
+  const freeOverageRates = new Map<string, number>();
   const freeFeatures = new Map<string, PlanFeature>([
     ['schedules', { featureKey: 'schedules', isEnabled: true, limitValue: 5 }],
+    ['webhooks', { featureKey: 'webhooks', isEnabled: true, limitValue: 2 }],
     ['workflows', { featureKey: 'workflows', isEnabled: false }],
     ['sso', { featureKey: 'sso', isEnabled: false }],
     ['audit_export', { featureKey: 'audit_export', isEnabled: false }],
@@ -36,17 +36,16 @@ export function createStandardPlanCatalog(): Plan[] {
     'free',
     1,
     'Free',
-    'Generous developer tier with hard execution cap.',
+    'Developer tier with hard execution caps. No overage.',
     true,
     true,
-    false, // allowsOverage = false
+    false,
     freePrices,
     freeIncludedQuotas,
     freeOverageRates,
     freeFeatures
   );
 
-  // 2. PRO PLAN
   const proIncludedQuotas = new Map<string, number>([
     ['executions', 500000],
     ['concurrency', 25],
@@ -56,10 +55,11 @@ export function createStandardPlanCatalog(): Plan[] {
     ['schedules', 50],
   ]);
   const proOverageRates = new Map<string, number>([
-    ['executions', 100], // $0.000100 per execution (100 micros)
+    ['executions', 100],
   ]);
   const proFeatures = new Map<string, PlanFeature>([
     ['schedules', { featureKey: 'schedules', isEnabled: true, limitValue: 50 }],
+    ['webhooks', { featureKey: 'webhooks', isEnabled: true, limitValue: 25 }],
     ['workflows', { featureKey: 'workflows', isEnabled: true }],
     ['sso', { featureKey: 'sso', isEnabled: false }],
     ['audit_export', { featureKey: 'audit_export', isEnabled: false }],
@@ -71,15 +71,22 @@ export function createStandardPlanCatalog(): Plan[] {
       planVersion: 1,
       currency: 'usd',
       interval: 'month',
-      unitAmountCents: 4900, // $49/mo
-      paddlePriceId: 'pri_paddle_pro_monthly',
+      unitAmountCents: 1900,
+    },
+    {
+      id: 'price_pro_yearly',
+      planCode: 'pro',
+      planVersion: 1,
+      currency: 'usd',
+      interval: 'year',
+      unitAmountCents: 19000,
     },
   ];
   const proPlan = new Plan(
     'pro',
     1,
     'Pro',
-    'Production power for growing applications.',
+    'Production jobs for indie builders — higher limits, workflows, optional overage.',
     true,
     true,
     true,
@@ -89,7 +96,6 @@ export function createStandardPlanCatalog(): Plan[] {
     proFeatures
   );
 
-  // 3. TEAM PLAN
   const teamIncludedQuotas = new Map<string, number>([
     ['executions', 3000000],
     ['concurrency', 100],
@@ -99,11 +105,12 @@ export function createStandardPlanCatalog(): Plan[] {
     ['schedules', 500],
   ]);
   const teamOverageRates = new Map<string, number>([
-    ['executions', 80], // $0.000080 per execution
-    ['seats', 20000000], // $20/mo per extra seat
+    ['executions', 80],
+    ['seats', 20000000],
   ]);
   const teamFeatures = new Map<string, PlanFeature>([
     ['schedules', { featureKey: 'schedules', isEnabled: true, limitValue: 500 }],
+    ['webhooks', { featureKey: 'webhooks', isEnabled: true }],
     ['workflows', { featureKey: 'workflows', isEnabled: true }],
     ['sso', { featureKey: 'sso', isEnabled: true }],
     ['audit_export', { featureKey: 'audit_export', isEnabled: true }],
@@ -115,15 +122,22 @@ export function createStandardPlanCatalog(): Plan[] {
       planVersion: 1,
       currency: 'usd',
       interval: 'month',
-      unitAmountCents: 29900, // $299/mo
-      paddlePriceId: 'pri_paddle_team_monthly',
+      unitAmountCents: 4900,
+    },
+    {
+      id: 'price_team_yearly',
+      planCode: 'team',
+      planVersion: 1,
+      currency: 'usd',
+      interval: 'year',
+      unitAmountCents: 49000,
     },
   ];
   const teamPlan = new Plan(
     'team',
     1,
     'Team',
-    'Scale and collaboration for engineering teams.',
+    'Team collaboration with elevated quotas, SSO, and audit export.',
     true,
     true,
     true,
@@ -133,9 +147,8 @@ export function createStandardPlanCatalog(): Plan[] {
     teamFeatures
   );
 
-  // 4. ENTERPRISE PLAN
   const entIncludedQuotas = new Map<string, number>([
-    ['executions', -1], // unlimited / custom commit
+    ['executions', -1],
     ['concurrency', 500],
     ['retention_tier_days', 365],
     ['seats', -1],
