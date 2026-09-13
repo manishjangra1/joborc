@@ -136,8 +136,6 @@ function BillingPageInner() {
           isRefreshing={isRefreshing}
           onRefresh={handleRefresh}
           onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
-          onManageBilling={handleManageBilling}
-          manageBillingPending={portalMutation.isPending}
         />
         <Card className="border-danger/20 bg-danger/5">
           <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-3">
@@ -162,8 +160,6 @@ function BillingPageInner() {
         isRefreshing={isRefreshing}
         onRefresh={handleRefresh}
         onOpenSpendLimit={() => setIsSpendLimitOpen(true)}
-        onManageBilling={handleManageBilling}
-        manageBillingPending={portalMutation.isPending}
       />
 
       {checkoutSuccessBanner ? (

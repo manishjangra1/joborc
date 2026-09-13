@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, RefreshCw, Sliders, ExternalLink } from 'lucide-react';
+import { ShieldCheck, RefreshCw, Sliders } from 'lucide-react';
 import { billingCopy } from '@/config/observe-manage';
 import { operateCopy } from '@/config/operate';
 import { cn } from '@/lib/utils';
@@ -13,8 +13,6 @@ interface BillingHeaderProps {
   isRefreshing: boolean;
   onRefresh: () => void;
   onOpenSpendLimit: () => void;
-  onManageBilling?: () => void;
-  manageBillingPending?: boolean;
 }
 
 export function BillingHeader({
@@ -22,8 +20,6 @@ export function BillingHeader({
   isRefreshing,
   onRefresh,
   onOpenSpendLimit,
-  onManageBilling,
-  manageBillingPending,
 }: BillingHeaderProps) {
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
@@ -66,19 +62,6 @@ export function BillingHeader({
           />
           <span>{isRefreshing ? billingCopy.actions.syncing : operateCopy.common.refresh}</span>
         </Button>
-
-        {onManageBilling ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onManageBilling}
-            disabled={manageBillingPending}
-            className="h-8 gap-1.5 px-3 text-xs"
-          >
-            <ExternalLink className="h-3.5 w-3.5 text-fg-muted" />
-            <span>{billingCopy.actions.manageBilling}</span>
-          </Button>
-        ) : null}
 
         <Button
           variant="outline"
