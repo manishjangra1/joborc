@@ -58,7 +58,7 @@ export function Drawer({
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+        className="fixed inset-0 bg-[var(--joborc-color-backdrop)] backdrop-blur-[8px] transition-opacity duration-200"
         onClick={onClose}
         aria-hidden="true"
       />

@@ -74,7 +74,7 @@ export function CreateOrganizationModal({
       onClose={handleClose}
       title="Create organization"
       footer={
-        <div className="flex justify-end gap-2">
+        <>
           <Button
             type="button"
             variant="outline"
@@ -100,7 +100,7 @@ export function CreateOrganizationModal({
               'Create organization'
             )}
           </Button>
-        </div>
+        </>
       }
     >
       <div className="space-y-4">

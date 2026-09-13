@@ -121,8 +121,8 @@
   --joborc-shadow-dropdown: var(--joborc-shadow-2);
   --joborc-shadow-modal: var(--joborc-shadow-3);
 
-  /* Backdrop / Overlay */
-  --joborc-color-backdrop: rgba(0, 0, 0, 0.7);
+  /* Backdrop / Overlay — matches drawer scrim (readable blur over shell chrome) */
+  --joborc-color-backdrop: rgba(10, 10, 10, 0.55);
 
   /* Typography */
   --joborc-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

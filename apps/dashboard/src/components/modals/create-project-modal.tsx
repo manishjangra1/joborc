@@ -90,7 +90,7 @@ export function CreateProjectModal({
       onClose={handleClose}
       title={projectModalCopy.create.title}
       footer={
-        <div className="flex justify-end gap-2">
+        <>
           <Button
             type="button"
             variant="outline"
@@ -116,7 +116,7 @@ export function CreateProjectModal({
               projectModalCopy.create.submit
             )}
           </Button>
-        </div>
+        </>
       }
     >
       <div className="space-y-4">
