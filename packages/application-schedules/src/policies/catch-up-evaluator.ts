@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Catch-Up Evaluator
+ * @joborc/application-schedules — Catch-Up Evaluator
  * Strictly per /docs/04-backend/scheduler/README.md §5.5, §34 and ADR-SCH-004
  */
 
-import { CronExpression } from '@jobinn/domain-schedules';
+import { CronExpression } from '@joborc/domain-schedules';
 import { ScheduleRecord } from '../ports/schedule-repository.port.js';
 
 export interface CatchUpPlan {

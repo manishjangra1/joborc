@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Invoice Aggregate
+ * @joborc/domain-billing — Invoice Aggregate
  */
 
 import { generateUuidV7 } from './uuid.js';
@@ -35,7 +35,7 @@ export class Invoice {
     public readonly createdAt: Date = new Date(),
     public finalizedAt: Date | null = null,
     public paidAt: Date | null = null
-  ) {}
+  ) { }
 
   static createDraft(
     organizationId: string,

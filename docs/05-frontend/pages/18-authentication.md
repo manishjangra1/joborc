@@ -1,8 +1,8 @@
-# JOBINN-P6-18 — Authentication (Login / Signup)
+# JOBORC-P6-18 — Authentication (Login / Signup)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-18` |
+| **Document ID** | `JOBORC-P6-18` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Specify **login** and **signup** so users obtain a **session cookie** and land on Overview. Authentication is the gate to the PC-01 observation loop. Forms use RHF + Zod, shadcn/Jobinn FormFields, and Problem+JSON error mapping. No API keys in `localStorage`.
+Specify **login** and **signup** so users obtain a **session cookie** and land on Overview. Authentication is the gate to the PC-01 observation loop. Forms use RHF + Zod, shadcn/JobOrc FormFields, and Problem+JSON error mapping. No API keys in `localStorage`.
 
 ---
 
@@ -224,7 +224,7 @@ Centered Card on `#F6F7F4`; optional dark ash brand panel with lime mark — not
 
 ## 22. Loading / Errors / Empty
 
-Disable double-submit; show server `JOBINN-*` codes via ProblemVM.
+Disable double-submit; show server `JOBORC-*` codes via ProblemVM.
 
 ---
 

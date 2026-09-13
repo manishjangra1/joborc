@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Entitlement Snapshot & Evaluator
+ * @joborc/domain-billing — Entitlement Snapshot & Evaluator
  */
 
 import { Plan } from './plan.js';

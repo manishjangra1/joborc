@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — HTTP Delivery Client Port
+ * @joborc/application-workers — HTTP Delivery Client Port
  * Strictly per /docs/04-backend/worker-runtime/README.md §27.2
  */
 

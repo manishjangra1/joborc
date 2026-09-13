@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-05` |
+| **Document ID** | `JOBORC-P8-05` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 — **CRITICAL DX loop** |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`03-auth-commands.md`](./03-auth-commands.md), [`04-config-commands.md`](./04-config-commands.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-004/005, [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBINN-P7-01`](../06-sdk/01-sdk-architecture.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01** |
+| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`03-auth-commands.md`](./03-auth-commands.md), [`04-config-commands.md`](./04-config-commands.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-004/005, [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBORC-P7-01`](../06-sdk/01-sdk-architecture.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01** |
 | **Blocks** | TTFV tutorials; Phase 12 CLI + sample apps |
 | **Rule** | **Documentation only.** Usage examples are contracts — not application source trees. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document fully specifies the **local developer loop** that makes Jobinn feel as easy as a function call:
+This document fully specifies the **local developer loop** that makes JobOrc feel as easy as a function call:
 
 ```text
 jobs init
@@ -23,7 +23,7 @@ jobs dev
 # in app: await jobs.enqueue("email.send", payload)
 ```
 
-`jobs init` scaffolds project-local Jobinn metadata and sample handler wiring. `jobs dev` runs a **local worker** using `@jobinn/sdk` `WorkerManager` (or language-equivalent later) that **claims jobs via `/v1`** in **cloud** mode or via an **in-process mock API** in **mock** mode.
+`jobs init` scaffolds project-local JobOrc metadata and sample handler wiring. `jobs dev` runs a **local worker** using `@joborc/sdk` `WorkerManager` (or language-equivalent later) that **claims jobs via `/v1`** in **cloud** mode or via an **in-process mock API** in **mock** mode.
 
 This is the highest-leverage CLI surface for MVP TTFV (cite P0 MVP and P2-11 CLI-G2). It must never open Postgres/Redis, never pretend mock durability is production, and never embed RetryPolicyEngine (server owns attempt backoff).
 
@@ -36,7 +36,7 @@ This is the highest-leverage CLI surface for MVP TTFV (cite P0 MVP and P2-11 CLI
 | DEV-G1 | `jobs init` creates safe local config + sample in ≤ 1 minute | Scaffold checklist |
 | DEV-G2 | `jobs dev --mode=cloud` claims real project jobs | End-to-end against staging/prod API |
 | DEV-G3 | `jobs dev --mode=mock` zero-account tutorial loop | In-memory claim/complete |
-| DEV-G4 | Handler map from `jobinn.config.*` | Explicit registration |
+| DEV-G4 | Handler map from `joborc.config.*` | Explicit registration |
 | DEV-G5 | Concurrency, queue filters, once-mode for CI | Flags |
 | DEV-G6 | Honest banners + exit semantics | No fake multi-tenant security in mock |
 | DEV-G7 | Teach PC-01 enqueue path in printed tips | Help + post-init |
@@ -68,10 +68,10 @@ This is the highest-leverage CLI surface for MVP TTFV (cite P0 MVP and P2-11 CLI
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-INIT-01 | Create `./.jobinn/config.json` with projectId if known | P0 |
+| FR-INIT-01 | Create `./.joborc/config.json` with projectId if known | P0 |
 | FR-INIT-02 | Ensure `.gitignore` entries for secrets paths | P0 |
 | FR-INIT-03 | Offer template: `typescript` (MVP), `empty` | P0 |
-| FR-INIT-04 | Write sample `jobinn.config.ts` (or `.mjs`) handler map **as docs-described scaffold** | P0 |
+| FR-INIT-04 | Write sample `joborc.config.ts` (or `.mjs`) handler map **as docs-described scaffold** | P0 |
 | FR-INIT-05 | Non-interactive `--yes` / `--template` for CI | P0 |
 | FR-INIT-06 | Do not overwrite without `--force` | P0 |
 | FR-INIT-07 | Print next steps: login, set project, `jobs dev`, enqueue tip | P0 |
@@ -105,7 +105,7 @@ flowchart LR
     Handlers[Local handlers]
     Mock[MockApi in-process]
   end
-  Cloud["Jobinn /v1"]
+  Cloud["JobOrc /v1"]
   App -->|cloud enqueue| Cloud
   CLI -->|cloud claim/complete| Cloud
   CLI --> Handlers
@@ -126,7 +126,7 @@ flowchart LR
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Convention filesystem scan | Magical | Ambiguous; security | Reject |
-| B. **Explicit `jobinn.config.ts` export** | Clear; testable | One file to learn | **Select** |
+| B. **Explicit `joborc.config.ts` export** | Clear; testable | One file to learn | **Select** |
 | C. Only CLI flags listing paths | CI flexible | Poor DX | Allow additive `--handler` Growth |
 
 **Decision ADR-P8-MOCK — In-process mock, not Docker**
@@ -139,11 +139,11 @@ flowchart LR
 
 Mock implements the **minimum** worker + enqueue surface for demos: enqueue, claim, heartbeat, complete, fail. It does **not** claim multi-tenant isolation.
 
-### 5.2 `jobinn.config.ts` shape (DOCUMENTATION ONLY)
+### 5.2 `joborc.config.ts` shape (DOCUMENTATION ONLY)
 
 ```ts
 // DOCUMENTATION ONLY — scaffold content for jobs init
-import type { JobinnConfigFile } from "@jobinn/cli"; // types only
+import type { JobOrcConfigFile } from "@joborc/cli"; // types only
 
 export default {
   queues: ["default"],
@@ -155,7 +155,7 @@ export default {
     },
     "ops.ping": async () => ({ ok: true }),
   },
-} satisfies JobinnConfigFile;
+} satisfies JobOrcConfigFile;
 ```
 
 Language note: MVP CLI loads Node/TS via `jiti`/`tsx` or compiled `.mjs`. Python/Go configs are Growth parity.
@@ -179,7 +179,7 @@ Reuses worker-runtime API via SDK (cite P4 worker-runtime + P7 WorkerManager):
 2. Optionally seed sample job if `--seed`.  
 3. Point SDK client `baseUrl` to mock listener (`http://127.0.0.1:<ephemeral>` with `allowInsecureHttp`).  
 4. Same WorkerManager path as cloud against mock.  
-5. User may also `createJobinn({ baseUrl: mock })` in a sample script for enqueue — init can print a `scripts/enqueue-sample.ts` tip.
+5. User may also `createJobOrc({ baseUrl: mock })` in a sample script for enqueue — init can print a `scripts/enqueue-sample.ts` tip.
 
 ---
 
@@ -201,8 +201,8 @@ apps/cli/src/mock/
   mock-store.ts
 apps/cli/templates/
   typescript/
-    jobinn.config.ts
-    README.jobinn.md
+    joborc.config.ts
+    README.joborc.md
     gitignore.fragment
 ```
 
@@ -210,9 +210,9 @@ apps/cli/templates/
 
 ```text
 project/
-├── .jobinn/
+├── .joborc/
 │   └── config.json
-├── jobinn.config.ts
+├── joborc.config.ts
 ├── .gitignore          # appended fragment
 └── (user app sources)
 ```
@@ -224,7 +224,7 @@ project/
 ```mermaid
 flowchart TB
   Init[init command] --> Tpl[Template writer]
-  Dev[dev command] --> Load[load jobinn.config]
+  Dev[dev command] --> Load[load joborc.config]
   Dev --> Mode{mode}
   Mode -->|cloud| CloudRun[runCloudDev]
   Mode -->|mock| MockRun[runMockDev]
@@ -244,7 +244,7 @@ flowchart TB
 ```text
 parse flags → detect existing files
   → if conflict && !force → exit 2/5 per ADR
-  → write .jobinn/config.json
+  → write .joborc/config.json
   → write template files
   → append gitignore
   → print next steps
@@ -256,7 +256,7 @@ parse flags → detect existing files
 resolve config + credentials
   → assert projectId
   → load handlers
-  → createJobinn({ apiKey|token, baseUrl, projectId })
+  → createJobOrc({ apiKey|token, baseUrl, projectId })
   → WorkerManager.start({ queues, concurrency, handlers })
   → print "Listening on queues: … (cloud)"
   → wait
@@ -266,7 +266,7 @@ resolve config + credentials
 
 ```text
 start MockApi → baseUrl local
-  → createJobinn against mock (synthetic key mock_local)
+  → createJobOrc against mock (synthetic key mock_local)
   → WorkerManager.start
   → banner NOT PRODUCTION DURABLE
   → optional seed enqueue
@@ -283,7 +283,7 @@ start MockApi → baseUrl local
 sequenceDiagram
   participant Dev as Developer
   participant App as App process
-  participant API as Jobinn /v1
+  participant API as JobOrc /v1
   participant CLI as jobs dev
   participant H as Handler
   Dev->>CLI: jobs dev --mode=cloud
@@ -352,7 +352,7 @@ flowchart TB
 
 ## 11. Database
 
-**N/A** for CLI. Mock store is process memory (`Map`). Cloud data lives in Jobinn Postgres via API only.
+**N/A** for CLI. Mock store is process memory (`Map`). Cloud data lives in JobOrc Postgres via API only.
 
 ---
 
@@ -361,7 +361,7 @@ flowchart TB
 ```ts
 // DOCUMENTATION ONLY
 
-interface JobinnConfigFile {
+interface JobOrcConfigFile {
   queues?: string[];
   concurrency?: number;
   handlers: Record<string, (job: DevJob) => Promise<unknown> | unknown>;
@@ -386,7 +386,7 @@ interface DevOptions {
   mode: "cloud" | "mock";
   concurrency: number;
   queues?: string[];
-  configPath: string; // default ./jobinn.config.ts
+  configPath: string; // default ./joborc.config.ts
   once: boolean;       // process one job then exit 0
   seed: boolean;       // mock only
   graceMs: number;     // shutdown
@@ -411,7 +411,7 @@ jobs init [options]
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--template <typescript\|empty>` | `typescript` | Scaffold type |
-| `--project <id>` | from config/env | Seed `projectId` in `.jobinn/config.json` |
+| `--project <id>` | from config/env | Seed `projectId` in `.joborc/config.json` |
 | `--force` | false | Overwrite existing scaffold files |
 | `--yes` / `-y` | false | No prompts |
 | `--dir <path>` | `.` | Target directory |
@@ -452,12 +452,12 @@ jobs init --force   # regenerate sample config
 Post-init stdout (table):
 
 ```text
-Created .jobinn/config.json
-Created jobinn.config.ts
+Created .joborc/config.json
+Created joborc.config.ts
 Updated .gitignore
 
 Next:
-  1. jobs login   # or export JOBINN_API_KEY
+  1. jobs login   # or export JOBORC_API_KEY
   2. jobs config set projectId <id> --local
   3. jobs dev
   4. In your app: await jobs.enqueue("ops.ping", {})
@@ -470,7 +470,7 @@ JSON: `{ "ok": true, "files": [...] }`.
 Never scaffold real API keys. `.gitignore` must include:
 
 ```text
-.jobinn/credentials*
+.joborc/credentials*
 .env
 .env.*
 ```
@@ -499,7 +499,7 @@ jobs dev [options]
 | `--mode <cloud\|mock>` | `cloud` | Execution mode |
 | `--concurrency <n>` | config or `2` | Parallel handlers |
 | `--queues <csv>` | config queues | Filter queues |
-| `--config <path>` | `./jobinn.config.ts` | Handler map |
+| `--config <path>` | `./joborc.config.ts` | Handler map |
 | `--once` | false | Claim/run one job then exit |
 | `--seed` | false | Mock: enqueue sample `ops.ping` |
 | `--grace <ms>` | `10000` | Shutdown wait |
@@ -526,7 +526,7 @@ jobs dev --mode=mock --seed --once --json
 jobs dev --queues default,critical --concurrency 4
 
 # Env auth without login
-JOBINN_API_KEY=jk_… JOBINN_PROJECT_ID=proj_… jobs dev
+JOBORC_API_KEY=jk_… JOBORC_PROJECT_ID=proj_… jobs dev
 ```
 
 #### Dev event stream (`--json` NDJSON examples)
@@ -535,7 +535,7 @@ JOBINN_API_KEY=jk_… JOBINN_PROJECT_ID=proj_… jobs dev
 {"type":"listening","mode":"cloud","queues":["default"],"concurrency":2}
 {"type":"claimed","jobId":"job_…","name":"email.send","attempt":1}
 {"type":"completed","jobId":"job_…","durationMs":42}
-{"type":"failed","jobId":"job_…","retryable":true,"errorCode":"JOBINN-JOB-HANDLER_THROW"}
+{"type":"failed","jobId":"job_…","retryable":true,"errorCode":"JOBORC-JOB-HANDLER_THROW"}
 {"type":"shutdown","reason":"SIGINT"}
 ```
 
@@ -604,7 +604,7 @@ Human mode prints colored one-liners to stderr; job ids copy-friendly.
 
 ## 14. Events
 
-CLI does not emit platform integration events. `--json` NDJSON is **local process telemetry**, not Jobinn Eventbus.
+CLI does not emit platform integration events. `--json` NDJSON is **local process telemetry**, not JobOrc Eventbus.
 
 ---
 
@@ -685,14 +685,14 @@ See §13.2 Testing plus:
 ### 21.1 Five-minute cloud path
 
 ```bash
-npm i -g @jobinn/cli @jobinn/sdk
+npm i -g @joborc/cli @joborc/sdk
 jobs login
 jobs init --yes
 jobs config set projectId "$PROJECT_ID" --local
 # terminal A
 jobs dev
 # terminal B — sample enqueue (DOCUMENTATION ONLY)
-node -e '/* createJobinn + jobs.enqueue("ops.ping", {}) */'
+node -e '/* createJobOrc + jobs.enqueue("ops.ping", {}) */'
 jobs dashboard --path /jobs --print
 ```
 
@@ -709,9 +709,9 @@ jobs dev --mode=mock --seed --once
 If cloud `dev` starts and claim returns 403:
 
 ```text
-Error: Forbidden (JOBINN-AUTH-FORBIDDEN)
+Error: Forbidden (JOBORC-AUTH-FORBIDDEN)
 hint: Create a worker key (jw_…) with claim scope, then:
-  export JOBINN_API_KEY=jw_…
+  export JOBORC_API_KEY=jw_…
   # or jobs login --api-key --store on a dedicated profile
 ```
 
@@ -762,9 +762,9 @@ Cite P7-06 key kinds. Do not auto-create keys from CLI in MVP without `jobs keys
 | ADR | Decision |
 |-----|----------|
 | ADR-P8-DEVMODE | Cloud default; mock explicit |
-| ADR-P8-HANDLERS | Explicit `jobinn.config.ts` map |
+| ADR-P8-HANDLERS | Explicit `joborc.config.ts` map |
 | ADR-P8-MOCK | In-process MockApi |
 | ADR-P8-INITOVER | Existing files → exit 5 |
 | ADR-P8-ONCEIDLE | Soft wait then 0; `--strict-once` → 12 |
 
-**End of JOBINN-P8-05**
+**End of JOBORC-P8-05**

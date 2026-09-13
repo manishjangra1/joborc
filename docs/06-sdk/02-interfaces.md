@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-02` |
+| **Document ID** | `JOBORC-P7-02` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md) |
+| **Depends on** | [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md) |
 | **Blocks** | [`03-public-api.md`](./03-public-api.md), multi-language wrapper design |
 | **Rule** | **Documentation only.** Ports are contracts; TypeScript sketches are illustrative. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **language-agnostic SDK ports**: `JobsClient`, `EnqueueOptions`, `JobHandle`, `WorkerHandler`, and related types that every Jobinn SDK must implement in spirit.
+This document freezes **language-agnostic SDK ports**: `JobsClient`, `EnqueueOptions`, `JobHandle`, `WorkerHandler`, and related types that every JobOrc SDK must implement in spirit.
 
 Ports exist so Node, Python, Go, and Rust stay on one semantic map while respecting idioms (Promises vs async/await vs `Result`, `enqueue` vs `Enqueue`). They are the DX translation of P4 OpenAPI DTOs — **not** a second schema language and **not** server domain models.
 
@@ -117,8 +117,8 @@ src/worker/handlers.ts     # WorkerHandler types
 src/types/public.ts        # JobHandle, CursorPage re-exports
 
 # Python
-jobinn/jobs.py
-jobinn/types.py
+joborc/jobs.py
+joborc/types.py
 
 # Go
 jobs/client.go
@@ -133,11 +133,11 @@ No separate `packages/sdk-interfaces` publish for MVP — avoids dual packages. 
 
 ```mermaid
 flowchart TB
-  JobinnClient --> JobsClient
-  JobinnClient --> QueuesClient
-  JobinnClient --> SchedulesClient
-  JobinnClient --> WorkersClient
-  JobinnClient --> WorkerManager
+  JobOrcClient --> JobsClient
+  JobOrcClient --> QueuesClient
+  JobOrcClient --> SchedulesClient
+  JobOrcClient --> WorkersClient
+  JobOrcClient --> WorkerManager
   JobsClient --> JobHandle
   JobsClient --> EnqueueOptions
   JobsClient --> ListJobsParams
@@ -218,7 +218,7 @@ All sketches are **DOCUMENTATION ONLY**. Field names use camelCase in TS; other 
 ### 11.1 Root client
 
 ```ts
-interface JobinnClient {
+interface JobOrcClient {
   readonly jobs: JobsClient;
   readonly queues: QueuesClient;
   readonly schedules: SchedulesClient;
@@ -511,7 +511,7 @@ interface WorkerManager {
 | B. **Manager completes on resolve; fails on throw** | PC-01-like worker DX | Less control | **Select** default |
 | C. Return `{ retryable: false }` object | Fine-grained | Complex | Optional convention Growth |
 
-Users needing custom fail codes may throw typed `JobinnWorkerError` with `code` / `retryable` (error doc).
+Users needing custom fail codes may throw typed `JobOrcWorkerError` with `code` / `retryable` (error doc).
 
 ### 11.9 Language binding rules
 
@@ -744,7 +744,7 @@ Generics are encouraged on Node; wire remains `unknown`/JSON. Other languages us
 | Positional jobType + payload | Primary overload |
 | Cursor opacity | Never parse cursor client-side |
 | Manager auto complete/fail | Node MVP; others when WorkerManager ships |
-| Error code string | `JOBINN-*` preserved |
+| Error code string | `JOBORC-*` preserved |
 
 ---
 

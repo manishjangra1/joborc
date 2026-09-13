@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Check, Loader2, ShieldAlert, Sparkles } from 'lucide-react';
 import { formatNumber } from '@/lib/format';
@@ -93,8 +93,8 @@ export function PlanChangeDialog({
     targetPrice?.amountCents === 0
       ? '$0 / month'
       : targetPrice?.amountCents != null
-      ? `$${(targetPrice.amountCents / 100).toFixed(0)} / ${targetPrice.interval || 'month'}`
-      : 'Custom';
+        ? `$${(targetPrice.amountCents / 100).toFixed(0)} / ${targetPrice.interval || 'month'}`
+        : 'Custom';
 
   const handleConfirm = async () => {
     setError(null);
@@ -167,7 +167,7 @@ export function PlanChangeDialog({
       <div className="space-y-4 text-xs">
         {/* Error notification */}
         {error ? (
-          <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
+          <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -175,7 +175,7 @@ export function PlanChangeDialog({
 
         {/* Downgrade Resource Limit Warning */}
         {exceedsProjectLimit ? (
-          <div className="flex items-start gap-2.5 rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-danger/10 p-3 text-danger">
+          <div className="flex items-start gap-2.5 rounded-[var(--joborc-radius-sm)] border border-danger/30 bg-danger/10 p-3 text-danger">
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Resource limit exceeded for {targetPlan.displayName}</p>
@@ -187,7 +187,7 @@ export function PlanChangeDialog({
         ) : null}
 
         {/* Plan Highlights */}
-        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3.5 space-y-2.5">
+        <div className="rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-3.5 space-y-2.5">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <span className="font-medium text-fg">New Plan Price</span>
             <span className="font-mono text-sm font-bold text-fg">{targetPriceDisplay}</span>
@@ -229,7 +229,7 @@ export function PlanChangeDialog({
             Calculating invoice estimate…
           </div>
         ) : preview ? (
-          <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 space-y-1.5">
+          <div className="rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-3 space-y-1.5">
             <div className="flex items-center justify-between font-medium text-fg">
               <span>Estimated due now:</span>
               <span className="font-mono text-sm font-semibold">

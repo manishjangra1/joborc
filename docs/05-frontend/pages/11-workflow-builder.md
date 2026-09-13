@@ -1,10 +1,10 @@
-# JOBINN-P6-11 — Workflow Builder
+# JOBORC-P6-11 — Workflow Builder
 
 > **CUT — deferred.** No backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` workflows exist.
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-11` |
+| **Document ID** | `JOBORC-P6-11` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |
@@ -20,7 +20,7 @@
 
 **Workflow Builder** is the graph editor for workflow definitions (steps, edges, compensate, fan-out). MVP may show an honest **Coming soon / EmptyState** when writers are unmounted. Full design: palette, canvas (feature-local SVG/div graph), inspector Drawer with FormFields, validate, publish version.
 
-Ash & Lime: monochrome nodes, lime only for selection/accent sparingly; **never** invent `GlowNode` atoms in `@jobinn/ui` — feature-local canvas + primitives.
+Ash & Lime: monochrome nodes, lime only for selection/accent sparingly; **never** invent `GlowNode` atoms in `@joborc/ui` — feature-local canvas + primitives.
 
 ---
 
@@ -67,7 +67,7 @@ AppShell
     Body split: Palette | Canvas | (Drawer inspector)
 ```
 
-**ADR-P6-11-001** — Feature-local canvas, not `@jobinn/ui` graph kit.  
+**ADR-P6-11-001** — Feature-local canvas, not `@joborc/ui` graph kit.  
 **ADR-P6-11-002** — Inspector Drawer only.  
 **ADR-P6-11-003** — Gate when writers missing.
 

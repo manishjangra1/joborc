@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-billing-postgres — Billing Repositories
+ * @joborc/infra-billing-postgres — Billing Repositories
  * Strictly per /docs/04-backend/billing/repositories.md and /docs/03-database/07-billing-usage-schema.md
  */
 
@@ -9,14 +9,14 @@ import {
   SpendLimit,
   UsageRecord,
   Invoice,
-} from '@jobinn/domain-billing';
+} from '@joborc/domain-billing';
 import {
   PlanRepository,
   SubscriptionRepository,
   SpendLimitRepository,
   UsageRecordRepository,
   InvoiceRepository,
-} from '@jobinn/application-billing';
+} from '@joborc/application-billing';
 
 export class PgPlanRepository implements PlanRepository {
   private plans: Map<string, Plan> = new Map();

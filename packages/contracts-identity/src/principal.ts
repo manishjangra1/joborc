@@ -1,5 +1,5 @@
 /**
- * Shared Principal type across Jobinn control plane
+ * Shared Principal type across JobOrc control plane
  * Cited strictly from /docs/04-backend/auth/README.md §12 and /docs/04-backend/00-index.md §25
  */
 export type Principal =

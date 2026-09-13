@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — List Schedules Use Case
+ * @joborc/application-schedules — List Schedules Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12, §22
  */
 
-import { ScheduleKind, ScheduleStatus } from '@jobinn/domain-schedules';
+import { ScheduleKind, ScheduleStatus } from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef, CursorPage } from '../ports/schedule-repository.port.js';
 import { ScheduleDto, toScheduleDto } from '../dto/schedule.dto.js';
 
@@ -17,7 +17,7 @@ export interface ListSchedulesInput {
 }
 
 export class ListSchedulesUseCase {
-  constructor(private scheduleRepo: ScheduleRepository) {}
+  constructor(private scheduleRepo: ScheduleRepository) { }
 
   async execute(input: ListSchedulesInput): Promise<CursorPage<ScheduleDto>> {
     const tenant: TenantRef = {

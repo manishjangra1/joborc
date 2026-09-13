@@ -1,8 +1,8 @@
-# Search Service — Jobinn
+# Search Service — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-SEARCH` |
+| **Document ID** | `JOBORC-P4-SEARCH` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Engineering specification for Jobinn **job/log search**: how the dashboard and API find jobs by id, status, type, time range, and simple text filters, and how log search relates to pointers/Loki without making search the system of record.
+Engineering specification for JobOrc **job/log search**: how the dashboard and API find jobs by id, status, type, time range, and simple text filters, and how log search relates to pointers/Loki without making search the system of record.
 
 Phase 2 storage architecture (**P2-12**) states: optional search index later; **not MVP SoR**; search lag eventually consistent OK; **never blocks enqueue ACK** (**ST-NFR-06**). The **`SearchIndex` port** exists for replaceability.
 
@@ -101,7 +101,7 @@ Jobs list HTTP path may live under jobs/queue API that **calls** `SearchIndex` �
 | SCH-NFR01 | Enqueue ACK | Zero wait on SearchIndex |
 | SCH-NFR02 | List p95 | Within dashboard budget (Phase 8 SLO) |
 | SCH-NFR03 | Ops metrics | RED + duration; no `q` text labels (P2-13) |
-| SCH-NFR04 | Statement timeout | Circuit-break; `JOBINN-SEARCH-TIMEOUT` |
+| SCH-NFR04 | Statement timeout | Circuit-break; `JOBORC-SEARCH-TIMEOUT` |
 
 ---
 
@@ -219,7 +219,7 @@ Enqueue → `JobRepository` TX (job + idempotency + outbox) → 201. **No** call
 
 ### 8.3 Future OpenSearch path (non-MVP)
 
-Outbox `jobinn.jobs.*` → `search-indexer` → `SearchIndex.indexJob`. Reads may dual-read or cut over behind flag. Lag OK.
+Outbox `joborc.jobs.*` → `search-indexer` → `SearchIndex.indexJob`. Reads may dual-read or cut over behind flag. Lag OK.
 
 ---
 
@@ -337,13 +337,13 @@ See [`api.md`](./api.md).
 
 Params: `status`, `queue_id`, `job_type`, `created_after` / `created_before`, `q` (max 64–128), `cursor` / `limit`.
 
-Errors: `JOBINN-VALIDATION-*`, `JOBINN-SEARCH-QUERY-TOO-LONG`, `JOBINN-SEARCH-TIMEOUT` (prefer **504** retryable), `JOBINN-FORBIDDEN`.
+Errors: `JOBORC-VALIDATION-*`, `JOBORC-SEARCH-QUERY-TOO-LONG`, `JOBORC-SEARCH-TIMEOUT` (prefer **504** retryable), `JOBORC-FORBIDDEN`.
 
 ---
 
 ## 14. Events
 
-**MVP:** no Notifications-style events file required — no indexer. When OpenSearch ships, add `jobinn.search.index.*` carefully; consume job lifecycle outbox asynchronously (ADR-SCH-002). Do not invent sync domain events solely for MVP search.
+**MVP:** no Notifications-style events file required — no indexer. When OpenSearch ships, add `joborc.search.index.*` carefully; consume job lifecycle outbox asynchronously (ADR-SCH-002). Do not invent sync domain events solely for MVP search.
 
 ---
 
@@ -471,7 +471,7 @@ Engineers often want “search all logs for string X.” That is Loki/ops or a f
 | Failure | Behavior |
 |---------|----------|
 | Timeout | 504 retryable Problem+JSON |
-| `q` too long | 400 `JOBINN-SEARCH-QUERY-TOO-LONG` |
+| `q` too long | 400 `JOBORC-SEARCH-QUERY-TOO-LONG` |
 | Missing tenant | 403/404 per policy |
 | OS down (future) | Failover read PG or degrade | Design at cutover |
 | Trigram missing | Queries still correct, possibly slow — monitor |
@@ -632,11 +632,11 @@ Never make OS the job state SoR.
 
 | Code | HTTP | Notes |
 |------|------|-------|
-| `JOBINN-SEARCH-QUERY-TOO-LONG` | 400 | `q` cap |
-| `JOBINN-SEARCH-TIMEOUT` | 504 | retryable true |
-| `JOBINN-VALIDATION-*` | 400 | bad enums/dates |
-| `JOBINN-FORBIDDEN` | 403 | tenancy / Team+ |
-| `JOBINN-NOT-FOUND` | 404 | optional for single-id |
+| `JOBORC-SEARCH-QUERY-TOO-LONG` | 400 | `q` cap |
+| `JOBORC-SEARCH-TIMEOUT` | 504 | retryable true |
+| `JOBORC-VALIDATION-*` | 400 | bad enums/dates |
+| `JOBORC-FORBIDDEN` | 403 | tenancy / Team+ |
+| `JOBORC-NOT-FOUND` | 404 | optional for single-id |
 
 ---
 
@@ -646,7 +646,7 @@ Never make OS the job state SoR.
 - Softer limits on pure structured filters.
 - Platform admin bypass only for support tools with audit.
 
-Search abuse must not degrade enqueue (**PC-01**): use separate DB statement timeout and consider separate pool/role `jobinn_search_readonly` with timeout.
+Search abuse must not degrade enqueue (**PC-01**): use separate DB statement timeout and consider separate pool/role `joborc_search_readonly` with timeout.
 
 ---
 
@@ -727,4 +727,4 @@ Queue-service and worker integration suites must inject a `FakeSearchIndex` that
 Also verify that feature flags named `SEARCH_BACKEND=opensearch` cannot be enabled in MVP environments without the indexer worker healthy — fail closed to Postgres rather than empty lists.
 
 
-**End of JOBINN-P4-SEARCH README**
+**End of JOBORC-P4-SEARCH README**

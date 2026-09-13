@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Application Layer Unit Tests
+ * @joborc/application-schedules — Application Layer Unit Tests
  * Strictly per /docs/04-backend/scheduler/tests.md and /docs/01-engineering/11-testing-standards.md
  */
 
@@ -29,7 +29,7 @@ import {
 import {
   ScheduleConflictError,
   ScheduleNotFoundError,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import {
   FakeScheduleRepository,
   FakeScheduleRunRepository,

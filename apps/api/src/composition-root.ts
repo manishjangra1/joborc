@@ -1,5 +1,5 @@
 /**
- * DI Composition Root for apps/api per JOBINN-P1-03 §9.4 and ADR-P4-001.
+ * DI Composition Root for apps/api per JOBORC-P1-03 §9.4 and ADR-P4-001.
  * Wires concrete adapters to application ports.
  */
 import {
@@ -25,7 +25,7 @@ import {
   PostgresApiKeyRepository,
   PostgresOutboxRepository,
   createPgPool,
-} from '@jobinn/infra-identity-auth';
+} from '@joborc/infra-identity-auth';
 import {
   SignupUserCommand,
   LoginWithPasswordCommand,
@@ -61,12 +61,12 @@ import {
   GetApiKeyQuery,
   AuthenticateApiKeyService,
   AuthzPolicyEngine,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 import {
   type BlobStorePort,
   type StorageConfigPort,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   PayloadRouterService,
   PutExternalizedUseCase,
@@ -75,9 +75,9 @@ import {
   StorageAdminUseCases,
   InMemoryOrphanLedger,
   InMemoryStorageEventEmitter,
-} from '@jobinn/application-storage';
-import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
-import { MinioBlobStore } from '@jobinn/infra-storage-minio';
+} from '@joborc/application-storage';
+import { S3BlobStore, InMemoryBlobStore } from '@joborc/infra-storage-s3';
+import { MinioBlobStore } from '@joborc/infra-storage-minio';
 import {
   EnqueueJobUseCase,
   CancelJobUseCase,
@@ -100,7 +100,7 @@ import {
   type DeadLetterRepository,
   type QueuePort,
   type UnitOfWorkFactory,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import {
   InMemoryJobRepository,
   InMemoryQueueRepository,
@@ -115,12 +115,12 @@ import {
   PgDeadLetterRepository,
   PgUnitOfWorkFactory,
   PgJobsOutboxStore,
-} from '@jobinn/infra-jobs-postgres';
+} from '@joborc/infra-jobs-postgres';
 import {
   InMemoryRedisQueuePort,
   RedisQueuePort,
   RedisWorkerPresenceRepository,
-} from '@jobinn/infra-jobs-redis';
+} from '@joborc/infra-jobs-redis';
 import {
   CreateScheduleUseCase,
   UpdateScheduleUseCase,
@@ -129,11 +129,11 @@ import {
   GetScheduleUseCase,
   ListSchedulesUseCase,
   ListScheduleRunsUseCase,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import {
   InMemoryScheduleRepository,
   InMemoryScheduleRunRepository,
-} from '@jobinn/infra-schedules-postgres';
+} from '@joborc/infra-schedules-postgres';
 import { SchedulesController } from './control/schedules/index.js';
 import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
@@ -154,7 +154,7 @@ import {
   InMemoryWorkerPresenceRepository,
   InMemoryConcurrencyPort,
   type WorkerPresenceRepository,
-} from '@jobinn/application-workers';
+} from '@joborc/application-workers';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
 import { V1Router } from './routes/v1-router.js';
@@ -168,8 +168,8 @@ import {
   FakeEntitlementCache,
   FakeOutbox as FakeBillingOutbox,
   FakeAudit as FakeBillingAudit,
-} from '@jobinn/application-billing';
-import { QuotaExceededError, SpendLimitHitError } from '@jobinn/domain-billing';
+} from '@joborc/application-billing';
+import { QuotaExceededError, SpendLimitHitError } from '@joborc/domain-billing';
 import {
   NotificationsUseCases,
   FakeWebhookEndpointRepository,
@@ -178,7 +178,7 @@ import {
   FakeSecretResolver,
   FakeHttpClient,
   FakeEmailPort,
-} from '@jobinn/application-notifications';
+} from '@joborc/application-notifications';
 import {
   MetricsUseCases,
   FakeUsageReadRepository,
@@ -187,8 +187,8 @@ import {
   FakeRollupRepository,
   FakeExportRepository,
   FakeBlobStore as FakeMetricsBlobStore,
-} from '@jobinn/application-metrics';
-import { StripeBillingAdapter } from '@jobinn/infra-billing-stripe';
+} from '@joborc/application-metrics';
+import { StripeBillingAdapter } from '@joborc/infra-billing-stripe';
 import { BillingController } from './control/billing/billing.controller.js';
 import { NotificationsController } from './control/notifications/notifications.controller.js';
 import { MetricsController } from './control/metrics/metrics.controller.js';
@@ -325,7 +325,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   // 1. Adapters & Infrastructure
   const clock = new SystemClock();
   const passwordHasher = new Argon2PasswordHasher();
-  const apiKeyHasher = new HmacApiKeyHasher(env['JOBINN_PEPPER_SECRET'] ?? 'jobinn-default-pepper-key');
+  const apiKeyHasher = new HmacApiKeyHasher(env['JOBORC_PEPPER_SECRET'] ?? 'joborc-default-pepper-key');
   const apiKeyCache = new InMemoryApiKeyCache();
   const emailSender = new InMemoryEmailSender();
   const idGenerator = new UuidV7Generator();
@@ -412,7 +412,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const listApiKeysQuery = new ListApiKeysQuery(apiKeyRepo);
   const getApiKeyQuery = new GetApiKeyQuery(apiKeyRepo);
 
-  // 6. Storage Container Wiring (per JOBINN-P4-STORAGE and P2-12)
+  // 6. Storage Container Wiring (per JOBORC-P4-STORAGE and P2-12)
   const storageConfig: StorageConfigPort = {
     payloadInlineThresholdBytes: Number.parseInt(env['PAYLOAD_INLINE_THRESHOLD_BYTES'] ?? '32768', 10),
     payloadMaxBytes: Number.parseInt(env['PAYLOAD_MAX_BYTES'] ?? '262144', 10),
@@ -427,7 +427,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const blobBackend = env['BLOB_BACKEND'] ?? 'in-memory';
   if (blobBackend === 's3') {
     blobStore = new S3BlobStore({
-      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
       region: env['AWS_REGION'] ?? 'us-east-1',
       endpoint: env['BLOB_ENDPOINT'],
       accessKeyId: env['AWS_ACCESS_KEY_ID'],
@@ -435,7 +435,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     });
   } else if (blobBackend === 'minio') {
     blobStore = new MinioBlobStore({
-      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
       endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
       accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
       secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
@@ -586,7 +586,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     controller: metricsController,
   };
 
-  // 7. Jobs Container Wiring (per JOBINN-P4-QS-00 and P2-06)
+  // 7. Jobs Container Wiring (per JOBORC-P4-QS-00 and P2-06)
   const jobRepository = pool ? new PgJobRepository(pool) : new InMemoryJobRepository();
   const queueRepository = pool ? new PgQueueRepository(pool) : new InMemoryQueueRepository();
   const idempotencyRepository = pool
@@ -632,7 +632,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     async (orgId: string) => {
       const decision = await billingUseCases.authorizeEnqueue(orgId);
       if (!decision.allowed) {
-        if (decision.code === 'JOBINN-SPEND-LIMIT-HIT') {
+        if (decision.code === 'JOBORC-SPEND-LIMIT-HIT') {
           throw new SpendLimitHitError(0, 0);
         }
         throw new QuotaExceededError('executions', 0);
@@ -727,7 +727,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   };
 
   // 8. Worker Runtime Use Cases & Controller
-  const leaseSecret = env['JOBINN_LEASE_SECRET'] ?? 'jobinn-default-lease-secret-key-12345';
+  const leaseSecret = env['JOBORC_LEASE_SECRET'] ?? 'joborc-default-lease-secret-key-12345';
   let workerPresenceRepo: WorkerPresenceRepository;
   if (env['REDIS_URL']) {
     const redisPresence = new RedisWorkerPresenceRepository(env['REDIS_URL']);
@@ -873,7 +873,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   );
 
   // 8.5 Schedules Use Cases & Controller (Feature-Flagged)
-  const ffSchedulesEnabled = env['JOBINN_FF_SCHEDULES'] === 'true';
+  const ffSchedulesEnabled = env['JOBORC_FF_SCHEDULES'] === 'true';
   const scheduleRepo = new InMemoryScheduleRepository();
   const scheduleRunRepo = new InMemoryScheduleRunRepository();
 

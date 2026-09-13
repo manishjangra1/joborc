@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Public API for Billing Domain
+ * @joborc/domain-billing — Public API for Billing Domain
  */
 
 export * from './uuid.js';

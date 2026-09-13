@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-billing-postgres",
+  "name": "@joborc/infra-billing-postgres",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,17 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-billing-postgres ok\"",
+    "lint": "echo \"lint @joborc/infra-billing-postgres ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-billing": "workspace:*",
-    "@jobinn/contracts-billing": "workspace:*",
-    "@jobinn/application-billing": "workspace:*"
+    "@joborc/domain-billing": "workspace:*",
+    "@joborc/contracts-billing": "workspace:*",
+    "@joborc/application-billing": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

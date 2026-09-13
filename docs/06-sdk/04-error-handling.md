@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-04` |
+| **Document ID** | `JOBORC-P7-04` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`03-public-api.md`](./03-public-api.md) |
+| **Depends on** | [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`03-public-api.md`](./03-public-api.md) |
 | **Blocks** | [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), SDK catch examples |
 | **Rule** | **Documentation only.** |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes how Jobinn SDKs map **Problem+JSON** responses and transport failures into **typed SDK errors** aligned with Phase 1 `JOBINN-*` codes. It also defines **retryable classification for HTTP transport only** — never confusing client HTTP retries with server job-attempt retries.
+This document freezes how JobOrc SDKs map **Problem+JSON** responses and transport failures into **typed SDK errors** aligned with Phase 1 `JOBORC-*` codes. It also defines **retryable classification for HTTP transport only** — never confusing client HTTP retries with server job-attempt retries.
 
 When `await jobs.enqueue(...)` fails, developers must switch on stable codes, not parse English `detail` strings.
 
@@ -52,9 +52,9 @@ Server domain error taxonomy internals (P1-06 owns); job RetryPolicyEngine; dash
 |----|-------------|----------|
 | FR-ERR-01 | Map `application/problem+json` with `code` → SDK error | P0 |
 | FR-ERR-02 | Base type exposes `code`, `status`, `title`, `detail`, `requestId`, `retryable` | P0 |
-| FR-ERR-03 | Unknown codes → `JobinnApiError` with raw code preserved | P0 |
-| FR-ERR-04 | Non-JSON error bodies → `JobinnApiError` with status only + safe message | P0 |
-| FR-ERR-05 | Transport timeouts/DNS → `JobinnTransportError` `retryable=true` typically | P0 |
+| FR-ERR-03 | Unknown codes → `JobOrcApiError` with raw code preserved | P0 |
+| FR-ERR-04 | Non-JSON error bodies → `JobOrcApiError` with status only + safe message | P0 |
+| FR-ERR-05 | Transport timeouts/DNS → `JobOrcTransportError` `retryable=true` typically | P0 |
 | FR-ERR-06 | Rate limit captures `Retry-After` when present | P0 |
 | FR-ERR-07 | Worker handler errors map to fail API fields without stacks | P0 |
 | FR-ERR-08 | No stack traces from server accepted as public truth | P0 |
@@ -68,14 +68,14 @@ flowchart TB
   HTTP[Http response]
   HTTP -->|problem+json| Map[ErrorMapper]
   HTTP -->|network fail| TE[TransportError]
-  Map --> Base[JobinnError]
+  Map --> Base[JobOrcError]
   Base --> Val[ValidationError]
   Base --> Auth[AuthenticationError / PermissionError]
   Base --> NF[NotFoundError]
   Base --> Conf[ConflictError]
   Base --> RL[RateLimitError]
   Base --> Unav[UnavailableError]
-  Base --> Api[JobinnApiError fallback]
+  Base --> Api[JobOrcApiError fallback]
 ```
 
 **Decision ADR-P7-ERR-001 — Subclasses + code field (not codes-only enum)**
@@ -92,9 +92,9 @@ flowchart TB
 
 ```text
 src/errors/
-  types.ts              # JobinnError hierarchy
+  types.ts              # JobOrcError hierarchy
   map-problem-json.ts   # ErrorMapper
-  worker-error.ts       # JobinnWorkerError for handlers
+  worker-error.ts       # JobOrcWorkerError for handlers
 ```
 
 ---
@@ -128,7 +128,7 @@ sequenceDiagram
   participant API
   App->>SDK: enqueue
   SDK->>API: POST
-  API-->>SDK: 429 Problem+JSON JOBINN-RATE_LIMIT
+  API-->>SDK: 429 Problem+JSON JOBORC-RATE_LIMIT
   SDK->>SDK: map → RateLimitError retryable=true
   SDK-->>App: throw RateLimitError
 ```
@@ -138,7 +138,7 @@ sequenceDiagram
   participant H as Handler
   participant WM as WorkerManager
   participant API
-  H-->>WM: throw JobinnWorkerError
+  H-->>WM: throw JobOrcWorkerError
   WM->>API: POST fail { errorCode, retryable }
 ```
 
@@ -161,12 +161,12 @@ interface ProblemBody {
   status: number;
   detail?: string;
   instance?: string;
-  code: string;          // JOBINN-*
+  code: string;          // JOBORC-*
   request_id?: string;
   errors?: Array<{ field?: string; message: string; code?: string }>;
 }
 
-abstract class JobinnError extends Error {
+abstract class JobOrcError extends Error {
   readonly code: string;
   readonly status?: number;
   readonly title?: string;
@@ -177,24 +177,24 @@ abstract class JobinnError extends Error {
   readonly retryAfterSeconds?: number;
 }
 
-class JobinnValidationError extends JobinnError {}
-class JobinnAuthenticationError extends JobinnError {} // 401
-class JobinnPermissionError extends JobinnError {}     // 403
-class JobinnNotFoundError extends JobinnError {}
-class JobinnConflictError extends JobinnError {}
-class JobinnRateLimitError extends JobinnError {}
-class JobinnUnavailableError extends JobinnError {}    // 503 / dependency
-class JobinnApiError extends JobinnError {}            // fallback
-class JobinnTransportError extends JobinnError {}      // no HTTP body
+class JobOrcValidationError extends JobOrcError {}
+class JobOrcAuthenticationError extends JobOrcError {} // 401
+class JobOrcPermissionError extends JobOrcError {}     // 403
+class JobOrcNotFoundError extends JobOrcError {}
+class JobOrcConflictError extends JobOrcError {}
+class JobOrcRateLimitError extends JobOrcError {}
+class JobOrcUnavailableError extends JobOrcError {}    // 503 / dependency
+class JobOrcApiError extends JobOrcError {}            // fallback
+class JobOrcTransportError extends JobOrcError {}      // no HTTP body
 
-class JobinnWorkerError extends Error {
+class JobOrcWorkerError extends Error {
   readonly code: string;
   readonly retryable: boolean;
   constructor(code: string, message: string, opts?: { retryable?: boolean }) {}
 }
 ```
 
-Python: exception classes with same attributes. Go: `type Error struct` implementing `error`. Rust: `enum JobinnError`.
+Python: exception classes with same attributes. Go: `type Error struct` implementing `error`. Rust: `enum JobOrcError`.
 
 ---
 
@@ -204,17 +204,17 @@ Python: exception classes with same attributes. Go: `type Error struct` implemen
 
 | HTTP | Example `code` | SDK class | Default `retryable` (HTTP) |
 |------|----------------|-----------|------------------------------|
-| 400 | `JOBINN-VALIDATION-*` | ValidationError | false |
-| 401 | `JOBINN-AUTH-*` | AuthenticationError | false |
-| 403 | `JOBINN-AUTHZ-*` / permission | PermissionError | false |
-| 404 | `JOBINN-JOB-NOT_FOUND` etc. | NotFoundError | false |
+| 400 | `JOBORC-VALIDATION-*` | ValidationError | false |
+| 401 | `JOBORC-AUTH-*` | AuthenticationError | false |
+| 403 | `JOBORC-AUTHZ-*` / permission | PermissionError | false |
+| 404 | `JOBORC-JOB-NOT_FOUND` etc. | NotFoundError | false |
 | 409 | conflict / lease | ConflictError | false (usually) |
 | 408 | timeout | UnavailableError or Transport | true |
-| 429 | `JOBINN-RATE_LIMIT` | RateLimitError | true |
-| 500 | `JOBINN-INTERNAL` | UnavailableError / ApiError | true |
+| 429 | `JOBORC-RATE_LIMIT` | RateLimitError | true |
+| 500 | `JOBORC-INTERNAL` | UnavailableError / ApiError | true |
 | 502/503/504 | unavailable | UnavailableError | true |
 
-Exact code strings are owned by P1-06 / P4 services — SDK matches prefix families and known constants; unknown `JOBINN-*` still sets `.code`.
+Exact code strings are owned by P1-06 / P4 services — SDK matches prefix families and known constants; unknown `JOBORC-*` still sets `.code`.
 
 ### 12.2 Idempotent enqueue replay
 
@@ -232,14 +232,14 @@ If server returns `409` for idempotency payload mismatch (fingerprint conflict),
 | 429 / 503 with Problem | true |
 | 400 validation | false |
 
-**Critical:** `retryable` on SDK errors means **safe for HTTP transport retry**, not “job will be retried by Jobinn.” Job retries are server-side after accept.
+**Critical:** `retryable` on SDK errors means **safe for HTTP transport retry**, not “job will be retried by JobOrc.” Job retries are server-side after accept.
 
 ### 12.4 Worker fail mapping
 
 | Handler outcome | fail body |
 |-----------------|-----------|
-| throw `JobinnWorkerError` | use its code/message/retryable |
-| throw generic Error | `errorCode=JOBINN-WORKER-HANDLER`, message sanitized, `retryable=true` default (fail-open toward retry) **or** configurable; document default |
+| throw `JobOrcWorkerError` | use its code/message/retryable |
+| throw generic Error | `errorCode=JOBORC-WORKER-HANDLER`, message sanitized, `retryable=true` default (fail-open toward retry) **or** configurable; document default |
 | return normally | complete |
 
 **Decision ADR-P7-ERR-002 — Unknown handler errors default retryable=true**
@@ -292,15 +292,15 @@ Mapping is O(1) synchronous. Do not deep-clone huge problem bodies. Avoid captur
 
 | Item | Notes |
 |------|-------|
-| Exhaustive codegen of all JOBINN codes | From registry |
-| `isJobinnError` type guards helpers pack | |
+| Exhaustive codegen of all JOBORC codes | From registry |
+| `isJobOrcError` type guards helpers pack | |
 | Localized messages | Not in SDK; apps localize via code |
 
 ---
 
 ## 18. Implementation Order
 
-1. JobinnError base  
+1. JobOrcError base  
 2. Problem parser  
 3. Status/code classifier  
 4. TransportError  
@@ -352,8 +352,8 @@ P1-06 taxonomy · P1-09 Problem+JSON · P2-10 error mapping sketch · P4 error c
 | JSON body but wrong content-type | Best-effort parse if looks like problem; else ApiError |
 | HTML 502 from proxy | ApiError/Unavailable; truncate body |
 | Empty 500 body | ApiError retryable true |
-| Problem missing `code` | ApiError; synthesize `JOBINN-UNKNOWN` or use status-based |
-| Problem `code` unknown but `JOBINN-*` | Preserve code; class by status family |
+| Problem missing `code` | ApiError; synthesize `JOBORC-UNKNOWN` or use status-based |
+| Problem `code` unknown but `JOBORC-*` | Preserve code; class by status family |
 | 201 with replay header | Not an error path |
 | 409 idempotency fingerprint | ConflictError retryable false |
 | User AbortSignal | TransportError retryable false |
@@ -390,7 +390,7 @@ P1-06 taxonomy · P1-09 Problem+JSON · P2-10 error mapping sketch · P4 error c
 ```mermaid
 flowchart TB
   Prob[Problem+JSON] --> Map[ErrorMapper]
-  Map --> Err[JobinnError]
+  Map --> Err[JobOrcError]
   Err --> App[catch / match]
   Err --> Tel[onError hook code+requestId]
   Err -.->|never| LogsAuth[Authorization logs]
@@ -400,23 +400,23 @@ Telemetry `onError` must not receive Authorization, apiKey, or full payloads.
 
 ---
 
-## 25. Expanded JOBINN code family map
+## 25. Expanded JOBORC code family map
 
 | Family prefix / pattern | Class | Notes |
 |-------------------------|-------|-------|
-| `JOBINN-VALIDATION-*` | ValidationError | fieldErrors optional |
-| `JOBINN-AUTH-*` | AuthenticationError | 401 |
-| `JOBINN-AUTHZ-*` / permission | PermissionError | 403 |
-| `JOBINN-JOB-NOT_FOUND` | NotFoundError | |
-| `JOBINN-QUEUE-NOT_FOUND` | NotFoundError | |
-| `JOBINN-*-CONFLICT` / lease | ConflictError | |
-| `JOBINN-RATE_LIMIT` | RateLimitError | |
-| `JOBINN-INTERNAL` | Unavailable/ApiError | retryable true typical |
-| `JOBINN-DEPENDENCY-*` | UnavailableError | |
-| Unknown `JOBINN-*` | ApiError + raw code | |
-| Non-JOBINN code | ApiError | preserve string |
+| `JOBORC-VALIDATION-*` | ValidationError | fieldErrors optional |
+| `JOBORC-AUTH-*` | AuthenticationError | 401 |
+| `JOBORC-AUTHZ-*` / permission | PermissionError | 403 |
+| `JOBORC-JOB-NOT_FOUND` | NotFoundError | |
+| `JOBORC-QUEUE-NOT_FOUND` | NotFoundError | |
+| `JOBORC-*-CONFLICT` / lease | ConflictError | |
+| `JOBORC-RATE_LIMIT` | RateLimitError | |
+| `JOBORC-INTERNAL` | Unavailable/ApiError | retryable true typical |
+| `JOBORC-DEPENDENCY-*` | UnavailableError | |
+| Unknown `JOBORC-*` | ApiError + raw code | |
+| Non-JOBORC code | ApiError | preserve string |
 
-Authoritative definitions: [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md). SDK must not invent new public codes without Phase 1 update.
+Authoritative definitions: [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md). SDK must not invent new public codes without Phase 1 update.
 
 ---
 
@@ -445,7 +445,7 @@ Enqueue gets 503 → SDK may retry HTTP. After job accepted, handler fails retry
 | Q | A |
 |---|---|
 | Should Python use `raise` or Result? | Raise exceptions matching hierarchy. |
-| Go: wrapped errors? | `errors.As` into Jobinn Error struct. |
+| Go: wrapped errors? | `errors.As` into JobOrc Error struct. |
 | Rust: `thiserror`? | Yes — enum variants mirror classes. |
 | Is `instanceof` enough in TS? | Prefer instanceof + `.code` for exhaustiveness. |
 | Localize messages in SDK? | No — apps localize by code. |
@@ -485,7 +485,7 @@ Enqueue gets 503 → SDK may retry HTTP. After job accepted, handler fails retry
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Throw generic Error | Simple | Breaks typed catch | Reject |
-| B. **ApiError with synthetic code + status** | Catchable | Synthetic code | **Select** `JOBINN-HTTP-{status}` or `JOBINN-UNKNOWN` |
+| B. **ApiError with synthetic code + status** | Catchable | Synthetic code | **Select** `JOBORC-HTTP-{status}` or `JOBORC-UNKNOWN` |
 | C. Require code or panic mapper | Strict | Fragile proxies | Reject |
 
 ### ADR-P7-ERR-004 — Retry-After parse failures
@@ -580,10 +580,10 @@ Document this diagram in SDK README (Phase 12) and error package docs.
 
 ## 37. Language-specific catch examples (sketch)
 
-**TypeScript:** `instanceof JobinnRateLimitError`.  
+**TypeScript:** `instanceof JobOrcRateLimitError`.  
 **Python:** `except RateLimitError as e`.  
 **Go:** `var rl *RateLimitError; errors.As(err, &rl)`.  
-**Rust:** `match err { JobinnError::RateLimit { .. } => ... }`.
+**Rust:** `match err { JobOrcError::RateLimit { .. } => ... }`.
 
 Semantic fields remain identical.
 
@@ -667,9 +667,9 @@ throw class
 
 ---
 
-## 43. Comparison: Stripe-like DX vs Jobinn codes
+## 43. Comparison: Stripe-like DX vs JobOrc codes
 
-Jobinn mirrors “typed errors with codes” DX. Difference: Jobinn codes are `JOBINN-*` per P1-06, and `retryable` is explicitly **transport-scoped** in SDK docs to avoid confusing durable job retries.
+JobOrc mirrors “typed errors with codes” DX. Difference: JobOrc codes are `JOBORC-*` per P1-06, and `retryable` is explicitly **transport-scoped** in SDK docs to avoid confusing durable job retries.
 
 ---
 
@@ -705,7 +705,7 @@ This playbook belongs in SDK README support section (Phase 12 docs site).
 
 | Design | Why rejected |
 |--------|--------------|
-| Numeric errno only | Conflicts with JOBINN string codes |
+| Numeric errno only | Conflicts with JOBORC string codes |
 | Returning null on failure | Breaks await DX |
 | Throwing strings | Untyped |
 | Automatic Sentry capture in SDK | Privacy; opt-in only via hooks |
@@ -750,7 +750,7 @@ Before marking P7-04 complete: mapper fixtures green in test plan; HTTP≠job re
 2. Exposing raw Response in public error.  
 3. Retrying 401.  
 4. Equating worker fail retryable with transport retryable without docs.  
-5. Dropping unknown JOBINN codes.
+5. Dropping unknown JOBORC codes.
 
 
 ## EXP.D Observability & correlation (P7-04)
@@ -765,7 +765,7 @@ Emit `code` + `requestId` to hooks. Metric cardinality: prefer hashed/unknown bu
 | P1-06 concept | SDK |
 |---------------|-----|
 | Problem+JSON | ErrorMapper input |
-| JOBINN codes | `.code` |
+| JOBORC codes | `.code` |
 | retryable flag | HTTP transport meaning in SDK |
 | field errors | fieldErrors |
 
@@ -785,7 +785,7 @@ Ask for requestId and User-Agent. Advise backoff and concurrency limits. Do not 
 
 ### App migrates from string throws
 
-Replace with JobinnError subclasses; switch on code for residual cases.
+Replace with JobOrcError subclasses; switch on code for residual cases.
 
 
 ## EXP.G Implementer FAQ (P7-04)

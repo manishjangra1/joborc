@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Job Enqueue Port (ACL to Jobs)
+ * @joborc/application-schedules — Job Enqueue Port (ACL to Jobs)
  * Strictly per PC-01 and /docs/04-backend/scheduler/README.md §11, §22
  */
 

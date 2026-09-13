@@ -39,7 +39,7 @@ function AcceptInvitationInner() {
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
             <Mail className="h-5 w-5" />
           </div>
           <CardTitle>{teamCopy.inviteAccept.title}</CardTitle>

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-SEC-02` |
+| **Document ID** | `JOBORC-P11-SEC-02` |
 | **Phase** | 10/11 — Cross-cutting Security |
 | **Status** | **Draft** — Phase 11 authorization 2026-09-09 |
 | **Owner** | Principal Security Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), [`01-threat-models.md`](./01-threat-models.md), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`) |
+| **Depends on** | [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), [`01-threat-models.md`](./01-threat-models.md), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`) |
 | **Rule** | **Documentation only.** |
 | **Quality bar** | Deny-by-default · executable matrix · TEN orthogonal · **PC-01** · HIPAA not an AuthZ feature |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-Defines **secure-by-default** platform behaviors and the **executable AuthZ permission matrix** for MVP roles (Owner / Member / Viewer) with extension points for Enterprise RBAC ([`JOBINN-P0-11`](../00-product/11-enterprise-scope.md) §4.3). Controllers call `authorize(permission, resource)`; they do not inline role logic (P1-10).
+Defines **secure-by-default** platform behaviors and the **executable AuthZ permission matrix** for MVP roles (Owner / Member / Viewer) with extension points for Enterprise RBAC ([`JOBORC-P0-11`](../00-product/11-enterprise-scope.md) §4.3). Controllers call `authorize(permission, resource)`; they do not inline role logic (P1-10).
 
 Automated verification: P10-09 AuthZ fuzz + ST-R04/R05 + TEN suites for tenancy (orthogonal but mandatory). Tenancy answers “which org’s data?”; AuthZ answers “may this principal perform this action on in-tenant resources?”
 
@@ -183,7 +183,7 @@ sequenceDiagram
   V->>API: POST cancel job
   API->>Pol: authorize jobs:cancel
   Pol-->>API: deny
-  API-->>V: 403 JOBINN-AUTH-FORBIDDEN
+  API-->>V: 403 JOBORC-AUTH-FORBIDDEN
 ```
 
 ```mermaid
@@ -284,7 +284,7 @@ interface AuthZEngine {
 | CMEK register | `encryption:manage` | ROADMAP + `byok` |
 | Dedicated isolation | `isolation:manage` | ROADMAP + ops |
 
-Errors: `JOBINN-AUTH-UNAUTHORIZED` (401), `JOBINN-AUTH-FORBIDDEN` (403), `JOBINN-NOT_FOUND-*` (404), `JOBINN-AUTH-API_KEY_REVOKED`, `JOBINN-ENTITLEMENT-REQUIRED`.
+Errors: `JOBORC-AUTH-UNAUTHORIZED` (401), `JOBORC-AUTH-FORBIDDEN` (403), `JOBORC-NOT_FOUND-*` (404), `JOBORC-AUTH-API_KEY_REVOKED`, `JOBORC-ENTITLEMENT-REQUIRED`.
 
 ---
 
@@ -345,7 +345,7 @@ Org Owner / Org Admin / Org Billing / Org Auditor / Project Admin / Developer / 
 
 Prod protection: dual control for purge / revoke-all — ROADMAP.
 
-SSO-enforced orgs: human AuthN via IdP; AuthZ still Jobinn permissions (P11-01).
+SSO-enforced orgs: human AuthN via IdP; AuthZ still JobOrc permissions (P11-01).
 
 ### 15.5 Decision matrix: AuthZ vs TEN
 
@@ -487,7 +487,7 @@ This table is the fuzz oracle seed for P10-09 §23. `A` = allow, `D` = deny (403
 | Idle timeout | Product-defined; shorter for Owner sessions ROADMAP |
 | Absolute timeout | Cap session lifetime |
 | Logout | Invalidate server session |
-| SSO linkage | ROADMAP P11-01 — still Jobinn AuthZ after IdP AuthN |
+| SSO linkage | ROADMAP P11-01 — still JobOrc AuthZ after IdP AuthN |
 
 Threat links: TM-OBS-S1/S2.
 
@@ -516,7 +516,7 @@ Member session → AuthN OK → permissions include `jobs:enqueue` → tenant sc
 
 ### 28.2 Viewer attempts cancel
 
-Viewer → authorize `jobs:cancel` deny → 403 `JOBINN-AUTH-FORBIDDEN`. Job existence in-tenant may be known to Viewer via read; cancel still denied.
+Viewer → authorize `jobs:cancel` deny → 403 `JOBORC-AUTH-FORBIDDEN`. Job existence in-tenant may be known to Viewer via read; cancel still denied.
 
 ### 28.3 OrgA key reads OrgB job id
 
@@ -641,7 +641,7 @@ Wire AZ-T* into P10-09 AuthZ fuzz corpus.
 | Rule | Rationale |
 |------|-----------|
 | No stacks to clients | Info disclosure |
-| Stable `JOBINN-*` codes | Client handling |
+| Stable `JOBORC-*` codes | Client handling |
 | Same 404 body shape cross-tenant vs missing | Reduce oracle |
 | Rate limit 429 with retry hints careful | Avoid amplify |
 | Auth failures minimal detail | Prevent user enumeration where applicable |

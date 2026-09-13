@@ -4,14 +4,14 @@
 |-------|-------|
 | **Status** | **Complete / Approved** — checklists green (2026-09-09) |
 | **Authorized** | 2026-09-09 |
-| **Binary** | `jobs` (primary) · `jobinn` (alias) · package `@jobinn/cli` |
+| **Binary** | `jobs` (primary) · `joborc` (alias) · package `@joborc/cli` |
 | **Volume** | 15 docs · ~45k words (~90 pages) |
 | **Depends on** | P2-11 CLI boundary, P7 SDK, P4 APIs |
 | **Blocks** | Phase 12 CLI implementation prompts |
 
 ## Purpose
 
-Every CLI command documented with syntax, flags, examples, errors, exit codes, and UX. Thin client over `/v1` + `@jobinn/sdk` — never opens Postgres/Redis.
+Every CLI command documented with syntax, flags, examples, errors, exit codes, and UX. Thin client over `/v1` + `@joborc/sdk` — never opens Postgres/Redis.
 
 ## Document Catalog
 
@@ -46,7 +46,7 @@ jobs deploy        # MVP-deferred (exit 15)
 
 ## Exit Criteria
 
-- [x] Exit code taxonomy frozen (0–15 ↔ `JOBINN-*`)
+- [x] Exit code taxonomy frozen (0–15 ↔ `JOBORC-*`)
 - [x] `jobs dev` local loop fully specified (cloud + mock)
 - [x] CI-friendly non-interactive modes documented (`--json`, `--yes`, `NO_COLOR`)
 - [x] All review checklists green

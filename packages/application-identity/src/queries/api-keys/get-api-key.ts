@@ -1,14 +1,14 @@
 import { ApiKeyRepository } from '../../ports/index.js';
-import { ApiKeyMetaDto } from '@jobinn/contracts-identity';
+import { ApiKeyMetaDto } from '@joborc/contracts-identity';
 
 export class GetApiKeyQuery {
-  constructor(private readonly apiKeyRepo: ApiKeyRepository) {}
+  constructor(private readonly apiKeyRepo: ApiKeyRepository) { }
 
   async execute(organizationId: string, projectId: string, apiKeyId: string): Promise<ApiKeyMetaDto> {
     const key = await this.apiKeyRepo.getMeta(organizationId, projectId, apiKeyId);
     if (!key) {
       const err = new Error(`API key not found: ${apiKeyId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-KEYS-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-KEYS-NOT-FOUND';
       throw err;
     }
 

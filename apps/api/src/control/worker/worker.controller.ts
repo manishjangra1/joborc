@@ -1,5 +1,5 @@
 /**
- * @jobinn/api — Worker Controller
+ * @joborc/api — Worker Controller
  * Thin HTTP transport adapter mapping requests -> worker use-cases -> responses. Zero business logic.
  * Strictly per /docs/04-backend/worker-runtime/api.md and /docs/01-engineering/09-api-standards.md
  */
@@ -17,8 +17,8 @@ import {
   CompleteJobRequest,
   FailJobRequest,
   ListWorkersResponse,
-} from '@jobinn/application-workers';
-import { Principal } from '@jobinn/contracts-identity';
+} from '@joborc/application-workers';
+import { Principal } from '@joborc/contracts-identity';
 import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class WorkerController {
@@ -29,13 +29,13 @@ export class WorkerController {
     private failJobUseCase: FailJobWorkerUseCase,
     private listWorkersQuery: ListWorkersQuery,
     private leaseSecret: string
-  ) {}
+  ) { }
 
   private authorizeProjectAccess(projectId: string, principal: Principal): void {
     if (principal.type === 'api_key') {
       if (principal.projectId !== projectId) {
         const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         throw err;
       }
     }
@@ -49,7 +49,7 @@ export class WorkerController {
   ): Promise<ClaimJobsResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
@@ -71,7 +71,7 @@ export class WorkerController {
   ): Promise<HeartbeatResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
@@ -93,7 +93,7 @@ export class WorkerController {
   ): Promise<{ id: string; status: string }> {
     if (!principal) {
       const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
@@ -120,7 +120,7 @@ export class WorkerController {
   ): Promise<{ id: string; status: string }> {
     if (!principal) {
       const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);
@@ -146,7 +146,7 @@ export class WorkerController {
   ): Promise<ListWorkersResponse> {
     if (!principal) {
       const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     this.authorizeProjectAccess(projectId, principal);

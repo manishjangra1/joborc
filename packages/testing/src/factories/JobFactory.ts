@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md, PC-01, and PC-07
  */
 
-import { Job, JobProps, JobStatus } from '@jobinn/domain-jobs';
+import { Job, JobProps, JobStatus } from '@joborc/domain-jobs';
 import { DeterministicIdGenerator } from '../ids/DeterministicIdGenerator.js';
 
 export interface JobBuildOverrides {

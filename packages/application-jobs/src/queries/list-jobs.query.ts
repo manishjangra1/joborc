@@ -1,10 +1,10 @@
 /**
- * @jobinn/application-jobs — ListJobs Query
+ * @joborc/application-jobs — ListJobs Query
  * Strictly per /docs/04-backend/queue-service/api.md §12.5, §22
  */
 
-import { ValidationError } from '@jobinn/domain-jobs';
-import { JobListResponse, JobStatus } from '@jobinn/contracts-jobs';
+import { ValidationError } from '@joborc/domain-jobs';
+import { JobListResponse, JobStatus } from '@joborc/contracts-jobs';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 
@@ -22,7 +22,7 @@ export class ListJobsQuery {
   constructor(
     private jobRepo: JobRepository,
     private queueRepo: QueueRepository
-  ) {}
+  ) { }
 
   async execute(input: ListJobsInput): Promise<JobListResponse> {
     const tenant: TenantRef = {
@@ -54,7 +54,7 @@ export class ListJobsQuery {
           id: String(json.i),
         };
       } catch {
-        throw new ValidationError('Invalid pagination cursor format', 'JOBINN-VALIDATION-CURSOR');
+        throw new ValidationError('Invalid pagination cursor format', 'JOBORC-VALIDATION-CURSOR');
       }
     }
 

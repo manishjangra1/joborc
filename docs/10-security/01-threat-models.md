@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-SEC-01` |
+| **Document ID** | `JOBORC-P11-SEC-01` |
 | **Phase** | 10/11 — Cross-cutting Security |
 | **Status** | **Draft** — authorized under Phase 11 2026-09-09 |
 | **Owner** | Principal Security Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`) |
 | **Blocks** | Enterprise security review sign-off; per-service GA security gate |
 | **Rule** | **Documentation only.** |
 | **Quality bar** | Full STRIDE on core path · TEN/AuthZ/leakage IDs · residual honesty · HIPAA roadmap only · **PC-01** |
@@ -16,17 +16,17 @@
 
 ## 1. Purpose
 
-Living **STRIDE** threat model for Jobinn’s core trust path:
+Living **STRIDE** threat model for JobOrc’s core trust path:
 
 ```text
 enqueue → schedule/claim → execute → complete/fail → observe (API/UI/metrics)
 ```
 
-Maps each significant threat to controls and to automated suite IDs in [`JOBINN-P10-09`](../09-testing/09-security-testing.md) (TEN-01..10, AuthZ fuzz, secret leakage, SAST/SCA, webhook SSRF). Enterprise identity threats (SSO/SCIM), residency, dedicated cells, and CMEK are sketched as roadmap extensions per [`JOBINN-P0-11`](../00-product/11-enterprise-scope.md).
+Maps each significant threat to controls and to automated suite IDs in [`JOBORC-P10-09`](../09-testing/09-security-testing.md) (TEN-01..10, AuthZ fuzz, secret leakage, SAST/SCA, webhook SSRF). Enterprise identity threats (SSO/SCIM), residency, dedicated cells, and CMEK are sketched as roadmap extensions per [`JOBORC-P0-11`](../00-product/11-enterprise-scope.md).
 
 **PC-01:** Mitigations must not invent a parallel enqueue API. Security is AuthN/Z, tenancy predicates, validation, rate limits, redaction, and infra controls around the same `await jobs.enqueue(...)` surface.
 
-**HIPAA:** Threats involving PHI are **out of commitment** until the HIPAA roadmap gate; customers must not rely on Jobinn as a HIPAA-eligible store today (P0-11 §4.5).
+**HIPAA:** Threats involving PHI are **out of commitment** until the HIPAA roadmap gate; customers must not rely on JobOrc as a HIPAA-eligible store today (P0-11 §4.5).
 
 ---
 
@@ -136,7 +136,7 @@ flowchart LR
 
 | Asset | Sensitivity | Boundary |
 |-------|-------------|----------|
-| API keys | Critical | Customer + Jobinn hashed store |
+| API keys | Critical | Customer + JobOrc hashed store |
 | Job payloads | Customer-defined | Regional SoR / blobs |
 | Leases | High (fencing) | Redis + API |
 | Sessions | High | Dashboard BFF |
@@ -196,7 +196,7 @@ sequenceDiagram
   Att->>API: GET jobA
   API->>Repo: get(jobA, scope=B)
   Repo-->>API: miss
-  API-->>Att: 404 JOBINN-NOT_FOUND-JOB
+  API-->>Att: 404 JOBORC-NOT_FOUND-JOB
 ```
 
 Control validated by **TEN-01**.
@@ -234,7 +234,7 @@ sequenceDiagram
   participant WH as Webhook dispatcher
   Att->>API: register webhook http://169.254.169.254/
   API->>API: validate allowlist
-  API-->>Att: 400 JOBINN-WEBHOOK-URL_INVALID
+  API-->>Att: 400 JOBORC-WEBHOOK-URL_INVALID
 ```
 
 ---
@@ -308,13 +308,13 @@ interface ThreatEntry {
 | Abuse | Expect | Test |
 |-------|--------|------|
 | Missing auth | 401 | AuthN suites |
-| Revoked key | 401 `JOBINN-AUTH-API_KEY_REVOKED` | ST-R03 |
+| Revoked key | 401 `JOBORC-AUTH-API_KEY_REVOKED` | ST-R03 |
 | Forbidden role | 403 | AuthZ matrix |
 | Cross-tenant | 404 | TEN-01..05 |
 | Oversize payload | 413 | Input abuse |
 | Rate abuse | 429 | Rate tests |
 | Webhook SSRF URL | 400 | Webhook suite |
-| CMEK unavailable | `JOBINN-CRYPTO-KEY_UNAVAILABLE` | ROADMAP crypto |
+| CMEK unavailable | `JOBORC-CRYPTO-KEY_UNAVAILABLE` | ROADMAP crypto |
 
 ---
 
@@ -502,7 +502,7 @@ Two workers race complete with stale leases. Expect single winner; loser 409/404
 
 ### 22.3 Log exfil of API key
 
-Developer prints key in job payload error path. Leakage suite + redaction should catch `jobinn_sk_*` patterns; customer education for payload secrets.
+Developer prints key in job payload error path. Leakage suite + redaction should catch `joborc_sk_*` patterns; customer education for payload secrets.
 
 ### 22.4 Supply-chain dependency
 
@@ -541,7 +541,7 @@ Alerting thresholds owned by SecOps (P9-12); avoid paging on single TEN miss in 
 
 ## 25. STRIDE method notes (for contributors)
 
-| Letter | Question for Jobinn path |
+| Letter | Question for JobOrc path |
 |--------|--------------------------|
 | S | Who can pretend to be a key, worker, or session? |
 | T | What can alter job body, lease, or idempotency? |

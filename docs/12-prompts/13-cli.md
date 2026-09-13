@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-13` |
+| **Document ID** | `JOBORC-P12-13` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Staff DX |
 | **Module auth phrase** | `Implement cli` |
-| **Binary** | Primary **`jobs`** · alias **`jobinn`** (ADR-P8-BIN / P2-11) |
+| **Binary** | Primary **`jobs`** · alias **`joborc`** (ADR-P8-BIN / P2-11) |
 | **Depends on** | `Implement node-sdk` (workspace dependency); auth + queue APIs |
-| **Package** | `@jobinn/cli` → `apps/cli` per Phase 8 |
+| **Package** | `@joborc/cli` → `apps/cli` per Phase 8 |
 | **Quality bar** | Thin client · exit-code taxonomy · CI non-interactive · no DB/broker drivers |
 
 ---
@@ -20,7 +20,7 @@
 
 **Do not implement until a human says:** `Implement cli`
 
-Prepend universal rules. Prefer consuming `@jobinn/sdk` rather than a second HTTP stack (P2-11).
+Prepend universal rules. Prefer consuming `@joborc/sdk` rather than a second HTTP stack (P2-11).
 
 ---
 
@@ -35,7 +35,7 @@ jobs dev
 jobs auth login
 ```
 
-The CLI is a **thin client**: no Postgres, no Redis, no embedded control-plane business logic, no second public API. Exit codes map to `JOBINN-*` per `02-exit-codes.md`.
+The CLI is a **thin client**: no Postgres, no Redis, no embedded control-plane business logic, no second public API. Exit codes map to `JOBORC-*` per `02-exit-codes.md`.
 
 ---
 
@@ -43,7 +43,7 @@ The CLI is a **thin client**: no Postgres, no Redis, no embedded control-plane b
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| CLI-G1 | Binary name `jobs` (+ `jobinn` alias) | ADR-P8-BIN |
+| CLI-G1 | Binary name `jobs` (+ `joborc` alias) | ADR-P8-BIN |
 | CLI-G2 | Auth/config/init/dev MVP loop | Docs 03–05 |
 | CLI-G3 | Jobs/queues/workers/keys command groups | Docs 07–11 as prioritized |
 | CLI-G4 | Stable exit codes for CI | `02-exit-codes.md` |
@@ -95,7 +95,7 @@ The CLI is a **thin client**: no Postgres, no Redis, no embedded control-plane b
 
 ```text
 apps/cli/
-  package.json          # bin: jobs, jobinn
+  package.json          # bin: jobs, joborc
   src/
     commands/
     config/
@@ -119,9 +119,9 @@ Module: cli. Authorization: Implement cli.
 Plan only:
 1. Config precedence (flags > env > file > defaults) exactly as docs
 2. Output modes: plain / json / quiet
-3. Exit code taxonomy mapping to JOBINN-*
+3. Exit code taxonomy mapping to JOBORC-*
 4. SDK reuse plan — no duplicate HTTP client unless RFC
-5. Binary names jobs + jobinn alias
+5. Binary names jobs + joborc alias
 6. Non-interactive CI flags global
 Cite paths. Stop.
 ```
@@ -165,7 +165,7 @@ Implement strictly per P2-11 (HTTP via SDK); gap → RFC — do not invent.
 Implement adapters:
 - Profile store read/write
 - Token store
-- SDK-backed Jobs/Queues/Keys repositories wrapping @jobinn/sdk
+- SDK-backed Jobs/Queues/Keys repositories wrapping @joborc/sdk
 No SQL.
 ```
 
@@ -236,7 +236,7 @@ Apply must-fix. Deduplicate command option parsing. Re-run goldens. Do not add p
 
 ## 7. Acceptance / Definition of Done
 
-- [x] `jobs` and `jobinn` bins resolve
+- [x] `jobs` and `joborc` bins resolve
 - [x] `jobs auth` / `config` / `init` / `dev` work per docs
 - [x] `jobs jobs enqueue` succeeds against local API using profile auth
 - [x] Exit codes match taxonomy for authz, not found, validation, network
@@ -275,13 +275,13 @@ Apply must-fix. Deduplicate command option parsing. Re-run goldens. Do not add p
 flowchart LR
   User[Terminal / CI] --> CLI[jobs binary]
   CLI --> Cmd[Command handlers]
-  Cmd --> SDK[@jobinn/sdk]
+  Cmd --> SDK[@joborc/sdk]
   SDK --> API[/v1 API]
   Cmd --> Out[plain/json output]
   Cmd --> Cfg[config + token store]
 ```
 
-Primary binary is `jobs`; alias `jobinn`. Keep mental model aligned with SDK, not a second product worldview.
+Primary binary is `jobs`; alias `joborc`. Keep mental model aligned with SDK, not a second product worldview.
 
 ---
 
@@ -328,7 +328,7 @@ Start Stage 1 — Architecture only.
 2. `jobs jobs enqueue --json` emits stable JSON.
 3. SDK network failure maps to documented exit code.
 4. `jobs schedule *` fails honestly when API 404s.
-5. `jobinn` alias works but docs still prefer `jobs`.
+5. `joborc` alias works but docs still prefer `jobs`.
 
 ---
 

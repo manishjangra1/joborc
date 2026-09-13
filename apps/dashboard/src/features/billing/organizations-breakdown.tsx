@@ -76,7 +76,7 @@ export function OrganizationsBreakdown({
                 <div className="flex items-center gap-2">
                   <Link
                     href="/app/organizations"
-                    className="inline-flex items-center gap-1 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg-secondary hover:text-fg hover:border-border-hover transition-colors"
+                    className="inline-flex items-center gap-1 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg-secondary hover:text-fg hover:border-border-hover transition-colors"
                   >
                     <span>{billingCopy.orgs.manageTeam}</span>
                     <ArrowUpRight className="h-3 w-3" />

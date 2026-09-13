@@ -5,7 +5,7 @@ import {
   PayloadBytes,
   BlobRef,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 
 export interface PutExternalizedParams {
   readonly organizationId: string;

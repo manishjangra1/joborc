@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — FailJob Worker Use Case
+ * @joborc/application-workers — FailJob Worker Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.7, §8.3, §34 and /docs/04-backend/worker-runtime/api.md §12
  */
 
@@ -7,18 +7,18 @@ import {
   LeaseToken,
   WorkerLeaseInvalidError,
   WorkerLeaseFenceError,
-} from '@jobinn/domain-workers';
+} from '@joborc/domain-workers';
 import {
   Job,
   JobNotFoundError,
   LeaseFenceConflictError,
   RetryPolicyService,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JOB_EVENT_TYPES,
   JobFailedEvent,
   JobDeadLetteredEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import {
   JobRepository,
   QueueRepository,
@@ -30,7 +30,7 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 import { FailJobRequest, FailJobResponse } from '../dto/fail.dto.js';
@@ -54,7 +54,7 @@ export class FailJobWorkerUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: FailJobWorkerInput): Promise<FailJobResponse> {
     const { organizationId, projectId, request, leaseSecret } = input;
@@ -170,7 +170,7 @@ export class FailJobWorkerUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.JOB_DEAD_LETTERED,
           specversion: '1.0',
-          source: 'jobinn/worker-runtime',
+          source: 'joborc/worker-runtime',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -181,7 +181,7 @@ export class FailJobWorkerUseCase {
             lastErrorCode: request.errorCode,
             deadLetteredAt: now.toISOString(),
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },
@@ -192,7 +192,7 @@ export class FailJobWorkerUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.JOB_FAILED,
           specversion: '1.0',
-          source: 'jobinn/worker-runtime',
+          source: 'joborc/worker-runtime',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -206,7 +206,7 @@ export class FailJobWorkerUseCase {
             errorMessage: request.errorMessage,
             terminal: false,
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },

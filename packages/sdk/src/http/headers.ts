@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — HTTP headers builder (P7-01 / P7-06 / P7-07)
+ * @joborc/sdk — HTTP headers builder (P7-01 / P7-06 / P7-07)
  */
 import { randomUUID } from 'node:crypto';
 import { SDK_USER_AGENT } from '../version.js';

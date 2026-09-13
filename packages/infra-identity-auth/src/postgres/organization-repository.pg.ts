@@ -4,20 +4,20 @@ import {
   OrganizationRecord,
   CreateOrganizationInput,
   MembershipRepository,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for OrganizationRepository
  * Table: identity.organizations joined with identity.memberships
  */
 export class PostgresOrganizationRepository implements OrganizationRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(input: CreateOrganizationInput): Promise<OrganizationRecord> {
     const existing = await this.getActiveBySlug(input.slug);
     if (existing) {
       const err = new Error(`Organization slug '${input.slug}' is already taken`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORGANIZATION-SLUG-TAKEN';
+      (err as unknown as { code: string }).code = 'JOBORC-ORGANIZATION-SLUG-TAKEN';
       throw err;
     }
 
@@ -58,7 +58,7 @@ export class PostgresOrganizationRepository implements OrganizationRepository {
     const org = await this.getActive(input.id);
     if (!org) {
       const err = new Error(`Organization '${input.id}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-ORG';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-ORG';
       throw err;
     }
 
@@ -66,7 +66,7 @@ export class PostgresOrganizationRepository implements OrganizationRepository {
       const existing = await this.getActiveBySlug(input.slug);
       if (existing && existing.id !== input.id) {
         const err = new Error(`Organization slug '${input.slug}' is already taken`);
-        (err as unknown as { code: string }).code = 'JOBINN-ORGANIZATION-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-ORGANIZATION-SLUG-TAKEN';
         throw err;
       }
     }
@@ -123,13 +123,13 @@ export class PostgresOrganizationRepository implements OrganizationRepository {
 export class InMemoryOrganizationRepository implements OrganizationRepository {
   private orgs: Map<string, OrganizationRecord> = new Map();
 
-  constructor(private readonly membershipRepo?: MembershipRepository) {}
+  constructor(private readonly membershipRepo?: MembershipRepository) { }
 
   async create(input: CreateOrganizationInput): Promise<OrganizationRecord> {
     for (const o of this.orgs.values()) {
       if (o.deletedAt === null && o.slug.toLowerCase() === input.slug.toLowerCase()) {
         const err = new Error(`Organization slug '${input.slug}' is already taken`);
-        (err as unknown as { code: string }).code = 'JOBINN-ORGANIZATION-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-ORGANIZATION-SLUG-TAKEN';
         throw err;
       }
     }
@@ -170,7 +170,7 @@ export class InMemoryOrganizationRepository implements OrganizationRepository {
     const stored = this.orgs.get(input.id);
     if (!stored || stored.deletedAt !== null) {
       const err = new Error(`Organization '${input.id}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-ORG';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-ORG';
       throw err;
     }
 
@@ -178,7 +178,7 @@ export class InMemoryOrganizationRepository implements OrganizationRepository {
       const existing = await this.getActiveBySlug(input.slug);
       if (existing && existing.id !== input.id) {
         const err = new Error(`Organization slug '${input.slug}' is already taken`);
-        (err as unknown as { code: string }).code = 'JOBINN-ORGANIZATION-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-ORGANIZATION-SLUG-TAKEN';
         throw err;
       }
     }

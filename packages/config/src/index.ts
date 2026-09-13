@@ -1,4 +1,4 @@
 /**
- * @jobinn/config — shared environment, toolchain, and configuration baseline
+ * @joborc/config — shared environment, toolchain, and configuration baseline
  */
 export const CONFIG_VERSION = '0.1.0';

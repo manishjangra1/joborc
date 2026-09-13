@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-notifications-http — HTTP Delivery Client for Webhooks
+ * @joborc/infra-notifications-http — HTTP Delivery Client for Webhooks
  */
 
 export * from './http-client-adapter.js';

@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-schedules-postgres — In-Memory Schedule Repository
+ * @joborc/infra-schedules-postgres — In-Memory Schedule Repository
  * For testing and fast in-memory composition.
  */
 
@@ -13,7 +13,7 @@ import {
   ScheduleListQuery,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 
 export class InMemoryScheduleRepository implements ScheduleRepository {
   private schedules: Map<string, ScheduleRecord> = new Map();

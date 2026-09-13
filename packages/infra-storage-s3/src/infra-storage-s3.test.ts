@@ -56,7 +56,7 @@ describe('Infra Storage S3 & InMemory Adapters', () => {
   describe('S3BlobStore Configuration', () => {
     it('initializes with custom endpoints and path style', () => {
       const s3 = new S3BlobStore({
-        bucket: 'jobinn-test-bucket',
+        bucket: 'joborc-test-bucket',
         endpoint: 'http://localhost:9000',
         forcePathStyle: true,
       });

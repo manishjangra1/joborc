@@ -1,7 +1,7 @@
 /**
  * Row → record mappers for jobs Postgres repositories.
  */
-import type { JobRecord, QueueRecord } from '@jobinn/application-jobs';
+import type { JobRecord, QueueRecord } from '@joborc/application-jobs';
 
 export interface QueueRow {
   id: string;

@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — API Keys Resource Commands (JOBINN-P8-11)
+ * @joborc/cli — API Keys Resource Commands (JOBORC-P8-11)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -7,7 +7,7 @@ import { ArgvError, AuthError } from '../errors/cli-error.js';
 
 export const keysCommand: CommandModule = {
   name: 'keys',
-  description: 'Manage Jobinn API keys (Show-once secret creation)',
+  description: 'Manage JobOrc API keys (Show-once secret creation)',
   usage: 'jobs keys <list|create|get|revoke|rotate> [args] [options]',
   examples: [
     'jobs keys list',
@@ -21,12 +21,12 @@ export const keysCommand: CommandModule = {
     const subAction = positionals[0] || 'list';
 
     if (!ctx.config.apiKey && !ctx.config.accessToken) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     const projectId = ctx.config.projectId;
     if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBINN_PROJECT_ID or pass --project-id.');
+      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
     }
 
     // 1. LIST

@@ -23,9 +23,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--jobinn-space-3)',
-        marginBottom: 'var(--jobinn-space-6)',
-        fontFamily: 'var(--jobinn-font-sans)',
+        gap: 'var(--joborc-space-3)',
+        marginBottom: 'var(--joborc-space-6)',
+        fontFamily: 'var(--joborc-font-sans)',
         ...style,
       }}
     >
@@ -35,18 +35,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-          gap: 'var(--jobinn-space-4)',
+          gap: 'var(--joborc-space-4)',
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--jobinn-space-1)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--joborc-space-1)' }}>
           <h1
             style={{
               margin: 0,
               fontSize: '1.5rem',
               fontWeight: 600,
               letterSpacing: '-0.02em',
-              color: 'var(--jobinn-color-fg)',
+              color: 'var(--joborc-color-fg)',
             }}
           >
             {title}
@@ -57,7 +57,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                 margin: 0,
                 maxWidth: '42rem',
                 fontSize: '0.875rem',
-                color: 'var(--jobinn-color-fg-secondary)',
+                color: 'var(--joborc-color-fg-secondary)',
               }}
             >
               {description}
@@ -70,7 +70,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 'var(--jobinn-space-2)',
+              gap: 'var(--joborc-space-2)',
             }}
           >
             {actions}

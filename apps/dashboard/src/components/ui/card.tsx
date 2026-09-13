@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const cardVariants = cva(
-  'rounded-[var(--jobinn-radius-sm)] transition-colors duration-150',
+  'rounded-[var(--joborc-radius-sm)] transition-colors duration-150',
   {
     variants: {
       variant: {
@@ -32,7 +32,7 @@ export const cardVariants = cva(
 
 export interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {}
+  VariantProps<typeof cardVariants> { }
 
 export function Card({ className, variant, padding, ...props }: CardProps) {
   const isDarkInverted = variant === 'inverted';

@@ -7,7 +7,7 @@ import {
   BlobMissingError,
   StorageForbiddenError,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   PayloadRouterService,
   PutExternalizedUseCase,
@@ -301,7 +301,7 @@ describe('Application Storage — Services & Use Cases', () => {
 
       // Verify event emission without payload bytes (SE-R02)
       assert.equal(eventEmitter.emitted.length, 2);
-      const deleteEvent = eventEmitter.emitted.find((e) => e.type === 'jobinn.storage.blob.deleted.v1');
+      const deleteEvent = eventEmitter.emitted.find((e) => e.type === 'joborc.storage.blob.deleted.v1');
       assert.ok(deleteEvent);
       assert.deepEqual(deleteEvent.data, {
         blob_key_id: orphanKey,

@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApiContainer, ApiContainer } from './composition-root.js';
-import { InMemoryUnitOfWorkFactory } from '@jobinn/infra-jobs-postgres';
+import { InMemoryUnitOfWorkFactory } from '@joborc/infra-jobs-postgres';
 
 describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
   let container: ApiContainer;
@@ -12,7 +12,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
 
   beforeEach(async () => {
     container = createApiContainer({
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
     });
 
     // 1. Sign up user
@@ -83,7 +83,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     // Verify outbox row in container
     const outbox = (container.jobs.uowFactory as InMemoryUnitOfWorkFactory).globalOutbox.messages;
     assert.equal(outbox.length, 1);
-    assert.equal(outbox[0]?.eventType, 'jobinn.jobs.job.enqueued.v1');
+    assert.equal(outbox[0]?.eventType, 'joborc.jobs.job.enqueued.v1');
     assert.equal(outbox[0]?.aggregateId, job.id);
   });
 
@@ -120,7 +120,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     assert.equal((second.body as any).id, (first.body as any).id);
   });
 
-  it('PC-01: Same Idempotency-Key with different body returns 409 JOBINN-CONFLICT-IDEMPOTENCY', async () => {
+  it('PC-01: Same Idempotency-Key with different body returns 409 JOBORC-CONFLICT-IDEMPOTENCY', async () => {
     await container.router.handleRequest({
       method: 'POST',
       path: `/v1/projects/${projectId}/jobs`,
@@ -148,10 +148,10 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     });
 
     assert.equal(conflict.status, 409);
-    assert.equal((conflict.body as any).code, 'JOBINN-CONFLICT-IDEMPOTENCY');
+    assert.equal((conflict.body as any).code, 'JOBORC-CONFLICT-IDEMPOTENCY');
   });
 
-  it('Missing Idempotency-Key returns 400 JOBINN-VALIDATION-IDEMPOTENCY_KEY', async () => {
+  it('Missing Idempotency-Key returns 400 JOBORC-VALIDATION-IDEMPOTENCY_KEY', async () => {
     const res = await container.router.handleRequest({
       method: 'POST',
       path: `/v1/projects/${projectId}/jobs`,
@@ -165,7 +165,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     });
 
     assert.equal(res.status, 400);
-    assert.equal((res.body as any).code, 'JOBINN-VALIDATION-IDEMPOTENCY_KEY');
+    assert.equal((res.body as any).code, 'JOBORC-VALIDATION-IDEMPOTENCY_KEY');
   });
 
   it('Externalizes payload > 32 KiB via BlobStore and hydrates transparently on GET', async () => {
@@ -246,7 +246,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     });
 
     assert.equal(crossTenantGet.status, 404);
-    assert.equal((crossTenantGet.body as any).code, 'JOBINN-NOT_FOUND-JOB');
+    assert.equal((crossTenantGet.body as any).code, 'JOBORC-NOT_FOUND-JOB');
   });
 
   it('Queues CRUD and Cancel / Replay flows work end-to-end via REST API', async () => {

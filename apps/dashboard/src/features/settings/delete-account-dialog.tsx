@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { settingsCopy } from '@/config/settings';
@@ -104,7 +104,7 @@ export function DeleteAccountDialog({
         </p>
 
         {error ? (
-          <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
+          <div className="rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
             {error}
           </div>
         ) : null}

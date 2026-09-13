@@ -11,7 +11,7 @@ interface BrowserFrameProps {
 }
 
 export function BrowserFrame({
-  url = 'app.jobinn.dev/overview',
+  url = 'app.joborc.dev/overview',
   badgeText = 'LIVE CLUSTER',
   children,
   className,
@@ -20,7 +20,7 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface shadow-card transition-all duration-200',
+        'overflow-hidden rounded-[var(--joborc-radius-sm)] border border-border bg-surface shadow-card transition-all duration-200',
         className
       )}
     >

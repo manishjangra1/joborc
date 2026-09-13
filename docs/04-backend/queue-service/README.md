@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-QS-00` |
+| **Document ID** | `JOBORC-P4-QS-00` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Backend / Data-plane lead |
@@ -16,13 +16,13 @@
 
 ## 1. Purpose
 
-The **queue-service** is Jobinn’s primary data-plane bounded context for the product north-star:
+The **queue-service** is JobOrc’s primary data-plane bounded context for the product north-star:
 
 ```text
 await jobs.enqueue(...)
 ```
 
-It owns: named queues, durable job aggregates, idempotent enqueue, delayed/`run_at` readiness, priority, visibility leases (via Redis), acknowledgements, retries, dead-letter parking, cancel, and manual replay/redrive. It is the system that turns an accepted HTTP/SDK enqueue into a **persist-before-ACK** fact in Postgres (`JOBINN-P3-04`) and a **leasable** unit of work in Redis hot indexes (`JOBINN-P2-06`).
+It owns: named queues, durable job aggregates, idempotent enqueue, delayed/`run_at` readiness, priority, visibility leases (via Redis), acknowledgements, retries, dead-letter parking, cancel, and manual replay/redrive. It is the system that turns an accepted HTTP/SDK enqueue into a **persist-before-ACK** fact in Postgres (`JOBORC-P3-04`) and a **leasable** unit of work in Redis hot indexes (`JOBORC-P2-06`).
 
 **Documentation only.** Controllers, use-cases, ports, and OpenAPI sketches are contracts for Phase 12. No application packages are created in this phase.
 
@@ -35,7 +35,7 @@ This service is the **Jobs + Queues** context composition: product lifecycle tru
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | QS-G1 | PC-01 enqueue durable before 201 | Single TX: job + idempotency + outbox |
-| QS-G2 | Idempotent retries safe | Same key+body → same job; mismatch → `JOBINN-CONFLICT-IDEMPOTENCY` |
+| QS-G2 | Idempotent retries safe | Same key+body → same job; mismatch → `JOBORC-CONFLICT-IDEMPOTENCY` |
 | QS-G3 | Lease-safe claim/ack/nack | Fence tokens; VT renew; stalled reclaim |
 | QS-G4 | Observable lifecycle | States + attempts + DLQ + events |
 | QS-G5 | Zero BL in controllers | Use-cases own orchestration |
@@ -116,7 +116,7 @@ This service is the **Jobs + Queues** context composition: product lifecycle tru
 | QS-NFR-03 | Horizontal scale | Stateless API; shared PG/Redis |
 | QS-NFR-04 | Redis loss | Reconcile rebuilds ready set from PG |
 | QS-NFR-05 | Observability | OTel spans enqueue/claim/ack; RED metrics |
-| QS-NFR-06 | Error taxonomy | `JOBINN-*` Problem+JSON |
+| QS-NFR-06 | Error taxonomy | `JOBORC-*` Problem+JSON |
 
 ---
 
@@ -186,7 +186,7 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-Illegal transitions raise `JOBINN-CONFLICT-STATE`.
+Illegal transitions raise `JOBORC-CONFLICT-STATE`.
 
 ### 5.6 Enqueue transactional recipe
 
@@ -195,9 +195,9 @@ BEGIN
   resolve/create queue (tenant-scoped)
   INSERT idempotency_keys ON CONFLICT
     → if fingerprint match: return existing job (no new outbox)
-    → if mismatch: ROLLBACK → JOBINN-CONFLICT-IDEMPOTENCY
+    → if mismatch: ROLLBACK → JOBORC-CONFLICT-IDEMPOTENCY
   INSERT jobs (UUIDv7, status=queued, run_at, priority, payload…)
-  INSERT outbox_messages type=jobinn.jobs.job.enqueued.v1
+  INSERT outbox_messages type=joborc.jobs.job.enqueued.v1
 COMMIT
 → HTTP 201
 ```
@@ -305,7 +305,7 @@ Application
 Domain
 ├── Job aggregate (status, version, attempts budget)
 ├── Queue aggregate (concurrency, VT defaults, RL)
-└── Domain errors → mapped to JOBINN-*
+└── Domain errors → mapped to JOBORC-*
 
 Ports
 ├── JobRepository
@@ -374,7 +374,7 @@ sequenceDiagram
   C->>API: POST jobs Key=K body=B
   API->>UC: enqueue
   UC->>PG: conflict fingerprint
-  UC-->>C: 409 JOBINN-CONFLICT-IDEMPOTENCY
+  UC-->>C: 409 JOBORC-CONFLICT-IDEMPOTENCY
 ```
 
 ### 9.2 Fail → retry → succeed
@@ -427,16 +427,16 @@ Normative tables (no new SoR inventing):
 | `jobs.idempotency_keys` | `(project_id, key)` unique → `job_id` + fingerprint |
 | `jobs.outbox_messages` | Integration events same-TX |
 
-**IDs:** UUIDv7 (`JOBINN-P3-01`). **Tenancy:** `organization_id`, `project_id` on all rows. **Leases:** Redis only (no MVP `job_leases` table).
+**IDs:** UUIDv7 (`JOBORC-P3-01`). **Tenancy:** `organization_id`, `project_id` on all rows. **Leases:** Redis only (no MVP `job_leases` table).
 
 Redis key patterns (logical; cite P3-01 / P2-06):
 
 ```text
-jobinn:{projectId}:q:{queueId}:ready     ZSET score=priority/time
-jobinn:{projectId}:q:{queueId}:delayed   ZSET score=run_at_ms
-jobinn:{projectId}:lease:{jobId}         HASH token, worker, vt_exp, fence
-jobinn:{projectId}:q:{queueId}:inflight  SET/ZSET
-jobinn:{projectId}:rl:{queueId}          token bucket
+joborc:{projectId}:q:{queueId}:ready     ZSET score=priority/time
+joborc:{projectId}:q:{queueId}:delayed   ZSET score=run_at_ms
+joborc:{projectId}:lease:{jobId}         HASH token, worker, vt_exp, fence
+joborc:{projectId}:q:{queueId}:inflight  SET/ZSET
+joborc:{projectId}:rl:{queueId}          token bucket
 ```
 
 ---
@@ -502,7 +502,7 @@ Public resources (detail in [`api.md`](./api.md)):
 
 Worker claim/complete live under worker-runtime OpenAPI but call into these use-cases/ports.
 
-Errors: `JOBINN-VALIDATION-*`, `JOBINN-AUTH-*`, `JOBINN-CONFLICT-*`, `JOBINN-JOB-PAYLOAD_TOO_LARGE`, `JOBINN-UNAVAILABLE-DATASTORE`, `JOBINN-NOT_FOUND-JOB`.
+Errors: `JOBORC-VALIDATION-*`, `JOBORC-AUTH-*`, `JOBORC-CONFLICT-*`, `JOBORC-JOB-PAYLOAD_TOO_LARGE`, `JOBORC-UNAVAILABLE-DATASTORE`, `JOBORC-NOT_FOUND-JOB`.
 
 ---
 
@@ -510,14 +510,14 @@ Errors: `JOBINN-VALIDATION-*`, `JOBINN-AUTH-*`, `JOBINN-CONFLICT-*`, `JOBINN-JOB
 
 Producer of (see [`events.md`](./events.md)):
 
-- `jobinn.jobs.job.enqueued.v1`
-- `jobinn.jobs.job.started.v1`
-- `jobinn.jobs.job.succeeded.v1`
-- `jobinn.jobs.job.failed.v1`
-- `jobinn.jobs.job.dead_lettered.v1`
-- `jobinn.jobs.job.cancelled.v1`
-- `jobinn.jobs.job.replayed.v1`
-- `jobinn.queues.queue.created.v1` / `updated.v1` / `paused.v1`
+- `joborc.jobs.job.enqueued.v1`
+- `joborc.jobs.job.started.v1`
+- `joborc.jobs.job.succeeded.v1`
+- `joborc.jobs.job.failed.v1`
+- `joborc.jobs.job.dead_lettered.v1`
+- `joborc.jobs.job.cancelled.v1`
+- `joborc.jobs.job.replayed.v1`
+- `joborc.queues.queue.created.v1` / `updated.v1` / `paused.v1`
 
 Consumers: Redis projector, metrics, notifications, dashboard SSE bridge.
 
@@ -634,15 +634,15 @@ Matrix in [`tests.md`](./tests.md). Minimum:
 
 | Condition | Code | HTTP |
 |-----------|------|------|
-| Invalid body | `JOBINN-VALIDATION-PAYLOAD` | 400 |
-| Bad idempotency key | `JOBINN-VALIDATION-IDEMPOTENCY_KEY` | 400 |
-| Unauthenticated | `JOBINN-AUTH-UNAUTHENTICATED` | 401 |
-| Forbidden project | `JOBINN-AUTH-FORBIDDEN` | 403 |
-| Job missing | `JOBINN-NOT_FOUND-JOB` | 404 |
-| Idempotency mismatch | `JOBINN-CONFLICT-IDEMPOTENCY` | 409 |
-| Illegal state | `JOBINN-CONFLICT-STATE` | 409 |
-| Payload too large | `JOBINN-JOB-PAYLOAD_TOO_LARGE` | 413 |
-| PG down | `JOBINN-UNAVAILABLE-DATASTORE` | 503 |
+| Invalid body | `JOBORC-VALIDATION-PAYLOAD` | 400 |
+| Bad idempotency key | `JOBORC-VALIDATION-IDEMPOTENCY_KEY` | 400 |
+| Unauthenticated | `JOBORC-AUTH-UNAUTHENTICATED` | 401 |
+| Forbidden project | `JOBORC-AUTH-FORBIDDEN` | 403 |
+| Job missing | `JOBORC-NOT_FOUND-JOB` | 404 |
+| Idempotency mismatch | `JOBORC-CONFLICT-IDEMPOTENCY` | 409 |
+| Illegal state | `JOBORC-CONFLICT-STATE` | 409 |
+| Payload too large | `JOBORC-JOB-PAYLOAD_TOO_LARGE` | 413 |
+| PG down | `JOBORC-UNAVAILABLE-DATASTORE` | 503 |
 
 ---
 
@@ -663,13 +663,13 @@ Matrix in [`tests.md`](./tests.md). Minimum:
 
 | Signal | Labels |
 |--------|--------|
-| `jobinn_jobs_enqueued_total` | project, queue, job_type |
-| `jobinn_jobs_claimed_total` | project, queue |
-| `jobinn_jobs_succeeded_total` / `failed_total` | project, queue |
-| `jobinn_jobs_dead_lettered_total` | project, queue |
-| `jobinn_queue_depth` | project, queue, state=ready\|delayed\|inflight |
-| `jobinn_queue_oldest_age_seconds` | project, queue |
-| `jobinn_outbox_lag_seconds` | context=jobs |
+| `joborc_jobs_enqueued_total` | project, queue, job_type |
+| `joborc_jobs_claimed_total` | project, queue |
+| `joborc_jobs_succeeded_total` / `failed_total` | project, queue |
+| `joborc_jobs_dead_lettered_total` | project, queue |
+| `joborc_queue_depth` | project, queue, state=ready\|delayed\|inflight |
+| `joborc_queue_oldest_age_seconds` | project, queue |
+| `joborc_outbox_lag_seconds` | context=jobs |
 | Traces | `job.enqueue`, `job.claim`, `job.complete`, `outbox.publish` |
 
 Log fields: `request_id`, `organization_id`, `project_id`, `job_id`, `queue_id`, `lease_fence`, `error_code` — never raw payload.
@@ -682,7 +682,7 @@ Log fields: `request_id`, `organization_id`, `project_id`, `job_id`, `queue_id`,
 |-----------|---------|-------|
 | `max_attempts` | 5 | Snapshot on job at enqueue |
 | Backoff | Exponential + jitter | e.g. 1s, 2s, 4s, 8s, 16s capped |
-| Retryable | Timeouts, 5xx-like handler codes, `JOBINN-JOB-HANDLER_THROW` unclassified cautious | |
+| Retryable | Timeouts, 5xx-like handler codes, `JOBORC-JOB-HANDLER_THROW` unclassified cautious | |
 | Non-retryable | Validation handler errors, explicit permanent fail | → DLQ sooner |
 | Poison | Same job exceeds attempt budget | `dead_letter_jobs` |
 
@@ -740,7 +740,7 @@ every RECONCILE_INTERVAL:
     check redis lease; if missing → reclaim path
 ```
 
-Reconcile is **correctness**, not the happy path. Metrics: `jobinn_reconcile_reprojected_total`, `jobinn_reconcile_reclaimed_total`.
+Reconcile is **correctness**, not the happy path. Metrics: `joborc_reconcile_reprojected_total`, `joborc_reconcile_reclaimed_total`.
 
 ### 26.4 Payload handling
 
@@ -748,7 +748,7 @@ Reconcile is **correctness**, not the happy path. Metrics: `jobinn_reconcile_rep
 |------|---------|------------------|
 | ≤ 32 KiB | `payload_storage=inline`, `payload_inline` jsonb | Sync in TX |
 | 32 KiB < size ≤ 256 KiB | `object` + S3 put then TX with `payload_ref` | Put object first with pending key; on TX fail GC later |
-| > 256 KiB | Reject | `JOBINN-JOB-PAYLOAD_TOO_LARGE` |
+| > 256 KiB | Reject | `JOBORC-JOB-PAYLOAD_TOO_LARGE` |
 
 **Decision:** Object put before TX (order A) vs TX with ref placeholder then put (order B).
 
@@ -766,7 +766,7 @@ Orphan GC: lifecycle rule + periodic sweeper on `payload_ref` prefixes without j
 | queued | → cancelled; remove Redis; outbox cancelled |
 | retrying | → cancelled; remove delayed; outbox |
 | running | Cooperative: set cancel hint if column exists; else 409 with message to wait/reclaim; Growth force |
-| succeeded/failed/cancelled | 409 `JOBINN-CONFLICT-STATE` |
+| succeeded/failed/cancelled | 409 `JOBORC-CONFLICT-STATE` |
 
 ### 26.6 Replay semantics detail
 
@@ -882,7 +882,7 @@ Never rename `jobs.jobs` columns without expand/contract (P3-11). Phase 4 adapte
 
 | Case | Expected behavior |
 |------|-------------------|
-| Enqueue with unknown queue name | Auto-create if enabled else 404 `JOBINN-NOT_FOUND-QUEUE` |
+| Enqueue with unknown queue name | Auto-create if enabled else 404 `JOBORC-NOT_FOUND-QUEUE` |
 | Enqueue while queue paused | Accept job queued but do not project to ready until resume (**Select accept**) |
 | Claim on paused queue | Skip paused queues |
 | Complete after cancel cooperative | If already cancelled terminal, 409 |
@@ -903,7 +903,7 @@ Never rename `jobs.jobs` columns without expand/contract (P3-11). Phase 4 adapte
 
 ## 33. Comparison to External Mental Models
 
-| Concept | SQS | BullMQ | Jobinn |
+| Concept | SQS | BullMQ | JobOrc |
 |---------|-----|--------|--------|
 | Durability | SQS store | Redis often | Postgres SoR |
 | Visibility | VT | lock/stall | Redis VT + PG status |
@@ -911,7 +911,7 @@ Never rename `jobs.jobs` columns without expand/contract (P3-11). Phase 4 adapte
 | Idempotency | Limited | jobId | Idempotency-Key first-class |
 | Multi-tenant SaaS | DIY | DIY | organization_id/project_id |
 
-Jobinn deliberately feels like “jobs product” not “broker bare metal.”
+JobOrc deliberately feels like “jobs product” not “broker bare metal.”
 
 ---
 

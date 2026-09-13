@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — PC-01 Teaching Metadata & Helpers
+ * @joborc/cli — PC-01 Teaching Metadata & Helpers
  */
 import { colors } from './themes.js';
 

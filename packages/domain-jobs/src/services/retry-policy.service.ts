@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-jobs — Retry Policy Service
+ * @joborc/domain-jobs — Retry Policy Service
  * Strictly per /docs/04-backend/queue-service/README.md §24
  */
 

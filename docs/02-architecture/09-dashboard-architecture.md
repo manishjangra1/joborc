@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-09` |
+| **Document ID** | `JOBORC-P2-09` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Revised — Redesign 2026-09-10** (architecture ADRs hold; visual consumption → Ash & Lime) |
 | **Owner** | Principal Software Architect (+ Principal Frontend collaborator) |
 | **Last updated** | 2026-09-10 |
-| **Depends on** | [`../01-engineering/03-folder-structures.md`](../01-engineering/03-folder-structures.md), [`../01-engineering/09-api-standards.md`](../01-engineering/09-api-standards.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01, PC-03, PC-07**, [`../05-frontend/README.md`](../05-frontend/README.md) (`JOBINN-P5-GATE`) |
+| **Depends on** | [`../01-engineering/03-folder-structures.md`](../01-engineering/03-folder-structures.md), [`../01-engineering/09-api-standards.md`](../01-engineering/09-api-standards.md), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-01, PC-03, PC-07**, [`../05-frontend/README.md`](../05-frontend/README.md) (`JOBORC-P5-GATE`) |
 | **Blocks** | Phase 5 design-system consumption mapping, Phase 6 screen specs, Phase 12 dashboard scaffold |
 | **Related** | P2-05 API Gateway, P2-10 SDK (not used for browser secrets), P2-13 Metrics; redesign note [`../05-frontend/design-system/11-redesign-ash-lime.md`](../05-frontend/design-system/11-redesign-ash-lime.md) |
 | **Quality bar** | Stripe Dashboard · Linear · GitHub · Vercel · Supabase (discipline) · zero domain logic in UI |
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-This document specifies the **Jobinn Dashboard** architecture: a web application that lets developers **observe and operate** jobs created via **PC-01** `await jobs.enqueue(...)`, without becoming a second control plane.
+This document specifies the **JobOrc Dashboard** architecture: a web application that lets developers **observe and operate** jobs created via **PC-01** `await jobs.enqueue(...)`, without becoming a second control plane.
 
 Binding rules:
 
@@ -25,11 +25,11 @@ Binding rules:
 2. **No business logic** in the UI beyond presentation, form validation UX, and view-model mapping.  
 3. **Realtime** job updates use a chosen transport (**SSE selected**).  
 4. **Browser auth** uses **sessions** (not long-lived API keys in JS).  
-5. **Design system** consumption from Phase 5: **Ash & Lime** tokens via `@jobinn/tokens` + Tailwind + shadcn/ui + `@jobinn/ui` — **not** Ink & Signal.  
+5. **Design system** consumption from Phase 5: **Ash & Lime** tokens via `@joborc/tokens` + Tailwind + shadcn/ui + `@joborc/ui` — **not** Ink & Signal.  
 6. Folder mapping under `apps/dashboard` per Phase 1 / §6 (feature-first + `components/ui`).  
-7. **Docs before code** — redesign docs are SoT before Phase 12 reimplementation ([`JOBINN-P5-GATE`](../05-frontend/README.md)).
+7. **Docs before code** — redesign docs are SoT before Phase 12 reimplementation ([`JOBORC-P5-GATE`](../05-frontend/README.md)).
 
-**UI redesign note (2026-09-10):** Any historical wording that implied Ink & Signal (cool slate + electric teal + Geist/IBM Plex) is **superseded**. Visual consumption follows **ADR-VIS-002 Ash & Lime** ([`JOBINN-P5-00`](../05-frontend/design-system/00-index.md), [`JOBINN-P5-11`](../05-frontend/design-system/11-redesign-ash-lime.md)). Framework, BFF, session, and SSE ADRs below **remain**.
+**UI redesign note (2026-09-10):** Any historical wording that implied Ink & Signal (cool slate + electric teal + Geist/IBM Plex) is **superseded**. Visual consumption follows **ADR-VIS-002 Ash & Lime** ([`JOBORC-P5-00`](../05-frontend/design-system/00-index.md), [`JOBORC-P5-11`](../05-frontend/design-system/11-redesign-ash-lime.md)). Framework, BFF, session, and SSE ADRs below **remain**.
 
 **Documentation only.**
 
@@ -43,7 +43,7 @@ Binding rules:
 | DASH-G2 | API-first: UI never bypasses `/v1` | No direct DB; no privileged shadow API without ADR |
 | DASH-G3 | Safe browser auth | Session cookies / BFF; API keys not embedded |
 | DASH-G4 | Live-enough job detail | SSE updates without websocket ops cost (MVP) |
-| DASH-G5 | Design-system ready | Pages compose Ash & Lime via `@jobinn/tokens` + `@jobinn/ui` (Tailwind/shadcn) |
+| DASH-G5 | Design-system ready | Pages compose Ash & Lime via `@joborc/tokens` + `@joborc/ui` (Tailwind/shadcn) |
 | DASH-G6 | Replaceable data layer | Swap BFF/query client without rewriting screens |
 
 ---
@@ -57,7 +57,7 @@ Framework choice, BFF decision, auth model, realtime transport, folder tree, com
 ### 3.2 Out of scope
 
 - Pixel screens / IA wireframes (Phase 6)  
-- Token hex tables / full Ash & Lime palette (Phase 5 — see [`JOBINN-P5-00`](../05-frontend/design-system/00-index.md))  
+- Token hex tables / full Ash & Lime palette (Phase 5 — see [`JOBORC-P5-00`](../05-frontend/design-system/00-index.md))  
 - Mobile native apps (non-goal)  
 - Collaborative multiplayer editing  
 
@@ -116,14 +116,14 @@ Framework choice, BFF decision, auth model, realtime transport, folder tree, com
 **Selected: Thin BFF (Next.js Route Handlers / Server Actions sparingly) that:**
 
 - Holds **session** (httpOnly cookie).  
-- Calls Jobinn **public `/v1`** (same OpenAPI) with **user access token** or **service mint of short-lived user JWT**.  
+- Calls JobOrc **public `/v1`** (same OpenAPI) with **user access token** or **service mint of short-lived user JWT**.  
 - Performs **no domain rules** (no retry policy math, no entitlement invention).  
 - May aggregate 2–3 reads for page speed (facade only).
 
 ```mermaid
 flowchart LR
   Browser -->|session cookie| BFF[Next BFF / RSC]
-  BFF -->|Bearer user JWT /v1| API[Jobinn Public API]
+  BFF -->|Bearer user JWT /v1| API[JobOrc Public API]
   Browser -->|SSE EventSource + cookie/BFF proxy| SSE[SSE endpoint]
   SSE --> API
 ```
@@ -166,21 +166,21 @@ Patterns:
 **Supersedes Ink & Signal visual consumption.** Normative stack:
 
 ```text
-@jobinn/tokens     → CSS vars (--jobinn-*) + TS mirrors
+@joborc/tokens     → CSS vars (--joborc-*) + TS mirrors
 Tailwind theme     → theme.extend aliases vars (no second palette)
 shadcn/ui          → CSS var bridge; local copies in apps/dashboard/components/ui
-@jobinn/ui         → Jobinn-skinned primitives + patterns
+@joborc/ui         → JobOrc-skinned primitives + patterns
 apps/dashboard     → features compose ui; no raw hex; no one-off buttons/cards
 ```
 
 | Concern | Home |
 |---------|------|
-| Semantic tokens, chart hues, radii | `@jobinn/tokens` |
-| Primitives / patterns / shell chrome | `@jobinn/ui` |
+| Semantic tokens, chart hues, radii | `@joborc/tokens` |
+| Primitives / patterns / shell chrome | `@joborc/ui` |
 | Local shadcn scaffolding | `apps/dashboard/components/ui/` |
-| Data fetch, SSE, BFF clients | `features/*`, `shared/lib` — **not** `@jobinn/ui` |
+| Data fetch, SSE, BFF clients | `features/*`, `shared/lib` — **not** `@joborc/ui` |
 
-Architecture constraint: dashboard **imports `@jobinn/ui`** and tokenized Tailwind/shadcn utilities; does not redefine spacing/color. Cards are allowed for **metrics, queue tiles, integrations, settings containers**; **jobs stay tables** ([`JOBINN-P5-C00`](../05-frontend/components/00-index.md), ADR-P5-PAT-001). Phase 6 screens reference component names from the Phase 5 library.
+Architecture constraint: dashboard **imports `@joborc/ui`** and tokenized Tailwind/shadcn utilities; does not redefine spacing/color. Cards are allowed for **metrics, queue tiles, integrations, settings containers**; **jobs stay tables** ([`JOBORC-P5-C00`](../05-frontend/components/00-index.md), ADR-P5-PAT-001). Phase 6 screens reference component names from the Phase 5 library.
 
 UI label **Retry** maps to OpenAPI `POST .../jobs/{jobId}/replay` (not a second `/retry` verb).
 
@@ -203,13 +203,13 @@ Forbidden:
 
 ## 6. Folder Structure
 
-Per Phase 1 + Next.js App Router + Ash & Lime stack (also mirrored in [`JOBINN-P1-03` §9.6](../01-engineering/03-folder-structures.md)):
+Per Phase 1 + Next.js App Router + Ash & Lime stack (also mirrored in [`JOBORC-P1-03` §9.6](../01-engineering/03-folder-structures.md)):
 
 ```text
 apps/dashboard/
 ├── package.json
 ├── next.config.ts
-├── tailwind.config.ts                # theme.extend → var(--jobinn-*)
+├── tailwind.config.ts                # theme.extend → var(--joborc-*)
 ├── src/
 │   ├── app/                          # App Router
 │   │   ├── (marketing)/              # landing (public)
@@ -239,9 +239,9 @@ apps/dashboard/
 │   │   │   ├── auth/[...]/route.ts
 │   │   │   ├── proxy/[...path]/route.ts  # optional generic
 │   │   │   └── events/route.ts       # SSE proxy
-│   │   └── globals.css               # shadcn vars → --jobinn-*
+│   │   └── globals.css               # shadcn vars → --joborc-*
 │   ├── components/
-│   │   └── ui/                       # local shadcn copies (Jobinn-tokenized)
+│   │   └── ui/                       # local shadcn copies (JobOrc-tokenized)
 │   ├── features/
 │   │   ├── jobs/
 │   │   │   ├── components/
@@ -264,11 +264,11 @@ apps/dashboard/
 └── tests/
 
 packages/
-├── tokens/                           # @jobinn/tokens
-└── ui/                               # @jobinn/ui
+├── tokens/                           # @joborc/tokens
+└── ui/                               # @joborc/ui
 ```
 
-**Dependency rule:** `features/*` may use `@jobinn/tokens`, `@jobinn/ui`, `components/ui`, and `shared`; must not import `apps/api` packages or `domain-*`.
+**Dependency rule:** `features/*` may use `@joborc/tokens`, `@joborc/ui`, `components/ui`, and `shared`; must not import `apps/api` packages or `domain-*`.
 
 ---
 
@@ -284,9 +284,9 @@ flowchart TB
   Page --> FeatureHooks
   FeatureHooks --> BFFClient
   FeatureHooks --> SSEClient
-  Page --> UI["@jobinn/ui + components/ui shadcn"]
+  Page --> UI["@joborc/ui + components/ui shadcn"]
   Page --> FeatureComponents
-  Tokens["@jobinn/tokens"] --> UI
+  Tokens["@joborc/tokens"] --> UI
   Tokens --> TW[Tailwind theme]
 
   BFFClient --> PublicAPI[/v1 OpenAPI]
@@ -394,8 +394,8 @@ sequenceDiagram
 flowchart TB
   User[Developer Browser]
   Dash[apps/dashboard Next.js]
-  Tokens[@jobinn/tokens]
-  UI[@jobinn/ui + shadcn]
+  Tokens[@joborc/tokens]
+  UI[@joborc/ui + shadcn]
   API[apps/api /v1]
   ID[Identity]
   PG[(Postgres)]
@@ -538,9 +538,9 @@ No domain unit tests in dashboard (logic lives server-side).
 
 ## 19. Implementation Order
 
-Recommended Phase 12 build order (Ash & Lime redesign; matches [`JOBINN-P5-GATE`](../05-frontend/README.md)):
+Recommended Phase 12 build order (Ash & Lime redesign; matches [`JOBORC-P5-GATE`](../05-frontend/README.md)):
 
-1. Next app shell + `@jobinn/tokens` / Tailwind / shadcn / next-themes bridge.  
+1. Next app shell + `@joborc/tokens` / Tailwind / shadcn / next-themes bridge.  
 2. **Landing** (marketing group).  
 3. **Auth** session BFF (login / signup) + middleware gate.  
 4. OpenAPI typed client + TanStack Query baseline.  
@@ -561,7 +561,7 @@ Do not implement application code until Phase 12 prompts cite approved redesign 
 - [x] ADR-DASH-002 thin BFF; no privileged shadow API  
 - [x] ADR-DASH-003 SSE selected over WebSocket for MVP  
 - [x] ADR-DASH-004 session auth; no API keys in JS storage  
-- [x] Design-system consumption: Ash & Lime via `@jobinn/tokens` + Tailwind + shadcn + `@jobinn/ui`  
+- [x] Design-system consumption: Ash & Lime via `@joborc/tokens` + Tailwind + shadcn + `@joborc/ui`  
 - [x] Ink & Signal visual references superseded (2026-09-10)  
 - [x] Folder tree: App Router + features + `components/ui` under `apps/dashboard`  
 - [x] No business logic rule explicit  
@@ -598,6 +598,6 @@ Do not implement application code until Phase 12 prompts cite approved redesign 
 | Phase 0 MVP | List/detail/retry/metrics lite |
 | Phase 1 folders | `apps/dashboard`, `packages/tokens`, `packages/ui` |
 | Phase 5/6 | Ash & Lime design system before pages; docs before Phase 12 code |
-| `JOBINN-P5-GATE` | Frontend gate + expanded page catalog |
-| `JOBINN-P5-11` | Redesign pointer ADR |
+| `JOBORC-P5-GATE` | Frontend gate + expanded page catalog |
+| `JOBORC-P5-11` | Redesign pointer ADR |
 | Phase 1 API | Versioned REST SoT |

@@ -5,11 +5,11 @@ import {
   BlobMissingError,
   StorageForbiddenError,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   type OrphanCandidateDto,
   type BlobObjectMetadataDto,
-} from '@jobinn/contracts-storage';
+} from '@joborc/contracts-storage';
 import { RetentionDeleteUseCase } from './retention-delete.use-case.js';
 import { type StorageEventEmitterPort } from '../ports/event-emitter.port.js';
 
@@ -21,7 +21,7 @@ export interface StorageAdminUseCasesConfig {
 }
 
 /**
- * Administrative use-cases for storage operator endpoints per JOBINN-P4-STORAGE-API §7.
+ * Administrative use-cases for storage operator endpoints per JOBORC-P4-STORAGE-API §7.
  */
 export class StorageAdminUseCases {
   private readonly blobStore: BlobStorePort;

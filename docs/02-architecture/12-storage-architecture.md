@@ -1,8 +1,8 @@
-# Storage Architecture — Jobinn
+# Storage Architecture — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-12` |
+| **Document ID** | `JOBORC-P2-12` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Software Architect / DevOps Architect |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **logical storage architecture**: which store owns which truth, how large job payloads move between inline rows and object storage, how leases/rate limits use Redis without becoming the system of record, and how ports keep vendors replaceable.
+This document defines JobOrc’s **logical storage architecture**: which store owns which truth, how large job payloads move between inline rows and object storage, how leases/rate limits use Redis without becoming the system of record, and how ports keep vendors replaceable.
 
-Jobinn’s product promise — durable background work via `await jobs.enqueue(...)` — requires:
+JobOrc’s product promise — durable background work via `await jobs.enqueue(...)` — requires:
 
 1. **Postgres** as the sole **system of record (SoR)** for acknowledged jobs (Phase 0 NFR-02: RPO ≈ 0 for ACK’d enqueues; reject Redis-only queues).
 2. **Redis** for ephemeral coordination (leases, caches, rate-limit counters) — never the durability spine.
@@ -335,7 +335,7 @@ sequenceDiagram
   API->>PG: load next eligible job
   API->>RD: SET lease NX
   RD-->>API: UNAVAILABLE
-  API-->>W: 503 / retryable JOBINN-* (fail closed on lease)
+  API-->>W: 503 / retryable JOBORC-* (fail closed on lease)
   Note over API: Do not silently claim without lease fence in MVP
 ```
 
@@ -425,7 +425,7 @@ Storage is not a public API. Public surfaces ([`09-api-standards.md`](../01-engi
 | Worker claim/complete | Lease + Postgres transitions |
 | Admin retention (future) | Deletes rows + blobs |
 
-**SDK contract:** Callers always send payload bytes/JSON once; Jobinn chooses inline vs object. No customer “upload URL” required in MVP (simplifies DX for PC-01).
+**SDK contract:** Callers always send payload bytes/JSON once; JobOrc chooses inline vs object. No customer “upload URL” required in MVP (simplifies DX for PC-01).
 
 **Future:** Presigned upload for multi-MB payloads (Growth) — still behind `BlobStore` port.
 

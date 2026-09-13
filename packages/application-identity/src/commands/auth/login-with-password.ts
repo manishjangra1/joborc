@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   UserRepository,
   SessionRepository,
@@ -10,7 +10,7 @@ import {
   LoginRequestDto,
   LoginResponseDto,
   IDENTITY_EVENT_TYPES,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 import { createHash, randomBytes } from 'node:crypto';
 
 export class LoginWithPasswordCommand {
@@ -21,20 +21,20 @@ export class LoginWithPasswordCommand {
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
     private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
-  ) {}
+  ) { }
 
   async execute(dto: LoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
     const user = await this.userRepo.findActiveByEmail(dto.email);
     if (!user || !user.passwordHash || !dto.password) {
       const err = new Error('Invalid email or password');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-CREDENTIALS';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-CREDENTIALS';
       throw err;
     }
 
     const valid = await this.passwordHasher.verify(dto.password, user.passwordHash);
     if (!valid) {
       const err = new Error('Invalid email or password');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-CREDENTIALS';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-CREDENTIALS';
       throw err;
     }
 
@@ -57,12 +57,12 @@ export class LoginWithPasswordCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: user.id,
       datacontenttype: 'application/json',
       data: { userId: user.id, sessionId, email: user.email },
-      jobinn: {},
+      joborc: {},
     });
 
     return {

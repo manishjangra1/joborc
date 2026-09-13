@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-02` |
+| **Document ID** | `JOBORC-P10-02` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Engineer / QA Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBINN-P1-04`](../01-engineering/04-architecture-rules.md), [`JOBINN-P2-03`](../02-architecture/03-data-plane.md), Phase 0 **PC-07**, [`JOBINN-P4-00`](../04-backend/00-index.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBORC-P1-04`](../01-engineering/04-architecture-rules.md), [`JOBORC-P2-03`](../02-architecture/03-data-plane.md), Phase 0 **PC-07**, [`JOBORC-P4-00`](../04-backend/00-index.md) |
 | **Blocks** | Phase 12 domain test scaffolds; factory kit design |
 | **Rule** | **Documentation only.** Factory contracts and naming — no `*.test.ts` trees. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **domain and application unit testing** for Jobinn: what must be unit-tested without I/O, how factories build tenant-safe fixtures, how tests are named, and how determinism (FakeClock / SeededRng / injectable IDs) is enforced so retry, idempotency, and job lifecycle bugs cannot hide behind flaky wall-clock timing.
+This document freezes **domain and application unit testing** for JobOrc: what must be unit-tested without I/O, how factories build tenant-safe fixtures, how tests are named, and how determinism (FakeClock / SeededRng / injectable IDs) is enforced so retry, idempotency, and job lifecycle bugs cannot hide behind flaky wall-clock timing.
 
 Unit tests are the **base of the P1-11 pyramid** (60–70% of test count) and the primary instrument for meeting **domain ≥ 90% line / ≥ 85% branch** coverage. They protect the P0 MVP trust loop by proving lifecycle and retry rules *before* adapters and Playwright ever run.
 
@@ -407,7 +407,7 @@ Bad:
 // then: nextAttemptAt is t0 + backoff(seed)
 ```
 
-Describe **behavior**, not private method names alone (P1-11 §16.1). Align identifiers with [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md) for domain terms (`Job`, `Attempt`, `Queue` — not inventing `Task` as primary).
+Describe **behavior**, not private method names alone (P1-11 §16.1). Align identifiers with [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md) for domain terms (`Job`, `Attempt`, `Queue` — not inventing `Task` as primary).
 
 ### 16.2 Factory rules (deep)
 
@@ -523,7 +523,7 @@ This catalog is **necessary but not sufficient**; package CODEOWNERS expand with
 | `await delay(500)` in unit | Flake | `clock.advance` |
 | Reading `process.env` secretly | Hidden coupling | Explicit config object |
 | Shared module-level `let job` | Order dependence | Per-test factory |
-| Asserting on error `.message` English only | Brittle i18n | Stable `JOBINN-*` codes |
+| Asserting on error `.message` English only | Brittle i18n | Stable `JOBORC-*` codes |
 | Snapshot entire job aggregate | Noisy diffs | Field asserts + state helper |
 | Creating jobs without project id | PC-07 footgun | Required builder args |
 
@@ -602,7 +602,7 @@ Weekly shuffle failing → treat as flake root-cause within 48h.
 
 Prefer stable codes from P1-06:
 
-- `expect(error.code).toBe("JOBINN-CONFLICT-IDEMPOTENCY")`
+- `expect(error.code).toBe("JOBORC-CONFLICT-IDEMPOTENCY")`
 - Not `expect(error.message).toMatch(/idempotency/i)` alone
 
 SDK mapper units consume the same codes — shared vocabulary across pyramid layers.
@@ -629,7 +629,7 @@ Checklist excerpt:
 
 ### 27.1 Idempotency conflict
 
-An application receives two enqueue commands with the same `Idempotency-Key` but different body fingerprints. The domain unit constructs the first job via `JobFactory` and records the fingerprint in an in-memory idempotency map. The second call must raise `JOBINN-CONFLICT-IDEMPOTENCY` without creating a second aggregate. The test name: `Enqueue_withDuplicateIdempotencyKeyDifferentBody_conflicts`. No Postgres is opened. Clock is irrelevant; IdGenerator ensures stable ids for readability.
+An application receives two enqueue commands with the same `Idempotency-Key` but different body fingerprints. The domain unit constructs the first job via `JobFactory` and records the fingerprint in an in-memory idempotency map. The second call must raise `JOBORC-CONFLICT-IDEMPOTENCY` without creating a second aggregate. The test name: `Enqueue_withDuplicateIdempotencyKeyDifferentBody_conflicts`. No Postgres is opened. Clock is irrelevant; IdGenerator ensures stable ids for readability.
 
 ### 27.2 Lease expiry via FakeClock
 

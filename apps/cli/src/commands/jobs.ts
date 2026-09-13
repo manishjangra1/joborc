@@ -1,14 +1,14 @@
 /**
- * @jobinn/cli — Jobs Resource Commands (`jobs enqueue|list|get|cancel|replay` per JOBINN-P8-07 & PC-01)
+ * @joborc/cli — Jobs Resource Commands (`jobs enqueue|list|get|cancel|replay` per JOBORC-P8-07 & PC-01)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError } from '../errors/cli-error.js';
-import type { JobSummary } from '@jobinn/sdk';
+import type { JobSummary } from '@joborc/sdk';
 
 export const jobsCommand: CommandModule = {
   name: 'jobs',
-  description: 'Manage and enqueue Jobinn background jobs (North-star PC-01)',
+  description: 'Manage and enqueue JobOrc background jobs (North-star PC-01)',
   usage: 'jobs jobs <enqueue|list|get|cancel|replay> [args] [options]',
   examples: [
     'jobs jobs enqueue email.send --payload \'{"to":"user@example.com"}\'',
@@ -26,7 +26,7 @@ export const jobsCommand: CommandModule = {
     }
 
     if (!ctx.client) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     // 1. ENQUEUE (PC-01)

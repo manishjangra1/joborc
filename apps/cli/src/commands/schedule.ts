@@ -1,11 +1,11 @@
 /**
- * @jobinn/cli — Schedule Resource Commands (JOBINN-P8-10 / Feature-Flag Aware)
+ * @joborc/cli — Schedule Resource Commands (JOBORC-P8-10 / Feature-Flag Aware)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError, DeferredFeatureError } from '../errors/cli-error.js';
-import { JobinnNotFoundError, JobinnApiError } from '@jobinn/sdk';
-import type { Schedule } from '@jobinn/sdk';
+import { JobOrcNotFoundError, JobOrcApiError } from '@joborc/sdk';
+import type { Schedule } from '@joborc/sdk';
 
 export const scheduleCommand: CommandModule = {
   name: 'schedule',
@@ -24,12 +24,12 @@ export const scheduleCommand: CommandModule = {
     const subAction = positionals[0] || 'list';
 
     if (!ctx.client) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     const projectId = ctx.config.projectId;
     if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBINN_PROJECT_ID or pass --project-id.');
+      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
     }
 
     try {
@@ -150,11 +150,11 @@ export const scheduleCommand: CommandModule = {
 
       throw new ArgvError(`Unknown schedule subcommand "${subAction}". Valid: list, create, get, pause, resume, delete`);
     } catch (err: unknown) {
-      if (err instanceof JobinnNotFoundError && (err.message.includes('schedule') || err.message.includes('404'))) {
-        throw new DeferredFeatureError('Schedule feature is not enabled on this Jobinn deployment.');
+      if (err instanceof JobOrcNotFoundError && (err.message.includes('schedule') || err.message.includes('404'))) {
+        throw new DeferredFeatureError('Schedule feature is not enabled on this JobOrc deployment.');
       }
-      if (err instanceof JobinnApiError && (err.status === 501 || err.status === 404)) {
-        throw new DeferredFeatureError('Schedule feature is not enabled on this Jobinn deployment.');
+      if (err instanceof JobOrcApiError && (err.status === 501 || err.status === 404)) {
+        throw new DeferredFeatureError('Schedule feature is not enabled on this JobOrc deployment.');
       }
       throw err;
     }

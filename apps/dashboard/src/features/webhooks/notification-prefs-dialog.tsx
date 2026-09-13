@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { NotificationPreferences } from './types';

@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: jobinn
+  name: joborc
   labels:
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted

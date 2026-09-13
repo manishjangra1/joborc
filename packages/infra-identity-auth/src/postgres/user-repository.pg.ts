@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { UserRepository, UserRecord, CreateUserInput } from '@jobinn/application-identity';
+import { UserRepository, UserRecord, CreateUserInput } from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for UserRepository
@@ -9,13 +9,13 @@ import { UserRepository, UserRecord, CreateUserInput } from '@jobinn/application
  * - Soft-delete filtering (deleted_at IS NULL)
  */
 export class PostgresUserRepository implements UserRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(input: CreateUserInput): Promise<UserRecord> {
     const existing = await this.findActiveByEmail(input.email);
     if (existing) {
       const err = new Error(`User with email ${input.email} already exists`);
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-EMAIL-TAKEN';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-EMAIL-TAKEN';
       throw err;
     }
 
@@ -98,7 +98,7 @@ export class InMemoryUserRepository implements UserRepository {
     for (const u of this.users.values()) {
       if (u.deletedAt === null && u.email.toLowerCase() === emailLower) {
         const err = new Error(`User with email ${input.email} already exists`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-EMAIL-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-EMAIL-TAKEN';
         throw err;
       }
     }

@@ -1,13 +1,13 @@
-# Data Plane Architecture — Jobinn
+# Data Plane Architecture — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-03` |
+| **Document ID** | `JOBORC-P2-03` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft complete — awaiting architecture review greens |
 | **Owner** | Principal Software Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`02-control-plane.md`](./02-control-plane.md), Phase 0 **PC-01, PC-02, PC-05, PC-07**, `JOBINN-P1-04` Jobs/Queues/Workers |
+| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`02-control-plane.md`](./02-control-plane.md), Phase 0 **PC-01, PC-02, PC-05, PC-07**, `JOBORC-P1-04` Jobs/Queues/Workers |
 | **Blocks** | Queue/scheduler/worker deep docs (P2-06…08); Phase 3 jobs stores; Phase 4 data APIs |
 | **Quality bar** | Temporal task-queue rigor · Cloudflare durable execution empathy · Stripe API reliability · Supabase realtime pragmatism |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **data plane**: the hot path that makes `await jobs.enqueue(...)` (PC-01) trustworthy — queueing, lease/visibility, worker execution, scheduler tick, retry engine, dead-letter queue (DLQ), rate limits, isolation from the control plane, and backpressure.
+This document specifies JobOrc’s **data plane**: the hot path that makes `await jobs.enqueue(...)` (PC-01) trustworthy — queueing, lease/visibility, worker execution, scheduler tick, retry engine, dead-letter queue (DLQ), rate limits, isolation from the control plane, and backpressure.
 
 The data plane answers: **Is the job durable? Who may execute it now? What happens on failure?** It consumes control-plane decisions only through **ports/events**, never by sharing mutable control tables.
 
@@ -253,7 +253,7 @@ Worker → BRPOP/claim script on Redis ready
 | Point | Signal | Response |
 |-------|--------|----------|
 | Edge/gateway | Global RPS | 429 |
-| Enqueue API | Per-project Redis tokens | 429 `JOBINN-RATE-*` |
+| Enqueue API | Per-project Redis tokens | 429 `JOBORC-RATE-*` |
 | Postgres | Pool saturation | 503 + Retry-After |
 | Redis | Memory high | Shed new signals; alert; slow enqueue |
 | Worker | Concurrency full | Stop claiming; natural backlog |
@@ -412,7 +412,7 @@ type RetryDecision =
 | `POST .../jobs/{id}/cancel` | If MVP cost allows |
 | Worker protocol | claim/heartbeat/complete/fail — versioned; may be HTTP internal or SDK worker runtime |
 
-OpenAPI SoT; errors `JOBINN-*`; cursor pagination (`JOBINN-P1-09`).
+OpenAPI SoT; errors `JOBORC-*`; cursor pagination (`JOBORC-P1-09`).
 
 ---
 
@@ -555,7 +555,7 @@ Delayed retries can use Redis ZSET + tick **or** Redis key TTL. Decision detail 
 
 ### 21.6 Backpressure ethics
 
-When shedding load, prefer explicit `429/503` with `Retry-After` and rate-limit headers (`JOBINN-P1-09`) over dropping accepted work. Never ACK enqueue without durability.
+When shedding load, prefer explicit `429/503` with `Retry-After` and rate-limit headers (`JOBORC-P1-09`) over dropping accepted work. Never ACK enqueue without durability.
 
 ---
 
@@ -640,7 +640,7 @@ Architecture requires **authenticated** claim; anonymous workers forbidden.
 | `queue.ready.depth` | Backlog SLO |
 | `outbox.lag_seconds` | Dispatch health |
 
-These feed Phase 0 success metrics instrumentation (`JOBINN-P0-14`) without inventing a second vocabulary.
+These feed Phase 0 success metrics instrumentation (`JOBORC-P0-14`) without inventing a second vocabulary.
 
 ---
 
@@ -702,7 +702,7 @@ claim(queueRef, workerRef, visibilityMs):
     return ClaimedJob
 
 heartbeat(leaseId, extendMs):
-  if lease missing or not owner → error JOBINN-WORKER-LEASE
+  if lease missing or not owner → error JOBORC-WORKER-LEASE
   else deadline = now+extendMs
 
 complete(leaseId):
@@ -736,7 +736,7 @@ This is the Temporal/SQS honesty model.
 
 Config: `enqueue_rpm`, `burst`, `max_in_flight`. All DI/config; domain receives `RateLimitDecision`.
 
-Deny code: `JOBINN-RATE-PROJECT` vs `JOBINN-RATE-ORG` distinct for DX.
+Deny code: `JOBORC-RATE-PROJECT` vs `JOBORC-RATE-ORG` distinct for DX.
 
 ---
 
@@ -753,4 +753,4 @@ Even if cron product is deferred, **retry wakeups** need ticks:
 
 Ticks are **roles** inside `apps/worker`, not necessarily separate deployables MVP.
 
-**End of JOBINN-P2-03**
+**End of JOBORC-P2-03**

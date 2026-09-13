@@ -7,15 +7,15 @@ import {
   WorkerLeaseInvalidError,
   WorkerLeaseFenceError,
   WorkerInvalidRequestError,
-} from '@jobinn/domain-workers';
+} from '@joborc/domain-workers';
 import {
   FakeJobRepository,
   FakeQueueRepository,
   FakeAttemptRepository,
   FakeDeadLetterRepository,
   FakeUnitOfWorkFactory,
-} from '@jobinn/application-jobs';
-import { InMemoryRedisQueuePort } from '@jobinn/infra-jobs-redis';
+} from '@joborc/application-jobs';
+import { InMemoryRedisQueuePort } from '@joborc/infra-jobs-redis';
 import {
   ClaimJobsUseCase,
   HeartbeatUseCase,
@@ -49,7 +49,7 @@ class TestIdGenerator {
 }
 
 describe('Worker Runtime — Domain and Application Tests', () => {
-  const LEASE_SECRET = 'super-secure-jobinn-lease-secret-key-12345';
+  const LEASE_SECRET = 'super-secure-joborc-lease-secret-key-12345';
   const DELIVERY_SECRET = 'delivery-secret-key-67890';
   const ORG_ID = '018f0000-0000-7000-8000-000000000001';
   const PROJECT_ID = '018f0000-0000-7000-8000-000000000002';
@@ -534,8 +534,8 @@ describe('Worker Runtime — Domain and Application Tests', () => {
 
       // 1. Successful 200 delivery -> completed
       httpClient.setHandler(async (req) => {
-        assert.ok(req.headers['X-Jobinn-Signature']);
-        assert.ok(req.headers['X-Jobinn-Timestamp']);
+        assert.ok(req.headers['X-JobOrc-Signature']);
+        assert.ok(req.headers['X-JobOrc-Timestamp']);
         return {
           statusCode: 200,
           headers: {},

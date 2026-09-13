@@ -1,8 +1,8 @@
-# Secrets Service — Jobinn Control Plane
+# Secrets Service — JobOrc Control Plane
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-SECRETS` |
+| **Document ID** | `JOBORC-P4-SECRETS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Spec complete — awaiting Staff Backend + Security review |
 | **Owner** | Staff Backend Engineer (Platform Security / Workers) |
@@ -18,9 +18,9 @@
 
 ## 1. Purpose
 
-The Secrets service specifies how Jobinn stores, retrieves, rotates, and **injects** sensitive values for workers and platform integrations — with a hard rule: **never log plaintext secrets**, never place them in job payloads by platform default, and never treat Redis as SoR for secret material.
+The Secrets service specifies how JobOrc stores, retrieves, rotates, and **injects** sensitive values for workers and platform integrations — with a hard rule: **never log plaintext secrets**, never place them in job payloads by platform default, and never treat Redis as SoR for secret material.
 
-This document freezes **MVP vs deferred** scope. Phase 3 identity schema (`JOBINN-P3-03`) deliberately does **not** include a customer secrets vault table; MVP therefore uses **platform secret manager (KMS-backed)** for Jobinn’s own credentials and a **thin, deferred-ready** customer secret metadata design for Growth. Worker injection ports are specified so worker-runtime (`JOBINN-P2-08`) does not invent ad-hoc env copying.
+This document freezes **MVP vs deferred** scope. Phase 3 identity schema (`JOBORC-P3-03`) deliberately does **not** include a customer secrets vault table; MVP therefore uses **platform secret manager (KMS-backed)** for JobOrc’s own credentials and a **thin, deferred-ready** customer secret metadata design for Growth. Worker injection ports are specified so worker-runtime (`JOBORC-P2-08`) does not invent ad-hoc env copying.
 
 API keys are **not** Secrets — they are hashed one-way credentials (`../api-keys/`). Secrets are **reversible under KMS** for injection (third-party API tokens, webhook signing secrets, DB passwords customers want in worker env).
 
@@ -43,7 +43,7 @@ API keys are **not** Secrets — they are hashed one-way credentials (`../api-ke
 - Full customer secrets dashboard CRUD GA.
 - BYOK / CMK per tenant (Enterprise).
 - Automatic DLP scanning of job payloads (P1-10 future).
-- Storing Jobinn API key plaintext (forbidden).
+- Storing JobOrc API key plaintext (forbidden).
 
 ---
 
@@ -164,7 +164,7 @@ Ciphertext + encrypted DEK stored in DB; plaintext only in memory during resolve
 | B. Store SecretRefs on job/worker config; resolve at execution | Safer | Resolver dependency | **Select** |
 | C. Customer embeds secrets in their worker process env only | Safest MVP | No platform injection | **Select co-equal for pull workers MVP** |
 
-**MVP pull workers:** customers configure secrets in their own runtime; Jobinn does not inject. **MVP HTTP delivery / managed runners (when exist):** resolve SecretRefs server-side for signing headers only (webhook secret). **Deferred:** named env injection map on worker definition.
+**MVP pull workers:** customers configure secrets in their own runtime; JobOrc does not inject. **MVP HTTP delivery / managed runners (when exist):** resolve SecretRefs server-side for signing headers only (webhook secret). **Deferred:** named env injection map on worker definition.
 
 ### 5.5 Decision: Webhook signing secrets (ADR-SEC-004)
 
@@ -342,7 +342,7 @@ sequenceDiagram
   participant U as User
   participant API
   U->>API: POST /v1/projects/{id}/secrets
-  API-->>U: 501 JOBINN-SECRETS-DISABLED
+  API-->>U: 501 JOBORC-SECRETS-DISABLED
 ```
 
 ---
@@ -428,14 +428,14 @@ interface PlatformSecretProvider {
 }
 ```
 
-Extend RBAC skeleton (`JOBINN-P1-10`) when vault ships:
+Extend RBAC skeleton (`JOBORC-P1-10`) when vault ships:
 
 | Permission | Meaning |
 |------------|---------|
 | `secrets:manage` | Create/rotate/delete customer secrets |
 | `secrets:read` | List metadata (not values) |
 
-Errors: `JOBINN-SECRETS-DISABLED` (501), `JOBINN-SECRETS-NOT-FOUND` (404), `JOBINN-SECRETS-RESOLVE-FAILED` (500/503), `JOBINN-AUTH-FORBIDDEN`.
+Errors: `JOBORC-SECRETS-DISABLED` (501), `JOBORC-SECRETS-NOT-FOUND` (404), `JOBORC-SECRETS-RESOLVE-FAILED` (500/503), `JOBORC-AUTH-FORBIDDEN`.
 
 ---
 
@@ -567,7 +567,7 @@ Worker credentials (`workers:run` API keys) must not call Secrets decrypt HTTP A
 
 ---
 
-**End of JOBINN-P4-SECRETS**
+**End of JOBORC-P4-SECRETS**
 
 
 ---
@@ -615,7 +615,7 @@ MVP posture supports SOC2 path: secret manager for platform credentials, no secr
 | KMS unavailable | Resolve fails; worker attempt fails retryable |
 | Ciphertext corrupt | Fail closed; alert |
 | Ref missing optional | Skip env key |
-| Ref missing required | Fail attempt with `JOBINN-SECRETS-RESOLVE-FAILED` |
+| Ref missing required | Fail attempt with `JOBORC-SECRETS-RESOLVE-FAILED` |
 | Flag disabled CRUD | 501 |
 
 ---
@@ -630,11 +630,11 @@ Returning 501 only after auth prevents unauthenticated scanners from mapping fea
 
 | Concern | Doc |
 |---------|-----|
-| Deploy secrets | `JOBINN-P2-14` |
-| Worker runtime | `JOBINN-P2-08` |
-| Security secrets rules | `JOBINN-P1-10` §11.1 |
-| Tenancy | `JOBINN-P3-01`, **PC-07** |
-| No P3 vault table | `JOBINN-P3-03` |
+| Deploy secrets | `JOBORC-P2-14` |
+| Worker runtime | `JOBORC-P2-08` |
+| Security secrets rules | `JOBORC-P1-10` §11.1 |
+| Tenancy | `JOBORC-P3-01`, **PC-07** |
+| No P3 vault table | `JOBORC-P3-03` |
 | API keys ≠ secrets | `../api-keys/` |
 
 
@@ -643,12 +643,12 @@ Returning 501 only after auth prevents unauthenticated scanners from mapping fea
 
 ## 31. Worked example — MVP without customer vault
 
-A customer runs Jobinn pull workers on their VMs:
+A customer runs JobOrc pull workers on their VMs:
 
 1. They store `STRIPE_API_KEY` in their own process supervisor / Kubernetes secrets.
-2. Jobinn never sees that value.
-3. Jobinn platform still loads its own `API_KEY_PEPPER` from AWS Secrets Manager via ESO.
-4. Outbound webhook signing secret for Jobinn→customer HTTP delivery is KMS-encrypted in notifications config (show-once), resolved by SecretResolver purpose `webhook_sign`.
+2. JobOrc never sees that value.
+3. JobOrc platform still loads its own `API_KEY_PEPPER` from AWS Secrets Manager via ESO.
+4. Outbound webhook signing secret for JobOrc→customer HTTP delivery is KMS-encrypted in notifications config (show-once), resolved by SecretResolver purpose `webhook_sign`.
 
 This satisfies secure platform operation without shipping a customer vault in MVP.
 
@@ -686,7 +686,7 @@ Log only SecretRef and secret_id. Metrics: `secret_resolve_total{result,purpose}
 
 ## 35. Comparison to Supabase / Vault products
 
-Supabase vault and HashiCorp Vault are full products. Jobinn MVP intentionally does not compete; it specifies ports so Growth can integrate or embed envelope vault without rewriting workers. Enterprise BYOK mirrors AWS CMK patterns.
+Supabase vault and HashiCorp Vault are full products. JobOrc MVP intentionally does not compete; it specifies ports so Growth can integrate or embed envelope vault without rewriting workers. Enterprise BYOK mirrors AWS CMK patterns.
 
 ---
 
@@ -746,30 +746,30 @@ Documentation merged; stub routes live; platform secrets not in git; redaction C
 
 ### Note 1: MVP defer
 
-Regarding **MVP defer**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **MVP defer**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 2: KMS envelope
 
-Regarding **KMS envelope**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **KMS envelope**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 3: injection
 
-Regarding **injection**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Cross-service contracts require explicit versioning; additive fields are preferred over renames; consumers must ignore unknown fields to preserve forward compatibility across rolling deploys. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **injection**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Cross-service contracts require explicit versioning; additive fields are preferred over renames; consumers must ignore unknown fields to preserve forward compatibility across rolling deploys. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 4: never-log
 
-Regarding **never-log**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Tenant isolation under PC-07 is non-negotiable: every repository method that touches tenant-owned rows accepts verified scope from AuthZ, never trusts client-supplied organization or project identifiers alone. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **never-log**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Tenant isolation under PC-07 is non-negotiable: every repository method that touches tenant-owned rows accepts verified scope from AuthZ, never trusts client-supplied organization or project identifiers alone. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 5: SecretRef
 
-Regarding **SecretRef**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Security regressions are release blockers; automated tests for redaction, revoke fail-closed behavior, and cross-tenant denial must stay green in CI before control-plane features are marked GA. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **SecretRef**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Security regressions are release blockers; automated tests for redaction, revoke fail-closed behavior, and cross-tenant denial must stay green in CI before control-plane features are marked GA. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 6: PC-07
 
-Regarding **PC-07**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Performance budgets inherited from Phase 2 control-plane NFRs apply: authentication verify paths stay off the critical enqueue path except for API key verification, which must remain cache-friendly. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **PC-07**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Performance budgets inherited from Phase 2 control-plane NFRs apply: authentication verify paths stay off the critical enqueue path except for API key verification, which must remain cache-friendly. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 7: stubs
 
-Regarding **stubs**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Operational runbooks should describe revoke, rotation, and incident response steps without embedding live secrets into tickets, screenshots, or chat logs. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **stubs**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Operational runbooks should describe revoke, rotation, and incident response steps without embedding live secrets into tickets, screenshots, or chat logs. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 

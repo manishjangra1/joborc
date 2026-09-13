@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
+import { createJobOrc } from '../../client.js';
 import { RateLimitError, ConflictError } from '../../errors/types.js';
 
 describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
@@ -18,7 +18,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
 
       if (attempt === 1) {
         return new Response(
-          JSON.stringify({ code: 'JOBINN-SERVICE-UNAVAILABLE', status: 503, detail: 'Queue temporary down' }),
+          JSON.stringify({ code: 'JOBORC-SERVICE-UNAVAILABLE', status: 503, detail: 'Queue temporary down' }),
           { status: 503, headers: { 'content-type': 'application/problem+json' } }
         );
       }
@@ -36,7 +36,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -56,7 +56,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
     const mockFetch = (async () => {
       return new Response(
         JSON.stringify({
-          code: 'JOBINN-RATE_LIMIT-PROJECT',
+          code: 'JOBORC-RATE_LIMIT-PROJECT',
           status: 429,
           detail: 'Too many requests',
         }),
@@ -67,7 +67,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -88,7 +88,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
       callCount++;
       return new Response(
         JSON.stringify({
-          code: 'JOBINN-CONFLICT-IDEMPOTENCY_FINGERPRINT',
+          code: 'JOBORC-CONFLICT-IDEMPOTENCY_FINGERPRINT',
           status: 409,
           detail: 'Payload does not match original idempotency key payload',
         }),
@@ -96,7 +96,7 @@ describe('Jobs Integration & Transport Retries (P7-05 / P7-09)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',

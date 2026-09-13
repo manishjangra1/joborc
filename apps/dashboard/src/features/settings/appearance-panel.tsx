@@ -20,34 +20,34 @@ export function AppearancePanel() {
 
   React.useEffect(() => {
     setMounted(true);
-    const storedLineNumbers = localStorage.getItem('jobinn_pref_line_numbers');
+    const storedLineNumbers = localStorage.getItem('joborc_pref_line_numbers');
     if (storedLineNumbers !== null) setLineNumbers(storedLineNumbers === 'true');
 
-    const storedDensity = localStorage.getItem('jobinn_pref_compact_density');
+    const storedDensity = localStorage.getItem('joborc_pref_compact_density');
     if (storedDensity !== null) setCompactDensity(storedDensity === 'true');
 
-    const storedContrast = localStorage.getItem('jobinn_pref_high_contrast');
+    const storedContrast = localStorage.getItem('joborc_pref_high_contrast');
     if (storedContrast !== null) setHighContrast(storedContrast === 'true');
   }, []);
 
   const handleToggleLineNumbers = () => {
     const next = !lineNumbers;
     setLineNumbers(next);
-    localStorage.setItem('jobinn_pref_line_numbers', String(next));
+    localStorage.setItem('joborc_pref_line_numbers', String(next));
     showFeedback('Code viewer preferences updated');
   };
 
   const handleToggleDensity = () => {
     const next = !compactDensity;
     setCompactDensity(next);
-    localStorage.setItem('jobinn_pref_compact_density', String(next));
+    localStorage.setItem('joborc_pref_compact_density', String(next));
     showFeedback('Table density preferences updated');
   };
 
   const handleToggleContrast = () => {
     const next = !highContrast;
     setHighContrast(next);
-    localStorage.setItem('jobinn_pref_high_contrast', String(next));
+    localStorage.setItem('joborc_pref_high_contrast', String(next));
     showFeedback('Border contrast preferences updated');
   };
 
@@ -70,7 +70,7 @@ export function AppearancePanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Palette className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -104,7 +104,7 @@ export function AppearancePanel() {
                     type="button"
                     onClick={() => setTheme(option.value)}
                     className={cn(
-                      'group relative flex flex-col items-start gap-3 rounded-[var(--jobinn-radius-sm)] border p-3.5 text-left transition-all',
+                      'group relative flex flex-col items-start gap-3 rounded-[var(--joborc-radius-sm)] border p-3.5 text-left transition-all',
                       isSelected
                         ? 'border-brand/60 bg-surface-elevated shadow-sm ring-1 ring-brand/30'
                         : 'border-border bg-surface hover:border-border-hover hover:bg-surface-elevated/40'
@@ -117,8 +117,8 @@ export function AppearancePanel() {
                         option.value === 'dark'
                           ? 'bg-zinc-950 border-zinc-800'
                           : option.value === 'light'
-                          ? 'bg-zinc-100 border-zinc-300'
-                          : 'bg-gradient-to-r from-zinc-950 to-zinc-100 border-zinc-700'
+                            ? 'bg-zinc-100 border-zinc-300'
+                            : 'bg-gradient-to-r from-zinc-950 to-zinc-100 border-zinc-700'
                       )}
                     >
                       <div className="flex items-center gap-1">
@@ -160,7 +160,7 @@ export function AppearancePanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Sliders className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -176,7 +176,7 @@ export function AppearancePanel() {
 
         <CardContent className="p-4 sm:p-5 space-y-4">
           {prefFeedback ? (
-            <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
+            <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{prefFeedback}</span>
             </div>

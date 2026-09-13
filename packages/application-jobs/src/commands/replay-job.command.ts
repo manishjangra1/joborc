@@ -1,17 +1,17 @@
 /**
- * @jobinn/application-jobs — ReplayJob Use Case
+ * @joborc/application-jobs — ReplayJob Use Case
  * Strictly per /docs/04-backend/queue-service/README.md §26.6 and /docs/04-backend/queue-service/api.md §12.8
  */
 
 import {
   Job,
   JobNotFoundError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobDto,
   JOB_EVENT_TYPES,
   JobReplayedEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { DeadLetterRepository } from '../ports/dead-letter-repository.port.js';
@@ -35,7 +35,7 @@ export class ReplayJobUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: ReplayJobInput): Promise<JobDto> {
     const tenant: TenantRef = {
@@ -90,7 +90,7 @@ export class ReplayJobUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_REPLAYED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: now.toISOString(),
         subject: updated.id,
         datacontenttype: 'application/json',
@@ -100,7 +100,7 @@ export class ReplayJobUseCase {
           resetAttempts: input.resetAttempts ?? false,
           runAt: updated.runAt.toISOString(),
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },

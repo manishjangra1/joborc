@@ -1,11 +1,11 @@
 /**
- * @jobinn/application-jobs — GetJob Query
+ * @joborc/application-jobs — GetJob Query
  * Strictly per /docs/04-backend/queue-service/api.md §12.6
  */
 
-import { JobNotFoundError } from '@jobinn/domain-jobs';
-import { JobDto } from '@jobinn/contracts-jobs';
-import { BlobStorePort } from '@jobinn/domain-storage';
+import { JobNotFoundError } from '@joborc/domain-jobs';
+import { JobDto } from '@joborc/contracts-jobs';
+import { BlobStorePort } from '@joborc/domain-storage';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 
@@ -20,7 +20,7 @@ export class GetJobQuery {
     private jobRepo: JobRepository,
     private queueRepo: QueueRepository,
     private blobStore?: BlobStorePort
-  ) {}
+  ) { }
 
   async execute(input: GetJobInput): Promise<JobDto> {
     const tenant: TenantRef = {

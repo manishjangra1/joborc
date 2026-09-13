@@ -1,13 +1,13 @@
 /**
- * @jobinn/cli — Config Resolver (JOBINN-P8-01 ADR-P8-CFG & ADR-P8-BASE)
+ * @joborc/cli — Config Resolver (JOBORC-P8-01 ADR-P8-CFG & ADR-P8-BASE)
  * Precedence: Flags > Env > Project File > User Profile > Built-in Defaults
  */
 import { CredentialsStore, GlobalFlags, OutputMode, ResolvedConfig } from '../types/index.js';
 import { readProjectConfig, readUserConfig } from './profiles.js';
 import { shouldUseColor } from '../ui/themes.js';
 
-export const DEFAULT_BASE_URL = 'https://api.jobinn.dev';
-export const DEFAULT_DASHBOARD_URL = 'https://dashboard.jobinn.dev';
+export const DEFAULT_BASE_URL = 'https://api.joborc.dev';
+export const DEFAULT_DASHBOARD_URL = 'https://dashboard.joborc.dev';
 
 export interface ResolveConfigOptions {
   flags?: GlobalFlags;
@@ -25,7 +25,7 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   const userConfig = readUserConfig();
   const profileName =
     flags.profile ??
-    env.JOBINN_PROFILE ??
+    env.JOBORC_PROFILE ??
     userConfig.currentProfile ??
     'default';
 
@@ -39,8 +39,8 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   if (flags.baseUrl) {
     baseUrl = flags.baseUrl;
     baseUrlSource = 'flag';
-  } else if (env.JOBINN_BASE_URL) {
-    baseUrl = env.JOBINN_BASE_URL;
+  } else if (env.JOBORC_BASE_URL) {
+    baseUrl = env.JOBORC_BASE_URL;
     baseUrlSource = 'env';
   } else if (projectConfig?.baseUrl) {
     baseUrl = projectConfig.baseUrl;
@@ -57,8 +57,8 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   if (flags.project) {
     projectId = flags.project;
     projectIdSource = 'flag';
-  } else if (env.JOBINN_PROJECT_ID) {
-    projectId = env.JOBINN_PROJECT_ID;
+  } else if (env.JOBORC_PROJECT_ID) {
+    projectId = env.JOBORC_PROJECT_ID;
     projectIdSource = 'env';
   } else if (projectConfig?.projectId) {
     projectId = projectConfig.projectId;
@@ -75,8 +75,8 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   if (flags.org) {
     orgId = flags.org;
     orgIdSource = 'flag';
-  } else if (env.JOBINN_ORG_ID) {
-    orgId = env.JOBINN_ORG_ID;
+  } else if (env.JOBORC_ORG_ID) {
+    orgId = env.JOBORC_ORG_ID;
     orgIdSource = 'env';
   } else if (projectConfig?.orgId) {
     orgId = projectConfig.orgId;
@@ -94,8 +94,8 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   if (flags.apiKey) {
     apiKey = flags.apiKey;
     apiKeySource = 'flag';
-  } else if (env.JOBINN_API_KEY) {
-    apiKey = env.JOBINN_API_KEY;
+  } else if (env.JOBORC_API_KEY) {
+    apiKey = env.JOBORC_API_KEY;
     apiKeySource = 'env';
   } else if (options.credentialsStore) {
     const creds = await options.credentialsStore.get(profileName);
@@ -114,7 +114,7 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
   let output: OutputMode = 'table';
   if (flags.quiet) {
     output = 'quiet';
-  } else if (flags.json || env.JOBINN_OUTPUT === 'json') {
+  } else if (flags.json || env.JOBORC_OUTPUT === 'json') {
     output = 'json';
   } else if (flags.output) {
     output = flags.output;

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-00` |
+| **Document ID** | `JOBORC-P0-00` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | **Ready for Phase 1** — authorized 2026-09-09 |
 | **Owner** | Product + Principal Architect |
@@ -15,11 +15,11 @@
 
 ## 1. Purpose
 
-Phase 0 establishes the **product truth** for Jobinn before any engineering standard, system architecture, schema, service, SDK, or implementation prompt is written.
+Phase 0 establishes the **product truth** for JobOrc before any engineering standard, system architecture, schema, service, SDK, or implementation prompt is written.
 
 This phase answers:
 
-1. **What** Jobinn is (and is not)
+1. **What** JobOrc is (and is not)
 2. **Who** it is for (and who it is not for)
 3. **Why** it must exist now (problem, cost of status quo, category timing)
 4. **How** it wins (positioning, value, differentiation, proof)
@@ -34,9 +34,9 @@ Without Phase 0, Phase 2 architects will invent product semantics; Phase 7 SDK a
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | G0-1 | Lock a durable north star and product principles | Every later doc can cite one vision document without reinterpretation |
-| G0-2 | Frame the problem space with enough depth that “queue vs durable execution platform” is unambiguous | Problem doc maps DIY / cloud / ops failure modes to Jobinn capabilities |
+| G0-2 | Frame the problem space with enough depth that “queue vs durable execution platform” is unambiguous | Problem doc maps DIY / cloud / ops failure modes to JobOrc capabilities |
 | G0-3 | Define personas with JTBD, buying triggers, and anti-personas | GTM, pricing, dashboard IA, and SDK docs inherit the same actors |
-| G0-4 | Position Jobinn in a defensible category | Messaging does not collapse into “another BullMQ cloud” |
+| G0-4 | Position JobOrc in a defensible category | Messaging does not collapse into “another BullMQ cloud” |
 | G0-5 | Make value claims falsifiable | Each value prop has proof requirements and ROI model inputs |
 | G0-6 | Produce exit criteria that gate Phase 1 | Phase 1 cannot start until checklist is green |
 
@@ -105,8 +105,8 @@ Phase 0 produces **product and system-view documentation only**. No application 
 | NFR-P0-01 | Depth | Senior PM/architect; not executive summary |
 | NFR-P0-02 | Length / density | ~3,000–6,000+ words or equivalent tables/diagrams per major doc |
 | NFR-P0-03 | Comparables | Explicitly reference quality bar of Vercel/Stripe/Supabase/Trigger.dev/Inngest |
-| NFR-P0-04 | Consistency | Product name always **Jobinn**; DX metaphor always `await jobs.enqueue(...)` |
-| NFR-P0-05 | Traceability | Claims tagged so Phase 2+ can cite `JOBINN-P0-*` IDs |
+| NFR-P0-04 | Consistency | Product name always **JobOrc**; DX metaphor always `await jobs.enqueue(...)` |
+| NFR-P0-05 | Traceability | Claims tagged so Phase 2+ can cite `JOBORC-P0-*` IDs |
 
 ---
 
@@ -159,7 +159,7 @@ flowchart TB
 | B. Thin one-pager vision only | Fast alignment theater | Insufficient for implementers | Reject |
 | C. Full Phase 0 pack before standards | Slow start; high clarity | Upfront cost | **Select** |
 
-**Rationale:** Jobinn’s category (managed durable background work with consumer DX) fails when product semantics are vague. Stripe’s API docs and Trigger.dev/Inngest’s “jobs as code” narratives only work because product intent precedes surface design. We accept slower Phase 0 in exchange for zero improvisation later.
+**Rationale:** JobOrc’s category (managed durable background work with consumer DX) fails when product semantics are vague. Stripe’s API docs and Trigger.dev/Inngest’s “jobs as code” narratives only work because product intent precedes surface design. We accept slower Phase 0 in exchange for zero improvisation later.
 
 ---
 
@@ -181,7 +181,7 @@ sequenceDiagram
   Impl-->>PM: Product claim validation via Testing docs
 ```
 
-**Invariant:** No Phase 2+ document may redefine “what a job is,” “who the buyer is,” or “what Jobinn competes with” without an RFC that updates Phase 0 first.
+**Invariant:** No Phase 2+ document may redefine “what a job is,” “who the buyer is,” or “what JobOrc competes with” without an RFC that updates Phase 0 first.
 
 ---
 
@@ -198,7 +198,7 @@ Read strictly in this order for first-pass onboarding. Skimming out of order cre
 | 4 | [`03-customer-personas.md`](./03-customer-personas.md) | Actors for all later UX/GTM | 45–60 min |
 | 5 | [`04-product-positioning.md`](./04-product-positioning.md) | Competitive & message frame | 40–50 min |
 | 6 | [`05-value-proposition.md`](./05-value-proposition.md) | Monetizable value + proof | 40–50 min |
-| 7 | [`06-business-model.md`](./06-business-model.md) | How Jobinn captures value | 45–60 min |
+| 7 | [`06-business-model.md`](./06-business-model.md) | How JobOrc captures value | 45–60 min |
 | 8 | [`07-pricing-strategy.md`](./07-pricing-strategy.md) | Packaging & metering | 45–60 min |
 | 9 | [`08-competitor-analysis.md`](./08-competitor-analysis.md) | Field reality & threats | 60–75 min |
 | 10 | [`09-feature-matrix.md`](./09-feature-matrix.md) | Capability inventory | 60–75 min |
@@ -226,19 +226,19 @@ Read strictly in this order for first-pass onboarding. Skimming out of order cre
 | # | Document | Status | Primary question answered |
 |---|----------|--------|---------------------------|
 | 00 | [Index](./00-index.md) | Draft complete | How do we navigate and exit Phase 0? |
-| 01 | [Product Vision](./01-product-vision.md) | Draft complete | What is Jobinn over 10 years? |
+| 01 | [Product Vision](./01-product-vision.md) | Draft complete | What is JobOrc over 10 years? |
 | 02 | [Problem Statement](./02-problem-statement.md) | Draft complete | What broken reality are we fixing? |
-| 03 | [Customer Personas](./03-customer-personas.md) | Draft complete | Who succeeds with Jobinn? |
+| 03 | [Customer Personas](./03-customer-personas.md) | Draft complete | Who succeeds with JobOrc? |
 | 04 | [Product Positioning](./04-product-positioning.md) | Draft complete | How do we win the category narrative? |
 | 05 | [Value Proposition](./05-value-proposition.md) | Draft complete | Why does a buyer pay? |
-| 06 | [Business Model](./06-business-model.md) | Draft complete | How does Jobinn make money sustainably? |
+| 06 | [Business Model](./06-business-model.md) | Draft complete | How does JobOrc make money sustainably? |
 | 07 | [Pricing Strategy](./07-pricing-strategy.md) | Draft complete | What do we meter and package? |
 | 08 | [Competitor Analysis](./08-competitor-analysis.md) | Draft complete | Who else owns the mindshare? |
 | 09 | [Feature Matrix](./09-feature-matrix.md) | Draft complete | What capabilities exist at which tier? |
 | 10 | [MVP Scope](./10-mvp-scope.md) | Draft complete | What ships first — and what does not? |
 | 11 | [Enterprise Scope](./11-enterprise-scope.md) | Draft complete | What does trust & procurement require? |
 | 12 | [Product Roadmap](./12-product-roadmap.md) | Draft complete | In what order do we deliver? |
-| 13 | [Risks](./13-risks.md) | Draft complete | What can kill or derail Jobinn? |
+| 13 | [Risks](./13-risks.md) | Draft complete | What can kill or derail JobOrc? |
 | 14 | [Success Metrics](./14-success-metrics.md) | Draft complete | How do we measure product success? |
 
 ---
@@ -298,7 +298,7 @@ Phase 0 does **not** set numeric SLOs (those belong in architecture/SRE docs). I
 | Claim → proof gap analysis | Value props have measurable tests in Phase 10 | Before Phase 10 authoring |
 | External peer review (optional advisors) | Category language is crisp | Gate review |
 
-Phase 0 is “tested” when a senior outsider can explain Jobinn’s difference from BullMQ-on-Redis and from Trigger.dev in under two minutes **using only these docs**.
+Phase 0 is “tested” when a senior outsider can explain JobOrc’s difference from BullMQ-on-Redis and from Trigger.dev in under two minutes **using only these docs**.
 
 ---
 

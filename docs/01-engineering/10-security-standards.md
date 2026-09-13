@@ -1,8 +1,8 @@
-# Jobinn Security Standards
+# JobOrc Security Standards
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-10` |
+| **Document ID** | `JOBORC-P1-10` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft for Staff Eng + Security + Platform sign-off |
 | **Owner** | Staff Backend / Platform Engineer (with Security review) |
@@ -16,15 +16,15 @@
 
 ## 1. Purpose
 
-This document defines **Phase 1 security engineering standards** for Jobinn: secure defaults, threat modeling cadence (STRIDE per service), secrets handling, API key hashing, an **RBAC model skeleton**, multi-tenant isolation rules for engineers, dependency/supply-chain controls, cryptography guidance, SSRF/injection defenses for worker webhooks, and a **security review checklist for PRs**.
+This document defines **Phase 1 security engineering standards** for JobOrc: secure defaults, threat modeling cadence (STRIDE per service), secrets handling, API key hashing, an **RBAC model skeleton**, multi-tenant isolation rules for engineers, dependency/supply-chain controls, cryptography guidance, SSRF/injection defenses for worker webhooks, and a **security review checklist for PRs**.
 
-Jobinn stores and executes customer job intents triggered by:
+JobOrc stores and executes customer job intents triggered by:
 
 ```text
 await jobs.enqueue(...)
 ```
 
-That makes Jobinn a high-trust platform: job payloads may contain sensitive business data; API keys are equivalent to production credentials; workers may call outbound URLs. **Secure defaults** beat opt-in safety. Full enterprise SSO/SCIM/compliance packaging lives in Phase 11 / `00-product/11-enterprise-scope.md`; this doc ensures MVP engineering does not paint the company into an insecure corner.
+That makes JobOrc a high-trust platform: job payloads may contain sensitive business data; API keys are equivalent to production credentials; workers may call outbound URLs. **Secure defaults** beat opt-in safety. Full enterprise SSO/SCIM/compliance packaging lives in Phase 11 / `00-product/11-enterprise-scope.md`; this doc ensures MVP engineering does not paint the company into an insecure corner.
 
 **Documentation only** — no application code in this phase.
 
@@ -146,7 +146,7 @@ Platform outbound webhooks
    └─ Signed HTTPS to customer URL (SSRF-checked at registration)
 ```
 
-Customer handlers are **untrusted** relative to the platform control plane: platform must isolate credentials and prevent confused-deputy access to Jobinn admin APIs from job code without explicit customer configuration.
+Customer handlers are **untrusted** relative to the platform control plane: platform must isolate credentials and prevent confused-deputy access to JobOrc admin APIs from job code without explicit customer configuration.
 
 ### 5.3 Threat modeling cadence (STRIDE)
 
@@ -165,9 +165,9 @@ Customer handlers are **untrusted** relative to the platform control plane: plat
 3. **Review** at least every 6 months or before enterprise launch.
 4. **Gate** production: no service GA without owner-signed model.
 
-**STRIDE categories applied to Jobinn services:**
+**STRIDE categories applied to JobOrc services:**
 
-| STRIDE | Jobinn examples |
+| STRIDE | JobOrc examples |
 |--------|-----------------|
 | Spoofing | Stolen API key; forged worker claim |
 | Tampering | Cursor tampering; idempotency key replay with different body |
@@ -270,11 +270,11 @@ sequenceDiagram
   Store-->>API: record (hash, scopes, project_id, status)
   API->>API: hash(secret) compare (constant-time)
   alt invalid/revoked
-    API-->>C: 401 JOBINN-AUTH-*
+    API-->>C: 401 JOBORC-AUTH-*
   else valid
     API->>Pol: check permission jobs:enqueue
     alt deny
-      API-->>C: 403 JOBINN-AUTH-FORBIDDEN
+      API-->>C: 403 JOBORC-AUTH-FORBIDDEN
     else allow
       API->>API: proceed use-case
     end
@@ -707,7 +707,7 @@ From Phase 0 risk themes (cross-tenant leakage, secret sprawl, retry duplication
 
 ## Appendix F — Worker security boundary (customer code)
 
-Jobinn executes customer handlers. Platform obligations:
+JobOrc executes customer handlers. Platform obligations:
 
 1. Provide scoped worker credentials (`workers:run`) — not org owner keys.
 2. Do not inject platform admin secrets into the handler environment by default.
@@ -730,11 +730,11 @@ Before a service merges to main with public exposure:
 - [x] Tenancy predicates in repositories
 - [x] Structured JSON logs with redaction
 - [x] OpenTelemetry wired with allowlisted attributes
-- [x] Error mapper uses `JOBINN-*` / Problem+JSON
+- [x] Error mapper uses `JOBORC-*` / Problem+JSON
 - [x] Secrets via secret manager; nothing in git
 - [x] STRIDE sheet filed
 - [x] Dependency scan clean/waived
 - [x] Rate limits considered
 - [x] Idempotency story for creating endpoints
 
-**End of JOBINN-P1-10**
+**End of JOBORC-P1-10**

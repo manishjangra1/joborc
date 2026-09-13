@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Queue Repository Port
+ * @joborc/application-jobs — Queue Repository Port
  * Strictly per /docs/04-backend/queue-service/repositories.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 

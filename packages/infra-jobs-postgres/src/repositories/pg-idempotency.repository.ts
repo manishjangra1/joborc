@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Idempotency Repository
+ * @joborc/infra-jobs-postgres — Postgres Idempotency Repository
  */
 import type { Pool } from 'pg';
 import {
@@ -9,7 +9,7 @@ import {
   IdempotencyRecord,
   IdempotencyResult,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { isUniqueViolation, query, resolveQueryClient } from './pg-client.js';
 
 interface IdempotencyRow {
@@ -37,7 +37,7 @@ function mapIdempotencyRow(row: IdempotencyRow): IdempotencyRecord {
 }
 
 export class PgIdempotencyRepository implements IdempotencyRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async tryInsert(
     row: NewIdempotencyRecord,

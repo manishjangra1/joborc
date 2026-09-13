@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-schedules — Cron Expression & Timezone Parser
+ * @joborc/domain-schedules — Cron Expression & Timezone Parser
  * Strictly per /docs/04-backend/scheduler/README.md §25 and /docs/02-architecture/07-scheduler.md §5.7
  */
 
@@ -10,21 +10,21 @@ export interface CronFieldMatcher {
 }
 
 class NumberMatcher implements CronFieldMatcher {
-  constructor(private value: number) {}
+  constructor(private value: number) { }
   matches(value: number): boolean {
     return this.value === value;
   }
 }
 
 class RangeMatcher implements CronFieldMatcher {
-  constructor(private min: number, private max: number) {}
+  constructor(private min: number, private max: number) { }
   matches(value: number): boolean {
     return value >= this.min && value <= this.max;
   }
 }
 
 class StepMatcher implements CronFieldMatcher {
-  constructor(private base: CronFieldMatcher, private step: number, private min: number, private max: number) {}
+  constructor(private base: CronFieldMatcher, private step: number, private min: number, private max: number) { }
   matches(value: number): boolean {
     if (!this.base.matches(value)) return false;
     return (value - this.min) % this.step === 0;
@@ -38,7 +38,7 @@ class AnyMatcher implements CronFieldMatcher {
 }
 
 class CompositeMatcher implements CronFieldMatcher {
-  constructor(private matchers: CronFieldMatcher[]) {}
+  constructor(private matchers: CronFieldMatcher[]) { }
   matches(value: number): boolean {
     return this.matchers.some((m) => m.matches(value));
   }

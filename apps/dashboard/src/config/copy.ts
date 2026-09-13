@@ -61,7 +61,7 @@ export const pageCopy = {
   },
   login: {
     title: 'Sign in',
-    description: 'Access your Jobinn dashboard.',
+    description: 'Access your JobOrc dashboard.',
   },
   signup: {
     title: 'Create account',
@@ -72,7 +72,7 @@ export const pageCopy = {
     description: 'Choose an organization and project to open the console.',
   },
   landing: {
-    title: 'Jobinn',
+    title: 'JobOrc',
     description: 'See every job. Diagnose every failure.',
   },
 } as const;

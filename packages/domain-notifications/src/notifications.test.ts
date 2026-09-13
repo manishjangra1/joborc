@@ -11,7 +11,7 @@ describe('Domain Notifications Aggregates & Invariants', () => {
     assert.throws(() => SsrfGuard.validateUrl('https://172.16.0.1/hook'));
     assert.throws(() => SsrfGuard.validateUrl('https://192.168.1.1/hook'));
 
-    const parsed = SsrfGuard.validateUrl('https://api.myapp.com/webhooks/jobinn');
+    const parsed = SsrfGuard.validateUrl('https://api.myapp.com/webhooks/joborc');
     assert.equal(parsed.hostname, 'api.myapp.com');
   });
 

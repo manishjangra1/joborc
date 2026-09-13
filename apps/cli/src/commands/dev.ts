@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Dev Command (`dev` local worker loop per JOBINN-P8-05 & ADR-CLI-004)
+ * @joborc/cli — Dev Command (`dev` local worker loop per JOBORC-P8-05 & ADR-CLI-004)
  */
 import { CliContext, CommandModule, ExitCode } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -21,10 +21,10 @@ export const devCommand: CommandModule = {
     const queues = options.queues ? String(options.queues).split(',') : ['default'];
     const once = Boolean(options.once);
 
-    ctx.output.log(`Starting Jobinn dev worker [mode=${mode}, concurrency=${concurrency}, queues=${queues.join(',')}]...`);
+    ctx.output.log(`Starting JobOrc dev worker [mode=${mode}, concurrency=${concurrency}, queues=${queues.join(',')}]...`);
 
     if (mode === 'mock') {
-      ctx.output.warn('Running in MOCK mode. Jobs are processed in-memory and not persisted to Jobinn Cloud.');
+      ctx.output.warn('Running in MOCK mode. Jobs are processed in-memory and not persisted to JobOrc Cloud.');
     }
 
     // Default built-in handlers
@@ -71,7 +71,7 @@ export const devCommand: CommandModule = {
       }
 
       // Keep running until signal
-      await new Promise(() => {});
+      await new Promise(() => { });
       return ExitCode.SUCCESS;
     }
 

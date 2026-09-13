@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Synthetic Enqueue Smoke & Canary Script for CI/CD Pipeline
-# Reference: JOBINN-P9-04 §13, JOBINN-P9-01 §13, JOBINN-P0-14 G-REL-1 / G-PERF-1
+# Reference: JOBORC-P9-04 §13, JOBORC-P9-01 §13, JOBORC-P0-14 G-REL-1 / G-PERF-1
 
 set -euo pipefail
 
 BASE_URL="${1:-http://localhost:8080}"
 ENVIRONMENT="${2:-local}"
 
-echo "=== Running Jobinn Smoke & Synthetic Canary Enqueue [Env: ${ENVIRONMENT}] ==="
+echo "=== Running JobOrc Smoke & Synthetic Canary Enqueue [Env: ${ENVIRONMENT}] ==="
 echo "Target Base URL: ${BASE_URL}"
 
 # 1. Check Liveness Probe (/healthz)

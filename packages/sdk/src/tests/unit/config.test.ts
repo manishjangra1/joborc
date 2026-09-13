@@ -1,15 +1,15 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import { resolveConfig } from '../../config.js';
-import { JobinnAuthenticationError, JobinnValidationError } from '../../errors/types.js';
+import { JobOrcAuthenticationError, JobOrcValidationError } from '../../errors/types.js';
 
 describe('Configuration Resolution (P7-06)', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
-    delete process.env.JOBINN_API_KEY;
-    delete process.env.JOBINN_BASE_URL;
-    delete process.env.JOBINN_PROJECT_ID;
+    delete process.env.JOBORC_API_KEY;
+    delete process.env.JOBORC_BASE_URL;
+    delete process.env.JOBORC_PROJECT_ID;
   });
 
   afterEach(() => {
@@ -17,9 +17,9 @@ describe('Configuration Resolution (P7-06)', () => {
   });
 
   it('resolves config from explicit options over environment variables', () => {
-    process.env.JOBINN_API_KEY = 'jk_env_key';
-    process.env.JOBINN_PROJECT_ID = 'env_proj_id';
-    process.env.JOBINN_BASE_URL = 'http://localhost:8787';
+    process.env.JOBORC_API_KEY = 'jk_env_key';
+    process.env.JOBORC_PROJECT_ID = 'env_proj_id';
+    process.env.JOBORC_BASE_URL = 'http://localhost:8787';
 
     const config = resolveConfig({
       apiKey: 'jk_explicit_key',
@@ -33,9 +33,9 @@ describe('Configuration Resolution (P7-06)', () => {
   });
 
   it('falls back to environment variables when options are omitted', () => {
-    process.env.JOBINN_API_KEY = 'jk_env_key';
-    process.env.JOBINN_PROJECT_ID = 'env_proj_id';
-    process.env.JOBINN_BASE_URL = 'http://localhost:8787';
+    process.env.JOBORC_API_KEY = 'jk_env_key';
+    process.env.JOBORC_PROJECT_ID = 'env_proj_id';
+    process.env.JOBORC_BASE_URL = 'http://localhost:8787';
 
     const config = resolveConfig({});
     assert.strictEqual(config.apiKey, 'jk_env_key');
@@ -43,17 +43,17 @@ describe('Configuration Resolution (P7-06)', () => {
     assert.strictEqual(config.baseUrl, 'http://localhost:8787');
   });
 
-  it('throws JobinnAuthenticationError when apiKey is missing', () => {
+  it('throws JobOrcAuthenticationError when apiKey is missing', () => {
     assert.throws(
       () => resolveConfig({ projectId: 'proj-1' }),
-      (err) => err instanceof JobinnAuthenticationError && err.code === 'JOBINN-AUTH-MISSING_KEY'
+      (err) => err instanceof JobOrcAuthenticationError && err.code === 'JOBORC-AUTH-MISSING_KEY'
     );
   });
 
-  it('throws JobinnValidationError when projectId is missing', () => {
+  it('throws JobOrcValidationError when projectId is missing', () => {
     assert.throws(
       () => resolveConfig({ apiKey: 'jk_test_key' }),
-      (err) => err instanceof JobinnValidationError && err.code === 'JOBINN-VALIDATION-MISSING_PROJECT_ID'
+      (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-VALIDATION-MISSING_PROJECT_ID'
     );
   });
 
@@ -61,9 +61,9 @@ describe('Configuration Resolution (P7-06)', () => {
     const config = resolveConfig({
       apiKey: 'jk_key',
       projectId: 'proj_1',
-      baseUrl: 'https://api.jobinn.dev/v1/',
+      baseUrl: 'https://api.joborc.dev/v1/',
     });
-    assert.strictEqual(config.baseUrl, 'https://api.jobinn.dev');
+    assert.strictEqual(config.baseUrl, 'https://api.joborc.dev');
   });
 
   it('rejects unencrypted HTTP for non-localhost without allowInsecureHttp', () => {
@@ -74,7 +74,7 @@ describe('Configuration Resolution (P7-06)', () => {
           projectId: 'proj_1',
           baseUrl: 'http://api.remotehost.com',
         }),
-      (err) => err instanceof JobinnValidationError && err.code === 'JOBINN-SECURITY-INSECURE_HTTP'
+      (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-SECURITY-INSECURE_HTTP'
     );
   });
 
@@ -103,9 +103,9 @@ describe('Configuration Resolution (P7-06)', () => {
         resolveConfig({
           apiKey: 'jk_key',
           projectId: 'proj_1',
-          baseUrl: 'https://user:pass@api.jobinn.dev',
+          baseUrl: 'https://user:pass@api.joborc.dev',
         }),
-      (err) => err instanceof JobinnValidationError && err.code === 'JOBINN-SECURITY-USERINFO_IN_URL'
+      (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-SECURITY-USERINFO_IN_URL'
     );
   });
 });

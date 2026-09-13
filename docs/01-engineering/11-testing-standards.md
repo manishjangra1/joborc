@@ -1,4 +1,4 @@
-# Jobinn Testing Standards
+# JobOrc Testing Standards
 
 **Document ID:** `01-engineering/11-testing-standards`  
 **Phase:** 1 — Engineering Standards  
@@ -11,9 +11,9 @@
 
 ## 1. Purpose
 
-This document defines **binding testing standards** for Jobinn — the easiest background job platform for developers (`await jobs.enqueue(...)`).
+This document defines **binding testing standards** for JobOrc — the easiest background job platform for developers (`await jobs.enqueue(...)`).
 
-Jobinn’s product trust loop is:
+JobOrc’s product trust loop is:
 
 ```text
 enqueue → persist → claim → execute → retry/observe → complete|fail
@@ -129,7 +129,7 @@ Until `03-folder-structures.md` freezes names, treat these **logical packages** 
 
 ## 5. Architecture
 
-### 5.1 Decision: Jobinn test pyramid (selected)
+### 5.1 Decision: JobOrc test pyramid (selected)
 
 ```text
                  /\
@@ -551,7 +551,7 @@ Describe **behavior**, not method names alone. Prefer Given/When/Then structure 
 |-------|-------------|
 | Unit | Arg parsing, config resolution, exit codes |
 | Integration | CLI → API with fake/ephemeral server |
-| Smoke | `jobinn jobs list` / enqueue happy path in CI when CLI changes |
+| Smoke | `joborc jobs list` / enqueue happy path in CI when CLI changes |
 | No network by default | Unit tests offline; mark network tests explicitly |
 | Golden stdout | Careful — prefer structured asserts; goldens only for help text stability |
 

@@ -47,7 +47,7 @@ export function UsageQuotas({ usageSummary }: UsageQuotasProps) {
 
       <CardContent className="p-3.5 sm:p-4 space-y-3.5">
         {/* Execution Meter Banner */}
-        <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 sm:p-3.5">
+        <div className="rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-3 sm:p-3.5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
@@ -108,7 +108,7 @@ export function UsageQuotas({ usageSummary }: UsageQuotasProps) {
               return (
                 <div
                   key={quota.dimension}
-                  className="flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-2.5 sm:p-3"
+                  className="flex flex-col justify-between rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-2.5 sm:p-3"
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11px] font-medium text-fg-muted truncate">

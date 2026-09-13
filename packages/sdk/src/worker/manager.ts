@@ -1,11 +1,11 @@
 /**
- * @jobinn/sdk — Node.js WorkerManager Runtime (P7-01 / P7-10 / P4-WR-API)
+ * @joborc/sdk — Node.js WorkerManager Runtime (P7-01 / P7-10 / P4-WR-API)
  */
 import { hostname } from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnValidationError } from '../errors/types.js';
-import { JobinnWorkerError } from '../errors/worker-error.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcValidationError } from '../errors/types.js';
+import { JobOrcWorkerError } from '../errors/worker-error.js';
 import { DefaultHttpTransport } from '../http/transport.js';
 import { WorkersResource } from '../resources/workers.js';
 import {
@@ -32,12 +32,12 @@ export class WorkerManagerImpl implements WorkerManager {
   private loopAbortController?: AbortController;
 
   constructor(
-    private readonly config: ResolvedJobinnConfig,
+    private readonly config: ResolvedJobOrcConfig,
     private readonly workerConfig: WorkerConfig
   ) {
     if (!workerConfig.handlers || Object.keys(workerConfig.handlers).length === 0) {
-      throw new JobinnValidationError('JOBINN: WorkerConfig must provide at least one handler in `handlers`.', {
-        code: 'JOBINN-VALIDATION-MISSING_WORKER_HANDLERS',
+      throw new JobOrcValidationError('JOBORC: WorkerConfig must provide at least one handler in `handlers`.', {
+        code: 'JOBORC-VALIDATION-MISSING_WORKER_HANDLERS',
       });
     }
 
@@ -111,7 +111,7 @@ export class WorkerManagerImpl implements WorkerManager {
     }
 
     if (this.loopPromise) {
-      await Promise.race([this.loopPromise.catch(() => {}), Promise.resolve()]);
+      await Promise.race([this.loopPromise.catch(() => { }), Promise.resolve()]);
       this.loopPromise = undefined;
     }
   }
@@ -179,7 +179,7 @@ export class WorkerManagerImpl implements WorkerManager {
         await this.workersClient.fail({
           jobId: job.id,
           leaseToken: job.leaseToken,
-          errorCode: 'JOBINN-WORKER-UNKNOWN_TYPE',
+          errorCode: 'JOBORC-WORKER-UNKNOWN_TYPE',
           errorMessage: `No handler registered for jobType "${job.jobType}".`,
           retryable: false,
         });
@@ -228,11 +228,11 @@ export class WorkerManagerImpl implements WorkerManager {
     } catch (err: unknown) {
       tracker.stop();
 
-      let errorCode = 'JOBINN-WORKER-HANDLER';
+      let errorCode = 'JOBORC-WORKER-HANDLER';
       let errorMessage = 'Handler execution failed';
       let retryable = true; // Default retryable per ADR-P7-ERR-002
 
-      if (err instanceof JobinnWorkerError) {
+      if (err instanceof JobOrcWorkerError) {
         errorCode = err.code;
         errorMessage = err.message;
         retryable = err.retryable;

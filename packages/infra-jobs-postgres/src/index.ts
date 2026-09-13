@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres & In-Memory Repository Implementations
+ * @joborc/infra-jobs-postgres — Postgres & In-Memory Repository Implementations
  */
 
 export * from './repositories/in-memory/in-memory-job.repository.js';
@@ -17,4 +17,4 @@ export * from './repositories/pg-job.repository.js';
 export * from './repositories/pg-attempt.repository.js';
 export * from './repositories/pg-dead-letter.repository.js';
 
-export const INFRA_JOBS_POSTGRES_PACKAGE = '@jobinn/infra-jobs-postgres';
+export const INFRA_JOBS_POSTGRES_PACKAGE = '@joborc/infra-jobs-postgres';

@@ -5,17 +5,17 @@
 
 set -euo pipefail
 
-API_URL="${JOBINN_API_URL:-http://localhost:8080}"
-API_KEY="${JOBINN_API_KEY:-}"
-ORG_ID="${JOBINN_ORG_ID:-}"
-PROJECT_ID="${JOBINN_PROJECT_ID:-}"
-QUEUE="${JOBINN_QUEUE:-default}"
-JOB_TYPE="${JOBINN_JOB_TYPE:-demo.ping}"
+API_URL="${JOBORC_API_URL:-http://localhost:8080}"
+API_KEY="${JOBORC_API_KEY:-}"
+ORG_ID="${JOBORC_ORG_ID:-}"
+PROJECT_ID="${JOBORC_PROJECT_ID:-}"
+QUEUE="${JOBORC_QUEUE:-default}"
+JOB_TYPE="${JOBORC_JOB_TYPE:-demo.ping}"
 COUNT="${SEED_COUNT:-5}"
 
 if [[ -z "${API_KEY}" || -z "${ORG_ID}" || -z "${PROJECT_ID}" ]]; then
-  echo "Required env: JOBINN_API_KEY, JOBINN_ORG_ID, JOBINN_PROJECT_ID"
-  echo "Optional: JOBINN_API_URL, JOBINN_QUEUE, JOBINN_JOB_TYPE, SEED_COUNT"
+  echo "Required env: JOBORC_API_KEY, JOBORC_ORG_ID, JOBORC_PROJECT_ID"
+  echo "Optional: JOBORC_API_URL, JOBORC_QUEUE, JOBORC_JOB_TYPE, SEED_COUNT"
   exit 1
 fi
 
@@ -27,7 +27,7 @@ echo "Org/Project: ${ORG_ID} / ${PROJECT_ID}"
 echo "Queue/type: ${QUEUE} / ${JOB_TYPE}"
 
 # Best-effort create queue (ignore conflict)
-curl -sS -o /tmp/jobinn-seed-queue.json -w "\nHTTP %{http_code}\n" \
+curl -sS -o /tmp/joborc-seed-queue.json -w "\nHTTP %{http_code}\n" \
   -X POST "${BASE}/queues" \
   -H "Authorization: Bearer ${API_KEY}" \
   -H "Content-Type: application/json" \

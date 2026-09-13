@@ -9,7 +9,7 @@ import {
   PayloadBytes,
   StorageUnavailableError,
   StorageForbiddenError,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 
 export interface S3BlobStoreConfig {
   readonly bucket: string;

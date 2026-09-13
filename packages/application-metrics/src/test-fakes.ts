@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-metrics — Test Fakes
+ * @joborc/application-metrics — Test Fakes
  */
 
 import {
@@ -8,7 +8,7 @@ import {
   UsageCounter,
   UsageRollup,
   MetricsExportJob,
-} from '@jobinn/domain-metrics';
+} from '@joborc/domain-metrics';
 import {
   UsageReadRepository,
   TimelineRepository,
@@ -211,6 +211,6 @@ export class FakeBlobStore implements BlobStorePort {
   }
 
   async getPresignedDownloadUrl(key: string): Promise<string> {
-    return `https://storage.jobinn.local/downloads/${key}?sig=mock`;
+    return `https://storage.joborc.local/downloads/${key}?sig=mock`;
   }
 }

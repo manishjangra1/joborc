@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Table & Key-Value Presentation Formatter
+ * @joborc/cli — Table & Key-Value Presentation Formatter
  */
 import { colors } from '../ui/themes.js';
 

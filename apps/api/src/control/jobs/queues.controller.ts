@@ -1,5 +1,5 @@
 /**
- * @jobinn/api — Queues Controller
+ * @joborc/api — Queues Controller
  * Thin HTTP adapter mapping queue requests -> use-cases -> responses. Zero business logic.
  * Strictly per /docs/04-backend/queue-service/api.md §12.1-§12.3
  */
@@ -9,14 +9,14 @@ import {
   UpdateQueueUseCase,
   GetQueueQuery,
   ListQueuesQuery,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import {
   CreateQueueRequest,
   UpdateQueueRequest,
   QueueDto,
   QueueListResponse,
-} from '@jobinn/contracts-jobs';
-import { Principal } from '@jobinn/contracts-identity';
+} from '@joborc/contracts-jobs';
+import { Principal } from '@joborc/contracts-identity';
 import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class QueuesController {
@@ -25,18 +25,18 @@ export class QueuesController {
     private updateQueueUseCase: UpdateQueueUseCase,
     private getQueueQuery: GetQueueQuery,
     private listQueuesQuery: ListQueuesQuery
-  ) {}
+  ) { }
 
   private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
     if (principal.type === 'api_key') {
       if (principal.projectId !== projectId) {
         const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         throw err;
       }
       if (requiredScope && principal.scopes && !principal.scopes.includes(requiredScope) && !principal.scopes.includes('*')) {
         const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         throw err;
       }
     }

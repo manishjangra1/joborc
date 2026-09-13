@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Subscription DTOs
+ * @joborc/contracts-billing — Subscription DTOs
  */
 
 import { EntitlementSnapshotDto } from './entitlement.dto.js';

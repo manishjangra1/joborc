@@ -1,5 +1,5 @@
 /**
- * Base Domain Error for Storage context per JOBINN-P1-06.
+ * Base Domain Error for Storage context per JOBORC-P1-06.
  */
 
 export abstract class StorageDomainError extends Error {
@@ -13,7 +13,7 @@ export abstract class StorageDomainError extends Error {
 }
 
 export class PayloadTooLargeError extends StorageDomainError {
-  readonly code = 'JOBINN-VALIDATION-PAYLOAD-TOO-LARGE';
+  readonly code = 'JOBORC-VALIDATION-PAYLOAD-TOO-LARGE';
   readonly httpStatus = 400;
 
   constructor(
@@ -25,7 +25,7 @@ export class PayloadTooLargeError extends StorageDomainError {
 }
 
 export class BlobMissingError extends StorageDomainError {
-  readonly code = 'JOBINN-STORAGE-BLOB-MISSING';
+  readonly code = 'JOBORC-STORAGE-BLOB-MISSING';
   readonly httpStatus = 404;
 
   constructor(readonly key: string) {
@@ -34,7 +34,7 @@ export class BlobMissingError extends StorageDomainError {
 }
 
 export class StorageUnavailableError extends StorageDomainError {
-  readonly code = 'JOBINN-UNAVAILABLE';
+  readonly code = 'JOBORC-UNAVAILABLE';
   readonly httpStatus = 503;
 
   constructor(message: string, cause?: unknown) {
@@ -43,7 +43,7 @@ export class StorageUnavailableError extends StorageDomainError {
 }
 
 export class StorageForbiddenError extends StorageDomainError {
-  readonly code = 'JOBINN-FORBIDDEN';
+  readonly code = 'JOBORC-FORBIDDEN';
   readonly httpStatus = 403;
 
   constructor(message: string = 'Access to storage object denied') {
@@ -52,7 +52,7 @@ export class StorageForbiddenError extends StorageDomainError {
 }
 
 export class InvalidBlobKeyError extends StorageDomainError {
-  readonly code = 'JOBINN-VALIDATION-INVALID-KEY';
+  readonly code = 'JOBORC-VALIDATION-INVALID-KEY';
   readonly httpStatus = 400;
 
   constructor(readonly invalidKey: string, reason: string) {
@@ -61,7 +61,7 @@ export class InvalidBlobKeyError extends StorageDomainError {
 }
 
 export class HashMismatchError extends StorageDomainError {
-  readonly code = 'JOBINN-STORAGE-HASH-MISMATCH';
+  readonly code = 'JOBORC-STORAGE-HASH-MISMATCH';
   readonly httpStatus = 400;
 
   constructor(readonly expected: string, readonly actual: string) {

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-01` |
+| **Document ID** | `JOBORC-P12-01` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
@@ -43,23 +43,23 @@ This pack is the **master constitution** for all Phase 12 code generation. Modul
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| Phase 12 index / order | `/docs/12-prompts/00-index.md` | JOBINN-P12-00 |
-| Coding standards | `/docs/01-engineering/01-coding-standards.md` | JOBINN-P1-01 |
-| Naming | `/docs/01-engineering/02-naming-conventions.md` | JOBINN-P1-02 |
-| Folder / monorepo | `/docs/01-engineering/03-folder-structures.md` | JOBINN-P1-03 |
-| Architecture rules | `/docs/01-engineering/04-architecture-rules.md` | JOBINN-P1-04 |
-| Dependency rules | `/docs/01-engineering/05-dependency-rules.md` | JOBINN-P1-05 |
-| Errors | `/docs/01-engineering/06-error-handling-standards.md` | JOBINN-P1-06 |
-| Logging | `/docs/01-engineering/07-logging-standards.md` | JOBINN-P1-07 |
-| Validation | `/docs/01-engineering/08-validation-standards.md` | JOBINN-P1-08 |
-| API / OpenAPI / Idempotency-Key | `/docs/01-engineering/09-api-standards.md` | JOBINN-P1-09 |
-| Security / RBAC | `/docs/01-engineering/10-security-standards.md` | JOBINN-P1-10 |
-| Testing | `/docs/01-engineering/11-testing-standards.md` | JOBINN-P1-11 |
-| Cross-service invariants | `/docs/04-backend/00-index.md` §23 | JOBINN-P4-00 |
-| MVP scope / order | `/docs/00-product/10-mvp-scope.md` | JOBINN-P0-10 |
+| Phase 12 index / order | `/docs/12-prompts/00-index.md` | JOBORC-P12-00 |
+| Coding standards | `/docs/01-engineering/01-coding-standards.md` | JOBORC-P1-01 |
+| Naming | `/docs/01-engineering/02-naming-conventions.md` | JOBORC-P1-02 |
+| Folder / monorepo | `/docs/01-engineering/03-folder-structures.md` | JOBORC-P1-03 |
+| Architecture rules | `/docs/01-engineering/04-architecture-rules.md` | JOBORC-P1-04 |
+| Dependency rules | `/docs/01-engineering/05-dependency-rules.md` | JOBORC-P1-05 |
+| Errors | `/docs/01-engineering/06-error-handling-standards.md` | JOBORC-P1-06 |
+| Logging | `/docs/01-engineering/07-logging-standards.md` | JOBORC-P1-07 |
+| Validation | `/docs/01-engineering/08-validation-standards.md` | JOBORC-P1-08 |
+| API / OpenAPI / Idempotency-Key | `/docs/01-engineering/09-api-standards.md` | JOBORC-P1-09 |
+| Security / RBAC | `/docs/01-engineering/10-security-standards.md` | JOBORC-P1-10 |
+| Testing | `/docs/01-engineering/11-testing-standards.md` | JOBORC-P1-11 |
+| Cross-service invariants | `/docs/04-backend/00-index.md` §23 | JOBORC-P4-00 |
+| MVP scope / order | `/docs/00-product/10-mvp-scope.md` | JOBORC-P0-10 |
 | Product north-star PC-01 | `/docs/00-product/01-product-vision.md`, `/docs/00-product/00-index.md` | PC-01 |
 | Tenancy PC-07 | `/docs/03-database/01-data-architecture-tenancy.md` | PC-07 |
-| Review process | `/docs/01-engineering/15-review-process.md` | JOBINN-P1-15 |
+| Review process | `/docs/01-engineering/15-review-process.md` | JOBORC-P1-15 |
 
 ---
 
@@ -68,15 +68,15 @@ This pack is the **master constitution** for all Phase 12 code generation. Modul
 ```text
 GATE: Implement strictly per cited /docs/... paths; if a gap exists, stop and open an RFC — do not invent.
 
-You are implementing Jobinn under Phase 12. You generate application code ONLY when the human has said: Implement <module>.
+You are implementing JobOrc under Phase 12. You generate application code ONLY when the human has said: Implement <module>.
 
 CONSTITUTION (read before any edit):
 - North-star PC-01: await jobs.enqueue(...) — do not redefine DX or invent a second job system.
 - Phases 0–11 docs under /docs/ are Source of Truth. Cite paths in your plan.
-- Clean Architecture + DDD + SOLID + DI (JOBINN-P1-04, P1-05). Domain has zero framework/DB/HTTP imports.
+- Clean Architecture + DDD + SOLID + DI (JOBORC-P1-04, P1-05). Domain has zero framework/DB/HTTP imports.
 - Zero business logic in controllers — HTTP ↔ DTO mapping only; use-cases orchestrate; domain owns invariants.
-- Config-driven: no hardcoded secrets, URLs, limits, thresholds, or feature flags inlined as magic numbers. Use @jobinn/config / env validated with schema.
-- Errors: JOBINN-* Problem+JSON (JOBINN-P1-06, P1-09).
+- Config-driven: no hardcoded secrets, URLs, limits, thresholds, or feature flags inlined as magic numbers. Use @joborc/config / env validated with schema.
+- Errors: JOBORC-* Problem+JSON (JOBORC-P1-06, P1-09).
 - Tenancy: every mutation/read predicates organization_id + project_id (PC-07). Fail closed; prefer 404 over existence leaks across tenants.
 - Durability: Postgres SoR for accepted jobs; Redis never sole durability; transactional outbox for cross-context facts (P4 INV-01..03).
 - Public IDs: UUIDv7 (P4 INV-06).
@@ -130,7 +130,7 @@ GATE: Implement strictly per cited /docs/... paths; if a gap exists, stop and op
 
 Stage: Architecture (Universal Rules adoption — docs/process only; no app packages).
 
-Task: Confirm the implementing agent has loaded JOBINN-P12-01 preamble and /docs/12-prompts/00-index.md global order. Produce a short Architecture Compliance Plan listing:
+Task: Confirm the implementing agent has loaded JOBORC-P12-01 preamble and /docs/12-prompts/00-index.md global order. Produce a short Architecture Compliance Plan listing:
 1. INV-01..INV-10 from /docs/04-backend/00-index.md §23 and how this module will honor each (or N/A with cite).
 2. PC-01 and PC-07 implications for this module.
 3. Which deployable(s) are touched (apps/api, apps/worker) per P1-03 / P4 ADR-P4-001.
@@ -259,7 +259,7 @@ Task: Remove duplication, tighten boundaries, extract adapters only where SoT al
 ### 6.2 RFC stub template
 
 ```markdown
-# RFC-JOBINN-YYYYMMDD-<slug>
+# RFC-JOBORC-YYYYMMDD-<slug>
 
 ## Problem
 ## Docs consulted (`/docs/...`)
@@ -383,7 +383,7 @@ A module is **Done** only when:
 ### Worked RFC stub (universal template filled)
 
 ```markdown
-# RFC-JOBINN-20260909-inline-threshold-default
+# RFC-JOBORC-20260909-inline-threshold-default
 ## Problem
 Implementer wants 64KiB inline default; P2-12 cites 32KiB config default.
 ## Docs consulted

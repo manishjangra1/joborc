@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-07` |
+| **Document ID** | `JOBORC-P10-07` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / Reliability Test Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01/03/04), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-1, G-PERF-1, G-REL-2), [`JOBINN-P2-06`](../02-architecture/06-queue-layer.md), [`JOBINN-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P9-01`](../08-devops/01-environments.md), [`JOBINN-P9-05`](../08-devops/05-monitoring.md), [`JOBINN-P9-06`](../08-devops/06-scaling.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01/03/04), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-1, G-PERF-1, G-REL-2), [`JOBORC-P2-06`](../02-architecture/06-queue-layer.md), [`JOBORC-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P9-01`](../08-devops/01-environments.md), [`JOBORC-P9-05`](../08-devops/05-monitoring.md), [`JOBORC-P9-06`](../08-devops/06-scaling.md) |
 | **Blocks** | Phase 12 load harness scaffolds; staging soak gates in CI/CD promote |
 | **Related** | [`08-chaos-testing.md`](./08-chaos-testing.md), [`10-performance-benchmarking.md`](./10-performance-benchmarking.md), [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md), [`12-flake-policy-quality-gates.md`](./12-flake-policy-quality-gates.md) |
 | **Rule** | **Documentation only.** Scenario specs, thresholds, and harness contracts — no runnable load scripts as phase deliverables. |
@@ -16,15 +16,15 @@
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **load-testing strategy** for the durable jobs path:
+This document freezes JobOrc’s **load-testing strategy** for the durable jobs path:
 
 ```text
 await jobs.enqueue(...) → persist (Postgres SoR) → ACK → project → claim/lease → execute → complete|fail
 ```
 
-Load testing exists to prove that **enqueue RPS**, **ACK latency**, and **worker/claim lag** remain inside Phase 0 SLOs under controlled concurrency — before chaos ([`08-chaos-testing.md`](./08-chaos-testing.md)) and before production error-budget burn ([`JOBINN-P9-05`](../08-devops/05-monitoring.md)).
+Load testing exists to prove that **enqueue RPS**, **ACK latency**, and **worker/claim lag** remain inside Phase 0 SLOs under controlled concurrency — before chaos ([`08-chaos-testing.md`](./08-chaos-testing.md)) and before production error-budget burn ([`JOBORC-P9-05`](../08-devops/05-monitoring.md)).
 
-It selects a primary load tool (**k6**), defines scenario classes (ramp, spike, soak), ties pass/fail to **G-PERF-1** / **G-REL-1** / **NFR-04**, and forbids “load theater”: green RPS charts that hide `JOBINN-UNAVAILABLE-*` storms or silent claim lag.
+It selects a primary load tool (**k6**), defines scenario classes (ramp, spike, soak), ties pass/fail to **G-PERF-1** / **G-REL-1** / **NFR-04**, and forbids “load theater”: green RPS charts that hide `JOBORC-UNAVAILABLE-*` storms or silent claim lag.
 
 ---
 
@@ -37,8 +37,8 @@ It selects a primary load tool (**k6**), defines scenario classes (ramp, spike, 
 | LT-G3 | Soak detects memory/connection leaks | ≥ 4h soak without SLO breach trend |
 | LT-G4 | Tooling decision frozen (k6 primary) | One harness language; Gatling optional JVM lane |
 | LT-G5 | Tenancy-safe load identities | Synthetic orgs never cross-contaminate prod |
-| LT-G6 | Errors remain typed `JOBINN-*` under pressure | Problem+JSON codes asserted in load assertions |
-| LT-G7 | Results feed HPA / capacity ([`JOBINN-P9-06`](../08-devops/06-scaling.md)) | Capacity memo after each major soak |
+| LT-G6 | Errors remain typed `JOBORC-*` under pressure | Problem+JSON codes asserted in load assertions |
+| LT-G7 | Results feed HPA / capacity ([`JOBORC-P9-06`](../08-devops/06-scaling.md)) | Capacity memo after each major soak |
 
 ### 2.1 Non-goals
 
@@ -94,11 +94,11 @@ It selects a primary load tool (**k6**), defines scenario classes (ramp, spike, 
 | LT-R03 | Pass/fail includes p99 ACK ≤ 500 ms beta (G-PERF-1) under profiled RPS | P0 | P0 / P9-05 |
 | LT-R04 | Availability SLI during run ≥ 99.5% of valid requests (exclude deliberate 4xx) | P0 | G-REL-1 |
 | LT-R05 | Worker lag scenario records queue→claim p50/p99 | P0 | NFR-04 |
-| LT-R06 | Error responses must be Problem+JSON with `JOBINN-*` codes | P0 | P1-06 |
+| LT-R06 | Error responses must be Problem+JSON with `JOBORC-*` codes | P0 | P1-06 |
 | LT-R07 | Soak ≥ 4h on staging before GA beta promote | P0 | P9-01 |
 | LT-R08 | Load never targets production customer tenants | P0 | P9-01, P1-10 |
 | LT-R09 | Results publish to CI artifact store + optional Grafana annotation | P1 | P9-05 |
-| LT-R10 | Backpressure (`JOBINN-RATE_LIMIT-*`, `JOBINN-UNAVAILABLE-*`) counted separately from hard failures | P0 | P1-06 |
+| LT-R10 | Backpressure (`JOBORC-RATE_LIMIT-*`, `JOBORC-UNAVAILABLE-*`) counted separately from hard failures | P0 | P1-06 |
 
 ### 4.2 Non-functional
 
@@ -120,7 +120,7 @@ It selects a primary load tool (**k6**), defines scenario classes (ramp, spike, 
 | D. Artillery | YAML simple | Weaker complex workflow + worker lag orchestration | Reject |
 | E. Custom Go bombardier only | Ultra fast | No scenario lifecycle / thresholds | Reject as sole tool |
 
-**Rationale:** Jobinn’s DX north-star is TypeScript-first (SDK/CLI/dashboard). k6 keeps load scenarios reviewable by the same engineers who own `/v1` contracts. Gatling remains an **approved secondary** if an enterprise customer demands JVM-native reports — scenarios must still assert the same SLIs.
+**Rationale:** JobOrc’s DX north-star is TypeScript-first (SDK/CLI/dashboard). k6 keeps load scenarios reviewable by the same engineers who own `/v1` contracts. Gatling remains an **approved secondary** if an enterprise customer demands JVM-native reports — scenarios must still assert the same SLIs.
 
 **Tradeoff accepted:** Team learns k6 JS APIs; Scala talent not required for MVP.
 
@@ -185,7 +185,7 @@ tests/load/                         # Phase 12 scaffold (normative layout)
       auth.js                       # synthetic API key injection
       idempotency.js
       thresholds.js                 # G-PERF-1 / G-REL-1 helpers
-      errors.js                     # assert JOBINN-* codes
+      errors.js                     # assert JOBORC-* codes
     scenarios/
       enqueue_ramp.js
       enqueue_spike.js
@@ -227,7 +227,7 @@ ops/load/
 1. Harness authenticates with **staging synthetic project** API key (hashed at rest per P1-10 / P3-03).
 2. Each VU issues `POST /v1/jobs` with unique `Idempotency-Key` (or controlled collision subset).
 3. API persists job + queue message in Postgres TX → ACK.
-4. Outbox projector hydrates Redis ready-set ([`JOBINN-P2-06`](../02-architecture/06-queue-layer.md)).
+4. Outbox projector hydrates Redis ready-set ([`JOBORC-P2-06`](../02-architecture/06-queue-layer.md)).
 5. Workers claim via lease; complete with no-op or short handler.
 6. Harness records HTTP timing **and** scrapes/exports `enqueue_ack` histograms if available.
 7. Thresholds evaluate p99, error rate, and code mix.
@@ -303,7 +303,7 @@ flowchart LR
     A[G-REL-1 availability]
     L[G-PERF-1 p99 ACK]
     C[NFR-04 claim lag]
-    E[JOBINN-* mix]
+    E[JOBORC-* mix]
   end
 
   P1 --> A & L & E
@@ -323,8 +323,8 @@ Load tests **must not** invent schemas. They use staging schemas from Phase 3.
 |---------|------|
 | Tenant rows | Synthetic `organization_id` / `project_id` only |
 | Cleanup | TTL GC + explicit soak teardown job; never truncate shared staging blindly |
-| Connection pressure | Monitor `pg_stat_activity` / pool wait — correlates with ACK p99 ([`JOBINN-P9-05`](../08-devops/05-monitoring.md)) |
-| Redis | Non-SoR; eviction during load is a **signal**, not proof of job loss — reconcile must heal ([`JOBINN-P2-06`](../02-architecture/06-queue-layer.md)) |
+| Connection pressure | Monitor `pg_stat_activity` / pool wait — correlates with ACK p99 ([`JOBORC-P9-05`](../08-devops/05-monitoring.md)) |
+| Redis | Non-SoR; eviction during load is a **signal**, not proof of job loss — reconcile must heal ([`JOBORC-P2-06`](../02-architecture/06-queue-layer.md)) |
 
 ---
 
@@ -347,12 +347,12 @@ interface LoadThresholds {
 }
 
 type ExpectedBackpressureCode =
-  | "JOBINN-RATE_LIMIT-PROJECT"
-  | "JOBINN-RATE_LIMIT-ORG"
-  | "JOBINN-UNAVAILABLE-DATASTORE"
-  | "JOBINN-UNAVAILABLE-BROKER"
-  | "JOBINN-UNAVAILABLE-DEPENDENCY"
-  | "JOBINN-UNAVAILABLE-TIMEOUT";
+  | "JOBORC-RATE_LIMIT-PROJECT"
+  | "JOBORC-RATE_LIMIT-ORG"
+  | "JOBORC-UNAVAILABLE-DATASTORE"
+  | "JOBORC-UNAVAILABLE-BROKER"
+  | "JOBORC-UNAVAILABLE-DEPENDENCY"
+  | "JOBORC-UNAVAILABLE-TIMEOUT";
 ```
 
 ### 12.2 Scenario profile JSON
@@ -382,7 +382,7 @@ interface LoadProfile {
 | `git_sha` | Digest under test |
 | `profile` | Name |
 | `sli` | Measured p50/p95/p99, availability, lag |
-| `error_histogram` | Counts by `JOBINN-*` |
+| `error_histogram` | Counts by `JOBORC-*` |
 | `pass` | Boolean vs thresholds |
 
 ---
@@ -408,9 +408,9 @@ Load runs should increase volume of:
 
 | Event | Expectation under healthy load |
 |-------|--------------------------------|
-| `jobinn.jobs.job.enqueued.v1` | Roughly tracks successful ACKs |
-| `jobinn.queues.message.leased.v1` | Tracks claims |
-| `jobinn.queues.message.reclaimed.v1` | Should stay near baseline unless lag/VT stress |
+| `joborc.jobs.job.enqueued.v1` | Roughly tracks successful ACKs |
+| `joborc.queues.message.leased.v1` | Tracks claims |
+| `joborc.queues.message.reclaimed.v1` | Should stay near baseline unless lag/VT stress |
 | Outbox lag metric | Must not diverge unboundedly during soak |
 
 AsyncAPI contract tests remain Phase 1/4; load validates **operational** event/metric health, not schema.
@@ -424,7 +424,7 @@ AsyncAPI contract tests remain Phase 1/4; load validates **operational** event/m
 | Tenancy (PC-07) | Synthetic keys scoped to load org/project; never reuse customer keys |
 | Secrets | API keys from staging Secrets Manager / sealed CI OIDC — never committed |
 | Log/redaction | Harness must not print Authorization headers in artifacts |
-| AuthZ | Optional negative VU: revoked key → `JOBINN-AUTH-API_KEY_REVOKED` |
+| AuthZ | Optional negative VU: revoked key → `JOBORC-AUTH-API_KEY_REVOKED` |
 | Prod | **Hard ban** on destructive or high-RPS load against production |
 | Isolation proof | Spot-check: load org A job IDs never appear in org B list samples |
 
@@ -444,20 +444,20 @@ Deep security suites: [`09-security-testing.md`](./09-security-testing.md). Thre
 | `soak_4h` | 50–70% of nightly peak steady | ≥ 4h | No upward p99 trend; no FD/mem leak |
 | `worker_lag` | Enqueue > claim capacity | 15–30 min | Lag metrics emit; no ACK durability loss |
 
-Exact numeric RPS ceilings are **capacity-derived** after first staging baseline ([`JOBINN-P9-06`](../08-devops/06-scaling.md)); this doc freezes *how* to gate, not a fake absolute RPS marketing number.
+Exact numeric RPS ceilings are **capacity-derived** after first staging baseline ([`JOBORC-P9-06`](../08-devops/06-scaling.md)); this doc freezes *how* to gate, not a fake absolute RPS marketing number.
 
 ### 16.2 Worker lag budgets
 
 | Condition | Expectation |
 |-----------|-------------|
 | Light load | Claim lag p50 ≤ 1s (NFR-04) |
-| Redis lease hot path | Architecture budget p99 ≤ 20–50 ms regional ([`JOBINN-P2-06`](../02-architecture/06-queue-layer.md)) |
+| Redis lease hot path | Architecture budget p99 ≤ 20–50 ms regional ([`JOBORC-P2-06`](../02-architecture/06-queue-layer.md)) |
 | Heavy backlog | Lag may grow; **jobs must remain durable**; reconciler heals Redis loss |
 | Lease reclaim rate | Elevated OK under intentional VT stress; correlate with chaos doc |
 
 ### 16.3 Correlation with HPA
 
-Load reports must include CPU/RPS/lag panels so SRE can validate HPA signals (queue lag + RPS) from [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) / P9-06.
+Load reports must include CPU/RPS/lag panels so SRE can validate HPA signals (queue lag + RPS) from [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) / P9-06.
 
 ---
 
@@ -508,7 +508,7 @@ Load reports must include CPU/RPS/lag panels so SRE can validate HPA signals (qu
 - [x] G-REL-2 / persist-before-ACK invariant stated
 - [x] NFR-04 worker/claim lag profile defined
 - [x] P2-06 Redis non-SoR + reconciler called out under load
-- [x] `JOBINN-*` backpressure vs unexpected errors separated
+- [x] `JOBORC-*` backpressure vs unexpected errors separated
 - [x] Staging-only high RPS; prod banned
 - [x] Soak ≥ 4h + abort on fast burn (P9-05)
 - [x] Mermaid architecture + sequences present
@@ -543,7 +543,7 @@ Load reports must include CPU/RPS/lag panels so SRE can validate HPA signals (qu
 **Setup**
 
 1. Deploy digest under test to staging; confirm synthetics green.
-2. Seed synthetic org with elevated but finite rate limits (avoid accidental hard quota walls unless testing `JOBINN-RATE_LIMIT-*`).
+2. Seed synthetic org with elevated but finite rate limits (avoid accidental hard quota walls unless testing `JOBORC-RATE_LIMIT-*`).
 3. Scale workers so claim lag is not the bottleneck for *enqueue* SLI discovery (separate `worker_lag` profile).
 4. Annotate Grafana `enqueue-slo` with `run_id`.
 
@@ -563,7 +563,7 @@ Load reports must include CPU/RPS/lag panels so SRE can validate HPA signals (qu
 - HTTP successes are 2xx with job IDs.
 - p99 ACK ≤ 500 ms on Hold; record aspirational 200 ms line.
 - Unexpected error rate ≤ 0.1% excluding labeled backpressure.
-- During saturation, prefer `JOBINN-UNAVAILABLE-*` / `JOBINN-RATE_LIMIT-*` over timeouts without body.
+- During saturation, prefer `JOBORC-UNAVAILABLE-*` / `JOBORC-RATE_LIMIT-*` over timeouts without body.
 - Postgres commit latency correlation panel reviewed; if ALB healthy but PG commit p99 high, classify as datastore — not “k6 bug.”
 
 **Abort**
@@ -647,7 +647,7 @@ Violating prod load policy is a Sev-2 process incident even if “nothing broke.
 
 ## 25. Tradeoff deep dive — why not always Gatling?
 
-Gatling’s HTML reports are excellent for enterprise auditors. Jobinn still selects k6 primary because:
+Gatling’s HTML reports are excellent for enterprise auditors. JobOrc still selects k6 primary because:
 
 1. Scenario code lives next to TypeScript monorepo reviews.
 2. Threshold-as-code maps cleanly to G-PERF-1 numbers.
@@ -661,7 +661,7 @@ Gatling’s HTML reports are excellent for enterprise auditors. Jobinn still sel
 - [x] Profile JSON validates against `LoadProfile` interface.
 - [x] Abort criteria cite numeric SLOs, not vibes.
 - [x] Synthetic tenant documented.
-- [x] Error histogram includes `JOBINN-*` keys.
+- [x] Error histogram includes `JOBORC-*` keys.
 - [x] Grafana annotation helper called.
 - [x] Durability sampling plan (≥ N random job gets) documented for soak/spike.
 - [x] Owner + on-call named in profile metadata.
@@ -672,4 +672,4 @@ Gatling’s HTML reports are excellent for enterprise auditors. Jobinn still sel
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 load-testing draft |
 
-**End of JOBINN-P10-07**
+**End of JOBORC-P10-07**

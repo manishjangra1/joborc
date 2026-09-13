@@ -89,7 +89,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
           <button
             type="button"
             onClick={() => router.push('/select-workspace')}
-            className="hidden sm:flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs text-fg-secondary hover:border-border-strong hover:bg-surface-elevated transition-colors"
+            className="hidden sm:flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs text-fg-secondary hover:border-border-strong hover:bg-surface-elevated transition-colors"
             title="Switch Workspace / Organization"
           >
             <Building2 className="h-3.5 w-3.5 text-fg-muted" />
@@ -102,7 +102,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
             <button
               type="button"
               onClick={() => setProjDropdownOpen(!projDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg transition-all hover:border-border-strong focus:outline-none focus:ring-1 focus:ring-brand"
+              className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg transition-all hover:border-border-strong focus:outline-none focus:ring-1 focus:ring-brand"
               aria-label="Switch Project"
             >
               {isAllProjects ? (
@@ -112,14 +112,13 @@ export function TopBar({ onMenuClick }: TopBarProps) {
               )}
               <span className="truncate max-w-[140px]">{projDisplay}</span>
               <ChevronDown
-                className={`h-3 w-3 text-fg-muted transition-transform duration-150 ${
-                  projDropdownOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-3 w-3 text-fg-muted transition-transform duration-150 ${projDropdownOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
 
             {projDropdownOpen && (
-              <div className="absolute left-0 top-full z-50 mt-2 w-72 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2 shadow-lg">
+              <div className="absolute left-0 top-full z-50 mt-2 w-72 rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-2 shadow-lg">
                 <div className="border-b border-border px-2 py-1.5 pb-2">
                   <div className="flex items-center justify-between">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">
@@ -143,17 +142,15 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                             setActiveProjectId(proj.id);
                             setProjDropdownOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs transition-colors ${
-                            isSelected
+                          className={`flex w-full items-center justify-between rounded-[var(--joborc-radius-sm)] px-2.5 py-1.5 text-left text-xs transition-colors ${isSelected
                               ? 'bg-brand/10 font-semibold text-brand'
                               : 'text-fg hover:bg-surface-elevated'
-                          }`}
+                            }`}
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <FolderGit2
-                              className={`h-3.5 w-3.5 shrink-0 ${
-                                isSelected ? 'text-brand' : 'text-fg-muted'
-                              }`}
+                              className={`h-3.5 w-3.5 shrink-0 ${isSelected ? 'text-brand' : 'text-fg-muted'
+                                }`}
                             />
                             <div className="min-w-0 truncate">
                               <p className="truncate leading-tight">{proj.name}</p>
@@ -180,7 +177,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                       setProjDropdownOpen(false);
                       setCreateProjectOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs font-medium text-fg hover:text-brand transition-colors hover:bg-surface-elevated"
+                    className="flex w-full items-center gap-2 rounded-[var(--joborc-radius-sm)] px-2.5 py-1.5 text-left text-xs font-medium text-fg hover:text-brand transition-colors hover:bg-surface-elevated"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Create new project</span>
@@ -192,7 +189,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                       setProjDropdownOpen(false);
                       setManageProjectsOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs text-fg-secondary transition-colors hover:bg-surface-elevated"
+                    className="flex w-full items-center gap-2 rounded-[var(--joborc-radius-sm)] px-2.5 py-1.5 text-left text-xs text-fg-secondary transition-colors hover:bg-surface-elevated"
                   >
                     <Settings className="h-3.5 w-3.5 text-fg-muted" />
                     <span>Manage projects</span>
@@ -210,7 +207,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
             <button
               type="button"
               onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
+              className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
             >
               <div
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-fg text-xs font-semibold text-surface"
@@ -227,14 +224,13 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                 </p>
               </div>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${
-                  userDropdownOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${userDropdownOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-2 shadow-lg">
                 <div className="border-b border-border px-2 py-1.5 pb-2">
                   <p className="text-xs font-semibold text-fg">{displayName}</p>
                   <p className="truncate text-[11px] text-fg-muted">
@@ -267,11 +263,10 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                           setActiveOrgId(org.id);
                           setUserDropdownOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between rounded-[var(--jobinn-radius-sm)] px-2 py-1.5 text-left text-xs transition-colors ${
-                          activeOrg?.id === org.id
+                        className={`flex w-full items-center justify-between rounded-[var(--joborc-radius-sm)] px-2 py-1.5 text-left text-xs transition-colors ${activeOrg?.id === org.id
                             ? 'bg-brand/10 font-semibold text-brand'
                             : 'text-fg hover:bg-surface-elevated'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-2 truncate">
                           <Building2 className="h-3.5 w-3.5 shrink-0 text-fg-muted" />
@@ -292,7 +287,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                       setUserDropdownOpen(false);
                       router.push('/select-workspace');
                     }}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2 py-1.5 text-left text-xs text-fg-secondary transition-colors hover:bg-surface-elevated"
+                    className="flex w-full items-center gap-2 rounded-[var(--joborc-radius-sm)] px-2 py-1.5 text-left text-xs text-fg-secondary transition-colors hover:bg-surface-elevated"
                   >
                     <Building2 className="h-3.5 w-3.5 text-fg-muted" />
                     <span>Manage workspaces</span>
@@ -301,7 +296,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
+                    className="flex w-full items-center gap-2 rounded-[var(--joborc-radius-sm)] px-2 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Sign out</span>

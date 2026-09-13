@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-06` |
+| **Document ID** | `JOBORC-P8-06` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`04-config-commands.md`](./04-config-commands.md), [`05-init-and-dev.md`](./05-init-and-dev.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), [`../05-frontend/pages/01-dashboard.md`](../05-frontend/pages/01-dashboard.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md) |
+| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`04-config-commands.md`](./04-config-commands.md), [`05-init-and-dev.md`](./05-init-and-dev.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), [`../05-frontend/pages/01-dashboard.md`](../05-frontend/pages/01-dashboard.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md) |
 | **Blocks** | Growth deploy implementation; CLI meta UX |
 | **Rule** | **Documentation only.** |
 
@@ -22,7 +22,7 @@ jobs dashboard
 jobs deploy
 ```
 
-`jobs dashboard` opens the correct Jobinn web UI URL for the active profile/project — a small but high-frequency DX win.
+`jobs dashboard` opens the correct JobOrc web UI URL for the active profile/project — a small but high-frequency DX win.
 
 `jobs deploy` is the **declarative sync** surface envisioned in P2-11 (schedules/handlers metadata). For **MVP**, deploy is **explicitly deferred** (ADR-P8-DEPLOY) with a stable CLI stub behavior so scripts and docs do not pretend the feature ships. Growth defines the real sync protocol against `/v1`.
 
@@ -95,9 +95,9 @@ URL construction:
 
 ```text
 dashboardUrl = flag --url
-  ?? env JOBINN_DASHBOARD_URL
+  ?? env JOBORC_DASHBOARD_URL
   ?? config dashboardUrl
-  ?? default https://dashboard.jobinn.dev
+  ?? default https://dashboard.joborc.dev
 
 path = flag --path ?? "/"
 query = projectId ? ?project=projectId : ""
@@ -120,7 +120,7 @@ Deep links should match Phase 6 routes where possible (e.g. `/jobs`, `/queues`) 
 
 **Rationale:** P0 MVP prioritizes enqueue + worker + dashboard visibility (product MVP). P2-11 lists `deploy` under Growth (“declarative sync”). Schedules themselves are often Next/Growth in product matrix. Shipping a half-deploy teaches wrong durability/ownership (CLI must not upload arbitrary Node trees as “workers” without a hardened runtime contract).
 
-**Tradeoffs accepted:** Competitors may have `trigger deploy`-style verbs earlier; Jobinn counters with superior `jobs dev` cloud loop and PC-01 SDK. Docs/quickstarts must not lead with `jobs deploy`.
+**Tradeoffs accepted:** Competitors may have `trigger deploy`-style verbs earlier; JobOrc counters with superior `jobs dev` cloud loop and PC-01 SDK. Docs/quickstarts must not lead with `jobs deploy`.
 
 ### 5.3 Growth deploy sketch (non-MVP)
 
@@ -132,7 +132,7 @@ sequenceDiagram
   participant CLI as jobs deploy
   participant API as /v1
   U->>CLI: jobs deploy
-  CLI->>CLI: read jobinn.config + schedules declaration
+  CLI->>CLI: read joborc.config + schedules declaration
   CLI->>API: PUT /v1/projects/{id}/declarations (illustrative)
   API-->>CLI: diff summary
   CLI-->>U: table of created/updated/deleted
@@ -140,7 +140,7 @@ sequenceDiagram
 
 **Growth responsibilities:**
 
-- Sync **metadata** (schedule crontab, handler names, queue routing) — not arbitrary business code hosting unless a future “Jobinn Managed Workers” product exists.  
+- Sync **metadata** (schedule crontab, handler names, queue routing) — not arbitrary business code hosting unless a future “JobOrc Managed Workers” product exists.  
 - Diff dry-run `--dry-run`.  
 - Idempotent PUT with If-Match / version.  
 - Refuse `.env` upload.  
@@ -510,16 +510,16 @@ MVP CLI messages are English-only. Dashboard UI localization does not require CL
 
 ## 22. Why deploy waits (product narrative)
 
-Jobinn’s north star is `await jobs.enqueue(...)`, not “upload my repo.” Local execution authenticity comes from **`jobs dev` claiming cloud jobs** (or mock for tutorials). Declarative deploy becomes valuable when:
+JobOrc’s north star is `await jobs.enqueue(...)`, not “upload my repo.” Local execution authenticity comes from **`jobs dev` claiming cloud jobs** (or mock for tutorials). Declarative deploy becomes valuable when:
 
 1. Schedules-as-code need environment promotion, and/or  
-2. Managed workers run customer images in Jobinn’s data plane.
+2. Managed workers run customer images in JobOrc’s data plane.
 
 Until those product surfaces exist with OpenAPI contracts, a CLI `deploy` verb would either (a) upload opaque code with unclear trust boundaries, or (b) no-op while claiming success. Exit **15** is the honest third option.
 
 **Competitor comparison (informational, not requirements):**
 
-| Competitor pattern | Jobinn MVP answer |
+| Competitor pattern | JobOrc MVP answer |
 |--------------------|-------------------|
 | `trigger deploy` / similar | `jobs dev` + dashboard |
 | Infra-as-code worker fleets | Phase 9/11 later |
@@ -537,7 +537,7 @@ When ADR-P8-DEPLOY is amended to “ship Growth deploy,” exit 15 stub is remov
 - [x] Secrets scanners block `.env` / key material  
 - [x] RBAC: project admin required  
 - [x] Exit codes reuse taxonomy (conflict 5, auth 3, …)  
-- [x] Docs updated; semver minor for `@jobinn/cli`  
+- [x] Docs updated; semver minor for `@joborc/cli`  
 
 ---
 
@@ -562,4 +562,4 @@ When ADR-P8-DEPLOY is amended to “ship Growth deploy,” exit 15 stub is remov
 | ADR-P8-OPENFAIL | Open failure warns; exit 0 unless `--strict` |
 | ADR-P8-PATHSTRICT | Unknown dashboard paths warn; still open |
 
-**End of JOBINN-P8-06**
+**End of JOBORC-P8-06**

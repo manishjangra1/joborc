@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-15` |
+| **Document ID** | `JOBORC-P12-15` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / QA Architect |
@@ -24,7 +24,7 @@ Prepend universal rules.
 
 ## 1. Purpose
 
-Scaffold the **shared verification harness** Jobinn modules plug into:
+Scaffold the **shared verification harness** JobOrc modules plug into:
 
 | Capability | SoT |
 |------------|-----|

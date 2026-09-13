@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-06` |
+| **Document ID** | `JOBORC-P11-06` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Enterprise Architect (+ Support Eng + Solutions Eng + Legal) |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) §4.8 SLAs, §4.9 Support tiers, §4.10 Procurement & security review packet; EG-1; EG-6 |
-| **Depends on** | [`00-index.md`](./00-index.md); [`05-compliance.md`](./05-compliance.md); [`JOBINN-P9-05`](../08-devops/05-monitoring.md); [`JOBINN-P9-10`](../08-devops/10-disaster-recovery.md); product packaging P0 §11; identity/audit docs for packet diagrams |
+| **Depends on** | [`00-index.md`](./00-index.md); [`05-compliance.md`](./05-compliance.md); [`JOBORC-P9-05`](../08-devops/05-monitoring.md); [`JOBORC-P9-10`](../08-devops/10-disaster-recovery.md); product packaging P0 §11; identity/audit docs for packet diagrams |
 | **Blocks** | Selling contractual SLA/24×7 before staffing; Enterprise GA commercial artifacts |
 | **Invariant** | **PC-01** — support/SLA tooling must not add friction to `await jobs.enqueue(...)`; error budgets protect core DX NFRs |
 | **Product rule** | Do **not** sell 99.99% until multi-AZ + proven ops and error budget culture exist (P0 §4.8) |
@@ -19,7 +19,7 @@
 
 ## 1. Purpose
 
-Engineer the **commercial trust surface** of Jobinn Enterprise: **contractual availability SLAs**, **support tier operations**, and the **standardized security review packet** that lets Fortune 500 / regulated buyers pass questionnaires without custom one-offs (EG-1).
+Engineer the **commercial trust surface** of JobOrc Enterprise: **contractual availability SLAs**, **support tier operations**, and the **standardized security review packet** that lets Fortune 500 / regulated buyers pass questionnaires without custom one-offs (EG-1).
 
 Buyer tables for uptime credits, Sev-1 response times, and packet contents are defined in P0 — this document deepens **measurement methodology**, **error budgets**, **staffing model gates**, **ticket routing**, **packet artifact ownership**, and **interfaces** between status page, billing credits, and entitlements (`sla_tier`, `support_tier` per P0 §7.2).
 
@@ -129,7 +129,7 @@ Support is a **product** — staffing must match sold SLAs (P0 §4.9; risks).
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Any customer 5xx | Simple | Punishes customer misuse | Reject alone |
-| **B. Synthetic critical journeys + authenticated error rate on control/data plane APIs Jobinn owns** | Fair | Needs good probes | **Select** |
+| **B. Synthetic critical journeys + authenticated error rate on control/data plane APIs JobOrc owns** | Fair | Needs good probes | **Select** |
 | C. Only total region outage | Vendor-friendly | Customers hate | Reject |
 
 **Tradeoff:** Include enqueue API, claim API, dashboard BFF auth; **exclude** failures solely due to customer IdP, customer workers, or invalid keys.
@@ -403,11 +403,11 @@ No public “create credit” API for customers — dispute via support.
 
 | event_type | When |
 |------------|------|
-| `jobinn.support.ticket.sev1.opened.v1` | Page trigger |
-| `jobinn.support.impersonation.started.v1` | Support access |
-| `jobinn.sla.credit.proposed.v1` | Credit draft |
-| `jobinn.sla.credit.applied.v1` | Billing applied |
-| `jobinn.trust.packet.published.v1` | New packet version |
+| `joborc.support.ticket.sev1.opened.v1` | Page trigger |
+| `joborc.support.impersonation.started.v1` | Support access |
+| `joborc.sla.credit.proposed.v1` | Credit draft |
+| `joborc.sla.credit.applied.v1` | Billing applied |
+| `joborc.trust.packet.published.v1` | New packet version |
 
 ---
 
@@ -431,7 +431,7 @@ No public “create credit” API for customers — dispute via support.
 |---------|--------|
 | Synthetics | Low frequency enough not to skew billing usage; dedicated probe keys |
 | Status | CDN static |
-| Ticketing | External SaaS; Jobinn API not on enqueue path |
+| Ticketing | External SaaS; JobOrc API not on enqueue path |
 | Credit jobs | Monthly batch |
 
 Enqueue path remains free of support/SLA synchronous calls (PC-01).
@@ -540,7 +540,7 @@ Cite P0 §4.10 — each item is a packet section with owner and source-of-truth 
 | Sev-3 | Degraded / single-org misconfig | One queue stuck; cert expiry warning | Standard |
 | Sev-4 | Question / enhancement | How to map Okta groups | Best effort |
 
-Customer-caused (invalid keys, worker bugs, IdP outage) are **not** Sev-1 against Jobinn SLA, but support still helps.
+Customer-caused (invalid keys, worker bugs, IdP outage) are **not** Sev-1 against JobOrc SLA, but support still helps.
 
 ---
 
@@ -567,12 +567,12 @@ Exact percentages live in MSA; engineering calculator must be table-driven from 
 
 ## 24. Synthetic Probe Design
 
-Probes use dedicated Jobinn-owned projects per region:
+Probes use dedicated JobOrc-owned projects per region:
 
 1. `jobs.enqueue` small no-op job.
 2. Worker claim/complete against probe worker.
 3. Optional dashboard `/health` + auth session refresh.
-4. SSO login synthetic against Jobinn staging IdP (not customer IdPs).
+4. SSO login synthetic against JobOrc staging IdP (not customer IdPs).
 
 Failures attributable to probe misconfig excluded via burn filters.
 

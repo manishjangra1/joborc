@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-10` |
+| **Document ID** | `JOBORC-P8-10` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
+| **Binary** | `jobs` (alias `joborc`) |
 | **Depends on** | [scheduler/api.md](../04-backend/scheduler/api.md), [P7-03 §12.10](../06-sdk/03-public-api.md), [P2-11](../02-architecture/11-cli-boundary.md), [02-exit-codes.md](./02-exit-codes.md) |
-| **Feature flag** | `JOBINN_FF_SCHEDULES` — fail closed |
+| **Feature flag** | `JOBORC_FF_SCHEDULES` — fail closed |
 | **Rule** | **Documentation only.** |
 
 ---
@@ -18,7 +18,7 @@
 
 Specify **`jobs schedule`** (noun singular command group matching product language) for cron/once schedules: list, create, pause, resume, delete. Delayed one-shot jobs remain `jobs jobs enqueue --delay-seconds|--run-at` — schedules are **recurring/once definitions** owned by the scheduler service.
 
-Because schedules are **feature-flagged** in P4 (`JOBINN_FF_SCHEDULES`), this doc is **flag-aware**: when the API returns 404 for the schedules surface (public beta hide), CLI maps to exit **15** with a clear “schedules not enabled” message rather than a generic not-found dead end — while still citing P4’s public 404 choice.
+Because schedules are **feature-flagged** in P4 (`JOBORC_FF_SCHEDULES`), this doc is **flag-aware**: when the API returns 404 for the schedules surface (public beta hide), CLI maps to exit **15** with a clear “schedules not enabled” message rather than a generic not-found dead end — while still citing P4’s public 404 choice.
 
 ---
 
@@ -92,7 +92,7 @@ flowchart LR
 | B. **Exit 15 feature disabled** | Actionable | Extra code | **Select** when body/code indicates feature or path missing for schedules resource |
 | C. Exit 8 | Wrong | — | Reject |
 
-Heuristic: if path is schedules and status 404 with code `JOBINN-FEATURE-DISABLED` **or** CLI known-ff cache — exit 15. Pure unknown schedule id on enabled cluster remains exit 4.
+Heuristic: if path is schedules and status 404 with code `JOBORC-FEATURE-DISABLED` **or** CLI known-ff cache — exit 15. Pure unknown schedule id on enabled cluster remains exit 4.
 
 **Decision ADR-P8-SCH-003 — Delete vs cancel**
 
@@ -209,8 +209,8 @@ type ScheduleCreateFlags = {
 |------|-----|---------|
 | `--json` | — | JSON stdout |
 | `--yes` | — | Confirm mutations |
-| `--project` | `JOBINN_PROJECT_ID` | Scope |
-| `--api-key` | `JOBINN_API_KEY` | Auth |
+| `--project` | `JOBORC_PROJECT_ID` | Scope |
+| `--api-key` | `JOBORC_API_KEY` | Auth |
 | `--no-color` | `NO_COLOR` | Plain |
 | `--cursor` / `--limit` | — | List |
 
@@ -290,7 +290,7 @@ jobs schedule create one-shot-report \
 | Condition | Exit |
 |-----------|------|
 | Missing cron/tz | 2 |
-| Invalid cron (client or `JOBINN-VALIDATION-CRON`) | 2 |
+| Invalid cron (client or `JOBORC-VALIDATION-CRON`) | 2 |
 | FF off | 10 |
 | Conflict name / idempotency | 5 |
 | Auth | 3 |
@@ -466,9 +466,9 @@ MVP: no bulk API — script page loop with `--yes` per id; document rate-limit r
 ## 22. Deferred / flag messaging (normative)
 
 ```text
-Schedules are not enabled for this project/API (JOBINN_FF_SCHEDULES).
+Schedules are not enabled for this project/API (JOBORC_FF_SCHEDULES).
 Delayed one-shot work: jobs jobs enqueue --delay-seconds N
-Docs: https://jobinn.dev/docs/schedules
+Docs: https://joborc.dev/docs/schedules
 ```
 
 Exit 15.
@@ -584,7 +584,7 @@ No spinners with `--json`/`CI`; pause/resume/delete never prompt if `--yes`.
 | ADR-P8-SCH-002 | FF → exit 15 |
 | ADR-P8-SCH-003 | delete = API cancel/delete |
 
-**End of JOBINN-P8-10**
+**End of JOBORC-P8-10**
 
 
 ---
@@ -631,11 +631,11 @@ jobs schedule delete "$SID" --yes
 
 | Code | Exit | Notes |
 |------|------|-------|
-| `JOBINN-VALIDATION-CRON` | 2 | |
-| `JOBINN-VALIDATION-TIMEZONE` | 2 | |
-| `JOBINN-NOT_FOUND-SCHEDULE` | 4 | |
-| `JOBINN-CONFLICT-STATE` | 5 | bad pause/resume |
-| `JOBINN-FEATURE-DISABLED` | 10 | |
+| `JOBORC-VALIDATION-CRON` | 2 | |
+| `JOBORC-VALIDATION-TIMEZONE` | 2 | |
+| `JOBORC-NOT_FOUND-SCHEDULE` | 4 | |
+| `JOBORC-CONFLICT-STATE` | 5 | bad pause/resume |
+| `JOBORC-FEATURE-DISABLED` | 10 | |
 | 404 without body on schedules base | 10 | public hide |
 
 ---
@@ -644,7 +644,7 @@ jobs schedule delete "$SID" --yes
 
 ```text
 One-time delays: use `jobs jobs enqueue --delay-seconds` (not schedules).
-Schedules require JOBINN_FF_SCHEDULES on the API.
+Schedules require JOBORC_FF_SCHEDULES on the API.
 ```
 
 ---
@@ -680,7 +680,7 @@ Client-side cron validation should use a well-known library; do not reimplement 
 |------|---------|
 | Thin client | CLI calls `/v1` / SDK only; no Postgres/Redis |
 | PC-01 | North-star `await jobs.enqueue(...)` |
-| Problem+JSON | Error body with `JOBINN-*` code |
+| Problem+JSON | Error body with `JOBORC-*` code |
 | Idempotency-Key | Deduplicate mutating creates |
 | Non-interactive | non-TTY, `CI=true`, or `--yes` |
 | NO_COLOR | Disables ANSI per community convention |
@@ -747,7 +747,7 @@ CLI only passes policies through; semantics owned by scheduler service docs.
 
 ### Why does the CLI wrap the SDK?
 
-Duplicating HTTP, idempotency, and error mapping would drift from [`JOBINN-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
+Duplicating HTTP, idempotency, and error mapping would drift from [`JOBORC-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
 
 ### What if OpenAPI adds a field?
 
@@ -759,7 +759,7 @@ Phase 12 prompts should generate golden tests from fenced bash blocks marked wit
 
 ### Windows notes
 
-Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `jobinn.exe` alias should behave identically for argv parsing when added.
+Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `joborc.exe` alias should behave identically for argv parsing when added.
 
 ### Rate limits
 
@@ -797,7 +797,7 @@ Sparse patches must omit undefined fields rather than sending nulls unless the u
 
 ## Extended security narrative
 
-Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBINN_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
+Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBORC_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
 
 Multi-tenant safety is enforced by API path binding (PC-07). The CLI passes project ids but must not allow `--project` from an untrusted PR build without acknowledging that secrets grant access — CI OIDC/secret cloud policies are customer responsibility.
 

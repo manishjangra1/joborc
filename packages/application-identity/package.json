@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-identity",
+  "name": "@joborc/application-identity",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,16 +10,16 @@
   },
   "scripts": {
     "build": "tsc -b --clean && tsc -b",
-    "lint": "echo \"lint @jobinn/application-identity ok\"",
+    "lint": "echo \"lint @joborc/application-identity ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-identity": "workspace:*",
-    "@jobinn/contracts-identity": "workspace:*"
+    "@joborc/domain-identity": "workspace:*",
+    "@joborc/contracts-identity": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

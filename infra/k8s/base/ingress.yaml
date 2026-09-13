@@ -1,10 +1,10 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: jobinn
+  name: joborc
   labels:
     app.kubernetes.io/name: ingress
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
   annotations:
     kubernetes.io/ingress.class: alb
     alb.ingress.kubernetes.io/scheme: internet-facing
@@ -13,7 +13,7 @@ metadata:
     alb.ingress.kubernetes.io/ssl-redirect: '443'
 spec:
   rules:
-    - host: api.jobinn.internal
+    - host: api.joborc.internal
       http:
         paths:
           - path: /
@@ -23,7 +23,7 @@ spec:
                 name: api
                 port:
                   number: 8080
-    - host: app.jobinn.internal
+    - host: app.joborc.internal
       http:
         paths:
           - path: /

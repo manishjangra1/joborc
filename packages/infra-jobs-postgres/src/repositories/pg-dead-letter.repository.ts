@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Dead Letter Repository
+ * @joborc/infra-jobs-postgres — Postgres Dead Letter Repository
  */
 import type { Pool } from 'pg';
 import {
@@ -9,7 +9,7 @@ import {
   DeadLetterRecord,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { query, resolveQueryClient } from './pg-client.js';
 
 interface DeadLetterRow {
@@ -43,7 +43,7 @@ function mapDeadLetterRow(row: DeadLetterRow): DeadLetterRecord {
 }
 
 export class PgDeadLetterRepository implements DeadLetterRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async insert(row: NewDeadLetterRecord, uow?: UnitOfWork): Promise<DeadLetterRecord> {
     const client = resolveQueryClient(this.pool, uow);

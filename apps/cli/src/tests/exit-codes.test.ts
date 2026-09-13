@@ -1,19 +1,19 @@
 /**
- * @jobinn/cli — Exit Code Mapping Unit Tests (JOBINN-P8-02)
+ * @joborc/cli — Exit Code Mapping Unit Tests (JOBORC-P8-02)
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  JobinnAuthenticationError,
-  JobinnPermissionError,
-  JobinnNotFoundError,
-  JobinnConflictError,
-  JobinnRateLimitError,
-  JobinnTransportError,
-  JobinnUnavailableError,
-  JobinnValidationError,
-  JobinnApiError,
-} from '@jobinn/sdk';
+  JobOrcAuthenticationError,
+  JobOrcPermissionError,
+  JobOrcNotFoundError,
+  JobOrcConflictError,
+  JobOrcRateLimitError,
+  JobOrcTransportError,
+  JobOrcUnavailableError,
+  JobOrcValidationError,
+  JobOrcApiError,
+} from '@joborc/sdk';
 import { mapExitCode, extractErrorInfo } from '../errors/map-exit-code.js';
 import {
   ArgvError,
@@ -25,43 +25,43 @@ import {
 } from '../errors/cli-error.js';
 import { ExitCode } from '../types/index.js';
 
-describe('Exit Code Mapping (JOBINN-P8-02 Frozen Taxonomy)', () => {
+describe('Exit Code Mapping (JOBORC-P8-02 Frozen Taxonomy)', () => {
   it('maps Validation / Argv errors to Exit 2 (USAGE)', () => {
     assert.equal(mapExitCode(new ArgvError('bad flag')), ExitCode.USAGE);
     assert.equal(
-      mapExitCode(new JobinnValidationError('Invalid jobType', { code: 'JOBINN-VALIDATION-FIELD' })),
+      mapExitCode(new JobOrcValidationError('Invalid jobType', { code: 'JOBORC-VALIDATION-FIELD' })),
       ExitCode.USAGE
     );
   });
 
   it('maps Authentication & Permission errors to Exit 3 (AUTH)', () => {
     assert.equal(
-      mapExitCode(new JobinnAuthenticationError('Unauthenticated', { code: 'JOBINN-AUTH-UNAUTHENTICATED' })),
+      mapExitCode(new JobOrcAuthenticationError('Unauthenticated', { code: 'JOBORC-AUTH-UNAUTHENTICATED' })),
       ExitCode.AUTH
     );
     assert.equal(
-      mapExitCode(new JobinnPermissionError('Forbidden', { code: 'JOBINN-AUTH-FORBIDDEN' })),
+      mapExitCode(new JobOrcPermissionError('Forbidden', { code: 'JOBORC-AUTH-FORBIDDEN' })),
       ExitCode.AUTH
     );
   });
 
   it('maps Not Found errors to Exit 4 (NOT_FOUND)', () => {
     assert.equal(
-      mapExitCode(new JobinnNotFoundError('Job not found', { code: 'JOBINN-NOT_FOUND-JOB' })),
+      mapExitCode(new JobOrcNotFoundError('Job not found', { code: 'JOBORC-NOT_FOUND-JOB' })),
       ExitCode.NOT_FOUND
     );
   });
 
   it('maps Conflict errors to Exit 5 (CONFLICT)', () => {
     assert.equal(
-      mapExitCode(new JobinnConflictError('Idempotency conflict', { code: 'JOBINN-CONFLICT-IDEMPOTENCY' })),
+      mapExitCode(new JobOrcConflictError('Idempotency conflict', { code: 'JOBORC-CONFLICT-IDEMPOTENCY' })),
       ExitCode.CONFLICT
     );
   });
 
   it('maps Rate Limit errors to Exit 6 (RATE_LIMIT)', () => {
-    const err = new JobinnRateLimitError('Too many requests', {
-      code: 'JOBINN-RATE_LIMIT-EXCEEDED',
+    const err = new JobOrcRateLimitError('Too many requests', {
+      code: 'JOBORC-RATE_LIMIT-EXCEEDED',
       retryAfterSeconds: 15,
     });
     assert.equal(mapExitCode(err), ExitCode.RATE_LIMIT);
@@ -70,18 +70,18 @@ describe('Exit Code Mapping (JOBINN-P8-02 Frozen Taxonomy)', () => {
 
   it('maps Transport & Network errors to Exit 7 (NETWORK)', () => {
     assert.equal(
-      mapExitCode(new JobinnTransportError('Connection reset', { code: 'JOBINN-TRANSPORT-ECONNRESET' })),
+      mapExitCode(new JobOrcTransportError('Connection reset', { code: 'JOBORC-TRANSPORT-ECONNRESET' })),
       ExitCode.NETWORK
     );
   });
 
   it('maps Unavailable & 5xx server errors to Exit 8 (SERVER)', () => {
     assert.equal(
-      mapExitCode(new JobinnUnavailableError('Service Unavailable', { code: 'JOBINN-UNAVAILABLE' })),
+      mapExitCode(new JobOrcUnavailableError('Service Unavailable', { code: 'JOBORC-UNAVAILABLE' })),
       ExitCode.SERVER
     );
     assert.equal(
-      mapExitCode(new JobinnApiError('Internal Error', { status: 500, code: 'JOBINN-INTERNAL' })),
+      mapExitCode(new JobOrcApiError('Internal Error', { status: 500, code: 'JOBORC-INTERNAL' })),
       ExitCode.SERVER
     );
   });
@@ -109,6 +109,6 @@ describe('Exit Code Mapping (JOBINN-P8-02 Frozen Taxonomy)', () => {
   it('maps unmapped generic errors to Exit 1 preserving code', () => {
     const info = extractErrorInfo(new Error('Unknown spontaneous glitch'));
     assert.equal(info.exitCode, ExitCode.GENERIC);
-    assert.equal(info.code, 'JOBINN-INTERNAL');
+    assert.equal(info.code, 'JOBORC-INTERNAL');
   });
 });

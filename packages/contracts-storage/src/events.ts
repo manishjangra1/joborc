@@ -1,6 +1,6 @@
 /**
- * Storage Integration Events per JOBINN-P4-STORAGE-EVENTS.
- * Normative naming: jobinn.storage.<entity>.<event>.vN.
+ * Storage Integration Events per JOBORC-P4-STORAGE-EVENTS.
+ * Normative naming: joborc.storage.<entity>.<event>.vN.
  * Note: Payload bodies are NEVER placed on the event bus (SE-R02).
  */
 
@@ -28,8 +28,8 @@ export interface StorageBlobMissingEventV1 {
 }
 
 export const STORAGE_EVENT_TYPES = {
-  BLOB_STORED_V1: 'jobinn.storage.blob.stored.v1',
-  BLOB_DELETED_V1: 'jobinn.storage.blob.deleted.v1',
-  ORPHAN_SWEEP_COMPLETED_V1: 'jobinn.storage.orphan_sweep.completed.v1',
-  BLOB_MISSING_V1: 'jobinn.storage.blob.missing.v1',
+  BLOB_STORED_V1: 'joborc.storage.blob.stored.v1',
+  BLOB_DELETED_V1: 'joborc.storage.blob.deleted.v1',
+  ORPHAN_SWEEP_COMPLETED_V1: 'joborc.storage.orphan_sweep.completed.v1',
+  BLOB_MISSING_V1: 'joborc.storage.blob.missing.v1',
 } as const;

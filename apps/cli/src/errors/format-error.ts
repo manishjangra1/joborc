@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Error Formatter (JOBINN-P8-02 ADR-P8-ERRJSON)
+ * @joborc/cli — Error Formatter (JOBORC-P8-02 ADR-P8-ERRJSON)
  */
 import { OutputMode } from '../types/index.js';
 import { extractErrorInfo } from './map-exit-code.js';
@@ -7,7 +7,7 @@ import { extractErrorInfo } from './map-exit-code.js';
 export function redactSecrets(text: string): string {
   if (!text) return text;
   return text
-    .replace(/(?:Bearer\s+|api-key\s+|apiKey[:=]\s*|JOBINN_API_KEY[:=]\s*)(jk_[A-Za-z0-9_]{10,})/gi, '***REDACTED***')
+    .replace(/(?:Bearer\s+|api-key\s+|apiKey[:=]\s*|JOBORC_API_KEY[:=]\s*)(jk_[A-Za-z0-9_]{10,})/gi, '***REDACTED***')
     .replace(/(jk_[A-Za-z0-9_]{4})[A-Za-z0-9_]{16,}([A-Za-z0-9_]{4})/g, '$1...$2')
     .replace(/(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi, '$1***REDACTED***');
 }

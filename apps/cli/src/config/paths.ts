@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Config and Credentials File Paths (XDG / OS standard)
+ * @joborc/cli — Config and Credentials File Paths (XDG / OS standard)
  */
 import * as path from 'node:path';
 import * as os from 'node:os';
@@ -9,14 +9,14 @@ export function getHomeDir(): string {
 }
 
 export function getUserConfigDir(): string {
-  if (process.env.JOBINN_CONFIG_DIR) {
-    return process.env.JOBINN_CONFIG_DIR;
+  if (process.env.JOBORC_CONFIG_DIR) {
+    return process.env.JOBORC_CONFIG_DIR;
   }
   const xdgConfig = process.env.XDG_CONFIG_HOME;
   if (xdgConfig) {
-    return path.join(xdgConfig, 'jobinn');
+    return path.join(xdgConfig, 'joborc');
   }
-  return path.join(getHomeDir(), '.config', 'jobinn');
+  return path.join(getHomeDir(), '.config', 'joborc');
 }
 
 export function getUserConfigPath(): string {
@@ -28,9 +28,9 @@ export function getUserCredentialsPath(): string {
 }
 
 export function getProjectConfigPath(cwd = process.cwd()): string {
-  return path.join(cwd, '.jobinn', 'config.json');
+  return path.join(cwd, '.joborc', 'config.json');
 }
 
 export function getProjectDir(cwd = process.cwd()): string {
-  return path.join(cwd, '.jobinn');
+  return path.join(cwd, '.joborc');
 }

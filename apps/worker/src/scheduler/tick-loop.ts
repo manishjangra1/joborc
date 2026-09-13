@@ -1,12 +1,12 @@
 /**
- * @jobinn/worker — Scheduler Tick Loop
+ * @joborc/worker — Scheduler Tick Loop
  * Strictly per /docs/04-backend/scheduler/README.md §26
  */
 
 import {
   FireDueSchedulesUseCase,
   FireDueSchedulesResult,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import { SchedulerLeaderManager } from './leader.js';
 
 export class SchedulerTickLoop {
@@ -18,7 +18,7 @@ export class SchedulerTickLoop {
     private fireDueUseCase: FireDueSchedulesUseCase,
     private intervalMs = 1000,
     private batchSize = 100
-  ) {}
+  ) { }
 
   start(): void {
     if (this.isRunning) return;

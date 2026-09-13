@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-04` |
+| **Document ID** | `JOBORC-P11-04` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Governance Architect |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) **ENT-AUD-01…ENT-AUD-06**; OUT: full enqueue payload logging by default |
-| **Depends on** | [`JOBINN-P3-08`](../03-database/08-audit-events-schema.md); [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md); [`JOBINN-P6-16`](../05-frontend/pages/16-audit.md); [`03-rbac.md`](./03-rbac.md) `audit:read` / `audit:export`; [`JOBINN-P10-09`](../09-testing/09-security-testing.md); Billing entitlements |
+| **Depends on** | [`JOBORC-P3-08`](../03-database/08-audit-events-schema.md); [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md); [`JOBORC-P6-16`](../05-frontend/pages/16-audit.md); [`03-rbac.md`](./03-rbac.md) `audit:read` / `audit:export`; [`JOBORC-P10-09`](../09-testing/09-security-testing.md); Billing entitlements |
 | **Blocks** | E2 Governance DoD; SIEM webhook GA; questionnaire evidence for logging |
 | **Invariant** | **PC-01** — audit must not block enqueue ACK; async/outbox per P0 §9 |
 
@@ -18,9 +18,9 @@
 
 ## 1. Purpose
 
-Engineer the **customer-visible audit program**: immutable (append-only / tamper-evident) security event storage built on [`JOBINN-P3-08`](../03-database/08-audit-events-schema.md), **UI search/filter**, **CSV/JSON export**, **SKU retention** (e.g. 90 days standard / 1 year enterprise — ENT-AUD-05), and **phased SIEM / customer-bucket sinks** (ENT-AUD-06).
+Engineer the **customer-visible audit program**: immutable (append-only / tamper-evident) security event storage built on [`JOBORC-P3-08`](../03-database/08-audit-events-schema.md), **UI search/filter**, **CSV/JSON export**, **SKU retention** (e.g. 90 days standard / 1 year enterprise — ENT-AUD-05), and **phased SIEM / customer-bucket sinks** (ENT-AUD-06).
 
-MVP already records critical actions even if UI is soft-gated (P6-16; P3-08 AE-G4). Enterprise deepens **export integrity**, sink delivery, retention jobs, admin APIs, and completeness testing — without turning Jobinn into a SIEM (P0 §2.2) or syncing full job payloads by default (P0 ENT-AUD OUT).
+MVP already records critical actions even if UI is soft-gated (P6-16; P3-08 AE-G4). Enterprise deepens **export integrity**, sink delivery, retention jobs, admin APIs, and completeness testing — without turning JobOrc into a SIEM (P0 §2.2) or syncing full job payloads by default (P0 ENT-AUD OUT).
 
 ---
 
@@ -208,7 +208,7 @@ docs/runbooks/audit-export-integrity.md
 AppendAudit (port used by all BCs)
 ├── RedactionPolicy (strip secrets)
 ├── AuditLogRepository.insert
-└── Optional OutboxEmitter (jobinn.audit.audit_log.appended.v1)
+└── Optional OutboxEmitter (joborc.audit.audit_log.appended.v1)
 
 SearchAuditUseCase
 ├── EntitlementGuard (audit UI)
@@ -239,7 +239,7 @@ Per P3-08 sequence: BEGIN → mutate → INSERT audit_logs → INSERT outbox →
 ### 8.2 Export (P0 §6.3)
 
 1. Admin requests export with filter.
-2. Jobinn streams events (no payload secrets by default).
+2. JobOrc streams events (no payload secrets by default).
 3. Write object(s) + manifest with checksum.
 4. Notify admin; audit `audit.exported`.
 
@@ -308,7 +308,7 @@ flowchart LR
 
 ### 11.1 Core table
 
-Normative DDL remains [`JOBINN-P3-08`](../03-database/08-audit-events-schema.md) `audit_logs`. Enterprise adds:
+Normative DDL remains [`JOBORC-P3-08`](../03-database/08-audit-events-schema.md) `audit_logs`. Enterprise adds:
 
 ```sql
 CREATE TABLE audit_export_jobs (
@@ -396,7 +396,7 @@ interface AuditEntry {
 
 Query params: `from`, `to`, `actor_id`, `action`, `resource_type`, `resource_id`, `outcome`, `cursor`, `limit`.
 
-Errors: `JOBINN-AUDIT-ENTITLEMENT`, `JOBINN-AUDIT-EXPORT_IN_PROGRESS`, `JOBINN-AUDIT-SINK_INVALID_URL`.
+Errors: `JOBORC-AUDIT-ENTITLEMENT`, `JOBORC-AUDIT-EXPORT_IN_PROGRESS`, `JOBORC-AUDIT-SINK_INVALID_URL`.
 
 ---
 
@@ -404,11 +404,11 @@ Errors: `JOBINN-AUDIT-ENTITLEMENT`, `JOBINN-AUDIT-EXPORT_IN_PROGRESS`, `JOBINN-A
 
 | event_type | When |
 |------------|------|
-| `jobinn.audit.audit_log.appended.v1` | Fan-out to sinks |
-| `jobinn.audit.export.completed.v1` | Export ready |
-| `jobinn.audit.export.failed.v1` | Export failed |
-| `jobinn.audit.sink.delivered.v1` | Metrics |
-| `jobinn.audit.sink.dead.v1` | Alerting |
+| `joborc.audit.audit_log.appended.v1` | Fan-out to sinks |
+| `joborc.audit.export.completed.v1` | Export ready |
+| `joborc.audit.export.failed.v1` | Export failed |
+| `joborc.audit.sink.delivered.v1` | Metrics |
+| `joborc.audit.sink.dead.v1` | Alerting |
 
 ---
 
@@ -557,9 +557,9 @@ Checksum: SHA-256 over concatenation of file hashes listed in manifest (or singl
 Webhook headers:
 
 ```text
-X-Jobinn-Timestamp: unix
-X-Jobinn-Signature: v1=hex(hmac_sha256(secret, timestamp + "." + body))
-X-Jobinn-Delivery-Id: uuid
+X-JobOrc-Timestamp: unix
+X-JobOrc-Signature: v1=hex(hmac_sha256(secret, timestamp + "." + body))
+X-JobOrc-Delivery-Id: uuid
 ```
 
 Reject SSRF: no link-local, no cloud metadata IPs, HTTPS required, optional allowlist domains. Customer rotates secrets via admin UI (show-once).
@@ -715,7 +715,7 @@ Vacuum/analyze owned by DBA runbooks; app must not issue unrestricted `SELECT *`
 
 ## 36. Compatibility with Outbox Relay
 
-When emitting `jobinn.audit.audit_log.appended.v1`, payload includes `audit_id`, `organization_id`, `action`, `outcome`, `created_at` — not full metadata if large. Sink dispatcher may re-read SoR by id for full event. Prevents outbox bloat while keeping SIEM rich.
+When emitting `joborc.audit.audit_log.appended.v1`, payload includes `audit_id`, `organization_id`, `action`, `outcome`, `created_at` — not full metadata if large. Sink dispatcher may re-read SoR by id for full event. Prevents outbox bloat while keeping SIEM rich.
 
 
 ---
@@ -726,7 +726,7 @@ When emitting `jobinn.audit.audit_log.appended.v1`, payload includes `audit_id`,
 |---------|--------|
 | Empty audit UI but entitlement on | RBAC `audit:read`; wrong org context; soft-gate cache |
 | Export stuck `running` | Worker lag; object store permissions; filter too wide |
-| Sink 401 storms | Customer rotated secret; update Jobinn config |
+| Sink 401 storms | Customer rotated secret; update JobOrc config |
 | Missing `api_key.revoked` | Writer not wired; TX rolled back; completeness test gap |
 | Cross-org leak suspicion | Immediately page security; run P10-09 isolation; freeze exports |
 

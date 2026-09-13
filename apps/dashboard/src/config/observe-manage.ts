@@ -3,7 +3,7 @@ import { pageCopy } from '@/config/copy';
 export const apiKeysCopy = {
   page: {
     title: pageCopy.apiKeys.title,
-    description: 'Manage credentials used to authenticate your applications with Jobinn.',
+    description: 'Manage credentials used to authenticate your applications with JobOrc.',
   },
   actions: {
     refresh: 'Refresh',
@@ -49,7 +49,7 @@ export const apiKeysCopy = {
 export const webhooksCopy = {
   page: {
     title: pageCopy.webhooks.title,
-    description: 'Send Jobinn events to your systems and monitor delivery health.',
+    description: 'Send JobOrc events to your systems and monitor delivery health.',
   },
   actions: {
     refresh: 'Refresh',
@@ -68,14 +68,14 @@ export const webhooksCopy = {
   },
   endpoints: {
     title: 'Endpoints',
-    description: 'Destinations configured to receive Jobinn events.',
+    description: 'Destinations configured to receive JobOrc events.',
     emptyTitle: 'No webhook endpoints',
-    emptyDescription: 'Connect Jobinn events to your external APIs and systems by creating your first endpoint.',
+    emptyDescription: 'Connect JobOrc events to your external APIs and systems by creating your first endpoint.',
   },
   deliveries: {
     title: 'Recent Deliveries',
     description: 'Delivery attempts and inspection logs for this endpoint.',
-    empty: 'No deliveries yet. Deliveries will appear here when Jobinn sends an event to this endpoint.',
+    empty: 'No deliveries yet. Deliveries will appear here when JobOrc sends an event to this endpoint.',
     replay: 'Replay',
   },
   reveal: {
@@ -89,7 +89,7 @@ export const webhooksCopy = {
     title: 'Add webhook endpoint',
     editTitle: 'Edit webhook endpoint',
     urlLabel: 'Endpoint URL',
-    urlPlaceholder: 'https://api.yourdomain.com/webhooks/jobinn',
+    urlPlaceholder: 'https://api.yourdomain.com/webhooks/joborc',
     descriptionLabel: 'Description',
     descriptionPlaceholder: 'e.g. Production alerts service or billing integration',
     eventsLabel: 'Event Subscriptions',

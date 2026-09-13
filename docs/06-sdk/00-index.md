@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-00` |
+| **Document ID** | `JOBORC-P7-00` |
 | **Phase** | 7 — SDK |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | Phase 0 **PC-01**, [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`api-keys/api.md`](../04-backend/api-keys/api.md) |
+| **Depends on** | Phase 0 **PC-01**, [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`api-keys/api.md`](../04-backend/api-keys/api.md) |
 | **Blocks** | Phase 8 CLI (may consume SDK), Phase 12 SDK implementation prompts |
 | **Rule** | **Documentation only.** Interface sketches and example snippets are contracts — not publishable package source trees. |
 
@@ -15,13 +15,13 @@
 
 ## 1. Purpose
 
-This index is the **catalog of truth** for Jobinn Phase 7 SDK documentation. It freezes how multi-language clients deliver the north-star DX:
+This index is the **catalog of truth** for JobOrc Phase 7 SDK documentation. It freezes how multi-language clients deliver the north-star DX:
 
 ```text
 await jobs.enqueue(...)
 ```
 
-Phase 7 expands [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) into implementable DX specs without inventing a second API. The SDK is a **thin client over OpenAPI `/v1`**: configuration, HTTP transport, resource namespaces, typed errors, and (Node) a worker pull loop. It must **never** embed Postgres/Redis access, import `domain-*` / `application-*` server packages, or implement the job-retry-engine (server `RetryPolicyEngine` owns attempt backoff). SDK retries are **HTTP transport retries only**.
+Phase 7 expands [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) into implementable DX specs without inventing a second API. The SDK is a **thin client over OpenAPI `/v1`**: configuration, HTTP transport, resource namespaces, typed errors, and (Node) a worker pull loop. It must **never** embed Postgres/Redis access, import `domain-*` / `application-*` server packages, or implement the job-retry-engine (server `RetryPolicyEngine` owns attempt backoff). SDK retries are **HTTP transport retries only**.
 
 Without this catalog, Phase 12 invents package names, invents `queue.push` as the primary verb, ships retry engines in the client, or publishes incomplete language packages that diverge from PC-01 and P1 naming.
 
@@ -73,12 +73,12 @@ Parent gate: [`README.md`](./README.md). Authorization date: **2026-09-09**.
 | Topic | Why |
 |-------|-----|
 | Publishable package source trees | Phase 12 only |
-| Job attempt backoff / RetryPolicyEngine | Server ([`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-001) |
+| Job attempt backoff / RetryPolicyEngine | Server ([`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-001) |
 | Database access from SDK | Forbidden |
-| Browser SPA embedding of API keys | Unsupported ([`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-005) |
+| Browser SPA embedding of API keys | Unsupported ([`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-005) |
 | Full workflow sugar (`jobs.workflow`) | Growth; enqueue remains primary |
 | CLI UX | Phase 8 ([`../07-cli/`](../07-cli/)); CLI may *depend on* SDK |
-| Dashboard React clients | Phase 6 uses fetch/OpenAPI; not `@jobinn/sdk` in browser |
+| Dashboard React clients | Phase 6 uses fetch/OpenAPI; not `@joborc/sdk` in browser |
 
 ### 3.3 Documentation-only constraint
 
@@ -188,10 +188,10 @@ docs/06-sdk/
 ### 6.2 Intended publish layout (Phase 12 — illustrative only)
 
 ```text
-packages/sdk/                 # @jobinn/sdk (Node/TS)
-sdks/python/                  # jobinn (PyPI)
-sdks/go/                      # github.com/jobinn/jobinn-go
-sdks/rust/                    # jobinn crate
+packages/sdk/                 # @joborc/sdk (Node/TS)
+sdks/python/                  # joborc (PyPI)
+sdks/go/                      # github.com/joborc/joborc-go
+sdks/rust/                    # joborc crate
 packages/contracts-*/         # OpenAPI SoT (server); SDK consumes generated types
 ```
 
@@ -203,7 +203,7 @@ packages/contracts-*/         # OpenAPI SoT (server); SDK consumes generated typ
 
 ```mermaid
 flowchart TB
-  create[createJobinn / JobinnClient]
+  create[createJobOrc / JobOrcClient]
   create --> jobs[jobs.*]
   create --> queues[queues.*]
   create --> schedules[schedules.*]
@@ -234,7 +234,7 @@ Product need (PC-01)
 
 Status keys: **MVP** = ships with Node first release; **W2** = Python wave; **W3** = Go/Rust wave; **Growth** = post-MVP; **N/A** = not applicable for language wave.
 
-| Capability | HTTP (cite) | Node `@jobinn/sdk` | Python `jobinn` | Go `jobinn-go` | Rust `jobinn` |
+| Capability | HTTP (cite) | Node `@joborc/sdk` | Python `joborc` | Go `joborc-go` | Rust `joborc` |
 |------------|-------------|--------------------|-----------------|----------------|---------------|
 | `jobs.enqueue` | `POST .../jobs` + `Idempotency-Key` ([QS API](../04-backend/queue-service/api.md)) | MVP | W2 | W3 | W3 |
 | Auto `Idempotency-Key` if omitted | Header | MVP | W2 | W3 | W3 |
@@ -248,8 +248,8 @@ Status keys: **MVP** = ships with Node first release; **W2** = Python wave; **W3
 | `schedules.*` | [SCH API](../04-backend/scheduler/api.md) | P1 / FF-gated | W2 | W3 | W3 |
 | Problem+JSON → typed errors | P1-06 | MVP | W2 | W3 | W3 |
 | Transport retry (idempotent only) | P2-10 ADR-SDK-003 | MVP | W2 | W3 | W3 |
-| `JOBINN_API_KEY` / base URL | Auth doc | MVP | W2 | W3 | W3 |
-| User-Agent `jobinn-sdk-*/x.y.z` | Versioning | MVP | W2 | W3 | W3 |
+| `JOBORC_API_KEY` / base URL | Auth doc | MVP | W2 | W3 | W3 |
+| User-Agent `joborc-sdk-*/x.y.z` | Versioning | MVP | W2 | W3 | W3 |
 | Browser privileged keys | — | Forbidden | Forbidden | Forbidden | Forbidden |
 | Job-retry-engine in SDK | — | Forbidden | Forbidden | Forbidden | Forbidden |
 
@@ -303,7 +303,7 @@ Phase-level ports (detailed in [`02-interfaces.md`](./02-interfaces.md)):
 
 | Port | Role |
 |------|------|
-| `JobinnClient` | Root factory; holds config + namespaces |
+| `JobOrcClient` | Root factory; holds config + namespaces |
 | `JobsClient` | `enqueue`, `get`, `list`, `cancel`, `replay` |
 | `QueuesClient` | queue CRUD helpers |
 | `SchedulesClient` | schedule CRUD (FF-aware) |
@@ -346,7 +346,7 @@ Cursor pagination only for lists — no offset pages (P1-09).
 
 | Rule | Detail |
 |------|--------|
-| Secrets | `JOBINN_API_KEY` / explicit config; never hardcode in examples |
+| Secrets | `JOBORC_API_KEY` / explicit config; never hardcode in examples |
 | Logging | Redact `Authorization` and key material always |
 | Browser | No privileged API keys in SPAs |
 | TLS | Required except explicit localhost/dev |
@@ -361,7 +361,7 @@ Cursor pagination only for lists — no offset pages (P1-09).
 |---------|----------|
 | Keepalive | Prefer reusable HTTP clients |
 | Claim | Long-poll up to API `waitSeconds` max (WR API) |
-| Bundle | Tree-shakeable subpaths optional (`@jobinn/sdk/worker`) |
+| Bundle | Tree-shakeable subpaths optional (`@joborc/sdk/worker`) |
 | Deps | No heavy cloud SDKs in core |
 
 ---
@@ -428,34 +428,34 @@ Full strategy: [`09-testing.md`](./09-testing.md).
 
 | Language | Registry | Package name |
 |----------|----------|--------------|
-| Node / TypeScript | npm | **`@jobinn/sdk`** |
-| Python | PyPI | **`jobinn`** |
-| Go | module path | **`github.com/jobinn/jobinn-go`** |
-| Rust | crates.io | **`jobinn`** |
+| Node / TypeScript | npm | **`@joborc/sdk`** |
+| Python | PyPI | **`joborc`** |
+| Go | module path | **`github.com/joborc/joborc-go`** |
+| Rust | crates.io | **`joborc`** |
 
 ### Alternatives considered
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. `@jobinn/client` / `jobinn-client` | Clear “client” | Diverges from P2-10; weaker brand | Reject |
-| B. Separate `@jobinn/jobs` + `@jobinn/worker` day-1 | Smaller installs | Fragments PC-01 journey | Reject for MVP; optional subpath Growth |
-| C. **`@jobinn/sdk` + `jobinn` + `jobinn-go` + `jobinn` crate** | Matches P2-10; short PyPI/crate | Go needs `-go` suffix (module convention) | **Select** |
+| A. `@joborc/client` / `joborc-client` | Clear “client” | Diverges from P2-10; weaker brand | Reject |
+| B. Separate `@joborc/jobs` + `@joborc/worker` day-1 | Smaller installs | Fragments PC-01 journey | Reject for MVP; optional subpath Growth |
+| C. **`@joborc/sdk` + `joborc` + `joborc-go` + `joborc` crate** | Matches P2-10; short PyPI/crate | Go needs `-go` suffix (module convention) | **Select** |
 | D. Monorepo-only unpublished packages | Fast internal | Breaks external DX promise | Reject |
 
 ### Tradeoffs
 
-- Go cannot use bare `jobinn` as module path without owning that import vanity; `jobinn-go` is conventional.  
-- Rust crate `jobinn` and PyPI `jobinn` share a short name across ecosystems — acceptable and brand-aligned.  
-- npm scope `@jobinn` reserves brand; `sdk` signals the primary developer kit (enqueue + worker).
+- Go cannot use bare `joborc` as module path without owning that import vanity; `joborc-go` is conventional.  
+- Rust crate `joborc` and PyPI `joborc` share a short name across ecosystems — acceptable and brand-aligned.  
+- npm scope `@joborc` reserves brand; `sdk` signals the primary developer kit (enqueue + worker).
 
 ### User-Agent prefixes (normative sketch)
 
 | Package | User-Agent product token |
 |---------|--------------------------|
-| `@jobinn/sdk` | `jobinn-sdk-node/x.y.z` |
-| `jobinn` (Python) | `jobinn-sdk-python/x.y.z` |
-| `jobinn-go` | `jobinn-sdk-go/x.y.z` |
-| `jobinn` (Rust) | `jobinn-sdk-rust/x.y.z` |
+| `@joborc/sdk` | `joborc-sdk-node/x.y.z` |
+| `joborc` (Python) | `joborc-sdk-python/x.y.z` |
+| `joborc-go` | `joborc-sdk-go/x.y.z` |
+| `joborc` (Rust) | `joborc-sdk-rust/x.y.z` |
 
 ---
 
@@ -470,7 +470,7 @@ Phase 7 documentation is **complete for Phase 12 SDK prompts** when:
 - [x] Examples cover enqueue, delayed, worker loop, cancel/replay, error handling  
 - [x] Explicit: no DB, no domain imports, no job-retry-engine in SDK  
 - [x] Explicit: HTTP transport retries ≠ job retries  
-- [x] Explicit: Problem+JSON / `JOBINN-*` mapping  
+- [x] Explicit: Problem+JSON / `JOBORC-*` mapping  
 - [x] Explicit: `Idempotency-Key` + cursor pagination alignment with P1-09 / P4  
 - [x] CI testing doc forbids live prod  
 - [x] Cross-links to P2-10 and P4 APIs valid  
@@ -506,7 +506,7 @@ Phase 7 documentation is **complete for Phase 12 SDK prompts** when:
 |--------|-----------|
 | PC-01 | Canonical `jobs.enqueue` |
 | P1-02 Naming | Glossary; verb `enqueue`; package naming |
-| P1-06 Errors | `JOBINN-*`, Problem+JSON, retryable flags |
+| P1-06 Errors | `JOBORC-*`, Problem+JSON, retryable flags |
 | P1-09 API | `/v1`, Idempotency-Key, cursor, User-Agent |
 | P2-10 | Boundary ADRs; forbidden list |
 | P4 QS/WR/SCH | HTTP method mapping |
@@ -559,7 +559,7 @@ Every outbound SDK request should carry correlation headers aligned with P1-09 /
 |--------|--------|---------|
 | `X-Request-Id` | SDK-generated UUID if caller omits | Support + log join |
 | `traceparent` | Optional; propagate if present in env/context | W3C trace continuity |
-| `User-Agent` | `jobinn-sdk-{lang}/{semver}` | Support triage |
+| `User-Agent` | `joborc-sdk-{lang}/{semver}` | Support triage |
 | `Authorization` | API key | Auth — never log |
 
 **Decision ADR-P7-OBS-001 — Generate X-Request-Id by default**
@@ -600,15 +600,15 @@ SDK never calls worker-runtime “internal” admin routes or queue-service priv
 
 ## 27. Worked scenario — catalog reader path
 
-**Scenario:** A Staff engineer must implement `@jobinn/sdk` enqueue in Phase 12.
+**Scenario:** A Staff engineer must implement `@joborc/sdk` enqueue in Phase 12.
 
-1. Read this index for package name (`@jobinn/sdk`) and forbidden list.  
+1. Read this index for package name (`@joborc/sdk`) and forbidden list.  
 2. Read [`01-sdk-architecture.md`](./01-sdk-architecture.md) for layers + hybrid codegen.  
 3. Read [`02-interfaces.md`](./02-interfaces.md) for `JobsClient.enqueue` port.  
 4. Read [`03-public-api.md`](./03-public-api.md) for HTTP binding + options.  
 5. Read [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md) for Idempotency-Key.  
 6. Read [`04-error-handling.md`](./04-error-handling.md) for Problem+JSON map.  
-7. Read [`06-authentication.md`](./06-authentication.md) for `JOBINN_API_KEY`.  
+7. Read [`06-authentication.md`](./06-authentication.md) for `JOBORC_API_KEY`.  
 8. Read [`10-node-typescript.md`](./10-node-typescript.md) for Node idioms.  
 9. Validate against [`14-parity-matrix.md`](./14-parity-matrix.md) MVP column.  
 10. Implement only after §20 exit criteria green.
@@ -639,7 +639,7 @@ SDK never calls worker-runtime “internal” admin routes or queue-service priv
 
 | Concern | Node | Python | Go | Rust |
 |---------|------|--------|----|------|
-| Package | `@jobinn/sdk` | `jobinn` | `jobinn-go` | `jobinn` |
+| Package | `@joborc/sdk` | `joborc` | `joborc-go` | `joborc` |
 | Doc | [`10`](./10-node-typescript.md) | [`11`](./11-python.md) | [`12`](./12-go.md) | [`13`](./13-rust.md) |
 | Async model | Promise | sync + AsyncClient | `context.Context` | async/`Result` |
 | Errors | throw subclasses | exceptions | `error` values | `thiserror` enum |

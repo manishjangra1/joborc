@@ -1,13 +1,13 @@
 /**
- * @jobinn/infra-notifications-http — Outbound Webhook HTTP Delivery Client
+ * @joborc/infra-notifications-http — Outbound Webhook HTTP Delivery Client
  * Complies with /docs/04-backend/notifications/README.md §15 (SSRF, timeout, response caps)
  */
 
-import { HttpClientPort } from '@jobinn/application-notifications';
-import { SsrfGuard } from '@jobinn/domain-notifications';
+import { HttpClientPort } from '@joborc/application-notifications';
+import { SsrfGuard } from '@joborc/domain-notifications';
 
 export class OutboundWebhookHttpClient implements HttpClientPort {
-  constructor(private readonly allowHttpForTesting = false) {}
+  constructor(private readonly allowHttpForTesting = false) { }
 
   async post(
     url: string,
@@ -26,7 +26,7 @@ export class OutboundWebhookHttpClient implements HttpClientPort {
         method: 'POST',
         headers: {
           ...headers,
-          'User-Agent': 'Jobinn-Webhook-Delivery/1.0',
+          'User-Agent': 'JobOrc-Webhook-Delivery/1.0',
         },
         body,
         signal: controller.signal,

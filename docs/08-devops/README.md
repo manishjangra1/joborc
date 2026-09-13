@@ -3,13 +3,13 @@
 | Field | Value |
 |-------|-------|
 | **Status** | **In progress** — authorized 2026-09-09 |
-| **Depends on** | Phase 2 deployment topology (`JOBINN-P2-14`), multi-region design (`JOBINN-P2-15`), Phase 4 services, Phase 0 SLOs, Phase 1 security, Phase 3 retention/backup clarity |
+| **Depends on** | Phase 2 deployment topology (`JOBORC-P2-14`), multi-region design (`JOBORC-P2-15`), Phase 4 services, Phase 0 SLOs, Phase 1 security, Phase 3 retention/backup clarity |
 | **Blocks** | Phase 10 Testing depth for ops; Phase 12 infra/implement prompts |
 | **Index** | [`00-index.md`](./00-index.md) |
 
 ## Purpose
 
-Enterprise-grade **operations documentation** for Jobinn on the approved MVP topology (EKS, RDS Postgres SoR, Redis coordination, S3, Secrets Manager + IRSA). Specs are markdown/Mermaid only — **no real secrets**, **no IaC repository dump**.
+Enterprise-grade **operations documentation** for JobOrc on the approved MVP topology (EKS, RDS Postgres SoR, Redis coordination, S3, Secrets Manager + IRSA). Specs are markdown/Mermaid only — **no real secrets**, **no IaC repository dump**.
 
 ## Document Catalog
 

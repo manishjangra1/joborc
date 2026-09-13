@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — Notification Preference Entity
+ * @joborc/domain-notifications — Notification Preference Entity
  */
 
 export class NotificationPreference {
@@ -10,7 +10,7 @@ export class NotificationPreference {
     public emailInvoiceFinalized: boolean = true,
     public emailJobFailed: boolean = false,
     public updatedAt: Date = new Date()
-  ) {}
+  ) { }
 
   update(params: {
     emailSpendLimit?: boolean;

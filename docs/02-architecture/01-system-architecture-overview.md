@@ -1,13 +1,13 @@
-# System Architecture Overview — Jobinn
+# System Architecture Overview — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-01` |
+| **Document ID** | `JOBORC-P2-01` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft complete — awaiting architecture review greens |
 | **Owner** | Principal Software Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), Phase 0 **PC-01…PC-07**, Phase 1 (`JOBINN-P1-03` folders, `JOBINN-P1-04` architecture, `JOBINN-P1-09` API) |
+| **Depends on** | [`00-index.md`](./00-index.md), Phase 0 **PC-01…PC-07**, Phase 1 (`JOBORC-P1-03` folders, `JOBORC-P1-04` architecture, `JOBORC-P1-09` API) |
 | **Blocks** | Control/data plane depth docs; Phase 3 store modeling |
 | **Quality bar** | Stripe multi-service clarity · Temporal execution rigor · Cloudflare edge · Vercel DX empathy |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document defines the **entire Jobinn system** at C4 Context and Container levels: who interacts with the platform, which runtime containers exist, how control plane and data plane separate, how the north-star path `await jobs.enqueue(...)` (PC-01) flows end-to-end through persist → schedule/dispatch → worker → retry → observe, how monorepo apps map to deployables, and which failure domains operators must reason about.
+This document defines the **entire JobOrc system** at C4 Context and Container levels: who interacts with the platform, which runtime containers exist, how control plane and data plane separate, how the north-star path `await jobs.enqueue(...)` (PC-01) flows end-to-end through persist → schedule/dispatch → worker → retry → observe, how monorepo apps map to deployables, and which failure domains operators must reason about.
 
 It is the **map** that later Phase 2 docs zoom into. Phase 3 must not invent a topology that contradicts this overview.
 
@@ -73,7 +73,7 @@ It is the **map** that later Phase 2 docs zoom into. Phase 3 must not invent a t
 | SA-R04 | Retry + terminal failed/DLQ states are first-class | P0 |
 | SA-R05 | Dashboard observes job lifecycle without writing job aggregates directly | P0 |
 | SA-R06 | Control plane configures data plane via ports/events — not shared tables | P0 |
-| SA-R07 | All public HTTP is OpenAPI-described `/v1` with `JOBINN-*` errors | P0 |
+| SA-R07 | All public HTTP is OpenAPI-described `/v1` with `JOBORC-*` errors | P0 |
 
 ### 4.2 Non-functional
 
@@ -93,12 +93,12 @@ It is the **map** that later Phase 2 docs zoom into. Phase 3 must not invent a t
 
 ```mermaid
 C4Context
-  title Jobinn — System Context
+  title JobOrc — System Context
   Person(developer, "Developer", "Integrates SDK: await jobs.enqueue(...)")
   Person(admin, "Org Admin", "Manages org, projects, API keys, billing")
-  Person(sre, "Jobinn SRE", "Operates platform reliability")
+  Person(sre, "JobOrc SRE", "Operates platform reliability")
 
-  System(jobinn, "Jobinn Platform", "Easiest background job platform")
+  System(joborc, "JobOrc Platform", "Easiest background job platform")
 
   System_Ext(stripe, "Stripe", "Subscriptions, invoices, webhooks")
   System_Ext(email, "Email Provider", "Magic links, alerts")
@@ -106,25 +106,25 @@ C4Context
   System_Ext(objstore, "Object Storage", "Optional large payloads")
   System_Ext(idp, "External IdP", "OAuth / future SSO")
 
-  Rel(developer, jobinn, "HTTPS /v1 + SDK")
-  Rel(admin, jobinn, "HTTPS Dashboard")
-  Rel(sre, jobinn, "Ops APIs, metrics, runbooks")
-  Rel(jobinn, stripe, "Billing webhooks & API")
-  Rel(jobinn, email, "Transactional email")
-  Rel(jobinn, otel_backend, "Export telemetry")
-  Rel(jobinn, objstore, "Payload refs")
-  Rel(jobinn, idp, "Federated auth (later)")
+  Rel(developer, joborc, "HTTPS /v1 + SDK")
+  Rel(admin, joborc, "HTTPS Dashboard")
+  Rel(sre, joborc, "Ops APIs, metrics, runbooks")
+  Rel(joborc, stripe, "Billing webhooks & API")
+  Rel(joborc, email, "Transactional email")
+  Rel(joborc, otel_backend, "Export telemetry")
+  Rel(joborc, objstore, "Payload refs")
+  Rel(joborc, idp, "Federated auth (later)")
 ```
 
 ### 5.2 C4 Containers
 
 ```mermaid
 C4Container
-  title Jobinn — Containers (MVP)
+  title JobOrc — Containers (MVP)
   Person(developer, "Developer")
   Person(admin, "Org Admin")
 
-  System_Boundary(jobinn, "Jobinn") {
+  System_Boundary(joborc, "JobOrc") {
     Container(edge, "API Gateway / Edge", "Cloud LB + WAF + thin gateway", "TLS, auth hint, rate limit, route")
     Container(api, "API Service", "Node/TS apps/api", "Control + data plane HTTP composition")
     Container(worker, "Worker Fleet", "Node/TS apps/worker", "Claim, execute, outbox relay, scheduler tick")
@@ -155,7 +155,7 @@ C4Container
 
 | Dimension | Control plane | Data plane |
 |-----------|---------------|------------|
-| **Mission** | Who may use Jobinn and under what entitlements | Accept, store, dispatch, execute, retry jobs |
+| **Mission** | Who may use JobOrc and under what entitlements | Accept, store, dispatch, execute, retry jobs |
 | **Primary users** | Humans (dashboard), billing webhooks | Machines (SDK, workers) |
 | **Latency sensitivity** | Human-scale OK | Enqueue & claim are hot |
 | **Consistency** | Strong on identity/keys | Strong on job durability; eventual on projections |
@@ -172,7 +172,7 @@ C4Container
 | C. Two primary runtimes (`api`, `worker`) hosting modular packages; logical planes | Speed + clear mental model + scale split | Discipline required (ESLint boundaries) | **Select** |
 | D. Serverless-only functions as architecture | Scale story | Aggregates/outbox awkward | Reject as primary |
 
-**Rationale:** Matches `JOBINN-P1-04` modular monolith deployables; Phase 2 may later split API hosts by plane without rewriting domain packages.
+**Rationale:** Matches `JOBORC-P1-04` modular monolith deployables; Phase 2 may later split API hosts by plane without rewriting domain packages.
 
 ### 5.4 End-to-end mental model
 
@@ -190,7 +190,7 @@ Developer → SDK → Gateway → API (authz + entitlements + EnqueueJob)
 
 ## 6. Folder Structure (deployable mapping)
 
-Inherited from `JOBINN-P1-03`; Phase 2 assigns **runtime roles**:
+Inherited from `JOBORC-P1-03`; Phase 2 assigns **runtime roles**:
 
 ```text
 apps/
@@ -216,7 +216,7 @@ packages/
   sdk/                 # PC-01 surface
 ```
 
-**Rule:** Controllers in `apps/api` contain **zero business logic** (`JOBINN-P1-01` / MASTER_PROMPT).
+**Rule:** Controllers in `apps/api` contain **zero business logic** (`JOBORC-P1-01` / MASTER_PROMPT).
 
 ---
 
@@ -494,7 +494,7 @@ interface OutboxRelayPort {
 | Workers protocol | Data | claim/heartbeat/complete | May be same host different route group |
 | Metrics lite | Obs | dashboard aggregates | Query side |
 
-Versioning, cursor pagination, Problem+JSON, OpenAPI SoT: **`JOBINN-P1-09`**. Gateway must not invent a second contract.
+Versioning, cursor pagination, Problem+JSON, OpenAPI SoT: **`JOBORC-P1-09`**. Gateway must not invent a second contract.
 
 ---
 
@@ -502,14 +502,14 @@ Versioning, cursor pagination, Problem+JSON, OpenAPI SoT: **`JOBINN-P1-09`**. Ga
 
 | Event | When | Consumers |
 |-------|------|-----------|
-| `jobinn.jobs.job.enqueued.v1` | After durable enqueue | Dispatch signal, metrics, billing usage |
-| `jobinn.jobs.job.completed.v1` | Success | Metrics, usage |
-| `jobinn.jobs.job.failed.v1` | Terminal fail | Alerts, DLQ UI |
-| `jobinn.jobs.job.retry_scheduled.v1` | Retry | Scheduler/delay path |
-| `jobinn.identity.api_key.revoked.v1` | Key revoke | Auth cache invalidation |
-| `jobinn.billing.entitlements.changed.v1` | Plan change | Entitlement cache |
+| `joborc.jobs.job.enqueued.v1` | After durable enqueue | Dispatch signal, metrics, billing usage |
+| `joborc.jobs.job.completed.v1` | Success | Metrics, usage |
+| `joborc.jobs.job.failed.v1` | Terminal fail | Alerts, DLQ UI |
+| `joborc.jobs.job.retry_scheduled.v1` | Retry | Scheduler/delay path |
+| `joborc.identity.api_key.revoked.v1` | Key revoke | Auth cache invalidation |
+| `joborc.billing.entitlements.changed.v1` | Plan change | Entitlement cache |
 
-Publication: **transactional outbox** for critical facts (`JOBINN-P1-04`).
+Publication: **transactional outbox** for critical facts (`JOBORC-P1-04`).
 
 ---
 
@@ -628,12 +628,12 @@ Chaos: kill worker mid-lease → visibility timeout reclaim; kill API mid-TX →
 
 ## 22. Deep Dive — Why Temporal/Stripe-class separation matters
 
-Stripe separates **money movement** concerns from **dashboard UX** even when early deployables were coarser. Temporal separates **control** (workflows visibility) from **task queues/workers**. Jobinn’s analog:
+Stripe separates **money movement** concerns from **dashboard UX** even when early deployables were coarser. Temporal separates **control** (workflows visibility) from **task queues/workers**. JobOrc’s analog:
 
 - **Control plane** answers: Is this principal allowed? What plan? Which project config?
 - **Data plane** answers: Is this job durable? Who leases it? When does it retry?
 
-Collapsing them into one “god service” without package boundaries creates the classic failure mode: a billing migration locks tables that stall enqueue, destroying PC-01 trust. Logical planes + ESLint boundaries (`JOBINN-P1-05`) are the MVP-compatible form of that separation.
+Collapsing them into one “god service” without package boundaries creates the classic failure mode: a billing migration locks tables that stall enqueue, destroying PC-01 trust. Logical planes + ESLint boundaries (`JOBORC-P1-05`) are the MVP-compatible form of that separation.
 
 ### 22.1 Deployable count decision detail
 
@@ -651,7 +651,7 @@ Collapsing them into one “god service” without package boundaries creates th
 |-------------|------|------|----------|
 | A. Same process API+worker | Fewer deployables | Noisy neighbor; scale coupled | Reject |
 | B. Separate worker deployable | Independent HPA; blast isolation | Two pipelines | **Select** |
-| C. Customer-hosted workers only | Less Jobinn compute | Breaks “easiest” MVP hosting story | Reject as sole mode |
+| C. Customer-hosted workers only | Less JobOrc compute | Breaks “easiest” MVP hosting story | Reject as sole mode |
 
 ### 22.2 At-least-once and PC-01 honesty
 
@@ -722,7 +722,7 @@ Horizontal scale first; vertical only for PG primary until read replicas.
 | `staging` | prod-like single region |
 | `prod` | single region MVP |
 
-Config via env/feature flags — no hardcoded URLs (`JOBINN-P1-01`).
+Config via env/feature flags — no hardcoded URLs (`JOBORC-P1-01`).
 
 ---
 
@@ -749,4 +749,4 @@ Data packages depend on **control contract ports**, never infra-billing.
 - [x] Cross-plane dependency diagram approved
 - [x] Staging required before prod beta
 
-**End of JOBINN-P2-01**
+**End of JOBORC-P2-01**

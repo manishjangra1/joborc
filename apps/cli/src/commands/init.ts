@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Init Command (`init` per JOBINN-P8-05)
+ * @joborc/cli — Init Command (`init` per JOBORC-P8-05)
  */
 import { existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import * as path from 'node:path';
@@ -10,18 +10,18 @@ import { ArgvError } from '../errors/cli-error.js';
 
 export const initCommand: CommandModule = {
   name: 'init',
-  description: 'Initialize a new Jobinn project configuration in the current directory',
+  description: 'Initialize a new JobOrc project configuration in the current directory',
   usage: 'jobs init [--project <id>] [--org <id>] [--yes]',
   examples: ['jobs init', 'jobs init --project proj_12345 --yes'],
   async run(argv: string[], ctx: CliContext): Promise<void> {
     const { options } = parseCommandArgs(argv);
     const projectId = (options.project as string) || (options['project-id'] as string) || ctx.config.projectId;
     if (!projectId) {
-      throw new ArgvError('Missing project id. Pass --project-id or set JOBINN_PROJECT_ID.');
+      throw new ArgvError('Missing project id. Pass --project-id or set JOBORC_PROJECT_ID.');
     }
     const orgId = (options.org as string) || (options['org-id'] as string) || ctx.config.orgId || undefined;
 
-    // 1. Create .jobinn/config.json
+    // 1. Create .joborc/config.json
     writeProjectConfig(
       {
         version: 1,
@@ -34,11 +34,11 @@ export const initCommand: CommandModule = {
 
     // 2. Ensure .gitignore excludes local credentials
     const gitignorePath = path.join(ctx.cwd, '.gitignore');
-    const ignoreEntry = '\n# Jobinn CLI local credentials\n.jobinn/credentials*\n';
+    const ignoreEntry = '\n# JobOrc CLI local credentials\n.joborc/credentials*\n';
     try {
       if (existsSync(gitignorePath)) {
         const content = readFileSync(gitignorePath, 'utf-8');
-        if (!content.includes('.jobinn/credentials')) {
+        if (!content.includes('.joborc/credentials')) {
           appendFileSync(gitignorePath, ignoreEntry, 'utf-8');
         }
       } else {
@@ -49,10 +49,10 @@ export const initCommand: CommandModule = {
     }
 
     // 3. Create sample handler file if not exists
-    const samplePath = path.join(ctx.cwd, 'jobinn.config.ts');
+    const samplePath = path.join(ctx.cwd, 'joborc.config.ts');
     if (!existsSync(samplePath)) {
       const sampleCode = `/**
- * Jobinn Worker Handlers Configuration
+ * JobOrc Worker Handlers Configuration
  */
 export default {
   handlers: {
@@ -69,7 +69,7 @@ export default {
       }
     }
 
-    ctx.output.success(`Initialized Jobinn project in ${ctx.cwd}`);
+    ctx.output.success(`Initialized JobOrc project in ${ctx.cwd}`);
     ctx.output.teaching('Run "jobs dev" to start processing background jobs locally.');
   },
 };

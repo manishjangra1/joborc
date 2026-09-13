@@ -1,4 +1,4 @@
-# Jobinn Product Risks
+# JobOrc Product Risks
 
 **Document ID:** `00-product/13-risks`  
 **Phase:** 0 — Vision & Foundation  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document is the **product-level risk register** for Jobinn. It identifies risks that could prevent Jobinn from becoming the easiest, trusted background job platform (`await jobs.enqueue(...)`), spanning product, technical, go-to-market, competitive, operational, legal/compliance, and financial domains.
+This document is the **product-level risk register** for JobOrc. It identifies risks that could prevent JobOrc from becoming the easiest, trusted background job platform (`await jobs.enqueue(...)`), spanning product, technical, go-to-market, competitive, operational, legal/compliance, and financial domains.
 
 It is written so that:
 
@@ -180,7 +180,7 @@ flowchart TB
 |-------|-------|
 | L×I | 3 × 4 = **12 Medium** |
 | Owner | Head of Product + Design |
-| Description | Vs Inngest/Trigger, Jobinn looks incomplete |
+| Description | Vs Inngest/Trigger, JobOrc looks incomplete |
 | Mitigations | Obsessive DX; reliability narrative; schedules in Next; clear roadmap honesty |
 | EWIs | Design partner “come back when you have workflows”; activation drop |
 | Contingency | Accelerate schedules; publish comparison guide emphasizing job primitive quality |
@@ -571,7 +571,7 @@ flowchart TB
 
 ```mermaid
 quadrantChart
-  title Jobinn residual risk concentration (illustrative)
+  title JobOrc residual risk concentration (illustrative)
   x-axis Low Likelihood --> High Likelihood
   y-axis Low Impact --> High Impact
   quadrant-1 Monitor / mitigate

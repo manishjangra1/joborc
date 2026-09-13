@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-05` |
+| **Document ID** | `JOBORC-P10-05` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | QA Architect (with Frontend + Backend CODEOWNERS) |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`06-test-data-environments.md`](./06-test-data-environments.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 [`10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-07**, [`JOBINN-P2-03`](../02-architecture/03-data-plane.md), [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), [`JOBINN-P4-00`](../04-backend/00-index.md), [`JOBINN-P7-09`](../06-sdk/09-testing.md), [`JOBINN-P8-12`](../07-cli/12-ux-ci-testing.md), [`JOBINN-P9-01`](../08-devops/01-environments.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`06-test-data-environments.md`](./06-test-data-environments.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 [`10-mvp-scope.md`](../00-product/10-mvp-scope.md), Phase 0 **PC-07**, [`JOBORC-P2-03`](../02-architecture/03-data-plane.md), [`JOBORC-P2-09`](../02-architecture/09-dashboard-architecture.md), [`JOBORC-P4-00`](../04-backend/00-index.md), [`JOBORC-P7-09`](../06-sdk/09-testing.md), [`JOBORC-P8-12`](../07-cli/12-ux-ci-testing.md), [`JOBORC-P9-01`](../08-devops/01-environments.md) |
 | **Blocks** | Phase 12 e2e scaffolds; merge-blocking critical-path job |
 | **Rule** | **Documentation only.** Suite plans and env contracts — no Playwright trees. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **end-to-end testing** for Jobinn: the **thin** critical-path suites that prove the P0 MVP journey **enqueue → execute → observe** still works across API, worker, and dashboard; how Playwright and API e2e share environments; and how e2e stays a **5–10%** pyramid tip rather than a second integration suite.
+This document freezes **end-to-end testing** for JobOrc: the **thin** critical-path suites that prove the P0 MVP journey **enqueue → execute → observe** still works across API, worker, and dashboard; how Playwright and API e2e share environments; and how e2e stays a **5–10%** pyramid tip rather than a second integration suite.
 
 P1-11 §16.7 lists MVP minimum journeys. This playbook expands them into suite design, environment topology, determinism tactics, ownership, and anti-flake rules (quarantine ≤48h; no sleep-based sync as policy).
 
@@ -616,7 +616,7 @@ Exceeding targets requires written exception in PR / RFC.
 
 ## 31. Appendix — Relationship to design system a11y tests
 
-A11y component tests live with `@jobinn/ui` (Phase 5). E2E may include one smoke tab-order on Retry dialog focus restore — not a full axe sweep on every page in PR CI. Nightly can expand.
+A11y component tests live with `@joborc/ui` (Phase 5). E2E may include one smoke tab-order on Retry dialog focus restore — not a full axe sweep on every page in PR CI. Nightly can expand.
 
 ---
 

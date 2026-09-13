@@ -7,7 +7,7 @@ import { ProblemDetails } from './ContractTestCase.js';
 
 export class OpenApiContractValidator {
   /**
-   * Validate that an error response body complies with Problem+JSON and JOBINN-* code formatting
+   * Validate that an error response body complies with Problem+JSON and JOBORC-* code formatting
    */
   public static validateProblemDetails(
     body: unknown,
@@ -34,8 +34,8 @@ export class OpenApiContractValidator {
     }
 
     if (problem.code !== undefined) {
-      if (typeof problem.code !== 'string' || !problem.code.startsWith('JOBINN-')) {
-        throw new Error(`Invalid error code: error code must follow 'JOBINN-*' format, got '${problem.code}'`);
+      if (typeof problem.code !== 'string' || !problem.code.startsWith('JOBORC-')) {
+        throw new Error(`Invalid error code: error code must follow 'JOBORC-*' format, got '${problem.code}'`);
       }
       if (expectedCode !== undefined && problem.code !== expectedCode) {
         throw new Error(`Error code mismatch: expected '${expectedCode}', got '${problem.code}'`);

@@ -2,17 +2,17 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-AUTH-API` |
+| **Document ID** | `JOBORC-P4-AUTH-API` |
 | **Phase** | 4 — Backend Services |
-| **Parent** | [`README.md`](./README.md) (`JOBINN-P4-AUTH`) |
-| **Depends on** | `JOBINN-P1-09` API standards, `JOBINN-P2-02`, `JOBINN-P3-03` |
+| **Parent** | [`README.md`](./README.md) (`JOBORC-P4-AUTH`) |
+| **Depends on** | `JOBORC-P1-09` API standards, `JOBORC-P2-02`, `JOBORC-P3-03` |
 | **Last updated** | 2026-09-09 |
 
 ---
 
 ## 1. Purpose
 
-Normative HTTP contract for Auth: signup, login, magic link, session lifecycle, current user, and OAuth stubs. Implements transport for `JOBINN-P4-AUTH` without embedding domain logic in controllers.
+Normative HTTP contract for Auth: signup, login, magic link, session lifecycle, current user, and OAuth stubs. Implements transport for `JOBORC-P4-AUTH` without embedding domain logic in controllers.
 
 ---
 
@@ -141,13 +141,13 @@ Response `201`:
 }
 ```
 
-`Set-Cookie: jobinn_session=<secret>; HttpOnly; Secure; Path=/; SameSite=Lax`
+`Set-Cookie: joborc_session=<secret>; HttpOnly; Secure; Path=/; SameSite=Lax`
 
-Errors: `409 JOBINN-AUTH-EMAIL-TAKEN`, `422` validation, `429`.
+Errors: `409 JOBORC-AUTH-EMAIL-TAKEN`, `422` validation, `429`.
 
 ### 12.2 `POST /v1/auth/login`
 
-Request: `{ "email", "password" }`. Response `200` same session shape as signup (no org bootstrap). Errors: `401 JOBINN-AUTH-INVALID-CREDENTIALS`, `429`.
+Request: `{ "email", "password" }`. Response `200` same session shape as signup (no org bootstrap). Errors: `401 JOBORC-AUTH-INVALID-CREDENTIALS`, `429`.
 
 ### 12.3 `POST /v1/auth/logout`
 
@@ -159,7 +159,7 @@ Request: `{ "email" }`. Response `202` `{ "status": "sent" }` even if email unkn
 
 ### 12.5 `POST /v1/auth/magic-link/redeem`
 
-Request: `{ "token" }`. Response `200` + cookie like login. Errors: `401 JOBINN-AUTH-MAGIC-LINK-INVALID`.
+Request: `{ "token" }`. Response `200` + cookie like login. Errors: `401 JOBORC-AUTH-MAGIC-LINK-INVALID`.
 
 ### 12.6 `GET /v1/auth/me`
 
@@ -188,7 +188,7 @@ Request: `{ "current_password", "new_password" }`. Policy: optionally revoke oth
 
 | Method | Path | Response |
 |--------|------|----------|
-| `GET` | `/v1/auth/oauth/{provider}/start` | `501` `JOBINN-AUTH-OAUTH-DISABLED` |
+| `GET` | `/v1/auth/oauth/{provider}/start` | `501` `JOBORC-AUTH-OAUTH-DISABLED` |
 | `GET` | `/v1/auth/oauth/{provider}/callback` | `501` same |
 
 Providers reserved: `google`, `github`. Feature flag may enable later without path renames.
@@ -197,7 +197,7 @@ Providers reserved: `google`, `github`. Feature flag may enable later without pa
 
 | Header/Cookie | Rule |
 |---------------|------|
-| `Cookie: jobinn_session` | Primary dashboard auth |
+| `Cookie: joborc_session` | Primary dashboard auth |
 | `Authorization: Bearer <session_secret>` | Allowed for CLI/tests |
 | `X-Request-Id` | Echo/generate |
 | Rate limit headers | On `429` per P1-09 |
@@ -265,7 +265,7 @@ JWT access tokens as additional `Authorization` scheme; WebAuthn registration ro
 
 ---
 
-**End of JOBINN-P4-AUTH-API**
+**End of JOBORC-P4-AUTH-API**
 
 
 ---
@@ -283,7 +283,7 @@ JWT access tokens as additional `Authorization` scheme; WebAuthn registration ro
 | `session.expires_at` | timestamptz | ISO-8601 |
 | `memberships[].role` | enum | `owner` \| `member` |
 
-Validation failures use `422` with Problem+JSON `errors[]` per `JOBINN-P1-08` / `JOBINN-P1-09`. Unknown fields rejected.
+Validation failures use `422` with Problem+JSON `errors[]` per `JOBORC-P1-08` / `JOBORC-P1-09`. Unknown fields rejected.
 
 ---
 
@@ -306,13 +306,13 @@ Dashboard origin allowlist only. Credentialed CORS if cookie cross-subdomain. Pr
 
 ## 23. Idempotency details for signup
 
-If `Idempotency-Key` replays with same body → return original `201` payload without creating second user. Different body same key → `409 JOBINN-IDEMPOTENCY-CONFLICT`. Store idempotency records in API infra (P1-09), not identity tables.
+If `Idempotency-Key` replays with same body → return original `201` payload without creating second user. Different body same key → `409 JOBORC-IDEMPOTENCY-CONFLICT`. Store idempotency records in API infra (P1-09), not identity tables.
 
 ---
 
 ## 24. OpenAPI tagging
 
-Tag `Auth`. Security schemes: `sessionCookie`, `sessionBearer`. Public routes mark `security: []` plus rate limit extensions documented as `x-jobinn-rate-limit`.
+Tag `Auth`. Security schemes: `sessionCookie`, `sessionBearer`. Public routes mark `security: []` plus rate limit extensions documented as `x-joborc-rate-limit`.
 
 ---
 
@@ -320,10 +320,10 @@ Tag `Auth`. Security schemes: `sessionCookie`, `sessionBearer`. Public routes ma
 
 ```json
 {
-  "type": "https://docs.jobinn.dev/errors/JOBINN-AUTH-INVALID-CREDENTIALS",
+  "type": "https://docs.joborc.dev/errors/JOBORC-AUTH-INVALID-CREDENTIALS",
   "title": "Invalid credentials",
   "status": 401,
-  "code": "JOBINN-AUTH-INVALID-CREDENTIALS",
+  "code": "JOBORC-AUTH-INVALID-CREDENTIALS",
   "request_id": "…"
 }
 ```

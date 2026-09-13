@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Schedule DTOs
+ * @joborc/application-schedules — Schedule DTOs
  * Strictly per /docs/04-backend/scheduler/api.md §11
  */
 
-import { ScheduleKind, ScheduleStatus, CatchUpPolicy, OverlapPolicy } from '@jobinn/domain-schedules';
+import { ScheduleKind, ScheduleStatus, CatchUpPolicy, OverlapPolicy } from '@joborc/domain-schedules';
 import { ScheduleRecord } from '../ports/schedule-repository.port.js';
 
 export interface ScheduleDto {

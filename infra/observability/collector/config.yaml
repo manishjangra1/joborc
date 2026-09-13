@@ -1,5 +1,5 @@
-# OpenTelemetry Collector Configuration for Jobinn
-# Reference: JOBINN-P2-13, JOBINN-P9-05
+# OpenTelemetry Collector Configuration for JobOrc
+# Reference: JOBORC-P2-13, JOBORC-P9-05
 
 receivers:
   otlp:
@@ -25,14 +25,14 @@ processors:
       exclude:
         match_type: regexp
         metric_names:
-          - "jobinn_.*"
+          - "joborc_.*"
         attributes:
           - key: "job_id"
 
 exporters:
   prometheus:
     endpoint: "0.0.0.0:8889"
-    namespace: "jobinn"
+    namespace: "joborc"
 
   otlp/tempo:
     endpoint: "tempo.observability.svc:4317"

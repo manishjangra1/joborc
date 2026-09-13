@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Core design tokens for Jobinn.
+ * @joborc/tokens — Core design tokens for JobOrc.
  *
  * Primitive scales, semantic tokens (Light, Dark, HC), component slot tokens,
  * and theme application helpers.

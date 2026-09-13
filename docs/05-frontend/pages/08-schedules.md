@@ -1,8 +1,8 @@
-# JOBINN-P6-08 — Scheduler (Schedules)
+# JOBORC-P6-08 — Scheduler (Schedules)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-08` |
+| **Document ID** | `JOBORC-P6-08` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

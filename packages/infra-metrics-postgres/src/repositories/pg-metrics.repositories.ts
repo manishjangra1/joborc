@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-metrics-postgres — Metrics Repositories
+ * @joborc/infra-metrics-postgres — Metrics Repositories
  * Strictly per /docs/04-backend/metrics/README.md and /docs/03-database/06-metrics-logs-schema.md
  */
 
@@ -9,14 +9,14 @@ import {
   UsageCounter,
   UsageRollup,
   MetricsExportJob,
-} from '@jobinn/domain-metrics';
+} from '@joborc/domain-metrics';
 import {
   UsageReadRepository,
   TimelineRepository,
   LogRefRepository,
   RollupRepository,
   ExportRepository,
-} from '@jobinn/application-metrics';
+} from '@joborc/application-metrics';
 
 export class PgUsageReadRepository implements UsageReadRepository {
   private counters: Map<string, UsageCounter> = new Map();

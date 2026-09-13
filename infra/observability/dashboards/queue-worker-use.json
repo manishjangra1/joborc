@@ -9,10 +9,15 @@
     {
       "title": "Queue Claim Lag (p95)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(jobinn_claim_lag_seconds_bucket[2m])) by (le, queue))",
+          "expr": "histogram_quantile(0.95, sum(rate(joborc_claim_lag_seconds_bucket[2m])) by (le, queue))",
           "legendFormat": "{{queue}} lag p95"
         }
       ]
@@ -20,10 +25,15 @@
     {
       "title": "Queue Depth (Context Only)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
       "targets": [
         {
-          "expr": "sum(jobinn_queue_depth) by (queue)",
+          "expr": "sum(joborc_queue_depth) by (queue)",
           "legendFormat": "{{queue}} depth"
         }
       ]
@@ -31,10 +41,15 @@
     {
       "title": "Worker Active Concurrency vs Desired Replicas",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
       "targets": [
         {
-          "expr": "sum(jobinn_worker_concurrency_active)",
+          "expr": "sum(joborc_worker_concurrency_active)",
           "legendFormat": "Active Concurrency"
         },
         {
@@ -46,10 +61,15 @@
     {
       "title": "Outbox Relay Lag",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
       "targets": [
         {
-          "expr": "max(jobinn_outbox_lag_seconds)",
+          "expr": "max(joborc_outbox_lag_seconds)",
           "legendFormat": "Max Outbox Lag (s)"
         }
       ]
@@ -57,7 +77,15 @@
   ],
   "schemaVersion": 38,
   "style": "dark",
-  "tags": ["jobinn", "worker", "queue", "use"],
-  "time": { "from": "now-3h", "to": "now" },
-  "title": "Jobinn Queue & Worker USE Dashboard"
+  "tags": [
+    "joborc",
+    "worker",
+    "queue",
+    "use"
+  ],
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "title": "JobOrc Queue & Worker USE Dashboard"
 }

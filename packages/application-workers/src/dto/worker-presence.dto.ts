@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Worker Presence DTOs
+ * @joborc/application-workers — Worker Presence DTOs
  * Strictly per /docs/04-backend/worker-runtime/api.md §11, §12
  */
 

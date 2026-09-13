@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — JSON Output Formatter
+ * @joborc/cli — JSON Output Formatter
  */
 import { redactSecrets } from '../errors/format-error.js';
 

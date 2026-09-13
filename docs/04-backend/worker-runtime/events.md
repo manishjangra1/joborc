@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-WR-EVT` |
+| **Document ID** | `JOBORC-P4-WR-EVT` |
 | **Status** | Authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), queue-service events, Phase 4 envelope |
 
@@ -59,7 +59,7 @@ flowchart TB
 
 ## 6. Folder Structure
 
-`contracts-events/jobinn/workers/`
+`contracts-events/joborc/workers/`
 
 ---
 
@@ -92,13 +92,13 @@ sequenceDiagram
 
 ## 10. Database
 
-Uses jobs outbox for job.*; workers may use workers schema outbox or jobs outbox with aggregate_type worker — prefer **workers context outbox** if table exists; else emit via jobs reclaim path as job.failed retrying without separate type. **Select:** `jobinn.workers.lease.expired.v1` written from worker app using shared outbox infra with aggregate_type=`worker_lease`.
+Uses jobs outbox for job.*; workers may use workers schema outbox or jobs outbox with aggregate_type worker — prefer **workers context outbox** if table exists; else emit via jobs reclaim path as job.failed retrying without separate type. **Select:** `joborc.workers.lease.expired.v1` written from worker app using shared outbox infra with aggregate_type=`worker_lease`.
 
 ---
 
 ## 11. Interfaces
 
-Standard envelope; `source: jobinn/worker-runtime`.
+Standard envelope; `source: joborc/worker-runtime`.
 
 ---
 
@@ -114,7 +114,7 @@ N/A.
 
 `job.started`, `job.succeeded`, `job.failed`, `job.dead_lettered` — see queue-service `events.md`.
 
-### `jobinn.workers.lease.expired.v1`
+### `joborc.workers.lease.expired.v1`
 
 ```json
 {
@@ -127,7 +127,7 @@ N/A.
 }
 ```
 
-### `jobinn.workers.delivery.attempted.v1` (optional MVP)
+### `joborc.workers.delivery.attempted.v1` (optional MVP)
 
 ```json
 {
@@ -188,7 +188,7 @@ Rely on job.* → lease.expired → optional delivery.attempted.
 
 ## 20. Metrics Substitutes for Heartbeats
 
-Export `jobinn_worker_last_seen_timestamp{workerId}` from presence refreshes. Dashboards use this instead of event streams.
+Export `joborc_worker_last_seen_timestamp{workerId}` from presence refreshes. Dashboards use this instead of event streams.
 
 ---
 
@@ -204,8 +204,8 @@ Export `jobinn_worker_last_seen_timestamp{workerId}` from presence refreshes. Da
 ```json
 {
   "id": "018f...",
-  "type": "jobinn.workers.lease.expired.v1",
-  "source": "jobinn/worker-runtime",
+  "type": "joborc.workers.lease.expired.v1",
+  "source": "joborc/worker-runtime",
   "time": "2026-09-09T12:00:00Z",
   "subject": "018f-job-id",
   "data": {
@@ -216,7 +216,7 @@ Export `jobinn_worker_last_seen_timestamp{workerId}` from presence refreshes. Da
     "expiredAt": "2026-09-09T12:00:00Z",
     "disposition": "requeued"
   },
-  "jobinn": {
+  "joborc": {
     "organizationId": "018f...",
     "projectId": "018f..."
   }
@@ -298,11 +298,11 @@ Optional Growth event when SDK calls register endpoint — not MVP.
 
 ### Appendix §1
 
-Tenant isolation (Phase 0 PC-07) requires every repository method to accept and apply `organization_id` and `project_id` predicates. Resource identifiers are UUIDv7 (`JOBINN-P3-01`). Idempotent create/enqueue flows honor the `Idempotency-Key` header with fingerprint comparison, returning conflict when the same key is reused with a different body (`JOBINN-CONFLICT-IDEMPOTENCY`). The product north-star remains `await jobs.enqueue(...)` (PC-01); scheduler and workflow designs must enqueue through Jobs application ports rather than writing queue broker rows directly. Local emphasis for this document: continuity item 9-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Tenant isolation (Phase 0 PC-07) requires every repository method to accept and apply `organization_id` and `project_id` predicates. Resource identifiers are UUIDv7 (`JOBORC-P3-01`). Idempotent create/enqueue flows honor the `Idempotency-Key` header with fingerprint comparison, returning conflict when the same key is reused with a different body (`JOBORC-CONFLICT-IDEMPOTENCY`). The product north-star remains `await jobs.enqueue(...)` (PC-01); scheduler and workflow designs must enqueue through Jobs application ports rather than writing queue broker rows directly. Local emphasis for this document: continuity item 9-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §2
 
-Operational honesty demands at-least-once delivery language: lease expiry can redeliver work; schedule ticks can retry; outbox relays can redeliver events. Exactly-once side effects are a customer handler responsibility aided by deterministic idempotency keys. Observability uses OpenTelemetry traces linking enqueue to claim to completion, with metrics for depth, lag, reclaim, and DLQ rates as specified in Phase 2 monitoring docs (`JOBINN-P2-13`). Local emphasis for this document: continuity item 9-2 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Operational honesty demands at-least-once delivery language: lease expiry can redeliver work; schedule ticks can retry; outbox relays can redeliver events. Exactly-once side effects are a customer handler responsibility aided by deterministic idempotency keys. Observability uses OpenTelemetry traces linking enqueue to claim to completion, with metrics for depth, lag, reclaim, and DLQ rates as specified in Phase 2 monitoring docs (`JOBORC-P2-13`). Local emphasis for this document: continuity item 9-2 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §3
 
@@ -310,11 +310,11 @@ MVP cut lines are product constraints, not accidental omissions: delayed jobs sh
 
 ### Appendix §4
 
-Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBINN-P2-12`). Local emphasis for this document: continuity item 9-4 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBORC-P2-12`). Local emphasis for this document: continuity item 9-4 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §5
 
-Testing strategy follows the pyramid in `JOBINN-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 9-5 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Testing strategy follows the pyramid in `JOBORC-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 9-5 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §6
 
@@ -322,14 +322,14 @@ When alternatives were considered—Redis Streams as primary, Postgres-only leas
 
 ### Appendix §7
 
-Cross-service collaboration patterns are limited to: synchronous `/v1` for user intent; in-process ACL commands for same-deployable contexts (scheduler → jobs); outbox integration events for durable fan-out; Redis for non-SoR hot signals. Shared mutable tables across bounded contexts remain forbidden (`JOBINN-P1-04` AR-R04). Wave B control-plane services will issue credentials but must not bypass these data-plane invariants. Local emphasis for this document: continuity item 9-7 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Cross-service collaboration patterns are limited to: synchronous `/v1` for user intent; in-process ACL commands for same-deployable contexts (scheduler → jobs); outbox integration events for durable fan-out; Redis for non-SoR hot signals. Shared mutable tables across bounded contexts remain forbidden (`JOBORC-P1-04` AR-R04). Wave B control-plane services will issue credentials but must not bypass these data-plane invariants. Local emphasis for this document: continuity item 9-7 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 
 ---
 
 ## Closing Review Notes
 
-Staff Backend reviewers should verify that every required section heading exists (Purpose through Review Checklist), that each major decision records alternatives and tradeoffs, and that Phase 1/2/3 citations remain accurate—especially Postgres SoR, Redis leases, transactional outbox, UUIDv7, `organization_id`/`project_id`, Clean Architecture with zero business logic in controllers, OpenAPI `/v1`, Idempotency-Key, and `JOBINN-*` errors. Companion documents must stay consistent with the service README state machines and must not invent physical columns absent from Phase 3. After greens, Phase 5/7 may consume the frozen contracts without architectural invention; Wave B control-plane packs remain separately authorized.
+Staff Backend reviewers should verify that every required section heading exists (Purpose through Review Checklist), that each major decision records alternatives and tradeoffs, and that Phase 1/2/3 citations remain accurate—especially Postgres SoR, Redis leases, transactional outbox, UUIDv7, `organization_id`/`project_id`, Clean Architecture with zero business logic in controllers, OpenAPI `/v1`, Idempotency-Key, and `JOBORC-*` errors. Companion documents must stay consistent with the service README state machines and must not invent physical columns absent from Phase 3. After greens, Phase 5/7 may consume the frozen contracts without architectural invention; Wave B control-plane packs remain separately authorized.
 
 
 Additional continuity note: implementers must keep PC-01 enqueue semantics identical whether traffic originates from SDK, scheduler fire, HTTP delivery completion path, or future workflow step expansion, preserving a single Jobs aggregate lifecycle and a single dashboard mental model for operators and developers alike.

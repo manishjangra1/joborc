@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — DTO Exports
+ * @joborc/application-workers — DTO Exports
  */
 
 export * from './claim.dto.js';

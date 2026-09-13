@@ -1,8 +1,8 @@
-# Customer Personas — Jobinn
+# Customer Personas — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-03` |
+| **Document ID** | `JOBORC-P0-03` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | Draft complete |
 | **Owner** | Product |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document defines **who Jobinn is for**, how each persona experiences the problem space, what jobs-to-be-done (JTBD) they hire Jobinn to perform, and what triggers purchase or rejection.
+This document defines **who JobOrc is for**, how each persona experiences the problem space, what jobs-to-be-done (JTBD) they hire JobOrc to perform, and what triggers purchase or rejection.
 
 Personas are product contracts: dashboard information architecture, SDK examples, pricing pages, and enterprise packs must name these actors explicitly. Inventing a new “primary user” in Phase 6 without updating this document is a process failure.
 
@@ -48,7 +48,7 @@ Pixel-level UI for each persona; finalized pricing tiers (hypothesis only); HR d
 
 | ID | Requirement |
 |----|-------------|
-| RPe-01 | Each persona includes: snapshot, context, goals, JTBD, pains, gains, tools today, buying triggers, objections, success metrics, Jobinn moments-of-truth |
+| RPe-01 | Each persona includes: snapshot, context, goals, JTBD, pains, gains, tools today, buying triggers, objections, success metrics, JobOrc moments-of-truth |
 | RPe-02 | Explicit user vs economic buyer tags |
 | RPe-03 | Anti-personas with “do not build for” rationale |
 | RPe-04 | ≥2 Mermaid journey maps |
@@ -85,12 +85,12 @@ flowchart TB
   CTO --> BUD[Budget + risk]
   EA --> RISK[Risk + compliance]
   AG --> DEL[Client delivery speed]
-  ACT --> JOBINN[Jobinn]
-  STD --> JOBINN
-  OPS --> JOBINN
-  BUD --> JOBINN
-  RISK --> JOBINN
-  DEL --> JOBINN
+  ACT --> JOBORC[JobOrc]
+  STD --> JOBORC
+  OPS --> JOBORC
+  BUD --> JOBORC
+  RISK --> JOBORC
+  DEL --> JOBORC
 ```
 
 ### 5.1 Decision: role-based personas over company-size-only segments
@@ -144,7 +144,7 @@ Alex needs async work (emails, webhooks, video, AI calls) without becoming a pla
 
 ### 7.4 Pains & gains
 
-| Pains | Gains Jobinn should deliver |
+| Pains | Gains JobOrc should deliver |
 |-------|----------------------------|
 | Redis + worker babysitting | Zero broker ownership |
 | Fear of duplicate charges | Clear idempotency patterns |
@@ -160,7 +160,7 @@ BullMQ, Inngest free tier, Trigger.dev, Vercel cron + hope, `setTimeout` in serv
 - First production incident from jobs  
 - Hitting serverless timeout walls  
 - Stripe webhook reliability anxiety  
-- Seeing a 5-minute Jobinn quickstart that works  
+- Seeing a 5-minute JobOrc quickstart that works  
 
 ### 7.7 Objections
 
@@ -289,7 +289,7 @@ Docs must include **semantics**, not only tutorials. Staff eng is where “Verce
 
 | Pains | Gains |
 |-------|-------|
-| Every squad’s pet queue | Central Jobinn org + projects |
+| Every squad’s pet queue | Central JobOrc org + projects |
 | Ticket ops for Redis ACL | API keys + RBAC |
 | No inventory of jobs | Searchable catalog / metrics |
 | Build-vs-buy pressure | Faster buy with control plane |
@@ -409,7 +409,7 @@ ROI in eng-weeks + incident reduction + DX activation story — not broker featu
 
 | Pains | Gains |
 |-------|-------|
-| Dozens of queue snowflakes | Reference pattern on Jobinn |
+| Dozens of queue snowflakes | Reference pattern on JobOrc |
 | Incomplete audit trails | Immutable audit of replay/cancel |
 | Unclear data flows | Documented tenancy + retention |
 | Vendor risk | DPA, SOC2, SSO/SCIM, support |
@@ -452,7 +452,7 @@ Enterprise pack is a **product surface**, not a PDF. Still: do not let P7 dictat
 |-------|-------|
 | N Redis/Bull snowflakes | One SDK muscle memory |
 | Client on-call escalations | Dashboard for client admins |
-| Scope creep into infra | Jobinn as line item |
+| Scope creep into infra | JobOrc as line item |
 
 ### 14.4 Buying triggers
 
@@ -460,7 +460,7 @@ Fixed-bid project with webhooks/AI; prior project burned by queue ops; need mult
 
 ### 14.5 Objections
 
-Per-client billing complexity; data isolation proof; who owns the Jobinn org after handoff.
+Per-client billing complexity; data isolation proof; who owns the JobOrc org after handoff.
 
 ### 14.6 Design implication
 
@@ -472,7 +472,7 @@ Clear org/project model; partner-friendly docs; transferable ownership flows.
 
 | Anti-persona | Why not primary | What to do instead |
 |--------------|-----------------|--------------------|
-| **AP1: Kafka purist building event-driven enterprise bus** | Wrong category; will demand log semantics Jobinn shouldn’t fake | Partner/connector story later; don’t reshape core DX |
+| **AP1: Kafka purist building event-driven enterprise bus** | Wrong category; will demand log semantics JobOrc shouldn’t fake | Partner/connector story later; don’t reshape core DX |
 | **AP2: Team that wants free forever at massive scale** | Misaligned economics | Generous free tier with clear limits; don’t promise infinity |
 | **AP3: Engineer who enjoys operating Redis** | Not a buyer of outsourcing | Ignore; don’t optimize for them |
 | **AP4: No-code only ops with zero developers** | SDK-first product | Possible future templates; not beachhead |
@@ -517,7 +517,7 @@ flowchart LR
 
 ```mermaid
 journey
-  title Indie hacker activation on Jobinn
+  title Indie hacker activation on JobOrc
   section Discover
     Sees DX tweet / docs: 4: Alex
     Compares to Bull: 3: Alex
@@ -542,7 +542,7 @@ journey
     Inventories queue sprawl: 2: Riley
     Estimates build cost: 2: Riley
   section Evaluate
-    Spikes Jobinn SDK: 4: Riley
+    Spikes JobOrc SDK: 4: Riley
     Reviews tenancy model: 3: Riley
     Runs security questionnaire: 2: Riley
   section Pilot
@@ -555,7 +555,7 @@ journey
 
 ### 17.3 Enterprise gated journey (summary table)
 
-| Stage | Actors | Jobinn must provide |
+| Stage | Actors | JobOrc must provide |
 |-------|--------|---------------------|
 | Architecture fit | P7, P3 | Semantics whitepaper |
 | Security | Sec, P5 | SOC2, DPA, SSO plan |

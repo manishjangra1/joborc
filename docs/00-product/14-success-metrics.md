@@ -1,4 +1,4 @@
-# Jobinn Success Metrics
+# JobOrc Success Metrics
 
 **Document ID:** `00-product/14-success-metrics`  
 **Phase:** 0 — Vision & Foundation  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines **how Jobinn knows it is winning**. Jobinn’s product promise is that durable background work feels as easy as:
+This document defines **how JobOrc knows it is winning**. JobOrc’s product promise is that durable background work feels as easy as:
 
 ```text
 await jobs.enqueue(...)
@@ -129,7 +129,7 @@ Engineering later implements pipelines; they must not invent alternate north-sta
 
 > **TTFV:** Median time from account creation → first **successful** job completion.
 
-**Rationale:** Jobinn exists so jobs succeed durably with minimal friction. Completions measure platform value; TTFV measures ease. Revenue metrics sit beside, not above, until monetization matures.
+**Rationale:** JobOrc exists so jobs succeed durably with minimal friction. Completions measure platform value; TTFV measures ease. Revenue metrics sit beside, not above, until monetization matures.
 
 **Alternatives rejected:** MAU humans (workers are machines); “queues created” (too infra).
 
@@ -267,7 +267,7 @@ Guardrails **veto** growth experiments and GA promotions when red.
 | **G-COST-1** | Infra cost / 1k successful jobs | > budget band | Finance + Platform |
 | **G-SUP-1 CSAT** | Support CSAT | < 4.0 / 5 | Support |
 | **G-DX-1 TTFV P90** | Slow tail | > 2 hours | PM DX |
-| **G- ent-1** | Enterprise login fail rate (later) | > 2% Jobinn-attributable | Enterprise PM |
+| **G- ent-1** | Enterprise login fail rate (later) | > 2% JobOrc-attributable | Enterprise PM |
 
 \*Failure rate must segment user-caused vs platform-caused; platform-caused red bar much stricter (e.g. > 0.5%).
 
@@ -322,7 +322,7 @@ From MVP NFRs — tracked on product dashboards, not only SRE:
 
 | SLO | Product interpretation | Display |
 |-----|------------------------|---------|
-| Enqueue availability | “Can developers trust Jobinn to accept work?” | Error budget burn |
+| Enqueue availability | “Can developers trust JobOrc to accept work?” | Error budget burn |
 | Persist-before-ACK success | Durability proxy | 100% - loss rate |
 | Claim freshness | Time enqueue→available | Latency histogram |
 | Retry effectiveness | % eventually successful after fail | Recovery quality |
@@ -508,7 +508,7 @@ From MVP NFRs — tracked on product dashboards, not only SRE:
 ```mermaid
 sequenceDiagram
   participant U as User/SDK
-  participant API as Jobinn API
+  participant API as JobOrc API
   participant Ev as Event stream
   participant Agg as Aggregates
   participant D as Dashboard
@@ -666,7 +666,7 @@ Validation: No metric on exec dash without `MetricDefinition` entry.
 - Quality-adjusted SJC (down-weight trivial jobs via heuristics).  
 - Customer-facing usage analytics in dashboard.  
 - Open-source SDK telemetry opt-in with privacy review.  
-- Multi-product metric trees if Jobinn expands beyond jobs.
+- Multi-product metric trees if JobOrc expands beyond jobs.
 
 ---
 

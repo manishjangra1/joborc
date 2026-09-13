@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Transport retry policy and backoff calculation (P7-05 / ADR-P7-RID-002 / ADR-P7-RID-006)
+ * @joborc/sdk — Transport retry policy and backoff calculation (P7-05 / ADR-P7-RID-002 / ADR-P7-RID-006)
  */
 
 export interface TransportRetryPolicy {

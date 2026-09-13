@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-SEC-00` |
+| **Document ID** | `JOBORC-P11-SEC-00` |
 | **Phase** | 10/11 — Cross-cutting Security |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../11-enterprise/`](../11-enterprise/) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../11-enterprise/`](../11-enterprise/) |
 | **Related** | Testing how-we-test: [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) |
 | **Rule** | **Documentation only.** |
 | **Quality bar** | One reading order · traceability to TEN suites · HIPAA roadmap only · **PC-01** preserved |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-Index for Jobinn’s **cross-cutting security pack**: STRIDE threat models, secure defaults and AuthZ matrix, secrets & supply chain, vulnerability/pentest program, and the enterprise security review binder. Phase 10 owns **automated suites** (`JOBINN-P10-09`); this folder owns **threat models, SoWs, and review packets** that consume those suite IDs.
+Index for JobOrc’s **cross-cutting security pack**: STRIDE threat models, secure defaults and AuthZ matrix, secrets & supply chain, vulnerability/pentest program, and the enterprise security review binder. Phase 10 owns **automated suites** (`JOBORC-P10-09`); this folder owns **threat models, SoWs, and review packets** that consume those suite IDs.
 
-Enterprise buyers and internal auditors should start here, then follow the reading order in §8. Product principles from [`JOBINN-P0-11`](../00-product/11-enterprise-scope.md) apply: honest compliance vocabulary, isolation proven by tests, and **PC-01** — security controls must not make `await jobs.enqueue(...)` harder.
+Enterprise buyers and internal auditors should start here, then follow the reading order in §8. Product principles from [`JOBORC-P0-11`](../00-product/11-enterprise-scope.md) apply: honest compliance vocabulary, isolation proven by tests, and **PC-01** — security controls must not make `await jobs.enqueue(...)` harder.
 
 This index does **not** redefine tenancy (P3-01), multi-region (P2-15), or secrets injection (P9-08); it points to those sources of truth and stitches them for security review.
 
@@ -144,7 +144,7 @@ flowchart TB
 
 ### 5.1 Control narrative (one paragraph for auditors)
 
-Jobinn authenticates machines with hashed API keys and humans with sessions (SSO on Enterprise roadmap). Authorization is deny-by-default via permission bundles. Multi-tenant isolation is row-level in shared Postgres (P3-01), proven by TEN-01..10 (P10-09). Secrets live in AWS Secrets Manager with IRSA (P9-08). In-region ACK RPO≈0; cross-region failover is minutes unless sync SKU (P2-15 / P9-10). HIPAA is roadmap only.
+JobOrc authenticates machines with hashed API keys and humans with sessions (SSO on Enterprise roadmap). Authorization is deny-by-default via permission bundles. Multi-tenant isolation is row-level in shared Postgres (P3-01), proven by TEN-01..10 (P10-09). Secrets live in AWS Secrets Manager with IRSA (P9-08). In-region ACK RPO≈0; cross-region failover is minutes unless sync SKU (P2-15 / P9-10). HIPAA is roadmap only.
 
 ---
 
@@ -459,7 +459,7 @@ All review checklists stay **unchecked** until human phase gate.
 
 ## 28. Shared responsibility (auditor slide)
 
-| Jobinn | Customer |
+| JobOrc | Customer |
 |--------|----------|
 | Platform AuthN/Z, tenancy, TLS, SM/IRSA, scanners, TEN | API key custody, IdP config (SSO), payload classification |
 | In-region durability / Multi-AZ | Region pin choice when entitled |
@@ -503,12 +503,12 @@ Per P0-11 buyer-blocker order: SSO → audit/RBAC → SCIM → SOC 2 → residen
 ## 32. Auditor FAQ
 
 **Q: Where are the automated isolation tests defined?**  
-A: [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), suites TEN-01..TEN-10.
+A: [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), suites TEN-01..TEN-10.
 
 **Q: Why are threat models not in the testing doc?**  
 A: ADR-SECIDX-001 / P10-09 ADR-ST-003 — tests vs models have different audiences and change cadences.
 
-**Q: Is Jobinn HIPAA compliant?**  
+**Q: Is JobOrc HIPAA compliant?**  
 A: Not claimed. HIPAA is a gated roadmap track (P0-11 §4.5). Do not process PHI expecting HIPAA coverage today.
 
 **Q: What is RPO for jobs?**  
@@ -560,7 +560,7 @@ These files authorize engineering design and sales-enablement drafts. They are n
 
 ## 36. End-to-end reviewer walkthrough
 
-A staff security engineer onboarding to Jobinn should be able to complete the following walkthrough in one working session:
+A staff security engineer onboarding to JobOrc should be able to complete the following walkthrough in one working session:
 
 1. Read P0-11 messaging rules (SOC, HIPAA, unlock order).  
 2. Read this index §§1–10 for ownership and suite consumers.  

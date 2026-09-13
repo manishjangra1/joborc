@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — HTTP Delivery Signer Port
+ * @joborc/application-workers — HTTP Delivery Signer Port
  * Strictly per /docs/04-backend/worker-runtime/README.md §27 and /docs/01-engineering/09-api-standards.md
  */
 

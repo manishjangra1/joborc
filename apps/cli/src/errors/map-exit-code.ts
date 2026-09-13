@@ -1,18 +1,18 @@
 /**
- * @jobinn/cli — Exit Code Mapper (JOBINN-P8-02)
+ * @joborc/cli — Exit Code Mapper (JOBORC-P8-02)
  */
 import {
-  JobinnError,
-  JobinnAuthenticationError,
-  JobinnPermissionError,
-  JobinnNotFoundError,
-  JobinnConflictError,
-  JobinnRateLimitError,
-  JobinnTransportError,
-  JobinnUnavailableError,
-  JobinnValidationError,
-  JobinnApiError,
-} from '@jobinn/sdk';
+  JobOrcError,
+  JobOrcAuthenticationError,
+  JobOrcPermissionError,
+  JobOrcNotFoundError,
+  JobOrcConflictError,
+  JobOrcRateLimitError,
+  JobOrcTransportError,
+  JobOrcUnavailableError,
+  JobOrcValidationError,
+  JobOrcApiError,
+} from '@joborc/sdk';
 import { ExitCode } from '../types/index.js';
 import { CliError } from './cli-error.js';
 
@@ -34,7 +34,7 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
   if (err instanceof CliError) {
     return {
       exitCode: err.exitCode,
-      code: err.code ?? (err.exitCode === ExitCode.USAGE ? 'JOBINN-VALIDATION-ARGV' : 'JOBINN-GENERIC-ERROR'),
+      code: err.code ?? (err.exitCode === ExitCode.USAGE ? 'JOBORC-VALIDATION-ARGV' : 'JOBORC-GENERIC-ERROR'),
       status: err.status,
       title: err.name,
       detail: err.detail ?? err.message,
@@ -43,10 +43,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnValidationError) {
+  if (err instanceof JobOrcValidationError) {
     return {
       exitCode: ExitCode.USAGE,
-      code: err.code || 'JOBINN-VALIDATION-ERROR',
+      code: err.code || 'JOBORC-VALIDATION-ERROR',
       status: err.status,
       title: 'Validation Error',
       detail: err.message,
@@ -54,10 +54,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnAuthenticationError) {
+  if (err instanceof JobOrcAuthenticationError) {
     return {
       exitCode: ExitCode.AUTH,
-      code: err.code || 'JOBINN-AUTH-UNAUTHENTICATED',
+      code: err.code || 'JOBORC-AUTH-UNAUTHENTICATED',
       status: 401,
       title: 'Authentication Error',
       detail: err.message,
@@ -65,10 +65,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnPermissionError) {
+  if (err instanceof JobOrcPermissionError) {
     return {
       exitCode: ExitCode.AUTH,
-      code: err.code || 'JOBINN-AUTH-FORBIDDEN',
+      code: err.code || 'JOBORC-AUTH-FORBIDDEN',
       status: 403,
       title: 'Permission Denied',
       detail: err.message,
@@ -76,10 +76,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnNotFoundError) {
+  if (err instanceof JobOrcNotFoundError) {
     return {
       exitCode: ExitCode.NOT_FOUND,
-      code: err.code || 'JOBINN-NOT_FOUND-RESOURCE',
+      code: err.code || 'JOBORC-NOT_FOUND-RESOURCE',
       status: 404,
       title: 'Not Found',
       detail: err.message,
@@ -87,10 +87,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnConflictError) {
+  if (err instanceof JobOrcConflictError) {
     return {
       exitCode: ExitCode.CONFLICT,
-      code: err.code || 'JOBINN-CONFLICT-RESOURCE',
+      code: err.code || 'JOBORC-CONFLICT-RESOURCE',
       status: 409,
       title: 'Conflict',
       detail: err.message,
@@ -98,10 +98,10 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnRateLimitError) {
+  if (err instanceof JobOrcRateLimitError) {
     return {
       exitCode: ExitCode.RATE_LIMIT,
-      code: err.code || 'JOBINN-RATE_LIMIT-EXCEEDED',
+      code: err.code || 'JOBORC-RATE_LIMIT-EXCEEDED',
       status: 429,
       title: 'Rate Limit Exceeded',
       detail: err.message,
@@ -110,20 +110,20 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnTransportError) {
+  if (err instanceof JobOrcTransportError) {
     return {
       exitCode: ExitCode.NETWORK,
-      code: err.code || 'JOBINN-TRANSPORT-ERROR',
+      code: err.code || 'JOBORC-TRANSPORT-ERROR',
       title: 'Network Error',
       detail: err.message,
       requestId: err.requestId,
     };
   }
 
-  if (err instanceof JobinnUnavailableError) {
+  if (err instanceof JobOrcUnavailableError) {
     return {
       exitCode: ExitCode.SERVER,
-      code: err.code || 'JOBINN-UNAVAILABLE-SERVICE',
+      code: err.code || 'JOBORC-UNAVAILABLE-SERVICE',
       status: err.status || 503,
       title: 'Service Unavailable',
       detail: err.message,
@@ -132,12 +132,12 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnApiError) {
+  if (err instanceof JobOrcApiError) {
     const status = err.status || 500;
     const isServer = status >= 500;
     return {
       exitCode: isServer ? ExitCode.SERVER : (status === 400 ? ExitCode.USAGE : ExitCode.GENERIC),
-      code: err.code || (isServer ? 'JOBINN-INTERNAL' : 'JOBINN-API-ERROR'),
+      code: err.code || (isServer ? 'JOBORC-INTERNAL' : 'JOBORC-API-ERROR'),
       status,
       title: isServer ? 'Server Error' : 'API Error',
       detail: err.message,
@@ -145,11 +145,11 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     };
   }
 
-  if (err instanceof JobinnError) {
+  if (err instanceof JobOrcError) {
     return {
       exitCode: ExitCode.GENERIC,
-      code: err.code || 'JOBINN-UNKNOWN',
-      title: 'Jobinn Error',
+      code: err.code || 'JOBORC-UNKNOWN',
+      title: 'JobOrc Error',
       detail: err.message,
       requestId: err.requestId,
     };
@@ -159,14 +159,14 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
     if (err.name === 'AbortError' || err.message.includes('aborted') || err.message.includes('canceled')) {
       return {
         exitCode: ExitCode.CANCELED,
-        code: 'JOBINN-CANCELED',
+        code: 'JOBORC-CANCELED',
         title: 'Canceled',
         detail: err.message,
       };
     }
     return {
       exitCode: ExitCode.GENERIC,
-      code: 'JOBINN-INTERNAL',
+      code: 'JOBORC-INTERNAL',
       title: 'Unexpected Error',
       detail: err.message,
     };
@@ -174,7 +174,7 @@ export function extractErrorInfo(err: unknown): ExtractedErrorInfo {
 
   return {
     exitCode: ExitCode.GENERIC,
-    code: 'JOBINN-UNKNOWN',
+    code: 'JOBORC-UNKNOWN',
     title: 'Unknown Error',
     detail: String(err),
   };

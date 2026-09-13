@@ -46,7 +46,7 @@ jobs:
       - name: Configure AWS Credentials (OIDC Prod)
         uses: aws-actions/configure-aws-credentials@ece584000a37128e61a072605f18160e7f4758b6 # v4.1.0
         with:
-          role-to-assume: arn:aws:iam::987654321098:role/jobinn-gha-prod-deploy
+          role-to-assume: arn:aws:iam::987654321098:role/joborc-gha-prod-deploy
           aws-region: us-east-1
 
       - name: Setup kubectl & kustomize
@@ -56,16 +56,16 @@ jobs:
         run: |
           echo "Running expand/contract DDL migrate Job on production..."
           # kubectl apply -k infra/k8s/overlays/prod
-          # kubectl wait --for=condition=complete --timeout=300s job/migrate -n jobinn-prod
+          # kubectl wait --for=condition=complete --timeout=300s job/migrate -n joborc-prod
 
       - name: Rolling Deployments @ Digest
         run: |
           echo "Promoting verified image digests to prod EKS..."
-          # kubectl rollout status deployment/api -n jobinn-prod --timeout=300s
-          # kubectl rollout status deployment/worker -n jobinn-prod --timeout=300s
-          # kubectl rollout status deployment/scheduler -n jobinn-prod --timeout=300s
-          # kubectl rollout status deployment/outbox-relay -n jobinn-prod --timeout=300s
-          # kubectl rollout status deployment/dashboard -n jobinn-prod --timeout=300s
+          # kubectl rollout status deployment/api -n joborc-prod --timeout=300s
+          # kubectl rollout status deployment/worker -n joborc-prod --timeout=300s
+          # kubectl rollout status deployment/scheduler -n joborc-prod --timeout=300s
+          # kubectl rollout status deployment/outbox-relay -n joborc-prod --timeout=300s
+          # kubectl rollout status deployment/dashboard -n joborc-prod --timeout=300s
 
       - name: Production Synthetic Canary Enqueue
         run: |

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert, Loader2 } from 'lucide-react';
 
@@ -60,7 +60,7 @@ export function TransferOwnershipDialog({
       }
     >
       <div className="space-y-3">
-        <div className="flex items-start gap-3 rounded-[var(--jobinn-radius-sm)] border border-warning/20 bg-warning/10 p-3 text-xs text-warning">
+        <div className="flex items-start gap-3 rounded-[var(--joborc-radius-sm)] border border-warning/20 bg-warning/10 p-3 text-xs text-warning">
           <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-fg">Are you sure you want to transfer ownership?</p>

@@ -1,8 +1,8 @@
-# JOBINN-P6-14 — Billing
+# JOBORC-P6-14 — Billing
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-14` |
+| **Document ID** | `JOBORC-P6-14` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Domain Errors
+ * @joborc/domain-metrics — Domain Errors
  */
 
 export class MetricsDomainError extends Error {
@@ -16,12 +16,12 @@ export class MetricsDomainError extends Error {
 
 export class MetricsExportNotFoundError extends MetricsDomainError {
   constructor(id: string) {
-    super(`Export job '${id}' not found.`, 'JOBINN-NOT-FOUND', 404, false);
+    super(`Export job '${id}' not found.`, 'JOBORC-NOT-FOUND', 404, false);
   }
 }
 
 export class MetricsValidationError extends MetricsDomainError {
   constructor(message: string) {
-    super(message, 'JOBINN-VALIDATION-INVALID', 400, false);
+    super(message, 'JOBORC-VALIDATION-INVALID', 400, false);
   }
 }

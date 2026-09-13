@@ -2,20 +2,20 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-00` |
+| **Document ID** | `JOBORC-P4-00` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Staff Backend Engineer / Principal Architect |
 | **Last updated** | 2026-09-09 |
 | **Quality bar** | Stripe service rigor · Temporal durability · Trigger.dev DX · Clean Architecture law |
-| **Depends on** | Phase 0 Product; Phase 1 Engineering (`JOBINN-P1-*`); Phase 2 Architecture (`JOBINN-P2-*`); Phase 3 Database (`JOBINN-P3-*`) — **Complete / Approved** |
+| **Depends on** | Phase 0 Product; Phase 1 Engineering (`JOBORC-P1-*`); Phase 2 Architecture (`JOBORC-P2-*`); Phase 3 Database (`JOBORC-P3-*`) — **Complete / Approved** |
 | **Blocks** | Phase 5 Frontend / Phase 6 Dashboard data contracts; Phase 7 SDK freeze (`await jobs.enqueue`); Phase 8 DevOps deployables; Phase 12 implementation prompts |
 
 ---
 
 ## 1. Purpose
 
-Phase 4 establishes the **service specification truth** for Jobinn: one complete engineering pack per backend bounded context so implementers never invent OpenAPI paths, repository ports, outbox event names, retry authority, or Clean Architecture layering.
+Phase 4 establishes the **service specification truth** for JobOrc: one complete engineering pack per backend bounded context so implementers never invent OpenAPI paths, repository ports, outbox event names, retry authority, or Clean Architecture layering.
 
 This index answers:
 
@@ -36,7 +36,7 @@ Without Phase 4, Phase 7 invents SDK verbs that fight PC-01; Phase 5 invents BFF
 |---------|------|----------------|
 | G4-1 | Catalog all 13 services with MVP/deferred posture | Table below authoritative; README folders match |
 | G4-2 | Freeze Wave A data-plane service packs | queue / scheduler / worker-runtime / workflow-engine complete |
-| G4-3 | Preserve Phase 1–3 law without reinterpretation | Every pack cites CA, `JOBINN-*`, OpenAPI `/v1`, Idempotency-Key, UUIDv7, `organization_id`/`project_id`, P3 tables |
+| G4-3 | Preserve Phase 1–3 law without reinterpretation | Every pack cites CA, `JOBORC-*`, OpenAPI `/v1`, Idempotency-Key, UUIDv7, `organization_id`/`project_id`, P3 tables |
 | G4-4 | Unify event bus conventions | Envelope + naming + outbox drain rules identical across services |
 | G4-5 | Zero business logic in controllers | Controllers → use-cases → domain; DI ports only |
 | G4-6 | Unblock Phase 5/7 with frozen public contracts for Wave A | Exit checklist green for Wave A; control-plane packs tracked separately |
@@ -104,7 +104,7 @@ Control-plane and support services (`auth` … `storage`) remain folder stubs un
 | FR-P4-02 | Every major decision includes alternatives, tradeoffs, selected rationale | P0 |
 | FR-P4-03 | Cite Phase 2: Postgres SoR + Redis leases/ready/rate limits; transactional outbox; pull workers; PC-01 `await jobs.enqueue` | P0 |
 | FR-P4-04 | Cite Phase 3: UUIDv7; `organization_id`/`project_id`; `jobs.queues`/`jobs.jobs`/`job_attempts`/`outbox_messages`/`idempotency_keys`/`dead_letter_jobs`; schedules/workflows stubs | P0 |
-| FR-P4-05 | Cite Phase 1: Clean Architecture; `JOBINN-*` errors; OpenAPI SoT `/v1`; Idempotency-Key; zero BL in controllers; DI inward | P0 |
+| FR-P4-05 | Cite Phase 1: Clean Architecture; `JOBORC-*` errors; OpenAPI SoT `/v1`; Idempotency-Key; zero BL in controllers; DI inward | P0 |
 | FR-P4-06 | Controllers map HTTP ↔ DTO only; use-cases own orchestration; domain owns invariants | P0 |
 | FR-P4-07 | Cross-service durable facts use outbox integration events — never dual-write Redis+PG without outbox discipline | P0 |
 | FR-P4-08 | Wave A packs complete before Phase 5/7 freeze for data-plane DX | P0 |
@@ -115,8 +115,8 @@ Control-plane and support services (`auth` … `storage`) remain folder stubs un
 |----|-------------|--------|
 | NFR-P4-01 | Depth | Staff Backend; implementable without inventing routes or ports |
 | NFR-P4-02 | Length | README ~4,000–7,000 words; companions ~1,500–3,000 |
-| NFR-P4-03 | Traceability | Document IDs `JOBINN-P4-*` |
-| NFR-P4-04 | Consistency | Product name **Jobinn**; PC-01 north-star |
+| NFR-P4-03 | Traceability | Document IDs `JOBORC-P4-*` |
+| NFR-P4-04 | Consistency | Product name **JobOrc**; PC-01 north-star |
 | NFR-P4-05 | Spec vs code | Pseudocode/interfaces only |
 
 ---
@@ -207,14 +207,14 @@ All durable cross-context facts follow Phase 2 P2-04 and Phase 1 AR-R05:
 ```text
 {
   "id": "<UUIDv7>",                    // outbox row id
-  "type": "jobinn.<context>.<entity>.<verb>.v1",
+  "type": "joborc.<context>.<entity>.<verb>.v1",
   "specversion": "1.0",                // CloudEvents-aligned fields
-  "source": "jobinn/<service>",
+  "source": "joborc/<service>",
   "time": "<RFC3339>",
   "subject": "<aggregateId>",
   "datacontenttype": "application/json",
   "data": { ... },                     // typed payload
-  "jobinn": {
+  "joborc": {
     "organizationId": "<UUIDv7>",
     "projectId": "<UUIDv7>",
     "traceparent": "<w3c>",
@@ -228,7 +228,7 @@ All durable cross-context facts follow Phase 2 P2-04 and Phase 1 AR-R05:
 
 | Rule | Example |
 |------|---------|
-| Prefix | `jobinn.` |
+| Prefix | `joborc.` |
 | Context | `jobs` \| `queues` \| `schedules` \| `workers` \| `workflows` \| `identity` \| … |
 | Entity.verb | `job.enqueued`, `schedule.fired`, `worker.claimed` |
 | Version suffix | `.v1` (bump on breaking `data` shape) |
@@ -278,7 +278,7 @@ HTTP Controller (zero BL)
       → Infra adapters (Postgres, Redis, S3)
 ```
 
-Errors map to Problem+JSON with `JOBINN-*` codes (`JOBINN-P1-06`). Validation fail-closed (`JOBINN-P1-08`). OpenAPI is SoT (`JOBINN-P1-09`).
+Errors map to Problem+JSON with `JOBORC-*` codes (`JOBORC-P1-06`). Validation fail-closed (`JOBORC-P1-08`). OpenAPI is SoT (`JOBORC-P1-09`).
 
 ---
 
@@ -312,7 +312,7 @@ docs/04-backend/
   auth/ … storage/          # later authorization waves
 ```
 
-Target **code** layout (Phase 12; cite `JOBINN-P1-03`):
+Target **code** layout (Phase 12; cite `JOBORC-P1-03`):
 
 ```text
 packages/
@@ -331,12 +331,12 @@ apps/
 ## 7. Component Hierarchy (documentation)
 
 ```text
-JOBINN-P4-00 (index)
+JOBORC-P4-00 (index)
 ├── Wave A
-│   ├── queue-service (JOBINN-P4-QS-*)
-│   ├── scheduler (JOBINN-P4-SCH-*)
-│   ├── worker-runtime (JOBINN-P4-WR-*)
-│   └── workflow-engine (JOBINN-P4-WF-*)
+│   ├── queue-service (JOBORC-P4-QS-*)
+│   ├── scheduler (JOBORC-P4-SCH-*)
+│   ├── worker-runtime (JOBORC-P4-WR-*)
+│   └── workflow-engine (JOBORC-P4-WF-*)
 └── Later waves
     ├── auth, organizations, api-keys
     ├── secrets, billing, notifications
@@ -466,7 +466,7 @@ IDs: **UUIDv7**. Tenancy: **`organization_id` + `project_id`** on all tenant row
 | OpenAPI SoT; CI drift fails | P1-09 |
 | Cursor pagination | P1-09 |
 | `Idempotency-Key` on create/enqueue | P1-09 |
-| Problem+JSON + `JOBINN-*` | P1-06 |
+| Problem+JSON + `JOBORC-*` | P1-06 |
 | Auth: API keys (SDK/worker) + session (dashboard) | P2-02 / P2-05 |
 | Resource IDs UUIDv7 opaque strings | P3-01 |
 
@@ -486,15 +486,15 @@ Exact schemas live in `queue-service/api.md`. Worker claim APIs live in `worker-
 
 | Type | Producer | Primary consumers |
 |------|----------|-------------------|
-| `jobinn.jobs.job.enqueued.v1` | queue-service | Redis projector, metrics, notifications |
-| `jobinn.jobs.job.started.v1` | queue/worker | metrics, dashboard SSE |
-| `jobinn.jobs.job.succeeded.v1` | queue/worker | metrics, webhooks |
-| `jobinn.jobs.job.failed.v1` | queue/worker | DLQ UX, alerts |
-| `jobinn.jobs.job.dead_lettered.v1` | queue-service | DLQ, notifications |
-| `jobinn.jobs.job.cancelled.v1` | queue-service | workers (cancel hint) |
-| `jobinn.schedules.schedule.fired.v1` | scheduler | metrics |
-| `jobinn.workers.lease.expired.v1` | worker/queue reconcile | metrics, reclaim |
-| `jobinn.workflows.*` | workflow-engine | **Growth only** |
+| `joborc.jobs.job.enqueued.v1` | queue-service | Redis projector, metrics, notifications |
+| `joborc.jobs.job.started.v1` | queue/worker | metrics, dashboard SSE |
+| `joborc.jobs.job.succeeded.v1` | queue/worker | metrics, webhooks |
+| `joborc.jobs.job.failed.v1` | queue/worker | DLQ UX, alerts |
+| `joborc.jobs.job.dead_lettered.v1` | queue-service | DLQ, notifications |
+| `joborc.jobs.job.cancelled.v1` | queue-service | workers (cancel hint) |
+| `joborc.schedules.schedule.fired.v1` | scheduler | metrics |
+| `joborc.workers.lease.expired.v1` | worker/queue reconcile | metrics, reclaim |
+| `joborc.workflows.*` | workflow-engine | **Growth only** |
 
 Full payloads: per-service `events.md`.
 
@@ -534,7 +534,7 @@ Full payloads: per-service `events.md`.
 | Contract | OpenAPI + event schema fixtures |
 | Property / chaos | Idempotency, lease reclaim, outbox poison |
 
-Per-service matrices in `*/tests.md`. Cite `JOBINN-P1-11`.
+Per-service matrices in `*/tests.md`. Cite `JOBORC-P1-11`.
 
 ---
 
@@ -647,7 +647,7 @@ These invariants are binding for every Phase 4 service pack and for Phase 12 sca
 | INV-07 | Worker complete/fail requires lease fence match | P2-08 |
 | INV-08 | Scheduler fires only via Jobs ACL enqueue | P2-07 |
 | INV-09 | Workflow writers disabled in MVP composition root | P0 MVP WON’T / P3-05 |
-| INV-10 | Problem+JSON errors use `JOBINN-*` codes | P1-06 |
+| INV-10 | Problem+JSON errors use `JOBORC-*` codes | P1-06 |
 
 ### 23.1 Anti-patterns (explicit reject)
 
@@ -686,8 +686,8 @@ These invariants are binding for every Phase 4 service pack and for Phase 12 sca
 | Header / field | Purpose |
 |----------------|---------|
 | `traceparent` | W3C trace continuum enqueue→worker |
-| `jobinn.correlationId` | Product correlation (order id, etc.) optional |
-| `jobinn.causationId` | Event that caused this event |
+| `joborc.correlationId` | Product correlation (order id, etc.) optional |
+| `joborc.causationId` | Event that caused this event |
 | `Idempotency-Key` | HTTP only; mapped into idempotency_keys |
 
 ---

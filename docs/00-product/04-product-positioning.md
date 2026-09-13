@@ -1,8 +1,8 @@
-# Product Positioning — Jobinn
+# Product Positioning — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-04` |
+| **Document ID** | `JOBORC-P0-04` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | Draft complete |
 | **Owner** | Product + Marketing (narrative) + Architecture (truth constraints) |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document defines **how Jobinn is positioned in the market**: the category we choose to win, the competitive frame we force, the messages we repeat, the objections we pre-empt, and the brand voice constraints that keep Jobinn sounding like durable infrastructure — not a hype toy.
+This document defines **how JobOrc is positioned in the market**: the category we choose to win, the competitive frame we force, the messages we repeat, the objections we pre-empt, and the brand voice constraints that keep JobOrc sounding like durable infrastructure — not a hype toy.
 
 Positioning is not tagline brainstorming. It is a strategic choice about **what game we play** so that Product, Eng, and GTM do not optimize for different games.
 
@@ -25,7 +25,7 @@ Positioning is not tagline brainstorming. It is a strategic choice about **what 
 | Goal ID | Goal |
 |---------|------|
 | GPo-1 | Name a category customers can repeat |
-| GPo-2 | Create a competitive frame that favors Jobinn’s strengths |
+| GPo-2 | Create a competitive frame that favors JobOrc’s strengths |
 | GPo-3 | Produce messaging pillars usable across site, docs, sales |
 | GPo-4 | Encode objection handling tied to personas |
 | GPo-5 | Constrain brand voice to Stripe/Vercel-grade clarity |
@@ -82,7 +82,7 @@ flowchart TB
 
 **Category sentence:**
 
-> Jobinn is the easiest background job platform for developers — durable by default, observable by default, `await jobs.enqueue(...)` as the entire happy path.
+> JobOrc is the easiest background job platform for developers — durable by default, observable by default, `await jobs.enqueue(...)` as the entire happy path.
 
 ### 6.2 Alternatives considered
 
@@ -110,14 +110,14 @@ flowchart TB
 
 ### 7.1 Canonical statement (internal)
 
-> For **developers and engineering teams** who need **reliable asynchronous and long-running work** without operating queue infrastructure, **Jobinn** is the **background job platform** that makes durable work as easy as `await jobs.enqueue(...)`. Unlike **DIY Bull/Sidekiq/Celery stacks** or **raw cloud queues**, Jobinn **schedules, retries, observes, governs, and scales automatically** — and deepens into **durable workflows** without forcing a new mental model for simple jobs.
+> For **developers and engineering teams** who need **reliable asynchronous and long-running work** without operating queue infrastructure, **JobOrc** is the **background job platform** that makes durable work as easy as `await jobs.enqueue(...)`. Unlike **DIY Bull/Sidekiq/Celery stacks** or **raw cloud queues**, JobOrc **schedules, retries, observes, governs, and scales automatically** — and deepens into **durable workflows** without forcing a new mental model for simple jobs.
 
 ### 7.2 Short forms
 
 | Context | Line |
 |---------|------|
 | Homepage hero support | Background jobs as easy as a function call. |
-| Docs north star | Developers enqueue. Jobinn does the rest. |
+| Docs north star | Developers enqueue. JobOrc does the rest. |
 | Sales one-liner | The managed job platform that replaces Redis babysitting. |
 | Staff eng | Durable background execution with enqueue-first DX. |
 | Enterprise | Multi-tenant job fabric with audit, control, and scale. |
@@ -138,7 +138,7 @@ We choose the **frame of the fight**. If we fight on “cheapest message storage
 
 ### 8.1 Frame axes
 
-| Axis | DIY queues | Cloud queues | Durable platforms | Jobinn target |
+| Axis | DIY queues | Cloud queues | Durable platforms | JobOrc target |
 |------|------------|--------------|-------------------|---------------|
 | DX simplicity | Medium | Low–Med | Med–High | **Highest** |
 | Ops tax | Highest | Medium | Low–Med | **Lowest** |
@@ -166,7 +166,7 @@ quadrantChart
   Temporal Cloud: [0.7, 0.5]
   Trigger.dev: [0.75, 0.75]
   Inngest: [0.75, 0.78]
-  Jobinn target: [0.85, 0.9]
+  JobOrc target: [0.85, 0.9]
 ```
 
 *Positions are strategic intent illustrations, not audited lab measurements.*
@@ -178,7 +178,7 @@ quadrantChart
 | BullMQ / Sidekiq / Celery | Great libraries | You still own the plant |
 | SQS / Pub/Sub / Cloud Tasks | Excellent primitives | Not a job product for app engineers |
 | Trigger.dev / Inngest | Strong DX category peers | Compete on enqueue clarity, ops polish, enterprise path, pricing honesty |
-| Temporal | Gold-standard durable execution | Heavier; Jobinn progressive path + simpler beachhead |
+| Temporal | Gold-standard durable execution | Heavier; JobOrc progressive path + simpler beachhead |
 | “AI agent platforms” | Different game | Stay in jobs/durable work lane |
 
 ### 8.4 Forbidden competitive behaviors
@@ -287,7 +287,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   participant Buyer
-  participant AE as Jobinn voice
+  participant AE as JobOrc voice
   participant Proof as Docs / Demo / ROI
 
   Buyer->>AE: We already have Bull
@@ -398,7 +398,7 @@ Performance messaging rules:
 | Test | Method | Pass criteria |
 |------|--------|---------------|
 | Message recall | 5-second homepage test | Viewer repeats “easy jobs / enqueue” |
-| Category clarity | Ask “what is Jobinn?” after docs skim | “Background job platform” not “AI” / “Kafka” |
+| Category clarity | Ask “what is JobOrc?” after docs skim | “Background job platform” not “AI” / “Kafka” |
 | Objection drill | Role-play P3/P6/P7 | AE uses matrix without contradiction |
 | Peer differentiation | Compare to Trigger/Inngest copy | Distinct DX wedge articulated |
 | Voice lint | Review checklist on copy PRs | No banned phrases |

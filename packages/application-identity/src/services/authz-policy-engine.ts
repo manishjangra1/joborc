@@ -1,6 +1,6 @@
 import { AuthorizePort, AuthzContext, MembershipRepository } from '../ports/index.js';
-import { Principal, isUserPrincipal, isApiKeyPrincipal, isSystemPrincipal } from '@jobinn/contracts-identity';
-import { hasRolePermission, DEFAULT_API_KEY_SCOPES } from '@jobinn/domain-identity';
+import { Principal, isUserPrincipal, isApiKeyPrincipal, isSystemPrincipal } from '@joborc/contracts-identity';
+import { hasRolePermission, DEFAULT_API_KEY_SCOPES } from '@joborc/domain-identity';
 
 /**
  * Shared AuthZ policy engine evaluating Principal roles and scopes.
@@ -8,7 +8,7 @@ import { hasRolePermission, DEFAULT_API_KEY_SCOPES } from '@jobinn/domain-identi
  * Cited from /docs/01-engineering/10-security-standards.md §5 and /docs/04-backend/auth/README.md §21.
  */
 export class AuthzPolicyEngine implements AuthorizePort {
-  constructor(private readonly membershipRepo: MembershipRepository) {}
+  constructor(private readonly membershipRepo: MembershipRepository) { }
 
   async authorize(principal: Principal, permission: string, context?: AuthzContext): Promise<boolean> {
     // 1. System principal has full access
@@ -57,7 +57,7 @@ export class AuthzPolicyEngine implements AuthorizePort {
     const allowed = await this.authorize(principal, permission, context);
     if (!allowed) {
       const err = new Error(`Principal does not have required permission '${permission}'`);
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
       throw err;
     }
   }

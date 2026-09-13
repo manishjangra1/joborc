@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-07` |
+| **Document ID** | `JOBORC-P8-07` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
-| **Depends on** | [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`JOBINN-P7-03`](../06-sdk/03-public-api.md), [`JOBINN-P7-06`](../06-sdk/06-authentication.md), [`00-product` PC-01](../00-product/10-mvp-scope.md), [`02-exit-codes.md`](./02-exit-codes.md), [`01-cli-architecture.md`](./01-cli-architecture.md) |
+| **Binary** | `jobs` (alias `joborc`) |
+| **Depends on** | [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`JOBORC-P7-03`](../06-sdk/03-public-api.md), [`JOBORC-P7-06`](../06-sdk/06-authentication.md), [`00-product` PC-01](../00-product/10-mvp-scope.md), [`02-exit-codes.md`](./02-exit-codes.md), [`01-cli-architecture.md`](./01-cli-architecture.md) |
 | **Blocks** | Phase 12 CLI command implementation prompts |
 | **Rule** | **Documentation only.** Shell examples are normative UX, not shipped source. |
 
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document freezes the **`jobs jobs`** resource group: list, get, cancel, replay, and enqueue. These commands are the CLI mirror of PC-01 (`await jobs.enqueue(...)`) and of SDK `client.jobs.*` ([`JOBINN-P7-03`](../06-sdk/03-public-api.md)). The CLI is a **thin `/v1` client**: it wraps `@jobinn/sdk` where practical and never opens Postgres/Redis ([`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md)).
+This document freezes the **`jobs jobs`** resource group: list, get, cancel, replay, and enqueue. These commands are the CLI mirror of PC-01 (`await jobs.enqueue(...)`) and of SDK `client.jobs.*` ([`JOBORC-P7-03`](../06-sdk/03-public-api.md)). The CLI is a **thin `/v1` client**: it wraps `@joborc/sdk` where practical and never opens Postgres/Redis ([`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md)).
 
 **Enqueue is the teaching surface.** Help text, success messages, and examples must show the SDK equivalent so developers learn one mental model: enqueue from code in production; use CLI for ops, demos, and CI smoke.
 
@@ -78,7 +78,7 @@ This document freezes the **`jobs jobs`** resource group: list, get, cancel, rep
 ```mermaid
 flowchart LR
   U[User / CI] --> CLI[apps/cli jobs jobs *]
-  CLI --> SDK["@jobinn/sdk client.jobs"]
+  CLI --> SDK["@joborc/sdk client.jobs"]
   SDK --> HTTP["OpenAPI /v1"]
   HTTP --> QS[Queue Service]
   CLI -.->|forbidden| PG[(Postgres)]
@@ -98,7 +98,7 @@ flowchart LR
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Raw fetch only | Fewer deps | Duplicates idempotency/errors | Reject |
-| B. **Always `@jobinn/sdk`** | One client brain | Version coupling | **Select** |
+| B. **Always `@joborc/sdk`** | One client brain | Version coupling | **Select** |
 | C. Mix | Flexibility | Drift | Reject |
 
 ---
@@ -116,7 +116,7 @@ apps/cli/src/commands/jobs/
   presenters.ts     # table/json/quiet
 ```
 
-Presentation-only printers; domain errors from SDK (`JOBINN-*`).
+Presentation-only printers; domain errors from SDK (`JOBORC-*`).
 
 ---
 
@@ -134,7 +134,7 @@ flowchart TB
   Cancel --> Ctx
   Replay --> Ctx
   Enqueue --> Ctx
-  Ctx --> Client[JobinnClient.jobs]
+  Ctx --> Client[JobOrcClient.jobs]
   Ctx --> Printer
   Ctx --> Creds[CredentialsStore]
 ```
@@ -183,7 +183,7 @@ sequenceDiagram
   participant CLI
   participant API
   CLI->>API: POST .../cancel
-  API-->>CLI: 409 JOBINN-CONFLICT-STATE
+  API-->>CLI: 409 JOBORC-CONFLICT-STATE
   CLI-->>CLI: exit 5 + Problem+JSON to stderr (or --json object)
 ```
 
@@ -255,12 +255,12 @@ export type JobsListFlags = {
 | `--json` | — | Machine-readable stdout; no spinners |
 | `--quiet` / `-q` | — | Suppress human chrome; ids/status only |
 | `--yes` / `-y` | — | Skip confirmations (required in CI for mutating cmds) |
-| `--project <id>` | `JOBINN_PROJECT_ID` | Project scope |
-| `--org <id>` | `JOBINN_ORG_ID` | Org context when needed |
-| `--profile <name>` | `JOBINN_PROFILE` | Credentials profile |
-| `--api-key <secret>` | `JOBINN_API_KEY` | Prefer env in CI; flag warns |
-| `--base-url <url>` | `JOBINN_BASE_URL` | Override API host |
-| `--no-color` | `NO_COLOR` / `JOBINN_NO_COLOR=1` | Disable ANSI |
+| `--project <id>` | `JOBORC_PROJECT_ID` | Project scope |
+| `--org <id>` | `JOBORC_ORG_ID` | Org context when needed |
+| `--profile <name>` | `JOBORC_PROFILE` | Credentials profile |
+| `--api-key <secret>` | `JOBORC_API_KEY` | Prefer env in CI; flag warns |
+| `--base-url <url>` | `JOBORC_BASE_URL` | Override API host |
+| `--no-color` | `NO_COLOR` / `JOBORC_NO_COLOR=1` | Disable ANSI |
 | `--cursor <c>` | — | Opaque list cursor |
 | `--limit <n>` | — | Page size (default 50, max per OpenAPI) |
 
@@ -308,8 +308,8 @@ jobs jobs enqueue email.send --payload '{"to":"a@b.co"}'
 # Equivalent SDK: await jobs.enqueue("email.send", { to: "a@b.co" })
 
 # CI smoke
-export JOBINN_API_KEY=jk_live_…
-export JOBINN_PROJECT_ID=018f…
+export JOBORC_API_KEY=jk_live_…
+export JOBORC_PROJECT_ID=018f…
 jobs jobs enqueue smoke.ping --payload '{}' --idempotency-key "ci-$GITHUB_RUN_ID" --json
 # {"id":"…","status":"queued","idempotencyReplayed":false}
 
@@ -319,13 +319,13 @@ jobs jobs enqueue billing.charge --payload @order.json --delay-seconds 300 --yes
 
 #### Errors
 
-| Condition | `JOBINN-*` / HTTP | Exit |
+| Condition | `JOBORC-*` / HTTP | Exit |
 |-----------|-------------------|------|
 | Bad JSON payload / XOR delay+runAt | validation | 2 |
 | Unauthorized | 401/403 | 3 |
 | Queue missing | 404 | 4 |
-| Idempotency fingerprint conflict | `JOBINN-CONFLICT-IDEMPOTENCY` 409 | 5 |
-| Quota | `JOBINN-QUOTA-EXCEEDED` 402 | 6 |
+| Idempotency fingerprint conflict | `JOBORC-CONFLICT-IDEMPOTENCY` 409 | 5 |
+| Quota | `JOBORC-QUOTA-EXCEEDED` 402 | 6 |
 | Network | — | 7 |
 | 5xx | Problem+JSON | 8 |
 
@@ -344,7 +344,7 @@ See taxonomy table below. Success always `0` including empty-feeling enqueue tha
 
 #### Security
 
-- Prefer `JOBINN_API_KEY` over `--api-key`.
+- Prefer `JOBORC_API_KEY` over `--api-key`.
 - Payload may contain PII — do not log payload at info level; `--json` is intentional stdout.
 - Requires `jobs:write` / enqueue scope family.
 
@@ -392,7 +392,7 @@ jobs jobs list --cursor "$NEXT" --json
 |-----------|------|
 | Bad status enum / q too long | 2 |
 | Auth | 3 |
-| `JOBINN-SEARCH-TIMEOUT` | 8 or mapped retryable → prefer 8 with stderr hint |
+| `JOBORC-SEARCH-TIMEOUT` | 8 or mapped retryable → prefer 8 with stderr hint |
 | Network | 7 |
 
 Empty `data: []` → exit **0**.
@@ -566,9 +566,9 @@ Explain `resetAttempts=false` keeps attempt history counters unless flag set (se
 | `1` | Generic failure | Unexpected; prefer specific codes |
 | `2` | Usage / validation | Bad flags, XOR conflicts, missing args |
 | `3` | Auth | Missing/invalid credentials, 401/403 |
-| `4` | Not found | 404 `JOBINN-*-NOT_FOUND` |
+| `4` | Not found | 404 `JOBORC-*-NOT_FOUND` |
 | `5` | Conflict | 409 cancel/replay/idempotency/state |
-| `6` | Rate / quota | 429 / 402 `JOBINN-RATE_*` / `JOBINN-QUOTA-*` |
+| `6` | Rate / quota | 429 / 402 `JOBORC-RATE_*` / `JOBORC-QUOTA-*` |
 | `7` | Network | DNS, TLS, timeout, connection refused |
 | `8` | Server | 5xx Problem+JSON |
 | `15` | Feature disabled / deferred | Schedule FF off → mapped 404 |
@@ -585,7 +585,7 @@ Normative detail: [`02-exit-codes.md`](./02-exit-codes.md) (sibling Phase 8 doc)
 - [x] Idempotency-Key + Idempotency-Replayed behavior specified
 - [x] List/get payload rules match P4
 - [x] Cancel/replay `--yes` / non-interactive rules clear
-- [x] Exit codes map to `JOBINN-*` and `02-exit-codes.md`
+- [x] Exit codes map to `JOBORC-*` and `02-exit-codes.md`
 - [x] `--json`, `--yes`, `NO_COLOR` covered
 - [x] Mermaid architecture + sequences present
 - [x] Security token storage cited (no plaintext project secrets)
@@ -600,11 +600,11 @@ Normative detail: [`02-exit-codes.md`](./02-exit-codes.md) (sibling Phase 8 doc)
 | ADR | Decision |
 |-----|----------|
 | ADR-P8-JOBS-001 | Resource group `jobs jobs *` |
-| ADR-P8-JOBS-002 | Wrap `@jobinn/sdk` jobs namespace |
+| ADR-P8-JOBS-002 | Wrap `@joborc/sdk` jobs namespace |
 | ADR-P8-JOBS-003 | PC-01 tip on human enqueue success |
 | ADR-P8-JOBS-004 | Mutating commands require `--yes` when non-interactive |
 
-**End of JOBINN-P8-07**
+**End of JOBORC-P8-07**
 
 
 ---
@@ -614,10 +614,10 @@ Normative detail: [`02-exit-codes.md`](./02-exit-codes.md) (sibling Phase 8 doc)
 ### 23.1 Smoke enqueue in GitHub Actions
 
 ```yaml
-- name: Jobinn enqueue smoke
+- name: JobOrc enqueue smoke
   env:
-    JOBINN_API_KEY: ${{ secrets.JOBINN_API_KEY }}
-    JOBINN_PROJECT_ID: ${{ vars.JOBINN_PROJECT_ID }}
+    JOBORC_API_KEY: ${{ secrets.JOBORC_API_KEY }}
+    JOBORC_PROJECT_ID: ${{ vars.JOBORC_PROJECT_ID }}
     NO_COLOR: "1"
   run: |
     jobs jobs enqueue ci.smoke --payload '{"sha":"'"$GITHUB_SHA"'"}' \
@@ -648,7 +648,7 @@ jobs jobs get "$ID" --json | jq .status
 jobs jobs cancel "$ID" --yes --json
 ```
 
-If status is already `succeeded`/`failed`/`cancelled`, expect exit `5` (`JOBINN-CONFLICT-STATE` or equivalent). Treat exit `5` as “no-op needed” only when your automation explicitly documents that policy; default CI should fail closed on unexpected conflicts.
+If status is already `succeeded`/`failed`/`cancelled`, expect exit `5` (`JOBORC-CONFLICT-STATE` or equivalent). Treat exit `5` as “no-op needed” only when your automation explicitly documents that policy; default CI should fail closed on unexpected conflicts.
 
 ### 23.4 Teaching workshop script
 
@@ -702,7 +702,7 @@ Error object on stdout **only** when `--json` (otherwise Problem+JSON summary on
 ```json
 {
   "error": {
-    "code": "JOBINN-CONFLICT-IDEMPOTENCY",
+    "code": "JOBORC-CONFLICT-IDEMPOTENCY",
     "status": 409,
     "title": "Idempotency conflict",
     "detail": "…",
@@ -722,7 +722,7 @@ Error object on stdout **only** when `--json` (otherwise Problem+JSON summary on
 | Both delay and runAt | 2 | XOR conflict |
 | `q` length > API max | 2 | query too long |
 | Missing project id | 2 | configure project |
-| Missing credentials | 3 | login or JOBINN_API_KEY |
+| Missing credentials | 3 | login or JOBORC_API_KEY |
 | Mutate without `--yes` non-TTY | 2 | pass --yes |
 
 Server-side validation still authoritative; client checks are DX fail-fast only.
@@ -731,7 +731,7 @@ Server-side validation still authoritative; client checks are DX fail-fast only.
 
 ## 26. Observability
 
-Every HTTP call sets `User-Agent: jobinn-cli/…` and forwards/generates `X-Request-Id`. Human errors print `requestId=…` for support. `--json` includes `requestId` on success and error envelopes. No OpenTelemetry exporter in MVP CLI; rely on API server traces correlating request id.
+Every HTTP call sets `User-Agent: joborc-cli/…` and forwards/generates `X-Request-Id`. Human errors print `requestId=…` for support. `--json` includes `requestId` on success and error envelopes. No OpenTelemetry exporter in MVP CLI; rely on API server traces correlating request id.
 
 ---
 

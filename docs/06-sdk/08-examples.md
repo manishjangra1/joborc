@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-08` |
+| **Document ID** | `JOBORC-P7-08` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document provides **canonical examples** for Jobinn SDKs: enqueue, delayed jobs, worker loop, cancel/replay, and error handling. **TypeScript / Node is primary**; Python/Go/Rust notes show parity shape without claiming identical syntax.
+This document provides **canonical examples** for JobOrc SDKs: enqueue, delayed jobs, worker loop, cancel/replay, and error handling. **TypeScript / Node is primary**; Python/Go/Rust notes show parity shape without claiming identical syntax.
 
 Every example reinforces PC-01:
 
@@ -54,7 +54,7 @@ In: educational snippets + explanations. Out: full sample monorepo, load tests, 
 | FR-EX-01 | All snippets DOCUMENTATION ONLY labeled | P0 |
 | FR-EX-02 | Use env for secrets | P0 |
 | FR-EX-03 | Prefer `jobs.enqueue` verb | P0 |
-| FR-EX-04 | Show JobinnError handling with `.code` | P0 |
+| FR-EX-04 | Show JobOrcError handling with `.code` | P0 |
 | FR-EX-05 | Worker example uses handlers map by jobType | P0 |
 | FR-EX-06 | Notes for Python/Go/Rust present | P1 |
 
@@ -90,7 +90,7 @@ This phase keeps examples **inline in this doc only**.
 
 ## 7. Component Hierarchy
 
-N/A beyond public surface used in snippets (`createJobinn`, `jobs`, `worker`).
+N/A beyond public surface used in snippets (`createJobOrc`, `jobs`, `worker`).
 
 ---
 
@@ -134,15 +134,15 @@ Snippets use ports from [`02-interfaces.md`](./02-interfaces.md).
 
 ```ts
 // DOCUMENTATION ONLY — Node / TypeScript
-import { createJobinn } from "@jobinn/sdk";
+import { createJobOrc } from "@joborc/sdk";
 
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  baseUrl: process.env.JOBINN_BASE_URL!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  baseUrl: process.env.JOBORC_BASE_URL!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
-const handle = await jobinn.jobs.enqueue("email.send", {
+const handle = await joborc.jobs.enqueue("email.send", {
   to: "user@example.com",
   template: "welcome",
 });
@@ -156,14 +156,14 @@ console.log(handle.id, handle.status);
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.jobs.enqueue(
+await joborc.jobs.enqueue(
   "billing.remind",
   { invoiceId: "inv_1" },
   { queue: "billing", delaySeconds: 3600, priority: 10 }
 );
 
 // XOR — precise clock:
-await jobinn.jobs.enqueue(
+await joborc.jobs.enqueue(
   "billing.remind",
   { invoiceId: "inv_1" },
   { runAt: new Date("2026-09-10T15:00:00.000Z") }
@@ -176,7 +176,7 @@ Do not set both `delaySeconds` and `runAt`.
 
 ```ts
 // DOCUMENTATION ONLY
-const worker = jobinn.worker({
+const worker = joborc.worker({
   queues: ["default", "billing"],
   concurrency: 5,
   claimWaitSeconds: 20,
@@ -199,17 +199,17 @@ await worker.start();
 process.on("SIGTERM", () => void worker.stop({ timeoutMs: 30_000 }));
 ```
 
-**Notes:** Manager calls complete on success and fail on throw. Prefer worker key via `apiKey: process.env.JOBINN_WORKER_KEY`.
+**Notes:** Manager calls complete on success and fail on throw. Prefer worker key via `apiKey: process.env.JOBORC_WORKER_KEY`.
 
 ### 12.4 Cancel and replay
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.jobs.cancel(handle.id);
+await joborc.jobs.cancel(handle.id);
 
-const failed = await jobinn.jobs.get(someFailedId);
+const failed = await joborc.jobs.get(someFailedId);
 if (failed.status === "failed") {
-  await jobinn.jobs.replay(failed.id, { resetAttempts: false });
+  await joborc.jobs.replay(failed.id, { resetAttempts: false });
 }
 ```
 
@@ -218,19 +218,19 @@ if (failed.status === "failed") {
 ```ts
 // DOCUMENTATION ONLY
 import {
-  JobinnError,
-  JobinnRateLimitError,
-  JobinnValidationError,
-} from "@jobinn/sdk";
+  JobOrcError,
+  JobOrcRateLimitError,
+  JobOrcValidationError,
+} from "@joborc/sdk";
 
 try {
-  await jobinn.jobs.enqueue("email.send", { to: "bad" });
+  await joborc.jobs.enqueue("email.send", { to: "bad" });
 } catch (err) {
-  if (err instanceof JobinnValidationError) {
+  if (err instanceof JobOrcValidationError) {
     console.error("validation", err.code, err.fieldErrors);
-  } else if (err instanceof JobinnRateLimitError) {
+  } else if (err instanceof JobOrcRateLimitError) {
     console.error("rate limited", err.retryAfterSeconds, err.requestId);
-  } else if (err instanceof JobinnError) {
+  } else if (err instanceof JobOrcError) {
     console.error(err.code, err.status, err.retryable, err.requestId);
   } else {
     throw err;
@@ -244,7 +244,7 @@ try {
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.jobs.enqueue(
+await joborc.jobs.enqueue(
   "billing.charge",
   { orderId: "42" },
   { idempotencyKey: "order-42-charge" }
@@ -257,9 +257,9 @@ Use stable keys for business-once semantics; do not rely solely on auto UUID if 
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.queues.create({ name: "emails", concurrencyLimit: 20 });
+await joborc.queues.create({ name: "emails", concurrencyLimit: 20 });
 
-await jobinn.schedules.create(
+await joborc.schedules.create(
   {
     name: "nightly-report",
     cron: "0 0 * * *",
@@ -271,7 +271,7 @@ await jobinn.schedules.create(
 );
 ```
 
-Schedules may 404 when feature flag off — handle `JobinnNotFoundError`.
+Schedules may 404 when feature flag off — handle `JobOrcNotFoundError`.
 
 ### 12.8 Language parity notes
 
@@ -279,9 +279,9 @@ Schedules may 404 when feature flag off — handle `JobinnNotFoundError`.
 
 ```python
 # DOCUMENTATION ONLY
-from jobinn import create_client
+from joborc import create_client
 
-client = create_client()  # reads JOBINN_* env
+client = create_client()  # reads JOBORC_* env
 handle = client.jobs.enqueue("email.send", {"to": "user@example.com"})
 ```
 
@@ -289,7 +289,7 @@ handle = client.jobs.enqueue("email.send", {"to": "user@example.com"})
 
 ```go
 // DOCUMENTATION ONLY
-client, _ := jobinn.NewClient(jobinn.ConfigFromEnv())
+client, _ := joborc.NewClient(joborc.ConfigFromEnv())
 handle, err := client.Jobs.Enqueue(ctx, "email.send", payload, nil)
 ```
 
@@ -297,7 +297,7 @@ handle, err := client.Jobs.Enqueue(ctx, "email.send", payload, nil)
 
 ```rust
 // DOCUMENTATION ONLY
-let client = jobinn::Client::from_env()?;
+let client = joborc::Client::from_env()?;
 let handle = client.jobs().enqueue("email.send", payload).await?;
 ```
 
@@ -316,7 +316,7 @@ Worker loops land after enqueue parity per language wave (index matrix).
 | Do | Don't |
 |----|-------|
 | Use env vars | Hardcode `jk_live_…` |
-| Redact in logs | `console.log(process.env.JOBINN_API_KEY)` |
+| Redact in logs | `console.log(process.env.JOBORC_API_KEY)` |
 | Server-side only | Put key in frontend |
 
 ---
@@ -403,9 +403,9 @@ P7-03 methods · P7-04 errors · P7-05 idempotency · P7-06 auth · P4 endpoints
 ```ts
 // DOCUMENTATION ONLY
 try {
-  await jobinn.jobs.enqueue("", { to: "x" });
+  await joborc.jobs.enqueue("", { to: "x" });
 } catch (err) {
-  // expect JobinnValidationError — empty jobType
+  // expect JobOrcValidationError — empty jobType
 }
 ```
 
@@ -413,11 +413,11 @@ try {
 
 ```ts
 // DOCUMENTATION ONLY
-import { JobinnRateLimitError } from "@jobinn/sdk";
+import { JobOrcRateLimitError } from "@joborc/sdk";
 try {
-  await jobinn.jobs.enqueue("email.send", payload);
+  await joborc.jobs.enqueue("email.send", payload);
 } catch (err) {
-  if (err instanceof JobinnRateLimitError) {
+  if (err instanceof JobOrcRateLimitError) {
     console.error("slow down", err.retryAfterSeconds, err.requestId);
   }
 }
@@ -429,12 +429,12 @@ Note: transport may already have retried; this catch is after exhaustion.
 
 ```ts
 // DOCUMENTATION ONLY
-import { JobinnConflictError } from "@jobinn/sdk";
+import { JobOrcConflictError } from "@joborc/sdk";
 try {
-  await jobinn.jobs.cancel(id);
+  await joborc.jobs.cancel(id);
 } catch (err) {
-  if (err instanceof JobinnConflictError) {
-    const job = await jobinn.jobs.get(id);
+  if (err instanceof JobOrcConflictError) {
+    const job = await joborc.jobs.get(id);
     console.error("cannot cancel", job.status, err.requestId);
   }
 }
@@ -446,12 +446,12 @@ try {
 
 ```ts
 // BAD — DOCUMENTATION ONLY (anti-pattern)
-const jobinn = createJobinn({
+const joborc = createJobOrc({
   apiKey: "jk_live_hardcoded",
-  baseUrl: "https://api.jobinn.dev", // silent prod OK in apps, not as library default
+  baseUrl: "https://api.joborc.dev", // silent prod OK in apps, not as library default
   projectId: "…",
 });
-await jobinn.enqueue("x", {}); // BAD — missing jobs namespace / wrong primary
+await joborc.enqueue("x", {}); // BAD — missing jobs namespace / wrong primary
 ```
 
 ```ts
@@ -463,7 +463,7 @@ catch (err) {
 
 ```ts
 // BAD — browser
-localStorage.setItem("JOBINN_API_KEY", key);
+localStorage.setItem("JOBORC_API_KEY", key);
 ```
 
 ---
@@ -472,16 +472,16 @@ localStorage.setItem("JOBINN_API_KEY", key);
 
 ```ts
 // DOCUMENTATION ONLY
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  baseUrl: process.env.JOBINN_BASE_URL!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  baseUrl: process.env.JOBORC_BASE_URL!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
   telemetry: {
     onRequest: ({ requestId, method, path }) => {
-      console.info("jobinn", method, path, requestId);
+      console.info("joborc", method, path, requestId);
     },
     onError: ({ code, requestId }) => {
-      console.error("jobinn error", code, requestId);
+      console.error("joborc error", code, requestId);
     },
   },
 });
@@ -510,12 +510,12 @@ Never log Authorization. Propagate `traceparent` from your tracer into defaultHe
 ```ts
 // DOCUMENTATION ONLY
 async function placeOrder(orderId: string) {
-  await jobinn.jobs.enqueue(
+  await joborc.jobs.enqueue(
     "inventory.reserve",
     { orderId },
     { idempotencyKey: `reserve:${orderId}` }
   );
-  await jobinn.jobs.enqueue(
+  await joborc.jobs.enqueue(
     "billing.charge",
     { orderId },
     { idempotencyKey: `charge:${orderId}`, delaySeconds: 5 }
@@ -544,7 +544,7 @@ If charge handler throws retryable, **server** retries — do not re-enqueue cha
 
 ```ts
 // DOCUMENTATION ONLY
-const worker = jobinn.worker({ handlers, claimWaitSeconds: 20, concurrency: 5 });
+const worker = joborc.worker({ handlers, claimWaitSeconds: 20, concurrency: 5 });
 await worker.start();
 
 async function shutdown() {
@@ -587,7 +587,7 @@ sequenceDiagram
 ```python
 # DOCUMENTATION ONLY
 import asyncio
-from jobinn import AsyncClient
+from joborc import AsyncClient
 
 async def main():
     client = AsyncClient.from_env()
@@ -603,7 +603,7 @@ asyncio.run(main())
 // DOCUMENTATION ONLY
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
-handle, err := client.Jobs.Enqueue(ctx, "email.send", payload, &jobinn.EnqueueOptions{
+handle, err := client.Jobs.Enqueue(ctx, "email.send", payload, &joborc.EnqueueOptions{
     IdempotencyKey: "welcome-email-user-1",
 })
 ```
@@ -627,9 +627,9 @@ let handle = client
 
 ```ts
 // DOCUMENTATION ONLY
-const page = await jobinn.jobs.list({ status: "failed", limit: 20 });
+const page = await joborc.jobs.list({ status: "failed", limit: 20 });
 for (const summary of page.data) {
-  const full = await jobinn.jobs.get(summary.id);
+  const full = await joborc.jobs.get(summary.id);
   console.log(full.lastErrorCode, full.payload);
 }
 ```
@@ -642,7 +642,7 @@ Prefer filters over scanning all jobs.
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.jobs.replay(jobId, { resetAttempts: true });
+await joborc.jobs.replay(jobId, { resetAttempts: true });
 ```
 
 Use sparingly; understand P4 semantics before recommending in runbooks.
@@ -653,11 +653,11 @@ Use sparingly; understand P4 semantics before recommending in runbooks.
 
 ```ts
 // DOCUMENTATION ONLY
-import { JobinnNotFoundError } from "@jobinn/sdk";
+import { JobOrcNotFoundError } from "@joborc/sdk";
 try {
-  await jobinn.schedules.create({ /* … */ }, { idempotencyKey: "sched-1" });
+  await joborc.schedules.create({ /* … */ }, { idempotencyKey: "sched-1" });
 } catch (err) {
-  if (err instanceof JobinnNotFoundError) {
+  if (err instanceof JobOrcNotFoundError) {
     console.error("schedules unavailable (feature flag?)", err.requestId);
   }
 }
@@ -715,11 +715,11 @@ Phase 12 may compile-check snippets. Until then, examples are normative illustra
 
 ```ts
 // DOCUMENTATION ONLY
-async function listAllFailed(jobinn: JobinnClient) {
+async function listAllFailed(joborc: JobOrcClient) {
   const out = [];
   let cursor: string | undefined;
   for (;;) {
-    const page = await jobinn.jobs.list({ status: "failed", cursor, limit: 100 });
+    const page = await joborc.jobs.list({ status: "failed", cursor, limit: 100 });
     out.push(...page.data);
     if (!page.nextCursor) break;
     cursor = page.nextCursor;
@@ -736,14 +736,14 @@ Do not parse cursor. Do not sleep between pages unless rate limited.
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.queues.create({
+await joborc.queues.create({
   name: "emails",
   concurrencyLimit: 25,
   visibilityTimeoutSeconds: 60,
 });
-await jobinn.queues.update("emails", { isPaused: true });
-await jobinn.queues.update("emails", { isPaused: false });
-const q = await jobinn.queues.get("emails");
+await joborc.queues.update("emails", { isPaused: true });
+await joborc.queues.update("emails", { isPaused: false });
+const q = await joborc.queues.get("emails");
 console.log(q.concurrencyLimit, q.isPaused);
 ```
 
@@ -753,7 +753,7 @@ console.log(q.concurrencyLimit, q.isPaused);
 
 ```ts
 // DOCUMENTATION ONLY
-const claim = await jobinn.workers.claim({
+const claim = await joborc.workers.claim({
   workerId: "manual-1",
   queues: ["default"],
   limit: 1,
@@ -762,12 +762,12 @@ const claim = await jobinn.workers.claim({
 for (const job of claim.jobs) {
   try {
     await doWork(job.payload);
-    await jobinn.workers.complete({ jobId: job.id, leaseToken: job.leaseToken });
+    await joborc.workers.complete({ jobId: job.id, leaseToken: job.leaseToken });
   } catch (e) {
-    await jobinn.workers.fail({
+    await joborc.workers.fail({
       jobId: job.id,
       leaseToken: job.leaseToken,
-      errorCode: "JOBINN-WORKER-HANDLER",
+      errorCode: "JOBORC-WORKER-HANDLER",
       errorMessage: String(e).slice(0, 500),
       retryable: true,
     });
@@ -784,14 +784,14 @@ Prefer Manager for Node MVP; low-level shown for parity languages and advanced u
 ```ts
 // DOCUMENTATION ONLY
 import { randomUUID } from "node:crypto";
-await jobinn.jobs.enqueue("email.send", payload, {
+await joborc.jobs.enqueue("email.send", payload, {
   // idempotencyKey optional
 });
 // X-Request-Id auto; override via Growth defaultHeaders if needed:
-const jobinn2 = createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  baseUrl: process.env.JOBINN_BASE_URL!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc2 = createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  baseUrl: process.env.JOBORC_BASE_URL!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
   defaultHeaders: { "X-Request-Id": randomUUID() },
 });
 ```
@@ -802,11 +802,11 @@ const jobinn2 = createJobinn({
 
 ```ts
 // DOCUMENTATION ONLY
-import { JobinnValidationError } from "@jobinn/sdk";
+import { JobOrcValidationError } from "@joborc/sdk";
 try {
-  await jobinn.jobs.enqueue("email.send", { to: "not-an-email" });
+  await joborc.jobs.enqueue("email.send", { to: "not-an-email" });
 } catch (err) {
-  if (err instanceof JobinnValidationError) {
+  if (err instanceof JobOrcValidationError) {
     for (const fe of err.fieldErrors ?? []) {
       console.error(fe.field, fe.message, fe.code);
     }
@@ -820,7 +820,7 @@ try {
 
 ```python
 # DOCUMENTATION ONLY
-from jobinn import create_client, JobinnError
+from joborc import create_client, JobOrcError
 
 client = create_client()
 handle = client.jobs.enqueue(
@@ -840,7 +840,7 @@ print(job.status, job.payload)
 // DOCUMENTATION ONLY
 var cursor string
 for {
-    page, err := client.Jobs.List(ctx, &jobinn.ListJobsParams{Cursor: cursor, Limit: 50})
+    page, err := client.Jobs.List(ctx, &joborc.ListJobsParams{Cursor: cursor, Limit: 50})
     if err != nil { log.Fatal(err) }
     for _, j := range page.Data {
         fmt.Println(j.ID, j.Status)
@@ -858,7 +858,7 @@ for {
 // DOCUMENTATION ONLY
 match client.jobs().enqueue("email.send", payload).await {
     Ok(handle) => println!("{}", handle.id),
-    Err(jobinn::Error::RateLimit { retry_after_seconds, request_id, .. }) => {
+    Err(joborc::Error::RateLimit { retry_after_seconds, request_id, .. }) => {
         eprintln!("rate limited {:?} {:?}", retry_after_seconds, request_id);
     }
     Err(e) => return Err(e.into()),
@@ -888,7 +888,7 @@ Do not show Kafka consumers for `job.enqueued`. Platform events are server-side.
 
 ## 48. Database stance
 
-Examples never connect to Postgres. If a local mock appears via CLI later, still configure `JOBINN_BASE_URL` to that mock — SDK remains HTTP-only.
+Examples never connect to Postgres. If a local mock appears via CLI later, still configure `JOBORC_BASE_URL` to that mock — SDK remains HTTP-only.
 
 ---
 
@@ -926,12 +926,12 @@ Examples never connect to Postgres. If a local mock appears via CLI later, still
 ```ts
 // DOCUMENTATION ONLY
 export async function onUserSignup(userId: string, email: string) {
-  const jobinn = createJobinn({
-    apiKey: process.env.JOBINN_API_KEY!,
-    baseUrl: process.env.JOBINN_BASE_URL!,
-    projectId: process.env.JOBINN_PROJECT_ID!,
+  const joborc = createJobOrc({
+    apiKey: process.env.JOBORC_API_KEY!,
+    baseUrl: process.env.JOBORC_BASE_URL!,
+    projectId: process.env.JOBORC_PROJECT_ID!,
   });
-  const handle = await jobinn.jobs.enqueue(
+  const handle = await joborc.jobs.enqueue(
     "email.send",
     { to: email, template: "welcome", userId },
     { queue: "emails", idempotencyKey: `welcome:${userId}` }
@@ -944,13 +944,13 @@ export async function onUserSignup(userId: string, email: string) {
 
 ```ts
 // DOCUMENTATION ONLY
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_WORKER_KEY!,
-  baseUrl: process.env.JOBINN_BASE_URL!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_WORKER_KEY!,
+  baseUrl: process.env.JOBORC_BASE_URL!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
-await jobinn.worker({
+await joborc.worker({
   queues: ["emails"],
   concurrency: 10,
   claimWaitSeconds: 20,
@@ -965,7 +965,7 @@ await jobinn.worker({
 
 **Failure handling**
 
-If provider is down, throw `new JobinnWorkerError("EMAIL_PROVIDER_DOWN", "smtp timeout", { retryable: true })`. Server RetryPolicyEngine decides attempts — SDK does not sleep based on attemptNumber.
+If provider is down, throw `new JobOrcWorkerError("EMAIL_PROVIDER_DOWN", "smtp timeout", { retryable: true })`. Server RetryPolicyEngine decides attempts — SDK does not sleep based on attemptNumber.
 
 **Observability**
 
@@ -992,7 +992,7 @@ Enqueue with `delaySeconds: 86400` and business key `remind:${invoiceId}:d1`. Op
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.jobs.cancel(jobId);
+await joborc.jobs.cancel(jobId);
 ```
 
 If cancel races with execution, expect ConflictError and verify via `get`.
@@ -1026,12 +1026,12 @@ If cancel races with execution, expect ConflictError and verify via `get`.
 
 ```ts
 // DOCUMENTATION ONLY
-async function redriveFailed(jobinn: JobinnClient, jobId: string) {
-  const job = await jobinn.jobs.get(jobId);
+async function redriveFailed(joborc: JobOrcClient, jobId: string) {
+  const job = await joborc.jobs.get(jobId);
   if (job.status !== "failed") {
     throw new Error(`refuse redrive from status=${job.status}`);
   }
-  return jobinn.jobs.replay(jobId, { resetAttempts: false });
+  return joborc.jobs.replay(jobId, { resetAttempts: false });
 }
 ```
 
@@ -1043,7 +1043,7 @@ Operators should prefer server DLQ tools when available; this example is the SDK
 
 ```ts
 // DOCUMENTATION ONLY
-await jobinn.worker({
+await joborc.worker({
   queues: ["default", "emails", "billing"],
   concurrency: 8,
   claimWaitSeconds: 20,
@@ -1061,7 +1061,7 @@ await jobinn.worker({
 }).start();
 ```
 
-Unknown jobTypes claimed without handlers should fail with a clear non-retryable or retryable policy — document Manager behavior: prefer fail with `JOBINN-WORKER-NO_HANDLER` retryable false to avoid poison loops (implementer note for Phase 12).
+Unknown jobTypes claimed without handlers should fail with a clear non-retryable or retryable policy — document Manager behavior: prefer fail with `JOBORC-WORKER-NO_HANDLER` retryable false to avoid poison loops (implementer note for Phase 12).
 
 ---
 
@@ -1079,8 +1079,8 @@ Examples must not claim Call C succeeds.
 
 ```ts
 // DOCUMENTATION ONLY
-function logJobinnError(err: unknown) {
-  if (err instanceof JobinnError) {
+function logJobOrcError(err: unknown) {
+  if (err instanceof JobOrcError) {
     console.error({
       code: err.code,
       status: err.status,
@@ -1113,4 +1113,4 @@ Python/Go/Rust examples for full Manager loops land with their waves ([`10`](./1
 
 ## 61. Closing guidance for example authors
 
-Every new snippet added to the docs site or README must: label documentation-only until Phase 12 sample apps exist; use `jobs.enqueue` as the primary verb; pull secrets from environment variables; demonstrate or link typed errors; and avoid implying that HTTP `retryable` means the Jobinn server will re-run handler logic. Prefer showing business idempotency keys for any financial or once-only domain action. When unsure whether a snippet invents API surface, cross-check [`03-public-api.md`](./03-public-api.md) and the parity matrix before publishing. Keep browser warnings visible whenever keys appear near frontend frameworks. This discipline keeps PC-01 delightful without teaching unsafe shortcuts.
+Every new snippet added to the docs site or README must: label documentation-only until Phase 12 sample apps exist; use `jobs.enqueue` as the primary verb; pull secrets from environment variables; demonstrate or link typed errors; and avoid implying that HTTP `retryable` means the JobOrc server will re-run handler logic. Prefer showing business idempotency keys for any financial or once-only domain action. When unsure whether a snippet invents API surface, cross-check [`03-public-api.md`](./03-public-api.md) and the parity matrix before publishing. Keep browser warnings visible whenever keys appear near frontend frameworks. This discipline keeps PC-01 delightful without teaching unsafe shortcuts.

@@ -27,8 +27,8 @@ export function NoOrganizationState() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-      <div className="mx-auto max-w-md rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-8 shadow-sm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--jobinn-radius-sm)] bg-surface-elevated border border-border text-fg">
+      <div className="mx-auto max-w-md rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-8 shadow-sm">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--joborc-radius-sm)] bg-surface-elevated border border-border text-fg">
           <Building2 className="h-6 w-6" />
         </div>
         <h2 className="mt-4 text-lg font-semibold text-fg">Create your organization</h2>
@@ -38,7 +38,7 @@ export function NoOrganizationState() {
         </p>
 
         {error && (
-          <div className="mt-3 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/5 p-2 text-xs text-danger">
+          <div className="mt-3 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/5 p-2 text-xs text-danger">
             {error}
           </div>
         )}

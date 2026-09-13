@@ -1,13 +1,13 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import { OrganizationRepository, OutboxPort, Clock } from '../../ports/index.js';
-import { UpdateOrganizationDto, OrganizationDto, IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { UpdateOrganizationDto, OrganizationDto, IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 export class UpdateOrganizationCommand {
   constructor(
     private readonly orgRepo: OrganizationRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(organizationId: string, dto: UpdateOrganizationDto): Promise<OrganizationDto> {
     const updated = await this.orgRepo.update({
@@ -20,12 +20,12 @@ export class UpdateOrganizationCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.ORGANIZATION_UPDATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: organizationId,
       datacontenttype: 'application/json',
       data: { organizationId, name: updated.name, slug: updated.slug },
-      jobinn: { organizationId },
+      joborc: { organizationId },
     });
 
     return {

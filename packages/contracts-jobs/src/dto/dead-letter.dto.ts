@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-jobs — Dead Letter DTOs
+ * @joborc/contracts-jobs — Dead Letter DTOs
  * Strictly per /docs/04-backend/queue-service/api.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 

@@ -66,7 +66,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `jobinn-account-export-${user?.id || 'profile'}.json`;
+    a.download = `joborc-account-export-${user?.id || 'profile'}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -108,7 +108,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Standard Jobinn Page Header */}
+      {/* Standard JobOrc Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">
@@ -139,7 +139,7 @@ export default function SettingsPage() {
 
           <Link
             href="/app/settings/api-keys"
-            className="inline-flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
           >
             <KeyRound className="h-3.5 w-3.5 text-fg-muted" />
             <span>API Keys</span>
@@ -147,7 +147,7 @@ export default function SettingsPage() {
 
           <Link
             href="/app/organizations"
-            className="inline-flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
           >
             <Users className="h-3.5 w-3.5 text-fg-muted" />
             <span>Team</span>

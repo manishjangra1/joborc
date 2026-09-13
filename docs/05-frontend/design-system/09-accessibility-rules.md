@@ -1,15 +1,15 @@
-# Accessibility Rules — Jobinn (Ash & Lime)
+# Accessibility Rules — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-09` |
+| **Document ID** | `JOBORC-P5-09` |
 | **Phase** | 5 — Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist a11y guidance (2026-09-09 drafts) |
-| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`06-icons.md`](./06-icons.md), [`05-motion.md`](./05-motion.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md) (SSE), WCAG 2.2 AA+ |
-| **Consumers** | All `@jobinn/ui` primitives/patterns; `apps/dashboard` features |
+| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`06-icons.md`](./06-icons.md), [`05-motion.md`](./05-motion.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md) (SSE), WCAG 2.2 AA+ |
+| **Consumers** | All `@joborc/ui` primitives/patterns; `apps/dashboard` features |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · next-themes · CSS variables |
 | **Quality bar** | GitHub + Stripe a11y seriousness; Linear keyboard speed; Raycast command reachability |
 
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-Bind Jobinn’s **Ash & Lime** design system to **WCAG 2.2 Level AA** as the minimum, with selected **AAA** practices where cheap (focus visibility, non-color status, target size diligence).
+Bind JobOrc’s **Ash & Lime** design system to **WCAG 2.2 Level AA** as the minimum, with selected **AAA** practices where cheap (focus visibility, non-color status, target size diligence).
 
 Coverage: keyboard navigation, **tokenized focus rings** (lime-aware on ash surfaces), forms, status/color, **live regions for SSE**, dialogs, tables, motion, and testing gates. Phase 6 screens must cite these rules.
 
@@ -292,7 +292,7 @@ See [`06-icons.md`](./06-icons.md). Decorative `aria-hidden`. Meaningful named. 
 | Manual | Keyboard-only; VoiceOver/NVDA on detail SSE |
 | Contrast | Token audit incl. lime-on-`#111` and dark-on-lime |
 
-**DoD for `@jobinn/ui` component:** keyboard paths, roles, focus tokens, contrast, Storybook a11y notes.
+**DoD for `@joborc/ui` component:** keyboard paths, roles, focus tokens, contrast, Storybook a11y notes.
 
 ---
 

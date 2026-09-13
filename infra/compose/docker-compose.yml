@@ -1,28 +1,28 @@
-# Local Development Docker Compose for Jobinn
-# Reference: JOBINN-P9-01 §5.1, JOBINN-P2-14 §4.3
+# Local Development Docker Compose for JobOrc
+# Reference: JOBORC-P9-01 §5.1, JOBORC-P2-14 §4.3
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: jobinn-postgres
+    container_name: joborc-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-jobinn}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobinn_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-jobinn}
+      POSTGRES_USER: ${POSTGRES_USER:-joborc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-joborc_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-joborc}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobinn} -d ${POSTGRES_DB:-jobinn}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-joborc} -d ${POSTGRES_DB:-joborc}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: jobinn-redis
+    container_name: joborc-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "no", "--save", ""]
     ports:
@@ -37,7 +37,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    container_name: jobinn-minio
+    container_name: joborc-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -58,7 +58,7 @@ services:
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
-    container_name: jobinn-api
+    container_name: joborc-api
     restart: unless-stopped
     depends_on:
       postgres:
@@ -70,20 +70,20 @@ services:
     environment:
       NODE_ENV: development
       PORT: 8080
-      DATABASE_URL: postgresql://${POSTGRES_USER:-jobinn}:${POSTGRES_PASSWORD:-jobinn_dev_password}@postgres:5432/${POSTGRES_DB:-jobinn}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-joborc}:${POSTGRES_PASSWORD:-joborc_dev_password}@postgres:5432/${POSTGRES_DB:-joborc}
       REDIS_URL: redis://redis:6379
       S3_ENDPOINT: http://minio:9000
-      S3_BUCKET: ${S3_BUCKET:-jobinn-payloads}
+      S3_BUCKET: ${S3_BUCKET:-joborc-payloads}
       S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
       S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       S3_REGION: us-east-1
       S3_FORCE_PATH_STYLE: "true"
       API_KEY_PEPPER: ${API_KEY_PEPPER:-dev_pepper_do_not_use_in_prod_32chars}
-      JOBINN_ENVIRONMENT: local
+      JOBORC_ENVIRONMENT: local
       # Prefer host/shell env; if unset, default false (fail-closed).
       # Note: an exported shell value overrides root .env during compose interpolation.
-      JOBINN_FF_SCHEDULES: ${JOBINN_FF_SCHEDULES:-false}
-      JOBINN_FF_WORKFLOWS: ${JOBINN_FF_WORKFLOWS:-false}
+      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-false}
+      JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
     ports:
       - "8080:8080"
     healthcheck:
@@ -96,7 +96,7 @@ services:
     build:
       context: ../..
       dockerfile: apps/worker/Dockerfile
-    container_name: jobinn-worker
+    container_name: joborc-worker
     restart: unless-stopped
     depends_on:
       postgres:
@@ -107,31 +107,31 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://${POSTGRES_USER:-jobinn}:${POSTGRES_PASSWORD:-jobinn_dev_password}@postgres:5432/${POSTGRES_DB:-jobinn}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-joborc}:${POSTGRES_PASSWORD:-joborc_dev_password}@postgres:5432/${POSTGRES_DB:-joborc}
       REDIS_URL: redis://redis:6379
       BLOB_BACKEND: minio
       BLOB_ENDPOINT: http://minio:9000
-      BLOB_BUCKET: ${BLOB_BUCKET:-jobinn-payloads}
+      BLOB_BUCKET: ${BLOB_BUCKET:-joborc-payloads}
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       S3_ENDPOINT: http://minio:9000
-      S3_BUCKET: ${S3_BUCKET:-jobinn-payloads}
+      S3_BUCKET: ${S3_BUCKET:-joborc-payloads}
       S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
       S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       S3_REGION: us-east-1
       S3_FORCE_PATH_STYLE: "true"
       WORKER_CONCURRENCY: "10"
-      JOBINN_ORG_ID: ${JOBINN_ORG_ID:-018f0000-0000-7000-8000-000000000001}
-      JOBINN_PROJECT_ID: ${JOBINN_PROJECT_ID:-018f0000-0000-7000-8000-000000000002}
-      JOBINN_FF_SCHEDULES: ${JOBINN_FF_SCHEDULES:-false}
-      JOBINN_FF_WORKFLOWS: ${JOBINN_FF_WORKFLOWS:-false}
-      JOBINN_ENVIRONMENT: local
+      JOBORC_ORG_ID: ${JOBORC_ORG_ID:-018f0000-0000-7000-8000-000000000001}
+      JOBORC_PROJECT_ID: ${JOBORC_PROJECT_ID:-018f0000-0000-7000-8000-000000000002}
+      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-false}
+      JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
+      JOBORC_ENVIRONMENT: local
 
   dashboard:
     build:
       context: ../..
       dockerfile: apps/dashboard/Dockerfile
-    container_name: jobinn-dashboard
+    container_name: joborc-dashboard
     restart: unless-stopped
     depends_on:
       - api
@@ -139,7 +139,7 @@ services:
       NODE_ENV: development
       PORT: 3000
       API_BASE_URL: http://api:8080
-      JOBINN_ENVIRONMENT: local
+      JOBORC_ENVIRONMENT: local
     ports:
       - "3000:3000"
 

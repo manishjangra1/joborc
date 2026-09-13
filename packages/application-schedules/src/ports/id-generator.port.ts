@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — ID Generator Port (UUIDv7)
+ * @joborc/application-schedules — ID Generator Port (UUIDv7)
  * Strictly per /docs/04-backend/00-index.md §23 INV-06
  */
 

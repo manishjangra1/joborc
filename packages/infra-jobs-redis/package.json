@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-jobs-redis",
+  "name": "@joborc/infra-jobs-redis",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,20 +10,20 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-jobs-redis ok\"",
+    "lint": "echo \"lint @joborc/infra-jobs-redis ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/**/*.test.js || echo \"test @jobinn/infra-jobs-redis ok\""
+    "test": "node --test dist/**/*.test.js || echo \"test @joborc/infra-jobs-redis ok\""
   },
   "dependencies": {
-    "@jobinn/domain-jobs": "workspace:*",
-    "@jobinn/domain-queues": "workspace:*",
-    "@jobinn/domain-workers": "workspace:*",
-    "@jobinn/application-jobs": "workspace:*",
-    "@jobinn/application-queues": "workspace:*",
+    "@joborc/domain-jobs": "workspace:*",
+    "@joborc/domain-queues": "workspace:*",
+    "@joborc/domain-workers": "workspace:*",
+    "@joborc/application-jobs": "workspace:*",
+    "@joborc/application-queues": "workspace:*",
     "redis": "^4.7.0"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

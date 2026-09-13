@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-NOTIFICATIONS-API` |
+| **Document ID** | `JOBORC-P4-NOTIFICATIONS-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), [`../../01-engineering/06-error-handling-standards.md`](../../01-engineering/06-error-handling-standards.md) |
@@ -68,9 +68,9 @@ flowchart LR
 
 ```json
 {
-  "url": "https://example.com/hooks/jobinn",
+  "url": "https://example.com/hooks/joborc",
   "description": "Prod failures",
-  "event_types": ["jobinn.jobs.job.failed.v1", "jobinn.billing.spend_limit.hit.v1"],
+  "event_types": ["joborc.jobs.job.failed.v1", "joborc.billing.spend_limit.hit.v1"],
   "project_id": null
 }
 ```
@@ -79,11 +79,11 @@ flowchart LR
 
 | Code | HTTP |
 |------|------|
-| `JOBINN-VALIDATION-*` | 400 |
-| `JOBINN-WEBHOOK-URL-INVALID` | 400 (non-HTTPS / SSRF) |
-| `JOBINN-FORBIDDEN` | 403 |
-| `JOBINN-NOT-FOUND` | 404 |
-| `JOBINN-CONFLICT-IDEMPOTENCY` | 409 |
+| `JOBORC-VALIDATION-*` | 400 |
+| `JOBORC-WEBHOOK-URL-INVALID` | 400 (non-HTTPS / SSRF) |
+| `JOBORC-FORBIDDEN` | 403 |
+| `JOBORC-NOT-FOUND` | 404 |
+| `JOBORC-CONFLICT-IDEMPOTENCY` | 409 |
 
 ---
 
@@ -110,4 +110,4 @@ Optional Growth: `POST .../webhook-endpoints/{id}/ping` sends signed test event.
 
 ---
 
-**End of JOBINN-P4-NOTIFICATIONS-API**
+**End of JOBORC-P4-NOTIFICATIONS-API**

@@ -1,10 +1,10 @@
 /**
- * @jobinn/tokens — Primitive Typography (Ash & Lime: Inter + JetBrains Mono)
+ * @joborc/tokens — Primitive Typography (Ash & Lime: Inter + JetBrains Mono)
  */
 
 export const primitiveFontFamily = {
-  sans: 'var(--jobinn-font-sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)',
-  mono: 'var(--jobinn-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
+  sans: 'var(--joborc-font-sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)',
+  mono: 'var(--joborc-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)',
 } as const;
 
 export const primitiveFontWeight = {

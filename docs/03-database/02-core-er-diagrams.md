@@ -1,8 +1,8 @@
-# Core ER Diagrams — Jobinn
+# Core ER Diagrams — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-02` |
+| **Document ID** | `JOBORC-P3-02` |
 | **Phase** | 3 — Database Design |
 | **Status** | Draft complete — awaiting data architecture review greens |
 | **Owner** | Principal Data Architect |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document is the **canonical entity-relationship view** for Jobinn MVP across identity, queues, jobs, attempts, schedules (stub), outbox, API keys, and usage stubs — plus **enterprise stub entities** that must not be forgotten when expanding.
+This document is the **canonical entity-relationship view** for JobOrc MVP across identity, queues, jobs, attempts, schedules (stub), outbox, API keys, and usage stubs — plus **enterprise stub entities** that must not be forgotten when expanding.
 
 It exists so Phase 3 schema docs (P3-03, P3-04, Wave B) and Phase 4 adapters share one graph of nouns and cardinalities. If a table is not on this diagram (or explicitly stubbed), it is not MVP without an RFC amending this file.
 
@@ -575,11 +575,11 @@ ID format: UUIDv7 per P3-01. **N/A** for full OpenAPI here.
 
 | Event type | Aggregate entity | Outbox table |
 |------------|------------------|--------------|
-| `jobinn.jobs.job.enqueued.v1` | jobs | jobs.outbox_messages |
-| `jobinn.jobs.job.completed.v1` | jobs | jobs.outbox_messages |
-| `jobinn.jobs.job.failed.v1` | jobs | jobs.outbox_messages |
-| `jobinn.identity.api_key.revoked.v1` | api_keys | identity.outbox_messages |
-| `jobinn.billing.entitlements.changed.v1` | plans/subs stub | billing.outbox_messages (Wave B) |
+| `joborc.jobs.job.enqueued.v1` | jobs | jobs.outbox_messages |
+| `joborc.jobs.job.completed.v1` | jobs | jobs.outbox_messages |
+| `joborc.jobs.job.failed.v1` | jobs | jobs.outbox_messages |
+| `joborc.identity.api_key.revoked.v1` | api_keys | identity.outbox_messages |
+| `joborc.billing.entitlements.changed.v1` | plans/subs stub | billing.outbox_messages (Wave B) |
 
 ---
 
@@ -696,4 +696,4 @@ Do not introduce `tasks` or `messages` as primary entity names.
 
 ---
 
-**End of JOBINN-P3-02**
+**End of JOBORC-P3-02**

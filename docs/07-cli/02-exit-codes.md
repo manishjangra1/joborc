@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-02` |
+| **Document ID** | `JOBORC-P8-02` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 — **taxonomy frozen for MVP** |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P7-04`](../06-sdk/04-error-handling.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) |
+| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P7-04`](../06-sdk/04-error-handling.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) |
 | **Blocks** | All command docs; CI scripting contracts |
 | **Rule** | **Documentation only.** Exit numbers are a public CLI API — changing them is a breaking change. |
 
@@ -15,11 +15,11 @@
 
 ## 1. Purpose
 
-This document **freezes** the Jobinn CLI process exit code taxonomy and its mapping from Phase 1 `JOBINN-*` Problem+JSON codes / SDK typed errors to stable integers for shells and CI.
+This document **freezes** the JobOrc CLI process exit code taxonomy and its mapping from Phase 1 `JOBORC-*` Problem+JSON codes / SDK typed errors to stable integers for shells and CI.
 
 Humans read stderr messages; machines switch on `$?`. Without a frozen map, GitHub Actions and Makefiles invent conflicting conventions (`exit 1` for everything), and Phase 12 “fixes” break automation.
 
-Cite [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md) as the code registry SoT and [`JOBINN-P7-04`](../06-sdk/04-error-handling.md) as the SDK error shape. This doc does **not** redefine server codes; it only maps them to CLI exits.
+Cite [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md) as the code registry SoT and [`JOBORC-P7-04`](../06-sdk/04-error-handling.md) as the SDK error shape. This doc does **not** redefine server codes; it only maps them to CLI exits.
 
 ---
 
@@ -62,8 +62,8 @@ Exit integers 0–15 for MVP, mapping rules, precedence when multiple errors, `-
 | FR-EXIT-04 | Argv/validation failures → exit `2` before network | P0 |
 | FR-EXIT-05 | Missing/invalid credentials → exit `3` | P0 |
 | FR-EXIT-06 | `--json` errors still use same exit codes; body on stderr or stdout per ADR-P8-ERRJSON | P0 |
-| FR-EXIT-07 | Unknown `JOBINN-*` → exit `1` with code preserved in message/JSON | P0 |
-| FR-EXIT-08 | Document that changing exit integers is semver-major for `@jobinn/cli` | P0 |
+| FR-EXIT-07 | Unknown `JOBORC-*` → exit `1` with code preserved in message/JSON | P0 |
+| FR-EXIT-08 | Document that changing exit integers is semver-major for `@joborc/cli` | P0 |
 
 ---
 
@@ -74,14 +74,14 @@ Exit integers 0–15 for MVP, mapping rules, precedence when multiple errors, `-
 | Exit | Name | Meaning | Typical trigger |
 |------|------|---------|-----------------|
 | **0** | `success` | Command completed intended effect | 2xx; idempotent success; help/version |
-| **1** | `generic` | Unclassified / internal / unexpected | `JOBINN-INTERNAL`; bug; unmapped code |
+| **1** | `generic` | Unclassified / internal / unexpected | `JOBORC-INTERNAL`; bug; unmapped code |
 | **2** | `usage` | Invalid argv, missing required flags, bad JSON payload file | Local validation; `--help` is **not** usage failure |
 | **3** | `auth` | Unauthenticated or forbidden | 401/403; missing key; revoked key |
-| **4** | `not_found` | Resource missing **in tenant** | 404 `JOBINN-NOT_FOUND-*` |
-| **5** | `conflict` | State conflict / idempotency body mismatch | 409 `JOBINN-CONFLICT-*` |
-| **6** | `rate_limit` | Throttled | 429 `JOBINN-RATE_LIMIT-*` |
+| **4** | `not_found` | Resource missing **in tenant** | 404 `JOBORC-NOT_FOUND-*` |
+| **5** | `conflict` | State conflict / idempotency body mismatch | 409 `JOBORC-CONFLICT-*` |
+| **6** | `rate_limit` | Throttled | 429 `JOBORC-RATE_LIMIT-*` |
 | **7** | `network` | Transport failure (DNS, TLS, timeout, connection reset) | SDK `TransportError` |
-| **8** | `server` | Upstream 5xx / unavailable | 5xx `JOBINN-UNAVAILABLE-*`, 500 |
+| **8** | `server` | Upstream 5xx / unavailable | 5xx `JOBORC-UNAVAILABLE-*`, 500 |
 | **9** | `canceled` | User interrupt / cooperative cancel | SIGINT after cleanup |
 | **10** | `config` | Config file invalid / profile missing | Local config parse |
 | **11** | `dependency` | Required local tool/file missing (e.g. init template) | Local DX |
@@ -90,11 +90,11 @@ Exit integers 0–15 for MVP, mapping rules, precedence when multiple errors, `-
 | **14** | `reserved` | Reserved MVP — do not use | — |
 | **15** | `deferred` | Feature not available in this CLI version (e.g. deploy Growth) | Explicit deferral |
 
-**Decision ADR-P8-EXIT — Category exits vs per-JOBINN code exits**
+**Decision ADR-P8-EXIT — Category exits vs per-JOBORC code exits**
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Unique exit per `JOBINN-*` | Max precision | Exhausts 8-bit; brittle | Reject |
+| A. Unique exit per `JOBORC-*` | Max precision | Exhausts 8-bit; brittle | Reject |
 | B. **Category integers + JSON `code` field** | Scriptable + precise in machine mode | Two-layer | **Select** |
 | C. Only 0/1 | Simple | Useless for CI branching | Reject |
 
@@ -102,7 +102,7 @@ Exit integers 0–15 for MVP, mapping rules, precedence when multiple errors, `-
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Exit 130 (128+SIGINT) | Unix tradition | Collides with taxonomy; hard to remember in docs | Reject for Jobinn CLI norm |
+| A. Exit 130 (128+SIGINT) | Unix tradition | Collides with taxonomy; hard to remember in docs | Reject for JobOrc CLI norm |
 | B. **Exit 9 `canceled`** | Fits table; stable | Slightly non-idiomatic | **Select**; document mapping |
 | C. Exit 1 | Simple | Indistinguishable | Reject |
 
@@ -126,23 +126,23 @@ flowchart TB
   Err -->|other| E1[exit 1]
 ```
 
-### 5.3 Mapping table: `JOBINN-*` → exit
+### 5.3 Mapping table: `JOBORC-*` → exit
 
-| `JOBINN-*` (examples) | HTTP | SDK class (P7-04) | CLI exit |
+| `JOBORC-*` (examples) | HTTP | SDK class (P7-04) | CLI exit |
 |-----------------------|------|-------------------|----------|
 | *(success)* | 2xx | — | **0** |
-| `JOBINN-VALIDATION-*` | 400 | ValidationError | **2** |
-| `JOBINN-JOB-PAYLOAD_TOO_LARGE` | 413 | ValidationError / ApiError | **2** |
-| `JOBINN-AUTH-UNAUTHENTICATED` | 401 | AuthenticationError | **3** |
-| `JOBINN-AUTH-API_KEY_REVOKED` | 401 | AuthenticationError | **3** |
-| `JOBINN-AUTH-FORBIDDEN` | 403 | PermissionError | **3** |
-| `JOBINN-NOT_FOUND-*` | 404 | NotFoundError | **4** |
-| `JOBINN-CONFLICT-*` | 409 | ConflictError | **5** |
-| `JOBINN-RATE_LIMIT-*` | 429 | RateLimitError | **6** |
+| `JOBORC-VALIDATION-*` | 400 | ValidationError | **2** |
+| `JOBORC-JOB-PAYLOAD_TOO_LARGE` | 413 | ValidationError / ApiError | **2** |
+| `JOBORC-AUTH-UNAUTHENTICATED` | 401 | AuthenticationError | **3** |
+| `JOBORC-AUTH-API_KEY_REVOKED` | 401 | AuthenticationError | **3** |
+| `JOBORC-AUTH-FORBIDDEN` | 403 | PermissionError | **3** |
+| `JOBORC-NOT_FOUND-*` | 404 | NotFoundError | **4** |
+| `JOBORC-CONFLICT-*` | 409 | ConflictError | **5** |
+| `JOBORC-RATE_LIMIT-*` | 429 | RateLimitError | **6** |
 | *(no response / DNS / TLS / ECONNRESET)* | — | TransportError | **7** |
-| `JOBINN-UNAVAILABLE-*` | 503/504 | UnavailableError | **8** |
-| `JOBINN-INTERNAL` | 500 | JobinnApiError | **8** if status ≥500; else **1** |
-| Unknown `JOBINN-*` | * | JobinnApiError | **1** (preserve `code` in output) |
+| `JOBORC-UNAVAILABLE-*` | 503/504 | UnavailableError | **8** |
+| `JOBORC-INTERNAL` | 500 | JobOrcApiError | **8** if status ≥500; else **1** |
+| Unknown `JOBORC-*` | * | JobOrcApiError | **1** (preserve `code` in output) |
 | Local profile missing | — | ConfigError | **10** |
 | `jobs deploy` MVP | — | DeferredError | **15** |
 
@@ -204,7 +204,7 @@ Success `--json` → stdout. Failure → stderr JSON:
 {
   "ok": false,
   "exitCode": 4,
-  "code": "JOBINN-NOT_FOUND-JOB",
+  "code": "JOBORC-NOT_FOUND-JOB",
   "status": 404,
   "title": "Not Found",
   "detail": "Job not found in project",
@@ -225,7 +225,7 @@ sequenceDiagram
   participant API
   CI->>CLI: jobs whoami --json
   CLI->>API: GET /v1/me
-  API-->>CLI: 401 JOBINN-AUTH-UNAUTHENTICATED
+  API-->>CLI: 401 JOBORC-AUTH-UNAUTHENTICATED
   CLI-->>CI: stderr JSON exitCode 3
   Note over CI: $? = 3 → refresh secrets
 ```
@@ -247,7 +247,7 @@ sequenceDiagram
 flowchart LR
   A[Run CLI] --> B{exit}
   B -->|0| OK[Continue]
-  B -->|3| Auth[Refresh JOBINN_API_KEY]
+  B -->|3| Auth[Refresh JOBORC_API_KEY]
   B -->|6| Wait[Sleep Retry-After]
   B -->|7| Net[Retry network]
   B -->|8| Page[Page on-call / backoff]
@@ -274,7 +274,7 @@ function mapExitCode(err: unknown): number;
 interface CliErrorJson {
   ok: false;
   exitCode: number;
-  code?: string;        // JOBINN-* when known
+  code?: string;        // JOBORC-* when known
   status?: number;
   title?: string;
   detail?: string;
@@ -287,7 +287,7 @@ class ConfigError extends Error { readonly cliExit = 10; }
 class DeferredFeatureError extends Error { readonly cliExit = 15; }
 ```
 
-Mapping must use SDK error fields (`code`, `status`, `retryable`) when `err` is `JobinnError`.
+Mapping must use SDK error fields (`code`, `status`, `retryable`) when `err` is `JobOrcError`.
 
 ---
 
@@ -295,11 +295,11 @@ Mapping must use SDK error fields (`code`, `status`, `retryable`) when `err` is 
 
 ### 13.1 Stability contract
 
-| Change | Semver impact on `@jobinn/cli` |
+| Change | Semver impact on `@joborc/cli` |
 |--------|--------------------------------|
 | Remap existing category to new integer | **Major** |
 | Add new exit ≥16 for Growth | Minor (if unused by MVP scripts) |
-| Add more `JOBINN-*` → existing category | Patch |
+| Add more `JOBORC-*` → existing category | Patch |
 | Change stderr wording only | Patch |
 
 ### 13.2 Help / version
@@ -368,7 +368,7 @@ Golden stderr JSON fixtures under `tests/fixtures/exit/`.
 | Exit | Tentative Growth use |
 |------|----------------------|
 | 16 | Plugin error |
-| 17 | Payment / plan required (`JOBINN-BILLING-*` if introduced) |
+| 17 | Payment / plan required (`JOBORC-BILLING-*` if introduced) |
 | 18 | Multi-error batch partial failure explicit mode |
 
 Do not reuse 13–14 until a committed ADR amends this doc.
@@ -458,11 +458,11 @@ fi
 ### 21.4 Make / GitHub Actions snippet
 
 ```yaml
-- name: Verify Jobinn auth
+- name: Verify JobOrc auth
   env:
-    JOBINN_API_KEY: ${{ secrets.JOBINN_API_KEY }}
-    JOBINN_BASE_URL: https://api.jobinn.dev
-    JOBINN_PROJECT_ID: ${{ vars.JOBINN_PROJECT_ID }}
+    JOBORC_API_KEY: ${{ secrets.JOBORC_API_KEY }}
+    JOBORC_BASE_URL: https://api.joborc.dev
+    JOBORC_PROJECT_ID: ${{ vars.JOBORC_PROJECT_ID }}
   run: |
     jobs whoami --json
     # $? must be 0; 3 fails the job intentionally
@@ -477,7 +477,7 @@ fi
 | HTTP 401 with HTML body (WAF) | 3 if status 401; else 1 | Prefer status; preserve raw snippet redacted in verbose |
 | HTTP 204 success | 0 | Empty stdout OK |
 | Idempotent enqueue returns existing job | 0 | Not conflict |
-| Idempotent enqueue body mismatch | 5 | `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Idempotent enqueue body mismatch | 5 | `JOBORC-CONFLICT-IDEMPOTENCY` |
 | Local JSON payload file missing | 2 or 11 | Prefer **2** if flag path invalid; **11** if required template tool missing |
 | `jobs dev` handler throws | 0 (process) | Attempt failed server-side |
 | Partial batch cancel (future) | Document per command; default non-zero if any fail | |
@@ -491,7 +491,7 @@ fi
 
 ### 22.1 Compatibility with Unix `errno` culture
 
-Jobinn CLI exits are a **product API**, not a mirror of libc errno. Do not assume `EPERM`-style values. Document Jobinn exits in runbooks next to `gh` / `vercel` patterns. When wrapping in Make, always capture `$?` immediately:
+JobOrc CLI exits are a **product API**, not a mirror of libc errno. Do not assume `EPERM`-style values. Document JobOrc exits in runbooks next to `gh` / `vercel` patterns. When wrapping in Make, always capture `$?` immediately:
 
 ```bash
 jobs whoami --json; ec=$?
@@ -499,7 +499,7 @@ jobs whoami --json; ec=$?
 
 ### 22.2 Changelog discipline
 
-Any PR that edits §5.1 integers must: (1) bump major in proposed `@jobinn/cli` version plan, (2) update this doc’s “frozen” note with amendment date, (3) add migration notes for CI users. Prefer adding Growth exits ≥16 over reusing 13–14 casually.
+Any PR that edits §5.1 integers must: (1) bump major in proposed `@joborc/cli` version plan, (2) update this doc’s “frozen” note with amendment date, (3) add migration notes for CI users. Prefer adding Growth exits ≥16 over reusing 13–14 casually.
 
 ### 22.3 Mapping completeness checklist for implementers
 
@@ -509,7 +509,7 @@ Before marking `mapExitCode` done in Phase 12, verify unit coverage for:
 - Transport timeout vs DNS vs TLS failure variants (all → 7)  
 - 400 vs 401 vs 403 vs 404 vs 409 vs 429 vs 500 vs 503  
 - `ArgvError`, `ConfigError`, `DeferredFeatureError`  
-- Unknown `JOBINN-FOO-BAR` preserved in JSON `code` with exit 1  
+- Unknown `JOBORC-FOO-BAR` preserved in JSON `code` with exit 1  
 - Help/version still 0 after mapper wiring (no false catch)
 
 Golden fixtures live beside tests; regenerate only with intentional taxonomy amendments.
@@ -521,7 +521,7 @@ Golden fixtures live beside tests; regenerate only with intentional taxonomy ame
 Human stderr pattern:
 
 ```text
-Error: Not Found (JOBINN-NOT_FOUND-JOB)
+Error: Not Found (JOBORC-NOT_FOUND-JOB)
 detail: Job not found in project
 requestId: req_01H…
 hint: jobs jobs list --json
@@ -535,7 +535,7 @@ No stack traces by default. `--verbose` may add SDK error class name. Never dump
 
 | Source | Role |
 |--------|------|
-| P1-06 | `JOBINN-*` registry |
+| P1-06 | `JOBORC-*` registry |
 | P7-04 | Typed SDK errors |
 | P1-09 | Problem+JSON |
 | P2-11 | Require distinguishable non-zero exits |
@@ -553,4 +553,4 @@ No stack traces by default. `--verbose` may add SDK error class name. Never dump
 | ADR-P8-SIGINT | Interrupt → 9 |
 | ADR-P8-ERRJSON | Errors as JSON on stderr |
 
-**End of JOBINN-P8-02**
+**End of JOBORC-P8-02**

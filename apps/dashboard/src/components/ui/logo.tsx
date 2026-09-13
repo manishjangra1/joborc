@@ -37,7 +37,7 @@ export function LogoMark({ size = 32, className, ...props }: LogoMarkProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="54" cy="90" r="11" fill="var(--jobinn-color-brand)" />
+      <circle cx="54" cy="90" r="11" fill="var(--joborc-color-brand)" />
     </svg>
   );
 }
@@ -54,7 +54,7 @@ export function Logo({ className, markSize = 32, showText = true }: LogoProps) {
       <LogoMark size={markSize} />
       {showText && (
         <span className="font-semibold text-base tracking-tight text-fg font-sans">
-          Jobinn
+          JobOrc
         </span>
       )}
     </div>

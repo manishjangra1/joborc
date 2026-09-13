@@ -1,12 +1,12 @@
 import type { Pool } from 'pg';
-import { ProjectRepository, ProjectRecord, CreateProjectInput } from '@jobinn/application-identity';
+import { ProjectRepository, ProjectRecord, CreateProjectInput } from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for ProjectRepository
  * Table: identity.projects
  */
 export class PostgresProjectRepository implements ProjectRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(input: CreateProjectInput): Promise<ProjectRecord> {
     const checkQuery = `
@@ -17,7 +17,7 @@ export class PostgresProjectRepository implements ProjectRepository {
     const { rows: existing } = await this.pool.query(checkQuery, [input.organizationId, input.slug.trim().toLowerCase()]);
     if (existing.length > 0) {
       const err = new Error(`Project with slug '${input.slug}' already exists in this organization`);
-      (err as unknown as { code: string }).code = 'JOBINN-PROJECT-SLUG-TAKEN';
+      (err as unknown as { code: string }).code = 'JOBORC-PROJECT-SLUG-TAKEN';
       throw err;
     }
 
@@ -78,7 +78,7 @@ export class PostgresProjectRepository implements ProjectRepository {
     const proj = await this.getActive(organizationId, projectId);
     if (!proj) {
       const err = new Error(`Project '${projectId}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-PROJECT';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-PROJECT';
       throw err;
     }
 
@@ -91,7 +91,7 @@ export class PostgresProjectRepository implements ProjectRepository {
       const { rows: existing } = await this.pool.query(checkQuery, [organizationId, input.slug.trim().toLowerCase(), projectId]);
       if (existing.length > 0) {
         const err = new Error(`Project with slug '${input.slug}' already exists in this organization`);
-        (err as unknown as { code: string }).code = 'JOBINN-PROJECT-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-PROJECT-SLUG-TAKEN';
         throw err;
       }
     }
@@ -165,7 +165,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
         p.slug.toLowerCase() === input.slug.toLowerCase()
       ) {
         const err = new Error(`Project with slug '${input.slug}' already exists in this organization`);
-        (err as unknown as { code: string }).code = 'JOBINN-PROJECT-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-PROJECT-SLUG-TAKEN';
         throw err;
       }
     }
@@ -219,7 +219,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
     const stored = this.projects.get(projectId);
     if (!stored || stored.organizationId !== organizationId || stored.deletedAt !== null) {
       const err = new Error(`Project '${projectId}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-PROJECT';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-PROJECT';
       throw err;
     }
 
@@ -232,7 +232,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
           p.slug.toLowerCase() === input.slug.toLowerCase()
         ) {
           const err = new Error(`Project with slug '${input.slug}' already exists in this organization`);
-          (err as unknown as { code: string }).code = 'JOBINN-PROJECT-SLUG-TAKEN';
+          (err as unknown as { code: string }).code = 'JOBORC-PROJECT-SLUG-TAKEN';
           throw err;
         }
       }

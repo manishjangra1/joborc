@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-jobs — API Request DTOs
+ * @joborc/contracts-jobs — API Request DTOs
  * Strictly per /docs/04-backend/queue-service/api.md
  */
 

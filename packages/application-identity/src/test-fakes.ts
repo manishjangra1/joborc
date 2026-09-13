@@ -32,7 +32,7 @@ import {
   Clock,
   OutboxPort,
 } from './ports/index.js';
-import { IntegrationEventEnvelope, Principal } from '@jobinn/contracts-identity';
+import { IntegrationEventEnvelope, Principal } from '@joborc/contracts-identity';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export class FakePasswordHasher implements PasswordHasher {
@@ -45,7 +45,7 @@ export class FakePasswordHasher implements PasswordHasher {
 }
 
 export class FakeApiKeyHasher implements ApiKeyHasher {
-  constructor(private readonly pepper = 'test-pepper') {}
+  constructor(private readonly pepper = 'test-pepper') { }
   async hash(secret: string): Promise<string> {
     const hmac = createHmac('sha256', this.pepper).update(secret).digest('hex');
     return `v1:${hmac}`;
@@ -59,7 +59,7 @@ export class FakeApiKeyHasher implements ApiKeyHasher {
 }
 
 export class FakeClock implements Clock {
-  constructor(public currentTime = new Date()) {}
+  constructor(public currentTime = new Date()) { }
   now(): Date {
     return this.currentTime;
   }
@@ -103,7 +103,7 @@ export class FakeUserRepository implements UserRepository {
     for (const u of this.users.values()) {
       if (u.deletedAt === null && u.email.toLowerCase() === emailLower) {
         const err = new Error(`User with email ${input.email} already exists`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-EMAIL-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-EMAIL-TAKEN';
         throw err;
       }
     }
@@ -216,13 +216,13 @@ export class FakeMagicLinkRepository implements MagicLinkRepository {
 
 export class FakeOrganizationRepository implements OrganizationRepository {
   public orgs = new Map<string, OrganizationRecord>();
-  constructor(public membershipRepo?: MembershipRepository) {}
+  constructor(public membershipRepo?: MembershipRepository) { }
   async create(input: CreateOrganizationInput): Promise<OrganizationRecord> {
     const slugLower = input.slug.trim().toLowerCase();
     for (const o of this.orgs.values()) {
       if (o.deletedAt === null && o.slug.toLowerCase() === slugLower) {
         const err = new Error(`Organization slug '${input.slug}' already in use`);
-        (err as unknown as { code: string }).code = 'JOBINN-ORG-SLUG-TAKEN';
+        (err as unknown as { code: string }).code = 'JOBORC-ORG-SLUG-TAKEN';
         throw err;
       }
     }
@@ -252,7 +252,7 @@ export class FakeOrganizationRepository implements OrganizationRepository {
     const o = this.orgs.get(input.id);
     if (!o || o.deletedAt !== null) {
       const err = new Error('Organization not found');
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-NOT-FOUND';
       throw err;
     }
     if (input.name) o.name = input.name;
@@ -311,7 +311,7 @@ export class FakeProjectRepository implements ProjectRepository {
     const p = await this.getActive(organizationId, projectId);
     if (!p) {
       const err = new Error('Project not found');
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
     if (input.name) p.name = input.name;
@@ -378,7 +378,7 @@ export class FakeMembershipRepository implements MembershipRepository {
     const m = await this.getActive(organizationId, userId);
     if (!m) {
       const err = new Error('Membership not found');
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-MEMBERSHIP-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-MEMBERSHIP-NOT-FOUND';
       throw err;
     }
     m.role = newRole;

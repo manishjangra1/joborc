@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-workers — Lease Token
+ * @joborc/domain-workers — Lease Token
  * Strictly per /docs/04-backend/worker-runtime/README.md §25 and ADR-WR-P4-002
  */
 
@@ -19,7 +19,7 @@ export class LeaseToken {
   private constructor(
     readonly raw: string,
     readonly claims: LeaseTokenClaims
-  ) {}
+  ) { }
 
   static create(
     claims: {

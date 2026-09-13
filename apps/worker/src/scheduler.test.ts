@@ -1,5 +1,5 @@
 /**
- * @jobinn/worker — Scheduler & Delayed Promoter Unit Tests
+ * @joborc/worker — Scheduler & Delayed Promoter Unit Tests
  * Strictly per /docs/04-backend/scheduler/tests.md and /docs/01-engineering/11-testing-standards.md
  */
 
@@ -12,7 +12,7 @@ import {
   FakeSchedulerLeaderAdapter,
   FireDueSchedulesUseCase,
   JobEnqueuePort,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import { SchedulerLeaderManager } from './scheduler/leader.js';
 import { SchedulerTickLoop } from './scheduler/tick-loop.js';
 import { DelayedPromoter } from './promoters/delayed-promoter.js';

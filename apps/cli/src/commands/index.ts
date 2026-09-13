@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Command Registry & Router (JOBINN-P8-00 / JOBINN-P8-13)
+ * @joborc/cli — Command Registry & Router (JOBORC-P8-00 / JOBORC-P8-13)
  */
 import { CommandModule } from '../types/index.js';
 import { loginCommand, logoutCommand, whoamiCommand } from './auth.js';

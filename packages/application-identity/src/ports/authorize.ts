@@ -1,4 +1,4 @@
-import { Principal } from '@jobinn/contracts-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 export interface AuthzContext {
   organizationId?: string;

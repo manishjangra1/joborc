@@ -36,8 +36,8 @@ export function SubscriptionSummary({
   const renewsDate = subscription?.currentPeriodEnd
     ? formatDate(subscription.currentPeriodEnd)
     : usageSummary.periodEnd
-    ? formatDate(usageSummary.periodEnd)
-    : '—';
+      ? formatDate(usageSummary.periodEnd)
+      : '—';
 
   const spendCapCents = subscription?.spendLimit?.monthlySpendCapCents;
   const spendMode = subscription?.spendLimit?.mode === 'hard_stop' ? 'Hard stop' : 'Alert only';
@@ -46,7 +46,7 @@ export function SubscriptionSummary({
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
       {/* Plan Identity */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
           <CreditCard className="h-4.5 w-4.5 text-fg-secondary" />
         </div>
 

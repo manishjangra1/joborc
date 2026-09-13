@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Motion Tokens (ADR-MO-001 Three Roles, ADR-MO-002)
+ * @joborc/tokens — Primitive Motion Tokens (ADR-MO-001 Three Roles, ADR-MO-002)
  *
  * Three intentional roles: Presence, Hierarchy, Feedback.
  * Includes prefers-reduced-motion definitions.

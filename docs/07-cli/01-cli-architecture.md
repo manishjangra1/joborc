@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-01` |
+| **Document ID** | `JOBORC-P8-01` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBINN-P7-06`](../06-sdk/06-authentication.md), [`JOBINN-P7-01`](../06-sdk/01-sdk-architecture.md), [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBORC-P7-06`](../06-sdk/06-authentication.md), [`JOBORC-P7-01`](../06-sdk/01-sdk-architecture.md), [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) |
 | **Blocks** | All Phase 8 command docs; Phase 12 CLI scaffolding |
 | **Rule** | **Documentation only.** |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document freezes the **runtime architecture** of the Jobinn CLI: how configuration resolves, how **profiles** work, how **output formats** (table / json / quiet) behave, which **global flags** every command inherits, and how the binary is **installed**. It expands [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) from boundary policy into implementable DX contracts without inventing a second control plane.
+This document freezes the **runtime architecture** of the JobOrc CLI: how configuration resolves, how **profiles** work, how **output formats** (table / json / quiet) behave, which **global flags** every command inherits, and how the binary is **installed**. It expands [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) from boundary policy into implementable DX contracts without inventing a second control plane.
 
-The CLI exists so a developer can authenticate, point at a project, run `jobs dev`, and teach the same PC-01 metaphor as `await jobs.enqueue(...)`. Architecture must make thinness structural: presentation and argv parsing live in the CLI; HTTP and worker loops live in `@jobinn/sdk`; durability and retries live on the server.
+The CLI exists so a developer can authenticate, point at a project, run `jobs dev`, and teach the same PC-01 metaphor as `await jobs.enqueue(...)`. Architecture must make thinness structural: presentation and argv parsing live in the CLI; HTTP and worker loops live in `@joborc/sdk`; durability and retries live on the server.
 
 ---
 
@@ -30,7 +30,7 @@ The CLI exists so a developer can authenticate, point at a project, run `jobs de
 | ARCH-G3 | Scriptable output: table default, json, quiet | Printer contract |
 | ARCH-G4 | Global flags consistent across commands | Flag matrix |
 | ARCH-G5 | Install paths for npm + future Homebrew | Install section |
-| ARCH-G6 | Alias `jobinn` behaves identically to `jobs` | Same entrypoint |
+| ARCH-G6 | Alias `joborc` behaves identically to `jobs` | Same entrypoint |
 | ARCH-G7 | Fail closed on missing auth for network commands | Exit 3 |
 | ARCH-G8 | Replaceable CredentialsStore / Http transport via SDK | DI in composition root |
 
@@ -64,8 +64,8 @@ Config files, env vars, profiles, credentials storage integration points, output
 | FR-ARCH-02 | Support named profiles (`default` + user-defined) | P0 |
 | FR-ARCH-03 | Output modes: `table` (default TTY), `json`, `quiet` | P0 |
 | FR-ARCH-04 | Global flags listed in §13 apply to all commands unless documented exception | P0 |
-| FR-ARCH-05 | `jobinn` argv entry invokes same `main` as `jobs` | P0 |
-| FR-ARCH-06 | Create `JobinnClient` via `@jobinn/sdk` `createJobinn` | P0 |
+| FR-ARCH-05 | `joborc` argv entry invokes same `main` as `jobs` | P0 |
+| FR-ARCH-06 | Create `JobOrcClient` via `@joborc/sdk` `createJobOrc` | P0 |
 | FR-ARCH-07 | Never write secrets into project config JSON | P0 |
 | FR-ARCH-08 | `--help` / `-h` and `--version` / `-V` work before network | P0 |
 | FR-ARCH-09 | Color auto-detect; `--no-color` / `NO_COLOR` respected | P0 |
@@ -99,7 +99,7 @@ flowchart TB
   subgraph Infrastructure
     Cfg[ConfigResolver]
     Cred[CredentialsStore]
-    SDK[JobinnClient / WorkerManager]
+    SDK[JobOrcClient / WorkerManager]
     Mock[MockApi]
     OS[Browser / FS / Keychain]
   end
@@ -120,9 +120,9 @@ Aligns with P2-11 §5.3 and P7-06 config-over-env pattern, extended for CLI file
 | Priority | Source | Examples |
 |----------|--------|----------|
 | 1 (highest) | CLI flags | `--project`, `--api-key`, `--base-url`, `--profile` |
-| 2 | Process environment | `JOBINN_API_KEY`, `JOBINN_PROJECT_ID`, `JOBINN_BASE_URL`, `JOBINN_PROFILE` |
-| 3 | Project local file | `./.jobinn/config.json` |
-| 4 | User profile store | `~/.config/jobinn/config.json` → selected profile |
+| 2 | Process environment | `JOBORC_API_KEY`, `JOBORC_PROJECT_ID`, `JOBORC_BASE_URL`, `JOBORC_PROFILE` |
+| 3 | Project local file | `./.joborc/config.json` |
+| 4 | User profile store | `~/.config/joborc/config.json` → selected profile |
 | 5 (lowest) | Built-in defaults | `baseUrl` docs default for **CLI interactive** only; see ADR-P8-BASE |
 
 | Alternative | Pros | Cons | Decision |
@@ -136,17 +136,17 @@ Aligns with P2-11 §5.3 and P7-06 config-over-env pattern, extended for CLI file
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. CLI also requires explicit base URL always | Consistent with P7-06 library | Hurts TTFV for humans | Reject for interactive |
-| B. **CLI default `https://api.jobinn.dev` when unset** | Fast start | Wrong-env risk | **Select** with `--base-url` / env override + print active host on `whoami` |
+| B. **CLI default `https://api.joborc.dev` when unset** | Fast start | Wrong-env risk | **Select** with `--base-url` / env override + print active host on `whoami` |
 | C. Prompt for base URL every login | Safe | Annoying | Reject |
 
-CI **should** set `JOBINN_BASE_URL` explicitly. `--json` scripts should not rely on silent defaults without documenting the host in runbooks.
+CI **should** set `JOBORC_BASE_URL` explicitly. `--json` scripts should not rely on silent defaults without documenting the host in runbooks.
 
 **Decision ADR-P8-OUT — Output formats**
 
 | Mode | When | Stdout | Stderr |
 |------|------|--------|--------|
 | `table` | Default if TTY and not `--json`/`--quiet` | Human tables / keys | Progress, warnings |
-| `json` | `--json` or `JOBINN_OUTPUT=json` | Single JSON value (or NDJSON for streams) | Diagnostics only |
+| `json` | `--json` or `JOBORC_OUTPUT=json` | Single JSON value (or NDJSON for streams) | Diagnostics only |
 | `quiet` | `--quiet` / `-q` | Success identifiers only (e.g. job id) or empty | Errors only |
 
 | Alternative | Pros | Cons | Decision |
@@ -171,8 +171,8 @@ Profile selects which credentials keychain account and which default `projectId`
 
 ```text
 apps/cli/                          # Phase 12 — DOCUMENTATION ONLY layout
-├── package.json                   # name: @jobinn/cli
-│                                  # bin: { "jobs": "dist/main.js", "jobinn": "dist/main.js" }
+├── package.json                   # name: @joborc/cli
+│                                  # bin: { "jobs": "dist/main.js", "joborc": "dist/main.js" }
 ├── src/
 │   ├── main.ts                    # entry; process.exit(code)
 │   ├── composition-root.ts        # wire ConfigResolver, CredentialsStore, SDK
@@ -181,7 +181,7 @@ apps/cli/                          # Phase 12 — DOCUMENTATION ONLY layout
 │   │   └── parse.ts
 │   ├── config/
 │   │   ├── load-config.ts
-│   │   ├── paths.ts               # XDG ~/.config/jobinn, ./.jobinn
+│   │   ├── paths.ts               # XDG ~/.config/joborc, ./.joborc
 │   │   ├── profiles.ts
 │   │   └── credentials-store.ts   # keychain + file fallback
 │   ├── output/
@@ -220,7 +220,7 @@ flowchart TB
   Root --> Ctx[CliContext]
   Ctx --> Resolver[ConfigResolver]
   Ctx --> Store[CredentialsStore]
-  Ctx --> Client[JobinnClient]
+  Ctx --> Client[JobOrcClient]
   Ctx --> Printer
   Main --> Router
   Router --> Handler[Command.run]
@@ -232,7 +232,7 @@ Composition root injects:
 
 - `CredentialsStore` (keychain preferred per P2-11 ADR-CLI-003)  
 - `ConfigResolver`  
-- Factory `createClient(resolved): JobinnClient`  
+- Factory `createClient(resolved): JobOrcClient`  
 - `Printer` bound to stdout/stderr + mode  
 
 Commands receive `CliContext`; they must not construct raw `fetch` except through SDK (mock mode may inject mock transport).
@@ -245,30 +245,30 @@ Commands receive `CliContext`; they must not construct raw `fetch` except throug
 
 ```text
 profileName = flag --profile
-           ?? env JOBINN_PROFILE
+           ?? env JOBORC_PROFILE
            ?? userConfig.currentProfile
            ?? "default"
 
 userProfile = userConfig.profiles[profileName] ?? {}
-projectFile = readOptional("./.jobinn/config.json")
+projectFile = readOptional("./.joborc/config.json")
 
 resolved.baseUrl =
   flag --base-url
-  ?? env JOBINN_BASE_URL
+  ?? env JOBORC_BASE_URL
   ?? projectFile.baseUrl
   ?? userProfile.baseUrl
   ?? DEFAULT_API_BASE   # CLI only
 
 resolved.projectId =
   flag --project / --project-id
-  ?? env JOBINN_PROJECT_ID
+  ?? env JOBORC_PROJECT_ID
   ?? projectFile.projectId
   ?? userProfile.projectId
   ?? null
 
 resolved.apiKey =
   flag --api-key
-  ?? env JOBINN_API_KEY
+  ?? env JOBORC_API_KEY
   ?? credentialsStore.get(profileName).apiKey
   ?? null
 
@@ -283,7 +283,7 @@ resolved.accessToken =
 
 ```text
 if --quiet: mode = quiet
-else if --json or JOBINN_OUTPUT=json: mode = json
+else if --json or JOBORC_OUTPUT=json: mode = json
 else if stdout is TTY: mode = table
 else: mode = json   # ADR-P8-PIPE — non-TTY defaults to json for script safety
 ```
@@ -313,7 +313,7 @@ sequenceDiagram
   U->>CLI: jobs whoami --json
   CLI->>Cfg: resolve(argv, env, files)
   CLI->>Cred: get(profile)
-  CLI->>SDK: createJobinn(config)
+  CLI->>SDK: createJobOrc(config)
   CLI->>SDK: me.get() / equivalent
   SDK->>API: GET with Authorization
   API-->>SDK: 200 principal
@@ -338,11 +338,11 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  subgraph UserHome["~/.config/jobinn"]
+  subgraph UserHome["~/.config/joborc"]
     UC[config.json]
     CF[credentials via keychain id]
   end
-  subgraph Project["./.jobinn"]
+  subgraph Project["./.joborc"]
     PC[config.json]
     GI[.gitignore template]
   end
@@ -362,12 +362,12 @@ flowchart LR
   "currentProfile": "default",
   "profiles": {
     "default": {
-      "baseUrl": "https://api.jobinn.dev",
+      "baseUrl": "https://api.joborc.dev",
       "projectId": "proj_...",
-      "dashboardUrl": "https://dashboard.jobinn.dev"
+      "dashboardUrl": "https://dashboard.joborc.dev"
     },
     "staging": {
-      "baseUrl": "https://api.staging.jobinn.dev",
+      "baseUrl": "https://api.staging.joborc.dev",
       "projectId": "proj_..."
     }
   }
@@ -384,7 +384,7 @@ flowchart LR
 }
 ```
 
-**Forbidden keys in committed project config:** `apiKey`, `accessToken`, `refreshToken`, `password`. `jobs init` must add `.jobinn/credentials*` to `.gitignore`.
+**Forbidden keys in committed project config:** `apiKey`, `accessToken`, `refreshToken`, `password`. `jobs init` must add `.joborc/credentials*` to `.gitignore`.
 
 ---
 
@@ -440,7 +440,7 @@ interface Printer {
 
 interface CliContext {
   config: ResolvedConfig;
-  client: JobinnClient | null; // null until credentials allow
+  client: JobOrcClient | null; // null until credentials allow
   credentials: CredentialsStore;
   output: Printer;
   cwd: string;
@@ -472,11 +472,11 @@ interface GlobalFlags {
 
 | Flag | Env / notes | Effect |
 |------|-------------|--------|
-| `--profile <name>` | `JOBINN_PROFILE` | Select profile |
-| `--project <id>` | `JOBINN_PROJECT_ID` | Override project |
-| `--base-url <url>` | `JOBINN_BASE_URL` | Override API origin |
-| `--api-key <key>` | Prefer `JOBINN_API_KEY`; flag warns once | Override key (not persisted unless `login --api-key --store`) |
-| `--json` | `JOBINN_OUTPUT=json` | JSON stdout |
+| `--profile <name>` | `JOBORC_PROFILE` | Select profile |
+| `--project <id>` | `JOBORC_PROJECT_ID` | Override project |
+| `--base-url <url>` | `JOBORC_BASE_URL` | Override API origin |
+| `--api-key <key>` | Prefer `JOBORC_API_KEY`; flag warns once | Override key (not persisted unless `login --api-key --store`) |
+| `--json` | `JOBORC_OUTPUT=json` | JSON stdout |
 | `--quiet` / `-q` | | Minimal stdout |
 | `--output <table\|json\|quiet>` | | Explicit mode |
 | `--yes` / `-y` | `CI=true` implies non-interactive | Skip confirms |
@@ -492,21 +492,21 @@ interface GlobalFlags {
 
 | Channel | MVP | Notes |
 |---------|-----|-------|
-| `npm i -g @jobinn/cli` | **Yes** | Installs `jobs` and `jobinn` bins |
-| `npx @jobinn/cli` | Yes | No global install |
+| `npm i -g @joborc/cli` | **Yes** | Installs `jobs` and `joborc` bins |
+| `npx @joborc/cli` | Yes | No global install |
 | Homebrew / apt | Growth / Phase 9 | Formulas must wrap same package |
 | Standalone binary | Growth | Optional; still thin client |
 
 **Version output example:**
 
 ```text
-@jobinn/cli/0.1.0 jobs
+@joborc/cli/0.1.0 jobs
 ```
 
 Alias:
 
 ```bash
-jobinn whoami   # identical to jobs whoami
+joborc whoami   # identical to jobs whoami
 ```
 
 ### 13.3 Help teaching (PC-01)
@@ -532,7 +532,7 @@ Exact resource enqueue command ships in a later doc; architecture requires the t
 
 | Topic | Control |
 |-------|---------|
-| Secret storage | Keychain preferred; file `~/.config/jobinn/credentials.json` mode `0600` fallback |
+| Secret storage | Keychain preferred; file `~/.config/joborc/credentials.json` mode `0600` fallback |
 | `--api-key` on argv | Print one-time warning: visible in `ps`; prefer env |
 | Project config | Never secrets; `jobs init` gitignores credential paths |
 | TLS | Require HTTPS except localhost / `--insecure` explicit (dangerous; exit warn) |
@@ -557,7 +557,7 @@ Exact resource enqueue command ships in a later doc; architecture requires the t
 |------|-----------|
 | Unit precedence | Flag beats env beats project beats user |
 | Unit pipe | Non-TTY → json without `--json` |
-| Unit alias | `jobinn` entry same parser |
+| Unit alias | `joborc` entry same parser |
 | Unit redaction | Printer never emits raw `jk_` full key |
 | Integration | Against mock HTTP |
 | Boundary | Import graph forbids `pg`, `ioredis`, `postgres` |
@@ -567,7 +567,7 @@ Exact resource enqueue command ships in a later doc; architecture requires the t
 
 ## 18. Future Expansion
 
-- `JOBINN_CONFIG` path override  
+- `JOBORC_CONFIG` path override  
 - Encrypted profile export/import  
 - Plugin hooks after resolve  
 - Windows Credential Manager  
@@ -599,7 +599,7 @@ Exact resource enqueue command ships in a later doc; architecture requires the t
 - [x] Cross-links to dependent docs are valid  
 - [x] Precedence table matches P2-11 + P7-06  
 - [x] Output modes table/json/quiet frozen  
-- [x] Install documents `jobs` + `jobinn` bins  
+- [x] Install documents `jobs` + `joborc` bins  
 - [x] PC-01 teaching required in root help  
 
 ---
@@ -608,31 +608,31 @@ Exact resource enqueue command ships in a later doc; architecture requires the t
 
 ### 21.1 Multi-profile laptop
 
-Developer has personal and work Jobinn accounts:
+Developer has personal and work JobOrc accounts:
 
 ```bash
 jobs login --profile personal
 jobs config set projectId proj_personal --global --profile personal
 
 jobs login --profile work
-jobs config set baseUrl https://api.jobinn.dev --global --profile work
+jobs config set baseUrl https://api.joborc.dev --global --profile work
 jobs config set projectId proj_work --global --profile work
 
 jobs config set currentProfile work --global
 jobs whoami
 # uses work credentials + proj_work
 
-JOBINN_PROFILE=personal jobs whoami
+JOBORC_PROFILE=personal jobs whoami
 # one-off override without mutating currentProfile
 ```
 
 ### 21.2 CI job (non-interactive)
 
 ```bash
-export JOBINN_API_KEY="jk_…"          # from secrets store
-export JOBINN_BASE_URL="https://api.jobinn.dev"
-export JOBINN_PROJECT_ID="proj_…"
-export JOBINN_OUTPUT=json
+export JOBORC_API_KEY="jk_…"          # from secrets store
+export JOBORC_BASE_URL="https://api.joborc.dev"
+export JOBORC_PROJECT_ID="proj_…"
+export JOBORC_OUTPUT=json
 
 jobs whoami            # exit 0 or 3
 jobs config list --effective --json | jq '.[] | select(.source=="env")'
@@ -650,9 +650,9 @@ jobs whoami --project proj_canary --json
 cd ~/src/my-app
 jobs init --yes
 jobs config set projectId proj_app --local
-# commit .jobinn/config.json (non-secret) if team shares project id
+# commit .joborc/config.json (non-secret) if team shares project id
 # never commit API keys
-export JOBINN_API_KEY=jk_…   # direnv / 1Password / shell
+export JOBORC_API_KEY=jk_…   # direnv / 1Password / shell
 jobs dev
 ```
 
@@ -678,7 +678,7 @@ Effective `projectId` comes from local file; `apiKey` from env (precedence layer
 | Clock skew device login | Token `expires_in` weird | Still poll; server authoritative |
 | Mixed `--json` and `--quiet` | Argv | Exit 2 usage |
 | Proxy / corporate TLS MITM | TLS fail | Exit 7; tip `NODE_EXTRA_CA_CERTS` in docs only — no insecure default |
-| Stale alias `jobinn` vs `jobs` versions | Two installs | Both bins must ship from same package version |
+| Stale alias `joborc` vs `jobs` versions | Two installs | Both bins must ship from same package version |
 
 **Observability:** every networked command should print `requestId` on failure (from Problem+JSON). Success paths may include `X-Request-Id` in `--verbose` stderr only.
 
@@ -710,4 +710,4 @@ Effective `projectId` comes from local file; `apiKey` from env (precedence layer
 | ADR-P8-PIPE | Non-TTY defaults to json |
 | ADR-P8-PROFILE | Named profiles in user config |
 
-**End of JOBINN-P8-01**
+**End of JOBORC-P8-01**

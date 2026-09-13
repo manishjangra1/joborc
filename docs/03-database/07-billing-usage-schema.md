@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-07` |
+| **Document ID** | `JOBORC-P3-07` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines the **Postgres schema for Jobinn commercial truth**: `plans`, `subscriptions`, `entitlements`, `usage_records`, invoice stubs, and **Stripe customer / subscription ids**.
+This document defines the **Postgres schema for JobOrc commercial truth**: `plans`, `subscriptions`, `entitlements`, `usage_records`, invoice stubs, and **Stripe customer / subscription ids**.
 
 Metering dimensions align with Phase 0 [`07-pricing-strategy.md`](../00-product/07-pricing-strategy.md): executions (attempts), compute duration buckets, retention tier, seats (Team+), concurrency caps, feature gates (schedules/workflows/SSO).
 
@@ -642,11 +642,11 @@ Error codes: `quota_exceeded`, `spend_limit_exceeded`, `feature_not_entitled`, `
 
 | Domain | Wire type |
 |--------|-----------|
-| `UsageRecorded` | `jobinn.billing.usage.recorded.v1` (sample/aggregate — avoid per-attempt outbox flood) |
-| `QuotaWarning` | `jobinn.billing.quota.warning.v1` |
-| `SpendLimitHit` | `jobinn.billing.spend_limit.hit.v1` |
-| `SubscriptionChanged` | `jobinn.billing.subscription.changed.v1` |
-| `InvoiceFinalized` | `jobinn.billing.invoice.finalized.v1` |
+| `UsageRecorded` | `joborc.billing.usage.recorded.v1` (sample/aggregate — avoid per-attempt outbox flood) |
+| `QuotaWarning` | `joborc.billing.quota.warning.v1` |
+| `SpendLimitHit` | `joborc.billing.spend_limit.hit.v1` |
+| `SubscriptionChanged` | `joborc.billing.subscription.changed.v1` |
+| `InvoiceFinalized` | `joborc.billing.invoice.finalized.v1` |
 
 Quota warnings should be **threshold transitions** (80/100), not every increment.
 
@@ -656,7 +656,7 @@ Quota warnings should be **threshold transitions** (80/100), not every increment
 
 | Control | Detail |
 |---------|--------|
-| No card data in Jobinn DB | Stripe Customer/PaymentMethod only |
+| No card data in JobOrc DB | Stripe Customer/PaymentMethod only |
 | Webhook signature verify | Stripe signing secret |
 | Entitlement overrides | Org Owner / Billing roles; audited |
 | Tenant isolation | All billing tables keyed by `organization_id` |

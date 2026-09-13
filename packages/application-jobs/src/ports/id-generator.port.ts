@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Id Generator Port (UUIDv7)
+ * @joborc/application-jobs — Id Generator Port (UUIDv7)
  */
 
 export interface IdGeneratorPort {

@@ -11,7 +11,7 @@
 
 ## Purpose
 
-Complete test strategy for Jobinn: pyramid through load/chaos/security/performance/reliability, with quality gates for merge and release. Documentation only — no app test trees until Phase 12.
+Complete test strategy for JobOrc: pyramid through load/chaos/security/performance/reliability, with quality gates for merge and release. Documentation only — no app test trees until Phase 12.
 
 ## Document Catalog
 

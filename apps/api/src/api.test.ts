@@ -8,7 +8,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
   beforeEach(() => {
     container = createApiContainer({
       NODE_ENV: 'test',
-      JOBINN_PEPPER_SECRET: 'test-pepper-12345',
+      JOBORC_PEPPER_SECRET: 'test-pepper-12345',
     });
   });
 
@@ -58,7 +58,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
     assert.equal(loginRes.status, 200);
     const loginBody = loginRes.body as any;
     assert.ok(loginBody.sessionToken.startsWith('jsess_'));
-    assert.ok(loginRes.headers['Set-Cookie']?.includes('jobinn_session='));
+    assert.ok(loginRes.headers['Set-Cookie']?.includes('joborc_session='));
 
     // Authenticated GET /v1/auth/me
     const meRes = await container.router.handleRequest({
@@ -83,7 +83,7 @@ describe('Apps/API HTTP Routing & Controller Integration', () => {
 
     assert.equal(res.status, 501);
     const body = res.body as any;
-    assert.equal(body.code, 'JOBINN-AUTH-NOT-IMPLEMENTED');
+    assert.equal(body.code, 'JOBORC-AUTH-NOT-IMPLEMENTED');
   });
 
   it('Gateway API Key verification with Bearer token authentication', async () => {

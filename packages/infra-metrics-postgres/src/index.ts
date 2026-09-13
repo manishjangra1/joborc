@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-metrics-postgres — Postgres Repositories for Metrics
+ * @joborc/infra-metrics-postgres — Postgres Repositories for Metrics
  */
 
 export * from './repositories/pg-metrics.repositories.js';

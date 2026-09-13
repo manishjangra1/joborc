@@ -1,12 +1,12 @@
 /**
- * @jobinn/application-notifications — Application Ports
+ * @joborc/application-notifications — Application Ports
  */
 
 import {
   WebhookEndpoint,
   WebhookDelivery,
   NotificationPreference,
-} from '@jobinn/domain-notifications';
+} from '@joborc/domain-notifications';
 
 export interface WebhookEndpointRepository {
   findById(organizationId: string, id: string): Promise<WebhookEndpoint | null>;

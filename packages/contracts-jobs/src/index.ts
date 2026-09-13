@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-jobs — Public DTOs and Event Contracts for Jobs & Queues
+ * @joborc/contracts-jobs — Public DTOs and Event Contracts for Jobs & Queues
  */
 
 export * from './dto/job.dto.js';

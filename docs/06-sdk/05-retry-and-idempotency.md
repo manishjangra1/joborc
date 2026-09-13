@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-05` |
+| **Document ID** | `JOBORC-P7-05` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`04-error-handling.md`](./04-error-handling.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-003, [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`queue-service/api.md`](../04-backend/queue-service/api.md) |
+| **Depends on** | [`04-error-handling.md`](./04-error-handling.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-003, [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`queue-service/api.md`](../04-backend/queue-service/api.md) |
 | **Blocks** | Transport implementation prompts; enqueue safety defaults |
 | **Rule** | **Documentation only.** |
 
@@ -18,7 +18,7 @@
 This document separates two concepts that destroy DX when conflated:
 
 1. **HTTP transport retries** — SDK re-sends a request after network blips or select HTTP statuses.  
-2. **Job retries** — Jobinn server re-runs a handler after `fail` / timeout per `RetryPolicyEngine` (not in SDK).
+2. **Job retries** — JobOrc server re-runs a handler after `fail` / timeout per `RetryPolicyEngine` (not in SDK).
 
 It also freezes **Idempotency-Key** behavior for enqueue (and schedule create): auto-generation defaults, opt-out, and safe retry rules so `await jobs.enqueue(...)` is safe under at-least-once client behavior.
 
@@ -280,7 +280,7 @@ Claim with `waitSeconds=20` already blocks. Transport retry on timeout must not 
 ### 12.4 Opt-out
 
 ```ts
-createJobinn({
+createJobOrc({
   autoIdempotencyKey: false, // discouraged
   maxTransportRetries: 0,    // disable transport retries
 });

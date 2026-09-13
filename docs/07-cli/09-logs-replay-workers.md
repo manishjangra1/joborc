@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-09` |
+| **Document ID** | `JOBORC-P8-09` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
+| **Binary** | `jobs` (alias `joborc`) |
 | **Depends on** | [P2-11](../02-architecture/11-cli-boundary.md), [metrics/api.md](../04-backend/metrics/api.md), [search/api.md](../04-backend/search/api.md), [queue-service/api.md](../04-backend/queue-service/api.md) replay, [worker-runtime/api.md](../04-backend/worker-runtime/api.md), [P7-03](../06-sdk/03-public-api.md), [P6-07 logs UX](../05-frontend/pages/07-logs.md) (capability honesty), [07-jobs-commands.md](./07-jobs-commands.md) |
 | **Rule** | **Documentation only.** |
 
@@ -228,11 +228,11 @@ type WorkersListFlags = { json?: boolean; queue?: string /* filter client-side i
 | `--json` | — | JSON stdout; no spinners |
 | `--quiet` / `-q` | — | Minimal output |
 | `--yes` / `-y` | — | Non-interactive confirm |
-| `--project` | `JOBINN_PROJECT_ID` | Project |
-| `--org` | `JOBINN_ORG_ID` | Org |
-| `--profile` | `JOBINN_PROFILE` | Cred profile |
-| `--api-key` | `JOBINN_API_KEY` | Prefer env |
-| `--base-url` | `JOBINN_BASE_URL` | API host |
+| `--project` | `JOBORC_PROJECT_ID` | Project |
+| `--org` | `JOBORC_ORG_ID` | Org |
+| `--profile` | `JOBORC_PROFILE` | Cred profile |
+| `--api-key` | `JOBORC_API_KEY` | Prefer env |
+| `--base-url` | `JOBORC_BASE_URL` | API host |
 | `--no-color` | `NO_COLOR` | Disable ANSI |
 | `--cursor` / `--limit` | — | Pagination |
 
@@ -440,7 +440,7 @@ CLI may **consume** SSE `job.updated` / `job.attempt` for follow Growth path ([P
 | `1` | Generic failure | Unexpected; prefer specific codes |
 | `2` | Usage / validation | Bad flags, XOR conflicts, missing args |
 | `3` | Auth | Missing/invalid credentials, 401/403 |
-| `4` | Not found | 404 `JOBINN-*-NOT_FOUND` |
+| `4` | Not found | 404 `JOBORC-*-NOT_FOUND` |
 | `5` | Conflict | 409 state / idempotency |
 | `6` | Rate / quota | 429 / 402 |
 | `7` | Network | DNS, TLS, timeout |
@@ -566,7 +566,7 @@ Prefer `--json` for automation; human follow must remain interruptible; never re
 | ADR-P8-LRW-002 | Poll follow MVP |
 | ADR-P8-LRW-003 | No worker claim in CLI resource cmds |
 
-**End of JOBINN-P8-09**
+**End of JOBORC-P8-09**
 
 
 ---
@@ -626,7 +626,7 @@ If a user runs `jobs workers claim`, CLI must print:
 
 ```text
 Unknown command. To run workers locally: jobs dev
-To claim from code: use @jobinn/sdk WorkerManager
+To claim from code: use @joborc/sdk WorkerManager
 ```
 
 Exit 2.
@@ -718,7 +718,7 @@ Cross-check that `jobs replay --help` and `jobs jobs replay --help` share exampl
 |------|---------|
 | Thin client | CLI calls `/v1` / SDK only; no Postgres/Redis |
 | PC-01 | North-star `await jobs.enqueue(...)` |
-| Problem+JSON | Error body with `JOBINN-*` code |
+| Problem+JSON | Error body with `JOBORC-*` code |
 | Idempotency-Key | Deduplicate mutating creates |
 | Non-interactive | non-TTY, `CI=true`, or `--yes` |
 | NO_COLOR | Disables ANSI per community convention |

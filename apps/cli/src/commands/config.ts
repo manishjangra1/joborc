@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Config Commands (`get`, `set`, `list` per JOBINN-P8-04)
+ * @joborc/cli — Config Commands (`get`, `set`, `list` per JOBORC-P8-04)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -13,7 +13,7 @@ import {
 
 export const configCommand: CommandModule = {
   name: 'config',
-  description: 'Inspect and modify Jobinn CLI configuration and profiles',
+  description: 'Inspect and modify JobOrc CLI configuration and profiles',
   usage: 'jobs config <get|set|list> [key] [value] [--global] [--local] [--profile <name>]',
   examples: [
     'jobs config list',
@@ -58,11 +58,11 @@ export const configCommand: CommandModule = {
       } else {
         ctx.output.log(`Current Profile: ${userConfig.currentProfile || 'default'}`);
         if (projectConfig) {
-          ctx.output.log('\nProject Config (./.jobinn/config.json):');
+          ctx.output.log('\nProject Config (./.joborc/config.json):');
           ctx.output.keyValue(projectConfig as unknown as Record<string, unknown>);
         }
         if (userConfig.profiles && Object.keys(userConfig.profiles).length > 0) {
-          ctx.output.log('\nUser Profiles (~/.config/jobinn/config.json):');
+          ctx.output.log('\nUser Profiles (~/.config/joborc/config.json):');
           ctx.output.json(userConfig.profiles);
         }
       }

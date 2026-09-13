@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Semantic Typography Tokens
+ * @joborc/tokens — Semantic Typography Tokens
  */
 
 import {

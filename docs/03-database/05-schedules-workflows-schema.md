@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-05` |
+| **Document ID** | `JOBORC-P3-05` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines the **PostgreSQL physical schema** for Jobinn’s **Schedules** bounded context and **Workflows** post-MVP stubs: `schedules`, `schedule_runs`, scheduler leader leases, and deferred workflow tables (`workflows`, `workflow_runs`, `workflow_steps`).
+This document defines the **PostgreSQL physical schema** for JobOrc’s **Schedules** bounded context and **Workflows** post-MVP stubs: `schedules`, `schedule_runs`, scheduler leader leases, and deferred workflow tables (`workflows`, `workflow_runs`, `workflow_steps`).
 
 It freezes:
 
@@ -37,7 +37,7 @@ It freezes:
 | SW-G3 | Timezone + DST behavior is explicit and testable | IANA TZ column; `next_run_at` always `timestamptz` UTC |
 | SW-G4 | Catch-up after downtime is policy-driven, not silent | `catch_up_policy` + durable `catch_up_cursor_at` |
 | SW-G5 | Workflows designed without MVP performance tax | Tables exist as stubs; no hot-path joins; feature-gated |
-| SW-G6 | Naming matches Phase 1 | `snake_case` plural tables; tenant columns; `jobinn.schedules.*` events |
+| SW-G6 | Naming matches Phase 1 | `snake_case` plural tables; tenant columns; `joborc.schedules.*` events |
 
 ---
 
@@ -73,7 +73,7 @@ It freezes:
 | Cron / one-shot product surface | **Deferred** (Phase 0 MVP WON’T) | **Tables designed & migratable behind feature flag** |
 | Workflow runtime | **Deferred** | **Stub tables + nullable FKs on jobs; no runtime writers in MVP** |
 
-**Decision:** Ship schedule DDL in a gated migration (`JOBINN_FF_SCHEDULES`) so Next cut can enable without redesign. Workflow DDL may land as empty stub migration or comment-only until Growth — **selected:** create stub tables with `CHECK (false)` disabled writers via application entitlement, not DB `CHECK (false)` (avoids surprise). Prefer **present tables, unused**.
+**Decision:** Ship schedule DDL in a gated migration (`JOBORC_FF_SCHEDULES`) so Next cut can enable without redesign. Workflow DDL may land as empty stub migration or comment-only until Growth — **selected:** create stub tables with `CHECK (false)` disabled writers via application entitlement, not DB `CHECK (false)` (avoids surprise). Prefer **present tables, unused**.
 
 ---
 
@@ -253,7 +253,7 @@ Workflows Context (deferred)
 1. API validates cron + IANA TZ + policies + job type entitlement.
 2. Compute initial `next_run_at` and set `catch_up_cursor_at = now()`.
 3. Insert `schedules` row (tenant-scoped).
-4. Emit outbox `jobinn.schedules.schedule.created.v1`.
+4. Emit outbox `joborc.schedules.schedule.created.v1`.
 
 ### 8.2 Leader tick / fire
 
@@ -639,7 +639,7 @@ export function buildScheduleFireIdempotencyKey(
 | `POST` | `/v1/workflows` | **Growth / entitlement-gated**; 404/403 in MVP |
 | `GET` | `/v1/workflows/{workflowId}/runs` | Stub |
 
-Headers per Phase 1: `Authorization`, `Idempotency-Key`, `X-Jobinn-Request-Id`.
+Headers per Phase 1: `Authorization`, `Idempotency-Key`, `X-JobOrc-Request-Id`.
 
 ---
 
@@ -647,13 +647,13 @@ Headers per Phase 1: `Authorization`, `Idempotency-Key`, `X-Jobinn-Request-Id`.
 
 | Domain | Wire `event_type` | When |
 |--------|-------------------|------|
-| `ScheduleCreated` | `jobinn.schedules.schedule.created.v1` | Insert |
-| `ScheduleUpdated` | `jobinn.schedules.schedule.updated.v1` | Patch |
-| `SchedulePaused` | `jobinn.schedules.schedule.paused.v1` | Pause |
-| `ScheduleResumed` | `jobinn.schedules.schedule.resumed.v1` | Resume |
-| `ScheduleFired` | `jobinn.schedules.schedule.fired.v1` | Run enqueued (SCH-FR-10) |
-| `ScheduleFireFailed` | `jobinn.schedules.schedule.fire_failed.v1` | Enqueue failure |
-| `WorkflowRunStarted` | `jobinn.workflows.workflow_run.started.v1` | Growth |
+| `ScheduleCreated` | `joborc.schedules.schedule.created.v1` | Insert |
+| `ScheduleUpdated` | `joborc.schedules.schedule.updated.v1` | Patch |
+| `SchedulePaused` | `joborc.schedules.schedule.paused.v1` | Pause |
+| `ScheduleResumed` | `joborc.schedules.schedule.resumed.v1` | Resume |
+| `ScheduleFired` | `joborc.schedules.schedule.fired.v1` | Run enqueued (SCH-FR-10) |
+| `ScheduleFireFailed` | `joborc.schedules.schedule.fire_failed.v1` | Enqueue failure |
+| `WorkflowRunStarted` | `joborc.workflows.workflow_run.started.v1` | Growth |
 
 All integration events via **transactional outbox** (`outbox_messages`, P3-08 / P2-12 ST-R06).
 
@@ -716,7 +716,7 @@ All integration events via **transactional outbox** (`outbox_messages`, P3-08 / 
 
 ## 18. Implementation Order
 
-1. Migrations: `schedules`, `schedule_runs`, `scheduler_leader_leases` behind `JOBINN_FF_SCHEDULES`.
+1. Migrations: `schedules`, `schedule_runs`, `scheduler_leader_leases` behind `JOBORC_FF_SCHEDULES`.
 2. Domain + repository adapters; pure cron next-fire tests.
 3. Leader election + fire loop in worker/scheduler.
 4. Jobs ACL enqueue + idempotency key contract tests with P3-04.
@@ -738,7 +738,7 @@ All integration events via **transactional outbox** (`outbox_messages`, P3-08 / 
 - [x] Scheduler enqueues only via Jobs ACL (cites P2-06 / P2-07)
 - [x] Workflow tables stubbed; MVP writers gated; nullable job parent hooks noted
 - [x] Retention hooks cite NFR-10 and Enterprise ENT-AUD retention
-- [x] Outbox event types use `jobinn.schedules.*.v1` (Phase 1)
+- [x] Outbox event types use `joborc.schedules.*.v1` (Phase 1)
 - [x] MVP feature-flag / deferred product surface explicit vs schema readiness
 - [x] Decisions include alternatives + tradeoffs (ADR-SW-001..003, P2 ADRs cited)
 - [x] No executable app code in this phase — DDL is spec only

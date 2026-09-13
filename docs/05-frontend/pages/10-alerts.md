@@ -1,10 +1,10 @@
-# JOBINN-P6-10 — Alerts
+# JOBORC-P6-10 — Alerts
 
 > **CUT — deferred.** No alerts API backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` alerts exist.
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-10` |
+| **Document ID** | `JOBORC-P6-10` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |

@@ -1,15 +1,15 @@
-# JOBINN-P6-01 — Overview (Dashboard Home)
+# JOBORC-P6-01 — Overview (Dashboard Home)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-01` |
+| **Document ID** | `JOBORC-P6-01` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Route** | `/` (`apps/dashboard/src/app/(app)/page.tsx`) |
 | **SideNav id** | `overview` |
-| **Depends on** | [`00-index.md`](./00-index.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 5 Ash & Lime `@jobinn/ui` ([`../components/01-primitives.md`](../components/01-primitives.md)–[`03`](../components/03-navigation-feedback.md)), [`../design-system/09-accessibility-rules.md`](../design-system/09-accessibility-rules.md), [`../design-system/10-layout-system.md`](../design-system/10-layout-system.md), P4 APIs, Phase 0 **PC-01** |
+| **Depends on** | [`00-index.md`](./00-index.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 5 Ash & Lime `@joborc/ui` ([`../components/01-primitives.md`](../components/01-primitives.md)–[`03`](../components/03-navigation-feedback.md)), [`../design-system/09-accessibility-rules.md`](../design-system/09-accessibility-rules.md), [`../design-system/10-layout-system.md`](../design-system/10-layout-system.md), P4 APIs, Phase 0 **PC-01** |
 | **Visual** | **Ash & Lime** — MetricCards allowed; jobs remain **Table**; Recharts gray + lime + success/danger |
 | **Build order** | **#3** (after Landing + Authentication) |
 | **Rule** | **Documentation only.** No new visual primitives. |
@@ -18,11 +18,11 @@
 
 ## 1. Purpose
 
-The **Overview** screen is Jobinn’s authenticated home under Ash & Lime. It operationalizes the **PC-01 trust loop**: after `await jobs.enqueue(...)`, developers must **see** recent work, sense **system health**, scan **throughput**, and know the **next action**. For brand-new projects it is the dashboard half of **TTFV** — empty onboarding that teaches the SDK path instead of inventing a second control-plane “create job” form ([`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md)).
+The **Overview** screen is JobOrc’s authenticated home under Ash & Lime. It operationalizes the **PC-01 trust loop**: after `await jobs.enqueue(...)`, developers must **see** recent work, sense **system health**, scan **throughput**, and know the **next action**. For brand-new projects it is the dashboard half of **TTFV** — empty onboarding that teaches the SDK path instead of inventing a second control-plane “create job” form ([`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md)).
 
 Overview is an **enterprise ops instrument**: time-aware greeting, system health strip, MetricCards (Jobs/min, Queues, Failures, Workers, Runtime), throughput chart, recent jobs table, alerts/activity, and quick actions. It is **not** a marketing mosaic and **not** a job card grid.
 
-Colors and spacing come only from `@jobinn/tokens`. Brand lime `#D9FF3F` appears via semantic tokens (active nav, scarce chart accent) — never hardcoded in features.
+Colors and spacing come only from `@joborc/tokens`. Brand lime `#D9FF3F` appears via semantic tokens (active nav, scarce chart accent) — never hardcoded in features.
 
 ---
 
@@ -153,7 +153,7 @@ apps/dashboard/src/features/overview/
 
 ```text
 OverviewPage
-├── Banner (@jobinn/ui)
+├── Banner (@joborc/ui)
 ├── PageFrame
 │   ├── Breadcrumb
 │   ├── PageHeader Title / Description / Primary Actions

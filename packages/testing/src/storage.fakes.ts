@@ -1,7 +1,7 @@
 import {
   type StorageConfigPort,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   PayloadRouterService,
   PutExternalizedUseCase,
@@ -10,8 +10,8 @@ import {
   StorageAdminUseCases,
   InMemoryOrphanLedger,
   InMemoryStorageEventEmitter,
-} from '@jobinn/application-storage';
-import { InMemoryBlobStore } from '@jobinn/infra-storage-s3';
+} from '@joborc/application-storage';
+import { InMemoryBlobStore } from '@joborc/infra-storage-s3';
 
 export interface FakeStorageBundle {
   readonly blobStore: InMemoryBlobStore;

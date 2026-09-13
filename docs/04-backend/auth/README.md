@@ -1,13 +1,13 @@
-# Auth Service — Jobinn Control Plane
+# Auth Service — JobOrc Control Plane
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-AUTH` |
+| **Document ID** | `JOBORC-P4-AUTH` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Spec complete — awaiting Staff Backend + Security review |
 | **Owner** | Staff Backend Engineer (Identity) |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBINN-P2-02`), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`JOBINN-P3-03`), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (`JOBINN-P1-10` RBAC skeleton), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), MVP auth (`../../00-product/10-mvp-scope.md`) |
+| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBORC-P2-02`), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`JOBORC-P3-03`), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (`JOBORC-P1-10` RBAC skeleton), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), MVP auth (`../../00-product/10-mvp-scope.md`) |
 | **Blocks** | Dashboard session UX; Organizations membership gates; API key human RBAC; worker/human principal distinction |
 | **Companions** | [`api.md`](./api.md) · [`events.md`](./events.md) · [`repositories.md`](./repositories.md) · [`tests.md`](./tests.md) |
 | **Quality bar** | Stripe session clarity · Supabase auth modularity · GitHub org login hygiene |
@@ -20,11 +20,11 @@
 
 The Auth service is the control-plane **authentication** bounded context: how humans prove identity (email/password, magic link, OAuth stubs), how dashboard **sessions** are issued and revoked, and how the API process materializes a **Principal** for subsequent RBAC and tenancy checks.
 
-Auth answers **who is calling** (human user with a session). It does **not** own organization/project CRUD (see [`../organizations/`](../organizations/)), API key lifecycle (see [`../api-keys/`](../api-keys/)), or customer secret vaulting (see [`../secrets/`](../secrets/)). Machine callers authenticate via API keys; Auth exposes the shared `Principal` shape and session verification used by the gateway/middleware stack described in `JOBINN-P2-02` and `JOBINN-P2-05`.
+Auth answers **who is calling** (human user with a session). It does **not** own organization/project CRUD (see [`../organizations/`](../organizations/)), API key lifecycle (see [`../api-keys/`](../api-keys/)), or customer secret vaulting (see [`../secrets/`](../secrets/)). Machine callers authenticate via API keys; Auth exposes the shared `Principal` shape and session verification used by the gateway/middleware stack described in `JOBORC-P2-02` and `JOBORC-P2-05`.
 
 North-star: developers trust `await jobs.enqueue(...)` because keys and human sessions are fail-closed, hashed at rest, and never confused across tenants (**PC-01**, **PC-07**).
 
-Auth is packaged as modular Clean Architecture packages inside the shared `apps/api` deployable (control-plane ADR in `JOBINN-P2-02` §5.2) — not a separate microservice on day 1.
+Auth is packaged as modular Clean Architecture packages inside the shared `apps/api` deployable (control-plane ADR in `JOBORC-P2-02` §5.2) — not a separate microservice on day 1.
 
 ---
 
@@ -106,8 +106,8 @@ Specs, OpenAPI sketches, ports, sequences. Migrations live under `infra-identity
 | AUTH-NFR01 | Login p99 (cache miss) | Compatible with dashboard TTFB; typically &lt; 200 ms excluding email |
 | AUTH-NFR02 | Stateless processes | Horizontal scale behind LB |
 | AUTH-NFR03 | Auth route rate limits | Aggressive; documented in gateway + app |
-| AUTH-NFR04 | Secrets in logs | Forbidden — redaction allowlists (`JOBINN-P1-07`) |
-| AUTH-NFR05 | Fail closed | Invalid/missing auth → `401` `JOBINN-AUTH-*` Problem+JSON |
+| AUTH-NFR04 | Secrets in logs | Forbidden — redaction allowlists (`JOBORC-P1-07`) |
+| AUTH-NFR05 | Fail closed | Invalid/missing auth → `401` `JOBORC-AUTH-*` Problem+JSON |
 
 ---
 
@@ -174,7 +174,7 @@ Orchestrator lives in `application-identity` (or thin `SignupUser` that depends 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Omit routes until Phase 11 | Less surface | Dashboard/SDK invent paths | Reject |
-| B. Stub routes + ports returning `JOBINN-AUTH-OAUTH-DISABLED` | Stable contracts | Dead code | **Select** |
+| B. Stub routes + ports returning `JOBORC-AUTH-OAUTH-DISABLED` | Stable contracts | Dead code | **Select** |
 | C. Full Google/GitHub OAuth MVP | Speed to social | Scope creep; secret ops | Optional if low-cost; not required |
 
 ### 5.6 Trust boundaries
@@ -194,7 +194,7 @@ Never trust `X-User-Id` headers from clients. Principal is derived only from ver
 
 ## 6. Folder Structure
 
-Aligned with `JOBINN-P2-02` §6 and `JOBINN-P1-03`:
+Aligned with `JOBORC-P2-02` §6 and `JOBORC-P1-03`:
 
 ```text
 packages/
@@ -306,7 +306,7 @@ POST /v1/auth/signup
 POST /v1/auth/login
   → find user by email WHERE deleted_at IS NULL
   → verify password (constant-time / KDF)
-  → on fail: increment rate counter; 401 JOBINN-AUTH-INVALID-CREDENTIALS (same message for unknown email)
+  → on fail: increment rate counter; 401 JOBORC-AUTH-INVALID-CREDENTIALS (same message for unknown email)
   → create session row; outbox session.created (optional)
   → Set-Cookie
 ```
@@ -314,7 +314,7 @@ POST /v1/auth/login
 ### 8.3 Request authentication (dashboard)
 
 ```text
-Cookie jobinn_session=…
+Cookie joborc_session=…
   → hash token
   → SessionRepository.getValid(tokenHash)
   → optional Redis cache hit
@@ -393,7 +393,7 @@ sequenceDiagram
   API->>Cache: DEL principal:{hash}
   Dash->>API: Cookie old secret
   API->>PG: getValid → null
-  API-->>Dash: 401 JOBINN-AUTH-UNAUTHORIZED
+  API-->>Dash: 401 JOBORC-AUTH-UNAUTHORIZED
 ```
 
 ### 9.4 OAuth stub
@@ -403,7 +403,7 @@ sequenceDiagram
   participant U as User
   participant API as Auth API
   U->>API: GET /v1/auth/oauth/google/start
-  API-->>U: 501 Problem+JSON JOBINN-AUTH-OAUTH-DISABLED
+  API-->>U: 501 Problem+JSON JOBORC-AUTH-OAUTH-DISABLED
 ```
 
 ---
@@ -439,7 +439,7 @@ flowchart LR
 
 ## 11. Database (cite Phase 3)
 
-Normative DDL: **`JOBINN-P3-03`** — tables used by Auth:
+Normative DDL: **`JOBORC-P3-03`** — tables used by Auth:
 
 | Table | Auth usage |
 |-------|------------|
@@ -453,7 +453,7 @@ Auth **reads** memberships only via Organizations ports when building org-aware 
 
 **Indexes relied upon:** `users_email_active_uidx`, `sessions_token_hash_uidx`, `sessions_expires_at_idx` (P3-03).
 
-**Magic link storage (MVP extension):** Prefer a small `identity.magic_link_tokens` table (hash, email, expires_at, consumed_at) added in Phase 4 migration after P3-03 base — document in migration strategy (`JOBINN-P3-11`). Until then, invitations-style pattern is acceptable. Do **not** store plaintext tokens.
+**Magic link storage (MVP extension):** Prefer a small `identity.magic_link_tokens` table (hash, email, expires_at, consumed_at) added in Phase 4 migration after P3-03 base — document in migration strategy (`JOBORC-P3-11`). Until then, invitations-style pattern is acceptable. Do **not** store plaintext tokens.
 
 Tenancy (**PC-07** / P3-01): sessions are **user-scoped**, not org-scoped. Org context is selected after login via memberships. Never accept `organization_id` from an unauthenticated body as authorization.
 
@@ -515,21 +515,21 @@ interface LoginWithPassword {
 }
 
 interface AuthenticateSession {
-  authenticate(sessionSecret: string): Promise<Principal>; // throws JOBINN-AUTH-*
+  authenticate(sessionSecret: string): Promise<Principal>; // throws JOBORC-AUTH-*
 }
 ```
 
-Error codes (Problem+JSON, `JOBINN-P1-06` / `JOBINN-P1-09`):
+Error codes (Problem+JSON, `JOBORC-P1-06` / `JOBORC-P1-09`):
 
 | Code | HTTP | When |
 |------|------|------|
-| `JOBINN-AUTH-INVALID-CREDENTIALS` | 401 | Bad password or unknown email (uniform) |
-| `JOBINN-AUTH-UNAUTHORIZED` | 401 | Missing/invalid/expired/revoked session |
-| `JOBINN-AUTH-EMAIL-TAKEN` | 409 | Signup conflict |
-| `JOBINN-AUTH-RATE-LIMITED` | 429 | Auth budget exceeded |
-| `JOBINN-AUTH-MAGIC-LINK-INVALID` | 401 | Bad/expired/used token |
-| `JOBINN-AUTH-OAUTH-DISABLED` | 501 | Stub |
-| `JOBINN-AUTH-FORBIDDEN` | 403 | Authenticated but not allowed (rare in Auth itself) |
+| `JOBORC-AUTH-INVALID-CREDENTIALS` | 401 | Bad password or unknown email (uniform) |
+| `JOBORC-AUTH-UNAUTHORIZED` | 401 | Missing/invalid/expired/revoked session |
+| `JOBORC-AUTH-EMAIL-TAKEN` | 409 | Signup conflict |
+| `JOBORC-AUTH-RATE-LIMITED` | 429 | Auth budget exceeded |
+| `JOBORC-AUTH-MAGIC-LINK-INVALID` | 401 | Bad/expired/used token |
+| `JOBORC-AUTH-OAUTH-DISABLED` | 501 | Stub |
+| `JOBORC-AUTH-FORBIDDEN` | 403 | Authenticated but not allowed (rare in Auth itself) |
 
 ---
 
@@ -551,7 +551,7 @@ Public surface (detail in [`api.md`](./api.md)):
 | `GET` | `/v1/auth/oauth/{provider}/start` | public | Stub |
 | `GET` | `/v1/auth/oauth/{provider}/callback` | public | Stub |
 
-Standards: OpenAPI SoT, cursor pagination on session list, `X-Request-Id`, no API keys in browser (`JOBINN-P2-09`).
+Standards: OpenAPI SoT, cursor pagination on session list, `X-Request-Id`, no API keys in browser (`JOBORC-P2-09`).
 
 **Cookie vs Authorization header**
 
@@ -569,10 +569,10 @@ See [`events.md`](./events.md). Summary:
 
 | Event | When | Consumers |
 |-------|------|-----------|
-| `jobinn.identity.user.registered.v1` | Signup | Analytics; Billing ensure customer (async) |
-| `jobinn.identity.session.created.v1` | Login / redeem | Audit; anomaly detection later |
-| `jobinn.identity.session.revoked.v1` | Logout / revoke | Cache bust |
-| `jobinn.identity.user.password_changed.v1` | Password change | Audit; revoke-all optional policy |
+| `joborc.identity.user.registered.v1` | Signup | Analytics; Billing ensure customer (async) |
+| `joborc.identity.session.created.v1` | Login / redeem | Audit; anomaly detection later |
+| `joborc.identity.session.revoked.v1` | Logout / revoke | Cache bust |
+| `joborc.identity.user.password_changed.v1` | Password change | Audit; revoke-all optional policy |
 
 Payloads never include passwords, session secrets, or magic-link tokens.
 
@@ -589,7 +589,7 @@ Payloads never include passwords, session secrets, or magic-link tokens.
 | Rate limits | Per IP + per email; magic-link stricter |
 | CSRF | SameSite cookies + optional double-submit for state-changing cookie auth |
 | Logs/OTel | Allowlist attributes; never `password`, `token`, `cookie` |
-| RBAC skeleton | Auth issues Principal; `JOBINN-P1-10` permission checks on other services |
+| RBAC skeleton | Auth issues Principal; `JOBORC-P1-10` permission checks on other services |
 | Threat model | STRIDE sheet required before GA (P1-10): spoofing stolen session, stuffing, magic-link phishing |
 
 **Decision — Uniform login failure messages**
@@ -704,7 +704,7 @@ API key principals already carry `organizationId` + `projectId` from key verify 
 
 ## 22. Deep Dive — Transactional outbox on auth events
 
-Signup and revoke participate in the identity outbox (`identity.outbox_messages`) so Billing and Audit do not dual-write. Relay semantics: at-least-once; consumers idempotent on `event_id` / aggregate version (`JOBINN-P2-04`).
+Signup and revoke participate in the identity outbox (`identity.outbox_messages`) so Billing and Audit do not dual-write. Relay semantics: at-least-once; consumers idempotent on `event_id` / aggregate version (`JOBORC-P2-04`).
 
 Do not put email content or tokens in outbox payloads — only IDs and safe metadata.
 
@@ -723,18 +723,18 @@ Do not put email content or tokens in outbox payloads — only IDs and safe meta
 | `auth.oauth.enabled_providers` | Empty = stubs only |
 | `auth.cache.session_ttl_seconds` | Redis principal cache |
 
-All injectable via `@jobinn/config` (`JOBINN-P1-03`).
+All injectable via `@joborc/config` (`JOBORC-P1-03`).
 
 ---
 
-**End of JOBINN-P4-AUTH**
+**End of JOBORC-P4-AUTH**
 
 
 ---
 
 ## 24. Deep Dive — Rate limiting and abuse
 
-Auth routes are the highest-value target for credential stuffing and magic-link spam. Jobinn applies **layered** limits:
+Auth routes are the highest-value target for credential stuffing and magic-link spam. JobOrc applies **layered** limits:
 
 1. **Edge / gateway** (P2-05): IP budgets for `/v1/auth/*`.
 2. **Application**: per-email budgets independent of IP (shared NAT otherwise bypasses).
@@ -747,7 +747,7 @@ Auth routes are the highest-value target for credential stuffing and magic-link 
 | Single auth bucket | Simple | Magic-link spam blocks login | Reject |
 | Separate counters + shared IP ceiling | Precise | More config | **Select** |
 
-Counters live in Redis (ephemeral OK). Exhaustion returns `429 JOBINN-AUTH-RATE-LIMITED` with `Retry-After` and standard rate-limit headers (`JOBINN-P1-09`). Metrics: `auth_login_failures_total{reason}`, `auth_rate_limited_total`.
+Counters live in Redis (ephemeral OK). Exhaustion returns `429 JOBORC-AUTH-RATE-LIMITED` with `Retry-After` and standard rate-limit headers (`JOBORC-P1-09`). Metrics: `auth_login_failures_total{reason}`, `auth_rate_limited_total`.
 
 Never include the attempted password in metrics labels. Email may be hashed for cardinality control.
 
@@ -779,7 +779,7 @@ Magic-link redeem and verify-email token can share storage patterns but distinct
 
 ## 27. Deep Dive — Error taxonomy vs AuthZ
 
-Auth service owns **authentication** failures (`401 JOBINN-AUTH-*`). Authorization failures after a valid session (`403 JOBINN-AUTH-FORBIDDEN`) are emitted by the shared AuthzPolicyEngine used by Organizations and API Keys — Auth documents the Principal only. This prevents duplicate role matrices.
+Auth service owns **authentication** failures (`401 JOBORC-AUTH-*`). Authorization failures after a valid session (`403 JOBORC-AUTH-FORBIDDEN`) are emitted by the shared AuthzPolicyEngine used by Organizations and API Keys — Auth documents the Principal only. This prevents duplicate role matrices.
 
 When `/me` includes memberships, it **queries** Organizations ports; it does not authorize project-level permissions itself.
 
@@ -816,12 +816,12 @@ Ambiguous Bearer tokens that look like neither must fail closed `401`, not fall 
 
 | Concern | Doc |
 |---------|-----|
-| Control plane | `JOBINN-P2-02` |
-| Sessions DDL | `JOBINN-P3-03` §11.6 |
-| Tenancy | `JOBINN-P3-01`, **PC-07** |
-| RBAC skeleton | `JOBINN-P1-10` §11.3 |
-| API errors | `JOBINN-P1-09`, `JOBINN-P1-06` |
-| Logging redaction | `JOBINN-P1-07` |
+| Control plane | `JOBORC-P2-02` |
+| Sessions DDL | `JOBORC-P3-03` §11.6 |
+| Tenancy | `JOBORC-P3-01`, **PC-07** |
+| RBAC skeleton | `JOBORC-P1-10` §11.3 |
+| API errors | `JOBORC-P1-09`, `JOBORC-P1-06` |
+| Logging redaction | `JOBORC-P1-07` |
 | Organizations | `../organizations/` |
 | API keys | `../api-keys/` |
 

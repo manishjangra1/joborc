@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — SSRF Guard
+ * @joborc/domain-notifications — SSRF Guard
  * Blocks RFC1918, link-local, AWS metadata (169.254.169.254), and localhost
  */
 

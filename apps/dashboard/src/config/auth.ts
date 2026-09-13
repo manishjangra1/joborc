@@ -43,8 +43,8 @@ export interface AuthConfig {
 
 export const AUTH_CONFIG: AuthConfig = {
   brand: {
-    name: 'Jobinn',
-    tagline: 'Build background jobs. Jobinn runs the rest.',
+    name: 'JobOrc',
+    tagline: 'Build background jobs. JobOrc runs the rest.',
     homeUrl: '/',
   },
   socialProviders: [
@@ -66,7 +66,7 @@ export const AUTH_CONFIG: AuthConfig = {
   signup: {
     eyebrow: 'GET STARTED',
     title: 'Create your account',
-    subtitle: 'Start managing asynchronous work with Jobinn.',
+    subtitle: 'Start managing asynchronous work with JobOrc.',
     submitButton: 'Create account',
     submittingButton: 'Creating account…',
     successMessage: 'Account created. Redirecting…',

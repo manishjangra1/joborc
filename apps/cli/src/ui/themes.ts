@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Colors and UI Theme (Respects NO_COLOR / FORCE_COLOR)
+ * @joborc/cli — Colors and UI Theme (Respects NO_COLOR / FORCE_COLOR)
  */
 export function shouldUseColor(noColorFlag?: boolean): boolean {
   if (noColorFlag) return false;

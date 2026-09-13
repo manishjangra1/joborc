@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-QS-TEST` |
+| **Document ID** | `JOBORC-P4-QS-TEST` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / QA architect |
-| **Depends on** | [`README.md`](./README.md), companions, `JOBINN-P1-11` |
+| **Depends on** | [`README.md`](./README.md), companions, `JOBORC-P1-11` |
 | **Blocks** | CI quality gates for jobs packages |
 
 ---
@@ -130,12 +130,12 @@ N/A beyond fakes implementing ports from [`repositories.md`](./repositories.md).
 | Case | Expect |
 |------|--------|
 | Enqueue valid | 201 + body schema |
-| Missing Idempotency-Key | 400 `JOBINN-VALIDATION-IDEMPOTENCY_KEY` |
+| Missing Idempotency-Key | 400 `JOBORC-VALIDATION-IDEMPOTENCY_KEY` |
 | Replay same key/body | 201 + `Idempotency-Replayed: true` |
-| Same key different body | 409 `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Same key different body | 409 `JOBORC-CONFLICT-IDEMPOTENCY` |
 | Payload >256KiB | 413 |
 | Get other project job id | 404 (not 403 leakage) |
-| Cancel succeeded job | 409 `JOBINN-CONFLICT-STATE` |
+| Cancel succeeded job | 409 `JOBORC-CONFLICT-STATE` |
 | List cursor | stable forward page |
 
 ---
@@ -367,8 +367,8 @@ test complete stale fence:
 
 ### Appendix §1
 
-Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBINN-P2-12`). Local emphasis for this document: continuity item 4-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBORC-P2-12`). Local emphasis for this document: continuity item 4-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §2
 
-Testing strategy follows the pyramid in `JOBINN-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 4-2 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Testing strategy follows the pyramid in `JOBORC-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 4-2 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.

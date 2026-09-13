@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Config Precedence Unit Tests (ADR-P8-CFG)
+ * @joborc/cli — Config Precedence Unit Tests (ADR-P8-CFG)
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
     const config = await resolveConfig({
       flags: {},
       env: {},
-      cwd: '/tmp/nonexistent-jobinn-dir-' + Date.now(),
+      cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
     assert.equal(config.baseUrl, DEFAULT_BASE_URL);
@@ -23,12 +23,12 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
 
   it('flags override env and default baseUrl', async () => {
     const config = await resolveConfig({
-      flags: { baseUrl: 'https://flag.jobinn.dev' },
-      env: { JOBINN_BASE_URL: 'https://env.jobinn.dev' },
-      cwd: '/tmp/nonexistent-jobinn-dir-' + Date.now(),
+      flags: { baseUrl: 'https://flag.joborc.dev' },
+      env: { JOBORC_BASE_URL: 'https://env.joborc.dev' },
+      cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
-    assert.equal(config.baseUrl, 'https://flag.jobinn.dev');
+    assert.equal(config.baseUrl, 'https://flag.joborc.dev');
     assert.equal(config.sources.baseUrl, 'flag');
   });
 
@@ -36,10 +36,10 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
     const config = await resolveConfig({
       flags: {},
       env: {
-        JOBINN_PROJECT_ID: 'proj_env_123',
-        JOBINN_API_KEY: 'jk_env_secret123',
+        JOBORC_PROJECT_ID: 'proj_env_123',
+        JOBORC_API_KEY: 'jk_env_secret123',
       },
-      cwd: '/tmp/nonexistent-jobinn-dir-' + Date.now(),
+      cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
     assert.equal(config.projectId, 'proj_env_123');
@@ -55,10 +55,10 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
         apiKey: 'jk_flag_secret999',
       },
       env: {
-        JOBINN_PROJECT_ID: 'proj_env_123',
-        JOBINN_API_KEY: 'jk_env_secret123',
+        JOBORC_PROJECT_ID: 'proj_env_123',
+        JOBORC_API_KEY: 'jk_env_secret123',
       },
-      cwd: '/tmp/nonexistent-jobinn-dir-' + Date.now(),
+      cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
     assert.equal(config.projectId, 'proj_flag_999');
@@ -75,15 +75,15 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
         }
         return null;
       },
-      async set() {},
-      async delete() {},
+      async set() { },
+      async delete() { },
     };
 
     const config = await resolveConfig({
       flags: { profile: 'custom-profile' },
       env: {},
       credentialsStore: mockStore,
-      cwd: '/tmp/nonexistent-jobinn-dir-' + Date.now(),
+      cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
     assert.equal(config.profile, 'custom-profile');

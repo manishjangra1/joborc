@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
-import { JobinnValidationError } from '../../errors/types.js';
+import { createJobOrc } from '../../client.js';
+import { JobOrcValidationError } from '../../errors/types.js';
 
 describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
   const projectId = '018f3a74-9f88-7f91-88f1-5f0c5a2c4e11';
@@ -40,7 +40,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       });
     }) as typeof globalThis.fetch;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -74,7 +74,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
   });
 
   it('rejects mutually exclusive runAt and delaySeconds client-side', async () => {
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -91,7 +91,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
             delaySeconds: 10,
           }
         ),
-      (err) => err instanceof JobinnValidationError && err.code === 'JOBINN-VALIDATION-MUTUALLY_EXCLUSIVE_DELAY'
+      (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-VALIDATION-MUTUALLY_EXCLUSIVE_DELAY'
     );
   });
 
@@ -115,7 +115,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -142,7 +142,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -177,7 +177,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -203,7 +203,7 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',

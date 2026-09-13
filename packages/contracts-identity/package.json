@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/contracts-identity",
+  "name": "@joborc/contracts-identity",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/contracts-identity ok\"",
+    "lint": "echo \"lint @joborc/contracts-identity ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/contracts-identity ok\""
+    "test": "echo \"test @joborc/contracts-identity ok\""
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

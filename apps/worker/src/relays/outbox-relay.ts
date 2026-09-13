@@ -1,5 +1,5 @@
 /**
- * @jobinn/worker — Outbox Relay
+ * @joborc/worker — Outbox Relay
  * Strictly per /docs/04-backend/queue-service/events.md §25 and /docs/04-backend/queue-service/README.md §9.3
  */
 
@@ -9,15 +9,15 @@ import {
   JobReplayedEventData,
   JobCancelledEventData,
   QueuePausedEventData,
-} from '@jobinn/contracts-jobs';
-import { QueuePort } from '@jobinn/application-jobs';
-import { InMemoryOutboxWriter, StoredOutboxMessage } from '@jobinn/infra-jobs-postgres';
+} from '@joborc/contracts-jobs';
+import { QueuePort } from '@joborc/application-jobs';
+import { InMemoryOutboxWriter, StoredOutboxMessage } from '@joborc/infra-jobs-postgres';
 
 export class OutboxRelay {
   constructor(
     private outboxWriter: InMemoryOutboxWriter,
     private queuePort: QueuePort
-  ) {}
+  ) { }
 
   async processUnpublished(batchSize = 50): Promise<number> {
     const unpublished = this.outboxWriter.messages.filter((m) => m.publishedAt === null);

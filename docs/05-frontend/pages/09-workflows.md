@@ -1,10 +1,10 @@
-# JOBINN-P6-09 — Workflows & Workflow Details
+# JOBORC-P6-09 — Workflows & Workflow Details
 
 > **CUT — deferred.** No workflow-engine backend in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1` workflows exist.
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-09` |
+| **Document ID** | `JOBORC-P6-09` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |

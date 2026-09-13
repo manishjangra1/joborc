@@ -1,6 +1,6 @@
 ---
 name: Frontend Backend Alignment
-overview: Wire missing identity HTTP routes, prune nav/routes with no backend, standardize Ash & Lime UI (sharper radius, no glassmorphism, `@jobinn/ui` + tokens), then revamp and fully wire every remaining dashboard page to live `/v1` APIs with zero mock/fallback data—updating frontend docs to match.
+overview: Wire missing identity HTTP routes, prune nav/routes with no backend, standardize Ash & Lime UI (sharper radius, no glassmorphism, `@joborc/ui` + tokens), then revamp and fully wire every remaining dashboard page to live `/v1` APIs with zero mock/fallback data—updating frontend docs to match.
 todos:
   - id: phase-0-docs-tokens
     content: "Update frontend docs + radius/tokens: cut non-backend screens; border-first low-radius; ban glassmorphism"
@@ -9,7 +9,7 @@ todos:
     content: Wire members/invitations/sessions/change-password HTTP routes in v1-router + tests
     status: completed
   - id: phase-2-foundation
-    content: Expand @jobinn/ui, migrate dashboard primitives, TanStack Query, full api.ts, middleware auth, prune nav/stub routes
+    content: Expand @joborc/ui, migrate dashboard primitives, TanStack Query, full api.ts, middleware auth, prune nav/stub routes
     status: completed
   - id: phase-3-public-shell
     content: Revamp Landing, Auth (magic-link, no OAuth), select-workspace, AppShell
@@ -115,8 +115,8 @@ Match paths to [`docs/04-backend/organizations/api.md`](docs/04-backend/organiza
 **Packages / shared UI**
 
 - Expand [`packages/ui`](packages/ui) to the primitives pages need: `Button`, `Badge`, `Card`, `PageHeader`, `EmptyState`, `Skeleton`, `StatusBadge`, plus `Input`, `Table`, `Tabs`, `Select`/`Dropdown`, `Modal`/`Dialog`, `PageFrame` (Breadcrumb → Title → Description → Actions → Filters → Content), `MetricCard`.
-- Migrate `apps/dashboard` off local one-off skins in [`apps/dashboard/src/components/ui`](apps/dashboard/src/components/ui); re-export from `@jobinn/ui` or delete duplicates. Keep app-only pieces (Logo, ThemeToggle, NoOrganizationState) if they are product-specific.
-- Install/wire **TanStack Query** in dashboard (docs normative; currently missing). Feature hooks own fetching—never inside `@jobinn/ui`.
+- Migrate `apps/dashboard` off local one-off skins in [`apps/dashboard/src/components/ui`](apps/dashboard/src/components/ui); re-export from `@joborc/ui` or delete duplicates. Keep app-only pieces (Logo, ThemeToggle, NoOrganizationState) if they are product-specific.
+- Install/wire **TanStack Query** in dashboard (docs normative; currently missing). Feature hooks own fetching—never inside `@joborc/ui`.
 
 **API client** — expand [`apps/dashboard/src/lib/api.ts`](apps/dashboard/src/lib/api.ts) to cover every public dashboard endpoint (typed, no silent defaults inventing empty arrays as “success”):
 
@@ -143,7 +143,7 @@ Match paths to [`docs/04-backend/organizations/api.md`](docs/04-backend/organiza
 
 ## Phase 3 — Page-by-page revamp (build order)
 
-Each page: **delete hardcoded UI → compose PageFrame + `@jobinn/ui` → wire Query hooks → loading/empty/error → responsive shell**. No page advances until previous is API-honest.
+Each page: **delete hardcoded UI → compose PageFrame + `@joborc/ui` → wire Query hooks → loading/empty/error → responsive shell**. No page advances until previous is API-honest.
 
 | # | Route | Wire to | Key work |
 |---|-------|---------|----------|
@@ -185,7 +185,7 @@ Each page: **delete hardcoded UI → compose PageFrame + `@jobinn/ui` → wire Q
 - Implementing Search, Secrets, Workflow engine, Audit log backends.
 - Storage admin UI.
 - Real-time SSE if not already exposed (prefer poll via TanStack Query until SSE BFF exists; do not fake live streams).
-- Redesigning `@jobinn/cli` / SDK.
+- Redesigning `@joborc/cli` / SDK.
 
 ---
 
@@ -194,5 +194,5 @@ Each page: **delete hardcoded UI → compose PageFrame + `@jobinn/ui` → wire Q
 - Every **routed** public `/v1` dashboard-relevant feature has a page or clear section wired to it.
 - No dashboard route exists without a backend.
 - Zero mock/fallback data paths in `apps/dashboard`.
-- UI comes from `@jobinn/ui` + tokens; pages share PageFrame; radius/glass rules match updated docs.
+- UI comes from `@joborc/ui` + tokens; pages share PageFrame; radius/glass rules match updated docs.
 - Members, invitations, sessions, change-password work end-to-end after route wiring.

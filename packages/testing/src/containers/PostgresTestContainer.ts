@@ -29,7 +29,7 @@ export class PostgresTestContainer {
   public static getConnectionConfig(options: PostgresContainerOptions = {}): PostgresConnectionConfig {
     const host = process.env.TEST_POSTGRES_HOST || '127.0.0.1';
     const port = parseInt(process.env.TEST_POSTGRES_PORT || String(options.port || 5432), 10);
-    const database = process.env.TEST_POSTGRES_DB || options.database || 'jobinn_test';
+    const database = process.env.TEST_POSTGRES_DB || options.database || 'joborc_test';
     const user = process.env.TEST_POSTGRES_USER || options.username || 'postgres';
     const password = process.env.TEST_POSTGRES_PASSWORD || options.password || 'postgres';
     const connectionString = process.env.DATABASE_URL || `postgres://${user}:${password}@${host}:${port}/${database}`;

@@ -14,7 +14,7 @@ import { MetricsController } from '../control/metrics/metrics.controller.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
-import { Principal } from '@jobinn/contracts-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 export interface HttpRequest {
   method: string;
@@ -50,7 +50,7 @@ export class V1Router {
     public readonly billingController?: BillingController,
     public readonly notificationsController?: NotificationsController,
     public readonly metricsController?: MetricsController
-  ) {}
+  ) { }
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
     const authHeader = (req.headers['authorization'] as string) || '';
@@ -67,8 +67,8 @@ export class V1Router {
     }
 
     // 3. Try cookie session
-    if (cookieHeader.includes('jobinn_session=')) {
-      const match = cookieHeader.match(/jobinn_session=([^;]+)/);
+    if (cookieHeader.includes('joborc_session=')) {
+      const match = cookieHeader.match(/joborc_session=([^;]+)/);
       if (match && match[1]) {
         return this.sessionAuth.authenticate(match[1]);
       }
@@ -97,7 +97,7 @@ export class V1Router {
           headers: {
             'Content-Type': 'application/json',
             ...(res.sessionToken
-              ? { 'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax` }
+              ? { 'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax` }
               : {}),
           },
           body: res,
@@ -110,7 +110,7 @@ export class V1Router {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
           },
           body: res,
         };
@@ -131,7 +131,7 @@ export class V1Router {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
           },
           body: res,
         };
@@ -146,7 +146,7 @@ export class V1Router {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `jobinn_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
           },
           body: res,
         };
@@ -257,14 +257,14 @@ export class V1Router {
       const principal = await this.resolvePrincipal(req);
       if (!principal) {
         const err = new Error('Authentication credentials required');
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
         throw err;
       }
 
       if (path === '/v1/auth/me' && req.method === 'GET') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');
-          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
         const res = await this.authController.me(principal.userId);
@@ -278,7 +278,7 @@ export class V1Router {
       if (path === '/v1/auth/sessions' && req.method === 'GET') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');
-          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
         const res = await this.authController.listSessions(principal.userId);
@@ -292,7 +292,7 @@ export class V1Router {
       if (path === '/v1/auth/sessions/revoke-all' && req.method === 'POST') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');
-          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
         const count = await this.authController.revokeAllSessions(principal.userId);
@@ -307,7 +307,7 @@ export class V1Router {
       if (sessionRevokeMatch && req.method === 'POST') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');
-          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
         await this.authController.revokeSession(sessionRevokeMatch[1]!, principal.userId);
@@ -317,7 +317,7 @@ export class V1Router {
       if (path === '/v1/auth/password/change' && req.method === 'POST') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');
-          (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
         const body = req.body as { currentPassword?: string; current_password?: string; newPassword?: string; new_password?: string };
@@ -620,11 +620,11 @@ export class V1Router {
             status: 400,
             headers: { 'Content-Type': 'application/problem+json' },
             body: {
-              type: 'https://jobinn.dev/errors/validation-error',
+              type: 'https://joborc.dev/errors/validation-error',
               title: 'Validation Error',
               status: 400,
               detail: 'x-organization-id is required for /v1/projects/{projectId}/api-keys (or use /v1/organizations/{orgId}/projects/.../api-keys)',
-              code: 'JOBINN-VALIDATION-ORGANIZATION_ID',
+              code: 'JOBORC-VALIDATION-ORGANIZATION_ID',
               instance: path,
             },
           };

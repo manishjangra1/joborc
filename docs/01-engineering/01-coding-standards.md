@@ -1,20 +1,20 @@
-# Coding Standards — Jobinn
+# Coding Standards — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-01` |
+| **Document ID** | `JOBORC-P1-01` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft complete |
 | **Owner** | Principal Software Architect / Staff Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), Phase 0 (`JOBINN-P0-*`), especially **PC-01** |
+| **Depends on** | [`00-index.md`](./00-index.md), Phase 0 (`JOBORC-P0-*`), especially **PC-01** |
 | **Blocks** | All implementation; informs Phase 2–12 |
 
 ---
 
 ## 1. Purpose
 
-This document defines **how Jobinn code is written** so that every service, worker, SDK, CLI, and dashboard module shares one quality bar comparable to Stripe, Vercel, Supabase, and GitHub.
+This document defines **how JobOrc code is written** so that every service, worker, SDK, CLI, and dashboard module shares one quality bar comparable to Stripe, Vercel, Supabase, and GitHub.
 
 It exists to protect:
 
@@ -181,7 +181,7 @@ sequenceDiagram
   CI->>CI: Prettier check + ESLint + typecheck
   CI->>Rev: Green checks required
   Rev->>Rev: Complexity, DI, no business logic in adapters
-  Rev-->>Dev: Request changes citing JOBINN-P1-01
+  Rev-->>Dev: Request changes citing JOBORC-P1-01
 ```
 
 ---
@@ -473,7 +473,7 @@ See `05-dependency-rules.md` for enforcement.
 | Do | Don't |
 |----|-------|
 | Explain invariants, race edges, security | Restate code |
-| Link to `JOBINN-P*` / ADR / RFC | TODO without owner + date |
+| Link to `JOBORC-P*` / ADR / RFC | TODO without owner + date |
 | Document public SDK with examples aligned to PC-01 | Copy-paste outdated metaphors (`pushToQueue` as primary) |
 | Prefer self-explanatory names | Clever one-letter names in prod |
 
@@ -493,7 +493,7 @@ See `05-dependency-rules.md` for enforcement.
 | Global mutable singletons for domain services | Hidden coupling | DI |
 | `// @ts-ignore` without issue | Rot | Fix types or isolate |
 | Premature `any`-typed event buses | Undebuggable | Typed events |
-| SDK throwing raw infra errors | Breaks DX trust | Mapped Jobinn errors (Wave B) |
+| SDK throwing raw infra errors | Breaks DX trust | Mapped JobOrc errors (Wave B) |
 | Feature flags inline string soup | Drift | Central flag port + naming (`02`) |
 
 ---
@@ -666,7 +666,7 @@ Every PR that adds domain invariant must add/adjust unit tests.
 
 ## 33. Change Control
 
-RFC required to: switch formatter family; relax hard complexity; allow framework types in domain; change nullability policy. Typo fixes: normal PR citing `JOBINN-P1-01`.
+RFC required to: switch formatter family; relax hard complexity; allow framework types in domain; change nullability policy. Typo fixes: normal PR citing `JOBORC-P1-01`.
 
 
 ---
@@ -682,7 +682,7 @@ RFC required to: switch formatter family; relax hard complexity; allow framework
 | `useUnknownInCatchVariables` | true | |
 | `verbatimModuleSyntax` | true (ESM) | Align package type module |
 
-Per-package `tsconfig` extends `@jobinn/config/tsconfig.base.json`.
+Per-package `tsconfig` extends `@joborc/config/tsconfig.base.json`.
 
 ---
 
@@ -731,7 +731,7 @@ export type AppConfig = Readonly<z.infer<typeof ConfigSchema>>;
 
 ## 38. Public Error Surface Discipline (preview)
 
-SDK and HTTP must not leak `ECONNRESET` strings to developers as primary UX. Map to stable Jobinn error codes in Wave B; coding rule now: **catch at adapter boundary**.
+SDK and HTTP must not leak `ECONNRESET` strings to developers as primary UX. Map to stable JobOrc error codes in Wave B; coding rule now: **catch at adapter boundary**.
 
 ---
 

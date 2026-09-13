@@ -1,9 +1,9 @@
 /**
- * @jobinn/infra-jobs-redis — Redis Worker Presence Repository
- * Keys: jobinn:presence:{orgId}:{projectId}:{workerId} (JSON + TTL)
- * Index: jobinn:presence:index:{orgId}:{projectId} (SET of workerIds)
+ * @joborc/infra-jobs-redis — Redis Worker Presence Repository
+ * Keys: joborc:presence:{orgId}:{projectId}:{workerId} (JSON + TTL)
+ * Index: joborc:presence:index:{orgId}:{projectId} (SET of workerIds)
  */
-import { WorkerPresence } from '@jobinn/domain-workers';
+import { WorkerPresence } from '@joborc/domain-workers';
 import { createClient, type RedisClientType } from 'redis';
 
 interface StoredPresence {
@@ -19,11 +19,11 @@ interface StoredPresence {
 }
 
 function presenceKey(organizationId: string, projectId: string, workerId: string): string {
-  return `jobinn:presence:${organizationId}:${projectId}:${workerId}`;
+  return `joborc:presence:${organizationId}:${projectId}:${workerId}`;
 }
 
 function indexKey(organizationId: string, projectId: string): string {
-  return `jobinn:presence:index:${organizationId}:${projectId}`;
+  return `joborc:presence:index:${organizationId}:${projectId}`;
 }
 
 function serialize(presence: WorkerPresence): string {
@@ -59,7 +59,7 @@ function deserialize(raw: string): WorkerPresence {
 export class RedisWorkerPresenceRepository {
   private client: RedisClientType | null = null;
 
-  constructor(private readonly redisUrl: string) {}
+  constructor(private readonly redisUrl: string) { }
 
   async connect(): Promise<void> {
     if (this.client?.isOpen) return;

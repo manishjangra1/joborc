@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-schedules — Fire Bucket & Idempotency Key
+ * @joborc/domain-schedules — Fire Bucket & Idempotency Key
  * Strictly per /docs/04-backend/scheduler/README.md §5.4 and /docs/03-database/05-schedules-workflows-schema.md §10.3
  */
 

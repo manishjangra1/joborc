@@ -1,13 +1,13 @@
-# Control Plane Architecture — Jobinn
+# Control Plane Architecture — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-02` |
+| **Document ID** | `JOBORC-P2-02` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft complete — awaiting architecture review greens |
 | **Owner** | Principal Software Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), Phase 0 **PC-01, PC-03, PC-07**, Phase 1 Identity/Billing contexts (`JOBINN-P1-04`), API/Security standards |
+| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), Phase 0 **PC-01, PC-03, PC-07**, Phase 1 Identity/Billing contexts (`JOBORC-P1-04`), API/Security standards |
 | **Blocks** | Data plane entitlement ports; Phase 3 identity/billing stores; Phase 4 control routes |
 | **Quality bar** | Stripe customer/billing clarity · GitHub org/RBAC · Supabase auth modularity · Vercel project model |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **control plane**: authentication and authorization, organizations and projects, API keys, billing entitlements, project configuration, feature flags, RBAC skeleton, and dashboard BFF needs.
+This document specifies JobOrc’s **control plane**: authentication and authorization, organizations and projects, API keys, billing entitlements, project configuration, feature flags, RBAC skeleton, and dashboard BFF needs.
 
-The control plane answers **who** may act and **under what commercial/config constraints**. It does **not** own job lease algorithms or queue hot paths (data plane). It configures the data plane **without sharing mutable database tables across bounded contexts**, using **ports and integration events** (`JOBINN-P1-04` AR-R04).
+The control plane answers **who** may act and **under what commercial/config constraints**. It does **not** own job lease algorithms or queue hot paths (data plane). It configures the data plane **without sharing mutable database tables across bounded contexts**, using **ports and integration events** (`JOBORC-P1-04` AR-R04).
 
 North-star remaining: developers trust `await jobs.enqueue(...)` (PC-01) because keys, quotas, and project scoping are correct and fail-closed (PC-07).
 
@@ -88,7 +88,7 @@ North-star remaining: developers trust `await jobs.enqueue(...)` (PC-01) because
 | CP-NFR02 | Key verify p99 | Low tens of ms with cache |
 | CP-NFR03 | Secrets | Hashed keys at rest; KMS for signing secrets |
 | CP-NFR04 | Auditability | Security-relevant actions logged (redacted) |
-| CP-NFR05 | Fail-closed | Invalid/missing auth → 401/403 `JOBINN-*` |
+| CP-NFR05 | Fail-closed | Invalid/missing auth → 401/403 `JOBORC-*` |
 
 ---
 
@@ -246,7 +246,7 @@ flowchart LR
   Cache -->|hit| Dec[Allow/Deny]
   Cache -->|miss| BillRead[Billing read model]
   BillRead --> Dec
-  Dec -->|deny| Err[JOBINN-BILLING-QUOTA]
+  Dec -->|deny| Err[JOBORC-BILLING-QUOTA]
   Dec -->|allow| Cont[Continue enqueue]
 ```
 
@@ -368,7 +368,7 @@ Phase 3 must preserve **no Jobs FK into Billing**. Shared Postgres instance OK i
 
 ```ts
 interface AuthenticateApiKey {
-  authenticate(bearerToken: string): Promise<Principal>; // throws JOBINN-AUTH-*
+  authenticate(bearerToken: string): Promise<Principal>; // throws JOBORC-AUTH-*
 }
 
 interface EntitlementPort {
@@ -409,7 +409,7 @@ interface ApiKeyCommands {
 | `/v1/billing/*` customer portal session | session Owner | thin MVP |
 | `/internal/webhooks/stripe` | POST | signature (not public SDK) |
 
-Standards: OpenAPI SoT, Problem+JSON, `X-Request-Id`, cursor pagination on lists (`JOBINN-P1-09`).
+Standards: OpenAPI SoT, Problem+JSON, `X-Request-Id`, cursor pagination on lists (`JOBORC-P1-09`).
 
 **Dashboard BFF decision**
 
@@ -427,14 +427,14 @@ Optional BFF later for “home overview” aggregations; must still use applicat
 
 | Event | Payload (minimal) | Consumers |
 |-------|-------------------|-----------|
-| `jobinn.identity.organization.created.v1` | orgId | Billing customer ensure |
-| `jobinn.identity.project.created.v1` | orgId, projectId | Default queue seed (data) |
-| `jobinn.identity.api_key.created.v1` | keyId, projectId (no secret) | Audit |
-| `jobinn.identity.api_key.revoked.v1` | keyId, keyHashPrefix | Auth cache |
-| `jobinn.billing.entitlements.changed.v1` | orgId, version, limits | Data entitlement cache |
-| `jobinn.flags.flag.updated.v1` | flag, scope | Flag cache |
+| `joborc.identity.organization.created.v1` | orgId | Billing customer ensure |
+| `joborc.identity.project.created.v1` | orgId, projectId | Default queue seed (data) |
+| `joborc.identity.api_key.created.v1` | keyId, projectId (no secret) | Audit |
+| `joborc.identity.api_key.revoked.v1` | keyId, keyHashPrefix | Auth cache |
+| `joborc.billing.entitlements.changed.v1` | orgId, version, limits | Data entitlement cache |
+| `joborc.flags.flag.updated.v1` | flag, scope | Flag cache |
 
-Outbox mandatory for revoke and entitlements (`JOBINN-P1-04`).
+Outbox mandatory for revoke and entitlements (`JOBORC-P1-04`).
 
 ---
 
@@ -473,7 +473,7 @@ Control plane must not become enqueue bottleneck: cache hit path stays in memory
 |------|----------|
 | Create key → plaintext once → list hides secret | Pass |
 | Revoke → immediate or near-immediate 401 | Pass |
-| Member cannot revoke Owner-only billing | 403 `JOBINN-AUTH-FORBIDDEN` |
+| Member cannot revoke Owner-only billing | 403 `JOBORC-AUTH-FORBIDDEN` |
 | Entitlement deny blocks enqueue | Data plane returns billing error code |
 | Stripe replayed webhook | Idempotent apply |
 | Cross-org project access | 404/403 fail-closed |
@@ -550,7 +550,7 @@ Flags are control-plane owned. Data plane asks `isEnabled('payload_v2', ctx)`. F
 
 ### 21.2 Project configuration snapshotting
 
-When enqueue runs, retry policy defaults are **snapshotted** onto the Job aggregate (per `JOBINN-P1-04` invariants). Later project config edits do not rewrite in-flight jobs. Control plane owns the defaults; data plane owns the snapshot.
+When enqueue runs, retry policy defaults are **snapshotted** onto the Job aggregate (per `JOBORC-P1-04` invariants). Later project config edits do not rewrite in-flight jobs. Control plane owns the defaults; data plane owns the snapshot.
 
 ### 21.3 RBAC evolution
 
@@ -605,7 +605,7 @@ Growth may add `Environment`. Architecture reserves `projectId` as today’s sco
 | `entitlement.cache.stale_age` | gauge | too high |
 | `outbox.control.lag` | gauge | revoke lag |
 
-OTel attributes allowlist must exclude raw keys (`JOBINN-P1-07`).
+OTel attributes allowlist must exclude raw keys (`JOBORC-P1-07`).
 
 ---
 
@@ -669,7 +669,7 @@ This keeps Phase 6 frontend from becoming an accidental monolith DB client.
 
 ## 26. Mapping to Monorepo ESLint Boundaries
 
-Per `JOBINN-P1-05`:
+Per `JOBORC-P1-05`:
 
 | From | May import | Must not import |
 |------|------------|-----------------|
@@ -703,4 +703,4 @@ Control plane purity is enforced mechanically, not by convention alone.
 - [x] OTel control signals listed
 - [x] BFF non-goals acknowledged by frontend lead
 
-**End of JOBINN-P2-02**
+**End of JOBORC-P2-02**

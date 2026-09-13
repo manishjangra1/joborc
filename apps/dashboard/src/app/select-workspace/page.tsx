@@ -132,7 +132,7 @@ export default function SelectWorkspacePage() {
             <button
               type="button"
               onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
+              className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
               aria-expanded={userDropdownOpen}
               aria-label="User account menu"
             >
@@ -153,14 +153,13 @@ export default function SelectWorkspacePage() {
                 ) : null}
               </div>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${
-                  userDropdownOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${userDropdownOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-2 shadow-lg">
                 <div className="border-b border-border px-2 py-1.5 pb-2">
                   <p className="text-xs font-semibold text-fg">{displayName}</p>
                   <p className="truncate font-mono text-[11px] text-fg-muted">
@@ -172,7 +171,7 @@ export default function SelectWorkspacePage() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-[var(--jobinn-radius-sm)] px-2.5 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
+                    className="flex w-full items-center gap-2 rounded-[var(--joborc-radius-sm)] px-2.5 py-1.5 text-left text-xs text-danger transition-colors hover:bg-danger/10"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Sign out</span>
@@ -230,17 +229,17 @@ export default function SelectWorkspacePage() {
               {[0, 1].map((i) => (
                 <div key={i} className="space-y-3.5">
                   <div className="flex items-center gap-3 border-b border-border/40 pb-2.5">
-                    <Skeleton className="h-7 w-7 rounded-[var(--jobinn-radius-sm)]" />
+                    <Skeleton className="h-7 w-7 rounded-[var(--joborc-radius-sm)]" />
                     <Skeleton className="h-4 w-48" />
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {[0, 1, 2].map((j) => (
                       <div
                         key={j}
-                        className="flex min-h-[130px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4"
+                        className="flex min-h-[130px] flex-col justify-between rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-4"
                       >
                         <div className="space-y-3">
-                          <Skeleton className="h-8 w-8 rounded-[var(--jobinn-radius-sm)]" />
+                          <Skeleton className="h-8 w-8 rounded-[var(--joborc-radius-sm)]" />
                           <div className="space-y-1.5">
                             <Skeleton className="h-4 w-32" />
                             <Skeleton className="h-3 w-24" />
@@ -259,7 +258,7 @@ export default function SelectWorkspacePage() {
 
           {/* Error State */}
           {!initialLoading && error ? (
-            <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-surface p-6 shadow-sm">
+            <div className="rounded-[var(--joborc-radius-sm)] border border-danger/30 bg-surface p-6 shadow-sm">
               <div className="space-y-3">
                 <p className="text-sm font-medium text-danger">{error}</p>
                 <Button variant="outline" size="sm" onClick={() => fetchWorkspaces(true)}>
@@ -297,7 +296,7 @@ export default function SelectWorkspacePage() {
                   >
                     {/* Organization Header */}
                     <div className="flex items-center gap-3 border-b border-border/40 pb-2.5 min-w-0">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-secondary">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface text-fg-secondary">
                         <Building2 className="h-3.5 w-3.5" />
                       </div>
                       <div className="min-w-0 flex items-center gap-2 flex-wrap">
@@ -330,11 +329,11 @@ export default function SelectWorkspacePage() {
                           key={project.id}
                           type="button"
                           onClick={() => handleSelectWorkspace(org.id, project.id)}
-                          className="group flex min-h-[136px] flex-col justify-between rounded-[var(--jobinn-radius-sm)] border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-border-strong hover:bg-surface-elevated hover:shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
+                          className="group flex min-h-[136px] flex-col justify-between rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-border-strong hover:bg-surface-elevated hover:shadow-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
                           aria-label={`Open project ${project.name}`}
                         >
                           <div className="space-y-2.5">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg-muted group-hover:text-fg group-hover:border-border-strong transition-colors">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg-muted group-hover:text-fg group-hover:border-border-strong transition-colors">
                               <FolderGit2 className="h-4 w-4" />
                             </div>
                             <div>
@@ -358,7 +357,7 @@ export default function SelectWorkspacePage() {
                       <button
                         type="button"
                         onClick={() => setCreateProjectOrgId(org.id)}
-                        className="group flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-dashed border-border bg-surface/40 p-4 text-xs text-fg-muted transition-all hover:border-border-strong hover:bg-surface-elevated/40 hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
+                        className="group flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[var(--joborc-radius-sm)] border border-dashed border-border bg-surface/40 p-4 text-xs text-fg-muted transition-all hover:border-border-strong hover:bg-surface-elevated/40 hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
                         aria-label={`Create new project in ${org.name}`}
                       >
                         <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-fg-muted group-hover:border-fg/30 group-hover:text-fg transition-colors">

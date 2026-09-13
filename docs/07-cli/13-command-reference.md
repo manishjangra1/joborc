@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-13` |
+| **Document ID** | `JOBORC-P8-13` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
+| **Binary** | `jobs` (alias `joborc`) |
 | **Depends on** | All `07-cli` docs; [`02-exit-codes.md`](./02-exit-codes.md) normative for exits |
 | **Rule** | **Documentation only.** One-page operator map — detail lives in per-command docs. |
 
@@ -65,7 +65,7 @@ mindmap
     meta
 ```
 
-Thin client → `@jobinn/sdk` / OpenAPI `/v1` — [P2-11](../02-architecture/11-cli-boundary.md).
+Thin client → `@joborc/sdk` / OpenAPI `/v1` — [P2-11](../02-architecture/11-cli-boundary.md).
 
 ---
 
@@ -129,16 +129,16 @@ Global printer + `mapExitCode` — [`02-exit-codes.md`](./02-exit-codes.md), [`1
 | `--json` | Machine stdout |
 | `--quiet` / `-q` | Minimal |
 | `--yes` / `-y` | Skip confirm |
-| `--project` / `JOBINN_PROJECT_ID` | Project |
-| `--org` / `JOBINN_ORG_ID` | Org |
-| `--profile` / `JOBINN_PROFILE` | Creds profile |
-| `--api-key` / `JOBINN_API_KEY` | Prefer env |
-| `--base-url` / `JOBINN_BASE_URL` | API host |
+| `--project` / `JOBORC_PROJECT_ID` | Project |
+| `--org` / `JOBORC_ORG_ID` | Org |
+| `--profile` / `JOBORC_PROFILE` | Creds profile |
+| `--api-key` / `JOBORC_API_KEY` | Prefer env |
+| `--base-url` / `JOBORC_BASE_URL` | API host |
 | `--no-color` / `NO_COLOR` | No ANSI |
 | `--cursor` / `--limit` | Pagination |
 | `CI=true` | Non-interactive |
 
-Config precedence: flags > env > `.jobinn/config.json` > `~/.config/jobinn/` > defaults.
+Config precedence: flags > env > `.joborc/config.json` > `~/.config/joborc/` > defaults.
 
 ---
 
@@ -197,7 +197,7 @@ Auth/config/dev → jobs/keys → queues/workers/logs → schedule (FF) → depl
 | **12** | timeout | Command deadline |
 | **15** | deferred | Feature N/A (deploy MVP; schedules FF) |
 
-Normative: [`02-exit-codes.md`](./02-exit-codes.md). Changing integers = semver-major for `@jobinn/cli`.
+Normative: [`02-exit-codes.md`](./02-exit-codes.md). Changing integers = semver-major for `@joborc/cli`.
 
 ---
 
@@ -294,7 +294,7 @@ Not a command — global printer, CI recipes, test pyramid.
 
 ```bash
 export NO_COLOR=1 CI=true
-export JOBINN_API_KEY=… JOBINN_PROJECT_ID=…
+export JOBORC_API_KEY=… JOBORC_PROJECT_ID=…
 jobs jobs enqueue smoke.ping --payload '{}' --idempotency-key "$RUN" --json
 jobs jobs list --status failed --json
 jobs queues list --json
@@ -353,7 +353,7 @@ jobs jobs enqueue email.send --payload '{"to":"a@b.co"}'
 |------|----------|
 | Cheat sheet depth | Inventory + exits; details in child docs |
 | Exit SoT | P8-02 |
-| Alias binary | `jobinn` ≡ `jobs` |
+| Alias binary | `joborc` ≡ `jobs` |
 
 ---
 
@@ -367,10 +367,10 @@ New operators: auth → orgs use → keys create → enqueue → logs → worker
 
 | Item | Value |
 |------|-------|
-| npm | `@jobinn/cli` |
+| npm | `@joborc/cli` |
 | bin | `jobs` |
-| alias | `jobinn` |
-| SDK peer | `@jobinn/sdk` |
+| alias | `joborc` |
+| SDK peer | `@joborc/sdk` |
 
 ---
 
@@ -386,7 +386,7 @@ Always capture `requestId` from errors when filing tickets.
 jobs [--json] [--quiet] [--yes] [--no-color] [--project ID] [--profile NAME] <command> ...
 ```
 
-**End of JOBINN-P8-13**
+**End of JOBORC-P8-13**
 
 ---
 
@@ -446,9 +446,9 @@ Success means a new hire can enqueue a smoke job in CI within fifteen minutes us
 
 ## 36. Security one-pagers
 
-1. Prefer env `JOBINN_API_KEY` over flags.  
+1. Prefer env `JOBORC_API_KEY` over flags.  
 2. `jobs keys create` secrets are show-once — store in vault immediately.  
-3. Do not commit `.jobinn` credentials.  
+3. Do not commit `.joborc` credentials.  
 4. Log bodies may contain customer secrets — scrub CI artifacts.  
 
 ---
@@ -496,7 +496,7 @@ jobs logs "$(jobs jobs list --limit 1 --json | jq -r .data[0].id)"
 ## 41. Makefile fragment
 
 ```make
-jobinn-smoke:
+joborc-smoke:
 	NO_COLOR=1 jobs jobs enqueue make.smoke --payload '{}' --idempotency-key make-$$$$ --json
 ```
 
@@ -549,82 +549,82 @@ Phase 12 prompts must generate routers that match this inventory exactly; unknow
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
 
 ---
 
 ## Additional reference notes
 
-The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `jobinn` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.
+The cheat sheet is intentionally dense. Prefer linking out rather than inlining full flag tables. When adding a command, update §§21, 33–35, and the mindmap in the same edit. Keep bash examples POSIX-friendly and always demonstrate `--json` for CI-critical paths. Alias `joborc` must parse identically to `jobs` for every row in the inventory — tested via golden argv fixtures.

@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-00` |
+| **Document ID** | `JOBORC-P11-00` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect |
 | **Last updated** | 2026-09-09 |
-| **Product source of truth** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`) — **do not redefine buyer requirements; deepen engineering** |
-| **Depends on** | P0 enterprise scope; [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) RBAC skeleton; [`JOBINN-P3-03`](../03-database/03-identity-organizations-schema.md) identity stubs; [`JOBINN-P3-08`](../03-database/08-audit-events-schema.md) audit schema; [`JOBINN-P4-AUTH`](../04-backend/auth/README.md) / [`JOBINN-P4-ORGS`](../04-backend/organizations/README.md); [`JOBINN-P10-09`](../09-testing/09-security-testing.md) security testing |
+| **Product source of truth** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`) — **do not redefine buyer requirements; deepen engineering** |
+| **Depends on** | P0 enterprise scope; [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) RBAC skeleton; [`JOBORC-P3-03`](../03-database/03-identity-organizations-schema.md) identity stubs; [`JOBORC-P3-08`](../03-database/08-audit-events-schema.md) audit schema; [`JOBORC-P4-AUTH`](../04-backend/auth/README.md) / [`JOBORC-P4-ORGS`](../04-backend/organizations/README.md); [`JOBORC-P10-09`](../09-testing/09-security-testing.md) security testing |
 | **Blocks** | Phase 12 enterprise implementation prompts; procurement packet depth; marketing claims gated by DoD |
 | **Related** | [`../10-security/`](../10-security/) · [`../05-frontend/pages/16-audit.md`](../05-frontend/pages/16-audit.md) · [`README.md`](./README.md) |
 | **Invariant** | **PC-01** — enterprise must not make `await jobs.enqueue(...)` harder |
@@ -88,7 +88,7 @@ Follow-on specs exist for residency, private/dedicated, and BYOK. **Delivery ord
 
 ### 3.3 Out of scope (explicit — cite P0 §3.2)
 
-- Jobinn as customer IAM replacement.
+- JobOrc as customer IAM replacement.
 - On-prem air-gapped appliance.
 - Custom SSO beyond SAML/OIDC.
 - Customer-written authorization plugins in control plane.
@@ -298,7 +298,7 @@ Every SSO config change, SCIM mutation, role bind, key revoke, audit export, and
 sequenceDiagram
   participant SE as Solutions Eng
   participant Cust as Customer IT
-  participant J as Jobinn
+  participant J as JobOrc
   participant IdP as Customer IdP
 
   SE->>Cust: Security packet v1 (06)
@@ -379,7 +379,7 @@ Enterprise admin APIs are **session-authenticated**, org-scoped, entitlement-gat
 | `/v1/organizations/{id}/roles` | Session + RBAC admin | `03` |
 | `/v1/organizations/{id}/audit-logs` | Session + `audit:read` | `04` |
 
-Error model: Problem+JSON (`JOBINN-P1-06`); entitlement miss → clear upgrade / forbidden codes without leaking sibling-tenant existence (PC-07).
+Error model: Problem+JSON (`JOBORC-P1-06`); entitlement miss → clear upgrade / forbidden codes without leaking sibling-tenant existence (PC-07).
 
 ---
 
@@ -387,12 +387,12 @@ Error model: Problem+JSON (`JOBINN-P1-06`); entitlement miss → clear upgrade /
 
 | event_type | Emitter | Consumer |
 |------------|---------|----------|
-| `jobinn.identity.sso.config_updated.v1` | SSO | Audit, metrics |
-| `jobinn.identity.sso.login.success.v1` | SSO | Audit |
-| `jobinn.identity.scim.user.deactivated.v1` | SCIM | Session revoke, audit |
-| `jobinn.identity.membership.role_changed.v1` | RBAC/Orgs | Audit |
-| `jobinn.audit.export.completed.v1` | Audit | Notify admin |
-| `jobinn.audit.sink.delivered.v1` | Audit sink | Ops metrics |
+| `joborc.identity.sso.config_updated.v1` | SSO | Audit, metrics |
+| `joborc.identity.sso.login.success.v1` | SSO | Audit |
+| `joborc.identity.scim.user.deactivated.v1` | SCIM | Session revoke, audit |
+| `joborc.identity.membership.role_changed.v1` | RBAC/Orgs | Audit |
+| `joborc.audit.export.completed.v1` | Audit | Notify admin |
+| `joborc.audit.sink.delivered.v1` | Audit sink | Ops metrics |
 
 Naming follows Phase 1 conventions; payloads never include secrets or full job bodies (ENT-AUD OUT).
 
@@ -441,7 +441,7 @@ Cite P0 §9 — enterprise features must not degrade core enqueue NFRs:
 | Compliance evidence sampling | `05` | Process, not unit tests |
 | SLA / support runbook drills | `06` | Ops |
 
-**SSO GA DoD (P0 §10):** Three customer IdPs in production for 30 days with &lt; 1% login failure attributable to Jobinn.
+**SSO GA DoD (P0 §10):** Three customer IdPs in production for 30 days with &lt; 1% login failure attributable to JobOrc.
 
 ---
 

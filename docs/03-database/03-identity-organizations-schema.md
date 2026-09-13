@@ -1,13 +1,13 @@
-# Identity & Organizations Schema — Jobinn
+# Identity & Organizations Schema — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-03` |
+| **Document ID** | `JOBORC-P3-03` |
 | **Phase** | 3 — Database Design |
 | **Status** | Draft complete — awaiting data architecture review greens |
 | **Owner** | Principal Data Architect / Identity lead |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-data-architecture-tenancy.md`](./01-data-architecture-tenancy.md), [`02-core-er-diagrams.md`](./02-core-er-diagrams.md), `JOBINN-P2-02` control plane, `JOBINN-P1-02` naming, PC-03, PC-07 |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-data-architecture-tenancy.md`](./01-data-architecture-tenancy.md), [`02-core-er-diagrams.md`](./02-core-er-diagrams.md), `JOBORC-P2-02` control plane, `JOBORC-P1-02` naming, PC-03, PC-07 |
 | **Blocks** | Phase 4 identity repositories; API key auth adapters; dashboard session store |
 | **Quality bar** | Stripe customer/org model · GitHub org membership · Supabase auth table clarity |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document is the **normative physical schema** for Jobinn’s control-plane identity domain: organizations, users, memberships, projects, sessions, invitations, and API keys (hashed). It also records **OAuth / SSO enterprise stubs** so Phase 11 does not rewrite tenancy roots.
+This document is the **normative physical schema** for JobOrc’s control-plane identity domain: organizations, users, memberships, projects, sessions, invitations, and API keys (hashed). It also records **OAuth / SSO enterprise stubs** so Phase 11 does not rewrite tenancy roots.
 
-Identity exists to make `await jobs.enqueue(...)` trustworthy: every enqueue is bound to a **project-scoped API key** under an **organization** with memberships that govern dashboard RBAC (**PC-01**, **PC-07**, `JOBINN-P2-02`).
+Identity exists to make `await jobs.enqueue(...)` trustworthy: every enqueue is bound to a **project-scoped API key** under an **organization** with memberships that govern dashboard RBAC (**PC-01**, **PC-07**, `JOBORC-P2-02`).
 
 **Documentation only.** `CREATE TABLE` blocks are **specifications**, not runnable app migrations checked in this phase. No application TypeScript.
 
@@ -97,10 +97,10 @@ Identity exists to make `await jobs.enqueue(...)` trustworthy: every enqueue is 
 
 ### 5.1 Context placement
 
-Identity is **control plane** (`JOBINN-P2-02`). Data plane consumes:
+Identity is **control plane** (`JOBORC-P2-02`). Data plane consumes:
 
 - Verified `TenantScope` from API key
-- Integration events `jobinn.identity.api_key.revoked.v1`
+- Integration events `joborc.identity.api_key.revoked.v1`
 - Ports: membership checks for dashboard BFF — not SQL joins from jobs
 
 ### 5.2 Decision: Auth storage (ADR-ID-001)
@@ -108,7 +108,7 @@ Identity is **control plane** (`JOBINN-P2-02`). Data plane consumes:
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Entirely external IdP (Auth0) as SoR | Fast | Key model mismatch; vendor lock; harder PC-01 DX | Reject as sole MVP SoR |
-| B. Jobinn-owned users/sessions/api_keys in Postgres | Full control; Stripe-like | Build cost | **Select** |
+| B. JobOrc-owned users/sessions/api_keys in Postgres | Full control; Stripe-like | Build cost | **Select** |
 | C. Hybrid: social OAuth via stub tables + local users | Flexibility | Two identity sources | **Design-for**; stubs only |
 
 ### 5.3 Decision: API key hashing (ADR-ID-002)
@@ -671,10 +671,10 @@ CREATE TABLE identity.sso_configs (
 
 | event_type | When | payload (safe) |
 |------------|------|----------------|
-| `jobinn.identity.organization.created.v1` | Org create | org id, slug |
-| `jobinn.identity.membership.added.v1` | Invite accept / add | org, user, role |
-| `jobinn.identity.api_key.created.v1` | Key create | key id, project id — **never plaintext** |
-| `jobinn.identity.api_key.revoked.v1` | Revoke | key id, project id, org id |
+| `joborc.identity.organization.created.v1` | Org create | org id, slug |
+| `joborc.identity.membership.added.v1` | Invite accept / add | org, user, role |
+| `joborc.identity.api_key.created.v1` | Key create | key id, project id — **never plaintext** |
+| `joborc.identity.api_key.revoked.v1` | Revoke | key id, project id, org id |
 
 Outbox columns: §11.9.
 
@@ -784,4 +784,4 @@ Outbox columns: §11.9.
 
 ---
 
-**End of JOBINN-P3-03**
+**End of JOBORC-P3-03**

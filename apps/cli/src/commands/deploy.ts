@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Deploy Command (JOBINN-P8-06 ADR-P8-DEPLOY / Deferred Feature)
+ * @joborc/cli — Deploy Command (JOBORC-P8-06 ADR-P8-DEPLOY / Deferred Feature)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { DeferredFeatureError } from '../errors/cli-error.js';
@@ -12,7 +12,7 @@ export const deployCommand: CommandModule = {
   async run(_argv: string[], _ctx: CliContext): Promise<void> {
     throw new DeferredFeatureError(
       'deploy',
-      'The "jobs deploy" command is deferred to Growth and not included in MVP. Use CI/CD to build and run your workers with @jobinn/sdk.'
+      'The "jobs deploy" command is deferred to Growth and not included in MVP. Use CI/CD to build and run your workers with @joborc/sdk.'
     );
   },
 };

@@ -1,24 +1,24 @@
 /**
- * @jobinn/sdk — Client configuration resolution and validation (P7-06 / P7-10)
+ * @joborc/sdk — Client configuration resolution and validation (P7-06 / P7-10)
  */
-import { JobinnAuthenticationError, JobinnValidationError } from './errors/types.js';
+import { JobOrcAuthenticationError, JobOrcValidationError } from './errors/types.js';
 
-export interface JobinnClientOptions {
+export interface JobOrcClientOptions {
   /**
-   * Jobinn API Key (`jk_...` for project/enqueue operations, `jw_...` for workers).
-   * Falls back to `process.env.JOBINN_API_KEY`.
+   * JobOrc API Key (`jk_...` for project/enqueue operations, `jw_...` for workers).
+   * Falls back to `process.env.JOBORC_API_KEY`.
    */
   apiKey?: string;
 
   /**
    * Target Project ID (UUID).
-   * Falls back to `process.env.JOBINN_PROJECT_ID`.
+   * Falls back to `process.env.JOBORC_PROJECT_ID`.
    */
   projectId?: string;
 
   /**
-   * Base URL of the Jobinn API (e.g. `https://api.jobinn.dev` or `http://localhost:8787`).
-   * Falls back to `process.env.JOBINN_BASE_URL`.
+   * Base URL of the JobOrc API (e.g. `https://api.joborc.dev` or `http://localhost:8787`).
+   * Falls back to `process.env.JOBORC_BASE_URL`.
    */
   baseUrl?: string;
 
@@ -80,7 +80,7 @@ export interface JobinnClientOptions {
   allowInsecureHttp?: boolean;
 }
 
-export interface ResolvedJobinnConfig {
+export interface ResolvedJobOrcConfig {
   readonly apiKey: string;
   readonly projectId: string;
   readonly baseUrl: string;
@@ -110,26 +110,26 @@ function isLocalhost(hostname: string): boolean {
 /**
  * Resolves options against environment variables and performs fail-fast validation.
  */
-export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConfig {
+export function resolveConfig(options?: JobOrcClientOptions): ResolvedJobOrcConfig {
   const opts = options ?? {};
 
   // 1. Resolve API key
-  const rawApiKey = opts.apiKey ?? (typeof process !== 'undefined' ? process.env?.JOBINN_API_KEY : undefined);
+  const rawApiKey = opts.apiKey ?? (typeof process !== 'undefined' ? process.env?.JOBORC_API_KEY : undefined);
   if (!rawApiKey || typeof rawApiKey !== 'string' || rawApiKey.trim().length === 0) {
-    throw new JobinnAuthenticationError(
-      'JOBINN: Missing API key. Pass `apiKey` in createJobinn() or set the `JOBINN_API_KEY` environment variable.',
-      { code: 'JOBINN-AUTH-MISSING_KEY' }
+    throw new JobOrcAuthenticationError(
+      'JOBORC: Missing API key. Pass `apiKey` in createJobOrc() or set the `JOBORC_API_KEY` environment variable.',
+      { code: 'JOBORC-AUTH-MISSING_KEY' }
     );
   }
   const apiKey = rawApiKey.trim();
 
   // 2. Resolve Project ID
   const rawProjectId =
-    opts.projectId ?? (typeof process !== 'undefined' ? process.env?.JOBINN_PROJECT_ID : undefined);
+    opts.projectId ?? (typeof process !== 'undefined' ? process.env?.JOBORC_PROJECT_ID : undefined);
   if (!rawProjectId || typeof rawProjectId !== 'string' || rawProjectId.trim().length === 0) {
-    throw new JobinnValidationError(
-      'JOBINN: Missing Project ID. Pass `projectId` in createJobinn() or set the `JOBINN_PROJECT_ID` environment variable.',
-      { code: 'JOBINN-VALIDATION-MISSING_PROJECT_ID' }
+    throw new JobOrcValidationError(
+      'JOBORC: Missing Project ID. Pass `projectId` in createJobOrc() or set the `JOBORC_PROJECT_ID` environment variable.',
+      { code: 'JOBORC-VALIDATION-MISSING_PROJECT_ID' }
     );
   }
   const projectId = rawProjectId.trim();
@@ -137,13 +137,13 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
   // 3. Resolve Base URL
   const rawBaseUrl =
     opts.baseUrl ??
-    (typeof process !== 'undefined' ? process.env?.JOBINN_BASE_URL : undefined) ??
-    'https://api.jobinn.dev';
+    (typeof process !== 'undefined' ? process.env?.JOBORC_BASE_URL : undefined) ??
+    'https://api.joborc.dev';
 
   if (typeof rawBaseUrl !== 'string' || rawBaseUrl.trim().length === 0) {
-    throw new JobinnValidationError(
-      'JOBINN: Missing baseUrl. Pass `baseUrl` in createJobinn() or set the `JOBINN_BASE_URL` environment variable.',
-      { code: 'JOBINN-VALIDATION-MISSING_BASE_URL' }
+    throw new JobOrcValidationError(
+      'JOBORC: Missing baseUrl. Pass `baseUrl` in createJobOrc() or set the `JOBORC_BASE_URL` environment variable.',
+      { code: 'JOBORC-VALIDATION-MISSING_BASE_URL' }
     );
   }
 
@@ -151,15 +151,15 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
   try {
     parsedUrl = new URL(rawBaseUrl.trim());
   } catch {
-    throw new JobinnValidationError(`JOBINN: Invalid baseUrl format: "${rawBaseUrl}". Must be a valid absolute URL.`, {
-      code: 'JOBINN-VALIDATION-INVALID_BASE_URL',
+    throw new JobOrcValidationError(`JOBORC: Invalid baseUrl format: "${rawBaseUrl}". Must be a valid absolute URL.`, {
+      code: 'JOBORC-VALIDATION-INVALID_BASE_URL',
     });
   }
 
   // Reject embedded userinfo (ADR-P7-AUTH-009)
   if (parsedUrl.username || parsedUrl.password) {
-    throw new JobinnValidationError('JOBINN: baseUrl must not contain embedded user credentials.', {
-      code: 'JOBINN-SECURITY-USERINFO_IN_URL',
+    throw new JobOrcValidationError('JOBORC: baseUrl must not contain embedded user credentials.', {
+      code: 'JOBORC-SECURITY-USERINFO_IN_URL',
     });
   }
 
@@ -167,9 +167,9 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
 
   // TLS Check (ADR-P7-AUTH-007)
   if (parsedUrl.protocol === 'http:' && !isLocalhost(parsedUrl.hostname) && !allowInsecure) {
-    throw new JobinnValidationError(
-      `JOBINN: Insecure HTTP protocol rejected for non-localhost host "${parsedUrl.hostname}". Use HTTPS or set allowInsecureHttp: true.`,
-      { code: 'JOBINN-SECURITY-INSECURE_HTTP' }
+    throw new JobOrcValidationError(
+      `JOBORC: Insecure HTTP protocol rejected for non-localhost host "${parsedUrl.hostname}". Use HTTPS or set allowInsecureHttp: true.`,
+      { code: 'JOBORC-SECURITY-INSECURE_HTTP' }
     );
   }
 
@@ -185,15 +185,15 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
 
   const timeoutMs = opts.timeoutMs ?? 30000;
   if (timeoutMs <= 0) {
-    throw new JobinnValidationError('JOBINN: timeoutMs must be a positive integer.', {
-      code: 'JOBINN-VALIDATION-INVALID_TIMEOUT',
+    throw new JobOrcValidationError('JOBORC: timeoutMs must be a positive integer.', {
+      code: 'JOBORC-VALIDATION-INVALID_TIMEOUT',
     });
   }
 
   const maxRetries = opts.maxTransportRetries ?? opts.maxHttpRetries ?? 3;
   if (maxRetries < 0) {
-    throw new JobinnValidationError('JOBINN: maxTransportRetries must be >= 0.', {
-      code: 'JOBINN-VALIDATION-INVALID_RETRIES',
+    throw new JobOrcValidationError('JOBORC: maxTransportRetries must be >= 0.', {
+      code: 'JOBORC-VALIDATION-INVALID_RETRIES',
     });
   }
 
@@ -201,9 +201,9 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
 
   const fetchImpl = opts.fetch ?? globalThis.fetch;
   if (typeof fetchImpl !== 'function') {
-    throw new JobinnValidationError(
-      'JOBINN: No valid `fetch` implementation found in environment or configuration.',
-      { code: 'JOBINN-CONFIG-MISSING_FETCH' }
+    throw new JobOrcValidationError(
+      'JOBORC: No valid `fetch` implementation found in environment or configuration.',
+      { code: 'JOBORC-CONFIG-MISSING_FETCH' }
     );
   }
 
@@ -211,7 +211,7 @@ export function resolveConfig(options?: JobinnClientOptions): ResolvedJobinnConf
     ? opts.userAgentSuffix.replace(/[\r\n\t]/g, ' ').trim().slice(0, 128)
     : undefined;
 
-  const resolved: ResolvedJobinnConfig = Object.freeze({
+  const resolved: ResolvedJobOrcConfig = Object.freeze({
     apiKey,
     projectId,
     baseUrl: normalizedBaseUrl,

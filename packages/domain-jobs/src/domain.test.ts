@@ -111,11 +111,11 @@ describe('domain-jobs — Domain Tests', () => {
 
       job.claim('worker-1');
       const nextRunAt = new Date(Date.now() + 30000);
-      job.failRetryable(nextRunAt, 'JOBINN-JOB-TIMEOUT', 'Operation timed out');
+      job.failRetryable(nextRunAt, 'JOBORC-JOB-TIMEOUT', 'Operation timed out');
 
       assert.equal(job.status, 'retrying');
       assert.equal(job.runAt, nextRunAt);
-      assert.equal(job.lastErrorCode, 'JOBINN-JOB-TIMEOUT');
+      assert.equal(job.lastErrorCode, 'JOBORC-JOB-TIMEOUT');
 
       // Promote to queued when due
       job.promoteToQueued();
@@ -123,7 +123,7 @@ describe('domain-jobs — Domain Tests', () => {
 
       // Claim and fail terminal
       job.claim('worker-2');
-      job.failTerminal('JOBINN-JOB-PERMANENT', 'Permanent fail');
+      job.failTerminal('JOBORC-JOB-PERMANENT', 'Permanent fail');
       assert.equal(job.status, 'failed');
 
       // Replay

@@ -1,17 +1,17 @@
 /**
- * @jobinn/application-jobs — CompleteJob Use Case
+ * @joborc/application-jobs — CompleteJob Use Case
  * Strictly per /docs/04-backend/queue-service/README.md §5.7 and /docs/04-backend/queue-service/events.md
  */
 
 import {
   Job,
   JobNotFoundError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobDto,
   JOB_EVENT_TYPES,
   JobSucceededEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { AttemptRepository } from '../ports/attempt-repository.port.js';
@@ -38,7 +38,7 @@ export class CompleteJobUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: CompleteJobInput): Promise<JobDto> {
     const tenant: TenantRef = {
@@ -96,7 +96,7 @@ export class CompleteJobUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_SUCCEEDED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: finishedAt.toISOString(),
         subject: updated.id,
         datacontenttype: 'application/json',
@@ -107,7 +107,7 @@ export class CompleteJobUseCase {
           finishedAt: finishedAt.toISOString(),
           durationMs: existing.startedAt ? finishedAt.getTime() - existing.startedAt.getTime() : null,
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },

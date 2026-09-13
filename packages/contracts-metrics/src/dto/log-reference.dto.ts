@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-metrics — Log Reference DTOs
+ * @joborc/contracts-metrics — Log Reference DTOs
  */
 
 export interface LogObjectRefDto {

@@ -1,8 +1,8 @@
-# Naming Conventions — Jobinn
+# Naming Conventions — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-02` |
+| **Document ID** | `JOBORC-P1-02` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft complete |
 | **Owner** | Principal Software Architect / Staff Engineer |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document freezes **how Jobinn names things** across domains, packages, files, types, HTTP, events, databases, queues, jobs, metrics, logs, UI, and feature flags.
+This document freezes **how JobOrc names things** across domains, packages, files, types, HTTP, events, databases, queues, jobs, metrics, logs, UI, and feature flags.
 
 Inconsistent naming is how platforms lose Stripe/GitHub-grade coherence: the dashboard says “Task,” the API says “Job,” the SDK says `enqueueWork`, and PC-01 dies by a thousand synonyms.
 
@@ -106,12 +106,12 @@ Package slug = bounded context kebab slug (see §8).
 
 | Layer | Example | Rule |
 |-------|---------|------|
-| Product | Jobinn | Proper noun; never “JobInn” / “job-inn” in prose |
+| Product | JobOrc | Proper noun; never “JobOrg” / “job-inn” in prose |
 | Bounded context | Jobs | Pascal glossary; package `jobs` |
 | Aggregate | Job | Singular noun |
 | Command | EnqueueJob | Verb + noun |
 | Event | JobEnqueued | Noun + past participle |
-| Metric | `jobinn_jobs_enqueued_total` | Prefix + plural noun + snake + unit suffix |
+| Metric | `joborc_jobs_enqueued_total` | Prefix + plural noun + snake + unit suffix |
 | UI | `JobDetailHeader` | Pascal; domain noun first |
 
 ---
@@ -131,7 +131,7 @@ Package slug = bounded context kebab slug (see §8).
 | Attempt | Single execution try | Try, Run (Run OK for workflow step runs) |
 | Dead-letter | Terminal failed parking | DLQ OK as abbreviation in ops |
 
-\*Allowed only in ACLs when mapping external systems, never as Jobinn public vocabulary.
+\*Allowed only in ACLs when mapping external systems, never as JobOrc public vocabulary.
 
 ---
 
@@ -156,17 +156,17 @@ Cross-context references use **IDs + integration events**, not direct aggregate 
 
 | Kind | Pattern | Example |
 |------|---------|---------|
-| Domain | `@jobinn/domain-<slug>` | `@jobinn/domain-jobs` |
-| Application | `@jobinn/application-<slug>` | `@jobinn/application-jobs` |
-| Infrastructure | `@jobinn/infra-<slug>-<tech>` | `@jobinn/infra-jobs-postgres` |
-| SDK | `@jobinn/sdk` (primary), `@jobinn/sdk-<lang>` later | `@jobinn/sdk` |
-| UI | `@jobinn/ui` | |
-| Config | `@jobinn/config` | |
-| Contracts (events/OpenAPI types) | `@jobinn/contracts-<slug>` | `@jobinn/contracts-jobs` |
+| Domain | `@joborc/domain-<slug>` | `@joborc/domain-jobs` |
+| Application | `@joborc/application-<slug>` | `@joborc/application-jobs` |
+| Infrastructure | `@joborc/infra-<slug>-<tech>` | `@joborc/infra-jobs-postgres` |
+| SDK | `@joborc/sdk` (primary), `@joborc/sdk-<lang>` later | `@joborc/sdk` |
+| UI | `@joborc/ui` | |
+| Config | `@joborc/config` | |
+| Contracts (events/OpenAPI types) | `@joborc/contracts-<slug>` | `@joborc/contracts-jobs` |
 
-**npm scope:** always `@jobinn`.  
-**Go modules (future):** `github.com/jobinn/...` or org equivalent — last path segment matches slug.  
-**Python (future):** `jobinn.sdk`, `jobinn_jobs` — prefer `jobinn` namespace package.
+**npm scope:** always `@joborc`.  
+**Go modules (future):** `github.com/joborc/...` or org equivalent — last path segment matches slug.  
+**Python (future):** `joborc.sdk`, `joborc_jobs` — prefer `joborc` namespace package.
 
 ---
 
@@ -242,11 +242,11 @@ Payload field names: `camelCase`.
 
 | Pattern | Example |
 |---------|---------|
-| CloudEvents-ish type string | `jobinn.jobs.job.enqueued.v1` |
-| Kafka/NATS subject (if used) | `jobinn.jobs.job.enqueued.v1` |
+| CloudEvents-ish type string | `joborc.jobs.job.enqueued.v1` |
+| Kafka/NATS subject (if used) | `joborc.jobs.job.enqueued.v1` |
 | Outbox `event_type` column | same as type string |
 
-**Decision: reverse-DNS / dotted product prefix `jobinn.<context>.<entity>.<event>.vN`.**
+**Decision: reverse-DNS / dotted product prefix `joborc.<context>.<entity>.<event>.vN`.**
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
@@ -254,7 +254,7 @@ Payload field names: `camelCase`.
 | B. Dotted versioned strings | Stable; Stripe-like versioning | Longer | **Select** |
 | C. Numeric only IDs | Compact | Opaque | Reject |
 
-Domain event class `JobEnqueued` maps to integration type `jobinn.jobs.job.enqueued.v1` at ACL/outbox.
+Domain event class `JobEnqueued` maps to integration type `joborc.jobs.job.enqueued.v1` at ACL/outbox.
 
 ---
 
@@ -278,11 +278,11 @@ SDK may expose `jobs.enqueue` while HTTP is `POST /v1/jobs` (PC-01 is SDK-first)
 |--------|---------|
 | `Authorization` | Bearer API key / session |
 | `Idempotency-Key` | Enqueue/cancel idempotency |
-| `X-Jobinn-Request-Id` | Edge request id (or propagate W3C `traceparent`) |
-| `X-Jobinn-Organization-Id` | Only if not implied by auth; prefer auth context |
-| `User-Agent` | SDK name/version `jobinn-sdk-ts/x.y.z` |
+| `X-JobOrc-Request-Id` | Edge request id (or propagate W3C `traceparent`) |
+| `X-JobOrc-Organization-Id` | Only if not implied by auth; prefer auth context |
+| `User-Agent` | SDK name/version `joborc-sdk-ts/x.y.z` |
 
-**Decision: prefer standard headers; `X-Jobinn-*` only when no standard exists.**
+**Decision: prefer standard headers; `X-JobOrc-*` only when no standard exists.**
 
 ---
 
@@ -290,10 +290,10 @@ SDK may expose `jobs.enqueue` while HTTP is `POST /v1/jobs` (PC-01 is SDK-first)
 
 | Rule | Example |
 |------|---------|
-| Prefix `JOBINN_` for app config | `JOBINN_DATABASE_URL` |
+| Prefix `JOBORC_` for app config | `JOBORC_DATABASE_URL` |
 | `SCREAMING_SNAKE_CASE` | |
 | Secrets never prefixed differently in logs | Redact by key pattern `*_SECRET`, `*_KEY`, `*_TOKEN` |
-| Feature flags | `JOBINN_FF_<FLAG_NAME>=true` or control-plane service — not scattered |
+| Feature flags | `JOBORC_FF_<FLAG_NAME>=true` or control-plane service — not scattered |
 | Node/Vercel platform vars | Unprefixed as required by platform; document in config schema |
 
 Never read process env inside domain — only config adapters.
@@ -326,7 +326,7 @@ ORM models in infra may use `camelCase` properties mapped to `snake_case` column
 
 | Pattern | Example |
 |---------|---------|
-| `jobinn.<env>.<purpose>` | `jobinn.prod.worker.dispatch` |
+| `joborc.<env>.<purpose>` | `joborc.prod.worker.dispatch` |
 | Avoid raw Redis key inventiveness in domain | Keys built in infra from config |
 
 ### 18.2 Customer-facing queue names
@@ -354,9 +354,9 @@ Follow Prometheus / OpenTelemetry style:
 
 | Pattern | Example |
 |---------|---------|
-| `jobinn_<component>_<metric>_<unit>` | `jobinn_jobs_enqueued_total` |
+| `joborc_<component>_<metric>_<unit>` | `joborc_jobs_enqueued_total` |
 | Counters end `_total` | |
-| Histograms/buckets unit suffix | `jobinn_job_duration_seconds` |
+| Histograms/buckets unit suffix | `joborc_job_duration_seconds` |
 | Labels | `organization_id` high cardinality caution — prefer hashed or sampled; use `job_type`, `queue`, `status`, `region` |
 
 **Align with PC / Phase 0 metrics doc:** prefer outcome metrics (`completed`, `failed`) over vanity.
@@ -377,7 +377,7 @@ Structured JSON keys — **stable snake_case or camelCase?**
 
 **Required fields (minimum):** `timestamp`, `level`, `message`, `service`, `requestId` / `traceId`, `organizationId` (when applicable), `jobId` (when applicable).
 
-Reserved Jobinn fields: `jobId`, `jobType`, `queue`, `attempt`, `workerId`, `errorCode`.
+Reserved JobOrc fields: `jobId`, `jobType`, `queue`, `attempt`, `workerId`, `errorCode`.
 
 ---
 
@@ -387,8 +387,8 @@ Reserved Jobinn fields: `jobId`, `jobType`, `queue`, `attempt`, `workerId`, `err
 |------|------------|---------|
 | Components | `PascalCase` | `JobStatusBadge` |
 | Hooks | `use` + Pascal | `useJobPolling` |
-| Design tokens | Phase 5 — CSS vars `--jobinn-*` | `--jobinn-color-bg` |
-| Test IDs | `jobinn-<area>-<element>` | `jobinn-jobs-list-row` |
+| Design tokens | Phase 5 — CSS vars `--joborc-*` | `--joborc-color-bg` |
+| Test IDs | `joborc-<area>-<element>` | `joborc-jobs-list-row` |
 | Routes | kebab paths | `/jobs/:jobId` |
 
 No hardcoded color names in components — tokens only (MASTER_PROMPT).
@@ -411,20 +411,20 @@ No hardcoded color names in components — tokens only (MASTER_PROMPT).
 
 | Artifact | Case | Example |
 |----------|------|---------|
-| Product name | Jobinn | Jobinn |
-| npm scope | `@jobinn/...` | `@jobinn/sdk` |
+| Product name | JobOrc | JobOrc |
+| npm scope | `@joborc/...` | `@joborc/sdk` |
 | Package slug | kebab | `domain-jobs` |
 | File (TS) | kebab | `enqueue-job-handler.ts` |
 | File (React) | Pascal | `JobList.tsx` |
 | Class/type | Pascal | `JobRepository` |
 | Method/prop | camel | `enqueue`, `jobId` |
 | Constant | SCREAMING_SNAKE | `DEFAULT_MAX_ATTEMPTS` via config key not code const for tunables |
-| Env | JOBINN_SCREAMING | `JOBINN_REDIS_URL` |
+| Env | JOBORC_SCREAMING | `JOBORC_REDIS_URL` |
 | DB table | snake plural | `job_attempts` |
 | DB column | snake | `created_at` |
 | HTTP path | kebab plural | `/v1/job-types` rare; prefer `/v1/jobs` |
-| Event type wire | dotted | `jobinn.jobs.job.enqueued.v1` |
-| Metric | snake + prefix | `jobinn_jobs_enqueued_total` |
+| Event type wire | dotted | `joborc.jobs.job.enqueued.v1` |
+| Metric | snake + prefix | `joborc_jobs_enqueued_total` |
 | Job type | dotted lower | `email.send` |
 | Feature flag | `ff_` snake | `ff_schedules_cron` |
 
@@ -445,7 +445,7 @@ sequenceDiagram
   NC->>Dom: Job, EnqueueJobCommand
   Dom->>API: POST /v1/jobs + jobs.enqueue
   Dom->>DB: jobs table
-  Dom->>Obs: jobinn_jobs_enqueued_total
+  Dom->>Obs: joborc_jobs_enqueued_total
 ```
 
 ---
@@ -470,7 +470,7 @@ sequenceDiagram
 
 ## 26. Database
 
-Physical schemas Phase 3 **must** follow §17. This doc is the naming contract; ERDs cite `JOBINN-P1-02`.
+Physical schemas Phase 3 **must** follow §17. This doc is the naming contract; ERDs cite `JOBORC-P1-02`.
 
 ---
 
@@ -501,7 +501,7 @@ HTTP naming in §15; full behavior in Wave B `09-api-standards.md`. Idempotency 
 
 | Rule | Detail |
 |------|--------|
-| Never put secrets in names | e.g. no env `JOBINN_ADMIN_PASSWORD_PLAIN` in examples committed |
+| Never put secrets in names | e.g. no env `JOBORC_ADMIN_PASSWORD_PLAIN` in examples committed |
 | Org IDs in logs OK; tokens never | Field naming helps redaction |
 | Queue names not authorization | AuthZ separate from naming |
 
@@ -530,7 +530,7 @@ High-cardinality metric labels forbidden by naming review (`user_id`, raw `email
 | `Task` in public API | Breaks glossary / PC-01 mental model | `Job` |
 | `IJobService` | Hungarian | `JobRepository` / `JobService` carefully |
 | `/api/v1/enqueue` as only path | Verb path; fights collection model | `POST /v1/jobs` + SDK enqueue |
-| `jobinn_job_enqueue_count` vs `_total` mix | Metrics chaos | Prometheus conventions |
+| `joborc_job_enqueue_count` vs `_total` mix | Metrics chaos | Prometheus conventions |
 | `orgId` vs `organizationId` mix | Query pain | Pick `organizationId` in logs/JSON |
 | Leaking `BullMQ` types into domain names | ACL breach | Rename at adapter |
 | Feature flag `newStuff` | Opaque | `ff_<area>_<change>` |
@@ -589,7 +589,7 @@ Glossary changes require Product + Principal Architect. Wire renames require com
 | Enqueue API | `jobs.enqueue` | `Jobs.Enqueue` | `jobs.enqueue` | `jobs.enqueue` |
 | Job ID type | `JobId` | `JobID` | `JobId` | `JobId` |
 | Event type | dotted string same on wire | same | same | same |
-| Package | `@jobinn/sdk` | `jobinnsdk` module path | `jobinn` | `jobinn` crate |
+| Package | `@joborc/sdk` | `joborcsdk` module path | `joborc` | `joborc` crate |
 
 **Wire names are identical across languages.** Local idioms adjust only identifiers, not HTTP paths or event types.
 
@@ -637,11 +637,11 @@ Do not invent `success` vs `completed` synonyms.
 
 | Package | Semver driver |
 |---------|---------------|
-| `@jobinn/sdk` | Public DX breaks = major |
+| `@joborc/sdk` | Public DX breaks = major |
 | `contracts-*` | Integration event majors |
 | `domain-*` | Internal; apps lockstep |
 
-Tag format: `@jobinn/sdk@1.2.3`.
+Tag format: `@joborc/sdk@1.2.3`.
 
 ---
 
@@ -650,10 +650,10 @@ Tag format: `@jobinn/sdk@1.2.3`.
 | Bad | Good |
 |-----|------|
 | `createTask()` | `enqueueJob` / `jobs.enqueue` |
-| `X-Org` | `X-Jobinn-Organization-Id` or auth-only |
+| `X-Org` | `X-JobOrc-Organization-Id` or auth-only |
 | `JobsTable` React + also SQL alias confusion | `JobList` UI / `jobs` table |
 | `ff1` | `ff_workflows_v1` |
-| `jobinn_enqueue` metric | `jobinn_jobs_enqueued_total` |
+| `joborc_enqueue` metric | `joborc_jobs_enqueued_total` |
 
 ---
 

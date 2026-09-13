@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Plan Aggregate
+ * @joborc/domain-billing — Plan Aggregate
  */
 
 export interface PlanPrice {

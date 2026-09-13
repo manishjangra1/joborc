@@ -1,16 +1,16 @@
 /**
- * @jobinn/sdk — Problem+JSON to typed error mapper (P7-04 / JOBINN-P1-06)
+ * @joborc/sdk — Problem+JSON to typed error mapper (P7-04 / JOBORC-P1-06)
  */
 import {
-  JobinnError,
-  JobinnValidationError,
-  JobinnAuthenticationError,
-  JobinnPermissionError,
-  JobinnNotFoundError,
-  JobinnConflictError,
-  JobinnRateLimitError,
-  JobinnUnavailableError,
-  JobinnApiError,
+  JobOrcError,
+  JobOrcValidationError,
+  JobOrcAuthenticationError,
+  JobOrcPermissionError,
+  JobOrcNotFoundError,
+  JobOrcConflictError,
+  JobOrcRateLimitError,
+  JobOrcUnavailableError,
+  JobOrcApiError,
   ProblemBody,
 } from './types.js';
 
@@ -37,14 +37,14 @@ export function parseRetryAfter(headerValue: string | null | undefined): number 
 }
 
 /**
- * Maps an HTTP response and its body to a typed JobinnError subclass.
+ * Maps an HTTP response and its body to a typed JobOrcError subclass.
  */
 export function mapProblemJson(params: {
   status: number;
   headers?: Headers;
   rawBody?: string;
   requestId?: string;
-}): JobinnError {
+}): JobOrcError {
   const { status, headers, rawBody = '', requestId: passedRequestId } = params;
 
   // Cap the body read size
@@ -59,7 +59,7 @@ export function mapProblemJson(params: {
     // Non-JSON body (e.g. 502 HTML from proxy)
   }
 
-  const code = problem?.code ?? `JOBINN-HTTP-${status}`;
+  const code = problem?.code ?? `JOBORC-HTTP-${status}`;
   const requestId = problem?.request_id ?? headers?.get('x-request-id') ?? passedRequestId;
   const retryAfterHeader = headers?.get('retry-after');
   const retryAfterSeconds = parseRetryAfter(retryAfterHeader) ?? problem?.retry_after;
@@ -81,28 +81,28 @@ export function mapProblemJson(params: {
   // 1. Exact or prefix code classifications
   const upperCode = code.toUpperCase();
 
-  if (status === 400 || upperCode.startsWith('JOBINN-VALIDATION')) {
-    return new JobinnValidationError(message, errorOpts);
+  if (status === 400 || upperCode.startsWith('JOBORC-VALIDATION')) {
+    return new JobOrcValidationError(message, errorOpts);
   }
 
-  if (status === 401 || upperCode.startsWith('JOBINN-AUTH-')) {
-    return new JobinnAuthenticationError(message, errorOpts);
+  if (status === 401 || upperCode.startsWith('JOBORC-AUTH-')) {
+    return new JobOrcAuthenticationError(message, errorOpts);
   }
 
-  if (status === 403 || upperCode.startsWith('JOBINN-AUTHZ') || upperCode.startsWith('JOBINN-PERMISSION')) {
-    return new JobinnPermissionError(message, errorOpts);
+  if (status === 403 || upperCode.startsWith('JOBORC-AUTHZ') || upperCode.startsWith('JOBORC-PERMISSION')) {
+    return new JobOrcPermissionError(message, errorOpts);
   }
 
   if (status === 404 || upperCode.includes('NOT_FOUND')) {
-    return new JobinnNotFoundError(message, errorOpts);
+    return new JobOrcNotFoundError(message, errorOpts);
   }
 
   if (status === 409 || upperCode.includes('CONFLICT') || upperCode.includes('LEASE')) {
-    return new JobinnConflictError(message, errorOpts);
+    return new JobOrcConflictError(message, errorOpts);
   }
 
-  if (status === 429 || upperCode.startsWith('JOBINN-RATE_LIMIT')) {
-    return new JobinnRateLimitError(message, errorOpts);
+  if (status === 429 || upperCode.startsWith('JOBORC-RATE_LIMIT')) {
+    return new JobOrcRateLimitError(message, errorOpts);
   }
 
   if (
@@ -110,12 +110,12 @@ export function mapProblemJson(params: {
     status === 503 ||
     status === 504 ||
     status === 408 ||
-    upperCode.startsWith('JOBINN-DEPENDENCY') ||
-    upperCode === 'JOBINN-SERVICE-UNAVAILABLE'
+    upperCode.startsWith('JOBORC-DEPENDENCY') ||
+    upperCode === 'JOBORC-SERVICE-UNAVAILABLE'
   ) {
-    return new JobinnUnavailableError(message, errorOpts);
+    return new JobOrcUnavailableError(message, errorOpts);
   }
 
   // 2. Status fallback for 5xx or unclassified
-  return new JobinnApiError(message, errorOpts);
+  return new JobOrcApiError(message, errorOpts);
 }

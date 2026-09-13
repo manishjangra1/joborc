@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Worker heartbeat tracker helper (P7-10)
+ * @joborc/sdk — Worker heartbeat tracker helper (P7-10)
  */
 import { WorkersClient } from '../types/public.js';
 
@@ -12,7 +12,7 @@ export class HeartbeatTracker {
     private readonly leaseToken: string,
     private readonly intervalMs: number,
     private readonly onError?: (err: unknown) => void
-  ) {}
+  ) { }
 
   start(): void {
     if (this.isStopped) return;

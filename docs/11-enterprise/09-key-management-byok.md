@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-09` |
+| **Document ID** | `JOBORC-P11-09` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/09-backup.md`](../08-devops/09-backup.md), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`07-data-residency.md`](./07-data-residency.md), [`08-private-cloud-dedicated-clusters.md`](./08-private-cloud-dedicated-clusters.md), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/09-backup.md`](../08-devops/09-backup.md), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`07-data-residency.md`](./07-data-residency.md), [`08-private-cloud-dedicated-clusters.md`](./08-private-cloud-dedicated-clusters.md), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`) |
 | **Blocks** | CMEK/BYOK SKU GA; encryption whitepaper claims |
 | **Related** | [`10-procurement-security-packet.md`](./10-procurement-security-packet.md), [`../10-security/03-secrets-supply-chain.md`](../10-security/03-secrets-supply-chain.md) |
 | **Rule** | **Documentation only.** No real key material, ARNs with account IDs, or crypto implementation code. |
@@ -17,9 +17,9 @@
 
 ## 1. Purpose
 
-Specifies Jobinn’s **cryptographic key management roadmap** from Jobinn-managed cloud KMS (E0) through customer-managed keys / CMEK (E1) and external BYOK patterns (E2), with envelope encryption narrative (E3) for security whitepapers ([`JOBINN-P0-11`](../00-product/11-enterprise-scope.md) §4.7).
+Specifies JobOrc’s **cryptographic key management roadmap** from JobOrc-managed cloud KMS (E0) through customer-managed keys / CMEK (E1) and external BYOK patterns (E2), with envelope encryption narrative (E3) for security whitepapers ([`JOBORC-P0-11`](../00-product/11-enterprise-scope.md) §4.7).
 
-Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-certificates.md)) with customer data encryption expectations, residency ([`JOBINN-P11-07`](./07-data-residency.md)), and dedicated cells ([`JOBINN-P11-08`](./08-private-cloud-dedicated-clusters.md)).
+Aligns platform secrets operations ([`JOBORC-P9-08`](../08-devops/08-secrets-certificates.md)) with customer data encryption expectations, residency ([`JOBORC-P11-07`](./07-data-residency.md)), and dedicated cells ([`JOBORC-P11-08`](./08-private-cloud-dedicated-clusters.md)).
 
 **PC-01:** CMEK/BYOK must not change the developer surface of `await jobs.enqueue(...)`. Encryption is a composition-root / storage concern. Enqueue ACK still means durable commit of ciphertext (and metadata) in the home-region / cell SoR (P2-15 MR-C1). Callers do not pass DEKs or wrap keys in the enqueue API.
 
@@ -31,7 +31,7 @@ Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-cer
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| KM-G1 | Document E0 defaults (Jobinn-managed KMS) | Trust packet accurate |
+| KM-G1 | Document E0 defaults (JobOrc-managed KMS) | Trust packet accurate |
 | KM-G2 | Define CMEK contract (E1) | Key ARN/policy checklist |
 | KM-G3 | BYOK / external KMS patterns (E2) where cloud allows | Feasibility matrix |
 | KM-G4 | Rotation + revoke runbooks | Unreadable-after-revoke semantics documented |
@@ -43,10 +43,10 @@ Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-cer
 
 - Shipping BYOK in MVP (explicit non-goal in P9-08).  
 - **HIPAA GA** via CMEK — roadmap only.  
-- Customer holding Jobinn platform DB credentials.  
+- Customer holding JobOrc platform DB credentials.  
 - Homomorphic encryption / client-side-only SoR (breaks workers).  
 - Escrow copies of customer CMEK material that undermine revoke (ADR-KM-003).  
-- Using customer CMEK to wrap Jobinn platform secrets (separate trust domain).  
+- Using customer CMEK to wrap JobOrc platform secrets (separate trust domain).  
 
 ---
 
@@ -91,11 +91,11 @@ Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-cer
 | ID | Requirement | Priority | Cite |
 |----|-------------|----------|------|
 | KM-R01 | E0: customer data at rest encrypted with cloud KMS-backed keys | P0 | P0-11 E0 |
-| KM-R02 | E1: customer may supply CMEK; Jobinn encrypts DEKs under CMEK | P0 | P0-11 E1 |
-| KM-R03 | Revoke/disable CMEK → Jobinn cannot decrypt resident ciphertext (documented recovery limits) | P0 | P0-11 acceptance |
+| KM-R02 | E1: customer may supply CMEK; JobOrc encrypts DEKs under CMEK | P0 | P0-11 E1 |
+| KM-R03 | Revoke/disable CMEK → JobOrc cannot decrypt resident ciphertext (documented recovery limits) | P0 | P0-11 acceptance |
 | KM-R04 | Key rotation runbook without full table rewrite where envelope allows | P0 | P9-08 discipline |
 | KM-R05 | Entitlement `byok` gates CMEK APIs | P0 | P0-11 |
-| KM-R06 | Platform secrets remain in Jobinn SM; never customer CMEK for Jobinn infra passwords | P0 | P9-08 trust boundary |
+| KM-R06 | Platform secrets remain in JobOrc SM; never customer CMEK for JobOrc infra passwords | P0 | P9-08 trust boundary |
 | KM-R07 | Key events audited | P0 | ENT-AUD |
 | KM-R08 | Regional KMS keys align with `home_region` when provider supports | P1 | P11-07, P2-15 |
 | KM-R09 | Backup snapshots encrypted under keys consistent with policy | P0 | P9-09/10 |
@@ -129,21 +129,21 @@ Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-cer
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Jobinn-managed only | Ops easy | Fails finance RFPs | E0 baseline |
-| B. **CMEK in customer cloud KMS (grant Jobinn role)** | Common enterprise pattern | Cross-account IAM | **Select E1** |
+| A. JobOrc-managed only | Ops easy | Fails finance RFPs | E0 baseline |
+| B. **CMEK in customer cloud KMS (grant JobOrc role)** | Common enterprise pattern | Cross-account IAM | **Select E1** |
 | C. Customer HSM on-prem exclusive | Max control | Latency; availability | E2 limited / strategic |
 
-**Tradeoff:** Cross-account grants are the enterprise sweet spot; on-prem HSM exclusive is strategic because it couples Jobinn availability to customer HSM SLOs.
+**Tradeoff:** Cross-account grants are the enterprise sweet spot; on-prem HSM exclusive is strategic because it couples JobOrc availability to customer HSM SLOs.
 
 ### 4.5 Decision ADR-KM-003 — Revoke semantics
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Soft revoke with Jobinn escrow copy | Recoverable | Undermines CMEK promise | **Reject** for CMEK SKU |
+| A. Soft revoke with JobOrc escrow copy | Recoverable | Undermines CMEK promise | **Reject** for CMEK SKU |
 | B. **Hard deny decrypt after customer disable; backups also undereadable** | Honest CMEK | Customer foot-gun; support drama | **Select** with warnings |
 | C. Time-delayed destroy | Safer ops | Weaker guarantee | Optional grace contractual |
 
-**Tradeoff:** Accept support load; document that revoke ≈ intentional data loss without prior rekey to Jobinn-managed. Sales must train on this before quoting CMEK.
+**Tradeoff:** Accept support load; document that revoke ≈ intentional data loss without prior rekey to JobOrc-managed. Sales must train on this before quoting CMEK.
 
 ### 4.6 Decision ADR-KM-004 — What gets enveloped
 
@@ -157,7 +157,7 @@ Aligns platform secrets operations ([`JOBINN-P9-08`](../08-devops/08-secrets-cer
 
 ### 4.7 Decision ADR-KM-005 — Platform vs customer key domains
 
-Never wrap Jobinn RDS passwords, API pepper, or Stripe webhooks under customer CMEK. Platform SM (P9-08) is a separate trust domain so customer revoke cannot brick Jobinn multi-tenant control or other tenants’ cells.
+Never wrap JobOrc RDS passwords, API pepper, or Stripe webhooks under customer CMEK. Platform SM (P9-08) is a separate trust domain so customer revoke cannot brick JobOrc multi-tenant control or other tenants’ cells.
 
 ---
 
@@ -171,9 +171,9 @@ flowchart TB
     CMEK[Customer CMK]
   end
 
-  subgraph Jobinn["Jobinn cell / region"]
+  subgraph JobOrc["JobOrc cell / region"]
     API[api / workers]
-    KMSJ[Jobinn KMS / SM]
+    KMSJ[JobOrc KMS / SM]
     DEK[Data encryption keys]
     Data[(Postgres / S3 ciphertext)]
   end
@@ -188,15 +188,15 @@ flowchart TB
 
 | Layer | E0 | E1 CMEK |
 |-------|----|---------|
-| KEK | Jobinn CMK in cloud KMS | Customer CMK; Jobinn has `Encrypt/Decrypt` via grant |
+| KEK | JobOrc CMK in cloud KMS | Customer CMK; JobOrc has `Encrypt/Decrypt` via grant |
 | DEK | Generated per tenant-slice or blob | Same; wrapped under customer KEK |
-| Platform secrets | Jobinn SM only | Unchanged — separate trust domain |
+| Platform secrets | JobOrc SM only | Unchanged — separate trust domain |
 
 ### 5.3 E0→E3 roadmap (indicative)
 
 | Phase | Capability | Buyer-facing |
 |-------|------------|--------------|
-| E0 | Jobinn-managed KMS; at-rest encryption documented | NOW / baseline |
+| E0 | JobOrc-managed KMS; at-rest encryption documented | NOW / baseline |
 | E1 | CMEK registration + envelope under customer CMK | ROADMAP Enterprise Plus |
 | E2 | External key manager patterns where cloud allows | ROADMAP strategic |
 | E3 | Whitepaper-depth diagrams & threat notes | ROADMAP with E1/E2 |
@@ -205,7 +205,7 @@ Dates in Gantt below are directional; binding roadmap lives in P0-11. **HIPAA ex
 
 ### 5.4 Interaction with dedicated cells (P11-08)
 
-Dedicated cells may use cell-local Jobinn CMK (E0) or customer CMEK (E1). Revoke still fails closed for that cell’s ciphertext. Shared control plane metadata is not covered by customer CMEK unless explicitly scoped (Wave 1: not covered — disclose).
+Dedicated cells may use cell-local JobOrc CMK (E0) or customer CMEK (E1). Revoke still fails closed for that cell’s ciphertext. Shared control plane metadata is not covered by customer CMEK unless explicitly scoped (Wave 1: not covered — disclose).
 
 ---
 
@@ -238,7 +238,7 @@ Domain never imports cloud KMS SDKs; adapters at composition root (P1 DI).
 ```text
 CryptoPort (application)
   └── EnvelopeService
-        ├── KekProvider (JobinnKms | CustomerCmek)
+        ├── KekProvider (JobOrcKms | CustomerCmek)
         ├── DekStore (wrapped blobs / columns)
         ├── DekCache (TTL + memory cap)
         └── AuditEmitter
@@ -255,7 +255,7 @@ Jobs BC calls `seal`/`open` via port; enqueue handler remains permission + persi
 1. Generate DEK (CSPRNG via approved lib — P1-10).  
 2. Encrypt payload/fields with DEK (AES-256-GCM or cloud equivalent).  
 3. Bind AAD: `organizationId`, `projectId`, purpose.  
-4. Wrap DEK with KEK (Jobinn or CMEK).  
+4. Wrap DEK with KEK (JobOrc or CMEK).  
 5. Store ciphertext + wrapped DEK + key version in regional/cell SoR.  
 6. Zeroize plaintext DEK in memory ASAP.  
 7. ACK enqueue only after durable commit (P2-15).
@@ -271,8 +271,8 @@ Jobs BC calls `seal`/`open` via port; enqueue handler remains permission + persi
 
 1. Customer disables CMK / removes grant.  
 2. Decrypt calls fail closed.  
-3. API returns `JOBINN-CRYPTO-KEY_UNAVAILABLE`.  
-4. Alert customer + Jobinn SecOps; **no escrow unwrap**.  
+3. API returns `JOBORC-CRYPTO-KEY_UNAVAILABLE`.  
+4. Alert customer + JobOrc SecOps; **no escrow unwrap**.  
 5. Optional contractual grace only if sold as C (ADR-KM-003 optional) — default is hard deny.
 
 ### 8.4 Rotation
@@ -310,9 +310,9 @@ sequenceDiagram
 sequenceDiagram
   actor Admin as Customer KMS Admin
   participant CK as Customer KMS
-  participant API as Jobinn API
+  participant API as JobOrc API
 
-  Admin->>CK: Disable key / deny Jobinn role
+  Admin->>CK: Disable key / deny JobOrc role
   API->>CK: Decrypt(wrapped DEK)
   CK-->>API: AccessDenied
   API-->>API: fail closed
@@ -323,7 +323,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor Admin as Org Admin
-  participant API as Jobinn API
+  participant API as JobOrc API
   participant CK as Customer KMS
 
   Admin->>API: PUT encryption/cmek
@@ -342,7 +342,7 @@ gantt
   title Key management phases (indicative)
   dateFormat YYYY-QQ
   section Keys
-  E0 Jobinn KMS           :a1, 2027-Q1, 2027-Q2
+  E0 JobOrc KMS           :a1, 2027-Q1, 2027-Q2
   E1 CMEK                 :a2, 2028-Q2, 2028-Q3
   E2 External BYOK patterns :a3, 2028-Q3, 2028-Q4
   E3 Whitepaper depth     :a4, 2028-Q3, 2028-Q4
@@ -357,7 +357,7 @@ flowchart TB
   end
   PS -.->|forbidden wrap| CK
   CD --> CK
-  CD --> JK[Jobinn KMS E0]
+  CD --> JK[JobOrc KMS E0]
 ```
 
 ---
@@ -389,7 +389,7 @@ interface SealResult {
   ciphertext: Uint8Array;
   wrappedDek: Uint8Array;
   keyVersion: string;
-  kekProvider: "jobinn_kms" | "customer_cmek";
+  kekProvider: "joborc_kms" | "customer_cmek";
 }
 
 interface KekProvider {
@@ -407,7 +407,7 @@ interface CmekRegistration {
 ### Validation
 
 - CMEK key id must be in allowlisted customer account pattern.  
-- Key policy must permit Jobinn role only least-privilege encrypt/decrypt (no `*`).  
+- Key policy must permit JobOrc role only least-privilege encrypt/decrypt (no `*`).  
 - Region of CMK should match `home_region` when required by SKU (P11-07).  
 - Entitlement `byok` required.  
 - Reject registration if probe encrypt/decrypt fails.
@@ -422,9 +422,9 @@ interface CmekRegistration {
 | PUT | `/v1/projects/{id}/encryption/cmek` | Register CMEK; entitlement `byok` |
 | POST | `/v1/projects/{id}/encryption/rotate` | Start rotation |
 | POST | `/v1/projects/{id}/encryption/test` | Encrypt/decrypt probe |
-| DELETE | `/v1/projects/{id}/encryption/cmek` | Controlled rekey to Jobinn-managed before disable |
+| DELETE | `/v1/projects/{id}/encryption/cmek` | Controlled rekey to JobOrc-managed before disable |
 
-Errors: `JOBINN-CRYPTO-ENTITLEMENT`, `JOBINN-CRYPTO-KEY_INVALID`, `JOBINN-CRYPTO-KEY_UNAVAILABLE`, `JOBINN-CRYPTO-ROTATION_IN_PROGRESS`, `JOBINN-CRYPTO-REGION_MISMATCH`.
+Errors: `JOBORC-CRYPTO-ENTITLEMENT`, `JOBORC-CRYPTO-KEY_INVALID`, `JOBORC-CRYPTO-KEY_UNAVAILABLE`, `JOBORC-CRYPTO-ROTATION_IN_PROGRESS`, `JOBORC-CRYPTO-REGION_MISMATCH`.
 
 Job enqueue/claim/complete routes **unchanged** (PC-01).
 
@@ -438,7 +438,7 @@ Job enqueue/claim/complete routes **unchanged** (PC-01).
 | `crypto.rotation.completed` | fromVersion → toVersion |
 | `crypto.kek.unavailable` | Sev paging |
 | `crypto.cmek.revoked_detected` | Incident |
-| `crypto.rekey_to_jobinn.completed` | Escape hatch before customer destroy |
+| `crypto.rekey_to_joborc.completed` | Escape hatch before customer destroy |
 
 Never emit DEKs, plaintext, or full key ARNs in customer-visible audit exports without hashing/redaction policy.
 
@@ -498,7 +498,7 @@ Batch unwrap where workers claim N jobs — still per-tenant AAD. Avoid global D
 | Step | Deliverable |
 |------|-------------|
 | 1 | E0 documentation + volume/provider encryption verification |
-| 2 | Envelope port + Jobinn KMS adapter |
+| 2 | Envelope port + JobOrc KMS adapter |
 | 3 | CMEK registration API + IAM runbook |
 | 4 | Rotation + revoke incident runbook |
 | 5 | Backup/DR key dependency drills (P9-10) |
@@ -553,12 +553,12 @@ Redis never stores long-lived plaintext payloads as SoR; leases may reference jo
 | Check | Required |
 |-------|----------|
 | Customer CMK in allowed region | Yes for residency SKU |
-| Grant Jobinn role Encrypt/Decrypt only | Yes |
-| No Jobinn admin on key policy beyond need | Yes |
+| Grant JobOrc role Encrypt/Decrypt only | Yes |
+| No JobOrc admin on key policy beyond need | Yes |
 | Probe encrypt/decrypt succeeds | Yes |
 | Customer acknowledges revoke = data loss risk | Yes (UI checkbox + audit) |
 | Entitlement `byok` active | Yes |
-| Dual-control disable of CMEK from Jobinn side | Yes |
+| Dual-control disable of CMEK from JobOrc side | Yes |
 
 ---
 
@@ -591,7 +591,7 @@ Health: `/readyz` may stay up while crypto degraded for non-encrypted paths; enc
 
 | Entitlement | Meaning |
 |-------------|---------|
-| (none) | E0 Jobinn-managed |
+| (none) | E0 JobOrc-managed |
 | `byok` | CMEK APIs eligible (E1+) |
 
 Do not bundle HIPAA BAA with `byok` automatically. Buyer unlock order (P0-11): SSO/audit before crypto for most pipelines.
@@ -660,7 +660,7 @@ Idempotency keys and job type metadata remain available for routing without decr
 | `cmek-onboarding.md` | New `byok` customer |
 | `kms-rotation.md` | Scheduled or Sev |
 | `cmek-revoke-incident.md` | Grant removed / key disabled |
-| `rekey-to-jobinn.md` | Customer leaving CMEK SKU |
+| `rekey-to-joborc.md` | Customer leaving CMEK SKU |
 | `dr-cmek-tabletop.md` | Quarterly game day (P9-10) |
 
 Each runbook must state PC-01 smoke: enqueue ACK still works after rotation when KEK available; fails closed with `KEY_UNAVAILABLE` when not.

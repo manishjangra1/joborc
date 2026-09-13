@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450005000_billing_notifications_metrics_tables
  * Purpose: Create schema tables for billing, notifications, and metrics bounded contexts.
- * References: JOBINN-P3-07 (Billing & Usage), JOBINN-P3-06 (Metrics & Logs), JOBINN-P4-NOTIFICATIONS (Notifications)
+ * References: JOBORC-P3-07 (Billing & Usage), JOBORC-P3-06 (Metrics & Logs), JOBORC-P4-NOTIFICATIONS (Notifications)
  */
 
 /**

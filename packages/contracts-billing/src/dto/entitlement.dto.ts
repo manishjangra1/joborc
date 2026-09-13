@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Entitlement DTOs
+ * @joborc/contracts-billing — Entitlement DTOs
  */
 
 export type UsageDimension =

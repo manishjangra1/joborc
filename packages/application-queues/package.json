@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-queues",
+  "name": "@joborc/application-queues",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,16 +10,16 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/application-queues ok\"",
+    "lint": "echo \"lint @joborc/application-queues ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/application-queues ok\""
+    "test": "echo \"test @joborc/application-queues ok\""
   },
   "dependencies": {
-    "@jobinn/domain-queues": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*"
+    "@joborc/domain-queues": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "typescript": "^5.7.3"
   }
 }

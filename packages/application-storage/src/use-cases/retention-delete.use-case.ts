@@ -3,11 +3,11 @@ import {
   type KeyFactoryPort,
   StorageForbiddenError,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   STORAGE_EVENT_TYPES,
   type StorageBlobDeletedEventV1,
-} from '@jobinn/contracts-storage';
+} from '@joborc/contracts-storage';
 import { type StorageEventEmitterPort } from '../ports/event-emitter.port.js';
 
 export interface RetentionDeleteParams {
@@ -26,7 +26,7 @@ export interface RetentionDeleteResult {
 
 /**
  * Use-case for deleting externalized blobs when jobs are hard-deleted
- * per JOBINN-P3-10 and JOBINN-P4-STORAGE §8.3.
+ * per JOBORC-P3-10 and JOBORC-P4-STORAGE §8.3.
  */
 export class RetentionDeleteUseCase {
   private readonly keyFactory: KeyFactoryPort;

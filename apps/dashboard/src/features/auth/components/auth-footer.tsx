@@ -28,7 +28,7 @@ export function AuthFooter({ mode, className }: AuthFooterProps) {
 
       {isLogin && (
         <p className="text-[10px] text-neutral-400 dark:text-neutral-500 font-sans leading-relaxed max-w-sm">
-          By continuing, you agree to Jobinn’s{' '}
+          By continuing, you agree to JobOrc’s{' '}
           <Link
             href={AUTH_CONFIG.legal.termsUrl}
             className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-2 transition-colors"

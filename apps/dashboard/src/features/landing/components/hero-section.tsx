@@ -64,7 +64,7 @@ export function HeroSection() {
 
           {/* Headline */}
           <h1 className="font-sans text-3xl font-bold tracking-tight text-fg sm:text-5xl lg:text-6xl sm:leading-[1.1]">
-            Build background jobs. Jobinn runs the rest.
+            Build background jobs. JobOrc runs the rest.
           </h1>
 
           {/* Subheading */}
@@ -122,112 +122,112 @@ export function HeroSection() {
                   </span>
                 </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={triggerNext}
-                  className="flex items-center gap-1 rounded border border-[#333333] bg-[#1A1A1A] text-white px-2.5 py-1 text-[11px] font-mono hover:bg-[#252525] transition-colors cursor-pointer"
-                >
-                  <Play className="h-3 w-3 text-neutral-300" />
-                  <span>Step transit</span>
-                </button>
-                <div className="flex items-center gap-1">
-                  {steps.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setActiveStep(idx)}
-                      aria-label={`Go to step ${idx + 1}`}
-                      className={cn(
-                        'h-1.5 rounded-full transition-all cursor-pointer',
-                        activeStep === idx
-                          ? 'w-5 bg-brand'
-                          : 'w-2 bg-neutral-700 hover:bg-neutral-500'
-                      )}
-                    />
-                  ))}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={triggerNext}
+                    className="flex items-center gap-1 rounded border border-[#333333] bg-[#1A1A1A] text-white px-2.5 py-1 text-[11px] font-mono hover:bg-[#252525] transition-colors cursor-pointer"
+                  >
+                    <Play className="h-3 w-3 text-neutral-300" />
+                    <span>Step transit</span>
+                  </button>
+                  <div className="flex items-center gap-1">
+                    {steps.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveStep(idx)}
+                        aria-label={`Go to step ${idx + 1}`}
+                        className={cn(
+                          'h-1.5 rounded-full transition-all cursor-pointer',
+                          activeStep === idx
+                            ? 'w-5 bg-brand'
+                            : 'w-2 bg-neutral-700 hover:bg-neutral-500'
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Architecture Node Stream */}
+              <div className="p-4 sm:p-6 bg-neutral-50 dark:bg-[#0D0D0D]">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+                  {steps.map((step, idx) => {
+                    const isCurrent = activeStep === idx;
+                    const isPast = activeStep > idx;
+
+                    return (
+                      <div
+                        key={step.id}
+                        onClick={() => setActiveStep(idx)}
+                        className={cn(
+                          'rounded p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
+                          isCurrent
+                            ? 'border-2 border-brand/80 bg-white ring-1 ring-brand/30 text-neutral-900 dark:border-brand/70 dark:bg-[#1C1C1C] dark:text-white dark:ring-brand/20'
+                            : isPast
+                              ? 'border border-neutral-300 bg-white/90 text-neutral-800 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200'
+                              : 'border border-neutral-200 bg-white/60 text-neutral-500 dark:border-neutral-800/60 dark:bg-[#111111]/80 dark:text-neutral-400 hover:border-neutral-400 dark:hover:border-neutral-700'
+                        )}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-[10px] font-mono">
+                            <span
+                              className={cn(
+                                'px-1.5 py-0.5 rounded font-medium',
+                                isCurrent
+                                  ? 'bg-brand text-brand-fg font-bold'
+                                  : 'bg-neutral-100 text-neutral-600 dark:bg-[#222222] dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700'
+                              )}
+                            >
+                              0{idx + 1} &bull; {step.badge}
+                            </span>
+                            {isPast && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
+                          </div>
+
+                          <div>
+                            <p className="font-sans text-xs font-semibold text-neutral-900 dark:text-white tracking-tight">
+                              {step.label}
+                            </p>
+                            <p className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                              {step.sub}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-mono text-neutral-600 dark:text-neutral-300">
+                          {step.info}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Transit Inspector Details Bar */}
+                <div className="mt-4 rounded border border-neutral-300 bg-white text-neutral-900 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-300 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">
+                      ACTIVE STATE:
+                    </span>
+                    <span className="rounded bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand px-2 py-0.5 font-bold border border-brand/30">
+                      {steps[activeStep].label}
+                    </span>
+                    <span className="text-neutral-600 dark:text-neutral-400 text-[11px] hidden md:inline">
+                      &rarr; {steps[activeStep].info}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <span>Partition: 0</span>
+                    <span>•</span>
+                    <span>Latency: 0.8ms</span>
+                    <span>•</span>
+                    <span className="text-success font-medium">At-least-once guaranteed</span>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Architecture Node Stream */}
-            <div className="p-4 sm:p-6 bg-neutral-50 dark:bg-[#0D0D0D]">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
-                {steps.map((step, idx) => {
-                  const isCurrent = activeStep === idx;
-                  const isPast = activeStep > idx;
-
-                  return (
-                    <div
-                      key={step.id}
-                      onClick={() => setActiveStep(idx)}
-                      className={cn(
-                        'rounded p-3.5 transition-all cursor-pointer flex flex-col justify-between text-left',
-                        isCurrent
-                          ? 'border-2 border-brand/80 bg-white ring-1 ring-brand/30 text-neutral-900 dark:border-brand/70 dark:bg-[#1C1C1C] dark:text-white dark:ring-brand/20'
-                          : isPast
-                          ? 'border border-neutral-300 bg-white/90 text-neutral-800 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200'
-                          : 'border border-neutral-200 bg-white/60 text-neutral-500 dark:border-neutral-800/60 dark:bg-[#111111]/80 dark:text-neutral-400 hover:border-neutral-400 dark:hover:border-neutral-700'
-                      )}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono">
-                          <span
-                            className={cn(
-                              'px-1.5 py-0.5 rounded font-medium',
-                              isCurrent
-                                ? 'bg-brand text-brand-fg font-bold'
-                                : 'bg-neutral-100 text-neutral-600 dark:bg-[#222222] dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700'
-                            )}
-                          >
-                            0{idx + 1} &bull; {step.badge}
-                          </span>
-                          {isPast && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
-                        </div>
-
-                        <div>
-                          <p className="font-sans text-xs font-semibold text-neutral-900 dark:text-white tracking-tight">
-                            {step.label}
-                          </p>
-                          <p className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
-                            {step.sub}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-mono text-neutral-600 dark:text-neutral-300">
-                        {step.info}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Transit Inspector Details Bar */}
-              <div className="mt-4 rounded border border-neutral-300 bg-white text-neutral-900 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-300 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono shadow-xs">
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-semibold">
-                    ACTIVE STATE:
-                  </span>
-                  <span className="rounded bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand px-2 py-0.5 font-bold border border-brand/30">
-                    {steps[activeStep].label}
-                  </span>
-                  <span className="text-neutral-600 dark:text-neutral-400 text-[11px] hidden md:inline">
-                    &rarr; {steps[activeStep].info}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
-                  <span>Partition: 0</span>
-                  <span>•</span>
-                  <span>Latency: 0.8ms</span>
-                  <span>•</span>
-                  <span className="text-success font-medium">At-least-once guaranteed</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </TechnicalCardFrame>
+          </TechnicalCardFrame>
         </div>
       </div>
     </SectionBackground>

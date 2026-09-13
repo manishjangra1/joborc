@@ -2,20 +2,20 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { mapProblemJson, parseRetryAfter } from '../../errors/map-problem-json.js';
 import {
-  JobinnAuthenticationError,
-  JobinnConflictError,
-  JobinnNotFoundError,
-  JobinnPermissionError,
-  JobinnRateLimitError,
-  JobinnUnavailableError,
-  JobinnValidationError,
-  JobinnApiError,
+  JobOrcAuthenticationError,
+  JobOrcConflictError,
+  JobOrcNotFoundError,
+  JobOrcPermissionError,
+  JobOrcRateLimitError,
+  JobOrcUnavailableError,
+  JobOrcValidationError,
+  JobOrcApiError,
 } from '../../errors/types.js';
 
-describe('Problem+JSON Error Mapping (P7-04 / JOBINN-P1-06)', () => {
+describe('Problem+JSON Error Mapping (P7-04 / JOBORC-P1-06)', () => {
   it('maps 400 Validation Error and captures field errors', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-VALIDATION-INVALID_PAYLOAD',
+      code: 'JOBORC-VALIDATION-INVALID_PAYLOAD',
       title: 'Validation Error',
       status: 400,
       detail: 'Payload is missing required field "to"',
@@ -24,102 +24,102 @@ describe('Problem+JSON Error Mapping (P7-04 / JOBINN-P1-06)', () => {
     });
 
     const err = mapProblemJson({ status: 400, rawBody });
-    assert.ok(err instanceof JobinnValidationError);
+    assert.ok(err instanceof JobOrcValidationError);
     assert.strictEqual(err.status, 400);
-    assert.strictEqual(err.code, 'JOBINN-VALIDATION-INVALID_PAYLOAD');
+    assert.strictEqual(err.code, 'JOBORC-VALIDATION-INVALID_PAYLOAD');
     assert.strictEqual(err.requestId, 'req-123');
     assert.strictEqual(err.fieldErrors?.length, 1);
     assert.strictEqual(err.fieldErrors[0].field, 'payload.to');
     assert.strictEqual(err.retryable, false);
   });
 
-  it('maps 401 Unauthorized to JobinnAuthenticationError', () => {
+  it('maps 401 Unauthorized to JobOrcAuthenticationError', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-AUTH-INVALID_KEY',
+      code: 'JOBORC-AUTH-INVALID_KEY',
       status: 401,
       detail: 'Invalid API key provided',
     });
 
     const err = mapProblemJson({ status: 401, rawBody });
-    assert.ok(err instanceof JobinnAuthenticationError);
-    assert.strictEqual(err.code, 'JOBINN-AUTH-INVALID_KEY');
+    assert.ok(err instanceof JobOrcAuthenticationError);
+    assert.strictEqual(err.code, 'JOBORC-AUTH-INVALID_KEY');
     assert.strictEqual(err.retryable, false);
   });
 
-  it('maps 403 Forbidden to JobinnPermissionError', () => {
+  it('maps 403 Forbidden to JobOrcPermissionError', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-AUTHZ-SCOPE_DENIED',
+      code: 'JOBORC-AUTHZ-SCOPE_DENIED',
       status: 403,
       detail: 'Key lacks scope jobs:write',
     });
 
     const err = mapProblemJson({ status: 403, rawBody });
-    assert.ok(err instanceof JobinnPermissionError);
-    assert.strictEqual(err.code, 'JOBINN-AUTHZ-SCOPE_DENIED');
+    assert.ok(err instanceof JobOrcPermissionError);
+    assert.strictEqual(err.code, 'JOBORC-AUTHZ-SCOPE_DENIED');
     assert.strictEqual(err.retryable, false);
   });
 
-  it('maps 404 Not Found to JobinnNotFoundError', () => {
+  it('maps 404 Not Found to JobOrcNotFoundError', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-JOB-NOT_FOUND',
+      code: 'JOBORC-JOB-NOT_FOUND',
       status: 404,
       detail: 'Job 018f3a74-9f88-7f91-88f1-5f0c5a2c4e11 not found',
     });
 
     const err = mapProblemJson({ status: 404, rawBody });
-    assert.ok(err instanceof JobinnNotFoundError);
-    assert.strictEqual(err.code, 'JOBINN-JOB-NOT_FOUND');
+    assert.ok(err instanceof JobOrcNotFoundError);
+    assert.strictEqual(err.code, 'JOBORC-JOB-NOT_FOUND');
     assert.strictEqual(err.retryable, false);
   });
 
-  it('maps 409 Conflict to JobinnConflictError', () => {
+  it('maps 409 Conflict to JobOrcConflictError', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-CONFLICT-IDEMPOTENCY_FINGERPRINT',
+      code: 'JOBORC-CONFLICT-IDEMPOTENCY_FINGERPRINT',
       status: 409,
       detail: 'Idempotency key re-used with different payload',
     });
 
     const err = mapProblemJson({ status: 409, rawBody });
-    assert.ok(err instanceof JobinnConflictError);
-    assert.strictEqual(err.code, 'JOBINN-CONFLICT-IDEMPOTENCY_FINGERPRINT');
+    assert.ok(err instanceof JobOrcConflictError);
+    assert.strictEqual(err.code, 'JOBORC-CONFLICT-IDEMPOTENCY_FINGERPRINT');
     assert.strictEqual(err.retryable, false);
   });
 
-  it('maps 429 Rate Limit to JobinnRateLimitError with Retry-After', () => {
+  it('maps 429 Rate Limit to JobOrcRateLimitError with Retry-After', () => {
     const headers = new Headers({
       'retry-after': '3',
       'x-request-id': 'req-rate-429',
     });
     const rawBody = JSON.stringify({
-      code: 'JOBINN-RATE_LIMIT-PROJECT_EXCEEDED',
+      code: 'JOBORC-RATE_LIMIT-PROJECT_EXCEEDED',
       status: 429,
       detail: 'Rate limit of 100/s exceeded',
     });
 
     const err = mapProblemJson({ status: 429, headers, rawBody });
-    assert.ok(err instanceof JobinnRateLimitError);
-    assert.strictEqual(err.code, 'JOBINN-RATE_LIMIT-PROJECT_EXCEEDED');
+    assert.ok(err instanceof JobOrcRateLimitError);
+    assert.strictEqual(err.code, 'JOBORC-RATE_LIMIT-PROJECT_EXCEEDED');
     assert.strictEqual(err.retryAfterSeconds, 3);
     assert.strictEqual(err.requestId, 'req-rate-429');
     assert.strictEqual(err.retryable, true);
   });
 
-  it('maps 503 Service Unavailable to JobinnUnavailableError', () => {
+  it('maps 503 Service Unavailable to JobOrcUnavailableError', () => {
     const rawBody = JSON.stringify({
-      code: 'JOBINN-DEPENDENCY-UNAVAILABLE',
+      code: 'JOBORC-DEPENDENCY-UNAVAILABLE',
       status: 503,
       detail: 'Queue storage temporarily unavailable',
     });
 
     const err = mapProblemJson({ status: 503, rawBody });
-    assert.ok(err instanceof JobinnUnavailableError);
+    assert.ok(err instanceof JobOrcUnavailableError);
     assert.strictEqual(err.retryable, true);
   });
 
   it('handles non-JSON error bodies gracefully (e.g. 502 HTML from gateway)', () => {
     const rawBody = '<html><body>502 Bad Gateway</body></html>';
     const err = mapProblemJson({ status: 502, rawBody });
-    assert.ok(err instanceof JobinnUnavailableError);
+    assert.ok(err instanceof JobOrcUnavailableError);
     assert.strictEqual(err.status, 502);
     assert.strictEqual(err.retryable, true);
   });

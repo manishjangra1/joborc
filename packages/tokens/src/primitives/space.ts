@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Space Scale (Ash & Lime allowlist)
+ * @joborc/tokens — Primitive Space Scale (Ash & Lime allowlist)
  *
  * Only: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128
  */

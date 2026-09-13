@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-10` |
+| **Document ID** | `JOBORC-P11-10` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect + Solutions Engineering |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`07-data-residency.md`](./07-data-residency.md), [`08-private-cloud-dedicated-clusters.md`](./08-private-cloud-dedicated-clusters.md), [`09-key-management-byok.md`](./09-key-management-byok.md), [`../10-security/`](../10-security/), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../08-devops/12-security-ops-compliance.md`](../08-devops/12-security-ops-compliance.md) (`JOBINN-P9-12`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`07-data-residency.md`](./07-data-residency.md), [`08-private-cloud-dedicated-clusters.md`](./08-private-cloud-dedicated-clusters.md), [`09-key-management-byok.md`](./09-key-management-byok.md), [`../10-security/`](../10-security/), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../08-devops/12-security-ops-compliance.md`](../08-devops/12-security-ops-compliance.md) (`JOBORC-P9-12`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`) |
 | **Blocks** | First enterprise pilot security review without custom essays |
 | **Rule** | **Documentation only.** Draft answers derived from engineering docs — Legal must approve customer-facing language. |
 | **Quality bar** | ≥80% SIG Lite / CAIQ coverage intent (P0-11 §4.10) · **PC-01** DX honest · HIPAA roadmap only |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-Provides **standardized draft answers** for common enterprise security / procurement questionnaire sections, sourced from Jobinn engineering documentation. Sales and Solutions Engineering use this packet with the deeper binders in [`../10-security/05-enterprise-security-review-packet.md`](../10-security/05-enterprise-security-review-packet.md).
+Provides **standardized draft answers** for common enterprise security / procurement questionnaire sections, sourced from JobOrc engineering documentation. Sales and Solutions Engineering use this packet with the deeper binders in [`../10-security/05-enterprise-security-review-packet.md`](../10-security/05-enterprise-security-review-packet.md).
 
 **Messaging rules (binding):**
 
@@ -99,7 +99,7 @@ Pricing, custom legal redlines policy detail, customer-specific exceptions, live
 
 ## 5. Architecture (trust narrative)
 
-Jobinn is a **background job platform**: customers call `await jobs.enqueue(...)`; Jobinn persists, schedules, retries, and observes work. System of record for acknowledged jobs is **Postgres** in the serving region cell; Redis is non-durable helper; large payloads use object storage (Phase 2 storage law).
+JobOrc is a **background job platform**: customers call `await jobs.enqueue(...)`; JobOrc persists, schedules, retries, and observes work. System of record for acknowledged jobs is **Postgres** in the serving region cell; Redis is non-durable helper; large payloads use object storage (Phase 2 storage law).
 
 Trust boundaries: customer apps/workers → TLS API → AuthN (API keys; SSO for humans on Enterprise) → AuthZ + tenant scope → regional data plane. See P0-11 §5 and [`../10-security/01-threat-models.md`](../10-security/01-threat-models.md).
 
@@ -107,7 +107,7 @@ Trust boundaries: customer apps/workers → TLS API → AuthN (API keys; SSO for
 
 ```mermaid
 flowchart LR
-  Cust[Customer apps] -->|TLS + API key| API[Jobinn API]
+  Cust[Customer apps] -->|TLS + API key| API[JobOrc API]
   Human[Humans] -->|SSO Enterprise| Dash[Dashboard]
   API --> AuthZ
   AuthZ --> Cell[Regional cell Postgres/Redis/S3]
@@ -216,14 +216,14 @@ N/A for packet. Product audit events summarized in §15.7. Process events: packe
 
 ## 15. Questionnaire draft answers
 
-> **Legend:** **NOW** = architecture/process as designed for product baseline or already specified for near-term ops. **ROADMAP** = Enterprise phased delivery per P0-11. **N/A** = not applicable to Jobinn’s processing.  
+> **Legend:** **NOW** = architecture/process as designed for product baseline or already specified for near-term ops. **ROADMAP** = Enterprise phased delivery per P0-11. **N/A** = not applicable to JobOrc’s processing.  
 > **Legal gate:** Customer-facing use requires Legal approval.
 
 ### 15.1 Company & product overview
 
 | # | Question (typical) | Draft answer | Status | Source |
 |---|-------------------|--------------|--------|--------|
-| Q1 | What is the product? | Jobinn is a managed background jobs platform. Developers enqueue work with `await jobs.enqueue(...)`, and Jobinn provides durable persistence, retries, scheduling, workers coordination, and observability. | NOW | Phase 0 vision; **PC-01** |
+| Q1 | What is the product? | JobOrc is a managed background jobs platform. Developers enqueue work with `await jobs.enqueue(...)`, and JobOrc provides durable persistence, retries, scheduling, workers coordination, and observability. | NOW | Phase 0 vision; **PC-01** |
 | Q2 | What customer data do you process? | Job metadata, customer-supplied payloads, account identity, billing metadata, and operational logs/metrics. Customers control payload contents and must not place regulated data (e.g. PHI) expecting HIPAA coverage until that program completes. | NOW | P0-11, P3 |
 | Q3 | Where is the service hosted? | Cloud-hosted (AWS-oriented topology in Phase 2/9 docs); multi-AZ within a region. Multi-region pins are Enterprise roadmap. | NOW / ROADMAP | P2-14, P9, P11-07 |
 | Q4 | Do you offer on-premises software? | No. On-prem / air-gapped appliance is out of scope. Dedicated data plane and private connectivity are cloud-hosted isolation options. | N/A / ROADMAP | P0-11 OUT, P11-08 |
@@ -246,10 +246,10 @@ N/A for packet. Product audit events summarized in §15.7. Process events: packe
 |---|----------|--------------|--------|--------|
 | Q12 | Encryption in transit? | TLS for public API and dashboard; cleartext denied. | NOW | P1-10, P9-08 |
 | Q13 | Encryption at rest? | Cloud provider encryption / KMS-backed keys (E0). | NOW | P0-11 E0, P11-09 |
-| Q14 | Customer-managed keys / BYOK? | CMEK (customer CMK with Jobinn grant) is Enterprise roadmap (E1). External BYOK patterns E2 where cloud allows. | ROADMAP | P0-11 E1–E2, P11-09 |
-| Q15 | What happens if customer revokes CMEK? | Jobinn fails closed; resident ciphertext becomes unreadable, including backups that depend on that KEK. No silent escrow. Customers should rekey before revoke. | ROADMAP | P11-09 ADR-KM-003 |
+| Q14 | Customer-managed keys / BYOK? | CMEK (customer CMK with JobOrc grant) is Enterprise roadmap (E1). External BYOK patterns E2 where cloud allows. | ROADMAP | P0-11 E1–E2, P11-09 |
+| Q15 | What happens if customer revokes CMEK? | JobOrc fails closed; resident ciphertext becomes unreadable, including backups that depend on that KEK. No silent escrow. Customers should rekey before revoke. | ROADMAP | P11-09 ADR-KM-003 |
 | Q16 | Key rotation? | Platform secret rotation runbooks exist (P9-08). CMEK rotation when SKU ships. | NOW / ROADMAP | P9-08, P11-09 |
-| Q17 | Are platform secrets under customer CMEK? | No. Platform secrets (DB credentials, peppers) stay in Jobinn Secrets Manager — separate trust domain. | NOW / ROADMAP | P9-08, P11-09 |
+| Q17 | Are platform secrets under customer CMEK? | No. Platform secrets (DB credentials, peppers) stay in JobOrc Secrets Manager — separate trust domain. | NOW / ROADMAP | P9-08, P11-09 |
 | Q18 | Does encryption change the enqueue API? | No (**PC-01**). | NOW | P11-09 |
 
 ### 15.4 Authentication & authorization
@@ -336,8 +336,8 @@ N/A for packet. Product audit events summarized in §15.7. Process events: packe
 | Q61 | Customer region pin? | Project `home_region` selection under residency entitlement. | ROADMAP | P11-07, P2-15 |
 | Q62 | Does all data stay in-region? | Job SoR/payloads yes for pin; Wave 1 may keep global identity/billing with **disclosure**. We do not claim “no data leaves region” while global control exists. | ROADMAP | P11-07 ADR |
 | Q63 | GDPR? | DPA, subprocessors, DSAR process; EU pin roadmap. | NOW / ROADMAP | P0-11 §4.5 |
-| Q64 | HIPAA? | **Roadmap only** until BAA + controls + architecture review complete. Do not place PHI expecting HIPAA coverage today. Jobinn does **not** claim HIPAA compliant in this packet. | ROADMAP | P0-11 §4.5 |
-| Q65 | PCI? | Jobinn does not store card PAN; payments via Stripe-class provider. | N/A / NOW | P0-11 |
+| Q64 | HIPAA? | **Roadmap only** until BAA + controls + architecture review complete. Do not place PHI expecting HIPAA coverage today. JobOrc does **not** claim HIPAA compliant in this packet. | ROADMAP | P0-11 §4.5 |
+| Q65 | PCI? | JobOrc does not store card PAN; payments via Stripe-class provider. | N/A / NOW | P0-11 |
 | Q66 | Cross-region replication? | Only with explicit org admin consent + audit. | ROADMAP | P0-11 §4.6, P11-07 |
 
 ### 15.12 Employee access & HR security
@@ -354,8 +354,8 @@ N/A for packet. Product audit events summarized in §15.7. Process events: packe
 | # | Question | Draft answer | Status | Source |
 |---|----------|--------------|--------|--------|
 | Q71 | Data centers? | Inherited from cloud provider compliance reports (shared responsibility). | NOW | Cloud provider |
-| Q72 | Media destruction? | Provider controls + Jobinn logical wipe / crypto-shred on deprovision. | NOW / ROADMAP | P11-08 |
-| Q73 | Physical penetration of Jobinn offices? | Not a substitute for cloud controls; office security per company policy. | Process | GTM |
+| Q72 | Media destruction? | Provider controls + JobOrc logical wipe / crypto-shred on deprovision. | NOW / ROADMAP | P11-08 |
+| Q73 | Physical penetration of JobOrc offices? | Not a substitute for cloud controls; office security per company policy. | Process | GTM |
 
 ### 15.14 Dedicated / private cloud / BYOK (sales-assisted)
 

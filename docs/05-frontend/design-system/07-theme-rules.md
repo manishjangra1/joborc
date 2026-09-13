@@ -1,15 +1,15 @@
-# Theme Rules — Jobinn (Ash & Lime)
+# Theme Rules — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-07` |
+| **Document ID** | `JOBORC-P5-07` |
 | **Phase** | 5 — Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist theme guidance (2026-09-09 drafts) |
-| **Depends on** | Color/typography/spacing tokens, [`06-icons.md`](./06-icons.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
-| **Consumers** | `@jobinn/ui` theme provider, `apps/dashboard` root layout |
+| **Depends on** | Color/typography/spacing tokens, [`06-icons.md`](./06-icons.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Consumers** | `@joborc/ui` theme provider, `apps/dashboard` root layout |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · **next-themes** · CSS variables |
 | **Visual direction** | **Ash & Lime** — monochrome ash + neon-lime `#D9FF3F`; light default; dark + hc; **avoid** purple gradients, cream/terracotta, broadsheet, glow stacks, pill spam |
 
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-Specify how Jobinn delivers **light**, **dark**, and **high-contrast (`hc`)** themes under **Ash & Lime**: resolution order, persistence, flash prevention, and token switching via **next-themes** + `data-theme="light|dark|hc"` on the document root.
+Specify how JobOrc delivers **light**, **dark**, and **high-contrast (`hc`)** themes under **Ash & Lime**: resolution order, persistence, flash prevention, and token switching via **next-themes** + `data-theme="light|dark|hc"` on the document root.
 
 Themes switch **CSS custom properties**. Components never hardcode colors. Dark is **derived from semantic tokens** automatically — not a parallel component fork or CSS invert hack.
 
@@ -58,7 +58,7 @@ Theme IDs, token layers, next-themes contract, resolution, persistence, SSR flas
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | THM-R01 | Themes via `data-theme="light" \| "dark" \| "hc"` | P0 |
-| THM-R02 | Integrate **next-themes** with Jobinn token CSS | P0 |
+| THM-R02 | Integrate **next-themes** with JobOrc token CSS | P0 |
 | THM-R03 | Default first visit: **light** | P0 |
 | THM-R04 | Dark / hc remap **semantic** tokens only | P0 |
 | THM-R05 | No hardcoded hex in components; token refs only | P0 |
@@ -95,8 +95,8 @@ Light is the **product default**. Dark is first-class semantic remap. `hc` is an
 | Region | Surface |
 |--------|---------|
 | Side nav (shell) | Near `#111` (ash-1100 family) — **stays dark** |
-| Content canvas | `#F6F7F4` (`--jobinn-color-bg`) |
-| Cards / panels / topbar | White / elevated white (`--jobinn-color-bg-elevated`) |
+| Content canvas | `#F6F7F4` (`--joborc-color-bg`) |
+| Cards / panels / topbar | White / elevated white (`--joborc-color-bg-elevated`) |
 | Foreground | Deep ash ink; muted secondary |
 | Accent | `#D9FF3F` for brand moments, focus-adjacent, active nav |
 | Active nav item | Lime **block** background + **dark** text/icon |
@@ -124,7 +124,7 @@ Light is the **product default**. Dark is first-class semantic remap. `hc` is an
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| **A. Three flat themes** `light` / `dark` / `hc` | Matches `@jobinn/tokens` contract; simple | HC users pick one axis | **Select** |
+| **A. Three flat themes** `light` / `dark` / `hc` | Matches `@joborc/tokens` contract; simple | HC users pick one axis | **Select** |
 | B. `data-theme` × `data-contrast` | Keeps dark+HC | More matrices; diverged from tokens doc | Reject (superseded) |
 | C. OS only | Zero UI | Power users blocked | Reject |
 
@@ -190,7 +190,7 @@ flowchart TD
 | Store | What | Why |
 |-------|------|-----|
 | next-themes storage (localStorage) | Theme name | Library default |
-| Cookie mirror `jobinn_theme` (readable by inline boot) | `light\|dark\|hc\|system` | First paint without flash |
+| Cookie mirror `joborc_theme` (readable by inline boot) | `light\|dark\|hc\|system` | First paint without flash |
 | Account preference (optional P1) | Server copy | Cross-device |
 
 Cookie: `Path=/; SameSite=Lax; Max-Age≈1y; Secure` in prod. **Not** httpOnly (boot script must read). No secrets.
@@ -263,18 +263,18 @@ Even when `data-theme="light"`:
 
 | Token | Intent | Illustrative |
 |-------|--------|--------------|
-| `--jobinn-color-bg-nav` / `--bg-sidebar` | Side nav | ≈ `#111` |
-| `--jobinn-color-bg` | Main canvas | `#F6F7F4` |
-| `--jobinn-color-bg-elevated` | Cards, panels, topbar | `#FFFFFF` |
-| `--jobinn-color-accent` | Brand / active | `#D9FF3F` |
-| `--jobinn-color-fg-on-accent` | Text on lime | dark ash / near-black |
-| `--jobinn-color-bg-topbar` | Top bar | light / white |
+| `--joborc-color-bg-nav` / `--bg-sidebar` | Side nav | ≈ `#111` |
+| `--joborc-color-bg` | Main canvas | `#F6F7F4` |
+| `--joborc-color-bg-elevated` | Cards, panels, topbar | `#FFFFFF` |
+| `--joborc-color-accent` | Brand / active | `#D9FF3F` |
+| `--joborc-color-fg-on-accent` | Text on lime | dark ash / near-black |
+| `--joborc-color-bg-topbar` | Top bar | light / white |
 
 Active sidebar item:
 
 ```text
-background: var(--jobinn-color-accent)  /* #D9FF3F */
-color: var(--jobinn-color-fg-on-accent) /* dark text */
+background: var(--joborc-color-accent)  /* #D9FF3F */
+color: var(--joborc-color-fg-on-accent) /* dark text */
 icon: currentColor
 ```
 
@@ -285,7 +285,7 @@ No glow, no outline-only active state as sole cue.
 ```mermaid
 flowchart TB
   subgraph Persist
-    Cookie[jobinn_theme cookie]
+    Cookie[joborc_theme cookie]
     NT[next-themes storage]
     Acct[Optional account setting]
   end
@@ -296,8 +296,8 @@ flowchart TB
   end
 
   subgraph Packages
-    Tokens["@jobinn/tokens CSS"]
-    Primitives["@jobinn/ui + shadcn"]
+    Tokens["@joborc/tokens CSS"]
+    Primitives["@joborc/ui + shadcn"]
   end
 
   subgraph App
@@ -488,7 +488,7 @@ Optional short cross-fade on toggle; **disabled** under `prefers-reduced-motion`
 ## 27. Appendix — Cookie / storage grammar
 
 ```
-jobinn_theme = light | dark | hc | system
+joborc_theme = light | dark | hc | system
 ```
 
 Invalid → `light`. next-themes and cookie must stay in sync on user change.

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Job Timeline Event Entity
+ * @joborc/domain-metrics — Job Timeline Event Entity
  * Complies with /docs/03-database/06-metrics-logs-schema.md §10.5
  */
 

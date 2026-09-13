@@ -1,17 +1,17 @@
 /**
- * @jobinn/contracts-billing — Billing Events
+ * @joborc/contracts-billing — Billing Events
  */
 
 export const BILLING_EVENT_TYPES = {
-  SUBSCRIPTION_CHANGED: 'jobinn.billing.subscription.changed.v1',
-  SPEND_LIMIT_UPDATED: 'jobinn.billing.spend_limit.updated.v1',
-  SPEND_LIMIT_APPROACHING: 'jobinn.billing.spend_limit.approaching.v1',
-  SPEND_LIMIT_HIT: 'jobinn.billing.spend_limit.hit.v1',
-  USAGE_THRESHOLD: 'jobinn.billing.usage.threshold.v1',
-  INVOICE_FINALIZED: 'jobinn.billing.invoice.finalized.v1',
-  INVOICE_PAID: 'jobinn.billing.invoice.paid.v1',
-  STRIPE_CUSTOMER_LINKED: 'jobinn.billing.stripe.customer_linked.v1',
-  ENTITLEMENTS_INVALIDATED: 'jobinn.billing.entitlements.invalidated.v1',
+  SUBSCRIPTION_CHANGED: 'joborc.billing.subscription.changed.v1',
+  SPEND_LIMIT_UPDATED: 'joborc.billing.spend_limit.updated.v1',
+  SPEND_LIMIT_APPROACHING: 'joborc.billing.spend_limit.approaching.v1',
+  SPEND_LIMIT_HIT: 'joborc.billing.spend_limit.hit.v1',
+  USAGE_THRESHOLD: 'joborc.billing.usage.threshold.v1',
+  INVOICE_FINALIZED: 'joborc.billing.invoice.finalized.v1',
+  INVOICE_PAID: 'joborc.billing.invoice.paid.v1',
+  STRIPE_CUSTOMER_LINKED: 'joborc.billing.stripe.customer_linked.v1',
+  ENTITLEMENTS_INVALIDATED: 'joborc.billing.entitlements.invalidated.v1',
 } as const;
 
 export interface BillingEventEnvelope<T = unknown> {

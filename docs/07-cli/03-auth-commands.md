@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-03` |
+| **Document ID** | `JOBORC-P8-03` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBINN-P7-06`](../06-sdk/06-authentication.md), [`../04-backend/auth/api.md`](../04-backend/auth/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) |
+| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBORC-P7-06`](../06-sdk/06-authentication.md), [`../04-backend/auth/api.md`](../04-backend/auth/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) |
 | **Blocks** | Config commands that assume stored credentials; `jobs dev` cloud mode |
 | **Rule** | **Documentation only.** |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document specifies the **authentication command group** for the Jobinn CLI:
+This document specifies the **authentication command group** for the JobOrc CLI:
 
 ```text
 jobs login
@@ -23,7 +23,7 @@ jobs logout
 jobs whoami
 ```
 
-These commands establish, clear, and inspect credentials for subsequent thin-client calls over `/v1` via `@jobinn/sdk`. They implement P2-11 CLI-FR-01 and align with P7-06 secret handling (never log tokens; prefer env in CI; keychain for interactive).
+These commands establish, clear, and inspect credentials for subsequent thin-client calls over `/v1` via `@joborc/sdk`. They implement P2-11 CLI-FR-01 and align with P7-06 secret handling (never log tokens; prefer env in CI; keychain for interactive).
 
 Device-code / browser login is a **CLI-first Auth API consumer**. Where Phase 4 Auth API today centers on cookie sessions for the dashboard, this doc freezes the **additional `/v1/auth/device/*` (or equivalent) contract** the CLI requires so Phase 12 does not invent a side channel.
 
@@ -85,7 +85,7 @@ flowchart TB
   Login -->|api-key| KeyPath[Validate key via /v1/me or lightweight ping]
   Device --> Store[CredentialsStore]
   KeyPath --> Store
-  Whoami[jobs whoami] --> SDK[JobinnClient]
+  Whoami[jobs whoami] --> SDK[JobOrcClient]
   SDK --> Me["GET /v1/me or /v1/auth/session"]
   Logout[jobs logout] --> Store
 ```
@@ -104,7 +104,7 @@ flowchart TB
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Require `login --api-key --store` in CI | Uniform | Persists secrets on runners | Reject default |
-| B. **`JOBINN_API_KEY` env sufficient; skip store** | 12-factor | Two mental paths | **Select** |
+| B. **`JOBORC_API_KEY` env sufficient; skip store** | 12-factor | Two mental paths | **Select** |
 | C. OIDC federation | Best enterprise | Not MVP | Growth |
 
 **CLI-required Auth API surface (documentation contract):**
@@ -116,7 +116,7 @@ flowchart TB
 | `POST` | `/v1/auth/logout` | Revoke refresh (best-effort) when session login used |
 | `GET` | `/v1/me` **or** `GET /v1/auth/session` | Principal for whoami (Phase 4 must expose one canonical “current user”; CLI prefers `/v1/me` if present, else session) |
 
-If device routes are not yet in P4 Auth API markdown, **this Phase 8 doc is the demand signal** — implement in Auth service before CLI login ships. Do not use undocumented vendor OAuth directly from CLI without these Jobinn-shaped endpoints.
+If device routes are not yet in P4 Auth API markdown, **this Phase 8 doc is the demand signal** — implement in Auth service before CLI login ships. Do not use undocumented vendor OAuth directly from CLI without these JobOrc-shaped endpoints.
 
 ---
 
@@ -139,7 +139,7 @@ apps/cli/src/auth/
 
 `login` → `DeviceFlow` | `ApiKeyLogin` → `CredentialsStore.set` → optional `whoami` preview.  
 `logout` → optional revoke HTTP → `CredentialsStore.delete`.  
-`whoami` → `ConfigResolver` → `createJobinn` → GET me → `Printer`.
+`whoami` → `ConfigResolver` → `createJobOrc` → GET me → `Printer`.
 
 ---
 
@@ -160,10 +160,10 @@ POST /v1/auth/device/code
 
 ```text
 resolve key from --api-key | prompt | refuse if missing
-  → createJobinn({ apiKey, baseUrl, projectId? })
+  → createJobOrc({ apiKey, baseUrl, projectId? })
   → GET /v1/me (or list projects) to validate
   → if --store: CredentialsStore.set({ apiKey, tokenType: api_key })
-  → else: print “validated; not stored; export JOBINN_API_KEY for this shell”
+  → else: print “validated; not stored; export JOBORC_API_KEY for this shell”
 ```
 
 ### 8.3 Whoami
@@ -204,7 +204,7 @@ sequenceDiagram
   participant CI
   participant CLI
   participant API
-  CI->>CLI: JOBINN_API_KEY=jk_… jobs whoami --json
+  CI->>CLI: JOBORC_API_KEY=jk_… jobs whoami --json
   Note over CLI: no keychain read required if env set
   CLI->>API: GET /v1/me
   API-->>CLI: 200
@@ -218,7 +218,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   Flag["--api-key flag"] --> Resolve
-  Env[JOBINN_API_KEY] --> Resolve
+  Env[JOBORC_API_KEY] --> Resolve
   KC[Keychain session/api key] --> Resolve
   Resolve --> Client[SDK Authorization Bearer]
 ```
@@ -301,7 +301,7 @@ jobs login
 jobs login --profile staging
 
 # CI-style validate without storing (prefer env alone for CI)
-jobs login --api-key "$JOBINN_API_KEY" --no-store --json
+jobs login --api-key "$JOBORC_API_KEY" --no-store --json
 
 # Store API key in keychain for a laptop profile (discouraged vs device login)
 jobs login --api-key --store
@@ -339,7 +339,7 @@ jobs login --api-key --store
 
 - Device tokens → keychain preferred (P2-11 ADR-CLI-003).  
 - `--api-key` on argv: warn about process list visibility.  
-- Do not write tokens into `./.jobinn/config.json`.  
+- Do not write tokens into `./.joborc/config.json`.  
 - Refresh tokens never printed; access token never printed.  
 
 #### Testing
@@ -436,7 +436,7 @@ jobs whoami [options]
 ```bash
 jobs whoami
 jobs whoami --json
-JOBINN_API_KEY=jk_… jobs whoami --json
+JOBORC_API_KEY=jk_… jobs whoami --json
 jobs whoami --profile staging
 ```
 
@@ -484,7 +484,7 @@ Show `apiKeyHint` only (`jk_***` + last 4). Never full key.
 | Storage | Keychain / `0600` file |
 | CI | Env-only; no persistence |
 | Browser | Open `verification_uri` HTTPS only |
-| Phishing | Print Jobinn host from resolved `baseUrl`; warn if host ≠ configured |
+| Phishing | Print JobOrc host from resolved `baseUrl`; warn if host ≠ configured |
 | Scopes | Device tokens scoped like dashboard session; API keys retain server scopes (`jk_` vs `jw_`) |
 
 ---
@@ -579,7 +579,7 @@ stateDiagram-v2
   "projectId": "proj_…",
   "authMethod": "api_key",
   "apiKeyHint": "jk_***ab12",
-  "baseUrl": "https://api.jobinn.dev",
+  "baseUrl": "https://api.joborc.dev",
   "profile": "default"
 }
 ```
@@ -590,7 +590,7 @@ Missing optional fields are omitted or `null` consistently in `--json` (pick omi
 
 | Concern | SDK (P7-06) | CLI (this doc) |
 |---------|-------------|----------------|
-| Primary cred | `JOBINN_API_KEY` / config | Device session **or** API key |
+| Primary cred | `JOBORC_API_KEY` / config | Device session **or** API key |
 | Device OAuth | Out of SDK MVP | **In CLI MVP** |
 | Browser keys | Unsupported | N/A |
 | Redaction | Required | Required |
@@ -620,4 +620,4 @@ CLI after device login may mint or retrieve an API key for project use via dashb
 | ADR-P8-CIAUTH | Env key sufficient; no mandatory login in CI |
 | ADR-P8-LOGOUT | Local delete always; revoke best-effort |
 
-**End of JOBINN-P8-03**
+**End of JOBORC-P8-03**

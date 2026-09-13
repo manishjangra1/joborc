@@ -1,9 +1,9 @@
 /**
- * @jobinn/worker — Scheduler Leader Manager
+ * @joborc/worker — Scheduler Leader Manager
  * Strictly per /docs/04-backend/scheduler/README.md §35 and /docs/02-architecture/07-scheduler.md §5.3
  */
 
-import { SchedulerLeaderPort } from '@jobinn/application-schedules';
+import { SchedulerLeaderPort } from '@joborc/application-schedules';
 
 export class SchedulerLeaderManager {
   private holding = false;
@@ -16,7 +16,7 @@ export class SchedulerLeaderManager {
     private holderId = `worker-${Math.random().toString(36).substring(2, 9)}`,
     private ttlSeconds = 30,
     private heartbeatIntervalMs = 10000
-  ) {}
+  ) { }
 
   get isLeader(): boolean {
     return this.holding;

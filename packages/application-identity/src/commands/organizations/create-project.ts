@@ -1,13 +1,13 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import { ProjectRepository, OutboxPort, Clock } from '../../ports/index.js';
-import { CreateProjectDto, ProjectDto, IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { CreateProjectDto, ProjectDto, IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 export class CreateProjectCommand {
   constructor(
     private readonly projectRepo: ProjectRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(organizationId: string, dto: CreateProjectDto): Promise<ProjectDto> {
     const projectId = generateUuidV7();
@@ -22,12 +22,12 @@ export class CreateProjectCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.PROJECT_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: project.id,
       datacontenttype: 'application/json',
       data: { projectId: project.id, organizationId, name: project.name, slug: project.slug },
-      jobinn: { organizationId, projectId: project.id },
+      joborc: { organizationId, projectId: project.id },
     });
 
     return {

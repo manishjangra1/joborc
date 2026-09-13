@@ -119,29 +119,29 @@ describe('Domain Storage — Value Objects & Entities', () => {
   });
 
   describe('Domain Errors', () => {
-    it('exposes correct JOBINN-* error codes and HTTP statuses', () => {
+    it('exposes correct JOBORC-* error codes and HTTP statuses', () => {
       const e1 = new PayloadTooLargeError(300000, 262144);
-      assert.equal(e1.code, 'JOBINN-VALIDATION-PAYLOAD-TOO-LARGE');
+      assert.equal(e1.code, 'JOBORC-VALIDATION-PAYLOAD-TOO-LARGE');
       assert.equal(e1.httpStatus, 400);
 
       const e2 = new BlobMissingError('org/1/proj/1/payloads/j1/0');
-      assert.equal(e2.code, 'JOBINN-STORAGE-BLOB-MISSING');
+      assert.equal(e2.code, 'JOBORC-STORAGE-BLOB-MISSING');
       assert.equal(e2.httpStatus, 404);
 
       const e3 = new StorageUnavailableError('connection timeout');
-      assert.equal(e3.code, 'JOBINN-UNAVAILABLE');
+      assert.equal(e3.code, 'JOBORC-UNAVAILABLE');
       assert.equal(e3.httpStatus, 503);
 
       const e4 = new StorageForbiddenError();
-      assert.equal(e4.code, 'JOBINN-FORBIDDEN');
+      assert.equal(e4.code, 'JOBORC-FORBIDDEN');
       assert.equal(e4.httpStatus, 403);
 
       const e5 = new InvalidBlobKeyError('bad_key', 'reason');
-      assert.equal(e5.code, 'JOBINN-VALIDATION-INVALID-KEY');
+      assert.equal(e5.code, 'JOBORC-VALIDATION-INVALID-KEY');
       assert.equal(e5.httpStatus, 400);
 
       const e6 = new HashMismatchError('expected', 'actual');
-      assert.equal(e6.code, 'JOBINN-STORAGE-HASH-MISMATCH');
+      assert.equal(e6.code, 'JOBORC-STORAGE-HASH-MISMATCH');
       assert.equal(e6.httpStatus, 400);
     });
   });

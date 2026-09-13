@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-jobs — Queue Aggregate
+ * @joborc/domain-jobs — Queue Aggregate
  * Strictly per /docs/04-backend/queue-service/README.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 
@@ -75,7 +75,7 @@ export class Queue {
     if (!name || !queueNameRegex.test(name) || name.length > 128) {
       throw new ValidationError(
         `Queue name '${name}' is invalid. Must match regex ^[a-z0-9]+(-[a-z0-9]+)*$ and be <= 128 characters`,
-        'JOBINN-VALIDATION-QUEUE_NAME'
+        'JOBORC-VALIDATION-QUEUE_NAME'
       );
     }
   }

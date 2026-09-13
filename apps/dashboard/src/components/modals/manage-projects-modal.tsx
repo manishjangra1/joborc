@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -106,7 +106,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
                 <FolderGit2 className="h-5 w-5" />
               </div>
               <p className="text-xs text-fg-muted">
@@ -121,7 +121,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
           </div>
 
           {error ? (
-            <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
+            <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -129,7 +129,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
 
           <div className="max-h-[380px] space-y-2 overflow-y-auto">
             {projects.length === 0 ? (
-              <div className="rounded-[var(--jobinn-radius-sm)] border border-dashed border-border py-8 text-center text-xs text-fg-muted">
+              <div className="rounded-[var(--joborc-radius-sm)] border border-dashed border-border py-8 text-center text-xs text-fg-muted">
                 {projectModalCopy.manage.empty}
               </div>
             ) : (
@@ -142,7 +142,7 @@ export function ManageProjectsModal({ isOpen, onClose }: ManageProjectsModalProp
                   <div
                     key={proj.id}
                     className={cn(
-                      'flex items-center justify-between gap-3 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated p-3 transition-colors',
+                      'flex items-center justify-between gap-3 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-3 transition-colors',
                       isSelected && 'border-border-strong bg-surface',
                     )}
                   >

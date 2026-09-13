@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-14` |
+| **Document ID** | `JOBORC-P12-14` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / DevOps Architect |
@@ -100,7 +100,7 @@ Module: devops-cicd-harness. Authorization: Implement devops-cicd-harness.
 Plan only:
 1. Environment ladder and what may promote to what
 2. Five stateless deployables + state in Postgres/Redis/object storage
-3. Local Compose vs EKS differences (no conflating product tenant envs with Jobinn staging/prod)
+3. Local Compose vs EKS differences (no conflating product tenant envs with JobOrc staging/prod)
 4. CI stage graph from 04-cicd.md
 5. Secret injection approach (name the P9 pattern — External Secrets / CSI / etc. only if documented)
 Cite paths. Stop — do not apply clusters yet.
@@ -128,7 +128,7 @@ Document/implement contracts:
 - Probe paths /healthz /readyz
 - Label selectors, HPA metrics signals from 06-scaling.md
 - OTel exporter endpoints via config
-No invented JOBINN_EXPERIMENTAL_* without RFC.
+No invented JOBORC_EXPERIMENTAL_* without RFC.
 ```
 
 ### Stage 4 — Entities

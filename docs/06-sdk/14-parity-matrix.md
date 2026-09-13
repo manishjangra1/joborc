@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-14` |
+| **Document ID** | `JOBORC-P7-14` |
 | **Phase** | 7 — SDK |
 | **Status** | Draft — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`README.md`](./README.md), [`00-index.md`](./00-index.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`11-python.md`](./11-python.md), [`12-go.md`](./12-go.md), [`13-rust.md`](./13-rust.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBINN-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/scheduler/api.md`](../04-backend/scheduler/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), Phase 0 **PC-01** |
+| **Depends on** | [`README.md`](./README.md), [`00-index.md`](./00-index.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`11-python.md`](./11-python.md), [`12-go.md`](./12-go.md), [`13-rust.md`](./13-rust.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBORC-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/scheduler/api.md`](../04-backend/scheduler/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), Phase 0 **PC-01** |
 | **Blocks** | Phase 12 multi-language implementation ordering; exit criteria in [`README.md`](./README.md) |
 | **Constraint** | **Documentation only** — matrix is normative for semantic parity, not syntactic clone |
 
@@ -86,7 +86,7 @@ Jobs, queues, worker runtime, schedules (Growth), workflows (Later), errors, ret
 
 | Key | Meaning |
 |-----|---------|
-| **MVP** | Ships with Node `@jobinn/sdk` first release (reference implementation) |
+| **MVP** | Ships with Node `@joborc/sdk` first release (reference implementation) |
 | **W2** | Python wave 2 — target after Node MVP stable |
 | **W3** | Go / Rust wave 3 |
 | **Growth** | Post-MVP; requires server API or policy ready |
@@ -109,7 +109,7 @@ flowchart LR
 ### 5.3 Node-first ship callout
 
 > **ADR-SDK-002 — Node/TypeScript ships first.**  
-> All capabilities marked **MVP** in the Node column are **blocking** for the first public `@jobinn/sdk` release. Other languages may lag by wave but must not redefine semantics. When Node changes MVP behavior, update this matrix and [`10-node-typescript.md`](./10-node-typescript.md) before other language docs.
+> All capabilities marked **MVP** in the Node column are **blocking** for the first public `@joborc/sdk` release. Other languages may lag by wave but must not redefine semantics. When Node changes MVP behavior, update this matrix and [`10-node-typescript.md`](./10-node-typescript.md) before other language docs.
 
 Reference implementation: [`10-node-typescript.md`](./10-node-typescript.md).
 
@@ -208,7 +208,7 @@ Matrix maps to ports in [`02-interfaces.md`](./02-interfaces.md):
 
 ### 13.1 Jobs (`jobs.*`)
 
-| Capability | HTTP / policy | Node `@jobinn/sdk` | Python `jobinn` | Go `jobinn-go` | Rust `jobinn` | Notes |
+| Capability | HTTP / policy | Node `@joborc/sdk` | Python `joborc` | Go `joborc-go` | Rust `joborc` | Notes |
 |------------|---------------|--------------------|-----------------|----------------|---------------|-------|
 | **`jobs.enqueue` (PC-01)** | `POST /v1/projects/{id}/jobs` [P4-QS](../04-backend/queue-service/api.md) | **MVP** | **W2** | **W3** | **W3** | Node-first ship blocking |
 | Positional `jobType` + payload DX | P7-02 port | **MVP** | **W2** | **W3** (payload `any`) | **W3** (`Serialize`) | Wire field `jobType` |
@@ -283,7 +283,7 @@ Matrix maps to ports in [`02-interfaces.md`](./02-interfaces.md):
 | Capability | Policy [P7-04](./04-error-handling.md) / P1-06 | Node | Python | Go | Rust | Notes |
 |------------|-----------------------------------------------|------|--------|-----|------|-------|
 | Problem+JSON parse | All error responses | **MVP** | **W2** | **W3** | **W3** | |
-| Typed error hierarchy | JOBINN-* codes | **MVP** | **W2** | **W3** | **W3** | |
+| Typed error hierarchy | JOBORC-* codes | **MVP** | **W2** | **W3** | **W3** | |
 | `.code` / `Code` field | Required | **MVP** | **W2** | **W3** | **W3** | |
 | HTTP status exposure | Required | **MVP** | **W2** | **W3** | **W3** | |
 | `requestId` exposure | Required | **MVP** | **W2** | **W3** | **W3** | |
@@ -310,9 +310,9 @@ Matrix maps to ports in [`02-interfaces.md`](./02-interfaces.md):
 | Capability | Policy [P7-06](./06-authentication.md) | Node | Python | Go | Rust | Notes |
 |------------|----------------------------------------|------|--------|-----|------|-------|
 | `Authorization: Bearer` | API key | **MVP** | **W2** | **W3** | **W3** | |
-| `JOBINN_API_KEY` env | Config | **MVP** | **W2** | **W3** | **W3** | |
-| `JOBINN_PROJECT_ID` env | Config | **MVP** | **W2** | **W3** | **W3** | |
-| `JOBINN_BASE_URL` env | Config | **MVP** | **W2** | **W3** | **W3** | |
+| `JOBORC_API_KEY` env | Config | **MVP** | **W2** | **W3** | **W3** | |
+| `JOBORC_PROJECT_ID` env | Config | **MVP** | **W2** | **W3** | **W3** | |
+| `JOBORC_BASE_URL` env | Config | **MVP** | **W2** | **W3** | **W3** | |
 | Project API key `jk_` | P4-KEYS | **MVP** | **W2** | **W3** | **W3** | Enqueue |
 | Worker key `jw_` | P4-KEYS | **MVP** | **W2** | **W3** | **W3** | Claim |
 | Dashboard session auth | P4 Auth | **Forbidden** | **Forbidden** | **Forbidden** | **Forbidden** | |
@@ -324,9 +324,9 @@ Matrix maps to ports in [`02-interfaces.md`](./02-interfaces.md):
 | Capability | Policy [P7-07](./07-versioning.md) | Node | Python | Go | Rust | Notes |
 |------------|-----------------------------------|------|--------|-----|------|-------|
 | Semver publishing | Required | **MVP** | **W2** | **W3** | **W3** | |
-| User-Agent `jobinn-sdk-{lang}/{ver}` | Required | **MVP** | **W2** | **W3** | **W3** | |
+| User-Agent `joborc-sdk-{lang}/{ver}` | Required | **MVP** | **W2** | **W3** | **W3** | |
 | OpenAPI codegen types | Hybrid | **MVP** | **W2** | **W3** | **W3** | |
-| Package name ADR-P7-PKG | Frozen | `@jobinn/sdk` | `jobinn` | `jobinn-go` | `jobinn` crate | |
+| Package name ADR-P7-PKG | Frozen | `@joborc/sdk` | `joborc` | `joborc-go` | `joborc` crate | |
 | Single package enqueue+worker | P2-10 SDK-G4 | **MVP** | **MVP** (same pkg) | **W3** | **W3** | |
 | Tree-shake / feature slim worker | DX | **MVP** subpath | **Growth** | **N/A** | **W3** feature `worker` | |
 | Dual CJS+ESM | Node | **Growth** if demand | **N/A** | **N/A** | **N/A** | ESM-first MVP |
@@ -428,7 +428,7 @@ Semantic parity allows idiomatic names. Reference mapping for reviewers:
 
 | Semantic operation | Node | Python | Go | Rust |
 |--------------------|------|--------|-----|------|
-| Create client | `createJobinn(opts)` | `Jobinn(...)` / `AsyncJobinn(...)` | `jobinn.New(opts)` | `JobinnClient::new(cfg)?` |
+| Create client | `createJobOrc(opts)` | `JobOrc(...)` / `AsyncJobOrc(...)` | `joborc.New(opts)` | `JobOrcClient::new(cfg)?` |
 | Enqueue | `jobs.enqueue(type, payload, opts?)` | `jobs.enqueue(...)` | `Jobs.Enqueue(ctx, type, payload, opts)` | `jobs().enqueue(type, &p, opts).await?` |
 | Get job | `jobs.get(id)` | `jobs.get(id)` | `Jobs.Get(ctx, id)` | `jobs().get(id).await?` |
 | List jobs | `jobs.list(params?)` | `jobs.list(...)` | `Jobs.List(ctx, params)` | `jobs().list(params).await?` |
@@ -447,7 +447,7 @@ Semantic parity allows idiomatic names. Reference mapping for reviewers:
 | Webhook signature verify helper | Later | P1 webhook docs |
 | OpenTelemetry default spans | Growth | Privacy review |
 | Pydantic / Zod / validator bridges | Growth | Community demand |
-| `@jobinn/worker` split package | Later | Size metrics |
+| `@joborc/worker` split package | Later | Size metrics |
 | Deno / Bun official support | Later | CI proof |
 | Binary gRPC transport | Later | Server gRPC |
 
@@ -455,7 +455,7 @@ When promoting Growth → MVP for Node, bump matrix and all language docs in sam
 
 ### 13.15 Node-first release gate checklist
 
-Before tagging `@jobinn/sdk@1.0.0`:
+Before tagging `@joborc/sdk@1.0.0`:
 
 - [x] All rows with Node **MVP** implemented (Phase 12 — not this doc phase).
 - [x] Python/Go/Rust columns filled for every MVP row (W2/W3/Growth assigned).
@@ -598,4 +598,4 @@ Dates are **planning placeholders** — not commitments:
 | P7-10…13 | Language idioms |
 | P7-00 §8.1 | Outline superseded by this exhaustive doc |
 
-**End of JOBINN-P7-14**
+**End of JOBORC-P7-14**

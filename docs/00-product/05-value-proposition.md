@@ -1,8 +1,8 @@
-# Value Proposition — Jobinn
+# Value Proposition — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-05` |
+| **Document ID** | `JOBORC-P0-05` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | Draft complete |
 | **Owner** | Product |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document turns Jobinn’s vision and positioning into **falsifiable value propositions**: who gets what value, how life changes before/after, how ROI is modeled, what differentiates us (as hypotheses), and what proof we must produce before marketing claims go public.
+This document turns JobOrc’s vision and positioning into **falsifiable value propositions**: who gets what value, how life changes before/after, how ROI is modeled, what differentiates us (as hypotheses), and what proof we must produce before marketing claims go public.
 
 If Positioning answers “how we speak,” Value answers “why a buyer pays — and how we know we’re not lying.”
 
@@ -62,7 +62,7 @@ Final price points, discounting policy, accounting revenue recognition, implemen
 
 ```mermaid
 flowchart TB
-  PAIN[Problem FM-* + ops tax] --> RELIEF[Jobinn capabilities]
+  PAIN[Problem FM-* + ops tax] --> RELIEF[JobOrc capabilities]
   RELIEF --> OUT[Outcomes]
   OUT --> VAL[Economic + emotional value]
   VAL --> PAY[Willingness to pay]
@@ -85,7 +85,7 @@ flowchart TB
 
 ## 6. Core Value Proposition (Universal)
 
-> **Jobinn returns engineering time and reduces operational risk** by making durable background work a productized platform capability — so teams ship async features with `await jobs.enqueue(...)` instead of building and babysitting queues, workers, retries, schedulers, and dashboards.
+> **JobOrc returns engineering time and reduces operational risk** by making durable background work a productized platform capability — so teams ship async features with `await jobs.enqueue(...)` instead of building and babysitting queues, workers, retries, schedulers, and dashboards.
 
 ### Supporting value legs
 
@@ -232,7 +232,7 @@ flowchart TB
 
 | Before | After |
 |--------|-------|
-| BU-specific queues | Standard Jobinn orgs/projects |
+| BU-specific queues | Standard JobOrc orgs/projects |
 | No replay audit | Audited replay |
 | Unclear subprocessors | Transparent trust center path |
 | Multi-year internal build | Phased vendor adoption |
@@ -264,7 +264,7 @@ Where:
 | \(R\) | Loaded hourly rate |
 | \(I\) | Expected annual incident cost reduction |
 | \(F\) | Optional valued acceleration (conservative; often set 0 in hard ROI) |
-| \(S\) | Jobinn annual subscription / usage spend |
+| \(S\) | JobOrc annual subscription / usage spend |
 | \(M\) | One-time migration / change management cost |
 
 ### 9.2 Worked example — Series A startup (illustrative)
@@ -277,7 +277,7 @@ Where:
 | Annual eng run cost | \(6 \times 52 \times 90 = $28,080\) | Calc |
 | Build amortization year-1 residual | $8,000 | Assumption |
 | Incident reduction | $20,000 | 1–2 Sev2s avoided mid band |
-| Jobinn annual spend (hypothesis) | $6,000 | Placeholder — not final pricing |
+| JobOrc annual spend (hypothesis) | $6,000 | Placeholder — not final pricing |
 | Migration | $4,000 | 1–2 weeks champion time |
 | **Net benefit** | \(28080 + 8000 + 20000 - 6000 - 4000 = $46,080\) | |
 | **ROI** | \(46080 / 10000 ≈ 4.6×\) | Year 1 |
@@ -286,14 +286,14 @@ Where:
 
 | If this changes… | ROI impact |
 |------------------|------------|
-| DIY already fully automated & stable | ROI collapses — Jobinn must win on workflows/DX only |
+| DIY already fully automated & stable | ROI collapses — JobOrc must win on workflows/DX only |
 | Incident rate high | ROI expands strongly |
-| Jobinn usage far above envelope | Need pricing predictability features |
+| JobOrc usage far above envelope | Need pricing predictability features |
 | Migration of all legacy jobs forced day one | \(M\) spikes; sell strangler adoption |
 
 ### 9.4 Agency ROI variant
 
-Value = (hours not spent per client × clients) + reduced support retainers − Jobinn costs. Agencies often see ROI even when per-client infra $ is small because **repeatability** multiplies.
+Value = (hours not spent per client × clients) + reduced support retainers − JobOrc costs. Agencies often see ROI even when per-client infra $ is small because **repeatability** multiplies.
 
 ### 9.5 Enterprise ROI variant
 
@@ -365,7 +365,7 @@ flowchart LR
     PAYL[Payload / schedule]
   end
 
-  subgraph Jobinn Platform
+  subgraph JobOrc Platform
     ENQ[Enqueue API/SDK]
     DUR[Durable log of jobs]
     EXE[Managed execution]

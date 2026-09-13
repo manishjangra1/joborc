@@ -4,8 +4,8 @@ import {
   RemoveMemberCommand,
   TransferOwnershipCommand,
   AuthorizePort,
-} from '@jobinn/application-identity';
-import { MembershipDto, Principal } from '@jobinn/contracts-identity';
+} from '@joborc/application-identity';
+import { MembershipDto, Principal } from '@joborc/contracts-identity';
 
 /**
  * MembersController — Thin controller for organization member management.
@@ -18,7 +18,7 @@ export class MembersController {
     private readonly removeMemberCmd: RemoveMemberCommand,
     private readonly transferOwnershipCmd: TransferOwnershipCommand,
     private readonly authz: AuthorizePort
-  ) {}
+  ) { }
 
   async list(orgId: string, principal: Principal): Promise<MembershipDto[]> {
     await this.authz.requirePermission(principal, 'jobs:read', { organizationId: orgId });
@@ -47,7 +47,7 @@ export class MembersController {
   ): Promise<void> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required for ownership transfer');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     await this.authz.requirePermission(principal, 'org:admin', { organizationId: orgId });

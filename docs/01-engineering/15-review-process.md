@@ -1,4 +1,4 @@
-# Jobinn Review Process
+# JobOrc Review Process
 
 **Document ID:** `01-engineering/15-review-process`  
 **Phase:** 1 — Engineering Standards  
@@ -11,9 +11,9 @@
 
 ## 1. Purpose
 
-This document defines how Jobinn **reviews, approves, and merges** change — including PR size limits, CODEOWNERS, security/tenancy/observability checklists, RFCs for architecture changes, ADR requirements, merge strategy, force-push re-review, **docs-first enforcement**, and the **Phase 12 implementation gate**.
+This document defines how JobOrc **reviews, approves, and merges** change — including PR size limits, CODEOWNERS, security/tenancy/observability checklists, RFCs for architecture changes, ADR requirements, merge strategy, force-push re-review, **docs-first enforcement**, and the **Phase 12 implementation gate**.
 
-Jobinn’s reliability promise (durable enqueue, correct retries, tenant isolation, observable jobs) is enforced as much in review culture as in tests. A green CI with a rubber-stamp approval is insufficient for tenancy or auth diffs.
+JobOrc’s reliability promise (durable enqueue, correct retries, tenant isolation, observable jobs) is enforced as much in review culture as in tests. A green CI with a rubber-stamp approval is insufficient for tenancy or auth diffs.
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Radius Scale (Ash & Lime)
+ * @joborc/tokens — Primitive Radius Scale (Ash & Lime)
  *
  * Border-first, low-radius surfaces. Controls use sm/md soft-rect.
  * full (999) reserved for true circular indicators only — never cards/buttons.

@@ -1,6 +1,6 @@
-# Jobinn — Complete System Architecture & Engineering Guide
+# JobOrc — Complete System Architecture & Engineering Guide
 
-> **Platform Overview**: Jobinn is a modern, developer-first background job orchestration platform and distributed task execution engine. Built with **Hexagonal Architecture (Ports & Adapters)** and **Domain-Driven Design (DDD)** in a Turborepo monorepo, Jobinn provides sub-millisecond task dispatching, atomic lease-based execution, guaranteed at-least-once delivery, automatic server-side retries, and a dead-letter redrive control plane.
+> **Platform Overview**: JobOrc is a modern, developer-first background job orchestration platform and distributed task execution engine. Built with **Hexagonal Architecture (Ports & Adapters)** and **Domain-Driven Design (DDD)** in a Turborepo monorepo, JobOrc provides sub-millisecond task dispatching, atomic lease-based execution, guaranteed at-least-once delivery, automatic server-side retries, and a dead-letter redrive control plane.
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 1. High-Level Architecture Overview
 
-Jobinn is organized into two distinct operational planes:
+JobOrc is organized into two distinct operational planes:
 
 - **Control Plane**: Handles identity, team RBAC, tenant organization/project boundaries, salted HMAC-SHA256 API keys, Stripe subscription tiers, metrics rollups, webhook management, and web dashboard administration (`apps/dashboard`).
 - **Data Plane**: Handles high-throughput job ingestion, atomic queue leasing, real-time worker execution, automatic heartbeat lease renewals, delayed job promotion, retry policy evaluation, and Dead-Letter Queue (DLQ) operations.
@@ -33,7 +33,7 @@ Jobinn is organized into two distinct operational planes:
 ```mermaid
 flowchart TB
     subgraph Clients["Developers & Client Applications"]
-        SDK["Node.js / TypeScript SDK<br/>(@jobinn/sdk)"]
+        SDK["Node.js / TypeScript SDK<br/>(@joborc/sdk)"]
         CLI["Developer CLI Tool<br/>(apps/cli)"]
         DashUI["Dashboard Control Plane<br/>(apps/dashboard - Next.js)"]
     end
@@ -91,12 +91,12 @@ flowchart TB
 
 ```mermaid
 C4Container
-    title Jobinn — Container Architecture
+    title JobOrc — Container Architecture
 
     Person(developer, "Developer", "Uses SDK: await jobs.enqueue(...)")
     Person(admin, "Org Admin / Operator", "Manages Orgs, Projects, Billing, DLQ")
 
-    System_Boundary(jobinn, "Jobinn Platform") {
+    System_Boundary(joborc, "JobOrc Platform") {
         Container(dash, "Dashboard", "Next.js (React / Tailwind)", "Web UI for queue inspection, logs, metrics, DLQ redrive, settings")
         Container(api, "API Service", "Node.js / TypeScript (apps/api)", "REST API (/v1), Auth, Idempotency, Payload Router, OpenAPI")
         Container(worker, "Worker Runner", "Node.js / TypeScript (apps/worker)", "Worker execution engine, lease reclaimer, cron leader, outbox relay")
@@ -137,14 +137,14 @@ The codebase adheres strictly to Hexagonal / Clean Architecture:
 **`domain-*` (Pure Rules) $\leftarrow$ `application-*` (Use Cases) $\leftarrow$ `infra-*` (Adapters) $\leftarrow$ `apps/*` (Entrypoints)**
 
 ```text
-Jobinn Monorepo Root
+JobOrc Monorepo Root
 ├── apps/
 │   ├── api/                    # HTTP REST Server (/v1 API, OpenAPI, Router, DI Root)
 │   ├── worker/                 # Worker engine, lease reclaimer runner, cron scheduler
 │   ├── dashboard/              # Next.js 14+ Control Plane (Tailwind, Radix, Lucide)
 │   └── cli/                    # CLI tool for queue inspection and key rotation
 ├── packages/
-│   ├── sdk/                    # Public Node.js/TypeScript SDK (@jobinn/sdk)
+│   ├── sdk/                    # Public Node.js/TypeScript SDK (@joborc/sdk)
 │   ├── db-migrations/          # PostgreSQL database schema migrations (node-pg-migrate)
 │   ├── tokens/                 # Design system tokens (colors, typography, spacing)
 │   ├── ui/                     # Reusable React UI component library
@@ -197,7 +197,7 @@ graph TD
 
     %% 1. Applications & Public Entrypoints
     subgraph APPS ["Applications & Entrypoints (apps/* & packages/sdk)"]
-        SDK["@jobinn/sdk<br/>(Client SDK & Worker Runtime)"]:::appClass
+        SDK["@joborc/sdk<br/>(Client SDK & Worker Runtime)"]:::appClass
         CLI["apps/cli<br/>(Dev CLI Tool)"]:::appClass
         DASH["apps/dashboard<br/>(Next.js Control Plane UI)"]:::appClass
         API["apps/api<br/>(Fastify/Express REST Gateway /v1)"]:::appClass
@@ -367,7 +367,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Worker as Worker Runtime (@jobinn/sdk)
+    participant Worker as Worker Runtime (@joborc/sdk)
     participant API as API Service (apps/api)
     participant DB as PostgreSQL
     participant Blob as S3 / MinIO
@@ -504,7 +504,7 @@ sequenceDiagram
         DB-->>Relay: Batch of Events (e.g. job.completed, job.dead_lettered)
 
         loop For each event
-            Relay->>Customer: POST webhook with Signature header: X-Jobinn-Signature (HMAC-SHA256)
+            Relay->>Customer: POST webhook with Signature header: X-JobOrc-Signature (HMAC-SHA256)
             alt HTTP 200-299 Success
                 Customer-->>Relay: 200 OK
                 Relay->>DB: UPDATE outbox_events SET status='DELIVERED', delivered_at=now()

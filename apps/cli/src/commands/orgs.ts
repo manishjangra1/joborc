@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Organizations & Projects Resource Commands (JOBINN-P8-11)
+ * @joborc/cli — Organizations & Projects Resource Commands (JOBORC-P8-11)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -8,7 +8,7 @@ import { writeProjectConfig } from '../config/profiles.js';
 
 export const orgsCommand: CommandModule = {
   name: 'orgs',
-  description: 'Manage Jobinn organizations and projects context',
+  description: 'Manage JobOrc organizations and projects context',
   usage: 'jobs orgs <list|get|use|projects> [id] [options]',
   examples: [
     'jobs orgs list',
@@ -21,7 +21,7 @@ export const orgsCommand: CommandModule = {
     const subAction = positionals[0] || 'list';
 
     if (!ctx.config.apiKey && !ctx.config.accessToken) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     if (subAction === 'list') {

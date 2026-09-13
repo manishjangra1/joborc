@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-schedules",
+  "name": "@joborc/application-schedules",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,17 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/application-schedules ok\"",
+    "lint": "echo \"lint @joborc/application-schedules ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-schedules": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*",
-    "@jobinn/application-jobs": "workspace:*"
+    "@joborc/domain-schedules": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*",
+    "@joborc/application-jobs": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

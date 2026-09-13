@@ -1,6 +1,6 @@
 /**
- * Configuration options for Jobinn database migrations runner.
- * Sourced strictly from environment variables per JOBINN-P3-11 & JOBINN-P12-03.
+ * Configuration options for JobOrc database migrations runner.
+ * Sourced strictly from environment variables per JOBORC-P3-11 & JOBORC-P12-03.
  */
 export interface MigrationRunnerConfig {
   databaseUrl: string;

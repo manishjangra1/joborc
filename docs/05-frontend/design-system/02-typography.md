@@ -1,26 +1,26 @@
-# Typography — Jobinn
+# Typography — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-02` |
+| **Document ID** | `JOBORC-P5-02` |
 | **Phase** | 5 — Frontend Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002**; [`01-design-tokens.md`](./01-design-tokens.md); [`../../01-engineering/02-naming-conventions.md`](../../01-engineering/02-naming-conventions.md); [`../../00-product/03-customer-personas.md`](../../00-product/03-customer-personas.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) |
-| **Blocks** | `@jobinn/ui` text styles; Phase 6 page type hierarchy |
-| **Package** | `@jobinn/tokens` (font stacks + text roles) consumed by Tailwind / shadcn / `@jobinn/ui` |
+| **Blocks** | `@joborc/ui` text styles; Phase 6 page type hierarchy |
+| **Package** | `@joborc/tokens` (font stacks + text roles) consumed by Tailwind / shadcn / `@joborc/ui` |
 | **Supersedes** | Geist Sans + IBM Plex Mono (Ink & Signal); prior “ban Inter as primary” rule for this system |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **type system**: font selection, role scale, weights, line-heights, and numeric treatment for operational metrics.
+This document freezes JobOrc’s **type system**: font selection, role scale, weights, line-heights, and numeric treatment for operational metrics.
 
 Typography must signal **developer-infrastructure clarity** under **Ash & Lime** — calm enough for all-day job list scanning by P2 Backend Engineers and P5 SREs, precise enough for enterprise infra SaaS demos (Stripe / Vercel / Linear / GitHub / Notion / Supabase feel).
 
-**MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Use tokens, config, theme, i18n, API clients, reusable components, and typed models only. Font families and sizes come from `--jobinn-font-*` / `--jobinn-text-*` (or Tailwind theme mapped to those vars) — never from ad-hoc `fontFamily` / `fontSize` literals in feature code.
+**MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Use tokens, config, theme, i18n, API clients, reusable components, and typed models only. Font families and sizes come from `--joborc-font-*` / `--joborc-text-*` (or Tailwind theme mapped to those vars) — never from ad-hoc `fontFamily` / `fontSize` literals in feature code.
 
 **Documentation only.** No React components. Token **names** and scale tables are normative.
 
@@ -33,7 +33,7 @@ Typography must signal **developer-infrastructure clarity** under **Ash & Lime**
 | TY-G1 | Purposeful pairing for Ash & Lime | Inter + JetBrains Mono locked via ADR |
 | TY-G2 | Distinct UI vs code voices | Sans for chrome; mono for IDs, payloads, CLI echoes |
 | TY-G3 | Tabular figures for metrics | Throughput, latency, counts align in columns |
-| TY-G4 | Tokenized roles only | `--jobinn-text-*` / `--jobinn-font-*` |
+| TY-G4 | Tokenized roles only | `--joborc-text-*` / `--joborc-font-*` |
 | TY-G5 | Readable density for dashboards | Body 16px default; Small 14; Caption 12 |
 | TY-G6 | License-clean for monorepo + web | Documented source |
 | TY-G7 | Explicit supersession of Geist/Plex | No regression to Ink & Signal type |
@@ -86,7 +86,7 @@ Font families, fallbacks, weights, size/line-height scale, letter-spacing, numer
 
 **Selected: Inter (UI) + JetBrains Mono (code/metrics mono).**
 
-**Rationale:** Jobinn’s feel targets (Stripe Dashboard, Vercel, Linear, GitHub, Notion, Supabase) share **precision sans + respected mono**, not lifestyle serif. Inter delivers purposeful, contemporary UI texture at enterprise density. JetBrains Mono outperforms generic monos for long job IDs and log lines — critical for P2/P5 trust loops (enqueue → see job → diagnose).
+**Rationale:** JobOrc’s feel targets (Stripe Dashboard, Vercel, Linear, GitHub, Notion, Supabase) share **precision sans + respected mono**, not lifestyle serif. Inter delivers purposeful, contemporary UI texture at enterprise density. JetBrains Mono outperforms generic monos for long job IDs and log lines — critical for P2/P5 trust loops (enqueue → see job → diagnose).
 
 **Note on prior Inter ban:** Under Ink & Signal, Inter was rejected as “AI-cliché default.” **ADR-VIS-002 intentionally reverses that for typography** while keeping anti-purple / anti-cream / anti-broadsheet / anti-glow rules. Differentiation now comes from Ash & Lime color + layout discipline, not from avoiding Inter.
 
@@ -113,7 +113,7 @@ Font families, fallbacks, weights, size/line-height scale, letter-spacing, numer
 packages/tokens/src/
 ├── primitives/typography.ts    # families, weights, raw sizes
 ├── semantic/typography.ts      # roles → size/line/weight
-└── css/*.css                   # --jobinn-font-*, --jobinn-text-*
+└── css/*.css                   # --joborc-font-*, --joborc-text-*
 
 packages/ui/src/
 └── primitives/
@@ -122,7 +122,7 @@ packages/ui/src/
     └── Heading.tsx
 
 apps/dashboard/
-├── tailwind.config.ts          # fontFamily.sans/mono → var(--jobinn-font-*)
+├── tailwind.config.ts          # fontFamily.sans/mono → var(--joborc-font-*)
 └── (font loading via next/font — implementation phase)
 ```
 
@@ -153,12 +153,12 @@ Phase 6 pages compose these; they do not invent new font families or sizes.
 sequenceDiagram
   participant Layout as Root layout
   participant Font as Font files / next/font
-  participant CSS as @jobinn/tokens
+  participant CSS as @joborc/tokens
   participant UI as Text / Code
 
   Layout->>Font: load Inter + JetBrains Mono
-  Font-->>CSS: set --jobinn-font-sans / mono
-  UI->>CSS: var(--jobinn-text-body-size)
+  Font-->>CSS: set --joborc-font-sans / mono
+  UI->>CSS: var(--joborc-text-body-size)
   Note over UI: MetricValue sets font-variant-numeric: tabular-nums
 ```
 
@@ -228,10 +228,10 @@ export interface TextProps extends TextStyleContract {
 ### 12.1 Family stacks (normative)
 
 ```text
---jobinn-font-sans:
+--joborc-font-sans:
   "Inter", system-ui, sans-serif;
 
---jobinn-font-mono:
+--joborc-font-mono:
   "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 ```
 
@@ -239,10 +239,10 @@ export interface TextProps extends TextStyleContract {
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--jobinn-font-weight-regular` | 400 | Body, captions |
-| `--jobinn-font-weight-medium` | 500 | Labels, table headers |
-| `--jobinn-font-weight-semibold` | 600 | Titles, key CTAs |
-| `--jobinn-font-weight-bold` | 700 | Sparingly — rare emphasis / alerts |
+| `--joborc-font-weight-regular` | 400 | Body, captions |
+| `--joborc-font-weight-medium` | 500 | Labels, table headers |
+| `--joborc-font-weight-semibold` | 600 | Titles, key CTAs |
+| `--joborc-font-weight-bold` | 700 | Sparingly — rare emphasis / alerts |
 
 Avoid 300 light for UI chrome (contrast/legibility risk).
 
@@ -250,16 +250,16 @@ Avoid 300 light for UI chrome (contrast/legibility risk).
 
 | Role | Token | Size | Line-height | Weight default | Family | Tracking |
 |------|-------|------|-------------|----------------|--------|----------|
-| display | `--jobinn-text-display` | **48px** | 1.15 | semibold | sans | -0.02em |
-| h1 | `--jobinn-text-h1` | **36px** | 1.2 | semibold | sans | -0.02em |
-| h2 | `--jobinn-text-h2` | **30px** | 1.25 | semibold | sans | -0.015em |
-| h3 | `--jobinn-text-h3` | **24px** | 1.3 | semibold | sans | -0.01em |
-| title | `--jobinn-text-title` | **20px** | 1.35 | medium / semibold | sans | -0.01em |
-| body | `--jobinn-text-body` | **16px** | 1.5 | regular | sans | 0 |
-| small | `--jobinn-text-small` | **14px** | 1.45 | regular | sans | 0 |
-| caption | `--jobinn-text-caption` | **12px** | 1.4 | regular | sans | +0.01em |
-| code | `--jobinn-text-code` | 13–14px | 1.45 | regular | mono | 0 |
-| metric | `--jobinn-text-metric` | 14–20px | 1.2–1.3 | medium / semibold | sans+tabular or mono | 0 |
+| display | `--joborc-text-display` | **48px** | 1.15 | semibold | sans | -0.02em |
+| h1 | `--joborc-text-h1` | **36px** | 1.2 | semibold | sans | -0.02em |
+| h2 | `--joborc-text-h2` | **30px** | 1.25 | semibold | sans | -0.015em |
+| h3 | `--joborc-text-h3` | **24px** | 1.3 | semibold | sans | -0.01em |
+| title | `--joborc-text-title` | **20px** | 1.35 | medium / semibold | sans | -0.01em |
+| body | `--joborc-text-body` | **16px** | 1.5 | regular | sans | 0 |
+| small | `--joborc-text-small` | **14px** | 1.45 | regular | sans | 0 |
+| caption | `--joborc-text-caption` | **12px** | 1.4 | regular | sans | +0.01em |
+| code | `--joborc-text-code` | 13–14px | 1.45 | regular | mono | 0 |
+| metric | `--joborc-text-metric` | 14–20px | 1.2–1.3 | medium / semibold | sans+tabular or mono | 0 |
 
 Compact density (future): may remap via density overlay — not Phase 6 inventing sizes.
 
@@ -267,7 +267,7 @@ Compact density (future): may remap via density overlay — not Phase 6 inventin
 
 | Context | Rule |
 |---------|------|
-| Queue depth, success rate, latency ms, attempt counts | `font-variant-numeric: tabular-nums;` token `--jobinn-font-variant-numeric-metric` |
+| Queue depth, success rate, latency ms, attempt counts | `font-variant-numeric: tabular-nums;` token `--joborc-font-variant-numeric-metric` |
 | Job UUIDs / ULID / API key prefixes | mono + `code` |
 | JSON payloads | mono; prefer soft wrap; never serif |
 | Prose help text | proportional nums OK |
@@ -277,17 +277,17 @@ Compact density (future): may remap via density overlay — not Phase 6 inventin
 
 ```css
 :root {
-  --jobinn-font-sans: "Inter", system-ui, sans-serif;
-  --jobinn-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --jobinn-text-display-size: 3rem;      /* 48px */
-  --jobinn-text-h1-size: 2.25rem;        /* 36px */
-  --jobinn-text-h2-size: 1.875rem;       /* 30px */
-  --jobinn-text-h3-size: 1.5rem;         /* 24px */
-  --jobinn-text-title-size: 1.25rem;     /* 20px */
-  --jobinn-text-body-size: 1rem;         /* 16px */
-  --jobinn-text-small-size: 0.875rem;    /* 14px */
-  --jobinn-text-caption-size: 0.75rem;   /* 12px */
-  --jobinn-font-variant-numeric-metric: tabular-nums lining-nums;
+  --joborc-font-sans: "Inter", system-ui, sans-serif;
+  --joborc-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --joborc-text-display-size: 3rem;      /* 48px */
+  --joborc-text-h1-size: 2.25rem;        /* 36px */
+  --joborc-text-h2-size: 1.875rem;       /* 30px */
+  --joborc-text-h3-size: 1.5rem;         /* 24px */
+  --joborc-text-title-size: 1.25rem;     /* 20px */
+  --joborc-text-body-size: 1rem;         /* 16px */
+  --joborc-text-small-size: 0.875rem;    /* 14px */
+  --joborc-text-caption-size: 0.75rem;   /* 12px */
+  --joborc-font-variant-numeric-metric: tabular-nums lining-nums;
 }
 ```
 
@@ -295,12 +295,12 @@ Compact density (future): may remap via density overlay — not Phase 6 inventin
 
 ```ts
 fontFamily: {
-  sans: ["var(--jobinn-font-sans)"],
-  mono: ["var(--jobinn-font-mono)"],
+  sans: ["var(--joborc-font-sans)"],
+  mono: ["var(--joborc-font-mono)"],
 },
 fontSize: {
-  display: ["var(--jobinn-text-display-size)", { lineHeight: "var(--jobinn-text-display-line)" }],
-  h1: ["var(--jobinn-text-h1-size)", { lineHeight: "var(--jobinn-text-h1-line)" }],
+  display: ["var(--joborc-text-display-size)", { lineHeight: "var(--joborc-text-display-line)" }],
+  h1: ["var(--joborc-text-h1-size)", { lineHeight: "var(--joborc-text-h1-line)" }],
   // … all roles via vars — never raw px in config as second SoT
 },
 ```
@@ -361,9 +361,9 @@ fontSize: {
 ## 18. Implementation Order
 
 1. Add font files / `next/font` wiring plan in dashboard scaffold notes.  
-2. Define CSS vars in `@jobinn/tokens`.  
+2. Define CSS vars in `@joborc/tokens`.  
 3. Map Tailwind `fontFamily` / `fontSize` to vars.  
-4. Implement `Text`, `Heading`, `Code`, `MetricValue` in `@jobinn/ui`.  
+4. Implement `Text`, `Heading`, `Code`, `MetricValue` in `@joborc/ui`.  
 5. Enforce tabular on table numeric cells.  
 6. Ban Geist/Plex primary and ad-hoc font sizes via lint.  
 
@@ -414,7 +414,7 @@ Do not hotlink fonts from third-party CDNs in production dashboard (privacy + av
 - [ ] Explicit supersession of Geist + IBM Plex Mono  
 - [ ] Role scale with sizes Display 48 … Caption 12  
 - [ ] Tabular nums requirement for metrics  
-- [ ] Token names `--jobinn-font-*` / `--jobinn-text-*`  
+- [ ] Token names `--joborc-font-*` / `--joborc-text-*`  
 - [ ] MOST IMPORTANT RULE (no hardcoding) stated  
 - [ ] Interfaces / TextRole pseudocode  
 - [ ] Tailwind mapping documented  
@@ -436,7 +436,7 @@ Do not hotlink fonts from third-party CDNs in production dashboard (privacy + av
 
 ## 24. Extended role examples (dashboard contexts)
 
-These are **non-page** bindings showing how roles attach to Jobinn domains. Phase 6 cites roles; it does not invent sizes.
+These are **non-page** bindings showing how roles attach to JobOrc domains. Phase 6 cites roles; it does not invent sizes.
 
 | UI location (conceptual) | Role | Family | Notes |
 |--------------------------|------|--------|-------|
@@ -467,7 +467,7 @@ These are **non-page** bindings showing how roles attach to Jobinn domains. Phas
 | caption | +0.01em | Small size clarity |
 | mono | 0 | IDs must not shift |
 
-**Paragraph spacing:** adjacent body blocks use allowlisted space tokens (`--jobinn-space-12` / `--jobinn-space-16`), not CSS `margin: 1em` ad hoc.
+**Paragraph spacing:** adjacent body blocks use allowlisted space tokens (`--joborc-space-12` / `--joborc-space-16`), not CSS `margin: 1em` ad hoc.
 
 ---
 
@@ -593,4 +593,4 @@ Headers: medium. Cells: regular. Status badges: medium caption. Do not bold enti
 
 ### 33.1 Pairing rationale recap (executive)
 
-Inter gives Jobinn a contemporary infra product voice aligned with Stripe/Linear/Vercel dashboard discipline. JetBrains Mono gives trustworthy identifiers and logs for engineers who live in the jobs table. Together with Ash neutrals and Lime accent, typography completes a brand that can sit beside enterprise infra consoles without impersonating them — and without regressing to Ink & Signal.
+Inter gives JobOrc a contemporary infra product voice aligned with Stripe/Linear/Vercel dashboard discipline. JetBrains Mono gives trustworthy identifiers and logs for engineers who live in the jobs table. Together with Ash neutrals and Lime accent, typography completes a brand that can sit beside enterprise infra consoles without impersonating them — and without regressing to Ink & Signal.

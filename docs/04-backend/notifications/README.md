@@ -1,8 +1,8 @@
-# Notifications Service — Jobinn
+# Notifications Service — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-NOTIFICATIONS` |
+| **Document ID** | `JOBORC-P4-NOTIFICATIONS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Engineering specification for Jobinn **Notifications**: outbound **customer webhooks**, **email alerts**, preference management, delivery workers, and DLQ/replay. Signing follows Phase 1 API standards (**HMAC-SHA256** over `timestamp.payload`, header `Jobinn-Signature: v1=<hex>`). Notifications **does not** own commercial entitlement rules, job state machines, or Stripe inbound verification — those remain Billing, Queue/Jobs, and Billing respectively.
+Engineering specification for JobOrc **Notifications**: outbound **customer webhooks**, **email alerts**, preference management, delivery workers, and DLQ/replay. Signing follows Phase 1 API standards (**HMAC-SHA256** over `timestamp.payload`, header `JobOrc-Signature: v1=<hex>`). Notifications **does not** own commercial entitlement rules, job state machines, or Stripe inbound verification — those remain Billing, Queue/Jobs, and Billing respectively.
 
 **North-star (PC-01):** developers trust `await jobs.enqueue(...)` and learn about failures, quota pressure, and invoice events through **reliable, verifiable** notifications — never silent drops. When a job fails or a spend limit hits, the customer’s HTTPS endpoint (or inbox) must be able to prove authenticity and dedupe safely.
 
@@ -43,7 +43,7 @@ Engineering specification for Jobinn **Notifications**: outbound **customer webh
 
 - SMS, push, or in-app realtime chat.
 - Full marketing ESP / drip campaigns.
-- Inbound customer webhooks *to* Jobinn (except Stripe → Billing).
+- Inbound customer webhooks *to* JobOrc (except Stripe → Billing).
 - Customer SIEM product or raw log shipping as a notification channel.
 - Guaranteed exactly-once HTTP (impossible over open internet; design for idempotent consumers).
 
@@ -88,8 +88,8 @@ Engineering specification for Jobinn **Notifications**: outbound **customer webh
 
 | ID | Requirement | Priority | Cite |
 |----|-------------|----------|------|
-| NTF-R01 | Outbound webhook scheme HMAC-SHA256 `timestamp.payload`; `Jobinn-Signature: v1=…` + timestamp header | P0 | P1-09 §12.6 |
-| NTF-R02 | Include `event_id` (and `Jobinn-Event-Id` header) for consumer idempotency | P0 | P1-09 |
+| NTF-R01 | Outbound webhook scheme HMAC-SHA256 `timestamp.payload`; `JobOrc-Signature: v1=…` + timestamp header | P0 | P1-09 §12.6 |
+| NTF-R02 | Include `event_id` (and `JobOrc-Event-Id` header) for consumer idempotency | P0 | P1-09 |
 | NTF-R03 | Tolerance window for timestamp skew (e.g. ±5 minutes) documented for verifiers | P0 | Stripe-like |
 | NTF-R04 | Delivery retries exponential backoff + jitter; max attempts then DLQ | P0 | P1-06 retry taxonomy |
 | NTF-R05 | Webhook URLs HTTPS only in production | P0 | P1-10 |
@@ -111,7 +111,7 @@ Engineering specification for Jobinn **Notifications**: outbound **customer webh
 | NTF-NFR01 | Delivery lag p99 under normal load | Documented SLO in Phase 8; design for bounded queues |
 | NTF-NFR02 | Ops metrics cardinality | Labels `channel`, `result`, `attempt_bucket` — **not** `organization_id` / URL (P2-13 MM-R06) |
 | NTF-NFR03 | Fail closed on missing signing secret | Do not send unsigned |
-| NTF-NFR04 | Rate-limit delivery per endpoint | Protect Jobinn egress + customer endpoints |
+| NTF-NFR04 | Rate-limit delivery per endpoint | Protect JobOrc egress + customer endpoints |
 | NTF-NFR05 | Controllers thin | Validation + RBAC + map to use-case only |
 
 ---
@@ -159,9 +159,9 @@ Matches **P1-09 §12.6** (Stripe-like):
 ```text
 signed_payload = `${timestamp}.${raw_body_bytes}`
 signature = HMAC_SHA256(endpoint_secret, signed_payload)
-Header Jobinn-Signature: v1=<hex>
-Header Jobinn-Timestamp: <unix_seconds>
-Header Jobinn-Event-Id: <event_id>
+Header JobOrc-Signature: v1=<hex>
+Header JobOrc-Timestamp: <unix_seconds>
+Header JobOrc-Event-Id: <event_id>
 Content-Type: application/json
 ```
 
@@ -173,7 +173,7 @@ During secret rotation, multiple `v1=` signatures are allowed as a **comma-separ
 |-------------|------|------|----------|
 | A. Each service HTTP-posts webhooks | Simple early | Couples; inconsistent retry; no unified SSRF/signing | **Reject** |
 | B. Central notifications consumes outbox | One delivery brain; shared DLQ; signing hygiene | Extra hop; lag | **Select** |
-| C. Customers poll Jobinn for events | No egress SSRF | Poor DX vs webhooks; not MVP primary | Defer as optional |
+| C. Customers poll JobOrc for events | No egress SSRF | Poor DX vs webhooks; not MVP primary | Defer as optional |
 
 **Select B.** All MVP alert paths flow: domain TX → outbox → relay → Notifications ingress → channel queues.
 
@@ -252,13 +252,13 @@ Domain never imports S3, SES SDK, or HTTP client types — ports only (aligns wi
 1. Dashboard/API `POST /v1/organizations/{org_id}/webhook-endpoints` with `Idempotency-Key`.
 2. Validate HTTPS URL + SSRF resolve (DNS + IP blocklist).
 3. Generate secret; store ciphertext via Secrets/KMS path; persist endpoint metadata + last4.
-4. Audit `webhook_endpoint.created` (P3-08); outbox `jobinn.notifications.webhook_endpoint.created.v1`.
+4. Audit `webhook_endpoint.created` (P3-08); outbox `joborc.notifications.webhook_endpoint.created.v1`.
 5. Return secret **once** in response body.
 
 ### 8.2 Event → delivery
 
 1. Jobs/Billing commit domain change + outbox row (same TX).
-2. Relay publishes `jobinn.jobs.*` / `jobinn.billing.*`.
+2. Relay publishes `joborc.jobs.*` / `joborc.billing.*`.
 3. Ingress consumer loads matching enabled endpoints (org, optional project, event_type filters).
 4. For each match: insert `WebhookDelivery` (or email job) idempotently on `(event_id, endpoint_id)`.
 5. Worker claims due deliveries; builds JSON body; signs; POSTs with timeouts and response size caps.
@@ -283,12 +283,12 @@ sequenceDiagram
   participant S as Signer
   participant C as Customer HTTPS
 
-  RELAY->>IN: jobinn.jobs.job.failed.v1
+  RELAY->>IN: joborc.jobs.job.failed.v1
   IN->>DB: insert delivery (event_id, endpoint_id) idempotent
   W->>DB: claim due delivery
   W->>S: HMAC-SHA256(timestamp.payload)
   S-->>W: v1=hex
-  W->>C: POST + Jobinn-Signature / Timestamp / Event-Id
+  W->>C: POST + JobOrc-Signature / Timestamp / Event-Id
   alt 2xx
     C-->>W: 200
     W->>DB: delivered
@@ -361,8 +361,8 @@ Phase 3 does not necessarily ship a full notifications DDL pack in every index f
 |---------|------|-------|
 | Tenancy roots | **P3-01** / **P3-03**, **PC-07** | Every endpoint/delivery row: `organization_id`; optional `project_id` |
 | Audit events | **P3-08** | Endpoint create/rotate/revoke; operator replay |
-| Outbox pattern | **P2-04**, P3 jobs/outbox tables | Consume; also emit `jobinn.notifications.*` |
-| Identifiers | UUIDv7 | `JOBINN-P3-01` |
+| Outbox pattern | **P2-04**, P3 jobs/outbox tables | Consume; also emit `joborc.notifications.*` |
+| Identifiers | UUIDv7 | `JOBORC-P3-01` |
 | Retention | **P3-10** | Delivery attempt history TTL; DLQ retention separate |
 
 ### 11.1 Logical entities (normative for implementers)
@@ -416,7 +416,7 @@ Normative paths live in [`api.md`](./api.md). Summary:
 | POST | `.../deliveries/{id}/replay` | Admin |
 | GET/PUT | `/v1/organizations/{org_id}/notification-preferences` | Email toggles |
 
-Public APIs: `/v1` + OpenAPI SoT + Problem+JSON (`JOBINN-WEBHOOK-URL-INVALID`, `JOBINN-FORBIDDEN`, `JOBINN-CONFLICT-IDEMPOTENCY`, …). Optional Growth: authenticated `POST .../ping` signed test event.
+Public APIs: `/v1` + OpenAPI SoT + Problem+JSON (`JOBORC-WEBHOOK-URL-INVALID`, `JOBORC-FORBIDDEN`, `JOBORC-CONFLICT-IDEMPOTENCY`, …). Optional Growth: authenticated `POST .../ping` signed test event.
 
 ---
 
@@ -424,9 +424,9 @@ Public APIs: `/v1` + OpenAPI SoT + Problem+JSON (`JOBINN-WEBHOOK-URL-INVALID`, `
 
 Normative catalog in [`events.md`](./events.md).
 
-**Consumed (MVP):** `jobinn.jobs.job.failed.v1` (canonical), billing `spend_limit.*`, `usage.threshold.v1`, `invoice.finalized.v1`.
+**Consumed (MVP):** `joborc.jobs.job.failed.v1` (canonical), billing `spend_limit.*`, `usage.threshold.v1`, `invoice.finalized.v1`.
 
-**Emitted:** `jobinn.notifications.webhook_endpoint.{created,updated,deleted}.v1`, `delivery.failed_permanently.v1`, optional `email.sent.v1` (low-volume; no PII beyond necessity).
+**Emitted:** `joborc.notifications.webhook_endpoint.{created,updated,deleted}.v1`, `delivery.failed_permanently.v1`, optional `email.sent.v1` (low-volume; no PII beyond necessity).
 
 **Customer wire body:** pass-through `event_type` / `event_id` / `occurred_at` / `organization_id` / `data` — no remapping vocabulary (ADR in events.md).
 
@@ -503,7 +503,7 @@ See [`tests.md`](./tests.md). Minimum themes:
 ## 20. Review Checklist
 
 - [x] HMAC scheme matches P1-09 §12.6 (`timestamp.payload`, `v1=<hex>`)
-- [x] Headers `Jobinn-Signature`, `Jobinn-Timestamp`, `Jobinn-Event-Id` documented
+- [x] Headers `JobOrc-Signature`, `JobOrc-Timestamp`, `JobOrc-Event-Id` documented
 - [x] `event_id` on every outbound webhook body + header
 - [x] Timestamp skew tolerance documented for customer verifiers
 - [x] **ADR-NTF-001** central outbox consumer locked (no per-service sync webhooks)
@@ -605,17 +605,17 @@ A member of Org A must never register a webhook that receives Org B events by gu
 
 | Event family | Webhook | Email |
 |--------------|---------|-------|
-| `jobinn.jobs.job.failed.v1` | Yes | Optional digest |
-| `jobinn.billing.spend_limit.*` | Yes | Yes |
-| `jobinn.billing.usage.threshold.v1` | Yes | Yes |
-| `jobinn.billing.invoice.finalized.v1` | Yes | Yes |
+| `joborc.jobs.job.failed.v1` | Yes | Optional digest |
+| `joborc.billing.spend_limit.*` | Yes | Yes |
+| `joborc.billing.usage.threshold.v1` | Yes | Yes |
+| `joborc.billing.invoice.finalized.v1` | Yes | Yes |
 | Job succeeded | Opt-in | No default |
 
 ---
 
 ## 28. Observability (ops vs product)
 
-Ops: OTel traces on ingress → route → deliver spans; metrics `jobinn_notifications_delivery_total{channel,result}`, lag gauges — **no** high-card labels. Product: dashboard shows per-endpoint delivery history from PG (this service’s tables), not Grafana spoofing.
+Ops: OTel traces on ingress → route → deliver spans; metrics `joborc_notifications_delivery_total{channel,result}`, lag gauges — **no** high-card labels. Product: dashboard shows per-endpoint delivery history from PG (this service’s tables), not Grafana spoofing.
 
 ---
 
@@ -625,7 +625,7 @@ Ops: OTel traces on ingress → route → deliver spans; metrics `jobinn_notific
 2. Verify sample in docs validates against returned secret.
 3. Rotate secret → both signatures accepted during grace.
 4. Spend limit event → email + webhook when prefs enabled.
-5. SSRF attempt rejected with stable `JOBINN-WEBHOOK-URL-INVALID`.
+5. SSRF attempt rejected with stable `JOBORC-WEBHOOK-URL-INVALID`.
 6. Duplicate outbox delivery does not double-send.
 7. 410 response disables endpoint.
 8. Audit rows exist for create/revoke.
@@ -657,7 +657,7 @@ PC-01 remains intact: enqueue API still returns entitlement errors separately; n
 
 ## 32. Comparison notes (external patterns)
 
-Inspired by Stripe webhooks (signing, tolerance, idempotency) and Svix-style delivery attempts — adapted to Jobinn’s Postgres outbox SoR and Phase 1 Problem+JSON management APIs. Not a multi-tenant webhook SaaS product; it is **platform delivery** for Jobinn events only.
+Inspired by Stripe webhooks (signing, tolerance, idempotency) and Svix-style delivery attempts — adapted to JobOrc’s Postgres outbox SoR and Phase 1 Problem+JSON management APIs. Not a multi-tenant webhook SaaS product; it is **platform delivery** for JobOrc events only.
 
 ---
 
@@ -716,4 +716,4 @@ Management APIs live; signer verified; central consumer ships for job failure + 
 
 ---
 
-**End of JOBINN-P4-NOTIFICATIONS README**
+**End of JOBORC-P4-NOTIFICATIONS README**

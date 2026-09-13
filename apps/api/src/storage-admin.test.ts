@@ -5,8 +5,8 @@ import {
   StorageAdminUseCases,
   OrphanGcUseCase,
   InMemoryOrphanLedger,
-} from '@jobinn/application-storage';
-import { InMemoryBlobStore } from '@jobinn/infra-storage-s3';
+} from '@joborc/application-storage';
+import { InMemoryBlobStore } from '@joborc/infra-storage-s3';
 import { V1Router, HttpRequest } from './routes/v1-router.js';
 
 describe('Storage Admin API Routes', () => {

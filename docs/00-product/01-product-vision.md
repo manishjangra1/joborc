@@ -1,8 +1,8 @@
-# Product Vision — Jobinn
+# Product Vision — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-01` |
+| **Document ID** | `JOBORC-P0-01` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | Draft complete |
 | **Owner** | Product + Principal Architect |
@@ -14,13 +14,13 @@
 
 ## 1. Purpose
 
-This document defines **what Jobinn is**, **what it must become**, and **what it refuses to be**. It is the north-star reference for every subsequent engineering, design, GTM, and enterprise document.
+This document defines **what JobOrc is**, **what it must become**, and **what it refuses to be**. It is the north-star reference for every subsequent engineering, design, GTM, and enterprise document.
 
 If Phase 2 architecture and Phase 7 SDK disagree, this document wins until an RFC updates it.
 
 **Canonical one-liner:**
 
-> Jobinn makes durable background work as easy as a function call: developers enqueue; the platform schedules, retries, observes, and scales.
+> JobOrc makes durable background work as easy as a function call: developers enqueue; the platform schedules, retries, observes, and scales.
 
 **Canonical DX:**
 
@@ -28,7 +28,7 @@ If Phase 2 architecture and Phase 7 SDK disagree, this document wins until an RF
 await jobs.enqueue(...)
 ```
 
-Everything after that call — persistence, delivery, retries, backoff, concurrency, observability, multi-tenant isolation, and eventually durable workflows — is Jobinn’s job, not the developer’s.
+Everything after that call — persistence, delivery, retries, backoff, concurrency, observability, multi-tenant isolation, and eventually durable workflows — is JobOrc’s job, not the developer’s.
 
 ---
 
@@ -56,7 +56,7 @@ Everything after that call — persistence, delivery, retries, backoff, concurre
 | Primary buyer | Eng lead / CTO / platform eng (see Personas) |
 | Delivery model | Cloud-hosted multi-tenant SaaS first; self-host / enterprise later as expansion |
 | Surface area | API + SDK + CLI + Dashboard + Docs |
-| Runtime model | Customer code runs in Jobinn-managed workers and/or customer-hosted workers (phased) |
+| Runtime model | Customer code runs in JobOrc-managed workers and/or customer-hosted workers (phased) |
 
 ### 3.2 Out of scope for this document
 
@@ -107,11 +107,11 @@ Detailed schemas, service topology, pricing numbers, exact SLO tables, and UI wi
 
 ### 5.1 Product architecture pillars
 
-Jobinn is organized as **eight product pillars**. Engineering may map pillars to multiple services; product must not fragment into eight separate brands.
+JobOrc is organized as **eight product pillars**. Engineering may map pillars to multiple services; product must not fragment into eight separate brands.
 
 ```mermaid
 mindmap
-  root((Jobinn))
+  root((JobOrc))
     Enqueue DX
       SDK
       CLI
@@ -195,7 +195,7 @@ flowchart TB
 |-------------|-------------|------|------|----------|
 | A. Separate “Jobs” and “Workflows” products | Two SKUs early | Clear upmarket path | Confuses DX; dilutes brand | Reject for v1–v3 |
 | B. Jobs-only forever | Never do workflows | Simple | Loses to Inngest/Trigger durable narrative | Reject |
-| C. One Jobinn; capabilities unlock by maturity | Single DX surface | Coherent story; Stripe-like deepening | Roadmap discipline required | **Select** |
+| C. One JobOrc; capabilities unlock by maturity | Single DX surface | Coherent story; Stripe-like deepening | Roadmap discipline required | **Select** |
 
 **Tradeoff accepted:** Messaging complexity increases over time (“queue platform” → “durable background platform”). We manage it with progressive disclosure in docs, not separate products.
 
@@ -287,7 +287,7 @@ Non-goals prevent roadmap cancer.
 
 ```mermaid
 timeline
-  title Jobinn 10-year product arc
+  title JobOrc 10-year product arc
   section Years 0–1
     Beachhead : Node/TS SDK
              : Enqueue + retry + schedule
@@ -316,7 +316,7 @@ timeline
 | 3–5 | Trusted enterprise job fabric | Win platform eng / architect RFPs |
 | 5–10 | Default async substrate | Invisible infrastructure brand (Stripe-like) |
 
-**Strategic bet:** The market consolidates toward **managed durable execution with excellent DX**, not toward more Redis tutorials. Jobinn rides that consolidation by starting simple (enqueue) and deepening (workflows, regions, governance) without renaming the product every two years.
+**Strategic bet:** The market consolidates toward **managed durable execution with excellent DX**, not toward more Redis tutorials. JobOrc rides that consolidation by starting simple (enqueue) and deepening (workflows, regions, governance) without renaming the product every two years.
 
 ---
 
@@ -421,13 +421,13 @@ These are **platform pillars**, not “business afterthoughts”:
 
 ## 11. Durable Execution Vision (Deep Dive)
 
-### 11.1 Definition (Jobinn product language)
+### 11.1 Definition (JobOrc product language)
 
 **Durable execution** means: the platform remembers where work left off, resumes after failure or delay, and preserves correctness across process boundaries — so developers write business steps, not checkpointing infrastructure.
 
-### 11.2 Why it belongs in Jobinn
+### 11.2 Why it belongs in JobOrc
 
-DIY queues solve “run this function later.” Modern products need “run this *process* over hours/days with waits, human delays, and external webhooks.” If Jobinn stops at single-shot jobs, category leaders with durable narratives will own the upmarket.
+DIY queues solve “run this function later.” Modern products need “run this *process* over hours/days with waits, human delays, and external webhooks.” If JobOrc stops at single-shot jobs, category leaders with durable narratives will own the upmarket.
 
 ### 11.3 Progressive disclosure model
 
@@ -444,7 +444,7 @@ Developers should not need J4 concepts to succeed at J1.
 
 ### 11.4 Alternatives and tradeoffs
 
-| Approach | Pros | Cons | Jobinn stance |
+| Approach | Pros | Cons | JobOrc stance |
 |----------|------|------|---------------|
 | Queue-only | Simple | Ceiling on product value | Insufficient alone |
 | Full workflow engine day one | Strong story | Slow beachhead; steep DX | Too heavy for launch |
@@ -457,8 +457,8 @@ Developers should not need J4 concepts to succeed at J1.
 ```mermaid
 sequenceDiagram
   participant App as Customer App
-  participant SDK as Jobinn SDK
-  participant API as Jobinn API
+  participant SDK as JobOrc SDK
+  participant API as JobOrc API
   participant Q as Queue / Scheduler
   participant W as Worker Runtime
   participant O as Observability
@@ -570,7 +570,7 @@ Numeric SLOs are owned by Architecture/DevOps phases; vision forbids marketing n
 
 | Vision claim | How we validate (product/eng tests later) |
 |--------------|-------------------------------------------|
-| Easiest DX | Timed usability tests: Bull DIY vs Jobinn path |
+| Easiest DX | Timed usability tests: Bull DIY vs JobOrc path |
 | Durable by default | Chaos: kill workers mid-job; job must recover |
 | Retries automatic | Inject 500s; observe backoff without custom code |
 | Observable | Blind debugging drill: find failed job cause in <5 min |

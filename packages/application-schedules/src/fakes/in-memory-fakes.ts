@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — In-Memory Fakes for Testing
+ * @joborc/application-schedules — In-Memory Fakes for Testing
  */
 
 import {
@@ -22,7 +22,7 @@ import {
   SchedulerLeaderPort,
   AcquireLeaderResult,
 } from '../ports/leader-election.port.js';
-import { ScheduleRunStatus } from '@jobinn/domain-schedules';
+import { ScheduleRunStatus } from '@joborc/domain-schedules';
 import { randomUUID } from 'node:crypto';
 
 export class FakeScheduleRepository implements ScheduleRepository {

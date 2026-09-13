@@ -151,7 +151,7 @@ test('Testing Harness: FlakeQuarantineValidator enforces <=48h SLA & security ru
       {
         testFile: 'packages/domain-jobs/tests/retry.test.ts',
         testName: 'retry backoff edge case',
-        issueUrl: 'https://github.com/jobinn/jobinn/issues/101',
+        issueUrl: 'https://github.com/joborc/joborc/issues/101',
         owner: '@staff-dev',
         quarantinedAt: '2026-09-09T18:00:00.000Z', // 18 hours old (<= 48h)
       },
@@ -169,7 +169,7 @@ test('Testing Harness: FlakeQuarantineValidator enforces <=48h SLA & security ru
       {
         testFile: 'apps/api/tests/old.test.ts',
         testName: 'old stale flaky test',
-        issueUrl: 'https://github.com/jobinn/jobinn/issues/99',
+        issueUrl: 'https://github.com/joborc/joborc/issues/99',
         owner: '@staff-dev',
         quarantinedAt: '2026-09-07T10:00:00.000Z', // 74 hours old (> 48h)
       },
@@ -188,7 +188,7 @@ test('Testing Harness: FlakeQuarantineValidator enforces <=48h SLA & security ru
       {
         testFile: 'apps/api/tests/tenancy.test.ts',
         testName: 'cross tenant isolation check',
-        issueUrl: 'https://github.com/jobinn/jobinn/issues/105',
+        issueUrl: 'https://github.com/joborc/joborc/issues/105',
         owner: '@sec-dev',
         quarantinedAt: '2026-09-10T08:00:00.000Z',
         isSecurityOrTenancy: true,
@@ -205,18 +205,18 @@ test('Testing Harness: FlakeQuarantineValidator enforces <=48h SLA & security ru
 
 test('Testing Harness: OpenApiContractValidator Problem+JSON and Job validation', () => {
   const validProblem = {
-    type: 'https://api.jobinn.com/errors/conflict-idempotency',
+    type: 'https://api.joborc.com/errors/conflict-idempotency',
     title: 'Idempotency Conflict',
     status: 409,
-    code: 'JOBINN-CONFLICT-IDEMPOTENCY',
+    code: 'JOBORC-CONFLICT-IDEMPOTENCY',
     detail: 'A different payload was already enqueued with this Idempotency-Key',
   };
 
-  OpenApiContractValidator.validateProblemDetails(validProblem, 409, 'JOBINN-CONFLICT-IDEMPOTENCY');
+  OpenApiContractValidator.validateProblemDetails(validProblem, 409, 'JOBORC-CONFLICT-IDEMPOTENCY');
 
-  // Invalid problem code format (missing JOBINN- prefix)
+  // Invalid problem code format (missing JOBORC- prefix)
   const invalidProblem = {
-    type: 'https://api.jobinn.com/errors/bad-request',
+    type: 'https://api.joborc.com/errors/bad-request',
     title: 'Bad Request',
     status: 400,
     code: 'ERR-BAD-INPUT',
@@ -224,7 +224,7 @@ test('Testing Harness: OpenApiContractValidator Problem+JSON and Job validation'
 
   assert.throws(() => {
     OpenApiContractValidator.validateProblemDetails(invalidProblem);
-  }, /must follow 'JOBINN-\*' format/);
+  }, /must follow 'JOBORC-\*' format/);
 
   // Validate job response schema
   const jobProps = JobFactory.createProps();

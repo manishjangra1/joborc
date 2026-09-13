@@ -1,8 +1,8 @@
 import { SessionRepository } from '../../ports/index.js';
-import { SessionMetaDto } from '@jobinn/contracts-identity';
+import { SessionMetaDto } from '@joborc/contracts-identity';
 
 export class ListSessionsQuery {
-  constructor(private readonly sessionRepo: SessionRepository) {}
+  constructor(private readonly sessionRepo: SessionRepository) { }
 
   async execute(userId: string): Promise<SessionMetaDto[]> {
     const sessions = await this.sessionRepo.listActiveForUser(userId);

@@ -1,14 +1,14 @@
 import { UserRepository } from '../../ports/index.js';
-import { UserProfileDto } from '@jobinn/contracts-identity';
+import { UserProfileDto } from '@joborc/contracts-identity';
 
 export class GetCurrentUserQuery {
-  constructor(private readonly userRepo: UserRepository) {}
+  constructor(private readonly userRepo: UserRepository) { }
 
   async execute(userId: string): Promise<UserProfileDto> {
     const user = await this.userRepo.findActiveById(userId);
     if (!user) {
       const err = new Error(`User not found: ${userId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
 

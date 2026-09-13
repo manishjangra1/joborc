@@ -1,28 +1,28 @@
-# Colors — Jobinn
+# Colors — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-03` |
+| **Document ID** | `JOBORC-P5-03` |
 | **Phase** | 5 — Frontend Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002 Ash & Lime**; [`01-design-tokens.md`](./01-design-tokens.md); [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md); Phase 0 personas; Phase 2 dashboard |
 | **Blocks** | Component color slots; Phase 6 screens |
-| **Package** | `@jobinn/tokens` → Tailwind / shadcn / `@jobinn/ui` |
+| **Package** | `@joborc/tokens` → Tailwind / shadcn / `@joborc/ui` |
 | **Supersedes** | Ink & Signal (`ink-*` slate + `signal-*` teal) color system |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **color system** for **Ash & Lime**: monochrome ash foundation, neon-lime brand accent, semantic status colors, sidebar shell colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`).
+This document freezes JobOrc’s **color system** for **Ash & Lime**: monochrome ash foundation, neon-lime brand accent, semantic status colors, sidebar shell colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`).
 
 It also records **ADR-COL-001 Anti-Cliché** (anti-purple, anti-cream, anti-glow, anti-teal-regression) and contrast requirements (WCAG 2.2 AA path; HC amplified).
 
 **MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Components bind **only** to semantic tokens (Background Primary/Secondary, Surface, Surface Elevated, Border Default/Strong, Text Primary/Secondary/Muted, Brand, Success, Danger, Warning, Info, Hover, Selected, Focus, Disabled, Sidebar*). Dark mode is auto-derived via `data-theme` / next-themes — **never hardcoded dark hex in components**.
 
-**Documentation only** — hex values and CSS variable **names** are specs for `@jobinn/tokens`. No React implementation. No page mockups.
+**Documentation only** — hex values and CSS variable **names** are specs for `@joborc/tokens`. No React implementation. No page mockups.
 
 ---
 
@@ -84,7 +84,7 @@ Documented in [`00-index.md`](./00-index.md). Color specifics below.
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Purple/indigo SaaS accent | Familiar “AI” cue | Cliché #1; low Jobinn distinctiveness | **Reject** |
+| Purple/indigo SaaS accent | Familiar “AI” cue | Cliché #1; low JobOrc distinctiveness | **Reject** |
 | Terracotta on cream | Warm “premium” | Cliché #2; editorial not ops | **Reject** |
 | Neon multi-hue dark glow | Flashy demos | Glow primary forbidden; a11y poor | **Reject** |
 | Electric teal (Ink & Signal) | Previously locked | Superseded; teal SaaS overlap | **Supersede** |
@@ -147,7 +147,7 @@ flowchart TB
 sequenceDiagram
   participant API as Job DTO status
   participant VM as View model
-  participant Tok as --jobinn-color-job-*
+  participant Tok as --joborc-color-job-*
   participant UI as JobStatusBadge
 
   API-->>VM: status=failed
@@ -199,7 +199,7 @@ export interface ColorContrastPair {
 
 export interface SemanticColorApi {
   /** Resolve CSS var name for role */
-  varName(role: string): `--jobinn-color-${string}`;
+  varName(role: string): `--joborc-color-${string}`;
 }
 
 /** Components bind ONLY to these semantic roles */
@@ -256,15 +256,15 @@ export type ComponentColorRole =
 | Sidebar Hover | `#1E1E1E` | Nav hover |
 | Sidebar Active | Brand Accent `#D9FF3F` | Active nav item |
 
-CSS: map to `--jobinn-color-*` primitives/semantics per [`01-design-tokens.md`](./01-design-tokens.md).
+CSS: map to `--joborc-color-*` primitives/semantics per [`01-design-tokens.md`](./01-design-tokens.md).
 
-**Do not** introduce `purple-*` or `signal-*` (teal) primitives in `@jobinn/tokens`.
+**Do not** introduce `purple-*` or `signal-*` (teal) primitives in `@joborc/tokens`.
 
 ### 12.2 Brand foreground (text on lime)
 
 | Token | Intent | Normative MVP |
 |-------|--------|---------------|
-| `--jobinn-color-brand-fg` | Text/icons on Brand Accent / Hover / Active | `#111111` (verify ≥4.5:1 on `#D9FF3F`, `#C6F238`, `#B4E42C`) |
+| `--joborc-color-brand-fg` | Text/icons on Brand Accent / Hover / Active | `#111111` (verify ≥4.5:1 on `#D9FF3F`, `#C6F238`, `#B4E42C`) |
 
 Primary buttons are **lime fill + dark text**, not white-on-lime (white typically fails contrast on neon lime).
 
@@ -285,31 +285,31 @@ Derive soft badge backgrounds from status families (implementation may generate 
 
 | Semantic token | Maps to | Notes |
 |----------------|---------|-------|
-| `--jobinn-color-background-primary` | `#F6F7F4` | App canvas |
-| `--jobinn-color-background-secondary` | `#FAFAF8` or elevated | Secondary wells |
-| `--jobinn-color-surface` | `#FFFFFF` | Panels |
-| `--jobinn-color-surface-elevated` | `#FAFAF8` | Nested elevation |
-| `--jobinn-color-border-default` | `#E5E7EB` | |
-| `--jobinn-color-border-strong` | `#D1D5DB` | |
-| `--jobinn-color-text-primary` | `#111111` | |
-| `--jobinn-color-text-secondary` | `#5F6368` | |
-| `--jobinn-color-text-muted` | `#9AA0A6` | |
-| `--jobinn-color-brand` | `#D9FF3F` | |
-| `--jobinn-color-brand-hover` | `#C6F238` | |
-| `--jobinn-color-brand-active` | `#B4E42C` | |
-| `--jobinn-color-brand-fg` | `#111111` | On brand |
-| `--jobinn-color-success` | `#22C55E` | |
-| `--jobinn-color-warning` | `#F59E0B` | |
-| `--jobinn-color-danger` | `#EF4444` | |
-| `--jobinn-color-info` | `#3B82F6` | |
-| `--jobinn-color-hover` | subtle ash wash | Row/nav hover in content |
-| `--jobinn-color-selected` | soft brand tint | Selection |
-| `--jobinn-color-focus` | brand or high-contrast ring using brand | Focus ring |
-| `--jobinn-color-disabled` | muted text + muted bg | Explicit disabled recipe |
-| `--jobinn-color-sidebar` | `#111111` | |
-| `--jobinn-color-sidebar-text` | `#F8F8F8` | |
-| `--jobinn-color-sidebar-hover` | `#1E1E1E` | |
-| `--jobinn-color-sidebar-active` | Brand Accent | Active item bg or indicator |
+| `--joborc-color-background-primary` | `#F6F7F4` | App canvas |
+| `--joborc-color-background-secondary` | `#FAFAF8` or elevated | Secondary wells |
+| `--joborc-color-surface` | `#FFFFFF` | Panels |
+| `--joborc-color-surface-elevated` | `#FAFAF8` | Nested elevation |
+| `--joborc-color-border-default` | `#E5E7EB` | |
+| `--joborc-color-border-strong` | `#D1D5DB` | |
+| `--joborc-color-text-primary` | `#111111` | |
+| `--joborc-color-text-secondary` | `#5F6368` | |
+| `--joborc-color-text-muted` | `#9AA0A6` | |
+| `--joborc-color-brand` | `#D9FF3F` | |
+| `--joborc-color-brand-hover` | `#C6F238` | |
+| `--joborc-color-brand-active` | `#B4E42C` | |
+| `--joborc-color-brand-fg` | `#111111` | On brand |
+| `--joborc-color-success` | `#22C55E` | |
+| `--joborc-color-warning` | `#F59E0B` | |
+| `--joborc-color-danger` | `#EF4444` | |
+| `--joborc-color-info` | `#3B82F6` | |
+| `--joborc-color-hover` | subtle ash wash | Row/nav hover in content |
+| `--joborc-color-selected` | soft brand tint | Selection |
+| `--joborc-color-focus` | brand or high-contrast ring using brand | Focus ring |
+| `--joborc-color-disabled` | muted text + muted bg | Explicit disabled recipe |
+| `--joborc-color-sidebar` | `#111111` | |
+| `--joborc-color-sidebar-text` | `#F8F8F8` | |
+| `--joborc-color-sidebar-hover` | `#1E1E1E` | |
+| `--joborc-color-sidebar-active` | Brand Accent | Active item bg or indicator |
 
 ### 12.5 Semantic — Dark (`data-theme="dark"`) — auto-derived remap
 
@@ -351,7 +351,7 @@ Exact dark hex may micro-tune in contrast CI without renaming keys.
 
 ### 12.7 Job state colors
 
-Aligned to [`JOBINN-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md).
+Aligned to [`JOBORC-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md).
 
 **Mapping rule:** domain statuses → semantic **Success / Warning / Danger / Info / Muted + Brand for running/live** — never color-only (icon + label required).
 
@@ -367,12 +367,12 @@ Aligned to [`JOBINN-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md)
 Tokens:
 
 ```text
---jobinn-color-job-queued / -fg
---jobinn-color-job-running / -fg
---jobinn-color-job-succeeded / -fg
---jobinn-color-job-failed / -fg
---jobinn-color-job-retrying / -fg
---jobinn-color-job-cancelled / -fg
+--joborc-color-job-queued / -fg
+--joborc-color-job-running / -fg
+--joborc-color-job-succeeded / -fg
+--joborc-color-job-failed / -fg
+--joborc-color-job-retrying / -fg
+--joborc-color-job-cancelled / -fg
 ```
 
 `running` may use brand family but **must not** rely on glow. Badge tints stay soft; primary CTAs use solid brand.
@@ -407,13 +407,13 @@ Max 5 series without custom; **avoid rainbow**. No purple series in default set.
 
 ### 12.10 Tailwind / shadcn
 
-See [`01-design-tokens.md`](./01-design-tokens.md) §12.3–12.4. Colors in Tailwind/shadcn **must** reference `--jobinn-color-*` variables.
+See [`01-design-tokens.md`](./01-design-tokens.md) §12.3–12.4. Colors in Tailwind/shadcn **must** reference `--joborc-color-*` variables.
 
 ---
 
 ## 13. Events
 
-**N/A** for color package. SSE `job.*` events drive which job token applies ([`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md)).
+**N/A** for color package. SSE `job.*` events drive which job token applies ([`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md)).
 
 ---
 
@@ -530,7 +530,7 @@ Implementations may expand muted/fg steps for badges. Mid tones remain normative
 | danger | `#EF4444` | `#FEE2E2` | `#991B1B` |
 | info | `#3B82F6` | `#DBEAFE` | `#1E40AF` |
 
-CSS names: `--jobinn-color-success-muted`, `--jobinn-color-success-fg`, etc.
+CSS names: `--joborc-color-success-muted`, `--joborc-color-success-fg`, etc.
 
 ---
 
@@ -599,7 +599,7 @@ Token: reuse `job-failed` with additional text label; optional `info` for meta, 
 
 ## 29. Marketing vs product
 
-Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing may use Ash & Lime subset; campaigns that require purple/cream need separate ADR and must not leak into `@jobinn/tokens` semantic defaults.
+Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing may use Ash & Lime subset; campaigns that require purple/cream need separate ADR and must not leak into `@joborc/tokens` semantic defaults.
 
 ---
 
@@ -635,7 +635,7 @@ Running may share brand family with primary buttons but **badges use muted tints
 
 ### 31.2 Focus ring vs brand button
 
-Focus ring uses `--jobinn-color-focus`. On primary button, ring offset against brand must remain visible — use offset `2px` and ring outside.
+Focus ring uses `--joborc-color-focus`. On primary button, ring offset against brand must remain visible — use offset `2px` and ring outside.
 
 ### 31.3 Forbidden palettes (explicit examples to reject in review)
 
@@ -660,7 +660,7 @@ Focus ring uses `--jobinn-color-focus`. On primary button, ring offset against b
 
 | ID | Acceptance |
 |----|------------|
-| COL-AT-01 | No purple or `signal-*` primitive keys in `@jobinn/tokens` |
+| COL-AT-01 | No purple or `signal-*` primitive keys in `@joborc/tokens` |
 | COL-AT-02 | Light default on first visit without preference |
 | COL-AT-03 | Dark semantic keys ⊇ light keys |
 | COL-AT-04 | HC semantic keys ⊇ light keys |
@@ -686,9 +686,9 @@ Queues and workers are about **signals in time**: enqueued, claimed, completed, 
 | Semantic | Intent token (color-surface, color-brand) |
 | Component token | Slot for a primitive widget |
 | HC | High-contrast theme mode `data-theme=hc` |
-| `@jobinn/tokens` | Token package |
-| `@jobinn/ui` | UI package consuming tokens only |
+| `@joborc/tokens` | Token package |
+| `@joborc/ui` | UI package consuming tokens only |
 
-**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02`; Phase 2 dashboard `JOBINN-P2-09`; job states `JOBINN-P3-04`.
+**Citations:** Phase 0 personas `JOBORC-P0-03`; Phase 1 naming `JOBORC-P1-02`; Phase 2 dashboard `JOBORC-P2-09`; job states `JOBORC-P3-04`.
 
 **Phase 6 block:** Do not author `docs/05-frontend/pages/*` until Wave A exit criteria are green.

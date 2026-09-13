@@ -1,8 +1,8 @@
-# Jobinn Error Handling Standards
+# JobOrc Error Handling Standards
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-06` |
+| **Document ID** | `JOBORC-P1-06` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft for Staff Eng + Platform sign-off |
 | **Owner** | Staff Backend / Platform Engineer |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-This document defines the **binding error taxonomy, classification rules, HTTP/SDK mapping, retry semantics, and safe exposure rules** for every Jobinn service, worker, SDK, and CLI.
+This document defines the **binding error taxonomy, classification rules, HTTP/SDK mapping, retry semantics, and safe exposure rules** for every JobOrc service, worker, SDK, and CLI.
 
-Jobinn’s north-star DX is:
+JobOrc’s north-star DX is:
 
 ```text
 await jobs.enqueue(...)
@@ -37,7 +37,7 @@ This is a **documentation-only** standard. It does not implement libraries; it c
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | G-EH-01 | One taxonomy for Domain / Application / Infrastructure errors | Every service maps thrown types to this taxonomy; no ad-hoc `Error` subclasses in controllers |
-| G-EH-02 | Stable public error codes (`JOBINN-*`) | SDK and dashboard can switch on codes without parsing message strings |
+| G-EH-02 | Stable public error codes (`JOBORC-*`) | SDK and dashboard can switch on codes without parsing message strings |
 | G-EH-03 | Correct retry classification for workers | Retry matrix reviewed in every job-pipeline PR; poison messages do not infinite-loop |
 | G-EH-04 | Safe external surfaces | Problem+JSON / SDK errors never leak internals, secrets, or other tenants’ data |
 | G-EH-05 | Correlation by default | Every error carries or inherits `request_id` / `trace_id` / `job_id` / `attempt` |
@@ -47,7 +47,7 @@ This is a **documentation-only** standard. It does not implement libraries; it c
 ### 2.1 Non-goals
 
 - Defining product copy for every user-facing toast (dashboard UX owns presentation).
-- Implementing the shared `@jobinn/errors` package (Phase 4+).
+- Implementing the shared `@joborc/errors` package (Phase 4+).
 - Full enterprise compliance error catalogs (Phase 11 expands audit-facing codes).
 - Exactly-once execution guarantees (product truth: at-least-once + idempotency guidance).
 
@@ -89,7 +89,7 @@ No application code, no package scaffolding. Tables, interfaces, Mermaid, and il
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-EH-01 | Every failure is classified as DomainError, ApplicationError, or InfrastructureError (or a sealed subtype) | P0 |
-| FR-EH-02 | Every public failure exposes a `JOBINN-*` code, HTTP status (or SDK equivalent), human `title`/`detail`, and correlation IDs | P0 |
+| FR-EH-02 | Every public failure exposes a `JOBORC-*` code, HTTP status (or SDK equivalent), human `title`/`detail`, and correlation IDs | P0 |
 | FR-EH-03 | Retryability is an explicit boolean (or enum) on Application/Infrastructure errors that affect jobs | P0 |
 | FR-EH-04 | Controllers / transport adapters map domain outcomes → HTTP/SDK errors only; no business rules | P0 |
 | FR-EH-05 | Cause chains are recorded internally; public responses never include stack traces or SQL/driver messages | P0 |
@@ -124,7 +124,7 @@ Errors follow Clean Architecture boundaries:
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | Free-form `Error` + string codes everywhere | Fast to write | Unsearchable, untyped, leaks easily | Reject |
-| One mega `JobinnError` with 50 flags | Simple import | God object; mixes layers | Reject |
+| One mega `JobOrcError` with 50 flags | Simple import | God object; mixes layers | Reject |
 | **Layered sealed types + public code registry** | Matches DDD; testable maps; SDK-friendly | Slight boilerplate | **Select** |
 | RFC 7807 only (no domain types) | Good HTTP | Useless inside workers/SDK | Reject as sole model |
 
@@ -170,7 +170,7 @@ packages/
         infrastructure-error.ts
         base.ts
       codes/
-        registry.ts          # JOBINN-* catalog
+        registry.ts          # JOBORC-* catalog
         http-map.ts
         sdk-map.ts
       retry/
@@ -196,7 +196,7 @@ N/A for UI. Logical component hierarchy:
 ```text
 TransportAdapter (HTTP/gRPC/CLI)
   └── ErrorMapper
-        ├── CodeRegistry (JOBINN-*)
+        ├── CodeRegistry (JOBORC-*)
         ├── HttpStatusMapper
         └── ProblemJsonSerializer
 ApplicationUseCase
@@ -218,11 +218,11 @@ OTelRecorder / StructuredLogger
 ### 8.1 Enqueue failure path
 
 1. Client calls `await jobs.enqueue(...)` (SDK) or `POST /v1/jobs`.
-2. Transport validates DTO (fail-closed). Validation failure → `JOBINN-VALIDATION-*` → 400.
-3. AuthN/AuthZ (RBAC + API key scopes). Failure → `JOBINN-AUTH-*` → 401/403.
+2. Transport validates DTO (fail-closed). Validation failure → `JOBORC-VALIDATION-*` → 400.
+3. AuthN/AuthZ (RBAC + API key scopes). Failure → `JOBORC-AUTH-*` → 401/403.
 4. Application use-case enforces quotas, idempotency, tenancy.
-5. On success: 201/200 with job id. On conflict with same idempotency key + same body fingerprint: return original job (idempotent success). On conflict with different body: `JOBINN-CONFLICT-IDEMPOTENCY` → 409.
-6. Infrastructure outage during persist: `InfrastructureError` retryable → `JOBINN-UNAVAILABLE-*` → 503 + `Retry-After` when known.
+5. On success: 201/200 with job id. On conflict with same idempotency key + same body fingerprint: return original job (idempotent success). On conflict with different body: `JOBORC-CONFLICT-IDEMPOTENCY` → 409.
+6. Infrastructure outage during persist: `InfrastructureError` retryable → `JOBORC-UNAVAILABLE-*` → 503 + `Retry-After` when known.
 
 ### 8.2 Worker execution failure path
 
@@ -245,7 +245,7 @@ flowchart TD
   B -->|Domain invariant| D[DomainError]
   B -->|Use-case / policy| E[ApplicationError]
   B -->|IO / network / deps| F[InfrastructureError]
-  D --> G[Attach code JOBINN-*]
+  D --> G[Attach code JOBORC-*]
   E --> G
   F --> G
   G --> H{Public surface?}
@@ -268,7 +268,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
   participant Dev as Developer
-  participant SDK as Jobinn SDK
+  participant SDK as JobOrc SDK
   participant API as API Gateway / Controller
   participant UC as EnqueueUseCase
   participant Store as Job Store
@@ -290,7 +290,7 @@ sequenceDiagram
   else same key + different body
     Store-->>UC: hit different body
     UC-->>API: DomainError CONFLICT_IDEMPOTENCY
-    API-->>SDK: 409 Problem+JSON JOBINN-CONFLICT-IDEMPOTENCY
+    API-->>SDK: 409 Problem+JSON JOBORC-CONFLICT-IDEMPOTENCY
   end
 ```
 
@@ -341,7 +341,7 @@ Schema details belong to Phase 3.
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `name` | string | yes | Class name |
-| `code` | `JOBINN-*` | yes | Registry key |
+| `code` | `JOBORC-*` | yes | Registry key |
 | `message` | string | yes | Internal-safe; may be more detailed than public `detail` |
 | `category` | enum | yes | `domain` \| `application` \| `infrastructure` |
 | `retryable` | boolean \| null | yes | `null` only for pure client errors never retried by workers |
@@ -370,15 +370,15 @@ Raised by **adapters**: database unavailable, Redis/broker timeout, disk full, D
 
 | Category | Typical layer | HTTP | Retryable (worker) | Example code |
 |----------|---------------|------|--------------------|--------------|
-| validation | application (DTO) | 400 | no | `JOBINN-VALIDATION-PAYLOAD` |
-| unauthorized | application | 401 | no | `JOBINN-AUTH-UNAUTHENTICATED` |
-| forbidden | application | 403 | no | `JOBINN-AUTH-FORBIDDEN` |
-| not-found | domain/application | 404 | no | `JOBINN-NOT_FOUND-JOB` |
-| conflict | domain | 409 | no* | `JOBINN-CONFLICT-STATE` |
-| rate-limit | application | 429 | yes (client) / no (worker self) | `JOBINN-RATE_LIMIT-PROJECT` |
-| unavailable | infrastructure | 503 | yes | `JOBINN-UNAVAILABLE-DATASTORE` |
-| timeout | infrastructure/application | 504/408 | often yes | `JOBINN-UNAVAILABLE-TIMEOUT` |
-| internal | unknown/infrastructure | 500 | cautious yes | `JOBINN-INTERNAL` |
+| validation | application (DTO) | 400 | no | `JOBORC-VALIDATION-PAYLOAD` |
+| unauthorized | application | 401 | no | `JOBORC-AUTH-UNAUTHENTICATED` |
+| forbidden | application | 403 | no | `JOBORC-AUTH-FORBIDDEN` |
+| not-found | domain/application | 404 | no | `JOBORC-NOT_FOUND-JOB` |
+| conflict | domain | 409 | no* | `JOBORC-CONFLICT-STATE` |
+| rate-limit | application | 429 | yes (client) / no (worker self) | `JOBORC-RATE_LIMIT-PROJECT` |
+| unavailable | infrastructure | 503 | yes | `JOBORC-UNAVAILABLE-DATASTORE` |
+| timeout | infrastructure/application | 504/408 | often yes | `JOBORC-UNAVAILABLE-TIMEOUT` |
+| internal | unknown/infrastructure | 500 | cautious yes | `JOBORC-INTERNAL` |
 
 \*Conflict on enqueue idempotency is **not** retried by the platform as a new insert; clients must not blindly retry with a new key.
 
@@ -392,12 +392,12 @@ Content-Type: `application/problem+json`
 
 | Field | Description |
 |-------|-------------|
-| `type` | URI under `https://docs.jobinn.dev/errors/{code-slug}` |
+| `type` | URI under `https://docs.joborc.dev/errors/{code-slug}` |
 | `title` | Short stable summary |
 | `status` | HTTP status |
 | `detail` | Safe human explanation; no internals |
 | `instance` | Request path or job URN |
-| `code` | `JOBINN-*` |
+| `code` | `JOBORC-*` |
 | `request_id` | Echo of `X-Request-Id` |
 | `trace_id` | When available (sampling-safe) |
 | `errors` | Optional array of `{field, code, message}` for validation |
@@ -409,35 +409,35 @@ Content-Type: `application/problem+json`
 |-------------|------|------|----------|
 | Ad-hoc `{error: string}` | Simple | Not standard; poor tooling | Reject |
 | gRPC-style only | Good for internal | REST clients dominate MVP | Defer as secondary |
-| **RFC 7807 Problem+JSON + Jobinn extensions** | Industry standard; Stripe-like clarity | Slight verbosity | **Select** |
+| **RFC 7807 Problem+JSON + JobOrc extensions** | Industry standard; Stripe-like clarity | Slight verbosity | **Select** |
 
 ### 12.2 Code registry (initial catalog)
 
-Format: `JOBINN-<AREA>-<NAME>` uppercase snake segments after prefix.
+Format: `JOBORC-<AREA>-<NAME>` uppercase snake segments after prefix.
 
 | Code | HTTP | Retryable | Meaning |
 |------|------|-----------|---------|
-| `JOBINN-VALIDATION-PAYLOAD` | 400 | no | Schema/DTO failure |
-| `JOBINN-VALIDATION-IDEMPOTENCY_KEY` | 400 | no | Key format/length invalid |
-| `JOBINN-AUTH-UNAUTHENTICATED` | 401 | no | Missing/invalid credentials |
-| `JOBINN-AUTH-FORBIDDEN` | 403 | no | RBAC / scope denial |
-| `JOBINN-AUTH-API_KEY_REVOKED` | 401 | no | Key revoked |
-| `JOBINN-NOT_FOUND-JOB` | 404 | no | Job id unknown **in tenant** |
-| `JOBINN-NOT_FOUND-QUEUE` | 404 | no | Queue unknown in tenant |
-| `JOBINN-CONFLICT-STATE` | 409 | no | Illegal state transition |
-| `JOBINN-CONFLICT-IDEMPOTENCY` | 409 | no | Same key, different body |
-| `JOBINN-RATE_LIMIT-PROJECT` | 429 | client-yes | Project quota |
-| `JOBINN-RATE_LIMIT-ORG` | 429 | client-yes | Org quota |
-| `JOBINN-UNAVAILABLE-DATASTORE` | 503 | yes | Primary store down |
-| `JOBINN-UNAVAILABLE-BROKER` | 503 | yes | Queue broker down |
-| `JOBINN-UNAVAILABLE-DEPENDENCY` | 503 | yes | Required dependency |
-| `JOBINN-UNAVAILABLE-TIMEOUT` | 504 | yes* | Downstream timeout |
-| `JOBINN-JOB-HANDLER_FAILED` | n/a (attempt) | policy | Handler returned failure |
-| `JOBINN-JOB-HANDLER_THROW` | n/a | classify | Uncaught throw |
-| `JOBINN-JOB-PAYLOAD_TOO_LARGE` | 413 | no | Over configured max |
-| `JOBINN-JOB-ATTEMPTS_EXHAUSTED` | n/a | no | Terminal |
-| `JOBINN-WEBHOOK-DELIVERY_FAILED` | n/a | yes | Outbound webhook |
-| `JOBINN-INTERNAL` | 500 | yes† | Unexpected |
+| `JOBORC-VALIDATION-PAYLOAD` | 400 | no | Schema/DTO failure |
+| `JOBORC-VALIDATION-IDEMPOTENCY_KEY` | 400 | no | Key format/length invalid |
+| `JOBORC-AUTH-UNAUTHENTICATED` | 401 | no | Missing/invalid credentials |
+| `JOBORC-AUTH-FORBIDDEN` | 403 | no | RBAC / scope denial |
+| `JOBORC-AUTH-API_KEY_REVOKED` | 401 | no | Key revoked |
+| `JOBORC-NOT_FOUND-JOB` | 404 | no | Job id unknown **in tenant** |
+| `JOBORC-NOT_FOUND-QUEUE` | 404 | no | Queue unknown in tenant |
+| `JOBORC-CONFLICT-STATE` | 409 | no | Illegal state transition |
+| `JOBORC-CONFLICT-IDEMPOTENCY` | 409 | no | Same key, different body |
+| `JOBORC-RATE_LIMIT-PROJECT` | 429 | client-yes | Project quota |
+| `JOBORC-RATE_LIMIT-ORG` | 429 | client-yes | Org quota |
+| `JOBORC-UNAVAILABLE-DATASTORE` | 503 | yes | Primary store down |
+| `JOBORC-UNAVAILABLE-BROKER` | 503 | yes | Queue broker down |
+| `JOBORC-UNAVAILABLE-DEPENDENCY` | 503 | yes | Required dependency |
+| `JOBORC-UNAVAILABLE-TIMEOUT` | 504 | yes* | Downstream timeout |
+| `JOBORC-JOB-HANDLER_FAILED` | n/a (attempt) | policy | Handler returned failure |
+| `JOBORC-JOB-HANDLER_THROW` | n/a | classify | Uncaught throw |
+| `JOBORC-JOB-PAYLOAD_TOO_LARGE` | 413 | no | Over configured max |
+| `JOBORC-JOB-ATTEMPTS_EXHAUSTED` | n/a | no | Terminal |
+| `JOBORC-WEBHOOK-DELIVERY_FAILED` | n/a | yes | Outbound webhook |
+| `JOBORC-INTERNAL` | 500 | yes† | Unexpected |
 
 \*Timeouts: retryable unless operation is known non-idempotent and lacks idempotency key.  
 †Unknown internal: prefer retry with cap for infrastructure uncertainty; document poison threshold.
@@ -446,13 +446,13 @@ Format: `JOBINN-<AREA>-<NAME>` uppercase snake segments after prefix.
 
 | HTTP / situation | SDK class (illustrative) | Properties |
 |------------------|--------------------------|------------|
-| 400 validation | `JobinnValidationError` | `fieldErrors` |
-| 401/403 | `JobinnAuthenticationError` / `JobinnPermissionError` | `code` |
-| 404 | `JobinnNotFoundError` | `resource` |
-| 409 | `JobinnConflictError` | `code` |
-| 429 | `JobinnRateLimitError` | `retryAfter` |
-| 5xx / network | `JobinnAPIError` / `JobinnConnectionError` | `retryable: true` |
-| Job terminal | `JobinnJobFailedError` | `jobId`, `attempts` |
+| 400 validation | `JobOrcValidationError` | `fieldErrors` |
+| 401/403 | `JobOrcAuthenticationError` / `JobOrcPermissionError` | `code` |
+| 404 | `JobOrcNotFoundError` | `resource` |
+| 409 | `JobOrcConflictError` | `code` |
+| 429 | `JobOrcRateLimitError` | `retryAfter` |
+| 5xx / network | `JobOrcAPIError` / `JobOrcConnectionError` | `retryable: true` |
+| Job terminal | `JobOrcJobFailedError` | `jobId`, `attempts` |
 
 SDK must preserve `request_id` for support. Client automatic retries: only when `retryable === true` and method is safe / idempotency key present — **retry safety** is mandatory.
 
@@ -484,7 +484,7 @@ Domain events never embed raw exception stacks.
 | Secrets | Error `details` must not include API keys, tokens, connection strings |
 | RBAC | Forbidden errors must not reveal privileged resource shape beyond necessary |
 | Cause chains | Public: omit. Logs: allow with redaction |
-| Secure defaults | Unknown errors → `JOBINN-INTERNAL` publicly; full detail only in logs with correlation |
+| Secure defaults | Unknown errors → `JOBORC-INTERNAL` publicly; full detail only in logs with correlation |
 
 Threat modeling of error oracles is part of STRIDE cadence in security standards.
 
@@ -521,7 +521,7 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 | Expansion | Phase | Notes |
 |-----------|-------|-------|
 | gRPC `google.rpc.Status` details with same codes | Growth | Dual expose |
-| Customer-defined failure codes for handlers | Growth | Namespaced `CUST-*` separate from `JOBINN-*` |
+| Customer-defined failure codes for handlers | Growth | Namespaced `CUST-*` separate from `JOBORC-*` |
 | Error budgets / SLO burn alerts by code family | Ops | |
 | Localization of `title`/`detail` | Later | Codes stay English-stable |
 | Automated CODE_REGISTRY.md publish to docs site | Phase 4+ | |
@@ -534,7 +534,7 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 2. Align [`09-api-standards.md`](./09-api-standards.md) Problem+JSON section (cross-link only).
 3. Align logging correlation fields ([`07-logging-standards.md`](./07-logging-standards.md)).
 4. Phase 2: architecture references error boundaries in service templates.
-5. Phase 4: implement `@jobinn/errors` + HTTP mapper; ban raw `throw new Error` in application code via lint.
+5. Phase 4: implement `@joborc/errors` + HTTP mapper; ban raw `throw new Error` in application code via lint.
 6. Phase 6: SDK exception hierarchy generated from registry.
 7. Phase 9: contract tests gate merges.
 
@@ -545,7 +545,7 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 - [x] Domain / Application / Infrastructure definitions unambiguous
 - [x] Validation vs conflict vs not-found vs unauthorized vs rate-limit vs unavailable covered
 - [x] Retryable vs non-retryable matrix complete for jobs (below)
-- [x] `JOBINN-*` codes listed with HTTP + retry flags
+- [x] `JOBORC-*` codes listed with HTTP + retry flags
 - [x] Problem+JSON fields frozen
 - [x] Cause chain policy: internal full / public none
 - [x] “Never leak internals” explicit
@@ -576,13 +576,13 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 | OOM / process crash mid-job | worker killed | **Yes** | At-least-once redelivery |
 | Explicit `NonRetryableError` from SDK helper | developer marked | **No** | |
 | Explicit `RetryableError` | developer marked | **Yes** | Still subject to max attempts |
-| Unknown / unclassified | bare `Error` | **Yes with caution** | Default retry + poison threshold; log `JOBINN-JOB-HANDLER_THROW` |
+| Unknown / unclassified | bare `Error` | **Yes with caution** | Default retry + poison threshold; log `JOBORC-JOB-HANDLER_THROW` |
 | Payload decryption failure | bad key | **No** | Security |
 | SSRF blocked / deny-listed URL | webhook policy | **No** | Security |
 
 **Poison threshold:** after `N` consecutive retries for the same unknown infrastructure class, dead-letter even if retryable flag true (config: `jobs.retry.poison_threshold`).
 
-**Retry safety rule:** Platform retries are allowed only when either (a) the operation is side-effect free, or (b) the customer handler is documented as idempotent, or (c) Jobinn-provided idempotency keys / dedupe tokens wrap the side effect. Documentation and SDK warnings reinforce this; the platform does not magically provide exactly-once.
+**Retry safety rule:** Platform retries are allowed only when either (a) the operation is side-effect free, or (b) the customer handler is documented as idempotent, or (c) JobOrc-provided idempotency keys / dedupe tokens wrap the side effect. Documentation and SDK warnings reinforce this; the platform does not magically provide exactly-once.
 
 ---
 
@@ -590,12 +590,12 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 
 ```json
 {
-  "type": "https://docs.jobinn.dev/errors/conflict-idempotency",
+  "type": "https://docs.joborc.dev/errors/conflict-idempotency",
   "title": "Idempotency key conflict",
   "status": 409,
   "detail": "The Idempotency-Key was reused with a different request body.",
   "instance": "/v1/jobs",
-  "code": "JOBINN-CONFLICT-IDEMPOTENCY",
+  "code": "JOBORC-CONFLICT-IDEMPOTENCY",
   "request_id": "req_01JABC...",
   "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
   "retryable": false
@@ -610,7 +610,7 @@ Threat modeling of error oracles is part of STRIDE cadence in security standards
 |----------|----------|----------------------|
 | Error layers | Domain / Application / Infrastructure | Single Error type; HTTP-only model |
 | Public HTTP format | Problem+JSON | Ad-hoc JSON; SOAP faults |
-| Codes | `JOBINN-*` registry | UUID codes; message-as-code |
+| Codes | `JOBORC-*` registry | UUID codes; message-as-code |
 | Unknown worker errors | Retry with poison cap | Always fail; always infinite retry |
 | Cross-tenant missing | Prefer 404 where enumeration risk | Always 403 |
 
@@ -664,11 +664,11 @@ Enqueue success means **durably accepted**, not handler success — product trut
 
 | Metric | Labels (low cardinality) | Alert idea |
 |--------|--------------------------|------------|
-| `jobinn_api_errors_total` | `code`, `status`, `route_template` | Spike in 5xx |
-| `jobinn_job_attempt_failures_total` | `code`, `retryable` | Poison / dependency outage |
-| `jobinn_jobs_dead_lettered_total` | `queue` | Customer impact |
-| `jobinn_idempotency_conflicts_total` | `project` (careful) | Client bugs |
+| `joborc_api_errors_total` | `code`, `status`, `route_template` | Spike in 5xx |
+| `joborc_job_attempt_failures_total` | `code`, `retryable` | Poison / dependency outage |
+| `joborc_jobs_dead_lettered_total` | `queue` | Customer impact |
+| `joborc_idempotency_conflicts_total` | `project` (careful) | Client bugs |
 
 Never label with raw `message` or `tenant_id` at unlimited cardinality without an explicit observability ADR.
 
-**End of JOBINN-P1-06**
+**End of JOBORC-P1-06**

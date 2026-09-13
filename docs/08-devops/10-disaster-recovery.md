@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-10` |
+| **Document ID** | `JOBORC-P9-10` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | DevOps Architect / Platform SRE |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P9-09`](./09-backup.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) |
+| **Depends on** | [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P9-09`](./09-backup.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) |
 | **Blocks** | Phase 10 DR game days; multi-region promote playbooks |
 | **Related** | [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md), [`11-multi-region-ops.md`](./11-multi-region-ops.md), [`05-monitoring.md`](./05-monitoring.md) |
 | **Rule** | **Documentation only.** Runbooks and decision tables — no live credentials, no real failover automation scripts as deliverables. |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **disaster recovery (DR)** posture for the MVP single-region EKS topology and the honesty rules for post-MVP **active-passive** failover designed in [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md).
+This document defines JobOrc’s **disaster recovery (DR)** posture for the MVP single-region EKS topology and the honesty rules for post-MVP **active-passive** failover designed in [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md).
 
 It distinguishes three different “RPO” ideas that teams commonly conflate:
 

@@ -1,4 +1,4 @@
-import { type OrphanLedgerPort, type BlobPutRecord } from '@jobinn/domain-storage';
+import { type OrphanLedgerPort, type BlobPutRecord } from '@joborc/domain-storage';
 
 /**
  * In-memory implementation of OrphanLedgerPort for tests and lightweight runtime.

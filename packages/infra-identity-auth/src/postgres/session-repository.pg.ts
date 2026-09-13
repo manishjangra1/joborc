@@ -4,14 +4,14 @@ import {
   SessionRecord,
   CreateSessionInput,
   SessionMeta,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for SessionRepository
  * Table: identity.sessions
  */
 export class PostgresSessionRepository implements SessionRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(input: CreateSessionInput): Promise<SessionRecord> {
     const query = `

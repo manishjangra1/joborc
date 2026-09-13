@@ -4,14 +4,14 @@ import {
   MembershipRecord,
   AddMembershipInput,
   OrganizationRole,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for MembershipRepository
  * Table: identity.memberships joined with identity.users
  */
 export class PostgresMembershipRepository implements MembershipRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async add(input: AddMembershipInput): Promise<MembershipRecord> {
     const checkQuery = `
@@ -22,7 +22,7 @@ export class PostgresMembershipRepository implements MembershipRepository {
     const { rows: existing } = await this.pool.query(checkQuery, [input.organizationId, input.userId]);
     if (existing.length > 0) {
       const err = new Error(`User '${input.userId}' is already a member of organization '${input.organizationId}'`);
-      (err as unknown as { code: string }).code = 'JOBINN-MEMBER-ALREADY-EXISTS';
+      (err as unknown as { code: string }).code = 'JOBORC-MEMBER-ALREADY-EXISTS';
       throw err;
     }
 
@@ -84,7 +84,7 @@ export class PostgresMembershipRepository implements MembershipRepository {
     const res = await this.pool.query(query, [newRole, organizationId, userId]);
     if (res.rowCount === 0) {
       const err = new Error(`Membership not found for user '${userId}' in org '${organizationId}'`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-MEMBERSHIP';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-MEMBERSHIP';
       throw err;
     }
   }
@@ -147,7 +147,7 @@ export class InMemoryMembershipRepository implements MembershipRepository {
         m.deletedAt === null
       ) {
         const err = new Error(`User '${input.userId}' is already a member of organization '${input.organizationId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-MEMBER-ALREADY-EXISTS';
+        (err as unknown as { code: string }).code = 'JOBORC-MEMBER-ALREADY-EXISTS';
         throw err;
       }
     }
@@ -209,7 +209,7 @@ export class InMemoryMembershipRepository implements MembershipRepository {
       }
     }
     const err = new Error(`Membership not found for user '${userId}' in org '${organizationId}'`);
-    (err as unknown as { code: string }).code = 'JOBINN-NOT-FOUND-MEMBERSHIP';
+    (err as unknown as { code: string }).code = 'JOBORC-NOT-FOUND-MEMBERSHIP';
     throw err;
   }
 

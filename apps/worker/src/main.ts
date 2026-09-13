@@ -1,5 +1,5 @@
 /**
- * Main boot entrypoint for apps/worker per JOBINN-P1-03 §9.5.
+ * Main boot entrypoint for apps/worker per JOBORC-P1-03 §9.5.
  * Bootstraps background worker runtime, reclaimer, and GC loops.
  */
 import { createWorkerContainer, type WorkerContainer } from './composition-root.js';
@@ -10,7 +10,7 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
   const container = createWorkerContainer(env);
 
   if (env['NODE_ENV'] !== 'test') {
-    console.log('[jobinn-worker] Initializing background workers and reconcilers...');
+    console.log('[joborc-worker] Initializing background workers and reconcilers...');
 
     const gcInterval = Number.parseInt(env['BLOB_GC_SWEEP_INTERVAL_MS'] ?? '3600000', 10);
     const gcRunner = new OrphanGcRunner(container.storage.orphanGcUseCase, {
@@ -19,22 +19,22 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
     gcRunner.start();
 
     container.runtime.leaseReclaimerRunner.start();
-    console.log('[jobinn-worker] LeaseReclaimerRunner and OrphanGcRunner active.');
+    console.log('[joborc-worker] LeaseReclaimerRunner and OrphanGcRunner active.');
 
     const outboxRelayIntervalMs = Number.parseInt(env['OUTBOX_RELAY_INTERVAL_MS'] ?? '1000', 10);
     const outboxRelayTimer = setInterval(() => {
       void container.runtime.outboxRelay.tick().catch((err) => {
-        console.error('[jobinn-worker] JobsOutboxRelay tick error:', err);
+        console.error('[joborc-worker] JobsOutboxRelay tick error:', err);
       });
     }, Number.isNaN(outboxRelayIntervalMs) ? 1000 : outboxRelayIntervalMs);
 
     // Graceful shutdown handling
     const shutdown = () => {
-      console.log('[jobinn-worker] Shutting down worker runners...');
+      console.log('[joborc-worker] Shutting down worker runners...');
       clearInterval(outboxRelayTimer);
       gcRunner.stop();
       container.runtime.leaseReclaimerRunner.stop();
-      console.log('[jobinn-worker] Shutdown complete.');
+      console.log('[joborc-worker] Shutdown complete.');
       process.exit(0);
     };
 
@@ -48,7 +48,7 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
 // Auto-bootstrap when executed directly as script
 if (process.env['NODE_ENV'] !== 'test') {
   bootstrap().catch((err) => {
-    console.error('[jobinn-worker] Fatal error during bootstrap:', err);
+    console.error('[joborc-worker] Fatal error during bootstrap:', err);
     process.exit(1);
   });
 }

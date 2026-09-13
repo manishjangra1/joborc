@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — FailJob Use Case
+ * @joborc/application-jobs — FailJob Use Case
  * Strictly per /docs/04-backend/queue-service/README.md §5.7, §24 and /docs/04-backend/queue-service/events.md
  */
 
@@ -7,13 +7,13 @@ import {
   Job,
   JobNotFoundError,
   RetryPolicyService,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobDto,
   JOB_EVENT_TYPES,
   JobFailedEvent,
   JobDeadLetteredEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { AttemptRepository } from '../ports/attempt-repository.port.js';
@@ -44,7 +44,7 @@ export class FailJobUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: FailJobInput): Promise<JobDto> {
     const tenant: TenantRef = {
@@ -120,7 +120,7 @@ export class FailJobUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.JOB_FAILED,
           specversion: '1.0',
-          source: 'jobinn/queue-service',
+          source: 'joborc/queue-service',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -134,7 +134,7 @@ export class FailJobUseCase {
             errorMessage: input.errorMessage ?? null,
             terminal: false,
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },
@@ -240,7 +240,7 @@ export class FailJobUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.JOB_FAILED,
           specversion: '1.0',
-          source: 'jobinn/queue-service',
+          source: 'joborc/queue-service',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -254,7 +254,7 @@ export class FailJobUseCase {
             errorMessage: input.errorMessage ?? null,
             terminal: true,
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },
@@ -264,7 +264,7 @@ export class FailJobUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.JOB_DEAD_LETTERED,
           specversion: '1.0',
-          source: 'jobinn/queue-service',
+          source: 'joborc/queue-service',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -275,7 +275,7 @@ export class FailJobUseCase {
             lastErrorCode: input.errorCode ?? null,
             deadLetteredAt: now.toISOString(),
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },

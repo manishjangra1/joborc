@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
-import { JobinnNotFoundError } from '../../errors/types.js';
+import { createJobOrc } from '../../client.js';
+import { JobOrcNotFoundError } from '../../errors/types.js';
 
 describe('Schedules Resource Contract (P7-02 / P7-03 / P4-SCH-API)', () => {
   const projectId = '018f3a74-9f88-7f91-88f1-5f0c5a2c4e11';
@@ -27,7 +27,7 @@ describe('Schedules Resource Contract (P7-02 / P7-03 / P4-SCH-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -45,11 +45,11 @@ describe('Schedules Resource Contract (P7-02 / P7-03 / P4-SCH-API)', () => {
     assert.strictEqual(capturedBody.jobType, 'reports.generate');
   });
 
-  it('maps server 404 when scheduler feature flag is disabled to JobinnNotFoundError', async () => {
+  it('maps server 404 when scheduler feature flag is disabled to JobOrcNotFoundError', async () => {
     const mockFetch = (async () => {
       return new Response(
         JSON.stringify({
-          code: 'JOBINN-SCHEDULES-DISABLED',
+          code: 'JOBORC-SCHEDULES-DISABLED',
           status: 404,
           detail: 'Schedules feature is disabled on this server.',
         }),
@@ -57,7 +57,7 @@ describe('Schedules Resource Contract (P7-02 / P7-03 / P4-SCH-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -66,7 +66,7 @@ describe('Schedules Resource Contract (P7-02 / P7-03 / P4-SCH-API)', () => {
 
     await assert.rejects(
       () => client.schedules.get('sch-123'),
-      (err) => err instanceof JobinnNotFoundError && err.code === 'JOBINN-SCHEDULES-DISABLED'
+      (err) => err instanceof JobOrcNotFoundError && err.code === 'JOBORC-SCHEDULES-DISABLED'
     );
   });
 });

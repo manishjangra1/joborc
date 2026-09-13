@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-workers — Worker Identity
+ * @joborc/domain-workers — Worker Identity
  * Strictly per /docs/04-backend/worker-runtime/README.md §32 and /docs/04-backend/worker-runtime/api.md §26
  */
 

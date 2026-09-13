@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Subscription Aggregate
+ * @joborc/domain-billing — Subscription Aggregate
  */
 
 import { generateUuidV7 } from './uuid.js';
@@ -35,7 +35,7 @@ export class Subscription {
     public items: SubscriptionItem[] = [],
     public readonly createdAt: Date = new Date(),
     public updatedAt: Date = new Date()
-  ) {}
+  ) { }
 
   static createDefaultFree(organizationId: string, planVersion = 1): Subscription {
     const now = new Date();

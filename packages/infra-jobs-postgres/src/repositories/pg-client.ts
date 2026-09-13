@@ -2,7 +2,7 @@
  * Shared helpers for Postgres jobs repositories.
  */
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
-import type { UnitOfWork } from '@jobinn/application-jobs';
+import type { UnitOfWork } from '@joborc/application-jobs';
 
 export type PgQueryable = Pool | PoolClient;
 

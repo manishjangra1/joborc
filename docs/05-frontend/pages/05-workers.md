@@ -1,8 +1,8 @@
-# JOBINN-P6-05 — Workers
+# JOBORC-P6-05 — Workers
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-05` |
+| **Document ID** | `JOBORC-P6-05` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

@@ -1,7 +1,7 @@
-# Jobinn Feature Matrix
+# JobOrc Feature Matrix
 
 **Document ID:** `00-product/09-feature-matrix`  
-**Product:** Jobinn — the easiest background job platform for developers  
+**Product:** JobOrc — the easiest background job platform for developers  
 **North-star DX:** `await jobs.enqueue(...)`  
 **Status:** Draft for Phase 0 product sign-off  
 **Audience:** Product, engineering, design, sales (scope control)  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document is the **exhaustive capability matrix** for Jobinn across delivery stages (**MVP**, **Growth**, **Enterprise**) and a comparison against key competitors.
+This document is the **exhaustive capability matrix** for JobOrc across delivery stages (**MVP**, **Growth**, **Enterprise**) and a comparison against key competitors.
 
 It exists to:
 
@@ -31,7 +31,7 @@ It exists to:
 | Goal ID | Goal |
 |---------|------|
 | F1 | Enumerate capabilities across platform surfaces (runtime, DX, dashboard, commercial, enterprise) |
-| F2 | Assign Jobinn stage: MVP / Growth / Enterprise (or Won’t) |
+| F2 | Assign JobOrc stage: MVP / Growth / Enterprise (or Won’t) |
 | F3 | Compare competitors at a capability level (best-effort, qualitative) |
 | F4 | Document dependencies and anti-dependency traps |
 | F5 | Provide review checklist for roadmap freezes |
@@ -343,7 +343,7 @@ Matrix itself is not an API. Binding rules:
 
 ## 18. Legend
 
-### 18.1 Jobinn stage cells
+### 18.1 JobOrc stage cells
 
 | Symbol | Meaning |
 |--------|---------|
@@ -396,11 +396,11 @@ Matrix itself is not an API. Binding rules:
 
 ## 19. Master Feature Matrix
 
-> Jobinn columns show **target stage**. Competitor columns show **relative support**.
+> JobOrc columns show **target stage**. Competitor columns show **relative support**.
 
 ### 19.1 A — Queues & workers
 
-| Capability | MoSCoW | Jobinn MVP | Growth | Ent | Trig | Inng | Temp | AWS | GCT | Az | CF | Bull | Side | Cel | QSt | Cron | Dependency notes |
+| Capability | MoSCoW | JobOrc MVP | Growth | Ent | Trig | Inng | Temp | AWS | GCT | Az | CF | Bull | Side | Cel | QSt | Cron | Dependency notes |
 |------------|--------|------------|--------|-----|------|------|------|-----|-----|----|----|------|------|-----|-----|------|------------------|
 | Create named queues | Must | M | M | M | ●●● | ●● | ●●● | ●●● | ●● | ●●● | ●● | ●●● | ●●● | ●●● | ● | ○ | Foundation |
 | Default queue | Must | M | M | M | ●●● | ●●● | ●● | ●● | ●● | ●● | ●● | ●●● | ●●● | ●●● | ●● | ○ | DX |
@@ -702,9 +702,9 @@ Competitors: Trigger/Inngest strong CLI culture; hyperscalers use their CLIs; DI
 
 ---
 
-## 21. Competitor Gap → Jobinn Exploits (Matrix-derived)
+## 21. Competitor Gap → JobOrc Exploits (Matrix-derived)
 
-| Gap theme | Who leaves the gap | Jobinn response stage |
+| Gap theme | Who leaves the gap | JobOrc response stage |
 |-----------|--------------------|-----------------------|
 | Redis/broker ops pain | Bull, Sidekiq, Celery | MVP managed workers |
 | Event mental model friction | Inngest | MVP classic jobs vocabulary |

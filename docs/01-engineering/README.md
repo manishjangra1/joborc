@@ -12,7 +12,7 @@
 
 ## Purpose
 
-Binding engineering law for Jobinn so every service, SDK, CLI, and frontend module shares one quality bar. **Documentation only** — no application code until Phase 12.
+Binding engineering law for JobOrc so every service, SDK, CLI, and frontend module shares one quality bar. **Documentation only** — no application code until Phase 12.
 
 ## Document Catalog
 
@@ -43,13 +43,13 @@ Binding engineering law for Jobinn so every service, SDK, CLI, and frontend modu
 | Repo | pnpm + Turborepo monorepo |
 | Architecture | Clean Architecture + DDD; selective CQRS; transactional outbox |
 | Dependencies | Inward-only; ESLint boundaries + dependency-cruiser |
-| Errors | Domain / Application / Infrastructure; `JOBINN-*` + Problem+JSON |
+| Errors | Domain / Application / Infrastructure; `JOBORC-*` + Problem+JSON |
 | Validation | Fail-closed; Zod (TS) + OpenAPI as source of truth |
 | API | `/v1` REST; cursor pagination; `Idempotency-Key` |
 | Testing | Domain ≥90% / overall ≥80% / adapters ≥70% |
 | Git | Lefthook; signed commits on `main`; gitleaks |
 | Branching | Trunk-based; short PRs; squash merge |
-| Commits | Conventional Commits + Jobinn scopes |
+| Commits | Conventional Commits + JobOrc scopes |
 | Review | Docs-first; RFC→ADR; no impl until Phase 12 prompts |
 
 ## Exit Criteria (Phase 2 gate)

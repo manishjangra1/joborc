@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-jobs-postgres",
+  "name": "@joborc/infra-jobs-postgres",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,18 +10,18 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-jobs-postgres ok\"",
+    "lint": "echo \"lint @joborc/infra-jobs-postgres ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/**/*.test.js || echo \"test @jobinn/infra-jobs-postgres ok\""
+    "test": "node --test dist/**/*.test.js || echo \"test @joborc/infra-jobs-postgres ok\""
   },
   "dependencies": {
-    "@jobinn/domain-jobs": "workspace:*",
-    "@jobinn/application-jobs": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*",
+    "@joborc/domain-jobs": "workspace:*",
+    "@joborc/application-jobs": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*",
     "pg": "^8.13.3"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "@types/pg": "^8.11.11",
     "typescript": "^5.7.3"

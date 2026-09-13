@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: api
     app.kubernetes.io/component: data-control-plane
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   replicas: 2
   strategy:
@@ -20,7 +20,7 @@ spec:
       labels:
         app.kubernetes.io/name: api
         app.kubernetes.io/component: data-control-plane
-        app.kubernetes.io/part-of: jobinn
+        app.kubernetes.io/part-of: joborc
     spec:
       serviceAccountName: api
       securityContext:
@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: jobinn/api:latest
+          image: joborc/api:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -44,10 +44,10 @@ spec:
             - name: NODE_ENV
               value: "production"
             - name: OTEL_SERVICE_NAME
-              value: "jobinn-api"
+              value: "joborc-api"
           envFrom:
             - secretRef:
-                name: jobinn-api-secrets
+                name: joborc-api-secrets
           readinessProbe:
             httpGet:
               path: /readyz

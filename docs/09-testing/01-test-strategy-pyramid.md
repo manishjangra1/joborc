@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-01` |
+| **Document ID** | `JOBORC-P10-01` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Engineer / QA Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`JOBINN-P1-04`](../01-engineering/04-architecture-rules.md), [`JOBINN-P1-05`](../01-engineering/05-dependency-rules.md), Phase 0 **PC-01 / PC-07**, [`JOBINN-P2-03`](../02-architecture/03-data-plane.md), [`JOBINN-P4-00`](../04-backend/00-index.md), [`JOBINN-P7-09`](../06-sdk/09-testing.md), [`JOBINN-P8-12`](../07-cli/12-ux-ci-testing.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`JOBORC-P1-04`](../01-engineering/04-architecture-rules.md), [`JOBORC-P1-05`](../01-engineering/05-dependency-rules.md), Phase 0 **PC-01 / PC-07**, [`JOBORC-P2-03`](../02-architecture/03-data-plane.md), [`JOBORC-P4-00`](../04-backend/00-index.md), [`JOBORC-P7-09`](../06-sdk/09-testing.md), [`JOBORC-P8-12`](../07-cli/12-ux-ci-testing.md) |
 | **Blocks** | All other Wave A testing playbooks; Phase 12 test placement prompts |
 | **Rule** | **Documentation only.** Placement matrices and ownership — no test source trees. |
 
@@ -15,14 +15,14 @@
 
 ## 1. Purpose
 
-This document **deepens** the Jobinn test pyramid defined in [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) §5.1. It answers the Staff-level questions implementers actually fight over:
+This document **deepens** the JobOrc test pyramid defined in [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) §5.1. It answers the Staff-level questions implementers actually fight over:
 
 1. **What belongs where** — domain unit vs application unit vs adapter integration vs contract vs e2e?
 2. **Who owns** each layer’s health, flake SLA, and coverage floor?
 3. **When** is an e2e allowed vs required vs banned as a substitute for a cheaper test?
-4. **How** Clean Architecture ports (`JOBINN-P1-04`, `JOBINN-P1-05`) map onto test seams so logic never “accidentally” lives only in adapters?
+4. **How** Clean Architecture ports (`JOBORC-P1-04`, `JOBORC-P1-05`) map onto test seams so logic never “accidentally” lives only in adapters?
 
-Jobinn’s product trust loop — **enqueue → execute → observe** (P0 MVP) — fails loudly when teams compensate for missing domain tests with Playwright sprawl, or when adapter authors skip integration because “the e2e covers it.” This playbook makes pyramid discipline **operational**.
+JobOrc’s product trust loop — **enqueue → execute → observe** (P0 MVP) — fails loudly when teams compensate for missing domain tests with Playwright sprawl, or when adapter authors skip integration because “the e2e covers it.” This playbook makes pyramid discipline **operational**.
 
 It cites, does not renegotiate: domain ≥90% / overall ≥80% / adapters ≥70%; flake ≤48h; FakeClock / SeededRng; PC-07 isolation on every new path.
 

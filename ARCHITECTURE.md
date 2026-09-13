@@ -1,4 +1,4 @@
-# Jobinn — System Architecture & Engineering Guide
+# JobOrc — System Architecture & Engineering Guide
 
 The complete and comprehensive architecture guide, sequence flows, C4 diagrams, and component dependency graphs have been compiled into:
 

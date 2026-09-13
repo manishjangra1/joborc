@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-SEARCH-API` |
+| **Document ID** | `JOBORC-P4-SEARCH-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), [`../../01-engineering/06-error-handling-standards.md`](../../01-engineering/06-error-handling-standards.md) |
@@ -73,10 +73,10 @@ flowchart LR
 
 | Code | HTTP |
 |------|------|
-| `JOBINN-VALIDATION-*` | 400 |
-| `JOBINN-SEARCH-QUERY-TOO-LONG` | 400 |
-| `JOBINN-SEARCH-TIMEOUT` | 504 or 400 with retryable | Prefer **504** + retryable true for timeout |
-| `JOBINN-FORBIDDEN` | 403 |
+| `JOBORC-VALIDATION-*` | 400 |
+| `JOBORC-SEARCH-QUERY-TOO-LONG` | 400 |
+| `JOBORC-SEARCH-TIMEOUT` | 504 or 400 with retryable | Prefer **504** + retryable true for timeout |
+| `JOBORC-FORBIDDEN` | 403 |
 
 ---
 
@@ -114,4 +114,4 @@ MVP Postgres adapter ignores `indexJob` or no-ops; OS adapter implements later.
 
 ---
 
-**End of JOBINN-P4-SEARCH-API**
+**End of JOBORC-P4-SEARCH-API**

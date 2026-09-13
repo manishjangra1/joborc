@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-billing — Test Fakes & In-Memory Adapters
+ * @joborc/application-billing — Test Fakes & In-Memory Adapters
  */
 
 import {
@@ -9,7 +9,7 @@ import {
   EntitlementSnapshot,
   UsageRecord,
   Invoice,
-} from '@jobinn/domain-billing';
+} from '@joborc/domain-billing';
 import {
   PlanRepository,
   SubscriptionRepository,
@@ -216,7 +216,7 @@ export class FakeAudit implements AuditPort {
 }
 
 export class FakeClock implements ClockPort {
-  constructor(private currentTime: Date = new Date('2026-09-09T12:00:00.000Z')) {}
+  constructor(private currentTime: Date = new Date('2026-09-09T12:00:00.000Z')) { }
 
   now(): Date {
     return new Date(this.currentTime);

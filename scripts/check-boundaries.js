@@ -13,9 +13,9 @@ const packages = fs.readdirSync(domainDir, { withFileTypes: true })
 
 let errors = 0;
 const bannedPatterns = [
-  /@jobinn\/api/,
-  /@jobinn\/worker/,
-  /@jobinn\/infra-/,
+  /@joborc\/api/,
+  /@joborc\/worker/,
+  /@joborc\/infra-/,
   /\.\.\/\.\.\/apps/,
   /\.\.\/\.\.\/packages\/infra-/,
 ];

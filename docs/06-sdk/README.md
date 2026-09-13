@@ -27,27 +27,27 @@ Multi-language SDKs with identical spirit across runtimes: thin clients over Ope
 | [`07-versioning.md`](./07-versioning.md) | Semver + breaking policy | **Approved** |
 | [`08-examples.md`](./08-examples.md) | Canonical examples | **Approved** |
 | [`09-testing.md`](./09-testing.md) | Contract / MSW / WireMock | **Approved** |
-| [`10-node-typescript.md`](./10-node-typescript.md) | `@jobinn/sdk` (ship first) | **Approved** |
-| [`11-python.md`](./11-python.md) | `jobinn` (PyPI) | **Approved** |
-| [`12-go.md`](./12-go.md) | `github.com/jobinn/jobinn-go` | **Approved** |
-| [`13-rust.md`](./13-rust.md) | `jobinn` crate | **Approved** |
+| [`10-node-typescript.md`](./10-node-typescript.md) | `@joborc/sdk` (ship first) | **Approved** |
+| [`11-python.md`](./11-python.md) | `joborc` (PyPI) | **Approved** |
+| [`12-go.md`](./12-go.md) | `github.com/joborc/joborc-go` | **Approved** |
+| [`13-rust.md`](./13-rust.md) | `joborc` crate | **Approved** |
 | [`14-parity-matrix.md`](./14-parity-matrix.md) | Cross-language parity | **Approved** |
 
 ## Packages (locked)
 
 | Language | Package |
 |----------|---------|
-| Node / TypeScript | `@jobinn/sdk` |
-| Python | `jobinn` |
-| Go | `github.com/jobinn/jobinn-go` |
-| Rust | `jobinn` |
+| Node / TypeScript | `@joborc/sdk` |
+| Python | `joborc` |
+| Go | `github.com/joborc/joborc-go` |
+| Rust | `joborc` |
 
 ## Non-Negotiables (satisfied in docs)
 
 - Idempotency keys at enqueue (auto or user)
 - Typed payloads / versioning strategy
 - Client concerns only — no server business logic
-- Errors map to `JOBINN-*` / Problem+JSON
+- Errors map to `JOBORC-*` / Problem+JSON
 - Offline/dev mode documented in architecture/examples
 - Node ships first; other languages follow parity matrix
 

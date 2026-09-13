@@ -25,7 +25,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
         )}
         style={{
           backgroundColor:
-            'color-mix(in srgb, var(--jobinn-color-fg) 40%, transparent)',
+            'color-mix(in srgb, var(--joborc-color-fg) 40%, transparent)',
         }}
         onClick={onClose}
         aria-hidden
@@ -39,7 +39,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
         <div className="flex h-topbar items-center justify-between px-4">
           <Link href="/app" className="flex items-center gap-3" onClick={onClose}>
             <LogoMark size={34} />
-            <span className="text-lg font-semibold tracking-tight text-sidebar-fg">Jobinn</span>
+            <span className="text-lg font-semibold tracking-tight text-sidebar-fg">JobOrc</span>
           </Link>
           <Button
             variant="ghost"

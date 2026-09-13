@@ -12,8 +12,8 @@ describe('apps/api — Worker Runtime API Routes', () => {
 
   beforeEach(async () => {
     container = createApiContainer({
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
-      JOBINN_LEASE_SECRET: 'test-worker-lease-secret-key-1234567890',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_LEASE_SECRET: 'test-worker-lease-secret-key-1234567890',
     });
 
     // 1. Sign up user
@@ -324,6 +324,6 @@ describe('apps/api — Worker Runtime API Routes', () => {
       },
     });
     assert.equal(invalidTokenRes.status, 409);
-    assert.equal((invalidTokenRes.body as any).type, 'https://jobinn.dev/errors/conflict');
+    assert.equal((invalidTokenRes.body as any).type, 'https://joborc.dev/errors/conflict');
   });
 });

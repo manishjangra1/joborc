@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Queue Repository
+ * @joborc/infra-jobs-postgres — Postgres Queue Repository
  */
 import type { Pool } from 'pg';
 import {
@@ -9,12 +9,12 @@ import {
   QueueRecord,
   QueuePatch,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { codedError, isUniqueViolation, query, resolveQueryClient } from './pg-client.js';
 import { QueueRow, mapQueueRow } from './pg-mappers.js';
 
 export class PgQueueRepository implements QueueRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async insert(queue: NewQueueRecord, uow?: UnitOfWork): Promise<QueueRecord> {
     const client = resolveQueryClient(this.pool, uow);
@@ -54,7 +54,7 @@ export class PgQueueRepository implements QueueRepository {
       if (isUniqueViolation(err)) {
         throw codedError(
           `Queue '${queue.name}' already exists in project '${queue.projectId}'`,
-          'JOBINN-CONFLICT-QUEUE_EXISTS',
+          'JOBORC-CONFLICT-QUEUE_EXISTS',
         );
       }
       throw err;
@@ -146,7 +146,7 @@ export class PgQueueRepository implements QueueRepository {
   ): Promise<QueueRecord> {
     const existing = await this.getByName(tenant, name);
     if (!existing) {
-      throw codedError(`Queue '${name}' not found`, 'JOBINN-NOT_FOUND-QUEUE');
+      throw codedError(`Queue '${name}' not found`, 'JOBORC-NOT_FOUND-QUEUE');
     }
 
     const client = resolveQueryClient(this.pool, uow);

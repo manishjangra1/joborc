@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { AuthLayout } from '@/features/auth';
 
 export const metadata: Metadata = {
-  title: 'Sign in | Jobinn',
+  title: 'Sign in | JobOrc',
   description: 'Sign in to manage your background jobs and workers.',
 };
 

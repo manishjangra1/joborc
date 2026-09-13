@@ -4,14 +4,14 @@ import {
   ApiKeyMetaRecord,
   ApiKeyRecord,
   CreateApiKeyInput,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * PostgreSQL adapter for ApiKeyRepository
  * Table: identity.api_keys
  */
 export class PostgresApiKeyRepository implements ApiKeyRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(input: CreateApiKeyInput): Promise<ApiKeyMetaRecord> {
     const checkQuery = `

@@ -3,7 +3,7 @@ kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
   labels:
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   podSelector: {}
   policyTypes:
@@ -15,7 +15,7 @@ metadata:
   name: allow-api-ingress
   labels:
     app.kubernetes.io/name: api
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   podSelector:
     matchLabels:
@@ -35,7 +35,7 @@ metadata:
   name: allow-dashboard-ingress
   labels:
     app.kubernetes.io/name: dashboard
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   podSelector:
     matchLabels:

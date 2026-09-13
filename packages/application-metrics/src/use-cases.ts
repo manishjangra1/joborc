@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-metrics — Application Use-Cases
+ * @joborc/application-metrics — Application Use-Cases
  */
 
 import {
@@ -10,7 +10,7 @@ import {
   MetricsExportJob,
   MetricsExportNotFoundError,
   MetricsValidationError,
-} from '@jobinn/domain-metrics';
+} from '@joborc/domain-metrics';
 import {
   UsageReadRepository,
   TimelineRepository,
@@ -27,7 +27,7 @@ import {
   JobLogsResponseDto,
   MetricsExportDto,
   METRICS_EVENT_TYPES,
-} from '@jobinn/contracts-metrics';
+} from '@joborc/contracts-metrics';
 
 export interface MetricsUseCasesDependencies {
   usageRepo: UsageReadRepository;
@@ -41,7 +41,7 @@ export interface MetricsUseCasesDependencies {
 }
 
 export class MetricsUseCases {
-  constructor(private readonly deps: MetricsUseCasesDependencies) {}
+  constructor(private readonly deps: MetricsUseCasesDependencies) { }
 
   // 1. Get Usage Summary
   async getUsageSummary(params: {

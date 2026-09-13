@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Profile & Config File Reader / Writer (JOBINN-P8-01 ADR-P8-PROFILE)
+ * @joborc/cli — Profile & Config File Reader / Writer (JOBORC-P8-01 ADR-P8-PROFILE)
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import * as path from 'node:path';

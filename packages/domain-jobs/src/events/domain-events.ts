@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-jobs — Domain Events (In-Process)
+ * @joborc/domain-jobs — Domain Events (In-Process)
  * Strictly per /docs/04-backend/queue-service/events.md §13.1
  */
 

@@ -1,15 +1,15 @@
-# Layout System — Jobinn (Ash & Lime)
+# Layout System — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-10` |
+| **Document ID** | `JOBORC-P5-10` |
 | **Phase** | 5 — Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist layout + prior “ban cards” absolutism (2026-09-09 drafts) |
-| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`09-accessibility-rules.md`](./09-accessibility-rules.md), [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md) |
-| **Consumers** | `@jobinn/ui` layout primitives; `apps/dashboard` `(app)/layout.tsx` |
+| **Depends on** | [`07-theme-rules.md`](./07-theme-rules.md), [`08-responsive-rules.md`](./08-responsive-rules.md), [`09-accessibility-rules.md`](./09-accessibility-rules.md), [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md) |
+| **Consumers** | `@joborc/ui` layout primitives; `apps/dashboard` `(app)/layout.tsx` |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · next-themes · CSS variables |
 | **Quality bar** | Stripe shell clarity · Linear nav calm · GitHub density · Vercel restraint — Ash & Lime chrome |
 
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-Specify the **application shell** and **content layout system** for Jobinn under **Ash & Lime**:
+Specify the **application shell** and **content layout system** for JobOrc under **Ash & Lime**:
 
 | Chrome | Spec |
 |--------|------|
@@ -498,7 +498,7 @@ Allowed simultaneously:
   grid-template-rows: var(--topbar-height); /* 72px */
   grid-template-columns: var(--nav-width-current) 1fr; /* 280px | rail */
   min-height: 100dvh;
-  background: var(--jobinn-color-bg-shell);
+  background: var(--joborc-color-bg-shell);
 }
 .app-shell[data-nav="drawer"] {
   grid-template-columns: 1fr;
@@ -509,11 +509,11 @@ Allowed simultaneously:
   padding: var(--space-page-y) var(--space-page-x); /* x: 32 → 16 */
   max-width: 1280px;
 }
-.jobinn-card {
-  border-radius: var(--jobinn-radius-none); /* or radius-sm — never 16px */
-  background: var(--jobinn-color-bg-elevated); /* opaque — no backdrop-blur */
-  border: 1px solid var(--jobinn-color-border-subtle);
-  box-shadow: var(--jobinn-shadow-card);
+.joborc-card {
+  border-radius: var(--joborc-radius-none); /* or radius-sm — never 16px */
+  background: var(--joborc-color-bg-elevated); /* opaque — no backdrop-blur */
+  border: 1px solid var(--joborc-color-border-subtle);
+  box-shadow: var(--joborc-shadow-card);
   padding: 24px;
 }
 ```

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-07` |
+| **Document ID** | `JOBORC-P7-07` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-004, [`00-index.md`](./00-index.md) ADR-P7-PKG |
+| **Depends on** | [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) ADR-SDK-004, [`00-index.md`](./00-index.md) ADR-P7-PKG |
 | **Blocks** | Publish pipeline; changelog policy; Phase 12 release prompts |
 | **Rule** | **Documentation only.** |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **semver** for Jobinn SDKs, **OpenAPI `/v1` compatibility** expectations, **breaking change policy**, and **User-Agent** conventions so clients and servers evolve without surprising PC-01 users.
+This document freezes **semver** for JobOrc SDKs, **OpenAPI `/v1` compatibility** expectations, **breaking change policy**, and **User-Agent** conventions so clients and servers evolve without surprising PC-01 users.
 
 Sticky API path `/v1` does **not** mean SDKs never major-bump: DX breaks (rename `enqueue`, change JobHandle shape) are SDK majors even when HTTP remains compatible.
 
@@ -27,7 +27,7 @@ Sticky API path `/v1` does **not** mean SDKs never major-bump: DX breaks (rename
 |---------|------|----------------|
 | VER-G1 | Semver for all published packages | npm/PyPI/Go/Rust tags |
 | VER-G2 | Clear additive vs breaking matrix | Tables |
-| VER-G3 | User-Agent identifies lang + version | `jobinn-sdk-node/x.y.z` |
+| VER-G3 | User-Agent identifies lang + version | `joborc-sdk-node/x.y.z` |
 | VER-G4 | minApiVersion / upgrade hints documented | Optional header/body codes |
 | VER-G5 | Deprecation window humane | Align P1-09 Sunset spirit |
 | VER-G6 | Cross-language version independence with parity notes | Matrix |
@@ -93,7 +93,7 @@ Python: `__version__`. Go: ldflags or const. Rust: `CARGO_PKG_VERSION`.
 
 ## 7. Component Hierarchy
 
-`headers.ts` reads `SDK_VERSION` + language token → User-Agent. Config may append app comment (`JobinnConfig.userAgentSuffix`) carefully.
+`headers.ts` reads `SDK_VERSION` + language token → User-Agent. Config may append app comment (`JobOrcConfig.userAgentSuffix`) carefully.
 
 ---
 
@@ -101,7 +101,7 @@ Python: `__version__`. Go: ldflags or const. Rust: `CARGO_PKG_VERSION`.
 
 ```text
 build → stamp version
-request → User-Agent: jobinn-sdk-node/1.2.3
+request → User-Agent: joborc-sdk-node/1.2.3
 server may log UA for support
 ```
 
@@ -113,7 +113,7 @@ server may log UA for support
 sequenceDiagram
   participant SDK
   participant API
-  SDK->>API: request UA=jobinn-sdk-node/1.4.0
+  SDK->>API: request UA=joborc-sdk-node/1.4.0
   alt SDK too old for required feature
     API-->>SDK: Problem+JSON upgrade hint
     SDK-->>SDK: throw ApiError with code
@@ -135,7 +135,7 @@ sequenceDiagram
 ```ts
 // DOCUMENTATION ONLY
 export const SDK_VERSION: string; // "1.2.3"
-export const SDK_USER_AGENT: string; // "jobinn-sdk-node/1.2.3"
+export const SDK_USER_AGENT: string; // "joborc-sdk-node/1.2.3"
 
 interface VersionConfig {
   /** Appended after product token; no secrets */
@@ -197,12 +197,12 @@ SDK policy:
 
 | Package | Token |
 |---------|-------|
-| `@jobinn/sdk` | `jobinn-sdk-node/{VERSION}` |
-| `jobinn` PyPI | `jobinn-sdk-python/{VERSION}` |
-| `jobinn-go` | `jobinn-sdk-go/{VERSION}` |
-| `jobinn` crate | `jobinn-sdk-rust/{VERSION}` |
+| `@joborc/sdk` | `joborc-sdk-node/{VERSION}` |
+| `joborc` PyPI | `joborc-sdk-python/{VERSION}` |
+| `joborc-go` | `joborc-sdk-go/{VERSION}` |
+| `joborc` crate | `joborc-sdk-rust/{VERSION}` |
 
-Format: `product/version` per RFC 9110 spirit. Optional suffix: `jobinn-sdk-node/1.2.3 myapp/9.0`.
+Format: `product/version` per RFC 9110 spirit. Optional suffix: `joborc-sdk-node/1.2.3 myapp/9.0`.
 
 Do not put API keys in User-Agent.
 
@@ -218,7 +218,7 @@ Exact commercial support is Phase 11 — this is engineering baseline.
 
 ### 12.6 minApiVersion
 
-SDK may send `X-Jobinn-Min-Api: 1.0` (illustrative) if OpenAPI adopts — optional MVP. If server rejects with upgrade code, map to ApiError with actionable detail.
+SDK may send `X-JobOrc-Min-Api: 1.0` (illustrative) if OpenAPI adopts — optional MVP. If server rejects with upgrade code, map to ApiError with actionable detail.
 
 ---
 
@@ -342,7 +342,7 @@ P1-09 versioning/deprecation · P2-10 ADR-SDK-004 · P7-00 package names · P7-0
 
 ## 24. Observability via User-Agent
 
-Support and API telemetry use UA to spot ancient SDKs. Format must remain parseable: `jobinn-sdk-{lang}/{semver}`.
+Support and API telemetry use UA to spot ancient SDKs. Format must remain parseable: `joborc-sdk-{lang}/{semver}`.
 
 ```mermaid
 flowchart LR
@@ -352,7 +352,7 @@ flowchart LR
   API --> Support[Support triage]
 ```
 
-Optional `X-Jobinn-Min-Api` is informational Growth — do not require for MVP.
+Optional `X-JobOrc-Min-Api` is informational Growth — do not require for MVP.
 
 ---
 
@@ -367,7 +367,7 @@ Optional `X-Jobinn-Min-Api` is informational Growth — do not require for MVP.
 | Status code meaning change | Coordinated | MAJOR |
 | Deprecate field | Warnings + docs | MINOR then remove MAJOR |
 
-Cite [`JOBINN-P1-09`](../01-engineering/09-api-standards.md) additive-first `/v1`.
+Cite [`JOBORC-P1-09`](../01-engineering/09-api-standards.md) additive-first `/v1`.
 
 ---
 
@@ -407,10 +407,10 @@ Old SDK ignores `tags`. New SDK MINOR returns tags on `get()`. No major.
 
 | Package | Version | Notes |
 |---------|---------|-------|
-| `@jobinn/sdk` | 1.5.0 | WorkerManager present |
-| `jobinn` PyPI | 0.3.1 | Enqueue parity |
-| `jobinn-go` | 0.1.0 | Early |
-| `jobinn` crate | 0.1.0 | Early |
+| `@joborc/sdk` | 1.5.0 | WorkerManager present |
+| `joborc` PyPI | 0.3.1 | Enqueue parity |
+| `joborc-go` | 0.1.0 | Early |
+| `joborc` crate | 0.1.0 | Early |
 
 User-Agents still report each accurately.
 
@@ -558,7 +558,7 @@ Calendar versions for npm; silent MAJOR behavior in PATCH; documenting sticky `/
 
 ## EXP.D Observability
 
-UA parsed by support tools with regex `jobinn-sdk-(\\w+)/([0-9A-Za-z.+-]+)`. Keep stable. Metrics may bucket major.minor.
+UA parsed by support tools with regex `joborc-sdk-(\\w+)/([0-9A-Za-z.+-]+)`. Keep stable. Metrics may bucket major.minor.
 
 ```mermaid
 flowchart TB
@@ -602,7 +602,7 @@ Reviewer checklist catches `autoIdempotencyKey: false` default → reject or req
 
 ### Support sees ancient UA
 
-`jobinn-sdk-node/0.1.0` → recommend upgrade; check EOL table.
+`joborc-sdk-node/0.1.0` → recommend upgrade; check EOL table.
 
 ---
 
@@ -764,7 +764,7 @@ Adding a method requires MINOR and catalog update. Removing requires MAJOR and d
 
 ## EXP.T Compatibility promises (customer-facing wording)
 
-Jobinn SDKs follow semantic versioning. Within a MAJOR, additive changes may appear in MINOR releases; bug fixes in PATCH. Sticky HTTP `/v1` means the server prefers additive evolution, but SDK MAJOR versions may still occur when developer experience breaks — for example renamed methods or changed safety defaults such as automatic Idempotency-Key generation. Always read the changelog BREAKING section before upgrading majors. Cross-language packages version independently; consult the parity matrix for feature availability rather than assuming identical version numbers imply identical features.
+JobOrc SDKs follow semantic versioning. Within a MAJOR, additive changes may appear in MINOR releases; bug fixes in PATCH. Sticky HTTP `/v1` means the server prefers additive evolution, but SDK MAJOR versions may still occur when developer experience breaks — for example renamed methods or changed safety defaults such as automatic Idempotency-Key generation. Always read the changelog BREAKING section before upgrading majors. Cross-language packages version independently; consult the parity matrix for feature availability rather than assuming identical version numbers imply identical features.
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Credentials Storage Adapter (JOBINN-P2-11 ADR-CLI-003 / JOBINN-P8-01)
+ * @joborc/cli — Credentials Storage Adapter (JOBORC-P2-11 ADR-CLI-003 / JOBORC-P8-01)
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
 import * as path from 'node:path';

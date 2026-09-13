@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { ApiKeyHasher } from '@jobinn/application-identity';
+import { ApiKeyHasher } from '@joborc/application-identity';
 
 /**
  * High-performance HMAC-SHA256 API Key hasher with pepper and constant-time verification.
@@ -9,7 +9,7 @@ export class HmacApiKeyHasher implements ApiKeyHasher {
   private readonly pepper: string;
   private readonly version = 'v1';
 
-  constructor(pepper = 'jobinn-default-pepper-key') {
+  constructor(pepper = 'joborc-default-pepper-key') {
     this.pepper = pepper;
   }
 

@@ -87,8 +87,8 @@ export function PlanCatalogComparison({
               price?.amountCents === 0
                 ? '$0'
                 : price?.amountCents != null
-                ? `$${(price.amountCents / 100).toFixed(0)}`
-                : '$0';
+                  ? `$${(price.amountCents / 100).toFixed(0)}`
+                  : '$0';
             const intervalText = price?.amountCents === 0 || !price ? '/ month' : `/${price.interval || 'month'}`;
 
             const execQuota =
@@ -106,7 +106,7 @@ export function PlanCatalogComparison({
               <div
                 key={plan.code}
                 className={cn(
-                  'relative flex flex-col justify-between rounded-[var(--jobinn-radius-sm)] border p-4 transition-colors',
+                  'relative flex flex-col justify-between rounded-[var(--joborc-radius-sm)] border p-4 transition-colors',
                   isCurrent
                     ? 'border-brand/40 bg-surface-elevated shadow-sm'
                     : 'border-border bg-surface-elevated/50 hover:border-border-hover'
@@ -239,7 +239,7 @@ export function PlanCatalogComparison({
 
         {/* Extended Feature Comparison Matrix */}
         {showMatrix ? (
-          <div className="overflow-x-auto rounded-[var(--jobinn-radius-sm)] border border-border">
+          <div className="overflow-x-auto rounded-[var(--joborc-radius-sm)] border border-border">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border bg-surface-elevated font-medium text-fg">
                 <tr>
@@ -382,8 +382,8 @@ export function PlanCatalogComparison({
                       {p.code === 'enterprise'
                         ? '24/7 Dedicated SLA'
                         : p.code === 'team'
-                        ? 'Priority support'
-                        : 'Community / Standard'}
+                          ? 'Priority support'
+                          : 'Community / Standard'}
                     </td>
                   ))}
                 </tr>

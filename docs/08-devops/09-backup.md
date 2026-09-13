@@ -1,13 +1,13 @@
-# Backup — Jobinn
+# Backup — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-09` |
+| **Document ID** | `JOBORC-P9-09` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | DevOps Architect / Data Platform |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../02-architecture/12-storage-architecture.md`](../02-architecture/12-storage-architecture.md) (PITR, Redis ephemeral, RTO placeholder), [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md), [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) (`JOBINN-P3-10` — product TTL ≠ backup), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-02), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-2), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (MR-C1, MR-C6) |
+| **Depends on** | [`../02-architecture/12-storage-architecture.md`](../02-architecture/12-storage-architecture.md) (PITR, Redis ephemeral, RTO placeholder), [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md), [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) (`JOBORC-P3-10` — product TTL ≠ backup), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-02), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-2), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (MR-C1, MR-C6) |
 | **Blocks** | Restore drills; DR playbooks ([`10-disaster-recovery.md`](./10-disaster-recovery.md)) |
 | **Related** | [`08-secrets-certificates.md`](./08-secrets-certificates.md), [`11-multi-region-ops.md`](./11-multi-region-ops.md) |
 | **Quality bar** | Postgres PITR honesty · Redis non-SoR posture · S3 versioning · tested restores |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **backup posture**: what is backed up, how often, how restores are tested, and how backup retention relates to — and must not be confused with — **product retention** (`JOBINN-P3-10`) and **ACK durability** (NFR-02 / MR-C1 **RPO ≈ 0** in the home region via sync commit).
+This document defines JobOrc’s **backup posture**: what is backed up, how often, how restores are tested, and how backup retention relates to — and must not be confused with — **product retention** (`JOBORC-P3-10`) and **ACK durability** (NFR-02 / MR-C1 **RPO ≈ 0** in the home region via sync commit).
 
 Normative storage citations (P2-12 §15):
 
@@ -565,7 +565,7 @@ Leases, rate-limit counters, optional caches — per P2-12. None of these are AC
 
 ### 24.2 Persistence modes
 
-| Mode | Effect | Jobinn stance |
+| Mode | Effect | JobOrc stance |
 |------|--------|---------------|
 | AOF always | Better crash recovery of keys | Optional; still non-SoR |
 | RDB snapshots | Point-in-time key dump | Optional |

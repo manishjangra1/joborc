@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Overlap Guard
+ * @joborc/application-schedules — Overlap Guard
  * Strictly per /docs/04-backend/scheduler/README.md §5.6 and /docs/02-architecture/07-scheduler.md §5.6
  */
 
@@ -12,7 +12,7 @@ export interface OverlapCheckResult {
 }
 
 export class OverlapGuard {
-  constructor(private runRepo: ScheduleRunRepository) {}
+  constructor(private runRepo: ScheduleRunRepository) { }
 
   async check(schedule: ScheduleRecord): Promise<OverlapCheckResult> {
     if (schedule.overlapPolicy === 'allow') {

@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md, /docs/09-testing/01-test-strategy-pyramid.md §5.3, and PC-07
  */
 
-import { Organization, Project, ApiKey } from '@jobinn/domain-identity';
+import { Organization, Project, ApiKey } from '@joborc/domain-identity';
 import { OrganizationFactory } from '../factories/OrganizationFactory.js';
 import { ProjectFactory } from '../factories/ProjectFactory.js';
 import { ApiKeyFactory } from '../factories/ApiKeyFactory.js';
@@ -77,7 +77,7 @@ export class TenantIsolationHelpers {
       } catch (err: any) {
         const msg = String(err?.message || err);
         const code = err?.code || err?.status;
-        const isNotFound = code === 404 || code === 'JOBINN-NOT-FOUND' || msg.toLowerCase().includes('not found');
+        const isNotFound = code === 404 || code === 'JOBORC-NOT-FOUND' || msg.toLowerCase().includes('not found');
         if (!isNotFound && !msg.toLowerCase().includes('isolation')) {
           // If it didn't throw not found and wasn't our explicit error
           throw err;

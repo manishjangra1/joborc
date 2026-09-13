@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-03` |
+| **Document ID** | `JOBORC-P9-03` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Complete / Authorized** — 2026-09-09 |
 | **Owner** | DevOps Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P9-00`](./00-index.md), [`JOBINN-P9-01`](./01-environments.md), [`JOBINN-P9-02`](./02-docker.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md) |
+| **Depends on** | [`JOBORC-P9-00`](./00-index.md), [`JOBORC-P9-01`](./01-environments.md), [`JOBORC-P9-02`](./02-docker.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md) |
 | **Blocks** | [`04-cicd.md`](./04-cicd.md) apply order; [`06-scaling.md`](./06-scaling.md) HPA objects; Phase 12 Helm/Kustomize |
 | **Rule** | **Documentation only.** Manifest snippets are **NORMATIVE SPEC** — not real cluster applies. No secrets. |
 
@@ -15,11 +15,11 @@
 
 ## 1. Purpose
 
-This document operationalizes [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) on **Amazon EKS**: Deployments, Services, Ingress, HorizontalPodAutoscalers, PodDisruptionBudgets, resource requests/limits, and health probes for Jobinn’s five **stateless** deployables — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard` — plus the run-to-completion **migrate** Job.
+This document operationalizes [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) on **Amazon EKS**: Deployments, Services, Ingress, HorizontalPodAutoscalers, PodDisruptionBudgets, resource requests/limits, and health probes for JobOrc’s five **stateless** deployables — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard` — plus the run-to-completion **migrate** Job.
 
-It binds image digests from [`02-docker.md`](./02-docker.md), environment overlays from [`01-environments.md`](./01-environments.md), observability sidecars/ collectors from [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), and storage adjacency from [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md) (Postgres SoR, Redis leases, S3 blobs — **no PVCs for job state**).
+It binds image digests from [`02-docker.md`](./02-docker.md), environment overlays from [`01-environments.md`](./01-environments.md), observability sidecars/ collectors from [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), and storage adjacency from [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md) (Postgres SoR, Redis leases, S3 blobs — **no PVCs for job state**).
 
-Multi-region ([`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md)) remains design-only: MVP is a **single-region** EKS cluster per prod account. Manifests must not hardcode residency logic into application containers.
+Multi-region ([`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md)) remains design-only: MVP is a **single-region** EKS cluster per prod account. Manifests must not hardcode residency logic into application containers.
 
 ---
 
@@ -82,7 +82,7 @@ Multi-region ([`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md)) 
 | K8S-R08 | PDB minAvailable for api and worker | P0 | Availability G-REL-1 |
 | K8S-R09 | Migrate Job completes before Deployment rollout | P0 | P2-14 |
 | K8S-R10 | Prefer IRSA ServiceAccounts per deployable | P0 | P2-14 |
-| K8S-R11 | Labels include `app.kubernetes.io/name`, `jobinn.io/environment` | P0 | Ops |
+| K8S-R11 | Labels include `app.kubernetes.io/name`, `joborc.io/environment` | P0 | Ops |
 | K8S-R12 | Image references by digest in prod | P0 | P9-02 |
 
 ### 4.2 Non-functional
@@ -132,7 +132,7 @@ flowchart TB
     ALB[ALB Ingress TLS]
   end
 
-  subgraph NS["namespace jobinn-<env>"]
+  subgraph NS["namespace joborc-<env>"]
     API[Deploy/api]
     DASH[Deploy/dashboard]
     WRK[Deploy/worker]
@@ -169,11 +169,11 @@ flowchart TB
 
 | Env | Namespace | Notes |
 |-----|-----------|-------|
-| staging | `jobinn-staging` | Stable |
-| prod | `jobinn-prod` | Stable |
-| preview | `jobinn-pr-<n>` | Ephemeral |
+| staging | `joborc-staging` | Stable |
+| prod | `joborc-prod` | Stable |
+| preview | `joborc-pr-<n>` | Ephemeral |
 | obs | `observability` | Shared per cluster |
-| local Kind | `jobinn-local` | Optional |
+| local Kind | `joborc-local` | Optional |
 
 ### 5.3 Stateless rule (normative)
 
@@ -219,7 +219,7 @@ infra/k8s/
 | Deployment | `outbox-relay` | scale on outbox lag carefully |
 | Job | `migrate` | ttlSecondsAfterFinished; pre-rollout |
 | Service | ClusterIP each HTTP service | workers may use headless optional |
-| Ingress | `jobinn` | hosts for api + dashboard |
+| Ingress | `joborc` | hosts for api + dashboard |
 | HPA | api, worker, dashboard | see 06 for signals |
 | PDB | api, worker, dashboard | preserve quorum |
 | ServiceAccount | per deployable | IRSA annotations |
@@ -366,7 +366,7 @@ Probe timings (starting points):
 
 | Name | Consumers |
 |------|-----------|
-| `api.jobinn-<env>.svc` | dashboard BFF, internal |
+| `api.joborc-<env>.svc` | dashboard BFF, internal |
 | `dashboard…` | Ingress |
 | workers | outbound only |
 
@@ -380,7 +380,7 @@ metadata:
   name: api
   labels:
     app.kubernetes.io/name: api
-    jobinn.io/environment: staging
+    joborc.io/environment: staging
 spec:
   replicas: 2
   strategy:
@@ -402,12 +402,12 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: 123456789012.dkr.ecr.region.amazonaws.com/jobinn-api@sha256:REPLACE
+          image: 123456789012.dkr.ecr.region.amazonaws.com/joborc-api@sha256:REPLACE
           ports:
             - containerPort: 8080
           envFrom:
             - secretRef:
-                name: jobinn-api-secrets
+                name: joborc-api-secrets
           readinessProbe:
             httpGet:
               path: /readyz

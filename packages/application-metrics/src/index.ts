@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-metrics — Public API for Metrics Application Layer
+ * @joborc/application-metrics — Public API for Metrics Application Layer
  */
 
 export * from './ports.js';

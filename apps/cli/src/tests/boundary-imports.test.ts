@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Boundary Imports Linter Test (NFR-P8-00-04 / ADR-CLI-002)
+ * @joborc/cli — Boundary Imports Linter Test (NFR-P8-00-04 / ADR-CLI-002)
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,9 +15,9 @@ const FORBIDDEN_PATTERNS = [
   /from\s+['"]pg['"]/,
   /from\s+['"]ioredis['"]/,
   /from\s+['"]postgres['"]/,
-  /@jobinn\/infra-/,
-  /@jobinn\/database/,
-  /@jobinn\/domain-/,
+  /@joborc\/infra-/,
+  /@joborc\/database/,
+  /@joborc\/domain-/,
 ];
 
 function checkDirectory(dir: string): string[] {

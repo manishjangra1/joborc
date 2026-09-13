@@ -10,7 +10,7 @@ import {
   ListSessionsQuery,
   OAuthLoginCommand,
   OAuthLoginRequestDto,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 import {
   SignupRequestDto,
   SignupResponseDto,
@@ -20,7 +20,7 @@ import {
   RedeemMagicLinkRequestDto,
   UserProfileDto,
   SessionMetaDto,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 
 /**
  * AuthController — Thin HTTP controller mapping /v1/auth/* requests to application use-cases.
@@ -39,7 +39,7 @@ export class AuthController {
     private readonly meQuery: GetCurrentUserQuery,
     private readonly listSessionsQuery: ListSessionsQuery,
     private readonly oauthLoginCmd?: OAuthLoginCommand
-  ) {}
+  ) { }
 
   async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
     return this.signupCmd.execute(body);
@@ -52,7 +52,7 @@ export class AuthController {
   async oauthLogin(body: OAuthLoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
     if (!this.oauthLoginCmd) {
       const err = new Error('OAuth login command is not configured');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
       throw err;
     }
     return this.oauthLoginCmd.execute(body, meta);
@@ -88,13 +88,13 @@ export class AuthController {
 
   oauthStart(provider: string): void {
     const err = new Error(`OAuth provider '${provider}' is disabled in MVP`);
-    (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+    (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
     throw err;
   }
 
   oauthCallback(provider: string): void {
     const err = new Error(`OAuth provider '${provider}' is disabled in MVP`);
-    (err as unknown as { code: string }).code = 'JOBINN-AUTH-NOT-IMPLEMENTED';
+    (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
     throw err;
   }
 }

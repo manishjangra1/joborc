@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Unit of Work Port
+ * @joborc/application-schedules — Unit of Work Port
  */
 
 export interface UnitOfWork {

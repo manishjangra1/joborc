@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Component Tokens: Button
+ * @joborc/tokens — Component Tokens: Button
  */
 
 export const componentButton = {
@@ -9,8 +9,8 @@ export const componentButton = {
   'padding-x-sm': '12px',
   'padding-x-md': '16px',
   'padding-x-lg': '20px',
-  'radius': 'var(--jobinn-radius-sm, 4px)',
-  'font-size-sm': 'var(--jobinn-text-body-sm-font-size, 0.875rem)',
-  'font-size-md': 'var(--jobinn-text-body-font-size, 1rem)',
-  'font-size-lg': 'var(--jobinn-text-body-font-size, 1rem)',
+  'radius': 'var(--joborc-radius-sm, 4px)',
+  'font-size-sm': 'var(--joborc-text-body-sm-font-size, 0.875rem)',
+  'font-size-md': 'var(--joborc-text-body-font-size, 1rem)',
+  'font-size-lg': 'var(--joborc-text-body-font-size, 1rem)',
 } as const;

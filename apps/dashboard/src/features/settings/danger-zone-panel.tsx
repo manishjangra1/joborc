@@ -15,7 +15,7 @@ export function DangerZonePanel({ onOpenDelete }: DangerZonePanelProps) {
     <Card className="border-danger/30 bg-surface">
       <CardHeader className="border-b border-border pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-danger/30 bg-danger/10 text-danger">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-danger/30 bg-danger/10 text-danger">
             <Trash2 className="h-3.5 w-3.5" />
           </div>
           <div>
@@ -30,7 +30,7 @@ export function DangerZonePanel({ onOpenDelete }: DangerZonePanelProps) {
       </CardHeader>
 
       <CardContent className="p-4 sm:p-5 space-y-4">
-        <div className="flex items-start gap-3 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/5 p-3.5 text-xs">
+        <div className="flex items-start gap-3 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/5 p-3.5 text-xs">
           <AlertTriangle className="h-4 w-4 shrink-0 text-danger mt-0.5" />
           <div className="space-y-1">
             <span className="font-semibold text-danger block">

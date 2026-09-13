@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Component Tokens: Table
+ * @joborc/tokens — Component Tokens: Table
  */
 
 export const componentTable = {

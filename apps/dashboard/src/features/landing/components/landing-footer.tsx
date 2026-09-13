@@ -62,7 +62,7 @@ export function LandingFooter() {
 
         {/* Bottom copyright & operational status */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-muted">
-          <p>© {new Date().getFullYear()} Jobinn Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} JobOrc Inc. All rights reserved.</p>
           <div className="flex items-center gap-2 text-xs font-mono">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-fg-muted">All Systems Operational</span>

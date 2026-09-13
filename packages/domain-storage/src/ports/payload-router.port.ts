@@ -1,5 +1,5 @@
 /**
- * PayloadRouter interface per JOBINN-P4-STORAGE §12.2 and JOBINN-P4-STORAGE-API §6.
+ * PayloadRouter interface per JOBORC-P4-STORAGE §12.2 and JOBORC-P4-STORAGE-API §6.
  */
 
 export type StorageMode = 'inline' | 'object';

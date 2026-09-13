@@ -6,7 +6,7 @@ import {
   type BlobDeleteManyResult,
   type PresignOptions,
   PayloadBytes,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 
 export interface StoredBlobItem {
   readonly bytes: Uint8Array;

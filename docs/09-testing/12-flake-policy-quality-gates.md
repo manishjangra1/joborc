@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-12` |
+| **Document ID** | `JOBORC-P10-12` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / Engineering Manager |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) (§16.4 flake policy, coverage gates), [`JOBINN-P1-13`](../01-engineering/13-branch-strategy.md), [`JOBINN-P1-15`](../01-engineering/15-review-process.md), [`JOBINN-P9-04`](../08-devops/04-cicd.md), [`JOBINN-P9-05`](../08-devops/05-monitoring.md), [`09-security-testing.md`](./09-security-testing.md), [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md), [`07-load-testing.md`](./07-load-testing.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) (§16.4 flake policy, coverage gates), [`JOBORC-P1-13`](../01-engineering/13-branch-strategy.md), [`JOBORC-P1-15`](../01-engineering/15-review-process.md), [`JOBORC-P9-04`](../08-devops/04-cicd.md), [`JOBORC-P9-05`](../08-devops/05-monitoring.md), [`09-security-testing.md`](./09-security-testing.md), [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md), [`07-load-testing.md`](./07-load-testing.md) |
 | **Blocks** | Merge queue required checks list; release gate automation |
 | **Related** | [`13-sdk-cli-dashboard-test-matrix.md`](./13-sdk-cli-dashboard-test-matrix.md), [`08-chaos-testing.md`](./08-chaos-testing.md), [`10-performance-benchmarking.md`](./10-performance-benchmarking.md) |
 | **Rule** | **Documentation only.** Policy + gate matrices — workflow YAML is normative spec for Phase 12, not authored here as real CI. |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-Flaky tests destroy trust in the enqueue→execute→observe loop. [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) already mandates: **quarantine ≤ 48h**, no infinite CI retries as culture. This document **operationalizes** that law for Phase 10 surfaces (load, chaos, security, benches, SLO verify) and freezes the **merge / release quality-gates matrix** that P9-04 pipelines must implement.
+Flaky tests destroy trust in the enqueue→execute→observe loop. [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) already mandates: **quarantine ≤ 48h**, no infinite CI retries as culture. This document **operationalizes** that law for Phase 10 surfaces (load, chaos, security, benches, SLO verify) and freezes the **merge / release quality-gates matrix** that P9-04 pipelines must implement.
 
 Without this pack, teams:
 
@@ -658,7 +658,7 @@ Without sign-off, Phase 12 must not weaken gates in generated CI.
 
 Flakes are reliability defects in the *verification* system. Quarantine buys ≤48 hours of honesty, not permanent blindness. Merge gates keep `main` trustworthy for enqueue→execute→observe. Release gates keep production trustworthy for G-REL-1/G-PERF-1/G-REL-2. Security and durability failures are never “just flakes.” Load and chaos reds are usually capacity or design truths. Path filters exist for docs velocity, not for smuggling risk. When unsure, fail closed and ask Staff Eng.
 
-This policy exists so Jobinn can move fast on trunk without normalizing a red CI culture that ships silent job loss or tenancy holes.
+This policy exists so JobOrc can move fast on trunk without normalizing a red CI culture that ships silent job loss or tenancy holes.
 
 
 ---
@@ -716,4 +716,4 @@ Attestations stored with promote audit logs (P9-04); absence blocks promote.
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 flake/gates draft |
 
-**End of JOBINN-P10-12**
+**End of JOBORC-P10-12**

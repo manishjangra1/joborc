@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-identity — ports, use-cases, and services for identity & auth
+ * @joborc/application-identity — ports, use-cases, and services for identity & auth
  */
 export * from './ports/index.js';
 

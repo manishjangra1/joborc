@@ -1,8 +1,8 @@
 /**
- * @jobinn/sdk — Queues Resource (P7-02 / P7-03)
+ * @joborc/sdk — Queues Resource (P7-02 / P7-03)
  */
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnValidationError } from '../errors/types.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcValidationError } from '../errors/types.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   CreateQueueInput,
@@ -14,14 +14,14 @@ import {
 
 export class QueuesResource implements QueuesClient {
   constructor(
-    private readonly config: ResolvedJobinnConfig,
+    private readonly config: ResolvedJobOrcConfig,
     private readonly transport: HttpTransport
-  ) {}
+  ) { }
 
   async create(input: CreateQueueInput): Promise<Queue> {
     if (!input?.name || typeof input.name !== 'string' || input.name.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: Queue name must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_QUEUE_NAME',
+      throw new JobOrcValidationError('JOBORC: Queue name must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_QUEUE_NAME',
       });
     }
 
@@ -37,8 +37,8 @@ export class QueuesResource implements QueuesClient {
 
   async get(queueName: string): Promise<Queue> {
     if (!queueName || typeof queueName !== 'string' || queueName.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: queueName must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_QUEUE_NAME',
+      throw new JobOrcValidationError('JOBORC: queueName must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_QUEUE_NAME',
       });
     }
 
@@ -59,9 +59,8 @@ export class QueuesResource implements QueuesClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues${
-      queryString ? `?${queryString}` : ''
-    }`;
+    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues${queryString ? `?${queryString}` : ''
+      }`;
 
     const response = await this.transport.request<CursorPage<Queue>>({
       method: 'GET',
@@ -74,8 +73,8 @@ export class QueuesResource implements QueuesClient {
 
   async update(queueName: string, patch: UpdateQueueInput): Promise<Queue> {
     if (!queueName || typeof queueName !== 'string' || queueName.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: queueName must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_QUEUE_NAME',
+      throw new JobOrcValidationError('JOBORC: queueName must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_QUEUE_NAME',
       });
     }
 

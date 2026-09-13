@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-08` |
+| **Document ID** | `JOBORC-P2-08` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft for Principal Architect / Staff Backend sign-off |
 | **Owner** | Principal Software Architect / Staff Backend |
@@ -16,12 +16,12 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **worker runtime**: how execution fleets register, claim work from the queue layer, heartbeat, respect concurrency slots, invoke handlers, report success/failure, shut down gracefully, and handle poison messages.
+This document specifies JobOrc’s **worker runtime**: how execution fleets register, claim work from the queue layer, heartbeat, respect concurrency slots, invoke handlers, report success/failure, shut down gracefully, and handle poison messages.
 
 It decides the **phased execution hosting model**:
 
-- **MVP:** Customer-hosted **pull workers** (SDK/CLI poll Jobinn claim APIs) + optional **HTTP delivery** (Jobinn pushes to customer webhook).  
-- **Later:** Jobinn-managed runners / sandboxes (Theme T7 Platform Hosting).
+- **MVP:** Customer-hosted **pull workers** (SDK/CLI poll JobOrc claim APIs) + optional **HTTP delivery** (JobOrc pushes to customer webhook).  
+- **Later:** JobOrc-managed runners / sandboxes (Theme T7 Platform Hosting).
 
 Retry policy **engine placement** and poison handling are fixed here so Jobs, Queues, and Workers do not fight over authority.
 
@@ -93,9 +93,9 @@ Worker manager, registration, heartbeats, concurrency slots, pull protocol, HTTP
 
 | Phase | Model | Who runs code | How work arrives |
 |-------|-------|---------------|------------------|
-| **MVP** | Customer-hosted pull workers | Customer Node process using `@jobinn/sdk` worker | Long-poll / short-poll claim API |
-| **MVP optional** | HTTP delivery | Customer HTTP endpoint | Jobinn delivery worker POSTs payload |
-| **Growth** | Managed runners | Jobinn k8s/Nomad/Fly-like fleet | Pull internal + customer image/bundle |
+| **MVP** | Customer-hosted pull workers | Customer Node process using `@joborc/sdk` worker | Long-poll / short-poll claim API |
+| **MVP optional** | HTTP delivery | Customer HTTP endpoint | JobOrc delivery worker POSTs payload |
+| **Growth** | Managed runners | JobOrc k8s/Nomad/Fly-like fleet | Pull internal + customer image/bundle |
 | **Ent** | Private runners / VPC | Customer or dedicated | Same protocol |
 
 | Alternative | Pros | Cons | Decision |
@@ -103,13 +103,13 @@ Worker manager, registration, heartbeats, concurrency slots, pull protocol, HTTP
 | Managed runners only day 1 | “Zero ops” marketing | Sandbox/security/COGS delay MVP | Reject |
 | Pull-only forever | Simple | Some serverless users hate polling | Reject long-term |
 | **Pull MVP + HTTP delivery option** | Ships fast; covers webhooks | Two paths to test | **Select** |
-| Embed customer code in Jobinn VPC day 1 | Control | Trust/legal nightmare | Reject until sandbox |
+| Embed customer code in JobOrc VPC day 1 | Control | Trust/legal nightmare | Reject until sandbox |
 
 ```mermaid
 flowchart LR
   subgraph MVP["MVP"]
     CW[Customer Worker Process]
-    API[Jobinn Claim API]
+    API[JobOrc Claim API]
     CW -->|pull lease| API
     HW[HTTP Delivery Worker]
     CB[Customer Webhook]
@@ -133,7 +133,7 @@ flowchart TB
     Slots --> Handlers
   end
 
-  subgraph Jobinn["Jobinn platform"]
+  subgraph JobOrc["JobOrc platform"]
     Claim[Claim / Complete APIs]
     Q[QueuePort]
     Jobs[Jobs UC + Retry Policy Engine]
@@ -161,7 +161,7 @@ Responsibilities:
 6. On success → `complete`; on throw → `fail` with error classification hints.  
 7. On SIGTERM/SIGINT → **graceful shutdown**.
 
-Platform `apps/worker` also runs **Jobinn-internal** managers: projector, VT sweeper, HTTP delivery dispatcher, scheduler leader — not customer handlers.
+Platform `apps/worker` also runs **JobOrc-internal** managers: projector, VT sweeper, HTTP delivery dispatcher, scheduler leader — not customer handlers.
 
 ### 5.4 Heartbeats & leases
 
@@ -200,13 +200,13 @@ await handler(payload, ctx)
 
 ```text
 POST customerUrl
-Headers: X-Jobinn-Signature, X-Jobinn-Timestamp, X-Jobinn-Job-Id, Idempotency-Key
+Headers: X-JobOrc-Signature, X-JobOrc-Timestamp, X-JobOrc-Job-Id, Idempotency-Key
 Body: { jobId, attempt, type, payload }
 2xx → ack
 4xx/5xx → nack per retry policy (5xx retryable; 410 poison?)
 ```
 
-**Decision: ADR-WR-003 — Handlers are customer code; Jobinn does not eval user JS in MVP.**
+**Decision: ADR-WR-003 — Handlers are customer code; JobOrc does not eval user JS in MVP.**
 
 ### 5.7 Retry policy engine placement (ADR-WR-004)
 
@@ -262,7 +262,7 @@ Managed runners will need:
 
 - Isolate customer code (containers gVisor/Firecracker — ADR later).  
 - Resource limits CPU/mem/time.  
-- No access to Jobinn control-plane credentials beyond job tokens.  
+- No access to JobOrc control-plane credentials beyond job tokens.  
 - Network egress policy.  
 - Image supply-chain scanning.
 
@@ -295,7 +295,7 @@ packages/
 │           └── concurrency-budget.ts
 ├── application-jobs/
 │   └── src/policies/retry-policy-engine.ts    # authority
-├── sdk/   # @jobinn/sdk worker manager (Phase 7 detail)
+├── sdk/   # @joborc/sdk worker manager (Phase 7 detail)
 apps/
 ├── api/           # claim/complete HTTP
 └── worker/        # platform: delivery dispatcher, sweepers
@@ -338,7 +338,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   participant WM as WorkerManager
-  participant API as Jobinn API
+  participant API as JobOrc API
   participant Q as QueuePort
   participant H as Handler
   participant Jobs as Jobs UC
@@ -431,7 +431,7 @@ flowchart TB
     Hook[HTTPS endpoint]
   end
 
-  subgraph JobinnCloud["Jobinn"]
+  subgraph JobOrcCloud["JobOrc"]
     API[API]
     PW[Platform worker]
     PG[(Postgres)]
@@ -533,12 +533,12 @@ Auth: worker API keys preferred separate from enqueue keys (rotation blast radiu
 
 | Event | Notes |
 |-------|-------|
-| `jobinn.workers.worker.connected.v1` | Registry |
-| `jobinn.workers.worker.disconnected.v1` | Missed process heartbeat |
-| `jobinn.jobs.job.claimed.v1` | Obs |
-| `jobinn.jobs.job.completed.v1` | |
-| `jobinn.jobs.job.failed.v1` | Includes next disposition |
-| `jobinn.queues.message.dead_lettered.v1` | Poison/terminal |
+| `joborc.workers.worker.connected.v1` | Registry |
+| `joborc.workers.worker.disconnected.v1` | Missed process heartbeat |
+| `joborc.jobs.job.claimed.v1` | Obs |
+| `joborc.jobs.job.completed.v1` | |
+| `joborc.jobs.job.failed.v1` | Includes next disposition |
+| `joborc.queues.message.dead_lettered.v1` | Poison/terminal |
 
 ---
 
@@ -595,7 +595,7 @@ Auth: worker API keys preferred separate from enqueue keys (rotation blast radiu
 1. Claim/complete/fail APIs + lease token checks.  
 2. RetryPolicyEngine in Jobs + QueuePort nack.  
 3. Worker registry heartbeats.  
-4. `@jobinn/sdk` WorkerManager pull loop.  
+4. `@joborc/sdk` WorkerManager pull loop.  
 5. Graceful shutdown.  
 6. HTTP delivery dispatcher (optional flag).  
 7. Poison/DLQ UX.  
@@ -607,7 +607,7 @@ Auth: worker API keys preferred separate from enqueue keys (rotation blast radiu
 
 - [x] ADR-WR-001 MVP pull + optional HTTP; managed later  
 - [x] ADR-WR-002 VT + heartbeat model  
-- [x] ADR-WR-003 no user code eval in Jobinn MVP  
+- [x] ADR-WR-003 no user code eval in JobOrc MVP  
 - [x] ADR-WR-004 RetryPolicyEngine in Jobs application  
 - [x] Concurrency layers defined  
 - [x] Graceful shutdown nacks on timeout  

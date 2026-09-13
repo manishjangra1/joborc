@@ -1,7 +1,7 @@
-# Jobinn Business Model
+# JobOrc Business Model
 
 **Document ID:** `00-product/06-business-model`  
-**Product:** Jobinn — the easiest background job platform for developers  
+**Product:** JobOrc — the easiest background job platform for developers  
 **North-star DX:** `await jobs.enqueue(...)`  
 **Status:** Draft for Phase 0 product sign-off  
 **Audience:** Founders, product, GTM, finance, engineering leadership  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines how Jobinn creates, delivers, and captures value as a durable background-work platform. It is the commercial counterpart to the product vision: developers should enqueue work with a single call; Jobinn schedules, retries, observes, and scales.
+This document defines how JobOrc creates, delivers, and captures value as a durable background-work platform. It is the commercial counterpart to the product vision: developers should enqueue work with a single call; JobOrc schedules, retries, observes, and scales.
 
 The business model must:
 
@@ -28,7 +28,7 @@ This is **documentation only**. No implementation code. Commercial decisions her
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| G1 | Make Jobinn the default “enqueue and forget” layer for modern TypeScript/Node teams | Time-to-first-job &lt; 5 minutes; activation rate &gt; 40% of signups |
+| G1 | Make JobOrc the default “enqueue and forget” layer for modern TypeScript/Node teams | Time-to-first-job &lt; 5 minutes; activation rate &gt; 40% of signups |
 | G2 | Achieve PLG-native revenue with predictable expansion | Net revenue retention (NRR) ≥ 120% by Growth stage |
 | G3 | Keep gross margins compatible with infra SaaS | Blended COGS ≤ 35% of revenue at scale; target ≥ 70% gross margin |
 | G4 | Land enterprise without abandoning DX simplicity | Enterprise ACV growth without forcing all customers onto sales-only SKUs |
@@ -107,7 +107,7 @@ This is **documentation only**. No implementation code. Commercial decisions her
 
 ## 5. Architecture (Commercial Architecture)
 
-Jobinn’s commercial architecture separates **value creation** (product), **value delivery** (cloud runtime + DX), and **value capture** (billing + packaging).
+JobOrc’s commercial architecture separates **value creation** (product), **value delivery** (cloud runtime + DX), and **value capture** (billing + packaging).
 
 ```mermaid
 flowchart TB
@@ -119,7 +119,7 @@ flowchart TB
   end
 
   subgraph ValueDelivery["Value Delivery"]
-    CLOUD["Jobinn Cloud control plane"]
+    CLOUD["JobOrc Cloud control plane"]
     RUN["Managed workers / queue fabric"]
     SDK["SDK + CLI"]
     DASH["Dashboard"]
@@ -146,7 +146,7 @@ flowchart TB
 
 ### 5.1 Business Model Canvas (Osterwalder)
 
-| Block | Jobinn content |
+| Block | JobOrc content |
 |-------|----------------|
 | **Customer segments** | (1) Indie / hobby developers; (2) Startup engineering teams (5–50 engineers); (3) Mid-market platform/backend teams; (4) Enterprise platforms needing compliance, VPC, multi-region |
 | **Value propositions** | Easiest durable jobs DX; automatic retries/schedules/observability; cloud without operating Redis/Bull/Celery; progressive power (queues → workflows → durable execution) |
@@ -223,7 +223,7 @@ Commercial System
 
 ### 8.1 Customer → value → revenue
 
-1. Developer discovers Jobinn (docs, GitHub, comparison article).
+1. Developer discovers JobOrc (docs, GitHub, comparison article).
 2. Signs up Free; creates project; installs SDK; enqueues first job.
 3. Platform executes job; meters usage; stores logs/metrics per retention policy.
 4. Usage approaches Free limits → in-product upgrade prompt.
@@ -291,17 +291,17 @@ sequenceDiagram
   participant AE as Account Executive
   participant SE as Solutions Engineer
   participant Legal as Customer Legal
-  participant Jobinn as Jobinn Enterprise Desk
+  participant JobOrc as JobOrc Enterprise Desk
 
   Champ->>Admin: Request SSO / higher limits
-  Admin->>Jobinn: Contact sales
+  Admin->>JobOrc: Contact sales
   AE->>Champ: Discovery call
   SE->>Champ: Architecture review / PoC
   AE->>Legal: MSA + DPA + security pack
   Legal-->>AE: Redlines
   AE->>Admin: Quote + order form
-  Admin->>Jobinn: Signed contract
-  Jobinn->>Admin: Entitlements provisioned
+  Admin->>JobOrc: Signed contract
+  JobOrc->>Admin: Entitlements provisioned
 ```
 
 ---
@@ -318,7 +318,7 @@ flowchart LR
     ENT[Enterprise]
   end
 
-  subgraph Jobinn
+  subgraph JobOrc
     PLAT[Reliable job platform]
     DX2[SDK / CLI / Docs]
     SUP[Support / SLA]
@@ -338,10 +338,10 @@ flowchart LR
   ST -->|Pro/Team + overage| SUB
   ST --> USE
   ENT --> ACV
-  SUB --> Jobinn
-  USE --> Jobinn
-  ACV --> Jobinn
-  Jobinn -->|features + reliability| Customers
+  SUB --> JobOrc
+  USE --> JobOrc
+  ACV --> JobOrc
+  JobOrc -->|features + reliability| Customers
 ```
 
 ### 10.2 PLG + sales-assist hybrid motion
@@ -367,9 +367,9 @@ flowchart TB
 flowchart LR
   PART[Agency / Cloud Partner]
   CUST[End Customer]
-  JOB[Jobinn]
+  JOB[JobOrc]
 
-  PART -->|implements Jobinn for client| CUST
+  PART -->|implements JobOrc for client| CUST
   CUST -->|pays subscription| JOB
   JOB -->|referral fee / co-sell MDF| PART
   PART -->|pipeline + credibility| JOB
@@ -470,7 +470,7 @@ See §12.3. Additional domain rules:
 
 | Concern | Control |
 |---------|---------|
-| Billing data | PCI via Stripe; Jobinn never stores raw card data |
+| Billing data | PCI via Stripe; JobOrc never stores raw card data |
 | Usage tampering | Server-side metering only; client-reported metrics are informational |
 | Privilege escalation | Entitlement checks on control plane, not only UI |
 | Partner discounts | Signed partner tokens; audit trail |
@@ -653,7 +653,7 @@ Motion: AE + SE; PoC in customer account; ROI calculator (ops hours saved vs DIY
 
 ### Phase B — Partner directory (Growth)
 
-- Agencies certified on Jobinn.
+- Agencies certified on JobOrc.
 - Referral codes; tracked attribution.
 
 ### Phase C — Marketplace (Future)
@@ -682,7 +682,7 @@ Motion: AE + SE; PoC in customer account; ROI calculator (ops hours saved vs DIY
 
 ## 24. Competitive Business Positioning (Summary)
 
-| Competitor class | Their business posture | Jobinn response |
+| Competitor class | Their business posture | JobOrc response |
 |------------------|------------------------|-----------------|
 | Trigger.dev / Inngest | DX-forward cloud jobs/workflows | Match DX; differentiate on simplicity of mental model + packaging clarity |
 | Temporal Cloud | Durable execution premium | Simpler path for “jobs first,” graduate to durable workflows |
@@ -713,7 +713,7 @@ Deep teardown: [`08-competitor-analysis.md`](./08-competitor-analysis.md). Prici
 
 - Usage credits marketplace for agencies.
 - Committed-use discounts (CUD) like cloud vendors.
-- Multi-product: “Jobinn Observability” pack, “Jobinn Workflows” SKU split if needed.
+- Multi-product: “JobOrc Observability” pack, “JobOrc Workflows” SKU split if needed.
 - Regional pricing for emerging markets (careful with arbitrage).
 - Carbon-aware scheduling as premium differentiator (experimental).
 

@@ -5,8 +5,8 @@ import {
   ListProjectsQuery,
   ProjectRepository,
   AuthorizePort,
-} from '@jobinn/application-identity';
-import { CreateProjectDto, UpdateProjectDto, ProjectDto, Principal } from '@jobinn/contracts-identity';
+} from '@joborc/application-identity';
+import { CreateProjectDto, UpdateProjectDto, ProjectDto, Principal } from '@joborc/contracts-identity';
 
 /**
  * ProjectsController — Thin controller for project CRUD.
@@ -20,7 +20,7 @@ export class ProjectsController {
     private readonly listProjectsQuery: ListProjectsQuery,
     private readonly projectRepo: ProjectRepository,
     private readonly authz: AuthorizePort
-  ) {}
+  ) { }
 
   async create(orgId: string, body: CreateProjectDto, principal: Principal): Promise<ProjectDto> {
     await this.authz.requirePermission(principal, 'projects:manage', { organizationId: orgId });
@@ -36,7 +36,7 @@ export class ProjectsController {
     const project = await this.projectRepo.getActiveById(projectId);
     if (!project) {
       const err = new Error(`Project not found: ${projectId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
     await this.authz.requirePermission(principal, 'jobs:read', { organizationId: project.organizationId });
@@ -54,7 +54,7 @@ export class ProjectsController {
     const project = await this.projectRepo.getActiveById(projectId);
     if (!project) {
       const err = new Error(`Project not found: ${projectId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
     await this.authz.requirePermission(principal, 'projects:manage', { organizationId: project.organizationId });
@@ -65,7 +65,7 @@ export class ProjectsController {
     const project = await this.projectRepo.getActiveById(projectId);
     if (!project) {
       const err = new Error(`Project not found: ${projectId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
     await this.authz.requirePermission(principal, 'projects:manage', { organizationId: project.organizationId });

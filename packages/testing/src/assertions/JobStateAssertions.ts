@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md, /docs/02-architecture/03-data-plane.md, and INV-07
  */
 
-import { Job, JobStatus } from '@jobinn/domain-jobs';
+import { Job, JobStatus } from '@joborc/domain-jobs';
 
 export class JobStateAssertions {
   /**

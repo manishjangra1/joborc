@@ -16,7 +16,7 @@ export async function GET(
   const isDemo = searchParams.get('demo') === 'true';
   const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
 
-  let email = `${provider}-user@jobinn.dev`;
+  let email = `${provider}-user@joborc.dev`;
   let name = `${provider.toUpperCase()} Developer`;
 
   if (code && !isDemo) {
@@ -44,7 +44,7 @@ export async function GET(
             const userRes = await fetch('https://api.github.com/user', {
               headers: {
                 Authorization: `Bearer ${tokenData.access_token}`,
-                'User-Agent': 'Jobinn-Auth',
+                'User-Agent': 'JobOrc-Auth',
               },
             });
             const userData = await userRes.json();
@@ -57,7 +57,7 @@ export async function GET(
                 const emailsRes = await fetch('https://api.github.com/user/emails', {
                   headers: {
                     Authorization: `Bearer ${tokenData.access_token}`,
-                    'User-Agent': 'Jobinn-Auth',
+                    'User-Agent': 'JobOrc-Auth',
                   },
                 });
                 const emailsData = await emailsRes.json();
@@ -142,7 +142,7 @@ export async function GET(
   }
 
   const response = NextResponse.redirect(new URL('/select-workspace', request.url));
-  response.cookies.set('jobinn_session', sessionToken, {
+  response.cookies.set('joborc_session', sessionToken, {
     path: '/',
     httpOnly: true,
     secure: isHttps,

@@ -1,5 +1,5 @@
 /**
- * OrphanLedgerPort interface per JOBINN-P4-STORAGE §42 and P3-10.
+ * OrphanLedgerPort interface per JOBORC-P4-STORAGE §42 and P3-10.
  * Tracks put intents to reconcile orphans swept after 24h grace window.
  */
 

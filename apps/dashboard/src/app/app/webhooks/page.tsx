@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
@@ -599,7 +599,7 @@ export default function WebhooksPage() {
               animate={{ width: 'auto', opacity: 1, x: 0 }}
               exit={{ width: 0, opacity: 0, x: 32 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="shrink-0 overflow-hidden sticky top-[calc(var(--jobinn-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
+              className="shrink-0 overflow-hidden sticky top-[calc(var(--joborc-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
             >
               <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
                 {createOpen ? (

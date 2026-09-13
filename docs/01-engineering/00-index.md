@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-00` |
+| **Document ID** | `JOBORC-P1-00` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | **Complete / Approved** — checklists green; dual sign-off recorded 2026-09-09 |
 | **Owner** | Principal Software Architect / Staff Engineer |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-Phase 1 defines the **binding engineering law** for Jobinn before any system topology, schema, service, SDK, or application code is authored.
+Phase 1 defines the **binding engineering law** for JobOrc before any system topology, schema, service, SDK, or application code is authored.
 
 This phase answers:
 
@@ -34,7 +34,7 @@ Without Phase 1, Phase 2 architects invent folder trees; Phase 4 services invent
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| G1-1 | Freeze coding, naming, and structure standards that any senior engineer can apply without reinterpretation | PRs cite `JOBINN-P1-*` IDs in review |
+| G1-1 | Freeze coding, naming, and structure standards that any senior engineer can apply without reinterpretation | PRs cite `JOBORC-P1-*` IDs in review |
 | G1-2 | Encode Clean Architecture + DDD + SOLID + DI as enforceable rules, not aspirational slogans | Dependency graphs and ban lists exist and are machine-checkable later |
 | G1-3 | Decide monorepo tooling and package topology once | Phase 2/3/4 docs inherit one tree |
 | G1-4 | Keep standards polyglot-ready while TypeScript/Node is the primary beachhead | Naming and layer rules map cleanly to Go/Python/Rust SDKs |
@@ -105,8 +105,8 @@ Without Phase 1, Phase 2 architects invent folder trees; Phase 4 services invent
 | NFR-P1-01 | Depth | Staff engineer / Principal Architect; implementable without inventing standards |
 | NFR-P1-02 | Length / density | ~3,500–7,000 words or equivalent tables/diagrams per major doc |
 | NFR-P1-03 | Comparables | Explicit quality bar: Stripe, Vercel, Supabase, GitHub |
-| NFR-P1-04 | Consistency | Product name **Jobinn**; north-star DX always `await jobs.enqueue(...)` (PC-01) |
-| NFR-P1-05 | Traceability | Document IDs `JOBINN-P1-*`; decisions tagged for RFC |
+| NFR-P1-04 | Consistency | Product name **JobOrc**; north-star DX always `await jobs.enqueue(...)` (PC-01) |
+| NFR-P1-05 | Traceability | Document IDs `JOBORC-P1-*`; decisions tagged for RFC |
 | NFR-P1-06 | Enforceability | Prefer rules that can later become linters / CI gates |
 
 ---
@@ -234,7 +234,7 @@ sequenceDiagram
   P1->>P1: Wave A structural law
   P1->>P2: Folders, contexts, dependency directions
   P1->>P1: Wave B operational law
-  P2->>Impl: Cite JOBINN-P1-* + JOBINN-P0-*
+  P2->>Impl: Cite JOBORC-P1-* + JOBORC-P0-*
   Impl->>CI: Linters encode Wave A/B rules
   CI-->>P1: Drift reports trigger RFC
 ```
@@ -281,7 +281,7 @@ Wave B reading order (after or overlapping Phase 2 drafts): 06 → 07 → 08 →
 | 01 | [Coding Standards](./01-coding-standards.md) | **Approved** | How do we write code? |
 | 02 | [Naming Conventions](./02-naming-conventions.md) | **Approved** | How do we name everything? |
 | 03 | [Folder Structures](./03-folder-structures.md) | **Approved** | Monorepo vs polyrepo; where does code live? |
-| 04 | [Architecture Rules](./04-architecture-rules.md) | **Approved** | Clean Architecture + DDD + EDA for Jobinn? |
+| 04 | [Architecture Rules](./04-architecture-rules.md) | **Approved** | Clean Architecture + DDD + EDA for JobOrc? |
 | 05 | [Dependency Rules](./05-dependency-rules.md) | **Approved** | What may depend on what? |
 | 06 | [Error Handling](./06-error-handling-standards.md) | **Approved** | How do errors classify and map? |
 | 07 | [Logging Standards](./07-logging-standards.md) | **Approved** | How do we log and correlate? |
@@ -310,7 +310,7 @@ Phase 1 **consumes** and must not contradict:
 | **PC-06** | Value proof matrix | Testing standards (Wave B) will map claims → evidence |
 | **PC-07** | Security product posture | Dependency ban lists and security standards treat tenant isolation as P0 |
 
-Additional Phase 0 citations commonly required: `JOBINN-P0-01` (Vision), `JOBINN-P0-10` (MVP), `JOBINN-P0-14` (Metrics), [`../MASTER_PROMPT.md`](../MASTER_PROMPT.md) global rules (Clean Architecture, DDD, SOLID, DI, configurable, no hardcoding).
+Additional Phase 0 citations commonly required: `JOBORC-P0-01` (Vision), `JOBORC-P0-10` (MVP), `JOBORC-P0-14` (Metrics), [`../MASTER_PROMPT.md`](../MASTER_PROMPT.md) global rules (Clean Architecture, DDD, SOLID, DI, configurable, no hardcoding).
 
 ---
 
@@ -325,7 +325,7 @@ Additional Phase 0 citations commonly required: `JOBINN-P0-01` (Vision), `JOBINN
 | Interface | Producer | Consumer | Contract |
 |-----------|----------|----------|----------|
 | Product contracts PC-01…PC-07 | Phase 0 | Phase 1 authors | Immutable until RFC |
-| Engineering standards `JOBINN-P1-*` | Phase 1 | Phase 2–12 | Binding until RFC |
+| Engineering standards `JOBORC-P1-*` | Phase 1 | Phase 2–12 | Binding until RFC |
 | Wave A exit certificate | Principal Architect + Staff Eng | Phase 2 kickoff | Checklist green |
 | Wave B exit certificate | Principal Architect + Staff Eng | Phase 4/7 freeze | Checklist green |
 
@@ -477,8 +477,8 @@ Phase 1 locks **performance as an engineering attribute**, not numeric SLOs:
 | PC-05 | Folders MVP set, Architecture non-goals | No smuggled products |
 | PC-07 | Dependencies ban lists, Architecture tenancy | Isolation |
 | MASTER_PROMPT | All Wave A | CA/DDD/SOLID/DI/config |
-| JOBINN-P0-10 MVP | Folders MVP packages | Scaffold order |
-| JOBINN-P0-14 Metrics | Naming metrics section | North-star alignment |
+| JOBORC-P0-10 MVP | Folders MVP packages | Scaffold order |
+| JOBORC-P0-14 Metrics | Naming metrics section | North-star alignment |
 
 ---
 

@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-C03` |
+| **Document ID** | `JOBORC-P5-C03` |
 | **Phase** | 5 — Design System / Components |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Visual system** | **Ash & Lime** — monochrome chrome; **dark SideNav**; lime accents sparingly |
-| **Package** | `@jobinn/ui` (+ dashboard `components/layout`) |
-| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`02-patterns.md`](./02-patterns.md), [`00-index.md`](./00-index.md), design-system 08–10, [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Package** | `@joborc/ui` (+ dashboard `components/layout`) |
+| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`02-patterns.md`](./02-patterns.md), [`00-index.md`](./00-index.md), design-system 08–10, [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
 | **Quality bar** | Clear IA · calm headers · honest progress · durable banners |
 
 ---
@@ -20,7 +20,7 @@ Specify **navigation and feedback** components that frame every authenticated da
 
 AppShell · SideNav (dark) · TopBar · PageHeader · Banner · Progress · Breadcrumbs
 
-These sit between layout shell and feature content — **no page compositions**, no data fetching inside `@jobinn/ui`. ConfirmDialog remains specified in [`02-patterns.md`](./02-patterns.md) and is referenced here for destructive flows.
+These sit between layout shell and feature content — **no page compositions**, no data fetching inside `@joborc/ui`. ConfirmDialog remains specified in [`02-patterns.md`](./02-patterns.md) and is referenced here for destructive flows.
 
 **Documentation only.**
 
@@ -130,7 +130,7 @@ export interface SideNavItem {
   id: string;
   label: string;
   href: string;
-  icon: JobinnIconName;
+  icon: JobOrcIconName;
   badgeCount?: number; // must include accessible text at render
   children?: Omit<SideNavItem, 'children' | 'icon'>[];
 }
@@ -291,7 +291,7 @@ export interface BannerProps {
   tone?: BannerTone;
   title: string;
   description?: string;
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   action?: React.ReactNode;
   dismissible?: boolean;
   onDismiss?: () => void;
@@ -406,7 +406,7 @@ Target dashboard layout wiring:
 ```text
 app/(app)/layout.tsx
   └── AppShell
-        ├── SideNav          (components/layout or @jobinn/ui)
+        ├── SideNav          (components/layout or @joborc/ui)
         ├── TopBar
         ├── Banner slot
         └── children (pages)
@@ -554,7 +554,7 @@ A: Feature-defined; security banners may be non-dismissible.
 - [ ] IA draft labels listed  
 - [ ] Tokens only; Ash & Lime respected  
 - [ ] No Phase 6 page compositions  
-- [ ] `@jobinn/ui` + P2-09 + WCAG 2.2 AA+ cited  
+- [ ] `@joborc/ui` + P2-09 + WCAG 2.2 AA+ cited  
 
 ---
 

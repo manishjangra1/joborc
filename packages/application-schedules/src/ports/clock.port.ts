@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Clock Port
+ * @joborc/application-schedules — Clock Port
  * Strictly per /docs/04-backend/scheduler/README.md §11
  */
 

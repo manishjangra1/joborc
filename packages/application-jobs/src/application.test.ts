@@ -30,7 +30,7 @@ import {
   IdempotencyConflictError,
   JobStateConflictError,
   LeaseFenceConflictError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 
 class FixedClock implements ClockPort {
   public currentTime: Date;
@@ -47,7 +47,7 @@ class FixedClock implements ClockPort {
 
 class SequentialIdGenerator implements IdGeneratorPort {
   private counter = 0;
-  constructor(private prefix = '018f8a2e-7c3b-7e11-9c1a-') {}
+  constructor(private prefix = '018f8a2e-7c3b-7e11-9c1a-') { }
   generate(): string {
     this.counter++;
     const pad = this.counter.toString().padStart(12, '0');
@@ -176,7 +176,7 @@ describe('application-jobs — Application Use Cases Tests', () => {
     // Verify outbox message emitted
     const outbox = uowFactory.globalOutbox.messages;
     assert.equal(outbox.length, 1);
-    assert.equal(outbox[0]?.type, 'jobinn.jobs.job.enqueued.v1');
+    assert.equal(outbox[0]?.type, 'joborc.jobs.job.enqueued.v1');
     assert.equal(outbox[0]?.subject, res.job.id);
   });
 
@@ -354,12 +354,12 @@ describe('application-jobs — Application Use Cases Tests', () => {
       projectId: tenant.projectId,
       jobId: enq.job.id,
       leaseToken: leased!.leaseToken,
-      errorCode: 'JOBINN-JOB-TIMEOUT',
+      errorCode: 'JOBORC-JOB-TIMEOUT',
       errorMessage: 'Gateway timed out',
     });
 
     assert.equal(failed.status, 'retrying');
-    assert.equal(failed.lastErrorCode, 'JOBINN-JOB-TIMEOUT');
+    assert.equal(failed.lastErrorCode, 'JOBORC-JOB-TIMEOUT');
     assert.ok(new Date(failed.runAt).getTime() > clock.now().getTime());
   });
 
@@ -400,7 +400,7 @@ describe('application-jobs — Application Use Cases Tests', () => {
       projectId: tenant.projectId,
       jobId: enq.job.id,
       leaseToken: leased!.leaseToken,
-      errorCode: 'JOBINN-JOB-HANDLER_FAILED',
+      errorCode: 'JOBORC-JOB-HANDLER_FAILED',
       errorMessage: 'Unhandled exception',
     });
 

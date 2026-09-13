@@ -1,16 +1,16 @@
 /**
- * @jobinn/worker — Delayed Promoter
+ * @joborc/worker — Delayed Promoter
  * Strictly per /docs/04-backend/queue-service/README.md §26.3 and /docs/02-architecture/06-queue-layer.md §9.1
  */
 
-import { JobRepository, QueuePort, ClockPort } from '@jobinn/application-jobs';
+import { JobRepository, QueuePort, ClockPort } from '@joborc/application-jobs';
 
 export class DelayedPromoter {
   constructor(
     private jobRepo: JobRepository,
     private queuePort: QueuePort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async promoteDueJobs(batchSize = 100): Promise<number> {
     const dueJobs = await this.jobRepo.listRunnableForReconcile(batchSize);

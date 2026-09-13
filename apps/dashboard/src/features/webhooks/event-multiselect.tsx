@@ -8,7 +8,7 @@ import {
   formatWebhookEventShort,
   type WebhookCategory,
   type WebhookEventDefinition,
-} from '@jobinn/contracts-notifications';
+} from '@joborc/contracts-notifications';
 import { Search, Check, ChevronDown, ChevronRight, X, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';

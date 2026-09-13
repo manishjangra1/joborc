@@ -1,11 +1,11 @@
-# Symptom-first Alert Rules for Jobinn Enqueue and Latency Paths
-# Reference: JOBINN-P9-05 §17
+# Symptom-first Alert Rules for JobOrc Enqueue and Latency Paths
+# Reference: JOBORC-P9-05 §17
 
 groups:
-  - name: jobinn-symptom-alerts
+  - name: joborc-symptom-alerts
     rules:
       - alert: SyntheticEnqueueFailing
-        expr: sum(rate(jobinn_synthetic_enqueue_total{result!="success"}[5m])) > 0
+        expr: sum(rate(joborc_synthetic_enqueue_total{result!="success"}[5m])) > 0
         for: 2m
         labels:
           severity: page
@@ -17,7 +17,7 @@ groups:
           description: "Synthetic canary requests to POST /v1/jobs failed in the last 2 minutes."
 
       - alert: EnqueueLatencyP99Budget
-        expr: histogram_quantile(0.99, sum(rate(jobinn_enqueue_duration_seconds_bucket[5m])) by (le)) > 0.500
+        expr: histogram_quantile(0.99, sum(rate(joborc_enqueue_duration_seconds_bucket[5m])) by (le)) > 0.500
         for: 5m
         labels:
           severity: page
@@ -29,7 +29,7 @@ groups:
           description: "Enqueue ACK latency p99 has been above 500ms for 5 consecutive minutes."
 
       - alert: ClaimLagHigh
-        expr: histogram_quantile(0.95, sum(rate(jobinn_claim_lag_seconds_bucket[5m])) by (le)) > 30
+        expr: histogram_quantile(0.95, sum(rate(joborc_claim_lag_seconds_bucket[5m])) by (le)) > 30
         for: 5m
         labels:
           severity: page
@@ -41,7 +41,7 @@ groups:
           description: "Jobs in queue are experiencing elevated claim lag before execution."
 
       - alert: OutboxLagHigh
-        expr: max(jobinn_outbox_lag_seconds) > 10
+        expr: max(joborc_outbox_lag_seconds) > 10
         for: 3m
         labels:
           severity: page

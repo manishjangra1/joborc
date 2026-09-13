@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   InvitationRepository,
   MembershipRepository,
@@ -7,7 +7,7 @@ import {
   OutboxPort,
   Clock,
 } from '../../ports/index.js';
-import { InviteMemberDto, InvitationDto, IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { InviteMemberDto, InvitationDto, IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 import { randomBytes, createHash } from 'node:crypto';
 
 export class InviteMemberCommand {
@@ -19,7 +19,7 @@ export class InviteMemberCommand {
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
     private readonly inviteTtlSeconds = 7 * 24 * 60 * 60 // 7 days
-  ) {}
+  ) { }
 
   async execute(
     organizationId: string,
@@ -30,7 +30,7 @@ export class InviteMemberCommand {
     const org = await this.orgRepo.getActive(organizationId);
     if (!org) {
       const err = new Error(`Organization not found: ${organizationId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-NOT-FOUND';
       throw err;
     }
 
@@ -57,12 +57,12 @@ export class InviteMemberCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.INVITATION_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: invitationId,
       datacontenttype: 'application/json',
       data: { invitationId, organizationId, email: emailLower, role: dto.role },
-      jobinn: { organizationId },
+      joborc: { organizationId },
     });
 
     return {

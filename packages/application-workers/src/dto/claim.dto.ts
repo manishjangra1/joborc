@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Worker DTOs
+ * @joborc/application-workers — Worker DTOs
  * Strictly per /docs/04-backend/worker-runtime/api.md §11, §26
  */
 

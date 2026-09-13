@@ -106,7 +106,7 @@ export function Select({
           controlSurfaceClass,
           open && controlOpenClass,
           invalid &&
-            'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--jobinn-color-danger)_28%,transparent)]',
+          'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--joborc-color-danger)_28%,transparent)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
           selected ? 'text-fg font-medium' : 'text-fg-muted',
         )}
@@ -127,7 +127,7 @@ export function Select({
           role="listbox"
           aria-activedescendant={value ? `select-option-${value}` : undefined}
           className={cn(
-            'absolute left-0 right-0 w-full z-50 mt-1 max-h-60 overflow-auto rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)]',
+            'absolute left-0 right-0 w-full z-50 mt-1 max-h-60 overflow-auto rounded-[var(--joborc-radius-sm)] border border-border bg-surface py-1 shadow-[var(--joborc-shadow-dropdown)]',
             isSm ? 'text-xs font-mono' : 'text-sm',
           )}
         >

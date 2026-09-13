@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Attempt Repository Port
+ * @joborc/application-jobs — Attempt Repository Port
  * Strictly per /docs/04-backend/queue-service/repositories.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 
@@ -23,7 +23,7 @@ export interface NewAttemptRecord {
   createdAt: Date;
 }
 
-export interface AttemptRecord extends NewAttemptRecord {}
+export interface AttemptRecord extends NewAttemptRecord { }
 
 export interface FinalizeAttemptInput {
   status: 'succeeded' | 'failed';

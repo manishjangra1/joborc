@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-BILLING-API` |
+| **Document ID** | `JOBORC-P4-BILLING-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-Normative HTTP and in-process port contracts for Jobinn Billing. Controllers map transport ↔ application commands only; **no commercial logic in controllers**.
+Normative HTTP and in-process port contracts for JobOrc Billing. Controllers map transport ↔ application commands only; **no commercial logic in controllers**.
 
 ---
 
@@ -23,7 +23,7 @@ Normative HTTP and in-process port contracts for Jobinn Billing. Controllers map
 |---------|------|
 | BA-G1 | Public catalog parity with Phase 0 packaging matrix |
 | BA-G2 | Org-scoped billing reads/writes with RBAC |
-| BA-G3 | Stable `JOBINN-*` errors for quota/spend |
+| BA-G3 | Stable `JOBORC-*` errors for quota/spend |
 | BA-G4 | Stripe webhook endpoint verified before parse |
 
 ---
@@ -43,7 +43,7 @@ SDK method names (Phase 6); tax APIs; partner billing.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | BA-R01 | All public routes under `/v1` | P0 |
-| BA-R02 | Errors `application/problem+json` with `JOBINN-*` | P0 |
+| BA-R02 | Errors `application/problem+json` with `JOBORC-*` | P0 |
 | BA-R03 | List endpoints cursor-paginated | P0 |
 | BA-R04 | Plan-change & spend-limit accept `Idempotency-Key` | P0 |
 | BA-R05 | Every response `X-Request-Id` | P0 |
@@ -153,7 +153,7 @@ Detail + line items.
 - Verify Stripe-Signature (or provider equivalent) **before** JSON parse (P1-09 §12.6).
 - Dedupe by Stripe `event.id` → 200 on replay.
 - Map to `ApplyStripeWebhook` command.
-- On invalid signature → `401` `JOBINN-BILLING-STRIPE-SIGNATURE-INVALID` (no body leak).
+- On invalid signature → `401` `JOBORC-BILLING-STRIPE-SIGNATURE-INVALID` (no body leak).
 
 ---
 
@@ -177,13 +177,13 @@ Queue/worker call these ports; HTTP is not required on hot path (ADR-BILL-001).
 
 | Condition | Code | HTTP |
 |-----------|------|------|
-| Free/hard-cap exhausted | `JOBINN-QUOTA-EXCEEDED` | 402 |
-| Spend limit hit | `JOBINN-SPEND-LIMIT-HIT` | 402 |
-| Feature not on plan | `JOBINN-FEATURE-DISABLED` | 403 |
-| Idempotency body mismatch | `JOBINN-CONFLICT-IDEMPOTENCY` | 409 |
-| Validation | `JOBINN-VALIDATION-*` | 400 |
-| Cross-tenant org_id | `JOBINN-FORBIDDEN` | 403 |
-| Platform rate limit | `JOBINN-RATE_LIMIT-*` | 429 |
+| Free/hard-cap exhausted | `JOBORC-QUOTA-EXCEEDED` | 402 |
+| Spend limit hit | `JOBORC-SPEND-LIMIT-HIT` | 402 |
+| Feature not on plan | `JOBORC-FEATURE-DISABLED` | 403 |
+| Idempotency body mismatch | `JOBORC-CONFLICT-IDEMPOTENCY` | 409 |
+| Validation | `JOBORC-VALIDATION-*` | 400 |
+| Cross-tenant org_id | `JOBORC-FORBIDDEN` | 403 |
+| Platform rate limit | `JOBORC-RATE_LIMIT-*` | 429 |
 
 ---
 
@@ -210,4 +210,4 @@ Queue/worker call these ports; HTTP is not required on hot path (ADR-BILL-001).
 
 ---
 
-**End of JOBINN-P4-BILLING-API**
+**End of JOBORC-P4-BILLING-API**

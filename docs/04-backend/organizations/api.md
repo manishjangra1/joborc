@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-ORGS-API` |
+| **Document ID** | `JOBORC-P4-ORGS-API` |
 | **Phase** | 4 — Backend Services |
 | **Parent** | [`README.md`](./README.md) |
-| **Depends on** | `JOBINN-P1-09`, `JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P4-ORGS` |
+| **Depends on** | `JOBORC-P1-09`, `JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P4-ORGS` |
 | **Last updated** | 2026-09-09 |
 
 ---
@@ -126,7 +126,7 @@ Route handlers call interfaces from parent README §12 only.
 
 `201`: `{ "id", "name", "slug", "created_at", "default_project": { "id", "slug", "name" } }`
 
-Conflicts: `409 JOBINN-ORG-SLUG-TAKEN`.
+Conflicts: `409 JOBORC-ORG-SLUG-TAKEN`.
 
 **`GET /v1/organizations`** — orgs for current user via memberships; cursor.
 
@@ -150,7 +150,7 @@ Conflicts: `409 JOBINN-ORG-SLUG-TAKEN`.
 
 **`PATCH /v1/projects/{project_id}`** — name/slug.
 
-**`DELETE /v1/projects/{project_id}`** — soft delete; revoke keys via port; forbid deleting last project? **Decision:** allow if org remains (keys revoked); product may require ≥1 project — **Select enforce ≥1 active project per org** (409 `JOBINN-ORG-LAST-PROJECT`).
+**`DELETE /v1/projects/{project_id}`** — soft delete; revoke keys via port; forbid deleting last project? **Decision:** allow if org remains (keys revoked); product may require ≥1 project — **Select enforce ≥1 active project per org** (409 `JOBORC-ORG-LAST-PROJECT`).
 
 ### 12.3 Members
 
@@ -196,7 +196,7 @@ Emitted by use-cases; HTTP layer does not publish directly — [`events.md`](./e
 
 ## 14. Security
 
-Session required; CSRF for cookie; rate-limit invites per org; do not leak whether email already member beyond `409` when appropriate (`JOBINN-ORG-ALREADY-MEMBER`).
+Session required; CSRF for cookie; rate-limit invites per org; do not leak whether email already member beyond `409` when appropriate (`JOBORC-ORG-ALREADY-MEMBER`).
 
 ---
 
@@ -243,7 +243,7 @@ SCIM routes under `/v1/scim`; project environments nested resources.
 
 ---
 
-**End of JOBINN-P4-ORGS-API**
+**End of JOBORC-P4-ORGS-API**
 
 
 ---
@@ -277,7 +277,7 @@ Fetch:
 
 `GET /v1/projects/proj_456` → must authz org of project.
 
-Patch slug collision → `409 JOBINN-ORG-SLUG-TAKEN`.
+Patch slug collision → `409 JOBORC-ORG-SLUG-TAKEN`.
 
 ---
 
@@ -296,7 +296,7 @@ Patch slug collision → `409 JOBINN-ORG-SLUG-TAKEN`.
 
 ## 24. OpenAPI security
 
-All routes except none — invitations accept still needs session. security: sessionCookie | sessionBearer. Permissions documented via `x-jobinn-permission`.
+All routes except none — invitations accept still needs session. security: sessionCookie | sessionBearer. Permissions documented via `x-joborc-permission`.
 
 ---
 
@@ -316,7 +316,7 @@ All routes except none — invitations accept still needs session. security: ses
 
 ## 26. CLI considerations
 
-CLI may call same `/v1` with session bearer from `jobinn login`. Machine automation should use API keys for data plane, not org admin routes (unless future machine org tokens — deferred).
+CLI may call same `/v1` with session bearer from `joborc login`. Machine automation should use API keys for data plane, not org admin routes (unless future machine org tokens — deferred).
 
 ---
 
@@ -412,10 +412,10 @@ PATCH replaces only provided fields; null slug rejected; empty name rejected. Op
 
 ### Note 1: pagination
 
-Regarding **pagination**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **pagination**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 2: invitations
 
-Regarding **invitations**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **invitations**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 

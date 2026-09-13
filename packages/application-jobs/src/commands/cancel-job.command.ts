@@ -1,17 +1,17 @@
 /**
- * @jobinn/application-jobs — CancelJob Use Case
+ * @joborc/application-jobs — CancelJob Use Case
  * Strictly per /docs/04-backend/queue-service/README.md §26.5 and /docs/04-backend/queue-service/api.md §12.7
  */
 
 import {
   Job,
   JobNotFoundError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobDto,
   JOB_EVENT_TYPES,
   JobCancelledEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { QueuePort } from '../ports/queue-port.js';
@@ -33,7 +33,7 @@ export class CancelJobUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: CancelJobInput): Promise<JobDto> {
     const tenant: TenantRef = {
@@ -77,7 +77,7 @@ export class CancelJobUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_CANCELLED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: now.toISOString(),
         subject: updated.id,
         datacontenttype: 'application/json',
@@ -86,7 +86,7 @@ export class CancelJobUseCase {
           fromStatus,
           cancelledAt: now.toISOString(),
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },

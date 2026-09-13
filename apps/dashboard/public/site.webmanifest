@@ -1,6 +1,6 @@
 {
-  "name": "Jobinn — Background Job Queue System",
-  "short_name": "Jobinn",
+  "name": "JobOrc — Background Job Queue System",
+  "short_name": "JobOrc",
   "description": "Job queues you can see — observe, diagnose, and retry.",
   "start_url": "/",
   "display": "standalone",

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { JobStatus } from '@jobinn/tokens';
+import type { JobStatus } from '@joborc/tokens';
 import { Badge, type BadgeVariant } from './Badge.js';
 
 const jobVariant: Record<JobStatus, BadgeVariant> = {

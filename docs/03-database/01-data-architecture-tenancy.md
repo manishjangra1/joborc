@@ -1,13 +1,13 @@
-# Data Architecture & Tenancy Model — Jobinn
+# Data Architecture & Tenancy Model — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-01` |
+| **Document ID** | `JOBORC-P3-01` |
 | **Phase** | 3 — Database Design |
 | **Status** | Draft complete — awaiting data architecture review greens |
 | **Owner** | Principal Data Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), Phase 2 store roles (`JOBINN-P2-00` §11, `JOBINN-P2-12`), control/data planes (`JOBINN-P2-02`, `JOBINN-P2-03`), Phase 1 naming (`JOBINN-P1-02` §17), PC-07 |
+| **Depends on** | [`00-index.md`](./00-index.md), Phase 2 store roles (`JOBORC-P2-00` §11, `JOBORC-P2-12`), control/data planes (`JOBORC-P2-02`, `JOBORC-P2-03`), Phase 1 naming (`JOBORC-P1-02` §17), PC-07 |
 | **Blocks** | P3-02…P3-04 physical tables; Phase 4 tenant predicate enforcement; Phase 11 dedicated isolation options |
 | **Quality bar** | Stripe multi-tenant OLTP · Supabase schema clarity · Cloudflare tenant-key discipline |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **data architecture and multi-tenancy model** for MVP and documents the escape hatches for enterprise.
+This document freezes JobOrc’s **data architecture and multi-tenancy model** for MVP and documents the escape hatches for enterprise.
 
 It answers:
 
@@ -73,7 +73,7 @@ North-star: every accepted `await jobs.enqueue(...)` lands in Postgres under a c
 | Table column dictionaries | P3-03, P3-04 |
 | Full ER | P3-02 |
 | Billing meter grain | P3-07 |
-| Multi-region replica topology | `JOBINN-P2-15` |
+| Multi-region replica topology | `JOBORC-P2-15` |
 
 ### 3.3 Documentation-only constraint
 
@@ -211,7 +211,7 @@ flowchart TB
   PAY_LARGE --> PG
 ```
 
-Cites **JOBINN-P2-12**: Postgres sole SoR for acknowledged jobs; Redis leases/ready/rate; S3 externalized payloads; `PAYLOAD_INLINE_THRESHOLD_BYTES=32768`, `PAYLOAD_MAX_BYTES=262144`.
+Cites **JOBORC-P2-12**: Postgres sole SoR for acknowledged jobs; Redis leases/ready/rate; S3 externalized payloads; `PAYLOAD_INLINE_THRESHOLD_BYTES=32768`, `PAYLOAD_MAX_BYTES=262144`.
 
 ---
 
@@ -266,7 +266,7 @@ CREATE SCHEMA IF NOT EXISTS audit;
 |---------|------------|
 | `search_path` | `jobs, identity, billing, audit, public` for modular monolith **or** fully-qualified names always |
 | Preferred | **Fully-qualified** `jobs.jobs`, `identity.organizations` in SQL to prevent accidental cross-schema writes |
-| Roles | `jobinn_app` (DML); `jobinn_migrator` (DDL); no superuser in app |
+| Roles | `joborc_app` (DML); `joborc_migrator` (DDL); no superuser in app |
 
 ---
 
@@ -274,14 +274,14 @@ CREATE SCHEMA IF NOT EXISTS audit;
 
 | Package (future) | Schema | Aggregates / tables |
 |------------------|--------|---------------------|
-| `@jobinn/infra-identity-postgres` | `identity` | Organization, User, Membership, Project, Session, Invitation, ApiKey |
-| `@jobinn/infra-jobs-postgres` | `jobs` | Queue, Job, JobAttempt, DeadLetterJob, IdempotencyKey, OutboxMessage |
-| `@jobinn/infra-billing-postgres` | `billing` | Plan, Entitlement, UsageCounter (stubs) |
-| `@jobinn/infra-audit-postgres` | `audit` | AuditEvent |
-| `@jobinn/infra-jobs-redis` | n/a | LeaseStore, ready ZSET, rate buckets |
-| `@jobinn/infra-jobs-s3` | n/a | BlobStore |
+| `@joborc/infra-identity-postgres` | `identity` | Organization, User, Membership, Project, Session, Invitation, ApiKey |
+| `@joborc/infra-jobs-postgres` | `jobs` | Queue, Job, JobAttempt, DeadLetterJob, IdempotencyKey, OutboxMessage |
+| `@joborc/infra-billing-postgres` | `billing` | Plan, Entitlement, UsageCounter (stubs) |
+| `@joborc/infra-audit-postgres` | `audit` | AuditEvent |
+| `@joborc/infra-jobs-redis` | n/a | LeaseStore, ready ZSET, rate buckets |
+| `@joborc/infra-jobs-s3` | n/a | BlobStore |
 
-Domain packages never import drivers. Hierarchy mirrors Clean Architecture (`JOBINN-P1-04`).
+Domain packages never import drivers. Hierarchy mirrors Clean Architecture (`JOBORC-P1-04`).
 
 ---
 
@@ -405,7 +405,7 @@ Full ER in [`02-core-er-diagrams.md`](./02-core-er-diagrams.md).
 
 **Selected: UUIDv7** stored as Postgres `uuid`, generated in application (or `pg_uuidv7` when available). Wire format: standard 8-4-4-4-12 hex string.
 
-**ULID tradeoff summary:** ULID remains acceptable for **internal** correlation IDs if a team prefers string form, but public Jobinn resource IDs (`organizations.id`, `projects.id`, `jobs.id`, outbox `id`) are **UUIDv7** for type consistency, Stripe-like opacity with sortability, and Phase 2 multi-region note (“globally unique ULID/UUIDv7”) — we pick one.
+**ULID tradeoff summary:** ULID remains acceptable for **internal** correlation IDs if a team prefers string form, but public JobOrc resource IDs (`organizations.id`, `projects.id`, `jobs.id`, outbox `id`) are **UUIDv7** for type consistency, Stripe-like opacity with sortability, and Phase 2 multi-region note (“globally unique ULID/UUIDv7”) — we pick one.
 
 **Secondary keys:**
 
@@ -417,16 +417,16 @@ Full ER in [`02-core-er-diagrams.md`](./02-core-er-diagrams.md).
 
 ### 11.2 Redis key patterns (not SoR)
 
-Inherited and normalized from `JOBINN-P2-06`:
+Inherited and normalized from `JOBORC-P2-06`:
 
 ```text
-jobinn:{env}:q:{organization_id}:{project_id}:{queue_name}:ready
-jobinn:{env}:q:{organization_id}:{project_id}:{queue_name}:inflight
-jobinn:{env}:q:{organization_id}:{project_id}:{queue_name}:delayed
-jobinn:{env}:lease:{organization_id}:{project_id}:{job_id}
-jobinn:{env}:rl:{organization_id}:{project_id}:{queue_name}
-jobinn:{env}:fair:{organization_id}:{project_id}
-jobinn:{env}:idemcache:{organization_id}:{project_id}:{hash}   # optional short TTL cache only
+joborc:{env}:q:{organization_id}:{project_id}:{queue_name}:ready
+joborc:{env}:q:{organization_id}:{project_id}:{queue_name}:inflight
+joborc:{env}:q:{organization_id}:{project_id}:{queue_name}:delayed
+joborc:{env}:lease:{organization_id}:{project_id}:{job_id}
+joborc:{env}:rl:{organization_id}:{project_id}:{queue_name}
+joborc:{env}:fair:{organization_id}:{project_id}
+joborc:{env}:idemcache:{organization_id}:{project_id}:{hash}   # optional short TTL cache only
 ```
 
 **Rules:**
@@ -438,7 +438,7 @@ jobinn:{env}:idemcache:{organization_id}:{project_id}:{hash}   # optional short 
 
 ### 11.3 Blob (S3) key patterns
 
-From `JOBINN-P2-12`:
+From `JOBORC-P2-12`:
 
 ```text
 org/{organization_id}/proj/{project_id}/env/{environment}/jobs/{job_id}/payload/{generation}
@@ -453,7 +453,7 @@ org/{organization_id}/proj/{project_id}/env/{environment}/jobs/{job_id}/payload/
 
 ### 11.4 Column naming (binding)
 
-Per `JOBINN-P1-02` §17:
+Per `JOBORC-P1-02` §17:
 
 - Tables: `snake_case` **plural**
 - Columns: `snake_case`
@@ -541,7 +541,7 @@ Outbox lives with writer. Minimum columns (shared shape):
 | `organization_id` | Always |
 | `project_id` | When applicable |
 | `aggregate_type`, `aggregate_id` | Ordering |
-| `event_type` | `jobinn.<context>.<entity>.<event>.v1` |
+| `event_type` | `joborc.<context>.<entity>.<event>.v1` |
 | `payload` jsonb | Safe integration payload |
 | `headers` jsonb | `traceparent`, etc. |
 | `occurred_at`, `created_at`, `published_at` | |
@@ -561,7 +561,7 @@ Relay **must not** treat Redis publish as commit.
 | Blob paths | Server-composed; reject client-supplied keys |
 | Redis | AUTH + network isolation; no payload SoR |
 | SQL injection | Parameterized queries only (Phase 4) |
-| RLS later | Policies on `organization_id` using session GUC `jobinn.organization_id` |
+| RLS later | Policies on `organization_id` using session GUC `joborc.organization_id` |
 
 ---
 
@@ -662,4 +662,4 @@ Jobs tables store `organization_id` / `project_id` as uuid columns with indexes,
 | ADR-TA-004 | UUIDv7 public IDs |
 | ADR-TA-005 | No cross-schema FKs between control and data |
 
-**End of JOBINN-P3-01**
+**End of JOBORC-P3-01**

@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450002000_jobs_tables
  * Purpose: Create data-plane physical tables for queues, jobs, attempts, DLQ, idempotency, and outbox.
- * References: JOBINN-P3-04 §11.2 - §11.7
+ * References: JOBORC-P3-04 §11.2 - §11.7
  */
 
 /**

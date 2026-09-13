@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Public DTOs and Event Contracts for Billing & Entitlements
+ * @joborc/contracts-billing — Public DTOs and Event Contracts for Billing & Entitlements
  */
 
 export * from './dto/plan.dto.js';

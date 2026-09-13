@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Update Schedule Use Case
+ * @joborc/application-schedules — Update Schedule Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12
  */
 
@@ -10,7 +10,7 @@ import {
   ScheduleValidationError,
   CatchUpPolicy,
   OverlapPolicy,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef, SchedulePatch } from '../ports/schedule-repository.port.js';
 import { ClockPort } from '../ports/clock.port.js';
 import { ScheduleDto, toScheduleDto } from '../dto/schedule.dto.js';
@@ -37,7 +37,7 @@ export class UpdateScheduleUseCase {
   constructor(
     private scheduleRepo: ScheduleRepository,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: UpdateScheduleInput): Promise<ScheduleDto> {
     const tenant: TenantRef = {

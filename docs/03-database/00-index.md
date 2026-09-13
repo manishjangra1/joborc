@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-00` |
+| **Document ID** | `JOBORC-P3-00` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-Phase 3 establishes the **physical data constitution** for Jobinn: how tenancy is encoded, which Postgres logical schemas own which tables, how jobs/queues/attempts/idempotency/outbox are modeled for `await jobs.enqueue(...)` (Phase 0 **PC-01**), and how Redis/S3 remain non-SoR helpers per Phase 2 storage law (`JOBINN-P2-12`).
+Phase 3 establishes the **physical data constitution** for JobOrc: how tenancy is encoded, which Postgres logical schemas own which tables, how jobs/queues/attempts/idempotency/outbox are modeled for `await jobs.enqueue(...)` (Phase 0 **PC-01**), and how Redis/S3 remain non-SoR helpers per Phase 2 storage law (`JOBORC-P2-12`).
 
 This phase answers:
 
@@ -37,7 +37,7 @@ Without Phase 3, Phase 4 invents tenant predicates inconsistently, dual-writes R
 | G3-1 | Freeze tenancy model for MVP | Shared DB + row-level org/project; repository-enforced; RLS deferred optional |
 | G3-2 | Full ER coverage for MVP + enterprise stubs | Mermaid ER approved; stub tables named not implemented |
 | G3-3 | Jobs hot path indexes designed | Enqueue, claim-eligible scan, attempt history, idempotency unique constraints documented |
-| G3-4 | Outbox columns and publication semantics frozen | Matches `JOBINN-P2-04` / `JOBINN-P1-04` AR-R05 |
+| G3-4 | Outbox columns and publication semantics frozen | Matches `JOBORC-P2-04` / `JOBORC-P1-04` AR-R05 |
 | G3-5 | Payload storage policy encoded in schema | Inline XOR blob_ref; cites P2-12 thresholds |
 | G3-6 | Cite Phase 1 naming without drift | `snake_case` plural tables; `organization_id` + `project_id` on tenant tables; UUID preference |
 | G3-7 | Unblock Phase 4 with implementable DDL specs | Review checklists ready for parent green |
@@ -101,8 +101,8 @@ Without Phase 3, Phase 4 invents tenant predicates inconsistently, dual-writes R
 | NFR-P3-01 | Depth | Principal Data Architect; implementable without inventing columns |
 | NFR-P3-02 | Length / density | ~3,000–6,000 words or equivalent tables/DDL/diagrams per major doc |
 | NFR-P3-03 | Comparables | Stripe / Supabase schema rigor |
-| NFR-P3-04 | Consistency | Product name **Jobinn**; north-star DX `await jobs.enqueue(...)` |
-| NFR-P3-05 | Traceability | Document IDs `JOBINN-P3-*` |
+| NFR-P3-04 | Consistency | Product name **JobOrc**; north-star DX `await jobs.enqueue(...)` |
+| NFR-P3-05 | Traceability | Document IDs `JOBORC-P3-*` |
 | NFR-P3-06 | Spec vs code | DDL is normative markdown; no TS app code |
 
 ---
@@ -115,8 +115,8 @@ flowchart TB
     PC["PC-01…PC-07"]
   end
   subgraph P1["Phase 1"]
-    NAM["JOBINN-P1-02 naming"]
-    AR["JOBINN-P1-04 outbox / CA"]
+    NAM["JOBORC-P1-02 naming"]
+    AR["JOBORC-P1-04 outbox / CA"]
   end
   subgraph P2["Phase 2"]
     CP["Control plane"]
@@ -376,7 +376,7 @@ Public API remains OpenAPI `/v1` (Phase 4). Phase 3 freezes **ID representation*
 
 ## 14. Events (outbox columns — index)
 
-Normative outbox column set (detail in P3-04 / P3-08), citing `JOBINN-P2-04`:
+Normative outbox column set (detail in P3-04 / P3-08), citing `JOBORC-P2-04`:
 
 | Column | Type (logical) | Purpose |
 |--------|----------------|---------|
@@ -385,7 +385,7 @@ Normative outbox column set (detail in P3-04 / P3-08), citing `JOBINN-P2-04`:
 | `project_id` | uuid nullable | When applicable |
 | `aggregate_type` | text | e.g. `job` |
 | `aggregate_id` | uuid | Ordering key |
-| `event_type` | text | `jobinn.jobs.job.enqueued.v1` |
+| `event_type` | text | `joborc.jobs.job.enqueued.v1` |
 | `payload` | jsonb | Versioned integration payload (no raw job body secrets) |
 | `headers` | jsonb | traceparent, content-type |
 | `occurred_at` | timestamptz | Domain time |
@@ -595,4 +595,4 @@ Wave A is sufficient to model Phase 4 repositories without these.
 
 ---
 
-**End of JOBINN-P3-00**
+**End of JOBORC-P3-00**

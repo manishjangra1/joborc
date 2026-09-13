@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Queue Repository
+ * @joborc/infra-jobs-postgres — Queue Repository
  * Strictly per /docs/04-backend/queue-service/repositories.md §10.1 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.2
  */
 
@@ -10,7 +10,7 @@ import {
   QueueRecord,
   QueuePatch,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 
 export class InMemoryQueueRepository implements QueueRepository {
   private queues: Map<string, QueueRecord> = new Map();
@@ -24,7 +24,7 @@ export class InMemoryQueueRepository implements QueueRepository {
         q.deletedAt === null
       ) {
         const err = new Error(`Queue '${queue.name}' already exists in project '${queue.projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-QUEUE_EXISTS';
+        (err as unknown as { code: string }).code = 'JOBORC-CONFLICT-QUEUE_EXISTS';
         throw err;
       }
     }
@@ -111,7 +111,7 @@ export class InMemoryQueueRepository implements QueueRepository {
     const existing = await this.getByName(tenant, name);
     if (!existing) {
       const err = new Error(`Queue '${name}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-QUEUE';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT_FOUND-QUEUE';
       throw err;
     }
 

@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Type Definitions
+ * @joborc/tokens — Type Definitions
  */
 
 export type ThemeMode = 'light' | 'dark' | 'hc';

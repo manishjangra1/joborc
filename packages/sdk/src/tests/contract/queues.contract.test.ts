@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
+import { createJobOrc } from '../../client.js';
 
 describe('Queues Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
   const projectId = '018f3a74-9f88-7f91-88f1-5f0c5a2c4e11';
@@ -29,7 +29,7 @@ describe('Queues Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -71,7 +71,7 @@ describe('Queues Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-11` |
+| **Document ID** | `JOBORC-P9-11` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | DevOps Architect / Platform SRE |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P9-01`](./01-environments.md), [`JOBINN-P9-10`](./10-disaster-recovery.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md) |
+| **Depends on** | [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P9-01`](./01-environments.md), [`JOBORC-P9-10`](./10-disaster-recovery.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md) |
 | **Blocks** | Second-region Terraform prompts; residency enterprise packaging (Phase 11) |
 | **Related** | [`05-monitoring.md`](./05-monitoring.md), [`06-scaling.md`](./06-scaling.md), [`09-backup.md`](./09-backup.md), [`12-security-ops-compliance.md`](./12-security-ops-compliance.md) |
 | **Rule** | **Documentation only.** MVP ships **single-region**. This doc operationalizes P2-15 design — do not enable dual-run without gate. No secrets. |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document translates [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) into **operations contracts**: how Jobinn will run **active-passive** multi-region with **region pin per org/project**, what MVP must not hardcode, how failover interacts with **ACK RPO ≈ 0** honesty (MR-C1 vs MR-C4), and how the five deployables (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`) stay region-agnostic in images while config carries locality.
+This document translates [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) into **operations contracts**: how JobOrc will run **active-passive** multi-region with **region pin per org/project**, what MVP must not hardcode, how failover interacts with **ACK RPO ≈ 0** honesty (MR-C1 vs MR-C4), and how the five deployables (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`) stay region-agnostic in images while config carries locality.
 
 MVP remains **one primary region** on EKS (P2-14). Multi-region is a **gated wave** after PMF — but Phase 9 must freeze naming, pin metadata, digest promotion, and runbook shapes so Phase 12 does not paint corners (hardcoded `us-east-1` in app code, Redis dual-SoR, or marketing “global RPO zero”).
 
@@ -518,9 +518,9 @@ This addendum exists solely to complete Phase 9 documentation depth requirements
 
 ### Binding citations (reaffirmed)
 
-1. [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
-2. [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
-3. [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
+1. [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+2. [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
+3. [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
 4. [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) — G-REL-1, G-PERF-1, G-REL-2.
 5. [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) — trunk-based; no env branches.
 6. [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) — product TTL ≠ backup retention.
@@ -547,7 +547,7 @@ Readers of this file should also skim [`04-cicd.md`](./04-cicd.md), [`05-monitor
 
 ### Quality bar reminder
 
-Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to Jobinn’s enqueue-first north star `await jobs.enqueue(...)`.
+Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to JobOrc’s enqueue-first north star `await jobs.enqueue(...)`.
 
 
 
@@ -559,9 +559,9 @@ This addendum exists solely to complete Phase 9 documentation depth requirements
 
 ### Binding citations (reaffirmed)
 
-1. [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
-2. [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
-3. [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
+1. [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+2. [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
+3. [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
 4. [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) — G-REL-1, G-PERF-1, G-REL-2.
 5. [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) — trunk-based; no env branches.
 6. [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) — product TTL ≠ backup retention.
@@ -588,7 +588,7 @@ Readers of this file should also skim [`04-cicd.md`](./04-cicd.md), [`05-monitor
 
 ### Quality bar reminder
 
-Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to Jobinn’s enqueue-first north star `await jobs.enqueue(...)`.
+Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to JobOrc’s enqueue-first north star `await jobs.enqueue(...)`.
 
 
 
@@ -600,9 +600,9 @@ This addendum exists solely to complete Phase 9 documentation depth requirements
 
 ### Binding citations (reaffirmed)
 
-1. [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
-2. [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
-3. [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
+1. [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+2. [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
+3. [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
 4. [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) — G-REL-1, G-PERF-1, G-REL-2.
 5. [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) — trunk-based; no env branches.
 6. [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) — product TTL ≠ backup retention.
@@ -629,7 +629,7 @@ Readers of this file should also skim [`04-cicd.md`](./04-cicd.md), [`05-monitor
 
 ### Quality bar reminder
 
-Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to Jobinn’s enqueue-first north star `await jobs.enqueue(...)`.
+Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to JobOrc’s enqueue-first north star `await jobs.enqueue(...)`.
 
 ## 25. References
 
@@ -647,9 +647,9 @@ Comparable ops discipline: Stripe change management, Kubernetes progressive deli
 ## 26. DNS record sketch (normative)
 
 ```text
-api.jobinn.example          → latency/pin-aware edge → regional targets
-api.us-east-1.jobinn.example → ALB primary
-api.eu-west-1.jobinn.example → ALB passive (dark or redirect)
+api.joborc.example          → latency/pin-aware edge → regional targets
+api.us-east-1.joborc.example → ALB primary
+api.eu-west-1.joborc.example → ALB passive (dark or redirect)
 ```
 
 Clients should prefer resolving pin then calling regional URL. Global hostname may exist as convenience that performs redirect.
@@ -726,14 +726,14 @@ Phase 11 may sell “EU-only pin.” Ops prerequisite is this pin model. Dedicat
 ## 33. Config surface (illustrative env)
 
 ```text
-JOBINN_REGION=us-east-1
-JOBINN_ROLE=primary|passive
-JOBINN_PIN_CACHE_TTL_SECONDS=30
-JOBINN_DATABASE_SECRET_ARN=***
-JOBINN_ALLOW_WRITES=true|false
+JOBORC_REGION=us-east-1
+JOBORC_ROLE=primary|passive
+JOBORC_PIN_CACHE_TTL_SECONDS=30
+JOBORC_DATABASE_SECRET_ARN=***
+JOBORC_ALLOW_WRITES=true|false
 ```
 
-Passive must set `JOBINN_ALLOW_WRITES=false` until promote. Enqueue handlers refuse writes when false — hard safety.
+Passive must set `JOBORC_ALLOW_WRITES=false` until promote. Enqueue handlers refuse writes when false — hard safety.
 
 ---
 
@@ -807,7 +807,7 @@ Restatement of P2-15 §17 for infra PR review:
 | “We are multi-region” beta marketing | Honest WON’T list |
 | Sync dual-write on enqueue | Single writer pin |
 | Overlay named only `prod/` forever | Prefer `prod-us-east-1` |
-| SM paths without region dimension | `jobinn/{env}/{region}/…` |
+| SM paths without region dimension | `joborc/{env}/{region}/…` |
 
 Weekly lint until wave 1 ships. Failures block feature merges that touch routing.
 

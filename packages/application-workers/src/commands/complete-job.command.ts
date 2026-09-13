@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — CompleteJob Worker Use Case
+ * @joborc/application-workers — CompleteJob Worker Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.6, §8.3, §29 and /docs/04-backend/worker-runtime/api.md §12, §21
  */
 
@@ -7,16 +7,16 @@ import {
   LeaseToken,
   WorkerLeaseInvalidError,
   WorkerLeaseFenceError,
-} from '@jobinn/domain-workers';
+} from '@joborc/domain-workers';
 import {
   Job,
   JobNotFoundError,
   LeaseFenceConflictError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JOB_EVENT_TYPES,
   JobSucceededEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import {
   JobRepository,
   QueueRepository,
@@ -27,7 +27,7 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 import { CompleteJobRequest, CompleteJobResponse } from '../dto/complete.dto.js';
@@ -50,7 +50,7 @@ export class CompleteJobWorkerUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: CompleteJobWorkerInput): Promise<CompleteJobResponse> {
     const { organizationId, projectId, request, leaseSecret } = input;
@@ -133,7 +133,7 @@ export class CompleteJobWorkerUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_SUCCEEDED,
         specversion: '1.0',
-        source: 'jobinn/worker-runtime',
+        source: 'joborc/worker-runtime',
         time: finishedAt.toISOString(),
         subject: updated.id,
         datacontenttype: 'application/json',
@@ -144,7 +144,7 @@ export class CompleteJobWorkerUseCase {
           finishedAt: finishedAt.toISOString(),
           durationMs: existing.startedAt ? finishedAt.getTime() - existing.startedAt.getTime() : null,
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },

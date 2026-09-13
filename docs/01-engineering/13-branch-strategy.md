@@ -1,4 +1,4 @@
-# Jobinn Branch Strategy
+# JobOrc Branch Strategy
 
 **Document ID:** `01-engineering/13-branch-strategy`  
 **Phase:** 1 — Engineering Standards  
@@ -11,9 +11,9 @@
 
 ## 1. Purpose
 
-This document locks Jobinn’s **branching, protection, release, and hotfix** model.
+This document locks JobOrc’s **branching, protection, release, and hotfix** model.
 
-Jobinn ships a continuous control plane and data plane for background jobs. Long-lived release branches and complex GitFlow rituals slow the enqueue→execute→observe feedback loop and encourage merge debt. We select **trunk-based development** with **short-lived pull requests**, **protected `main`**, **feature flags over long branches**, and **annotated release tags**.
+JobOrc ships a continuous control plane and data plane for background jobs. Long-lived release branches and complex GitFlow rituals slow the enqueue→execute→observe feedback loop and encourage merge debt. We select **trunk-based development** with **short-lived pull requests**, **protected `main`**, **feature flags over long branches**, and **annotated release tags**.
 
 ---
 
@@ -96,10 +96,10 @@ Jobinn ships a continuous control plane and data plane for background jobs. Long
 |-------|--------------|------|------|---------|
 | **GitFlow** | `develop` + `release/*` + `hotfix/*` + `main` | Clear release isolation | Merge overhead; diverging branches; slow for SaaS; env drift | **Reject** |
 | **GitHub Flow** | Branch → PR → `main` → deploy | Simple | Weak on release versioning discipline unless tags added; no explicit flag guidance | Acceptable baseline; incomplete alone |
-| **Trunk-based + short PRs + flags + tags (selected)** | Integrate daily; flag incomplete features; tag releases | Fast feedback; matches Jobinn SaaS; CI-friendly | Requires flag discipline and solid tests | **Select** |
+| **Trunk-based + short PRs + flags + tags (selected)** | Integrate daily; flag incomplete features; tag releases | Fast feedback; matches JobOrc SaaS; CI-friendly | Requires flag discipline and solid tests | **Select** |
 | **Environment branches** (`staging`, `prod`) | Promote by merging between env branches | Familiar to some orgs | Config-as-branch anti-pattern; hotfix nightmares | **Reject** |
 
-**Tradeoff accepted:** Engineers must learn feature flags and keep PRs small. In exchange, Jobinn avoids multi-week merge hell and “works on staging branch” lies.
+**Tradeoff accepted:** Engineers must learn feature flags and keep PRs small. In exchange, JobOrc avoids multi-week merge hell and “works on staging branch” lies.
 
 ### 5.3 Environment strategy (no env branches)
 

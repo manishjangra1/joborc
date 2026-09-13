@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-workers — In-Flight Concurrency Slots
+ * @joborc/domain-workers — In-Flight Concurrency Slots
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.5 and §26
  */
 

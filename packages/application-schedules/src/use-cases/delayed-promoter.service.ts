@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Delayed Promoter Service (MVP MUST Path)
+ * @joborc/application-schedules — Delayed Promoter Service (MVP MUST Path)
  * Strictly per /docs/04-backend/scheduler/README.md §5.7 and /docs/02-architecture/06-queue-layer.md §9.1
  */
 
@@ -34,7 +34,7 @@ export class DelayedPromoterService {
     private jobQueryPort: DelayedJobQueryPort,
     private readyQueuePort: ReadyQueueProjectionPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async promoteDueJobs(batchSize = 100): Promise<number> {
     const dueJobs = await this.jobQueryPort.listRunnableForReconcile(batchSize);

@@ -5,7 +5,7 @@ import {
   BlobMissingError,
   StorageForbiddenError,
   StandardKeyFactory,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 
 export interface HydratePayloadParams {
   readonly organizationId: string;

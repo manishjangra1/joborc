@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Logs Resource Command (JOBINN-P8-09)
+ * @joborc/cli — Logs Resource Command (JOBORC-P8-09)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -19,12 +19,12 @@ export const logsCommand: CommandModule = {
     }
 
     if (!ctx.config.apiKey && !ctx.config.accessToken) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     const projectId = ctx.config.projectId;
     if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBINN_PROJECT_ID or pass --project-id.');
+      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
     }
     const attempt = options.attempt ? `?attempt=${options.attempt}` : '';
 

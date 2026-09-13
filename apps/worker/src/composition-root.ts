@@ -1,37 +1,37 @@
 /**
- * DI Composition Root for apps/worker per JOBINN-P1-03 §9.5, ADR-P4-001, and JOBINN-P4-STORAGE §5.1.
+ * DI Composition Root for apps/worker per JOBORC-P1-03 §9.5, ADR-P4-001, and JOBORC-P4-STORAGE §5.1.
  * Connects runner orchestration to application use-cases, GC workers, and persistence adapters.
  */
 import {
   type BlobStorePort,
   type StorageConfigPort,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   OrphanGcUseCase,
   InMemoryOrphanLedger,
   InMemoryStorageEventEmitter,
-} from '@jobinn/application-storage';
+} from '@joborc/application-storage';
 import {
   ReclaimStalledLeasesUseCase,
   InMemoryConcurrencyPort,
-} from '@jobinn/application-workers';
+} from '@joborc/application-workers';
 import {
   JobsOutboxRelay,
   type JobRepository,
   type QueuePort,
   type UnitOfWorkFactory,
-} from '@jobinn/application-jobs';
-import { createPgPool } from '@jobinn/infra-identity-auth';
+} from '@joborc/application-jobs';
+import { createPgPool } from '@joborc/infra-identity-auth';
 import {
   InMemoryJobRepository,
   InMemoryUnitOfWorkFactory,
   PgJobRepository,
   PgUnitOfWorkFactory,
   PgJobsOutboxStore,
-} from '@jobinn/infra-jobs-postgres';
-import { InMemoryRedisQueuePort, RedisQueuePort } from '@jobinn/infra-jobs-redis';
-import { S3BlobStore, InMemoryBlobStore } from '@jobinn/infra-storage-s3';
-import { MinioBlobStore } from '@jobinn/infra-storage-minio';
+} from '@joborc/infra-jobs-postgres';
+import { InMemoryRedisQueuePort, RedisQueuePort } from '@joborc/infra-jobs-redis';
+import { S3BlobStore, InMemoryBlobStore } from '@joborc/infra-storage-s3';
+import { MinioBlobStore } from '@joborc/infra-storage-minio';
 import { LeaseReclaimerRunner } from './lease-reclaimer-runner.js';
 import { DelayedPromoter } from './promoters/delayed-promoter.js';
 import {
@@ -39,12 +39,12 @@ import {
   JobEnqueuePort,
   EnqueueJobSchedulePayload,
   EnqueueJobScheduleResult,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import {
   InMemoryScheduleRepository,
   InMemoryScheduleRunRepository,
   InMemorySchedulerLeaderAdapter,
-} from '@jobinn/infra-schedules-postgres';
+} from '@joborc/infra-schedules-postgres';
 import { SchedulerLeaderManager } from './scheduler/leader.js';
 import { SchedulerTickLoop } from './scheduler/tick-loop.js';
 import {
@@ -55,7 +55,7 @@ import {
   FakeSecretResolver,
   FakeHttpClient,
   FakeEmailPort,
-} from '@jobinn/application-notifications';
+} from '@joborc/application-notifications';
 import {
   MetricsUseCases,
   FakeUsageReadRepository,
@@ -64,7 +64,7 @@ import {
   FakeRollupRepository,
   FakeExportRepository,
   FakeBlobStore as FakeMetricsBlobStore,
-} from '@jobinn/application-metrics';
+} from '@joborc/application-metrics';
 import { WebhookDeliveryRunner } from './webhook-delivery-runner.js';
 import { MetricsCompactorRunner } from './metrics-compactor-runner.js';
 
@@ -140,11 +140,11 @@ class UuidV7Generator {
 
 export function createWorkerContainer(env: Record<string, string | undefined>): WorkerContainer {
   const parsed = Number.parseInt(env['WORKER_CONCURRENCY'] ?? '10', 10);
-  const organizationId = env['JOBINN_ORG_ID'] ?? env['JOBINN_DEFAULT_ORG_ID'];
-  const projectId = env['JOBINN_PROJECT_ID'] ?? env['JOBINN_DEFAULT_PROJECT_ID'];
+  const organizationId = env['JOBORC_ORG_ID'] ?? env['JOBORC_DEFAULT_ORG_ID'];
+  const projectId = env['JOBORC_PROJECT_ID'] ?? env['JOBORC_DEFAULT_PROJECT_ID'];
   if (!organizationId?.trim() || !projectId?.trim()) {
     throw new Error(
-      'Worker requires JOBINN_ORG_ID and JOBINN_PROJECT_ID (or JOBINN_DEFAULT_ORG_ID / JOBINN_DEFAULT_PROJECT_ID).',
+      'Worker requires JOBORC_ORG_ID and JOBORC_PROJECT_ID (or JOBORC_DEFAULT_ORG_ID / JOBORC_DEFAULT_PROJECT_ID).',
     );
   }
 
@@ -162,7 +162,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   const blobBackend = env['BLOB_BACKEND'] ?? 'in-memory';
   if (blobBackend === 's3') {
     blobStore = new S3BlobStore({
-      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
       region: env['AWS_REGION'] ?? 'us-east-1',
       endpoint: env['BLOB_ENDPOINT'],
       accessKeyId: env['AWS_ACCESS_KEY_ID'],
@@ -170,7 +170,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     });
   } else if (blobBackend === 'minio') {
     blobStore = new MinioBlobStore({
-      bucket: env['BLOB_BUCKET'] ?? 'jobinn-payloads',
+      bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
       endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
       accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
       secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
@@ -239,7 +239,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   let leaderManager: SchedulerLeaderManager | undefined;
   let tickLoop: SchedulerTickLoop | undefined;
 
-  const ffSchedules = env['JOBINN_FF_SCHEDULES'] === 'true';
+  const ffSchedules = env['JOBORC_FF_SCHEDULES'] === 'true';
   if (ffSchedules) {
     const scheduleRepo = new InMemoryScheduleRepository();
     const scheduleRunRepo = new InMemoryScheduleRunRepository();
@@ -300,8 +300,8 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   const notifSecretResolver = new FakeSecretResolver();
   const notifHttpClient = new FakeHttpClient();
   const notifEmailPort = new FakeEmailPort();
-  const notifOutbox = { publish: async () => {} };
-  const notifAudit = { record: async () => {} };
+  const notifOutbox = { publish: async () => { } };
+  const notifAudit = { record: async () => { } };
 
   const notificationsUseCases = new NotificationsUseCases({
     endpointRepo: notifEndpointRepo,
@@ -323,7 +323,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   const metricsRollupRepo = new FakeRollupRepository();
   const metricsExportRepo = new FakeExportRepository();
   const metricsBlobStore = new FakeMetricsBlobStore();
-  const metricsOutbox = { publish: async () => {} };
+  const metricsOutbox = { publish: async () => { } };
 
   const metricsUseCases = new MetricsUseCases({
     usageRepo: metricsUsageRepo,

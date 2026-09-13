@@ -41,7 +41,7 @@ svg_content = """<!DOCTYPE html>
 """
 
 chrome_path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-out_dir = "/Users/mittr/Documents/Personal-Manish/2026/Jobinn/apps/dashboard/public"
+out_dir = "/Users/mittr/Documents/Personal-Manish/2026/JobOrc/apps/dashboard/public"
 
 with tempfile.TemporaryDirectory() as tmp_dir:
     html_file = os.path.join(tmp_dir, "icon.html")

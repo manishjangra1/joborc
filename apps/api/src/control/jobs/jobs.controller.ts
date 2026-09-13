@@ -1,5 +1,5 @@
 /**
- * @jobinn/api — Jobs Controller
+ * @joborc/api — Jobs Controller
  * Thin HTTP adapter mapping requests -> use-cases -> responses. Zero business logic.
  * Strictly per /docs/04-backend/queue-service/api.md and /docs/01-engineering/09-api-standards.md
  */
@@ -10,14 +10,14 @@ import {
   ReplayJobUseCase,
   GetJobQuery,
   ListJobsQuery,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import {
   EnqueueJobRequest,
   ReplayJobRequest,
   JobDto,
   JobListResponse,
-} from '@jobinn/contracts-jobs';
-import { Principal } from '@jobinn/contracts-identity';
+} from '@joborc/contracts-jobs';
+import { Principal } from '@joborc/contracts-identity';
 import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export interface EnqueueJobHttpResponse {
@@ -32,18 +32,18 @@ export class JobsController {
     private replayJobUseCase: ReplayJobUseCase,
     private getJobQuery: GetJobQuery,
     private listJobsQuery: ListJobsQuery
-  ) {}
+  ) { }
 
   private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
     if (principal.type === 'api_key') {
       if (principal.projectId !== projectId) {
         const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         throw err;
       }
       if (requiredScope && principal.scopes && !principal.scopes.includes(requiredScope) && !principal.scopes.includes('*')) {
         const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         throw err;
       }
     }
@@ -59,7 +59,7 @@ export class JobsController {
   ): Promise<EnqueueJobHttpResponse> {
     if (!idempotencyKey || idempotencyKey.trim() === '') {
       const err = new Error('Idempotency-Key header is required for job enqueue');
-      (err as unknown as { code: string }).code = 'JOBINN-VALIDATION-IDEMPOTENCY_KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-IDEMPOTENCY_KEY';
       throw err;
     }
 

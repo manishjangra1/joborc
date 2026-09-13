@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-QS-REPO` |
+| **Document ID** | `JOBORC-P4-QS-REPO` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / Data-plane |
-| **Depends on** | [`README.md`](./README.md), `JOBINN-P3-04`, `JOBINN-P3-01`, `JOBINN-P1-04` |
+| **Depends on** | [`README.md`](./README.md), `JOBORC-P3-04`, `JOBORC-P3-01`, `JOBORC-P1-04` |
 | **Blocks** | `infra-jobs-postgres` adapters; Phase 12 scaffolding |
 
 ---

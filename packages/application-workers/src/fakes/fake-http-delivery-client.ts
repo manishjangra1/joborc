@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-workers — Fake HTTP Delivery Client
+ * @joborc/application-workers — Fake HTTP Delivery Client
  * Includes SSRF checking per /docs/04-backend/worker-runtime/README.md §27.2
  */
 
-import { WorkerSsrfBlockedError } from '@jobinn/domain-workers';
+import { WorkerSsrfBlockedError } from '@joborc/domain-workers';
 import { HttpDeliveryClient, HttpDeliveryRequest, HttpDeliveryResponse } from '../ports/http-delivery-client.port.js';
 
 export class FakeHttpDeliveryClient implements HttpDeliveryClient {

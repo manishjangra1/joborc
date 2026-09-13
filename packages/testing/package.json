@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/testing",
+  "name": "@joborc/testing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -19,24 +19,24 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/testing ok\"",
+    "lint": "echo \"lint @joborc/testing ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js tests/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/config": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*",
-    "@jobinn/contracts-identity": "workspace:*",
-    "@jobinn/contracts-storage": "workspace:*",
-    "@jobinn/domain-jobs": "workspace:*",
-    "@jobinn/domain-identity": "workspace:*",
-    "@jobinn/domain-storage": "workspace:*",
-    "@jobinn/application-jobs": "workspace:*",
-    "@jobinn/application-storage": "workspace:*",
-    "@jobinn/infra-jobs-postgres": "workspace:*",
-    "@jobinn/infra-storage-s3": "workspace:*",
-    "@jobinn/sdk": "workspace:*",
-    "@jobinn/api": "workspace:*"
+    "@joborc/config": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*",
+    "@joborc/contracts-identity": "workspace:*",
+    "@joborc/contracts-storage": "workspace:*",
+    "@joborc/domain-jobs": "workspace:*",
+    "@joborc/domain-identity": "workspace:*",
+    "@joborc/domain-storage": "workspace:*",
+    "@joborc/application-jobs": "workspace:*",
+    "@joborc/application-storage": "workspace:*",
+    "@joborc/infra-jobs-postgres": "workspace:*",
+    "@joborc/infra-storage-s3": "workspace:*",
+    "@joborc/sdk": "workspace:*",
+    "@joborc/api": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

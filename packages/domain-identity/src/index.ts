@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-identity — Aggregates, Value Objects, and Invariants for Auth, Organizations, and API Keys
+ * @joborc/domain-identity — Aggregates, Value Objects, and Invariants for Auth, Organizations, and API Keys
  */
 export * from './uuid.js';
 export * from './user.js';

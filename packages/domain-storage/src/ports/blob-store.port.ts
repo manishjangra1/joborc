@@ -1,5 +1,5 @@
 /**
- * BlobStore Port interface per JOBINN-P4-STORAGE §12.1.
+ * BlobStore Port interface per JOBORC-P4-STORAGE §12.1.
  * Provides vendor-agnostic object storage primitives for S3 / MinIO.
  */
 

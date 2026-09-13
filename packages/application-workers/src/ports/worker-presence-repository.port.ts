@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-workers — Worker Presence Repository Port
+ * @joborc/application-workers — Worker Presence Repository Port
  * Strictly per /docs/04-backend/worker-runtime/README.md §32
  */
 
-import { WorkerPresence } from '@jobinn/domain-workers';
+import { WorkerPresence } from '@joborc/domain-workers';
 
 export interface WorkerPresenceRepository {
   save(presence: WorkerPresence, ttlSeconds?: number): Promise<void>;

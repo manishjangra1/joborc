@@ -1,8 +1,8 @@
-# JOBINN-P6-06 — Metrics & Analytics
+# JOBORC-P6-06 — Metrics & Analytics
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-06` |
+| **Document ID** | `JOBORC-P6-06` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
@@ -47,7 +47,7 @@ Live job second-level freshness stays on Jobs/Detail via SSE; this page **polls*
 
 | ID | Req | P |
 |----|-----|---|
-| MET-R01 | Compose `@jobinn/ui` + charts wrappers only | P0 |
+| MET-R01 | Compose `@joborc/ui` + charts wrappers only | P0 |
 | MET-R02 | MetricCards for KPI glance | P0 |
 | MET-R03 | Charts palette constrained | P0 |
 | MET-R04 | Breakdown Table (DataList mobile) | P0 |

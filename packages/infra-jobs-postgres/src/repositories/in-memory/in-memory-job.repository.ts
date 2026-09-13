@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Job Repository
+ * @joborc/infra-jobs-postgres — Job Repository
  * Strictly per /docs/04-backend/queue-service/repositories.md §10.2 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.3
  */
 
@@ -12,7 +12,7 @@ import {
   JobListQuery,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 
 export class InMemoryJobRepository implements JobRepository {
   private jobs: Map<string, JobRecord> = new Map();
@@ -116,7 +116,7 @@ export class InMemoryJobRepository implements JobRepository {
       job.deletedAt !== null
     ) {
       const err = new Error(`Job '${id}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-JOB';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT_FOUND-JOB';
       throw err;
     }
 
@@ -124,7 +124,7 @@ export class InMemoryJobRepository implements JobRepository {
       const err = new Error(
         `Optimistic concurrency conflict on job '${id}'. Expected version ${expectedVersion}, got ${job.version}`
       );
-      (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-VERSION';
+      (err as unknown as { code: string }).code = 'JOBORC-CONFLICT-VERSION';
       throw err;
     }
 

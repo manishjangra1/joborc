@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-notifications-postgres — Postgres Repositories for Notifications
+ * @joborc/infra-notifications-postgres — Postgres Repositories for Notifications
  */
 
 export * from './repositories/pg-notifications.repositories.js';

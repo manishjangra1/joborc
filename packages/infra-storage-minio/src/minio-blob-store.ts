@@ -1,4 +1,4 @@
-import { S3BlobStore, type S3BlobStoreConfig } from '@jobinn/infra-storage-s3';
+import { S3BlobStore, type S3BlobStoreConfig } from '@joborc/infra-storage-s3';
 
 export interface MinioBlobStoreConfig {
   readonly bucket: string;
@@ -9,7 +9,7 @@ export interface MinioBlobStoreConfig {
 }
 
 /**
- * MinIO BlobStore Adapter for local development and testcontainers per JOBINN-P4-STORAGE §44.
+ * MinIO BlobStore Adapter for local development and testcontainers per JOBORC-P4-STORAGE §44.
  */
 export class MinioBlobStore extends S3BlobStore {
   constructor(config: MinioBlobStoreConfig) {

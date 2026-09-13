@@ -24,7 +24,7 @@ import {
   Dialog,
 } from './index.js';
 
-describe('@jobinn/ui', () => {
+describe('@joborc/ui', () => {
   test('version is 0.2.0', () => {
     assert.equal(UI_VERSION, '0.2.0');
   });

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-schedules — Domain Package Entry Point
+ * @joborc/domain-schedules — Domain Package Entry Point
  */
 
 export * from './errors.js';

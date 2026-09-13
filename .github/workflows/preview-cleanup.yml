@@ -16,11 +16,11 @@ jobs:
       - name: Configure AWS Credentials (OIDC Non-Prod)
         uses: aws-actions/configure-aws-credentials@ece584000a37128e61a072605f18160e7f4758b6 # v4.1.0
         with:
-          role-to-assume: arn:aws:iam::123456789012:role/jobinn-gha-staging-deploy
+          role-to-assume: arn:aws:iam::123456789012:role/joborc-gha-staging-deploy
           aws-region: us-east-1
 
       - name: Teardown Namespace
         run: |
           PR_NUMBER="${{ github.event.pull_request.number }}"
-          echo "Deleting ephemeral namespace jobinn-pr-${PR_NUMBER}..."
-          # kubectl delete namespace jobinn-pr-${PR_NUMBER} --ignore-not-found=true
+          echo "Deleting ephemeral namespace joborc-pr-${PR_NUMBER}..."
+          # kubectl delete namespace joborc-pr-${PR_NUMBER} --ignore-not-found=true

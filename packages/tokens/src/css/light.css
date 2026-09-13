@@ -1,85 +1,85 @@
 /**
- * @jobinn/tokens — Light Mode Semantic Tokens (Ash & Lime default)
+ * @joborc/tokens — Light Mode Semantic Tokens (Ash & Lime default)
  */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --jobinn-color-bg: var(--jobinn-color-ash-100);
-  --jobinn-color-bg-subtle: var(--jobinn-color-ash-50);
-  --jobinn-color-bg-muted: var(--jobinn-color-ash-200);
-  --jobinn-color-bg-emphasis: var(--jobinn-color-ash-800);
+  --joborc-color-bg: var(--joborc-color-ash-100);
+  --joborc-color-bg-subtle: var(--joborc-color-ash-50);
+  --joborc-color-bg-muted: var(--joborc-color-ash-200);
+  --joborc-color-bg-emphasis: var(--joborc-color-ash-800);
 
-  --jobinn-color-surface: var(--jobinn-color-ash-0);
-  --jobinn-color-surface-elevated: var(--jobinn-color-ash-50);
+  --joborc-color-surface: var(--joborc-color-ash-0);
+  --joborc-color-surface-elevated: var(--joborc-color-ash-50);
 
-  --jobinn-color-fg: var(--jobinn-color-ash-800);
-  --jobinn-color-fg-secondary: var(--jobinn-color-ash-500);
-  --jobinn-color-fg-muted: var(--jobinn-color-ash-400);
-  --jobinn-color-fg-subtle: var(--jobinn-color-ash-400);
-  --jobinn-color-fg-inverse: var(--jobinn-color-ash-0);
+  --joborc-color-fg: var(--joborc-color-ash-800);
+  --joborc-color-fg-secondary: var(--joborc-color-ash-500);
+  --joborc-color-fg-muted: var(--joborc-color-ash-400);
+  --joborc-color-fg-subtle: var(--joborc-color-ash-400);
+  --joborc-color-fg-inverse: var(--joborc-color-ash-0);
 
-  --jobinn-color-border: var(--jobinn-color-ash-200);
-  --jobinn-color-border-strong: var(--jobinn-color-ash-300);
+  --joborc-color-border: var(--joborc-color-ash-200);
+  --joborc-color-border-strong: var(--joborc-color-ash-300);
 
-  --jobinn-color-brand: var(--jobinn-color-brand-500);
-  --jobinn-color-brand-hover: var(--jobinn-color-brand-600);
-  --jobinn-color-brand-active: var(--jobinn-color-brand-700);
-  --jobinn-color-brand-fg: #FFFFFF;
+  --joborc-color-brand: var(--joborc-color-brand-500);
+  --joborc-color-brand-hover: var(--joborc-color-brand-600);
+  --joborc-color-brand-active: var(--joborc-color-brand-700);
+  --joborc-color-brand-fg: #FFFFFF;
 
-  --jobinn-color-accent: var(--jobinn-color-brand);
-  --jobinn-color-accent-hover: var(--jobinn-color-brand-hover);
-  --jobinn-color-accent-fg: #FFFFFF;
-  --jobinn-color-accent-muted: var(--jobinn-color-brand-50);
+  --joborc-color-accent: var(--joborc-color-brand);
+  --joborc-color-accent-hover: var(--joborc-color-brand-hover);
+  --joborc-color-accent-fg: #FFFFFF;
+  --joborc-color-accent-muted: var(--joborc-color-brand-50);
 
-  --jobinn-color-selection: color-mix(in srgb, var(--jobinn-color-brand) 22%, transparent);
-  --jobinn-color-selection-fg: inherit;
+  --joborc-color-selection: color-mix(in srgb, var(--joborc-color-brand) 22%, transparent);
+  --joborc-color-selection-fg: inherit;
 
-  --jobinn-color-sidebar: var(--jobinn-color-ash-800);
-  --jobinn-color-sidebar-fg: #F8F8F8;
-  --jobinn-color-sidebar-hover: var(--jobinn-color-ash-700);
-  --jobinn-color-sidebar-active: var(--jobinn-color-ash-700);
+  --joborc-color-sidebar: var(--joborc-color-ash-800);
+  --joborc-color-sidebar-fg: #F8F8F8;
+  --joborc-color-sidebar-hover: var(--joborc-color-ash-700);
+  --joborc-color-sidebar-active: var(--joborc-color-ash-700);
 
-  --jobinn-color-success: var(--jobinn-color-success-500);
-  --jobinn-color-success-fg: var(--jobinn-color-success-700);
-  --jobinn-color-warning: var(--jobinn-color-warning-500);
-  --jobinn-color-warning-fg: var(--jobinn-color-warning-700);
-  --jobinn-color-danger: var(--jobinn-color-danger-500);
-  --jobinn-color-danger-fg: var(--jobinn-color-danger-700);
-  --jobinn-color-info: var(--jobinn-color-info-500);
-  --jobinn-color-info-fg: var(--jobinn-color-info-700);
+  --joborc-color-success: var(--joborc-color-success-500);
+  --joborc-color-success-fg: var(--joborc-color-success-700);
+  --joborc-color-warning: var(--joborc-color-warning-500);
+  --joborc-color-warning-fg: var(--joborc-color-warning-700);
+  --joborc-color-danger: var(--joborc-color-danger-500);
+  --joborc-color-danger-fg: var(--joborc-color-danger-700);
+  --joborc-color-info: var(--joborc-color-info-500);
+  --joborc-color-info-fg: var(--joborc-color-info-700);
 
-  --jobinn-color-focus: var(--jobinn-color-brand-500);
+  --joborc-color-focus: var(--joborc-color-brand-500);
 
-  --jobinn-color-job-queued: var(--jobinn-color-ash-100);
-  --jobinn-color-job-queued-fg: var(--jobinn-color-ash-600);
-  --jobinn-color-job-running: var(--jobinn-color-info-50);
-  --jobinn-color-job-running-fg: var(--jobinn-color-info-700);
-  --jobinn-color-job-succeeded: var(--jobinn-color-success-100);
-  --jobinn-color-job-succeeded-fg: var(--jobinn-color-success-700);
-  --jobinn-color-job-failed: var(--jobinn-color-danger-100);
-  --jobinn-color-job-failed-fg: var(--jobinn-color-danger-700);
-  --jobinn-color-job-retrying: var(--jobinn-color-warning-100);
-  --jobinn-color-job-retrying-fg: var(--jobinn-color-warning-700);
-  --jobinn-color-job-cancelled: var(--jobinn-color-ash-100);
-  --jobinn-color-job-cancelled-fg: var(--jobinn-color-ash-500);
+  --joborc-color-job-queued: var(--joborc-color-ash-100);
+  --joborc-color-job-queued-fg: var(--joborc-color-ash-600);
+  --joborc-color-job-running: var(--joborc-color-info-50);
+  --joborc-color-job-running-fg: var(--joborc-color-info-700);
+  --joborc-color-job-succeeded: var(--joborc-color-success-100);
+  --joborc-color-job-succeeded-fg: var(--joborc-color-success-700);
+  --joborc-color-job-failed: var(--joborc-color-danger-100);
+  --joborc-color-job-failed-fg: var(--joborc-color-danger-700);
+  --joborc-color-job-retrying: var(--joborc-color-warning-100);
+  --joborc-color-job-retrying-fg: var(--joborc-color-warning-700);
+  --joborc-color-job-cancelled: var(--joborc-color-ash-100);
+  --joborc-color-job-cancelled-fg: var(--joborc-color-ash-500);
 
-  --jobinn-control-bg: var(--jobinn-color-ash-0);
-  --jobinn-control-bg-hover: var(--jobinn-color-ash-50);
-  --jobinn-control-border: var(--jobinn-color-ash-300);
-  --jobinn-control-border-focus: var(--jobinn-color-brand-500);
-  --jobinn-control-fg: var(--jobinn-color-ash-800);
-  --jobinn-control-placeholder: var(--jobinn-color-ash-400);
+  --joborc-control-bg: var(--joborc-color-ash-0);
+  --joborc-control-bg-hover: var(--joborc-color-ash-50);
+  --joborc-control-border: var(--joborc-color-ash-300);
+  --joborc-control-border-focus: var(--joborc-color-brand-500);
+  --joborc-control-fg: var(--joborc-color-ash-800);
+  --joborc-control-placeholder: var(--joborc-color-ash-400);
 
   /* Infrastructure Background & Visual Texture Tokens */
-  --jobinn-infra-page-bg: #F7F7F5;
-  --jobinn-infra-grid-line: rgba(0, 0, 0, 0.028);
-  --jobinn-infra-grid-strong: rgba(0, 0, 0, 0.05);
-  --jobinn-infra-crosshair: rgba(0, 0, 0, 0.08);
-  --jobinn-infra-node: rgba(0, 0, 0, 0.12);
-  --jobinn-infra-line-subtle: rgba(0, 0, 0, 0.04);
-  --jobinn-infra-radial-glow: rgba(0, 0, 0, 0.015);
-  --jobinn-infra-scanline: rgba(0, 0, 0, 0.015);
-  --jobinn-infra-noise-opacity: 0.018;
+  --joborc-infra-page-bg: #F7F7F5;
+  --joborc-infra-grid-line: rgba(0, 0, 0, 0.028);
+  --joborc-infra-grid-strong: rgba(0, 0, 0, 0.05);
+  --joborc-infra-crosshair: rgba(0, 0, 0, 0.08);
+  --joborc-infra-node: rgba(0, 0, 0, 0.12);
+  --joborc-infra-line-subtle: rgba(0, 0, 0, 0.04);
+  --joborc-infra-radial-glow: rgba(0, 0, 0, 0.015);
+  --joborc-infra-scanline: rgba(0, 0, 0, 0.015);
+  --joborc-infra-noise-opacity: 0.018;
 }

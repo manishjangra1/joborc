@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-billing — Application Ports
+ * @joborc/application-billing — Application Ports
  */
 
 import {
@@ -9,7 +9,7 @@ import {
   EntitlementSnapshot,
   UsageRecord,
   Invoice,
-} from '@jobinn/domain-billing';
+} from '@joborc/domain-billing';
 
 export interface PlanRepository {
   findPlan(code: string, version?: number): Promise<Plan | null>;

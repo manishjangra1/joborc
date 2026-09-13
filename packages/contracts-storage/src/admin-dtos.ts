@@ -1,5 +1,5 @@
 /**
- * Admin HTTP DTOs for Storage per JOBINN-P4-STORAGE-API.
+ * Admin HTTP DTOs for Storage per JOBORC-P4-STORAGE-API.
  */
 
 export interface OrphanCandidateDto {

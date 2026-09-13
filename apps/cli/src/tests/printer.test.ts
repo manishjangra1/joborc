@@ -1,11 +1,11 @@
 /**
- * @jobinn/cli — Printer & Secret Redaction Unit Tests (ADR-P8-OUT / ADR-P8-PIPE)
+ * @joborc/cli — Printer & Secret Redaction Unit Tests (ADR-P8-OUT / ADR-P8-PIPE)
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { CliPrinter } from '../output/printer.js';
 import { redactSecrets, formatError } from '../errors/format-error.js';
-import { JobinnAuthenticationError } from '@jobinn/sdk';
+import { JobOrcAuthenticationError } from '@joborc/sdk';
 
 describe('Printer & Secret Redaction', () => {
   it('redacts raw API keys and Bearer tokens', () => {
@@ -16,8 +16,8 @@ describe('Printer & Secret Redaction', () => {
   });
 
   it('formats JSON error output properly for machine consumption', () => {
-    const err = new JobinnAuthenticationError('Invalid key jk_live_999999999999999999', {
-      code: 'JOBINN-AUTH-UNAUTHENTICATED',
+    const err = new JobOrcAuthenticationError('Invalid key jk_live_999999999999999999', {
+      code: 'JOBORC-AUTH-UNAUTHENTICATED',
       requestId: 'req_test123',
     });
     const formatted = formatError(err, 'json');
@@ -25,7 +25,7 @@ describe('Printer & Secret Redaction', () => {
 
     assert.equal(parsed.ok, false);
     assert.equal(parsed.exitCode, 3);
-    assert.equal(parsed.code, 'JOBINN-AUTH-UNAUTHENTICATED');
+    assert.equal(parsed.code, 'JOBORC-AUTH-UNAUTHENTICATED');
     assert.equal(parsed.requestId, 'req_test123');
     assert.ok(!parsed.detail.includes('jk_live_999999999999999999'));
   });

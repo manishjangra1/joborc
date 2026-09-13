@@ -1,11 +1,11 @@
 /**
- * @jobinn/application-workers — ReclaimStalledLeases Use Case
+ * @joborc/application-workers — ReclaimStalledLeases Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §9.2 and /docs/04-backend/worker-runtime/events.md §13, §22
  */
 
 import {
   RetryPolicyService,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobRepository,
   QueuePort,
@@ -13,7 +13,7 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 
 export interface ReclaimStalledLeasesInput {
@@ -36,7 +36,7 @@ export class ReclaimStalledLeasesUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: ReclaimStalledLeasesInput): Promise<ReclaimResult> {
     const { organizationId, projectId, batchSize = 50 } = input;
@@ -82,7 +82,7 @@ export class ReclaimStalledLeasesUseCase {
             runAt: policyResult.nextRunAt ?? now,
             lockedByWorkerId: null,
             lockFencedAt: null,
-            lastErrorCode: 'JOBINN-WORKER-LEASE_EXPIRED',
+            lastErrorCode: 'JOBORC-WORKER-LEASE_EXPIRED',
             lastErrorMessage: 'Visibility timeout expired without heartbeat',
           },
           uow
@@ -91,9 +91,9 @@ export class ReclaimStalledLeasesUseCase {
         // Append lease.expired event to outbox
         const expiredEvent = {
           id: this.idGenerator.generate(),
-          type: 'jobinn.workers.lease.expired.v1',
+          type: 'joborc.workers.lease.expired.v1',
           specversion: '1.0' as const,
-          source: 'jobinn/worker-runtime',
+          source: 'joborc/worker-runtime',
           time: now.toISOString(),
           subject: job.id,
           datacontenttype: 'application/json' as const,
@@ -105,7 +105,7 @@ export class ReclaimStalledLeasesUseCase {
             expiredAt: now.toISOString(),
             disposition,
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },

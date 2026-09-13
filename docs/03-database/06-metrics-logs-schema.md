@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-06` |
+| **Document ID** | `JOBORC-P3-06` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines **where Jobinn stores metrics, logs, product usage counters, and job event timelines**, and the **Postgres tables** that are allowed to participate without becoming a high-cardinality telemetry warehouse.
+This document defines **where JobOrc stores metrics, logs, product usage counters, and job event timelines**, and the **Postgres tables** that are allowed to participate without becoming a high-cardinality telemetry warehouse.
 
 **Binding decision:** **Raw application/worker logs are NOT stored in Postgres primary.** Postgres holds **pointers + metadata** (and tightly bounded product timeline rows). Ops metrics live in **Prometheus**; log bodies live in **Loki (or object/log store)**; traces in **Tempo** — per Phase 2 P2-13.
 
@@ -506,8 +506,8 @@ Rate-limit Loki proxy queries heavily if exposed.
 | Event | Wire type | Purpose |
 |-------|-----------|---------|
 | Timeline is local append | — | Usually no outbox per event (volume) |
-| Usage threshold | `jobinn.billing.quota.warning.v1` | At 80/100% (P3-07) |
-| Log object sealed | `jobinn.observability.log_object.created.v1` | Optional for export pipelines |
+| Usage threshold | `joborc.billing.quota.warning.v1` | At 80/100% (P3-07) |
+| Log object sealed | `joborc.observability.log_object.created.v1` | Optional for export pipelines |
 
 Prefer **not** emitting outbox for every timeline row — volume anti-pattern.
 

@@ -1,17 +1,17 @@
 import type { Pool } from 'pg';
-import { OutboxPort } from '@jobinn/application-identity';
-import { IntegrationEventEnvelope } from '@jobinn/contracts-identity';
+import { OutboxPort } from '@joborc/application-identity';
+import { IntegrationEventEnvelope } from '@joborc/contracts-identity';
 
 /**
  * PostgreSQL adapter for OutboxPort
  * Table: identity.outbox_messages
  */
 export class PostgresOutboxRepository implements OutboxPort {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async append(event: IntegrationEventEnvelope): Promise<void> {
-    const orgId = event.jobinn?.organizationId || '00000000-0000-0000-0000-000000000000';
-    const projId = event.jobinn?.projectId ?? null;
+    const orgId = event.joborc?.organizationId || '00000000-0000-0000-0000-000000000000';
+    const projId = event.joborc?.projectId ?? null;
     const aggregateType = event.type.split('.')[1] || 'identity';
     const aggregateId = event.subject || event.id;
     const occurredAt = event.time ? new Date(event.time) : new Date();
@@ -31,7 +31,7 @@ export class PostgresOutboxRepository implements OutboxPort {
       aggregateId,
       event.type,
       JSON.stringify(event.data ?? {}),
-      JSON.stringify(event.jobinn ?? {}),
+      JSON.stringify(event.joborc ?? {}),
       occurredAt,
     ]);
   }

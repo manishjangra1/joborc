@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — ClaimJobs Use Case
+ * @joborc/application-workers — ClaimJobs Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.1, §8.1, §33 and /docs/04-backend/worker-runtime/api.md §12
  */
 
@@ -8,14 +8,14 @@ import {
   LeaseToken,
   WorkerPresence,
   WorkerInvalidRequestError,
-} from '@jobinn/domain-workers';
+} from '@joborc/domain-workers';
 import {
   Job,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JOB_EVENT_TYPES,
   JobStartedEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import {
   JobRepository,
   QueueRepository,
@@ -26,7 +26,7 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 import { ClaimJobsRequest, ClaimJobsResponse, ClaimedJobItem } from '../dto/claim.dto.js';
@@ -49,7 +49,7 @@ export class ClaimJobsUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: ClaimJobsInput): Promise<ClaimJobsResponse> {
     const { organizationId, projectId, request, leaseSecret } = input;
@@ -185,7 +185,7 @@ export class ClaimJobsUseCase {
             id: this.idGenerator.generate(),
             type: JOB_EVENT_TYPES.JOB_STARTED,
             specversion: '1.0',
-            source: 'jobinn/worker-runtime',
+            source: 'joborc/worker-runtime',
             time: startedAt.toISOString(),
             subject: updated.id,
             datacontenttype: 'application/json',
@@ -197,7 +197,7 @@ export class ClaimJobsUseCase {
               leaseFence: leased.fenceToken,
               startedAt: startedAt.toISOString(),
             },
-            jobinn: {
+            joborc: {
               organizationId: tenant.organizationId,
               projectId: tenant.projectId,
             },

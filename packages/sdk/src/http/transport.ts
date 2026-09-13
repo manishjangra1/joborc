@@ -1,8 +1,8 @@
 /**
- * @jobinn/sdk — Pluggable HTTP transport and retry implementation (P7-01 / ADR-P7-HTTP / P7-05)
+ * @joborc/sdk — Pluggable HTTP transport and retry implementation (P7-01 / ADR-P7-HTTP / P7-05)
  */
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnTransportError } from '../errors/types.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcTransportError } from '../errors/types.js';
 import { mapProblemJson } from '../errors/map-problem-json.js';
 import { buildHeaders } from './headers.js';
 import { computeDelay, DEFAULT_RETRY_POLICY, sleep, TransportRetryPolicy } from './retries.js';
@@ -31,10 +31,10 @@ export interface HttpTransport {
 }
 
 export class DefaultHttpTransport implements HttpTransport {
-  private readonly config: ResolvedJobinnConfig;
+  private readonly config: ResolvedJobOrcConfig;
   private readonly retryPolicy: TransportRetryPolicy;
 
-  constructor(config: ResolvedJobinnConfig, retryPolicy?: Partial<TransportRetryPolicy>) {
+  constructor(config: ResolvedJobOrcConfig, retryPolicy?: Partial<TransportRetryPolicy>) {
     this.config = config;
     this.retryPolicy = {
       ...DEFAULT_RETRY_POLICY,
@@ -141,15 +141,15 @@ export class DefaultHttpTransport implements HttpTransport {
       } catch (err: unknown) {
         if (timeoutId) clearTimeout(timeoutId);
 
-        // If it's already a mapped JobinnError thrown from non-2xx branch above
-        if (err instanceof Error && 'code' in err && (err as { code?: string }).code?.startsWith('JOBINN-')) {
+        // If it's already a mapped JobOrcError thrown from non-2xx branch above
+        if (err instanceof Error && 'code' in err && (err as { code?: string }).code?.startsWith('JOBORC-')) {
           throw err;
         }
 
         // User explicitly aborted via their signal
         if (req.signal?.aborted) {
-          throw new JobinnTransportError('Request aborted by caller', {
-            code: 'JOBINN-TRANSPORT-ABORTED',
+          throw new JobOrcTransportError('Request aborted by caller', {
+            code: 'JOBORC-TRANSPORT-ABORTED',
             requestId,
             retryable: false,
             cause: req.signal.reason ?? err,
@@ -157,10 +157,10 @@ export class DefaultHttpTransport implements HttpTransport {
         }
 
         const isTimeout = timeoutController.signal.aborted;
-        const transportErr = new JobinnTransportError(
+        const transportErr = new JobOrcTransportError(
           isTimeout ? `Request timeout to ${req.method} ${fullUrl}` : `Network error: ${(err as Error).message}`,
           {
-            code: isTimeout ? 'JOBINN-TRANSPORT-TIMEOUT' : 'JOBINN-TRANSPORT-NETWORK_ERROR',
+            code: isTimeout ? 'JOBORC-TRANSPORT-TIMEOUT' : 'JOBORC-TRANSPORT-NETWORK_ERROR',
             requestId,
             retryable: true,
             cause: err,

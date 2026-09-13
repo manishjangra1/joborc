@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Color Scales (ADR-VIS-002 Ash & Lime)
+ * @joborc/tokens — Primitive Color Scales (ADR-VIS-002 Ash & Lime)
  *
  * Neutrals: ash / graphite monochrome.
  * Brand: neon-lime accent.

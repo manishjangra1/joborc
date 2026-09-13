@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Pause Schedule Use Case
+ * @joborc/application-schedules — Pause Schedule Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12
  */
 
-import { ScheduleNotFoundError, ScheduleStateError } from '@jobinn/domain-schedules';
+import { ScheduleNotFoundError, ScheduleStateError } from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef } from '../ports/schedule-repository.port.js';
 import { ClockPort } from '../ports/clock.port.js';
 import { ScheduleDto, toScheduleDto } from '../dto/schedule.dto.js';
@@ -18,7 +18,7 @@ export class PauseScheduleUseCase {
   constructor(
     private scheduleRepo: ScheduleRepository,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: PauseScheduleInput): Promise<ScheduleDto> {
     const tenant: TenantRef = {

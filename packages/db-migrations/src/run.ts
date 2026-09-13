@@ -5,18 +5,18 @@ async function main(): Promise<void> {
   const command = args[0] || 'up';
 
   if (command !== 'up' && command !== 'down') {
-    console.error(`Invalid command "${command}". Usage: jobinn-migrate [up|down]`);
+    console.error(`Invalid command "${command}". Usage: joborc-migrate [up|down]`);
     process.exit(1);
   }
 
   if (command === 'down') {
     console.warn(
-      '[WARN] "down" migrations are allowed in local development only (JOBINN-P3-11 §10.5). ' +
+      '[WARN] "down" migrations are allowed in local development only (JOBORC-P3-11 §10.5). ' +
       'Production rollbacks must use forward-fixing migrations.'
     );
   }
 
-  console.log(`Running Jobinn database migrations (${command})...`);
+  console.log(`Running JobOrc database migrations (${command})...`);
 
   const result = await runMigrations(command);
 

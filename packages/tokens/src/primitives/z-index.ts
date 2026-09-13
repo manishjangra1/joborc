@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Z-Index Scale
+ * @joborc/tokens — Primitive Z-Index Scale
  */
 
 export const primitiveZIndex = {

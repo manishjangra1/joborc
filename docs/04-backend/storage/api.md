@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-STORAGE-API` |
+| **Document ID** | `JOBORC-P4-STORAGE-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../02-architecture/12-storage-architecture.md`](../../02-architecture/12-storage-architecture.md), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), [`../../01-engineering/06-error-handling-standards.md`](../../01-engineering/06-error-handling-standards.md) |
@@ -34,7 +34,7 @@ Internal ports (primary); admin `/v1/internal/storage/*` or ops-only routes. Out
 | STA-R01 | PayloadRouter used by enqueue — single decision point |
 | STA-R02 | Admin APIs authenticated as operator / platform admin |
 | STA-R03 | No unscoped list of all objects without tenant filter |
-| STA-R04 | Errors mapped to `JOBINN-*` |
+| STA-R04 | Errors mapped to `JOBORC-*` |
 
 ---
 
@@ -70,9 +70,9 @@ See README method table: `put`, `get`, `delete`, `deleteMany`, `exists`, optiona
 
 | Condition | Code | HTTP |
 |-----------|------|------|
-| Payload &gt; max | `JOBINN-VALIDATION-PAYLOAD-TOO-LARGE` | 400 |
-| Blob missing on get job | `JOBINN-STORAGE-BLOB-MISSING` | 404/500 | Prefer **fail job read soft** with 404 object + alert |
-| Backend unavailable | `JOBINN-UNAVAILABLE` | 503 retryable |
+| Payload &gt; max | `JOBORC-VALIDATION-PAYLOAD-TOO-LARGE` | 400 |
+| Blob missing on get job | `JOBORC-STORAGE-BLOB-MISSING` | 404/500 | Prefer **fail job read soft** with 404 object + alert |
+| Backend unavailable | `JOBORC-UNAVAILABLE` | 503 retryable |
 
 ---
 
@@ -110,4 +110,4 @@ Public job payload access remains `GET /v1/projects/.../jobs/{id}` resolving inl
 
 ---
 
-**End of JOBINN-P4-STORAGE-API**
+**End of JOBORC-P4-STORAGE-API**

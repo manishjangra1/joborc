@@ -2,7 +2,7 @@
  * Resolve tenant organization id for project-scoped APIs.
  * Never invents a placeholder org — missing context fails closed.
  */
-import { Principal } from '@jobinn/contracts-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 export function resolveOrganizationId(
   principal: Principal,
@@ -19,7 +19,7 @@ export function resolveOrganizationId(
   const err = new Error(
     'Organization id is required. Use /v1/organizations/{orgId}/projects/... or send x-organization-id.',
   );
-  (err as { code?: string; statusCode?: number }).code = 'JOBINN-VALIDATION-MISSING_ORGANIZATION_ID';
+  (err as { code?: string; statusCode?: number }).code = 'JOBORC-VALIDATION-MISSING_ORGANIZATION_ID';
   (err as { code?: string; statusCode?: number }).statusCode = 400;
   throw err;
 }

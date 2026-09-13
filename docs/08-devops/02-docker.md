@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-02` |
+| **Document ID** | `JOBORC-P9-02` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Complete / Authorized** — 2026-09-09 |
 | **Owner** | Platform Engineer / AppSec |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P9-00`](./00-index.md), [`JOBINN-P9-01`](./01-environments.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md) |
+| **Depends on** | [`JOBORC-P9-00`](./00-index.md), [`JOBORC-P9-01`](./01-environments.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md) |
 | **Blocks** | [`03-kubernetes.md`](./03-kubernetes.md) imagePullPolicy/digests; [`04-cicd.md`](./04-cicd.md) build/scan jobs; Phase 12 Dockerfiles |
 | **Rule** | **Documentation only.** Dockerfile snippets are **NORMATIVE SPEC** — do not commit real Dockerfiles as Phase 9 deliverables. **No secrets in layers or docs.** |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **OCI image contracts**: multi-stage builds, non-root runtime, SBOM generation, vulnerability scanning gates, layer hygiene (no secrets), and tagging/promotion rules for the five stateless deployables — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+This document defines JobOrc’s **OCI image contracts**: multi-stage builds, non-root runtime, SBOM generation, vulnerability scanning gates, layer hygiene (no secrets), and tagging/promotion rules for the five stateless deployables — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
 
-Images are the atomic promote unit between staging and prod ([`01-environments.md`](./01-environments.md) digest promotion). [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) requires secrets never in images/git and prefers separate entrypoint targets from the monorepo. [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) requires supply-chain hygiene (lockfiles, scanning, pinned Actions).
+Images are the atomic promote unit between staging and prod ([`01-environments.md`](./01-environments.md) digest promotion). [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) requires secrets never in images/git and prefers separate entrypoint targets from the monorepo. [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) requires supply-chain hygiene (lockfiles, scanning, pinned Actions).
 
 Without this contract, Phase 12 ships root containers with `.env` baked in, mutable `:latest` in prod, or diverging rebuilds that void staging soak evidence.
 
@@ -155,13 +155,13 @@ flowchart LR
 
 | Image | Entrypoint role | Listens | Needs |
 |-------|-----------------|---------|-------|
-| `jobinn/api` | HTTP API | 8080 | PG, Redis, S3 |
-| `jobinn/worker` | Claim/execute loop | metrics/health only | PG, Redis, S3 |
-| `jobinn/scheduler` | Schedule ticks + leader | health | PG |
-| `jobinn/outbox-relay` | Outbox drain | health | PG (+ bus) |
-| `jobinn/dashboard` | UI / BFF | 3000 | api URL |
+| `joborc/api` | HTTP API | 8080 | PG, Redis, S3 |
+| `joborc/worker` | Claim/execute loop | metrics/health only | PG, Redis, S3 |
+| `joborc/scheduler` | Schedule ticks + leader | health | PG |
+| `joborc/outbox-relay` | Outbox drain | health | PG (+ bus) |
+| `joborc/dashboard` | UI / BFF | 3000 | api URL |
 
-All **stateless**; no job SoR in container FS ([`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md)).
+All **stateless**; no job SoR in container FS ([`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md)).
 
 ### 5.2 Config injection rule
 
@@ -224,7 +224,7 @@ flowchart TB
 ```text
 git commit SHA
   → docker buildx bake / matrix
-  → tag registry/jobinn-api:sha-<SHA>
+  → tag registry/joborc-api:sha-<SHA>
   → generate SBOM + sign
   → trivy/grype scan (fail policy)
   → push
@@ -306,7 +306,7 @@ Images do **not** embed schema. Migrations ship as:
 | Pattern | Decision |
 |---------|----------|
 | A. migrate binary in `api` image | Convenient; wider image | Allowed |
-| B. **dedicated `jobinn/migrate` image or Job using api image with migrate entrypoint** | Clear Job | **Select** either dedicated or `api` image `command: ["migrate"]` |
+| B. **dedicated `joborc/migrate` image or Job using api image with migrate entrypoint** | Clear Job | **Select** either dedicated or `api` image `command: ["migrate"]` |
 | C. schema in Redis | Violates SoR | Reject |
 
 Migration container still non-root; still no secrets in layers; DB URL at runtime only.
@@ -320,12 +320,12 @@ Retention GC (P3-10) is an app/worker concern — not a special image with prod 
 ### 12.1 Required OCI labels
 
 ```text
-org.opencontainers.image.title=jobinn-api
-org.opencontainers.image.source=https://github.com/<org>/jobinn
+org.opencontainers.image.title=joborc-api
+org.opencontainers.image.source=https://github.com/<org>/joborc
 org.opencontainers.image.revision=<gitsha>
 org.opencontainers.image.version=<semver or sha>
-jobinn.service=api
-jobinn.environment.build=ci
+joborc.service=api
+joborc.environment.build=ci
 ```
 
 ### 12.2 Ports
@@ -338,7 +338,7 @@ jobinn.environment.build=ci
 
 ### 12.3 Runtime env interface (names only)
 
-Document names, never values: `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `JOBINN_SERVICE_NAME`.
+Document names, never values: `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `JOBORC_SERVICE_NAME`.
 
 ---
 
@@ -398,7 +398,7 @@ RUN corepack enable && pnpm fetch
 
 FROM deps AS build
 COPY . .
-RUN pnpm install --offline --frozen-lockfile && pnpm --filter @jobinn/api build
+RUN pnpm install --offline --frozen-lockfile && pnpm --filter @joborc/api build
 
 FROM gcr.io/distroless/nodejs22-debian12:nonroot@sha256:REPLACE AS runtime
 WORKDIR /app

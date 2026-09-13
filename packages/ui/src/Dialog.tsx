@@ -46,12 +46,12 @@ export const Dialog: React.FC<DialogProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 'var(--jobinn-z-modal-backdrop)',
+        zIndex: 'var(--joborc-z-modal-backdrop)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 'var(--jobinn-space-4)',
-        backgroundColor: 'var(--jobinn-color-backdrop, rgba(0, 0, 0, 0.7))',
+        padding: 'var(--joborc-space-4)',
+        backgroundColor: 'var(--joborc-color-backdrop, rgba(0, 0, 0, 0.7))',
         backdropFilter: 'blur(4px)',
         WebkitBackdropFilter: 'blur(4px)',
         boxSizing: 'border-box',
@@ -61,20 +61,20 @@ export const Dialog: React.FC<DialogProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="jobinn-dialog-title"
+        aria-labelledby="joborc-dialog-title"
         className={className}
         style={
           {
             width: '100%',
             maxWidth: '32rem',
-            maxHeight: 'calc(100vh - var(--jobinn-space-8))',
+            maxHeight: 'calc(100vh - var(--joborc-space-8))',
             overflow: 'auto',
-            backgroundColor: 'var(--jobinn-color-surface)',
-            border: '1px solid var(--jobinn-color-border)',
-            borderRadius: 'var(--jobinn-radius-sm)',
-            boxShadow: 'var(--jobinn-shadow-modal)',
-            fontFamily: 'var(--jobinn-font-sans)',
-            zIndex: 'var(--jobinn-z-modal)',
+            backgroundColor: 'var(--joborc-color-surface)',
+            border: '1px solid var(--joborc-color-border)',
+            borderRadius: 'var(--joborc-radius-sm)',
+            boxShadow: 'var(--joborc-shadow-modal)',
+            fontFamily: 'var(--joborc-font-sans)',
+            zIndex: 'var(--joborc-z-modal)',
             boxSizing: 'border-box',
             ...style,
           } as React.CSSProperties
@@ -86,18 +86,18 @@ export const Dialog: React.FC<DialogProps> = ({
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
-            gap: 'var(--jobinn-space-3)',
-            padding: 'var(--jobinn-space-4) var(--jobinn-space-5)',
-            borderBottom: '1px solid var(--jobinn-color-border)',
+            gap: 'var(--joborc-space-3)',
+            padding: 'var(--joborc-space-4) var(--joborc-space-5)',
+            borderBottom: '1px solid var(--joborc-color-border)',
           }}
         >
           <h2
-            id="jobinn-dialog-title"
+            id="joborc-dialog-title"
             style={{
               margin: 0,
               fontSize: '1.125rem',
               fontWeight: 600,
-              color: 'var(--jobinn-color-fg)',
+              color: 'var(--joborc-color-fg)',
             }}
           >
             {title}
@@ -110,18 +110,18 @@ export const Dialog: React.FC<DialogProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 'var(--jobinn-space-8)',
-              height: 'var(--jobinn-space-8)',
-              margin: 'calc(var(--jobinn-space-1) * -1) 0 0',
+              width: 'var(--joborc-space-8)',
+              height: 'var(--joborc-space-8)',
+              margin: 'calc(var(--joborc-space-1) * -1) 0 0',
               padding: 0,
               border: '1px solid transparent',
-              borderRadius: 'var(--jobinn-radius-sm)',
+              borderRadius: 'var(--joborc-radius-sm)',
               backgroundColor: 'transparent',
-              color: 'var(--jobinn-color-fg-secondary)',
+              color: 'var(--joborc-color-fg-secondary)',
               cursor: 'pointer',
               fontSize: '1.25rem',
               lineHeight: 1,
-              fontFamily: 'var(--jobinn-font-sans)',
+              fontFamily: 'var(--joborc-font-sans)',
             }}
           >
             ×
@@ -129,7 +129,7 @@ export const Dialog: React.FC<DialogProps> = ({
         </div>
 
         {children != null ? (
-          <div style={{ padding: 'var(--jobinn-space-5)' }}>{children}</div>
+          <div style={{ padding: 'var(--joborc-space-5)' }}>{children}</div>
         ) : null}
 
         {footer != null ? (
@@ -138,9 +138,9 @@ export const Dialog: React.FC<DialogProps> = ({
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'flex-end',
-              gap: 'var(--jobinn-space-2)',
-              padding: 'var(--jobinn-space-4) var(--jobinn-space-5)',
-              borderTop: '1px solid var(--jobinn-color-border)',
+              gap: 'var(--joborc-space-2)',
+              padding: 'var(--joborc-space-4) var(--joborc-space-5)',
+              borderTop: '1px solid var(--joborc-color-border)',
             }}
           >
             {footer}

@@ -119,7 +119,7 @@ export const operateCopy = {
     emptyDescription:
       'Start a worker process with your project API key. Presence appears after the first heartbeat — this list is live, not a stub.',
     emptyHint:
-      'Example: createJobinn({ apiKey }).worker({ handlers: { "demo.ping": async () => ({ ok: true }) } }).start()',
+      'Example: createJobOrc({ apiKey }).worker({ handlers: { "demo.ping": async () => ({ ok: true }) } }).start()',
     columns: {
       worker: 'Worker',
       activeJobs: 'Active jobs',

@@ -1,4 +1,4 @@
-import { Principal } from '@jobinn/contracts-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 export interface ApiKeyCache {
   get(keyPrefixOrId: string): Promise<(Principal & { type: 'api_key' }) | null>;

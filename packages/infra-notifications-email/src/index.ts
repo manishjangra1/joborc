@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-notifications-email — Email Adapters
+ * @joborc/infra-notifications-email — Email Adapters
  */
 
 export * from './email-adapter.js';

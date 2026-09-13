@@ -1,8 +1,8 @@
-# JOBINN-P6-13 — Settings
+# JOBORC-P6-13 — Settings
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-13` |
+| **Document ID** | `JOBORC-P6-13` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

@@ -1,6 +1,6 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import { ApiKeyRepository, ApiKeyCache, OutboxPort, Clock } from '../../ports/index.js';
-import { IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 export class RevokeApiKeyCommand {
   constructor(
@@ -8,13 +8,13 @@ export class RevokeApiKeyCommand {
     private readonly apiKeyCache: ApiKeyCache,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(organizationId: string, projectId: string, apiKeyId: string): Promise<void> {
     const meta = await this.apiKeyRepo.getMeta(organizationId, projectId, apiKeyId);
     if (!meta) {
       const err = new Error(`API key not found: ${apiKeyId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-KEYS-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-KEYS-NOT-FOUND';
       throw err;
     }
 
@@ -29,12 +29,12 @@ export class RevokeApiKeyCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.API_KEY_REVOKED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: now.toISOString(),
       subject: apiKeyId,
       datacontenttype: 'application/json',
       data: { apiKeyId, organizationId, projectId },
-      jobinn: { organizationId, projectId },
+      joborc: { organizationId, projectId },
     });
   }
 }

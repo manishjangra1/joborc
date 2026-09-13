@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-billing — Application Use-Cases & Handlers
+ * @joborc/application-billing — Application Use-Cases & Handlers
  */
 
 import {
@@ -14,7 +14,7 @@ import {
   QuotaExceededError,
   SpendLimitHitError,
   FeatureDisabledError,
-} from '@jobinn/domain-billing';
+} from '@joborc/domain-billing';
 import {
   PlanRepository,
   SubscriptionRepository,
@@ -38,7 +38,7 @@ import {
   InvoiceLineItemDto,
   InvoicePreviewResponseDto,
   BILLING_EVENT_TYPES,
-} from '@jobinn/contracts-billing';
+} from '@joborc/contracts-billing';
 
 export interface BillingUseCasesDependencies {
   planRepo: PlanRepository;
@@ -54,7 +54,7 @@ export interface BillingUseCasesDependencies {
 }
 
 export class BillingUseCases {
-  constructor(private readonly deps: BillingUseCasesDependencies) {}
+  constructor(private readonly deps: BillingUseCasesDependencies) { }
 
   // 1. Authorize Enqueue
   async authorizeEnqueue(
@@ -62,7 +62,7 @@ export class BillingUseCases {
     units = 1
   ): Promise<{ allowed: boolean; code?: string; reason?: string; overage?: boolean }> {
     const snapshot = await this.getEntitlementSnapshot(organizationId);
-    
+
     // Estimate current spend for spend-cap check if on overage
     let currentSpendCents = 0;
     if (snapshot.planTier !== 'free' && snapshot.overageAllowed && snapshot.spendLimitCents !== null) {
@@ -241,12 +241,12 @@ export class BillingUseCases {
       entitlements: this.mapSnapshotToDto(snapshot),
       spendLimit: spendLimit
         ? {
-            organizationId: spendLimit.organizationId,
-            monthlySpendCapCents: spendLimit.monthlySpendCapCents,
-            overageEnabled: spendLimit.overageEnabled,
-            mode: spendLimit.mode,
-            updatedAt: spendLimit.updatedAt.toISOString(),
-          }
+          organizationId: spendLimit.organizationId,
+          monthlySpendCapCents: spendLimit.monthlySpendCapCents,
+          overageEnabled: spendLimit.overageEnabled,
+          mode: spendLimit.mode,
+          updatedAt: spendLimit.updatedAt.toISOString(),
+        }
         : null,
       createdAt: sub.createdAt.toISOString(),
       updatedAt: sub.updatedAt.toISOString(),
@@ -541,7 +541,7 @@ export class BillingUseCases {
 
     // Route event type
     if (verified.eventType === 'invoice.paid' || verified.eventType === 'invoice.payment_succeeded') {
-      const invoiceId = (verified.data.metadata as { jobinn_invoice_id?: string })?.jobinn_invoice_id;
+      const invoiceId = (verified.data.metadata as { joborc_invoice_id?: string })?.joborc_invoice_id;
       const orgId = (verified.data.metadata as { organization_id?: string })?.organization_id;
       if (invoiceId && orgId) {
         const inv = await this.deps.invoiceRepo.findById(orgId, invoiceId);

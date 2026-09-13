@@ -1,8 +1,8 @@
-# Jobinn Logging Standards
+# JobOrc Logging Standards
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-07` |
+| **Document ID** | `JOBORC-P1-07` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft for Staff Eng + Platform + Security sign-off |
 | **Owner** | Staff Backend / Platform Engineer |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-This document defines **binding standards for structured logging** across Jobinn control plane, data plane, workers, schedulers, SDK edge (where applicable), CLI (local), and supporting services.
+This document defines **binding standards for structured logging** across JobOrc control plane, data plane, workers, schedulers, SDK edge (where applicable), CLI (local), and supporting services.
 
-Jobinn’s product promise — durable, observable background work via `await jobs.enqueue(...)` — requires that every enqueue, claim, attempt, retry, and failure be **correlatable** without dumping secrets or PII into log sinks.
+JobOrc’s product promise — durable, observable background work via `await jobs.enqueue(...)` — requires that every enqueue, claim, attempt, retry, and failure be **correlatable** without dumping secrets or PII into log sinks.
 
 Logging is not a debugging dump. Logging is a **production interface** consumed by:
 
@@ -40,7 +40,7 @@ This standard mandates **structured JSON logs**, required fields, redaction, lev
 | G-LOG-03 | Zero secret leakage by default | Security review finds no API keys/tokens in sample prod logs |
 | G-LOG-04 | Cost-controlled volume | Sampling + level policy prevent unbounded DEBUG in prod |
 | G-LOG-05 | Clear product vs ops vs audit streams | Three sinks with distinct retention and access RBAC |
-| G-LOG-06 | Align with error taxonomy | Failed requests log `code=JOBINN-*` not free text only |
+| G-LOG-06 | Align with error taxonomy | Failed requests log `code=JOBORC-*` not free text only |
 
 ### 2.1 Non-goals
 
@@ -63,7 +63,7 @@ This standard mandates **structured JSON logs**, required fields, redaction, lev
 | Outbox / webhook dispatchers | Delivery attempts (redacted bodies) |
 | SDK (optional debug) | Local opt-in only; never default-print payloads |
 | CLI | Human or JSON mode; secrets never echoed |
-| Infra sidecars | Follow same redaction if Jobinn-operated |
+| Infra sidecars | Follow same redaction if JobOrc-operated |
 
 ### 3.2 Out of scope
 
@@ -213,7 +213,7 @@ AuditLogger (separate API; stricter fields; no debug helpers)
 
 1. Request enters API → middleware assigns `request_id` (or honors inbound) → starts OTel span → binds logging context including `tenant_id` from auth.
 2. Use-case runs; **info** logs for state transitions only (not every line of business logic).
-3. On error: mapper produces `JOBINN-*`; logger.error with code + redacted details; OTel exception recorded.
+3. On error: mapper produces `JOBORC-*`; logger.error with code + redacted details; OTel exception recorded.
 4. Enqueue persisted → product pipeline writes attempt/job events (not full ops debug).
 5. Worker picks job → context rebound with `job_id`, `attempt`, propagated `trace_id` (linked or new child span).
 6. Handler runs; platform logs lifecycle; handler’s own logs (if any) inherit context via SDK logging helpers.
@@ -299,7 +299,7 @@ Customer “logs” product feature may project from attempt events, not from op
 | `job_id` | string \| null | When in job context |
 | `attempt` | number \| null | 1-based attempt index |
 | `project_id` | string \| null | When known |
-| `code` | string \| null | `JOBINN-*` on errors |
+| `code` | string \| null | `JOBORC-*` on errors |
 | `duration_ms` | number \| null | When completing an operation |
 
 ### 11.2 Recommended optional fields
@@ -430,7 +430,7 @@ Avoid logging inside tight loops at info.
 | 4xx validation | Sample if flood; always keep auth failures capped |
 | 5xx / job failures | **Never sample out** |
 | Worker heartbeats | Aggregate metrics preferred; log on miss only |
-| Debug | Probabilistic sampler + explicit `X-Jobinn-Debug-Log: 1` for support sessions (audited) |
+| Debug | Probabilistic sampler + explicit `X-JobOrc-Debug-Log: 1` for support sessions (audited) |
 
 ### 15.3 Cardinality & cost
 
@@ -553,7 +553,7 @@ Exact numbers live in pricing + enterprise docs; engineering must **parameterize
   "span_id": "00f067aa0ba902b7",
   "job_id": "job_01J...",
   "attempt": 3,
-  "code": "JOBINN-UNAVAILABLE-DEPENDENCY",
+  "code": "JOBORC-UNAVAILABLE-DEPENDENCY",
   "retryable": true,
   "queue": "default",
   "payload_bytes": 2048,
@@ -578,11 +578,11 @@ Exact numbers live in pricing + enterprise docs; engineering must **parameterize
 
 ## Appendix E — Context propagation contract (async / workers)
 
-Jobinn runtimes must preserve logging context across async boundaries so that `await jobs.enqueue(...)` on the API side and attempt execution on the worker side remain joinable in ops tools.
+JobOrc runtimes must preserve logging context across async boundaries so that `await jobs.enqueue(...)` on the API side and attempt execution on the worker side remain joinable in ops tools.
 
 | Context key | Set by | Propagated via |
 |-------------|--------|----------------|
-| `request_id` | API middleware | Response header; optional job envelope metadata (`jobinn.request_id`) |
+| `request_id` | API middleware | Response header; optional job envelope metadata (`joborc.request_id`) |
 | `trace_id` / `span_id` | OpenTelemetry SDK | W3C `traceparent` on HTTP; stored on job for worker child/link spans |
 | `tenant_id` / `project_id` | AuthN binding | Auth context object; job row; never from untrusted body |
 | `job_id` | Persist/enqueue | Job primary key |
@@ -621,7 +621,7 @@ Jobinn runtimes must preserve logging context across async boundaries so that `a
 | Config load at boot | `info` once | Startup inventory (redact secrets) |
 | Panic / fatal exit | `fatal` | Process dying |
 
-Developers must not use `error` for expected control flow (e.g., “job not found” on user lookup inside a handler)—handlers should use application-level failure results; platform logs attempt failure once with `JOBINN-*` code.
+Developers must not use `error` for expected control flow (e.g., “job not found” on user lookup inside a handler)—handlers should use application-level failure results; platform logs attempt failure once with `JOBORC-*` code.
 
 ---
 
@@ -639,4 +639,4 @@ Developers must not use `error` for expected control flow (e.g., “job not foun
 
 This projection table is binding for Phase 4/5 implementations: dashboard must not become a thin UI over ops Elasticsearch with privileged fields.
 
-**End of JOBINN-P1-07**
+**End of JOBORC-P1-07**

@@ -1,4 +1,4 @@
-# Jobinn MVP Scope
+# JobOrc MVP Scope
 
 **Document ID:** `00-product/10-mvp-scope`  
 **Phase:** 0 — Vision & Foundation  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines the **Minimum Viable Product (MVP)** for Jobinn — the easiest background job platform for developers — with the north-star developer experience:
+This document defines the **Minimum Viable Product (MVP)** for JobOrc — the easiest background job platform for developers — with the north-star developer experience:
 
 ```text
 await jobs.enqueue(...)
@@ -20,7 +20,7 @@ await jobs.enqueue(...)
 The MVP is the smallest coherent product that:
 
 1. Delivers a complete, trustworthy **enqueue → execute → observe → retry** loop.
-2. Proves Jobinn’s differentiation against managed queue infra (SQS/Rabbit) and DX-first job platforms (Trigger.dev, Inngest, BullMQ-as-a-service patterns).
+2. Proves JobOrc’s differentiation against managed queue infra (SQS/Rabbit) and DX-first job platforms (Trigger.dev, Inngest, BullMQ-as-a-service patterns).
 3. Establishes durable foundations for enterprise, multi-region, and workflow expansion **without requiring those capabilities in MVP**.
 4. Creates a crisp **cut line**: what we ship to private/public beta, what we explicitly defer, and what we refuse so the team does not drown in optional surface area.
 
@@ -34,7 +34,7 @@ This is a **product** document. It constrains engineering phases (architecture, 
 
 | Goal | Description | Success signal |
 |------|-------------|----------------|
-| **G1 — Instant mental model** | A new developer understands Jobinn in under 5 minutes: enqueue a job, a worker runs it, the dashboard shows it. | TTFV (time to first successful job) ≤ 15 minutes for P50 new accounts |
+| **G1 — Instant mental model** | A new developer understands JobOrc in under 5 minutes: enqueue a job, a worker runs it, the dashboard shows it. | TTFV (time to first successful job) ≤ 15 minutes for P50 new accounts |
 | **G2 — Durable execution feel** | Jobs are not “fire and hope.” Retries, visibility, and failure states are first-class. | ≥ 99.9% of accepted enqueue requests are durably persisted before ACK |
 | **G3 — One happy path** | Signup → API key → SDK enqueue → worker claim → dashboard → retry is unbroken. | North-star journey completion rate ≥ 70% of activated accounts |
 | **G4 — Credible cut** | Competitors may have workflows, multi-region, and enterprise SSO; MVP wins on simplicity and reliability of the core loop. | Qualitative win in design partners: “I shipped my first background job today” |
@@ -52,7 +52,7 @@ This is a **product** document. It constrains engineering phases (architecture, 
 A feature is **MUST** for MVP only if **all** are true:
 
 1. **Journey-critical:** Removing it breaks the north-star path (signup → enqueue → worker → dashboard → retry).
-2. **Trust-critical:** Without it, developers will not trust Jobinn with production-ish workloads in beta.
+2. **Trust-critical:** Without it, developers will not trust JobOrc with production-ish workloads in beta.
 3. **Learning-critical:** We cannot validate product-market fit without it.
 4. **Foundation-critical:** Deferring it would force a rewrite of core identity, tenancy, or job lifecycle.
 
@@ -96,7 +96,7 @@ If a feature fails any of these, it is **SHOULD** (defer) or **WON’T** (MVP).
 
 - Single cloud region for customer-facing control plane and data plane.
 - Single-tenant logical isolation via org/project IDs (shared infra OK).
-- Cloud-hosted Jobinn (SaaS). No on-prem / private VPC for MVP.
+- Cloud-hosted JobOrc (SaaS). No on-prem / private VPC for MVP.
 - English-only product UI and docs for MVP.
 
 ### 3.2 OUT OF SCOPE (MVP)
@@ -309,7 +309,7 @@ Force fail → See retry → Manual retry → Succeed
 
 ### 6.1 Competitive framing (product, not marketing copy)
 
-| Competitor class | What they win on | Jobinn MVP cut |
+| Competitor class | What they win on | JobOrc MVP cut |
 |------------------|------------------|----------------|
 | AWS SQS + Lambda / ECS | Scale, ecosystem | We win DX + unified dashboard; lose raw scale narrative |
 | BullMQ / Sidekiq self-host | Control, cost | We win managed durability + no Redis ops |
@@ -351,9 +351,9 @@ MVP is a **managed job control plane + worker data plane** with a thin developer
 ### 7.1 Product architecture principles
 
 1. **API is the product;** dashboard is a client of the same APIs.
-2. **Workers are customer-owned processes** in MVP (Jobinn does not host customer business logic code in MVP — avoids multi-tenant compute blast radius).  
-   - *Alternative:* Jobinn-hosted runners — deferred (security, cold start, pricing).
-3. **Jobinn owns durability, scheduling of retries, and observability metadata.**
+2. **Workers are customer-owned processes** in MVP (JobOrc does not host customer business logic code in MVP — avoids multi-tenant compute blast radius).  
+   - *Alternative:* JobOrc-hosted runners — deferred (security, cold start, pricing).
+3. **JobOrc owns durability, scheduling of retries, and observability metadata.**
 4. **Tenancy is org → project → environment → jobs.**
 
 ### 7.2 Mermaid — MVP architecture (product view)
@@ -366,7 +366,7 @@ flowchart TB
     Browser["Browser"]
   end
 
-  subgraph Jobinn["Jobinn MVP SaaS — single region"]
+  subgraph JobOrc["JobOrc MVP SaaS — single region"]
     Dash["Dashboard"]
     API["Public API<br/>enqueue / claim / complete"]
     Auth["Auth + API keys"]
@@ -392,7 +392,7 @@ flowchart TB
 sequenceDiagram
   actor Dev as Developer
   participant Dash as Dashboard
-  participant API as Jobinn API
+  participant API as JobOrc API
   participant W as Worker
   participant Q as Job store
 
@@ -539,7 +539,7 @@ Stable codes for: `unauthorized`, `forbidden`, `not_found`, `validation_error`, 
 | Abuse | Signup, enqueue, and claim rate limits |
 | Least privilege | Worker keys optionally distinct from enqueue keys (SHOULD; MUST if low cost) |
 | Vulnerability disclosure | Public email / form for beta |
-| Dependencies | No customer code execution on Jobinn infra in MVP |
+| Dependencies | No customer code execution on JobOrc infra in MVP |
 
 **OUT of MVP security product:** SSO, SIEM export, pen-test report packaging (enterprise), customer KMS.
 
@@ -553,7 +553,7 @@ Stable codes for: `unauthorized`, `forbidden`, `not_found`, `validation_error`, 
 | Claim empty | Cheap long-poll or short poll with backoff guidance | Avoid thundering herd in docs |
 | Dashboard list | p50 ≤ 2 s | Indexed by project+time |
 | Sustained enqueue | Document fair-use RPS per project | Soft quotas |
-| Worker throughput | Horizontal via customer processes | Jobinn scales claim path |
+| Worker throughput | Horizontal via customer processes | JobOrc scales claim path |
 
 **Load testing as exit criterion:** Synthetic test of enqueue+claim loop at design-partner scale (define number in eng plan; product requires “no data loss under kill-9 worker”).
 
@@ -592,7 +592,7 @@ Stable codes for: `unauthorized`, `forbidden`, `not_found`, `validation_error`, 
 | Region | One (e.g. `us-east-1` or equivalent) | Ops simplicity |
 | Languages | TypeScript/Node SDK **MUST**; Python **SHOULD**; others WON’T | DX + market |
 | Worker hosting | Customer-hosted only | Security |
-| Persistence | Jobinn-managed | Product promise |
+| Persistence | JobOrc-managed | Product promise |
 | UI languages | English | Focus |
 | Mobile | No | Focus |
 | Compliance certs | None required to start private beta | Parallel track |

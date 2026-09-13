@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-jobs — Domain & Standard Error Definitions
+ * @joborc/domain-jobs — Domain & Standard Error Definitions
  * Strictly per /docs/04-backend/queue-service/README.md §21 and /docs/01-engineering/06-error-handling-standards.md
  */
 
@@ -15,7 +15,7 @@ export abstract class DomainError extends Error {
 }
 
 export class JobNotFoundError extends DomainError {
-  readonly code = 'JOBINN-NOT_FOUND-JOB';
+  readonly code = 'JOBORC-NOT_FOUND-JOB';
   readonly httpStatus = 404;
 
   constructor(jobId: string) {
@@ -24,7 +24,7 @@ export class JobNotFoundError extends DomainError {
 }
 
 export class QueueNotFoundError extends DomainError {
-  readonly code = 'JOBINN-NOT_FOUND-QUEUE';
+  readonly code = 'JOBORC-NOT_FOUND-QUEUE';
   readonly httpStatus = 404;
 
   constructor(queueNameOrId: string) {
@@ -33,7 +33,7 @@ export class QueueNotFoundError extends DomainError {
 }
 
 export class QueueAlreadyExistsError extends DomainError {
-  readonly code = 'JOBINN-CONFLICT-QUEUE_EXISTS';
+  readonly code = 'JOBORC-CONFLICT-QUEUE_EXISTS';
   readonly httpStatus = 409;
 
   constructor(queueName: string) {
@@ -42,7 +42,7 @@ export class QueueAlreadyExistsError extends DomainError {
 }
 
 export class IdempotencyConflictError extends DomainError {
-  readonly code = 'JOBINN-CONFLICT-IDEMPOTENCY';
+  readonly code = 'JOBORC-CONFLICT-IDEMPOTENCY';
   readonly httpStatus = 409;
 
   constructor(key: string) {
@@ -51,7 +51,7 @@ export class IdempotencyConflictError extends DomainError {
 }
 
 export class JobStateConflictError extends DomainError {
-  readonly code = 'JOBINN-CONFLICT-STATE';
+  readonly code = 'JOBORC-CONFLICT-STATE';
   readonly httpStatus = 409;
 
   constructor(message: string) {
@@ -60,7 +60,7 @@ export class JobStateConflictError extends DomainError {
 }
 
 export class ConcurrencyConflictError extends DomainError {
-  readonly code = 'JOBINN-CONFLICT-VERSION';
+  readonly code = 'JOBORC-CONFLICT-VERSION';
   readonly httpStatus = 409;
 
   constructor(message = 'Optimistic concurrency version conflict') {
@@ -69,7 +69,7 @@ export class ConcurrencyConflictError extends DomainError {
 }
 
 export class LeaseFenceConflictError extends DomainError {
-  readonly code = 'JOBINN-CONFLICT-LEASE_FENCE';
+  readonly code = 'JOBORC-CONFLICT-LEASE_FENCE';
   readonly httpStatus = 409;
 
   constructor(message = 'Lease fence token mismatch or lease expired') {
@@ -78,7 +78,7 @@ export class LeaseFenceConflictError extends DomainError {
 }
 
 export class PayloadTooLargeError extends DomainError {
-  readonly code = 'JOBINN-JOB-PAYLOAD_TOO_LARGE';
+  readonly code = 'JOBORC-JOB-PAYLOAD_TOO_LARGE';
   readonly httpStatus = 413;
 
   constructor(bytes: number, maxBytes: number) {
@@ -90,7 +90,7 @@ export class ValidationError extends DomainError {
   readonly code: string;
   readonly httpStatus = 400;
 
-  constructor(message: string, code = 'JOBINN-VALIDATION-PAYLOAD') {
+  constructor(message: string, code = 'JOBORC-VALIDATION-PAYLOAD') {
     super(message);
     this.code = code;
   }

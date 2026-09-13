@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-schedules-postgres — Postgres Schedule Repository
+ * @joborc/infra-schedules-postgres — Postgres Schedule Repository
  * Strictly per /docs/04-backend/scheduler/README.md §10, §11 and /docs/03-database/05-schedules-workflows-schema.md §10.2
  */
 
@@ -13,14 +13,14 @@ import {
   ScheduleListQuery,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 
 export interface SqlQueryExecutor {
   query(sql: string, params?: unknown[]): Promise<{ rows: unknown[]; rowCount?: number }>;
 }
 
 export class PgScheduleRepository implements ScheduleRepository {
-  constructor(private pool: SqlQueryExecutor) {}
+  constructor(private pool: SqlQueryExecutor) { }
 
   private getExecutor(uow?: UnitOfWork): SqlQueryExecutor {
     if (uow && 'getClient' in uow && typeof (uow as any).getClient === 'function') {

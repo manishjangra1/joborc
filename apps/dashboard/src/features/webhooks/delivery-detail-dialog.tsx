@@ -2,11 +2,11 @@
 
 import * as React from 'react';
 import { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
 import { formatRelativeTime } from '@/lib/format';
-import { formatWebhookEventShort, getWebhookEventById } from '@jobinn/contracts-notifications';
+import { formatWebhookEventShort, getWebhookEventById } from '@joborc/contracts-notifications';
 import type { WebhookDelivery, WebhookEndpoint } from './types';
 import {
   Activity,
@@ -53,30 +53,30 @@ export function DeliveryDetailDialog({
 
   const simulatedHeaders = {
     'Content-Type': 'application/json',
-    'User-Agent': 'Jobinn-Webhook-Delivery/1.0',
-    'Jobinn-Event-Id': delivery.eventId,
-    'Jobinn-Event-Type': delivery.eventType,
-    'Jobinn-Delivery-Id': delivery.id,
-    'Jobinn-Timestamp': Math.floor(new Date(delivery.createdAt).getTime() / 1000).toString(),
-    'Jobinn-Signature': 'v1=••••••••••••••••••••••••••••••••••••••••',
+    'User-Agent': 'JobOrc-Webhook-Delivery/1.0',
+    'JobOrc-Event-Id': delivery.eventId,
+    'JobOrc-Event-Type': delivery.eventType,
+    'JobOrc-Delivery-Id': delivery.id,
+    'JobOrc-Timestamp': Math.floor(new Date(delivery.createdAt).getTime() / 1000).toString(),
+    'JobOrc-Signature': 'v1=••••••••••••••••••••••••••••••••••••••••',
   };
 
   const payloadString = delivery.payload
     ? JSON.stringify(delivery.payload, null, 2)
     : JSON.stringify(
-        {
-          eventId: delivery.eventId,
-          eventType: delivery.eventType,
-          occurredAt: delivery.createdAt,
-          organizationId: delivery.organizationId,
-          data: {
-            info: 'Delivery payload captured at time of event dispatch',
-            attempt: delivery.attempt,
-          },
+      {
+        eventId: delivery.eventId,
+        eventType: delivery.eventType,
+        occurredAt: delivery.createdAt,
+        organizationId: delivery.organizationId,
+        data: {
+          info: 'Delivery payload captured at time of event dispatch',
+          attempt: delivery.attempt,
         },
-        null,
-        2
-      );
+      },
+      null,
+      2
+    );
 
   const handleCopyId = () => {
     void navigator.clipboard.writeText(delivery.id);

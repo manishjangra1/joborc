@@ -80,18 +80,18 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
     it('Sign up user, log in with password, check me query, and revoke session', async () => {
       const signupCmd = new SignupUserCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
       const signupRes = await signupCmd.execute({
-        email: 'developer@jobinn.io',
+        email: 'developer@joborc.io',
         password: 'secure-long-password-123',
         name: 'Lead Developer',
       });
 
       assert.ok(signupRes.user.id);
-      assert.equal(signupRes.user.email, 'developer@jobinn.io');
+      assert.equal(signupRes.user.email, 'developer@joborc.io');
 
       // Login
       const loginCmd = new LoginWithPasswordCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
       const loginRes = await loginCmd.execute({
-        email: 'developer@jobinn.io',
+        email: 'developer@joborc.io',
         password: 'secure-long-password-123',
       });
 
@@ -100,7 +100,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       // Me query
       const meQuery = new GetCurrentUserQuery(userRepo);
       const me = await meQuery.execute(signupRes.user.id);
-      assert.equal(me.email, 'developer@jobinn.io');
+      assert.equal(me.email, 'developer@joborc.io');
 
       // Password change
       const changePassCmd = new ChangePasswordCommand(userRepo, passwordHasher);
@@ -108,22 +108,22 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
 
       // Old password fails
       await assert.rejects(
-        () => loginCmd.execute({ email: 'developer@jobinn.io', password: 'secure-long-password-123' }),
+        () => loginCmd.execute({ email: 'developer@joborc.io', password: 'secure-long-password-123' }),
         /Invalid email or password/
       );
 
       // New password succeeds
-      const loginRes2 = await loginCmd.execute({ email: 'developer@jobinn.io', password: 'brand-new-password-456' });
+      const loginRes2 = await loginCmd.execute({ email: 'developer@joborc.io', password: 'brand-new-password-456' });
       assert.ok(loginRes2.sessionToken);
     });
 
     it('Magic link request, email delivery, and redemption yields valid session', async () => {
       const reqCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
-      await reqCmd.execute({ email: 'magic@jobinn.io' });
+      await reqCmd.execute({ email: 'magic@joborc.io' });
 
       assert.equal(emailSender.sentMagicLinks.length, 1);
       const sentLink = emailSender.sentMagicLinks[0];
-      assert.equal(sentLink.email, 'magic@jobinn.io');
+      assert.equal(sentLink.email, 'magic@joborc.io');
 
       const url = new URL(sentLink.magicLinkUrl);
       const token = url.searchParams.get('token');
@@ -158,9 +158,9 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
 
       // Verify outbox has events
       const messages = outbox.events;
-      assert.ok(messages.some((m) => m.type === 'jobinn.identity.organization.created.v1'));
-      assert.ok(!messages.some((m) => m.type === 'jobinn.identity.project.created.v1'));
-      assert.ok(messages.some((m) => m.type === 'jobinn.identity.membership.created.v1'));
+      assert.ok(messages.some((m) => m.type === 'joborc.identity.organization.created.v1'));
+      assert.ok(!messages.some((m) => m.type === 'joborc.identity.project.created.v1'));
+      assert.ok(messages.some((m) => m.type === 'joborc.identity.membership.created.v1'));
     });
 
     it('Enforces last-owner guard on member role change and member removal', async () => {
@@ -256,7 +256,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       assert.notEqual(rotated.plaintextKey, plaintextKey);
 
       // Old key is revoked -> verify fails closed
-      await assert.rejects(() => verifyService.authenticate(plaintextKey), /JOBINN-AUTH-INVALID-API-KEY|Invalid API key/);
+      await assert.rejects(() => verifyService.authenticate(plaintextKey), /JOBORC-AUTH-INVALID-API-KEY|Invalid API key/);
 
       // New key verifies successfully
       const newPrincipal = await verifyService.authenticate(rotated.plaintextKey);

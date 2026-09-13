@@ -117,7 +117,7 @@ export function SecretRevealBanner({
         {/* Quick Env hint */}
         <div className="flex items-center gap-2 text-[11px] text-fg-muted font-mono bg-surface-elevated/40 px-2.5 py-1.5 rounded border border-border/60">
           <span className="text-fg-secondary">.env:</span>
-          <span className="truncate">{`JOBINN_API_KEY="${showSecret ? secret : '••••••••'}"`}</span>
+          <span className="truncate">{`JOBORC_API_KEY="${showSecret ? secret : '••••••••'}"`}</span>
         </div>
       </div>
     </div>

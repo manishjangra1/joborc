@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-11` |
+| **Document ID** | `JOBORC-P2-11` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft for Principal Architect / Staff Backend / DX sign-off |
 | **Owner** | Principal Software Architect / Staff Backend (DX) |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document specifies the **Jobinn CLI boundary**: the CLI is a **thin client** over versioned public APIs (and `@jobinn/sdk` where useful), plus a **local development loop** (`jobs dev`). It must never open Postgres/Redis directly, never embed control-plane business logic, and must store auth tokens safely.
+This document specifies the **JobOrc CLI boundary**: the CLI is a **thin client** over versioned public APIs (and `@joborc/sdk` where useful), plus a **local development loop** (`jobs dev`). It must never open Postgres/Redis directly, never embed control-plane business logic, and must store auth tokens safely.
 
 Phase 8 owns per-command syntax/flags/exit codes. This Phase 2 doc freezes **architecture**, **command surface map**, **auth storage**, and **offline/mock mode**.
 
@@ -83,11 +83,11 @@ Binary naming, package layout, command surface map (high-level), auth token stor
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| `jobinn` | Clear brand | Longer | Acceptable alias |
+| `joborc` | Clear brand | Longer | Acceptable alias |
 | **`jobs`** | Matches PC-01 noun | Potential PATH collisions | **Select primary** |
 | `jn` | Short | Cryptic | Reject primary |
 
-**Selected:** primary binary `jobs`; package `@jobinn/cli`; optional alias `jobinn`.
+**Selected:** primary binary `jobs`; package `@joborc/cli`; optional alias `joborc`.
 
 ### 5.2 Decision: Thin client (ADR-CLI-002)
 
@@ -100,7 +100,7 @@ Binary naming, package layout, command surface map (high-level), auth token stor
 ```mermaid
 flowchart LR
   User --> CLI[apps/cli]
-  CLI --> SDK[@jobinn/sdk]
+  CLI --> SDK[@joborc/sdk]
   CLI --> HTTP[OpenAPI HTTP]
   SDK --> HTTP
   HTTP --> API[apps/api /v1]
@@ -113,10 +113,10 @@ flowchart LR
 Order (highest wins):
 
 1. CLI flags (`--project`, `--api-key`)  
-2. Env (`JOBINN_API_KEY`, `JOBINN_PROJECT_ID`, `JOBINN_BASE_URL`)  
-3. Project local `./.jobinn/config.json`  
-4. User global `~/.config/jobinn/config.json`  
-5. Defaults (`https://api.jobinn.dev`)  
+2. Env (`JOBORC_API_KEY`, `JOBORC_PROJECT_ID`, `JOBORC_BASE_URL`)  
+3. Project local `./.joborc/config.json`  
+4. User global `~/.config/joborc/config.json`  
+5. Defaults (`https://api.joborc.dev`)  
 
 Auth tokens **not** stored in plaintext project config committed to git — use global credentials store + `.gitignore` templates.
 
@@ -124,7 +124,7 @@ Auth tokens **not** stored in plaintext project config committed to git — use 
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| Plaintext `~/.jobinn/credentials` | Simple | Theft risk | Reject default |
+| Plaintext `~/.joborc/credentials` | Simple | Theft risk | Reject default |
 | **OS keychain (keytar/libsecret)** | Strong | Native deps | **Select preferred** |
 | Encrypted file + chmod 600 fallback | Portable | Weaker | **Select fallback** |
 | Browser-only device flow storing refresh | UX | Complexity | Growth |
@@ -145,7 +145,7 @@ sequenceDiagram
   participant Dev as Developer
   participant CLI as jobs dev
   participant SDK as WorkerManager
-  participant API as Jobinn Cloud
+  participant API as JobOrc Cloud
   participant App as Local handlers
 
   Dev->>CLI: jobs dev
@@ -169,7 +169,7 @@ Modes:
 
 `jobs dev` may also:
 
-- Load `jobinn.config.ts` for handler map.  
+- Load `joborc.config.ts` for handler map.  
 - Tunnel webhook for HTTP delivery testing (Growth).  
 - Stream logs to terminal.
 
@@ -220,7 +220,7 @@ apps/cli/
 └── tests/
 ```
 
-Depends on `@jobinn/sdk` + OpenAPI types. **No** `infra-*`.
+Depends on `@joborc/sdk` + OpenAPI types. **No** `infra-*`.
 
 ---
 
@@ -281,7 +281,7 @@ sequenceDiagram
   participant CI
   participant CLI
   participant API
-  CI->>CLI: JOBINN_API_KEY=... jobs jobs list --json
+  CI->>CLI: JOBORC_API_KEY=... jobs jobs list --json
   CLI->>API: GET /v1/jobs
   API-->>CLI: JSON
   CLI-->>CI: exit 0 stdout
@@ -362,7 +362,7 @@ Exact flags → Phase 8.
 | Store | Location | Contents |
 |-------|----------|----------|
 | Credentials | OS keychain / secure file | tokens, api keys |
-| Config | `~/.config/jobinn`, `.jobinn/` | baseUrl, default project |
+| Config | `~/.config/joborc`, `.joborc/` | baseUrl, default project |
 | Mock state | process memory | ephemeral jobs |
 
 **No** product Postgres access.
@@ -381,7 +381,7 @@ export interface CredentialsStore {
 
 export interface CliContext {
   config: ResolvedConfig;
-  client: JobinnClient; // from @jobinn/sdk
+  client: JobOrcClient; // from @joborc/sdk
   output: Printer;
   offline: boolean;
 }
@@ -419,7 +419,7 @@ May print SSE-tail for `jobs logs --follow` by consuming event APIs (P2-09 SSE).
 | Topic | Control |
 |-------|---------|
 | Tokens | Keychain preferred; never log |
-| Project config | Gitignore `.jobinn/credentials*` |
+| Project config | Gitignore `.joborc/credentials*` |
 | `--api-key` flag | Warn; prefer env in CI |
 | Mock mode | Banner “not production durable” |
 | Supply chain | Signed npm package |

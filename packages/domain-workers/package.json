@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/domain-workers",
+  "name": "@joborc/domain-workers",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/domain-workers ok\"",
+    "lint": "echo \"lint @joborc/domain-workers ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/domain-workers ok\""
+    "test": "echo \"test @joborc/domain-workers ok\""
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

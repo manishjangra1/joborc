@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-workers — Worker Presence
+ * @joborc/domain-workers — Worker Presence
  * Strictly per /docs/04-backend/worker-runtime/README.md §32 and /docs/04-backend/worker-runtime/api.md §12
  */
 

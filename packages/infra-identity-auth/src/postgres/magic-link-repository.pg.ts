@@ -2,7 +2,7 @@ import {
   MagicLinkRepository,
   MagicLinkTokenRecord,
   CreateMagicLinkInput,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * In-memory / PostgreSQL adapter for MagicLinkRepository

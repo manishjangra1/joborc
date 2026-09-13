@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-BILLING-EVENTS` |
+| **Document ID** | `JOBORC-P4-BILLING-EVENTS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -12,7 +12,7 @@
 
 ## 1. Purpose
 
-Defines **integration/domain events** emitted by Billing via transactional outbox. Consumers: Notifications, Metrics (product usage signals), dashboard SSE/BFF, future SIEM. Naming follows `jobinn.billing.<entity>.<event>.vN`.
+Defines **integration/domain events** emitted by Billing via transactional outbox. Consumers: Notifications, Metrics (product usage signals), dashboard SSE/BFF, future SIEM. Naming follows `joborc.billing.<entity>.<event>.vN`.
 
 ---
 
@@ -61,7 +61,7 @@ sequenceDiagram
   UC->>PG: INSERT outbox_messages
   UC->>PG: COMMIT
   REL->>PG: claim outbox
-  REL->>N: jobinn.billing.subscription.changed.v1
+  REL->>N: joborc.billing.subscription.changed.v1
   REL->>M: optional usage mirror hooks
 ```
 
@@ -71,22 +71,22 @@ sequenceDiagram
 
 | event_type | Trigger | Key payload fields | Consumers |
 |------------|---------|----------------------|-----------|
-| `jobinn.billing.subscription.changed.v1` | Plan/status/interval change | `organization_id`, `from_plan_id`, `to_plan_id`, `plan_version`, `actor_id` | Notifications, cache bust peers, audit mirrors |
-| `jobinn.billing.spend_limit.updated.v1` | Spend limit upsert | `amount_cents`, `mode` | Notifications, dashboard |
-| `jobinn.billing.spend_limit.approaching.v1` | Watermark (e.g. 80%) | `percent`, `amount_cents`, `spent_cents` | Notifications |
-| `jobinn.billing.spend_limit.hit.v1` | Cap reached | `mode`, `spent_cents` | Notifications; enqueue authorize reads SoR |
-| `jobinn.billing.usage.threshold.v1` | Included usage watermark | `dimension`, `used`, `included`, `percent` | Notifications |
-| `jobinn.billing.invoice.finalized.v1` | Invoice stub/live finalized | `invoice_id`, `period_start`, `period_end`, `total_cents` | Notifications, dashboard |
-| `jobinn.billing.invoice.paid.v1` | Paid (Stripe sync) | `invoice_id`, `stripe_invoice_id` | Dashboard |
-| `jobinn.billing.stripe.customer_linked.v1` | Customer id linked | `stripe_customer_id` | Audit/ops |
-| `jobinn.billing.entitlements.invalidated.v1` | Explicit cache bust signal | `organization_id`, `reason` | Other API replicas |
+| `joborc.billing.subscription.changed.v1` | Plan/status/interval change | `organization_id`, `from_plan_id`, `to_plan_id`, `plan_version`, `actor_id` | Notifications, cache bust peers, audit mirrors |
+| `joborc.billing.spend_limit.updated.v1` | Spend limit upsert | `amount_cents`, `mode` | Notifications, dashboard |
+| `joborc.billing.spend_limit.approaching.v1` | Watermark (e.g. 80%) | `percent`, `amount_cents`, `spent_cents` | Notifications |
+| `joborc.billing.spend_limit.hit.v1` | Cap reached | `mode`, `spent_cents` | Notifications; enqueue authorize reads SoR |
+| `joborc.billing.usage.threshold.v1` | Included usage watermark | `dimension`, `used`, `included`, `percent` | Notifications |
+| `joborc.billing.invoice.finalized.v1` | Invoice stub/live finalized | `invoice_id`, `period_start`, `period_end`, `total_cents` | Notifications, dashboard |
+| `joborc.billing.invoice.paid.v1` | Paid (Stripe sync) | `invoice_id`, `stripe_invoice_id` | Dashboard |
+| `joborc.billing.stripe.customer_linked.v1` | Customer id linked | `stripe_customer_id` | Audit/ops |
+| `joborc.billing.entitlements.invalidated.v1` | Explicit cache bust signal | `organization_id`, `reason` | Other API replicas |
 
 ### Envelope (normative sketch)
 
 ```json
 {
   "event_id": "evt_…",
-  "event_type": "jobinn.billing.subscription.changed.v1",
+  "event_type": "joborc.billing.subscription.changed.v1",
   "occurred_at": "2026-09-09T10:00:00.000Z",
   "organization_id": "org_…",
   "request_id": "req_…",
@@ -124,7 +124,7 @@ Dedupe table keyed by Stripe `event.id` (P3-07 BU-NFR-04).
 
 ## 9. Review Checklist
 
-- [x] All event types use `jobinn.billing.*.vN`
+- [x] All event types use `joborc.billing.*.vN`
 - [x] Outbox same-TX called out for each mutating command
 - [x] Notifications owns delivery of customer-facing alerts
 - [x] No PAN / webhook secrets in payloads
@@ -134,4 +134,4 @@ Dedupe table keyed by Stripe `event.id` (P3-07 BU-NFR-04).
 
 ---
 
-**End of JOBINN-P4-BILLING-EVENTS**
+**End of JOBORC-P4-BILLING-EVENTS**

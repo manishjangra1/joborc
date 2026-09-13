@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-05` |
+| **Document ID** | `JOBORC-P11-05` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Compliance Architect (+ Legal liaison) |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) §4.5 Compliance roadmap; messaging rule; E4/E7 DoD |
-| **Depends on** | [`00-index.md`](./00-index.md); [`06-enterprise-sla-support.md`](./06-enterprise-sla-support.md) packet; [`JOBINN-P1-10`](../01-engineering/10-security-standards.md); [`JOBINN-P9-12`](../08-devops/12-security-ops-compliance.md); [`JOBINN-P10-09`](../09-testing/09-security-testing.md); identity/audit enterprise docs |
+| **Depends on** | [`00-index.md`](./00-index.md); [`06-enterprise-sla-support.md`](./06-enterprise-sla-support.md) packet; [`JOBORC-P1-10`](../01-engineering/10-security-standards.md); [`JOBORC-P9-12`](../08-devops/12-security-ops-compliance.md); [`JOBORC-P10-09`](../09-testing/09-security-testing.md); identity/audit enterprise docs |
 | **Blocks** | Enterprise GA marketing claims; BAA offering; website compliance copy |
 | **Critical rule** | **No false claims** — never claim “HIPAA compliant” / “SOC 2 certified” without evidence + Legal sign-off (P0 §4.5) |
 
@@ -20,7 +20,7 @@
 
 Translate P0 compliance commitments into an **engineering-operable program**: SOC 2 Type I → Type II path, **GDPR** alignment (DPA, subprocessors, DSAR, EU residency roadmap), and **HIPAA roadmap only** until BAA + controls + architecture review complete.
 
-This document defines control owners, evidence artifacts, phased gates, honest status labels for GTM, and interfaces between product features (SSO, RBAC, audit, residency) and compliance narratives. It explicitly **does not** assert that Jobinn is currently SOC 2 Type II attested or HIPAA eligible.
+This document defines control owners, evidence artifacts, phased gates, honest status labels for GTM, and interfaces between product features (SSO, RBAC, audit, residency) and compliance narratives. It explicitly **does not** assert that JobOrc is currently SOC 2 Type II attested or HIPAA eligible.
 
 ---
 
@@ -89,7 +89,7 @@ This document defines control owners, evidence artifacts, phased gates, honest s
 | CMP-R01 | Maintain compliance status register with owners and dates | P0 | P0 §4.5 |
 | CMP-R02 | Publish DPA + subprocessors list for Enterprise | P0 | P0 §3.5 / §4.5 |
 | CMP-R03 | DSAR runbook: access/delete/export paths for control-plane PII | P0 | GDPR |
-| CMP-R04 | Map Jobinn controls to SOC 2 TSC categories | P0 | Program |
+| CMP-R04 | Map JobOrc controls to SOC 2 TSC categories | P0 | Program |
 | CMP-R05 | Security packet artifacts feed questionnaire (link `06`) | P0 | P0 §4.10 |
 | CMP-R06 | Pen test annual minimum for Enterprise GA | P0 | P0 §8 |
 | CMP-R07 | Vulnerability patch SLO (e.g. critical 7 days) | P0 | P0 §8; P1-10 |
@@ -165,7 +165,7 @@ flowchart TB
 
 ### 5.2 Trust Services Criteria mapping (illustrative)
 
-| TSC theme | Jobinn control examples | Evidence |
+| TSC theme | JobOrc control examples | Evidence |
 |-----------|-------------------------|----------|
 | Security | SSO, RBAC, key hashing, tenancy tests | P11-01…04; P10-09 CI |
 | Availability | SLA, multi-AZ roadmap, DR | `06`; P9 DR docs |
@@ -348,10 +348,10 @@ Trust Center may be static site fed by approved register — prefer no auto-publ
 
 | event_type | When |
 |------------|------|
-| `jobinn.compliance.dsar.opened.v1` | DSAR accepted |
-| `jobinn.compliance.dsar.closed.v1` | Completed |
-| `jobinn.compliance.subprocessors.updated.v1` | List change — notify |
-| `jobinn.compliance.claim.rejected.v1` | Internal audit trail |
+| `joborc.compliance.dsar.opened.v1` | DSAR accepted |
+| `joborc.compliance.dsar.closed.v1` | Completed |
+| `joborc.compliance.subprocessors.updated.v1` | List change — notify |
+| `joborc.compliance.claim.rejected.v1` | Internal audit trail |
 
 Security-relevant DSAR actions also append `audit_logs`.
 
@@ -556,7 +556,7 @@ Selling E6 before E1 still forbidden for GTM motion (P0); compliance storytellin
 When subprocessors change:
 
 1. Security updates register.
-2. Emit `jobinn.compliance.subprocessors.updated.v1`.
+2. Emit `joborc.compliance.subprocessors.updated.v1`.
 3. CSM/email notify Enterprise customers per DPA.
 4. Packet section 9 regenerates.
 5. ClaimsGate ensures trust page matches register version.

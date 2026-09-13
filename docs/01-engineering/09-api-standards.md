@@ -1,8 +1,8 @@
-# Jobinn API Standards
+# JobOrc API Standards
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-09` |
+| **Document ID** | `JOBORC-P1-09` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft for Staff Eng + Platform + DX sign-off |
 | **Owner** | Staff Backend / Platform Engineer |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document freezes **Jobinn public and internal HTTP API standards**: versioning, resource naming, pagination, filtering, sorting, idempotency, rate-limit headers, error envelopes, authentication schemes, request IDs, deprecation, OpenAPI governance, and high-level webhook signature rules.
+This document freezes **JobOrc public and internal HTTP API standards**: versioning, resource naming, pagination, filtering, sorting, idempotency, rate-limit headers, error envelopes, authentication schemes, request IDs, deprecation, OpenAPI governance, and high-level webhook signature rules.
 
 The north-star developer experience remains:
 
@@ -81,7 +81,7 @@ The TypeScript/Node SDK is a thin, delightful client over these **versioned APIs
 | FR-API-02 | Resources use plural nouns and consistent path patterns | P0 |
 | FR-API-03 | List endpoints support cursor pagination by default | P0 |
 | FR-API-04 | Mutations that create jobs accept `Idempotency-Key` | P0 |
-| FR-API-05 | Errors use Problem+JSON + `JOBINN-*` codes | P0 |
+| FR-API-05 | Errors use Problem+JSON + `JOBORC-*` codes | P0 |
 | FR-API-06 | Auth supports API keys and Bearer session/JWT as specified | P0 |
 | FR-API-07 | Every response includes `X-Request-Id` (echo or generate) | P0 |
 | FR-API-08 | Rate-limited responses include standard rate limit headers | P0 |
@@ -313,7 +313,7 @@ Cursors are tenant-scoped, signed or HMAC’d payloads (implementation Phase 4) 
 | Methods | Required-recommended on `POST` create job; supported on other creates |
 | Retention | Configurable (e.g. 24h–72h MVP) |
 | Response | Replay original status + body for same fingerprint |
-| Conflict | 409 `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Conflict | 409 `JOBORC-CONFLICT-IDEMPOTENCY` |
 | Concurrent | Second in-flight request waits or returns 409 conflict-in-progress — pick in Phase 4; document |
 
 SDK should auto-generate keys for `jobs.enqueue` retries when user does not supply one (DX), while still sending deterministic keys for explicit user keys.
@@ -341,7 +341,7 @@ Success envelopes: raw resource JSON or `{data}` collection — **Decision: coll
 
 | Scheme | Use |
 |--------|-----|
-| API key | Server-to-server; `Authorization: Bearer jk_live_...` or `Jobinn-Key` header (pick one in OpenAPI — **prefer single Bearer** to simplify SDK) |
+| API key | Server-to-server; `Authorization: Bearer jk_live_...` or `JobOrc-Key` header (pick one in OpenAPI — **prefer single Bearer** to simplify SDK) |
 | Bearer session/JWT | Dashboard users; short-lived |
 | Future mTLS | Enterprise private connectivity |
 
@@ -425,8 +425,8 @@ Exact worker host split is Phase 2; standards still apply.
 
 ### 12.5 Future gRPC notes
 
-- Package `jobinn.v1`; same resource nouns.
-- Map `JOBINN-*` into `google.rpc.ErrorInfo` reason.
+- Package `joborc.v1`; same resource nouns.
+- Map `JOBORC-*` into `google.rpc.ErrorInfo` reason.
 - Pagination via `page_token` ≡ cursor.
 - Not required for MVP public DX.
 
@@ -436,11 +436,11 @@ Outbound webhooks (job events):
 
 | Element | Rule |
 |---------|------|
-| Headers | `Jobinn-Signature`, `Jobinn-Timestamp`, `Jobinn-Event-Id`, `Jobinn-Webhook-Id` |
+| Headers | `JobOrc-Signature`, `JobOrc-Timestamp`, `JobOrc-Event-Id`, `JobOrc-Webhook-Id` |
 | Scheme | HMAC-SHA256 over `timestamp.payload` (Stripe-like) |
 | Tolerance | Reject if timestamp outside skew window (e.g. 5 minutes) |
 | Version | `v1=<hex>` signature version prefix |
-| Retries | Platform retries with backoff; consumers must be **idempotent** on `Jobinn-Event-Id` |
+| Retries | Platform retries with backoff; consumers must be **idempotent** on `JobOrc-Event-Id` |
 | Secrets | Per-endpoint secret; never logged |
 | SSRF | Customer URLs validated on register (security standards) |
 
@@ -608,7 +608,7 @@ Idempotency is central to trustworthy `await jobs.enqueue(...)` under at-least-o
 |-----------------|-----------------|---------|
 | First POST + key K + body B | Insert job; store fingerprint(B) | 201 + job |
 | Retry POST + key K + body B | Return stored job | 200 + same job |
-| POST + key K + body B′ ≠ B | Conflict | 409 `JOBINN-CONFLICT-IDEMPOTENCY` |
+| POST + key K + body B′ ≠ B | Conflict | 409 `JOBORC-CONFLICT-IDEMPOTENCY` |
 | POST without key | Always new job | 201 (duplicates possible) |
 | Concurrent POST same K | Serialize or conflict-in-progress | Documented single winner |
 
@@ -619,7 +619,7 @@ Idempotency is central to trustworthy `await jobs.enqueue(...)` under at-least-o
 3. Do not rotate idempotency keys on transport retry.
 4. Map 409 idempotency conflicts to a typed SDK error — do not enqueue a second job silently.
 
-Workers completing jobs use lease tokens as compare-and-swap credentials; completing twice is a conflict, not a duplicate side effect inside Jobinn control plane. Customer handler side effects remain customer-idempotent.
+Workers completing jobs use lease tokens as compare-and-swap credentials; completing twice is a conflict, not a duplicate side effect inside JobOrc control plane. Customer handler side effects remain customer-idempotent.
 
 ---
 
@@ -649,9 +649,9 @@ Unknown query params → 400 validation (fail-closed), not silently ignored — 
 | Organization | aggregate | Enterprise fairness |
 | IP (edge) | coarse | Abuse pre-auth |
 
-When multiple scopes apply, return headers for the **most restrictive** scope that constrained the request, and include an optional `X-RateLimit-Scope: project|key|org` (Jobinn extension) so SDKs can display accurate UX.
+When multiple scopes apply, return headers for the **most restrictive** scope that constrained the request, and include an optional `X-RateLimit-Scope: project|key|org` (JobOrc extension) so SDKs can display accurate UX.
 
-429 bodies use Problem+JSON with `JOBINN-RATE_LIMIT-*` and `retryable: true` for clients.
+429 bodies use Problem+JSON with `JOBORC-RATE_LIMIT-*` and `retryable: true` for clients.
 
 ---
 
@@ -665,7 +665,7 @@ When multiple scopes apply, return headers for the **most restrictive** scope th
 | `await jobs.retry(id)` | `POST .../jobs/{job_id}/retry` |
 | Worker runtime claim loop | Worker API host routes under `/v1/worker/...` |
 
-SDK must propagate `X-Request-Id`, `traceparent`, and idempotency keys; must surface `JOBINN-*` codes; must not implement business rules beyond client validation and retries (**thin client** mirroring thin controllers).
+SDK must propagate `X-Request-Id`, `traceparent`, and idempotency keys; must surface `JOBORC-*` codes; must not implement business rules beyond client validation and retries (**thin client** mirroring thin controllers).
 
 ---
 
@@ -698,4 +698,4 @@ Deprecation headers and changelog entries are mandatory for removals. **Versione
 
 Logs and traces share ids per logging standards; metrics use `code`/`status` not free text.
 
-**End of JOBINN-P1-09**
+**End of JOBORC-P1-09**

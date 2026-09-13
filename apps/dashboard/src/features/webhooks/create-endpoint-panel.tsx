@@ -105,7 +105,7 @@ export function CreateEndpointPanel({
               setUrl(e.target.value);
               if (validationError) setValidationError(null);
             }}
-            placeholder="https://api.yourdomain.com/webhooks/jobinn"
+            placeholder="https://api.yourdomain.com/webhooks/joborc"
             disabled={isPending}
             className="font-mono text-xs"
             autoFocus
@@ -135,7 +135,7 @@ export function CreateEndpointPanel({
             Event Subscriptions <span className="text-danger">*</span>
           </label>
           <p className="text-[11px] text-fg-muted">
-            Select authoritative Jobinn integration events to deliver to this endpoint.
+            Select authoritative JobOrc integration events to deliver to this endpoint.
           </p>
           <EventMultiSelect
             selectedEvents={eventFilters}

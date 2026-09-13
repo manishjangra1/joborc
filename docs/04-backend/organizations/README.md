@@ -1,13 +1,13 @@
-# Organizations Service — Jobinn Control Plane
+# Organizations Service — JobOrc Control Plane
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-ORGS` |
+| **Document ID** | `JOBORC-P4-ORGS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Spec complete — awaiting Staff Backend + Security review |
 | **Owner** | Staff Backend Engineer (Identity / Tenancy) |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBINN-P2-02`), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`JOBINN-P3-03`), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**, ADR-TA-001/002), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (RBAC skeleton), [`../auth/README.md`](../auth/README.md) |
+| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBORC-P2-02`), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`JOBORC-P3-03`), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**, ADR-TA-001/002), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (RBAC skeleton), [`../auth/README.md`](../auth/README.md) |
 | **Blocks** | API keys project scope; dashboard org switcher; billing customer binding; data-plane project seed events |
 | **Companions** | [`api.md`](./api.md) · [`events.md`](./events.md) · [`repositories.md`](./repositories.md) · [`tests.md`](./tests.md) |
 | **Quality bar** | GitHub org membership · Vercel project model · Stripe customer boundary |
@@ -20,7 +20,7 @@
 
 The Organizations service is the control-plane **tenancy and collaboration** bounded context: organizations (billing/membership roots), projects (API key and job namespaces), memberships (RBAC role bindings), and invitations (pending joins).
 
-It answers **which tenant hierarchy a human may administer** and enforces **PC-07** isolation predicates for all control mutations that create or alter tenant-owned resources. Data-plane job tables are never written here; project creation emits integration events so the data plane can seed default queues (`JOBINN-P2-02`, `JOBINN-P2-03`).
+It answers **which tenant hierarchy a human may administer** and enforces **PC-07** isolation predicates for all control mutations that create or alter tenant-owned resources. Data-plane job tables are never written here; project creation emits integration events so the data plane can seed default queues (`JOBORC-P2-02`, `JOBORC-P2-03`).
 
 Together with Auth (who) and API Keys (machine credentials), Organizations completes the MVP control triangle that makes `await jobs.enqueue(...)` safely scoped to a project under an org.
 
@@ -155,7 +155,7 @@ API key revoke on project/org delete: call `RevokeAllKeysForProject` port (api-k
 
 ### 5.6 RBAC mapping (MVP)
 
-From `JOBINN-P1-10` role bundles compressed to P3 roles:
+From `JOBORC-P1-10` role bundles compressed to P3 roles:
 
 | Role | Permissions (MVP bundle) |
 |------|--------------------------|
@@ -169,7 +169,7 @@ From `JOBINN-P1-10` role bundles compressed to P3 roles:
 | Owner-only keys | Safer; slower teams |
 | Owner + member `keys:manage` | **Select MVP** for PLG; audit all creates |
 
-Deny-by-default: missing permission → `403 JOBINN-AUTH-FORBIDDEN`.
+Deny-by-default: missing permission → `403 JOBORC-AUTH-FORBIDDEN`.
 
 ---
 
@@ -352,7 +352,7 @@ sequenceDiagram
   Attacker->>API: GET /v1/projects/{victim_project}
   API->>Authz: require membership on project's org
   Authz-->>API: deny
-  API-->>Attacker: 404 JOBINN-ORG-NOT-FOUND
+  API-->>Attacker: 404 JOBORC-ORG-NOT-FOUND
 ```
 
 **Decision — 404 vs 403 for cross-tenant**
@@ -394,7 +394,7 @@ flowchart LR
 
 ## 11. Database (cite Phase 3)
 
-Normative tables in **`JOBINN-P3-03`**:
+Normative tables in **`JOBORC-P3-03`**:
 
 | Table | Usage |
 |-------|-------|
@@ -465,13 +465,13 @@ Error codes:
 
 | Code | HTTP | When |
 |------|------|------|
-| `JOBINN-ORG-NOT-FOUND` | 404 | Missing or cross-tenant hide |
-| `JOBINN-ORG-SLUG-TAKEN` | 409 | Slug conflict |
-| `JOBINN-ORG-LAST-OWNER` | 409 | Would remove last owner |
-| `JOBINN-ORG-INVITE-INVALID` | 400/401 | Bad invite |
-| `JOBINN-ORG-INVITE-EMAIL-MISMATCH` | 403 | Session email ≠ invite |
-| `JOBINN-AUTH-FORBIDDEN` | 403 | RBAC deny |
-| `JOBINN-AUTH-UNAUTHORIZED` | 401 | No session |
+| `JOBORC-ORG-NOT-FOUND` | 404 | Missing or cross-tenant hide |
+| `JOBORC-ORG-SLUG-TAKEN` | 409 | Slug conflict |
+| `JOBORC-ORG-LAST-OWNER` | 409 | Would remove last owner |
+| `JOBORC-ORG-INVITE-INVALID` | 400/401 | Bad invite |
+| `JOBORC-ORG-INVITE-EMAIL-MISMATCH` | 403 | Session email ≠ invite |
+| `JOBORC-AUTH-FORBIDDEN` | 403 | RBAC deny |
+| `JOBORC-AUTH-UNAUTHORIZED` | 401 | No session |
 
 ---
 
@@ -508,14 +508,14 @@ See [`events.md`](./events.md). Core:
 
 | Event | Consumers |
 |-------|-----------|
-| `jobinn.identity.organization.created.v1` | Billing ensure customer |
-| `jobinn.identity.organization.deleted.v1` | Billing pause; audit |
-| `jobinn.identity.project.created.v1` | Data plane default queue seed |
-| `jobinn.identity.project.deleted.v1` | Data plane drain/hide |
-| `jobinn.identity.membership.added.v1` | Audit |
-| `jobinn.identity.membership.removed.v1` | Audit; session org switcher |
-| `jobinn.identity.membership.role_changed.v1` | Audit |
-| `jobinn.identity.invitation.created.v1` | Audit (no token) |
+| `joborc.identity.organization.created.v1` | Billing ensure customer |
+| `joborc.identity.organization.deleted.v1` | Billing pause; audit |
+| `joborc.identity.project.created.v1` | Data plane default queue seed |
+| `joborc.identity.project.deleted.v1` | Data plane drain/hide |
+| `joborc.identity.membership.added.v1` | Audit |
+| `joborc.identity.membership.removed.v1` | Audit; session org switcher |
+| `joborc.identity.membership.role_changed.v1` | Audit |
+| `joborc.identity.invitation.created.v1` | Audit (no token) |
 
 ---
 
@@ -638,14 +638,14 @@ Auth signup bootstrap (AUTH ADR-003) calls `CreateOrganization` internally. Expl
 
 ---
 
-**End of JOBINN-P4-ORGS**
+**End of JOBORC-P4-ORGS**
 
 
 ---
 
 ## 24. Deep Dive — Slug lifecycle and reuse
 
-Partial unique indexes allow a soft-deleted org or project to free its slug for a new active row (`JOBINN-P3-03`). Product risk: phishing via slug reuse on public URLs.
+Partial unique indexes allow a soft-deleted org or project to free its slug for a new active row (`JOBORC-P3-03`). Product risk: phishing via slug reuse on public URLs.
 
 **Decision — Slug reuse after soft-delete**
 
@@ -661,7 +661,7 @@ MVP: free among active only (P3). Dashboard should not promise permanent public 
 
 ## 25. Deep Dive — Invitation rate limits and spam
 
-`members:manage` users can spam invites. Apply per-org and per-actor limits; identical email pending invite returns the existing invitation metadata (`200`/`409` — **Select 409 JOBINN-ORG-INVITE-PENDING**) rather than sending duplicate emails silently.
+`members:manage` users can spam invites. Apply per-org and per-actor limits; identical email pending invite returns the existing invitation metadata (`200`/`409` — **Select 409 JOBORC-ORG-INVITE-PENDING**) rather than sending duplicate emails silently.
 
 Accept path must be idempotent if network retries: second accept with same token after success → `409` already member or `401` invalid token. Prefer detecting active membership and returning `200` with membership if email matches (**Select idempotent 200** for accept when already member).
 
@@ -710,11 +710,11 @@ Transfer ownership is the supported UX for handoff: single command locks, promot
 
 | Concern | Doc |
 |---------|-----|
-| Hierarchy ADR | `JOBINN-P2-02` §5.3 |
-| DDL | `JOBINN-P3-03` |
-| Tenancy enforcement | `JOBINN-P3-01` ADR-TA-002 |
+| Hierarchy ADR | `JOBORC-P2-02` §5.3 |
+| DDL | `JOBORC-P3-03` |
+| Tenancy enforcement | `JOBORC-P3-01` ADR-TA-002 |
 | PC-07 | Phase 0 / P3-00 |
-| Permissions | `JOBINN-P1-10` |
+| Permissions | `JOBORC-P1-10` |
 | Auth signup bootstrap | `../auth/` |
 | Key revoke on delete | `../api-keys/` |
 
@@ -731,7 +731,7 @@ Transfer ownership is the supported UX for handoff: single command locks, promot
 5. Bob’s CI uses key for `jobs.enqueue`; Alice’s dashboard lists jobs via session.
 6. Alice transfers ownership to Bob before leaving; last-owner guard prevents accidental lockout.
 
-Failure injection: if Bob accepts with different email account, `JOBINN-ORG-INVITE-EMAIL-MISMATCH` — he must use the invited email identity (Auth account linking deferred).
+Failure injection: if Bob accepts with different email account, `JOBORC-ORG-INVITE-EMAIL-MISMATCH` — he must use the invited email identity (Auth account linking deferred).
 
 ---
 
@@ -773,14 +773,14 @@ Traces: span names `orgs.create`, `orgs.invite.accept`, `orgs.project.delete`.
 
 ## 35. Comparison to GitHub / Vercel mental models
 
-| Concept | GitHub | Vercel | Jobinn |
+| Concept | GitHub | Vercel | JobOrc |
 |---------|--------|--------|--------|
 | Tenant root | Org | Team | Organization |
 | Namespace | Repo | Project | Project |
 | Join | Invite | Invite | Invite hashed |
 | Roles | Rich | Owner/member-ish | owner/member MVP |
 
-Jobinn deliberately stays closer to Vercel project + Stripe customer boundary than to GitHub’s repo-centric ACL for MVP.
+JobOrc deliberately stays closer to Vercel project + Stripe customer boundary than to GitHub’s repo-centric ACL for MVP.
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Semantic Color Tokens (Ash & Lime)
+ * @joborc/tokens — Semantic Color Tokens (Ash & Lime)
  *
  * Exact semantic key parity across Light, Dark, and High-Contrast modes.
  */

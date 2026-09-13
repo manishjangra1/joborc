@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-03` |
+| **Document ID** | `JOBORC-P7-03` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`02-interfaces.md`](./02-interfaces.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) |
+| **Depends on** | [`02-interfaces.md`](./02-interfaces.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`scheduler/api.md`](../04-backend/scheduler/api.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) |
 | **Blocks** | [`08-examples.md`](./08-examples.md), Phase 12 SDK method implementations |
 | **Rule** | **Documentation only.** Method catalog + option bags — not publishable source. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document is the **normative method catalog** for Jobinn SDKs: every public method, its option bag, return type, HTTP binding, errors, and language notes. It turns language-agnostic ports ([`02-interfaces.md`](./02-interfaces.md)) into a checklist implementers can tick.
+This document is the **normative method catalog** for JobOrc SDKs: every public method, its option bag, return type, HTTP binding, errors, and language notes. It turns language-agnostic ports ([`02-interfaces.md`](./02-interfaces.md)) into a checklist implementers can tick.
 
 North-star:
 
@@ -97,15 +97,15 @@ Factory:
 
 ```ts
 // DOCUMENTATION ONLY
-import { createJobinn } from "@jobinn/sdk";
+import { createJobOrc } from "@joborc/sdk";
 
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  baseUrl: "https://api.jobinn.dev",
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  baseUrl: "https://api.joborc.dev",
   projectId: "…",
 });
 
-const { jobs, queues, schedules, workers } = jobinn;
+const { jobs, queues, schedules, workers } = joborc;
 ```
 
 ---
@@ -118,7 +118,7 @@ Public methods live in resource modules (see architecture). Catalog ownership is
 
 ## 7. Component Hierarchy
 
-`createJobinn` → namespaces → methods. WorkerManager is a sibling factory method `jobinn.worker(config)`.
+`createJobOrc` → namespaces → methods. WorkerManager is a sibling factory method `joborc.worker(config)`.
 
 ---
 
@@ -197,7 +197,7 @@ See [`02-interfaces.md`](./02-interfaces.md). This section catalogs **methods** 
 | **Signature** | `get(jobId: string): Promise<Job>` |
 | **HTTP** | `GET /v1/projects/{projectId}/jobs/{jobId}` |
 | **Success** | `200` Job including `payload` |
-| **Errors** | 404 `JOBINN-JOB-NOT_FOUND`, 401/403 |
+| **Errors** | 404 `JOBORC-JOB-NOT_FOUND`, 401/403 |
 | **Retry** | Safe (GET) |
 
 ### 12.3 `jobs.list`
@@ -267,7 +267,7 @@ Patch fields: `concurrencyLimit`, `visibilityTimeoutSeconds`, `isPaused`, `rateL
 
 **ClaimRequest defaults:** `limit=1`, `waitSeconds=0` (Manager should set wait > 0).
 
-### 12.9 `jobinn.worker(config)` — WorkerManager (Node MVP)
+### 12.9 `joborc.worker(config)` — WorkerManager (Node MVP)
 
 | Method | Behavior |
 |--------|----------|
@@ -293,7 +293,7 @@ When disabled: map server `404` to typed error with guidance that schedules are 
 ### 12.11 Factory & config surface
 
 ```ts
-createJobinn(config: {
+createJobOrc(config: {
   apiKey: string;
   baseUrl: string;
   projectId: string;
@@ -301,10 +301,10 @@ createJobinn(config: {
   maxTransportRetries?: number;
   /** When true (default), enqueue generates Idempotency-Key if missing */
   autoIdempotencyKey?: boolean;
-}): JobinnClient
+}): JobOrcClient
 ```
 
-Env resolution documented in auth doc (`JOBINN_API_KEY`, optional `JOBINN_BASE_URL`, `JOBINN_PROJECT_ID`).
+Env resolution documented in auth doc (`JOBORC_API_KEY`, optional `JOBORC_BASE_URL`, `JOBORC_PROJECT_ID`).
 
 ---
 
@@ -364,7 +364,7 @@ Do not put payloads in thrown error messages.
 
 ## 18. Implementation Order
 
-1. `createJobinn` + `jobs.enqueue`  
+1. `createJobOrc` + `jobs.enqueue`  
 2. `jobs.get` / `list`  
 3. `cancel` / `replay`  
 4. `queues.*`  
@@ -428,7 +428,7 @@ P2-10 method map · P4 QS/WR/SCH · P1-09 pagination/idempotency · P7-02 ports.
 | `workers.heartbeat` | Expired lease | ConflictError |
 | `workers.complete` | Double complete | Server-defined; map error |
 | `schedules.*` | FF off | NotFound-style mapped error |
-| `createJobinn` | Missing projectId | Fail on create |
+| `createJobOrc` | Missing projectId | Fail on create |
 
 ---
 
@@ -665,7 +665,7 @@ Every request:
 
 ```text
 Authorization: Bearer <key>
-User-Agent: jobinn-sdk-node/x.y.z
+User-Agent: joborc-sdk-node/x.y.z
 X-Request-Id: <uuid>
 Accept: application/json
 ```

@@ -250,7 +250,7 @@ export function ApiKeyDetailPanel({
           </p>
 
           <pre className="rounded bg-surface-elevated p-2.5 font-mono text-[11px] text-fg-secondary overflow-x-auto leading-relaxed border border-border">
-            {`curl -X GET "https://api.jobinn.dev/v1/projects/${apiKey.projectId || '{projectId}'}/jobs" \\
+            {`curl -X GET "https://api.joborc.dev/v1/projects/${apiKey.projectId || '{projectId}'}/jobs" \\
   -H "Authorization: Bearer <YOUR_API_KEY>"`}
           </pre>
         </div>

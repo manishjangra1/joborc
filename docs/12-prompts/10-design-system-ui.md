@@ -1,8 +1,8 @@
-# Phase 12 Prompt Pack — Design System UI (`@jobinn/tokens` · `@jobinn/ui`)
+# Phase 12 Prompt Pack — Design System UI (`@joborc/tokens` · `@joborc/ui`)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-10` |
+| **Document ID** | `JOBORC-P12-10` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Principal Frontend |
@@ -30,10 +30,10 @@ Prompt pipeline to implement packages:
 
 | Package | Role |
 |---------|------|
-| `@jobinn/tokens` | CSS variables / JS token maps — primitive → semantic → component layers |
-| `@jobinn/ui` | React primitives, patterns, navigation/feedback — consumes tokens only |
+| `@joborc/tokens` | CSS variables / JS token maps — primitive → semantic → component layers |
+| `@joborc/ui` | React primitives, patterns, navigation/feedback — consumes tokens only |
 
-**Hard rule from Phase 5/6:** design system **before** pages. This pack forbids building dashboard routes. No raw hex/spacing in `@jobinn/ui`. Brand direction is **Ink & Signal**, not Inter-default purple gradients or warm editorial cream.
+**Hard rule from Phase 5/6:** design system **before** pages. This pack forbids building dashboard routes. No raw hex/spacing in `@joborc/ui`. Brand direction is **Ink & Signal**, not Inter-default purple gradients or warm editorial cream.
 
 ---
 
@@ -42,8 +42,8 @@ Prompt pipeline to implement packages:
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | DS-G1 | Ship token package with light / dark / high-contrast | Mode matrix from colors docs |
-| DS-G2 | Ship `@jobinn/ui` catalog matching components docs | Storybook or equivalent contracts |
-| DS-G3 | Naming `--jobinn-*`, PascalCase components | P1-02 |
+| DS-G2 | Ship `@joborc/ui` catalog matching components docs | Storybook or equivalent contracts |
+| DS-G3 | Naming `--joborc-*`, PascalCase components | P1-02 |
 | DS-G4 | Motion respects reduced-motion | P5-05 |
 | DS-G5 | Block pages until DoD green | Pack 11 gate |
 
@@ -87,8 +87,8 @@ Prompt pipeline to implement packages:
 ## 5. Target Packages
 
 ```text
-packages/tokens/          # @jobinn/tokens
-packages/ui/              # @jobinn/ui
+packages/tokens/          # @joborc/tokens
+packages/ui/              # @joborc/ui
 ```
 
 (Exact folder names per P1-03 / P5 — do not invent alternate npm scopes.)
@@ -105,7 +105,7 @@ Implement strictly per /docs/05-frontend/design-system/00-index.md (ADR-VIS-001 
 Module: design-system-ui. Human must have said: Implement design-system-ui.
 
 Architecture plan only:
-1. Token layers primitive → semantic → component; CSS var naming --jobinn-*.
+1. Token layers primitive → semantic → component; CSS var naming --joborc-*.
 2. Mode switching: light default, dark, high-contrast.
 3. Package boundary: tokens has zero React; ui depends on tokens only (not apps/dashboard).
 4. List anti-patterns from ADR-VIS-001 (purple-on-white cliché, cream+terracotta editorial, etc.).
@@ -201,7 +201,7 @@ Forbidden: screenshot tests that bake purple theme fixtures.
 ```text
 Implement strictly per all Phase 5 docs; gap → RFC — do not invent.
 
-Finish export maps so apps/dashboard can import @jobinn/ui and @jobinn/tokens.
+Finish export maps so apps/dashboard can import @joborc/ui and @joborc/tokens.
 Add ESLint rule (or documented equivalent) forbidding raw colors in ui/dashboard — cite P5.
 Verify Ink & Signal teal/ink direction matches color tokens.
 Document peer deps (React version) per monorepo standards — no hardcoded private registries.
@@ -226,8 +226,8 @@ Re-run tests. Do not add Workflow Builder chrome.
 
 ## 7. Acceptance / Definition of Done
 
-- [x] `@jobinn/tokens` publishes CSS vars for light/dark/HC
-- [x] `@jobinn/ui` implements Phase 5 primitive + pattern catalogs used by MVP pages
+- [x] `@joborc/tokens` publishes CSS vars for light/dark/HC
+- [x] `@joborc/ui` implements Phase 5 primitive + pattern catalogs used by MVP pages
 - [x] No raw color/spacing in ui source
 - [x] Ink & Signal direction recognizable (ink/slate + teal) — not purple-default
 - [x] Reduced-motion honored
@@ -264,7 +264,7 @@ Re-run tests. Do not add Workflow Builder chrome.
 
 ```mermaid
 flowchart TB
-  Tokens["@jobinn/tokens CSS vars"] --> UI["@jobinn/ui React"]
+  Tokens["@joborc/tokens CSS vars"] --> UI["@joborc/ui React"]
   UI --> Dash["apps/dashboard pack 11"]
   Mode[ThemeProvider light/dark/HC] --> Tokens
   Motion[Motion tokens + reduced-motion] --> UI
@@ -363,7 +363,7 @@ Before saying `Implement design-system-ui`, confirm:
 
 | PR | Scope |
 |----|-------|
-| PR-1 | `@jobinn/tokens` core CSS vars + TS types |
+| PR-1 | `@joborc/tokens` core CSS vars + TS types |
 | PR-2 | themes light/dark/HC + provider |
 | PR-3 | primitive components |
 | PR-4 | patterns + feedback |

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import type { WebhookEndpoint } from './types';
 import { RotateCw, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react';
@@ -81,7 +81,7 @@ export function RotateSecretDialog({
             <span>24-Hour Zero-Downtime Grace Period</span>
           </div>
           <p className="text-[11px] text-fg-muted leading-relaxed">
-            Jobinn will dual-sign webhook payloads with both the new secret and the previous secret (ending in …{endpoint.secretLast4}) for 24 hours, giving your backend time to update without dropping webhook deliveries.
+            JobOrc will dual-sign webhook payloads with both the new secret and the previous secret (ending in …{endpoint.secretLast4}) for 24 hours, giving your backend time to update without dropping webhook deliveries.
           </p>
         </div>
 

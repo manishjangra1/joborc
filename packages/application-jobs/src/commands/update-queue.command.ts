@@ -1,16 +1,16 @@
 /**
- * @jobinn/application-jobs — UpdateQueue Use Case
+ * @joborc/application-jobs — UpdateQueue Use Case
  * Strictly per /docs/04-backend/queue-service/api.md §12.3 and /docs/04-backend/queue-service/events.md
  */
 
-import { QueueNotFoundError } from '@jobinn/domain-jobs';
+import { QueueNotFoundError } from '@joborc/domain-jobs';
 import {
   QueueDto,
   UpdateQueueRequest,
   JOB_EVENT_TYPES,
   QueueUpdatedEvent,
   QueuePausedEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { TenantRef } from '../ports/job-repository.port.js';
 import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
@@ -29,7 +29,7 @@ export class UpdateQueueUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: UpdateQueueInput): Promise<QueueDto> {
     const tenant: TenantRef = {
@@ -73,7 +73,7 @@ export class UpdateQueueUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.QUEUE_UPDATED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: now.toISOString(),
         subject: updated.id,
         datacontenttype: 'application/json',
@@ -83,7 +83,7 @@ export class UpdateQueueUseCase {
           changedFields,
           updatedAt: now.toISOString(),
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },
@@ -95,7 +95,7 @@ export class UpdateQueueUseCase {
           id: this.idGenerator.generate(),
           type: JOB_EVENT_TYPES.QUEUE_PAUSED,
           specversion: '1.0',
-          source: 'jobinn/queue-service',
+          source: 'joborc/queue-service',
           time: now.toISOString(),
           subject: updated.id,
           datacontenttype: 'application/json',
@@ -105,7 +105,7 @@ export class UpdateQueueUseCase {
             isPaused: updated.isPaused,
             pausedAt: now.toISOString(),
           },
-          jobinn: {
+          joborc: {
             organizationId: tenant.organizationId,
             projectId: tenant.projectId,
           },

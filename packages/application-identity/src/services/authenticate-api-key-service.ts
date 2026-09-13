@@ -5,7 +5,7 @@ import {
   ApiKeyCache,
   Clock,
 } from '../ports/index.js';
-import { Principal } from '@jobinn/contracts-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 /**
  * Fast API key verification service for API Gateway and HTTP middleware.
@@ -19,13 +19,13 @@ export class AuthenticateApiKeyService implements AuthenticateApiKey {
     private readonly apiKeyCache?: ApiKeyCache,
     private readonly clock?: Clock,
     private readonly cacheTtlSeconds = 60
-  ) {}
+  ) { }
 
   async authenticate(bearerToken: string): Promise<Principal & { type: 'api_key' }> {
     const rawKey = bearerToken.trim().replace(/^Bearer\s+/i, '');
     if (!rawKey || (!rawKey.startsWith('jk_live_') && !rawKey.startsWith('jk_test_'))) {
       const err = new Error('Invalid API key format');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
@@ -33,7 +33,7 @@ export class AuthenticateApiKeyService implements AuthenticateApiKey {
     const parts = rawKey.split('_');
     if (parts.length < 4) {
       const err = new Error('Invalid API key format');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
@@ -53,7 +53,7 @@ export class AuthenticateApiKeyService implements AuthenticateApiKey {
     const record = await this.apiKeyRepo.findActiveByPrefix(keyPrefix);
     if (!record) {
       const err = new Error('Invalid API key');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
@@ -61,13 +61,13 @@ export class AuthenticateApiKeyService implements AuthenticateApiKey {
     const now = this.clock ? this.clock.now() : new Date();
     if (record.revokedAt !== null) {
       const err = new Error('API key has been revoked');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
     if (record.expiresAt !== null && record.expiresAt.getTime() <= now.getTime()) {
       const err = new Error('API key has expired');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
@@ -75,12 +75,12 @@ export class AuthenticateApiKeyService implements AuthenticateApiKey {
     const isValid = await this.apiKeyHasher.verify(secretPart, record.keyHash);
     if (!isValid) {
       const err = new Error('Invalid API key');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-API-KEY';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-API-KEY';
       throw err;
     }
 
     // Touch last used throttled (best-effort)
-    this.apiKeyRepo.touchLastUsed(record.id, now).catch(() => {});
+    this.apiKeyRepo.touchLastUsed(record.id, now).catch(() => { });
 
     const principal: Principal & { type: 'api_key' } = {
       type: 'api_key',

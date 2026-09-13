@@ -1,5 +1,5 @@
 /**
- * Main boot entrypoint for apps/api per JOBINN-P1-03 §9.4.
+ * Main boot entrypoint for apps/api per JOBORC-P1-03 §9.4.
  * Bootstraps HTTP listener and composition root.
  */
 import * as http from 'node:http';
@@ -15,7 +15,7 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
     if (req.url === '/healthz' || req.url === '/health') {
       const health = getHealthStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ status: 'ok', service: 'jobinn-api', health }));
+      res.end(JSON.stringify({ status: 'ok', service: 'joborc-api', health }));
       return;
     }
 
@@ -66,7 +66,7 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(
           JSON.stringify({
-            type: 'https://errors.jobinn.io/JOBINN-INTERNAL-SERVER-ERROR',
+            type: 'https://errors.joborc.io/JOBORC-INTERNAL-SERVER-ERROR',
             title: 'Internal Server Error',
             status: 500,
             detail: err?.message ?? 'An unexpected error occurred',
@@ -78,21 +78,21 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
 
   if (env['NODE_ENV'] !== 'test') {
     server.listen(port, '0.0.0.0', () => {
-      console.log(`[jobinn-api] HTTP Server listening on http://0.0.0.0:${port}`);
+      console.log(`[joborc-api] HTTP Server listening on http://0.0.0.0:${port}`);
     });
 
     const outboxRelayIntervalMs = Number.parseInt(env['OUTBOX_RELAY_INTERVAL_MS'] ?? '1000', 10);
     const outboxRelayTimer = setInterval(() => {
       void container.jobs.outboxRelay.tick().catch((err) => {
-        console.error('[jobinn-api] JobsOutboxRelay tick error:', err);
+        console.error('[joborc-api] JobsOutboxRelay tick error:', err);
       });
     }, Number.isNaN(outboxRelayIntervalMs) ? 1000 : outboxRelayIntervalMs);
 
     const shutdown = () => {
-      console.log('[jobinn-api] Received termination signal. Closing server...');
+      console.log('[joborc-api] Received termination signal. Closing server...');
       clearInterval(outboxRelayTimer);
       server.close(() => {
-        console.log('[jobinn-api] HTTP Server closed cleanly.');
+        console.log('[joborc-api] HTTP Server closed cleanly.');
         process.exit(0);
       });
     };
@@ -107,7 +107,7 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
 // Auto-bootstrap when executed directly as script
 if (process.env['NODE_ENV'] !== 'test') {
   bootstrap().catch((err) => {
-    console.error('[jobinn-api] Fatal error during bootstrap:', err);
+    console.error('[joborc-api] Fatal error during bootstrap:', err);
     process.exit(1);
   });
 }

@@ -1,8 +1,8 @@
-# JOBINN-P6-04 — Job Details
+# JOBORC-P6-04 — Job Details
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-04` |
+| **Document ID** | `JOBORC-P6-04` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

@@ -12,13 +12,13 @@ describe('apps/api — Schedules API (Feature Flagged & Contract)', () => {
 
   beforeEach(async () => {
     containerDisabled = createApiContainer({
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
-      JOBINN_FF_SCHEDULES: 'false',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_FF_SCHEDULES: 'false',
     });
 
     containerEnabled = createApiContainer({
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
-      JOBINN_FF_SCHEDULES: 'true',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_FF_SCHEDULES: 'true',
     });
 
     // Sign up user on containerEnabled
@@ -94,7 +94,7 @@ describe('apps/api — Schedules API (Feature Flagged & Contract)', () => {
   let disabledKey: string;
   let disabledProjectId: string;
 
-  it('returns 404 for all schedule endpoints when JOBINN_FF_SCHEDULES is false (fail-closed)', async () => {
+  it('returns 404 for all schedule endpoints when JOBORC_FF_SCHEDULES is false (fail-closed)', async () => {
     const res = await containerDisabled.router.handleRequest({
       method: 'POST',
       path: `/v1/projects/${disabledProjectId}/schedules`,
@@ -114,7 +114,7 @@ describe('apps/api — Schedules API (Feature Flagged & Contract)', () => {
     assert.equal(res.status, 404);
   });
 
-  it('creates a cron schedule with 201 when JOBINN_FF_SCHEDULES is true', async () => {
+  it('creates a cron schedule with 201 when JOBORC_FF_SCHEDULES is true', async () => {
     const res = await containerEnabled.router.handleRequest({
       method: 'POST',
       path: `/v1/projects/${projectId}/schedules`,
@@ -217,6 +217,6 @@ describe('apps/api — Schedules API (Feature Flagged & Contract)', () => {
 
     assert.equal(res.status, 400);
     const body = res.body as any;
-    assert.equal(body.code, 'JOBINN-VALIDATION-CRON');
+    assert.equal(body.code, 'JOBORC-VALIDATION-CRON');
   });
 });

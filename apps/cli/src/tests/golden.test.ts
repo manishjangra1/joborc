@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Golden Output Tests & PC-01 Verification
+ * @joborc/cli — Golden Output Tests & PC-01 Verification
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

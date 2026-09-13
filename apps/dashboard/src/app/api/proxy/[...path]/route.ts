@@ -23,7 +23,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   const isDemo = searchParams.get('demo') === 'true';
   const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
 
-  let email = `${provider}-user@jobinn.dev`;
+  let email = `${provider}-user@joborc.dev`;
   let name = `${provider.toUpperCase()} Developer`;
 
   if (code && !isDemo) {
@@ -51,7 +51,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
             const userRes = await fetch('https://api.github.com/user', {
               headers: {
                 Authorization: `Bearer ${tokenData.access_token}`,
-                'User-Agent': 'Jobinn-Auth',
+                'User-Agent': 'JobOrc-Auth',
               },
             });
             const userData = await userRes.json();
@@ -64,7 +64,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
                 const emailsRes = await fetch('https://api.github.com/user/emails', {
                   headers: {
                     Authorization: `Bearer ${tokenData.access_token}`,
-                    'User-Agent': 'Jobinn-Auth',
+                    'User-Agent': 'JobOrc-Auth',
                   },
                 });
                 const emailsData = await emailsRes.json();
@@ -149,7 +149,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   }
 
   const response = NextResponse.redirect(new URL('/select-workspace', request.url));
-  response.cookies.set('jobinn_session', sessionToken, {
+  response.cookies.set('joborc_session', sessionToken, {
     path: '/',
     httpOnly: true,
     secure: isHttps,
@@ -234,7 +234,7 @@ async function handler(
   // 1. Explicit logout handling to clear session cookie
   if (subPath === 'auth/logout') {
     const res = NextResponse.json({ success: true, message: 'Logged out successfully' });
-    res.cookies.set('jobinn_session', '', {
+    res.cookies.set('joborc_session', '', {
       path: '/',
       expires: new Date(0),
       httpOnly: true,
@@ -262,7 +262,7 @@ async function handler(
   if (isBlockedProxyPath(subPath)) {
     return NextResponse.json(
       {
-        type: 'https://errors.jobinn.io/JOBINN-PROXY-FORBIDDEN',
+        type: 'https://errors.joborc.io/JOBORC-PROXY-FORBIDDEN',
         title: 'Forbidden',
         status: 403,
         detail: 'This API path cannot be accessed through the dashboard proxy.',
@@ -285,9 +285,9 @@ async function handler(
   }
 
   // Forward only the session cookie (not arbitrary browser cookies)
-  const sessionCookie = request.cookies.get('jobinn_session')?.value;
+  const sessionCookie = request.cookies.get('joborc_session')?.value;
   if (sessionCookie) {
-    headers.set('cookie', `jobinn_session=${sessionCookie}`);
+    headers.set('cookie', `joborc_session=${sessionCookie}`);
     if (!authHeader) {
       headers.set('authorization', `Bearer ${sessionCookie}`);
     }
@@ -353,7 +353,7 @@ async function handler(
   } catch (error: any) {
     return NextResponse.json(
       {
-        type: 'https://errors.jobinn.io/JOBINN-PROXY-ERROR',
+        type: 'https://errors.joborc.io/JOBORC-PROXY-ERROR',
         title: 'Proxy Error',
         status: 502,
         detail: error?.message || 'Failed to communicate with backend API service.',

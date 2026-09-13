@@ -1,15 +1,15 @@
 /**
- * @jobinn/domain-schedules — Events
+ * @joborc/domain-schedules — Events
  * Strictly per /docs/04-backend/scheduler/events.md §13, §23
  */
 
 export const SCHEDULE_EVENT_TYPES = {
-  SCHEDULE_CREATED: 'jobinn.schedules.schedule.created.v1',
-  SCHEDULE_UPDATED: 'jobinn.schedules.schedule.updated.v1',
-  SCHEDULE_PAUSED: 'jobinn.schedules.schedule.paused.v1',
-  SCHEDULE_RESUMED: 'jobinn.schedules.schedule.resumed.v1',
-  SCHEDULE_FIRED: 'jobinn.schedules.schedule.fired.v1',
-  SCHEDULE_CATCH_UP: 'jobinn.schedules.schedule.catch_up.v1',
+  SCHEDULE_CREATED: 'joborc.schedules.schedule.created.v1',
+  SCHEDULE_UPDATED: 'joborc.schedules.schedule.updated.v1',
+  SCHEDULE_PAUSED: 'joborc.schedules.schedule.paused.v1',
+  SCHEDULE_RESUMED: 'joborc.schedules.schedule.resumed.v1',
+  SCHEDULE_FIRED: 'joborc.schedules.schedule.fired.v1',
+  SCHEDULE_CATCH_UP: 'joborc.schedules.schedule.catch_up.v1',
 } as const;
 
 export interface ScheduleCreatedEventData {

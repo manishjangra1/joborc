@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Primitive Shadow Levels (Ash & Lime)
+ * @joborc/tokens — Primitive Shadow Levels (Ash & Lime)
  *
  * card · dropdown · modal (+ numbered aliases)
  */

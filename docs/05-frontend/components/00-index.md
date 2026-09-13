@@ -2,21 +2,21 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-C00` |
+| **Document ID** | `JOBORC-P5-C00` |
 | **Phase** | 5 — Design System / Components |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Visual system** | **Ash & Lime** — monochrome foundation + neon-lime brand `#D9FF3F` |
-| **Packages** | `@jobinn/tokens` · `@jobinn/ui` |
-| **Depends on** | Design-system tokens + [`../design-system/06-icons.md`](../design-system/06-icons.md)–[`10-layout-system.md`](../design-system/10-layout-system.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Packages** | `@joborc/tokens` · `@joborc/ui` |
+| **Depends on** | Design-system tokens + [`../design-system/06-icons.md`](../design-system/06-icons.md)–[`10-layout-system.md`](../design-system/10-layout-system.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
 | **Blocks** | Phase 6 page specs (must name components from this library) |
 
 ---
 
 ## 1. Purpose
 
-Index the Jobinn **component library** after the **Ash & Lime** redesign: taxonomy (**primitives → patterns → navigation/feedback**), stack contracts, contribution gates, ownership boundaries, and reading order.
+Index the JobOrc **component library** after the **Ash & Lime** redesign: taxonomy (**primitives → patterns → navigation/feedback**), stack contracts, contribution gates, ownership boundaries, and reading order.
 
 This phase specifies **APIs, behavior, and visual slots** — not React implementations and **not** page compositions.
 
@@ -32,8 +32,8 @@ Feel targets remain Stripe Dashboard discipline, Linear calm, GitHub density, Ve
 |---------|------|
 | LIB-G1 | Clear taxonomy so Phase 6 authors pick the right layer |
 | LIB-G2 | Contribution gate prevents one-off dashboard primitives/cards/buttons |
-| LIB-G3 | Every component doc cites a11y + semantic tokens from `@jobinn/tokens` |
-| LIB-G4 | Normative stack: shadcn/ui foundation + Jobinn wrappers in `@jobinn/ui` |
+| LIB-G3 | Every component doc cites a11y + semantic tokens from `@joborc/tokens` |
+| LIB-G4 | Normative stack: shadcn/ui foundation + JobOrc wrappers in `@joborc/ui` |
 | LIB-G5 | Charts, tables, forms share one interaction grammar |
 | LIB-G6 | Exit criteria for Phase 5 library remain separate from Phase 6 screens |
 
@@ -44,14 +44,14 @@ Feel targets remain Stripe Dashboard discipline, Linear calm, GitHub density, Ve
 | Layer | Choice | Role |
 |-------|--------|------|
 | App framework | **Next.js App Router** + **TypeScript** | Dashboard shell & routes |
-| Styling | **Tailwind CSS** + semantic CSS variables from **`@jobinn/tokens`** | Surfaces, type, space, motion |
+| Styling | **Tailwind CSS** + semantic CSS variables from **`@joborc/tokens`** | Surfaces, type, space, motion |
 | Accessible primitives | **shadcn/ui** (Radix-based) | Focus traps, dialogs, menus, form controls |
-| Jobinn skin / patterns | **`@jobinn/ui`** | Tokenized wrappers, re-exports, and composites on top of shadcn |
+| JobOrc skin / patterns | **`@joborc/ui`** | Tokenized wrappers, re-exports, and composites on top of shadcn |
 | Tables | **TanStack Table** | Sort, filter, column visibility, selection, sticky headers |
-| Server state | **TanStack Query** | Features only — never inside `@jobinn/ui` |
+| Server state | **TanStack Query** | Features only — never inside `@joborc/ui` |
 | Forms | **React Hook Form** + **Zod** | Features wire schema; `FormField` stays presentation |
 | Charts | **Recharts** | Area / Bar / Line / Donut / Sparkline — palette constrained |
-| Icons | **Lucide React** via `@jobinn/ui` registry | No direct Lucide sprawl in features |
+| Icons | **Lucide React** via `@joborc/ui` registry | No direct Lucide sprawl in features |
 | Motion | **Framer Motion** | Presence & hierarchy; honor `prefers-reduced-motion` |
 | Themes | **next-themes** | Light / dark (+ HC via token sheet) |
 
@@ -59,12 +59,12 @@ Feel targets remain Stripe Dashboard discipline, Linear calm, GitHub density, Ve
 
 | Concern | Home |
 |---------|------|
-| Semantic CSS variables, radii, shadows, chart hues | `@jobinn/tokens` |
-| Jobinn-styled primitives & patterns (or shadcn re-exports skinned to tokens) | `@jobinn/ui` |
-| Local shadcn copies configured to Jobinn tokens (dashboard scaffolding) | `apps/dashboard/components/ui/` |
-| Layout chrome (AppShell, SideNav, TopBar) | `@jobinn/ui` and/or `components/layout/` consuming tokens |
-| Chart wrappers | `@jobinn/ui` and/or `components/charts/` — **never** rainbow series in pages |
-| Data fetching, SSE, BFF clients | `features/*`, `services/*` — **not** `@jobinn/ui` |
+| Semantic CSS variables, radii, shadows, chart hues | `@joborc/tokens` |
+| JobOrc-styled primitives & patterns (or shadcn re-exports skinned to tokens) | `@joborc/ui` |
+| Local shadcn copies configured to JobOrc tokens (dashboard scaffolding) | `apps/dashboard/components/ui/` |
+| Layout chrome (AppShell, SideNav, TopBar) | `@joborc/ui` and/or `components/layout/` consuming tokens |
+| Chart wrappers | `@joborc/ui` and/or `components/charts/` — **never** rainbow series in pages |
+| Data fetching, SSE, BFF clients | `features/*`, `services/*` — **not** `@joborc/ui` |
 
 **Rule for Phase 6:** Pages must not invent one-off buttons, cards, badges, or chart color arrays. Compose from this catalog.
 
@@ -108,7 +108,7 @@ Primary is **ink black**, not lime fill. Lime accent is intentional and scarce.
 
 ```mermaid
 flowchart BT
-  Tokens["@jobinn/tokens"]
+  Tokens["@joborc/tokens"]
   Shadcn[shadcn/ui primitives]
   Prim[Primitives]
   Pat[Patterns]
@@ -135,7 +135,7 @@ flowchart BT
 | Feature composites | `features/*` | `JobAttemptsTable` | Yes + fetching |
 | Pages | Phase 6 | `/jobs` composition | Compose only |
 
-**Ownership rule:** Reused across ≥2 features and no API fetching → `@jobinn/ui` (or shared pattern). Fetches BFF/SSE → `features/`.
+**Ownership rule:** Reused across ≥2 features and no API fetching → `@joborc/ui` (or shared pattern). Fetches BFF/SSE → `features/`.
 
 ---
 
@@ -161,7 +161,7 @@ AppShell · SideNav (dark) · TopBar · PageHeader · Banner · Progress · Brea
 app/
 features/
 components/
-components/ui/          # shadcn-based, wired to Jobinn tokens
+components/ui/          # shadcn-based, wired to JobOrc tokens
 components/layout/
 components/charts/
 hooks/
@@ -176,11 +176,11 @@ styles/
 Monorepo packages remain authoritative for shared design system:
 
 ```text
-packages/tokens/   → @jobinn/tokens
-packages/ui/       → @jobinn/ui
+packages/tokens/   → @joborc/tokens
+packages/ui/       → @joborc/ui
 ```
 
-Dashboard may keep local `components/ui` shadcn copies **configured to Jobinn tokens**; product patterns still prefer `@jobinn/ui` exports so Phase 6 does not fork chrome.
+Dashboard may keep local `components/ui` shadcn copies **configured to JobOrc tokens**; product patterns still prefer `@joborc/ui` exports so Phase 6 does not fork chrome.
 
 ---
 
@@ -193,11 +193,11 @@ Dashboard may keep local `components/ui` shadcn copies **configured to Jobinn to
 5. **API shape:** Prefer `variant` / `size` / `tone` over boolean prop explosion; document states: default / hover / focus / active / disabled / loading / error.
 6. **Naming:** PascalCase components; consistent prop vocabulary.
 7. **No duplicate primitives:** Reviewers reject page-local buttons/cards/inputs.
-8. **Icons:** Lucide only via `@jobinn/ui` registry ([`06-icons.md`](../design-system/06-icons.md)).
+8. **Icons:** Lucide only via `@joborc/ui` registry ([`06-icons.md`](../design-system/06-icons.md)).
 9. **Dependency:** `packages/ui` must not import `apps/dashboard` or domain packages.
 10. **Charts:** Series colors from chart tokens only (gray + brand + success + danger).
 11. **Testing:** Unit + a11y story required for primitives/patterns before Stable.
-12. **shadcn sync:** Upstream shadcn updates must re-bind CSS variables to `@jobinn/tokens` — never ship default shadcn theme colors.
+12. **shadcn sync:** Upstream shadcn updates must re-bind CSS variables to `@joborc/tokens` — never ship default shadcn theme colors.
 
 ---
 
@@ -207,10 +207,10 @@ Dashboard may keep local `components/ui` shadcn copies **configured to Jobinn to
 |-------------|------|------|---------|
 | Fully custom from scratch | Max control | Reinvent focus traps, menus | Reject |
 | Headless-only (no skin package) | Flexible | Inconsistent Ash & Lime | Reject |
-| **shadcn/ui + `@jobinn/tokens` + `@jobinn/ui` wrappers** | A11y + speed + brand | Must police defaults | **Select** |
+| **shadcn/ui + `@joborc/tokens` + `@joborc/ui` wrappers** | A11y + speed + brand | Must police defaults | **Select** |
 | Copy-paste components per page | Fast short-term | Library death | Reject |
 
-Use shadcn/Radix where it accelerates AA+; skin exclusively with Jobinn semantic tokens; expose Jobinn APIs from `@jobinn/ui`.
+Use shadcn/Radix where it accelerates AA+; skin exclusively with JobOrc semantic tokens; expose JobOrc APIs from `@joborc/ui`.
 
 ### 9.1 Decision — Primary vs accent (ADR-P5-LIB-002)
 
@@ -229,7 +229,7 @@ Use shadcn/Radix where it accelerates AA+; skin exclusively with Jobinn semantic
 | Experimental | Implemented; API may break |
 | Stable | Semver; changelog in `packages/ui` |
 
-Breaking prop renames after Stable require major version of `@jobinn/ui`.
+Breaking prop renames after Stable require major version of `@joborc/ui`.
 
 ---
 
@@ -246,7 +246,7 @@ Breaking prop renames after Stable require major version of `@jobinn/ui`.
 
 - [ ] All catalog components have API sketches + states + a11y notes  
 - [ ] Token-only + Ash & Lime button/chart rules enforced in docs  
-- [ ] shadcn + `@jobinn/ui` ownership clear  
+- [ ] shadcn + `@joborc/ui` ownership clear  
 - [ ] Table (TanStack) + Chart palette constraints documented  
 - [ ] Card slots + anti-duplicate-primitive rules accepted  
 - [ ] Contribution RFC gate accepted  
@@ -266,7 +266,7 @@ Phase 6 exit (screens) is **separate** — see [`../README.md`](../README.md).
 - [ ] Contribution rules include tokens + a11y + RFC + no page-local duplicates  
 - [ ] ADR-P5-LIB-001 / LIB-002 recorded  
 - [ ] No page compositions in index  
-- [ ] `@jobinn/tokens` and `@jobinn/ui` named  
+- [ ] `@joborc/tokens` and `@joborc/ui` named  
 
 ---
 

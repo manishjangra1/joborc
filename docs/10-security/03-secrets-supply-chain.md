@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-SEC-03` |
+| **Document ID** | `JOBORC-P11-SEC-03` |
 | **Phase** | 10/11 — Cross-cutting Security |
 | **Status** | **Draft** — Phase 11 authorization 2026-09-09 |
 | **Owner** | Principal Security Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/04-cicd.md`](../08-devops/04-cicd.md) (`JOBINN-P9-04`), [`../08-devops/12-security-ops-compliance.md`](../08-devops/12-security-ops-compliance.md) (`JOBINN-P9-12`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`), [`../11-enterprise/09-key-management-byok.md`](../11-enterprise/09-key-management-byok.md), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`) |
+| **Depends on** | [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/04-cicd.md`](../08-devops/04-cicd.md) (`JOBORC-P9-04`), [`../08-devops/12-security-ops-compliance.md`](../08-devops/12-security-ops-compliance.md) (`JOBORC-P9-12`), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`), [`../11-enterprise/09-key-management-byok.md`](../11-enterprise/09-key-management-byok.md), [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`) |
 | **Rule** | **Documentation only.** No real secrets. |
 | **Quality bar** | SM+IRSA normative · SCA/SBOM gates · domain separation vs CMEK · **PC-01** · HIPAA roadmap only |
 
@@ -124,7 +124,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph Platform["Platform domain — Jobinn SM"]
+  subgraph Platform["Platform domain — JobOrc SM"]
     DB[(RDS password)]
     Pepper[API key pepper]
     SMTP[SMTP / webhooks]
@@ -263,7 +263,7 @@ interface SupplyChainGate {
 
 ## 13. API Design
 
-Platform secrets are **not** exposed via public Jobinn API. Customer secrets product APIs are separate (P4); CMEK registration via P11-09 routes when entitled. Job enqueue never accepts platform credentials (PC-01).
+Platform secrets are **not** exposed via public JobOrc API. Customer secrets product APIs are separate (P4); CMEK registration via P11-09 routes when entitled. Job enqueue never accepts platform credentials (PC-01).
 
 ---
 
@@ -279,7 +279,7 @@ Platform secrets are **not** exposed via public Jobinn API. Customer secrets pro
 |---------|--------|------|
 | Injection | ESO/CSI; not docker build-args | Policy review |
 | IRSA | Least privilege | P9-12 |
-| Leakage sentinels | `jobinn_sk_test_LEAKME_*` | P10-09 §24 |
+| Leakage sentinels | `joborc_sk_test_LEAKME_*` | P10-09 §24 |
 | Actions | SHA-pin | P9-04 |
 | Images | Non-root; scan | P10-09 |
 | Certs | ACM/cert-manager renew | P9-08 |
@@ -440,13 +440,13 @@ False positive triage ≤ 5 business days (P10-09 ST-NFR-04). Do not waive TEN f
 
 | Pattern | Action |
 |---------|--------|
-| `jobinn_sk_`, `Bearer `, AWS keys | Redact |
+| `joborc_sk_`, `Bearer `, AWS keys | Redact |
 | Connection strings | Redact |
 | Wrapped DEK / plaintext DEK | Never log |
 | Job payload | Default off; opt-in advanced only |
 | Trace attributes | Same redaction as logs |
 
-Harness: P10-09 leakage suite with sentinels `jobinn_sk_test_LEAKME_*`.
+Harness: P10-09 leakage suite with sentinels `joborc_sk_test_LEAKME_*`.
 
 ---
 
@@ -550,7 +550,7 @@ Actual calendars live in ops runbooks; this table is questionnaire-ready intent 
 |----------|--------|
 | Are job payloads under customer CMEK? | ROADMAP E1 when entitled |
 | Are RDS passwords under customer CMEK? | **No** — platform SM |
-| Does revoke CMEK wipe Jobinn control plane? | **No** — domains separated |
+| Does revoke CMEK wipe JobOrc control plane? | **No** — domains separated |
 | Does revoke make payloads unreadable? | **Yes** — hard deny |
 
 Cite P11-09 ADR-KM-003/005.
@@ -590,7 +590,7 @@ Each Kubernetes service account maps to an IAM role that can only:
 
 - Read specific SM path prefixes for that service/cell.  
 - Write to specific S3 prefixes if required.  
-- Call KMS decrypt/encrypt for Jobinn CMK as needed (E0).  
+- Call KMS decrypt/encrypt for JobOrc CMK as needed (E0).  
 - Publish to allowed SNS/SQS if used.  
 
 Forbidden defaults: `Resource: "*"`, shared “god” role across api+worker+migrate, long-lived access keys in sealed secrets as primary.
@@ -609,19 +609,19 @@ Dedicated cells (P11-08) duplicate roles per cell rather than broadening a share
 | CI logs | Redact + leakage tests |
 | Terraform plans | Remote state encryption; no plaintext in PR comments |
 
-False positives: triage ≤5 business days; document allowlist narrowly (e.g. fake examples in docs must use obviously fake patterns like `jobinn_sk_test_LEAKME_`).
+False positives: triage ≤5 business days; document allowlist narrowly (e.g. fake examples in docs must use obviously fake patterns like `joborc_sk_test_LEAKME_`).
 
 ---
 
 ## 41. Customer product secrets vs platform
 
-The product may offer a Secrets BC for customer-stored values used by workers (P4). Those are tenant-scoped application data — still not platform SM. Encryption may later use envelope/CMEK. Access still AuthZ + TEN. Never log decrypted customer secrets. Platform pepper remains Jobinn-managed.
+The product may offer a Secrets BC for customer-stored values used by workers (P4). Those are tenant-scoped application data — still not platform SM. Encryption may later use envelope/CMEK. Access still AuthZ + TEN. Never log decrypted customer secrets. Platform pepper remains JobOrc-managed.
 
 ---
 
 ## 42. Questionnaire paragraph (approved draft intent)
 
-“Production secrets are stored in cloud Secrets Manager and delivered to workloads via short-lived cloud identity (IRSA-style), not long-lived static keys on disks. CI runs secret scanning, SAST, and dependency scanning with promote gates for Critical issues, and produces SBOMs for container images. Application logs are redacted and tested with sentinel values. Customer-managed keys (CMEK) are a phased Enterprise capability and do not wrap Jobinn platform infrastructure credentials. HIPAA compliance is not claimed via these controls alone.”
+“Production secrets are stored in cloud Secrets Manager and delivered to workloads via short-lived cloud identity (IRSA-style), not long-lived static keys on disks. CI runs secret scanning, SAST, and dependency scanning with promote gates for Critical issues, and produces SBOMs for container images. Application logs are redacted and tested with sentinel values. Customer-managed keys (CMEK) are a phased Enterprise capability and do not wrap JobOrc platform infrastructure credentials. HIPAA compliance is not claimed via these controls alone.”
 
 Legal must approve before customer send.
 
@@ -672,10 +672,10 @@ Legal must approve before customer send.
 Illustrative patterns only — no live values:
 
 ```text
-/jobinn/prod/shared/api/rds_url
-/jobinn/prod/shared/api/pepper
-/jobinn/prod/cell/${cellId}/api/rds_url
-/jobinn/prod/cell/${cellId}/worker/redis_auth
+/joborc/prod/shared/api/rds_url
+/joborc/prod/shared/api/pepper
+/joborc/prod/cell/${cellId}/api/rds_url
+/joborc/prod/cell/${cellId}/worker/redis_auth
 ```
 
 CI and humans must not copy shared paths into dedicated overlays. Provisioner (P11-08) creates cell paths at stand-up and deletes on deprovision wipe attestation.

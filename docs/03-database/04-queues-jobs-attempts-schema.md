@@ -1,13 +1,13 @@
-# Queues, Jobs, Attempts Schema — Jobinn
+# Queues, Jobs, Attempts Schema — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-04` |
+| **Document ID** | `JOBORC-P3-04` |
 | **Phase** | 3 — Database Design |
 | **Status** | Draft complete — awaiting data architecture review greens |
 | **Owner** | Principal Data Architect / Data-plane lead |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-data-architecture-tenancy.md`](./01-data-architecture-tenancy.md), [`02-core-er-diagrams.md`](./02-core-er-diagrams.md), `JOBINN-P2-03`, `JOBINN-P2-06`, `JOBINN-P2-12`, Phase 1 naming & outbox |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-data-architecture-tenancy.md`](./01-data-architecture-tenancy.md), [`02-core-er-diagrams.md`](./02-core-er-diagrams.md), `JOBORC-P2-03`, `JOBORC-P2-06`, `JOBORC-P2-12`, Phase 1 naming & outbox |
 | **Blocks** | Phase 4 `JobRepository` / `QueueRepository` adapters; worker claim persistence; idempotent enqueue |
 | **Quality bar** | Temporal execution durability · SQS visibility semantics · Stripe idempotency · Supabase row rigor |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document is the **normative physical schema** for Jobinn’s data-plane core: `queues`, `jobs`, `job_attempts`, payload storage (inline XOR blob ref), `dead_letter_jobs`, `idempotency_keys`, and `outbox_messages`. It records **job state enums**, **optimistic concurrency (`version`)**, **priority / `run_at` / visibility**, hot-path indexes, and the explicit note that **leases live in Redis** (not Postgres SoR).
+This document is the **normative physical schema** for JobOrc’s data-plane core: `queues`, `jobs`, `job_attempts`, payload storage (inline XOR blob ref), `dead_letter_jobs`, `idempotency_keys`, and `outbox_messages`. It records **job state enums**, **optimistic concurrency (`version`)**, **priority / `run_at` / visibility**, hot-path indexes, and the explicit note that **leases live in Redis** (not Postgres SoR).
 
 This is the schema that makes **`await jobs.enqueue(...)`** (PC-01) real: persist-before-ACK in Postgres, project to Redis for claim, record attempts, retry/DLQ, idempotency.
 
@@ -214,7 +214,7 @@ if size ≤ 32KiB → payload_storage=inline
 BEGIN
   optional INSERT idempotency_keys ON CONFLICT RETURN existing job_id
   INSERT jobs (...)
-  INSERT outbox_messages (jobinn.jobs.job.enqueued.v1)
+  INSERT outbox_messages (joborc.jobs.job.enqueued.v1)
 COMMIT  → ACK
 relay → Redis ready or delayed by run_at
 ```
@@ -431,7 +431,7 @@ CREATE INDEX queues_org_project_idx
 | `timeout_seconds` | `int` | YES | | Execution timeout snapshot |
 | `locked_by_worker_id` | `text` | YES | | Dashboard hint; Redis is lease SoT |
 | `lock_fenced_at` | `timestamptz` | YES | | Last successful claim fence time |
-| `last_error_code` | `text` | YES | | JOBINN-* or app code |
+| `last_error_code` | `text` | YES | | JOBORC-* or app code |
 | `last_error_message` | `text` | YES | | Truncated/redacted |
 | `scheduled_job_id` | `uuid` | YES | | Future FK schedules |
 | `traceparent` | `text` | YES | | W3C propagation snapshot |
@@ -638,7 +638,7 @@ CREATE INDEX idempotency_keys_expires_at_idx
   ON jobs.idempotency_keys (expires_at);
 ```
 
-**Semantics:** Same key + same request_hash → return same job. Same key + different hash → `409` conflict (`JOBINN-*`). Insert idempotency row **after** job id known, same TX; or insert reservation pattern — **Select:** insert job first with temp, or use INSERT job + idempotency in one TX with deterministic job id pre-allocated (UUIDv7 generated in app before INSERT).
+**Semantics:** Same key + same request_hash → return same job. Same key + different hash → `409` conflict (`JOBORC-*`). Insert idempotency row **after** job id known, same TX; or insert reservation pattern — **Select:** insert job first with temp, or use INSERT job + idempotency in one TX with deterministic job id pre-allocated (UUIDv7 generated in app before INSERT).
 
 ### 11.7 `jobs.outbox_messages`
 
@@ -672,7 +672,7 @@ CREATE INDEX jobs_outbox_aggregate_idx
 ### 11.8 Redis leases (normative note — not DDL)
 
 ```text
-Key:  jobinn:{env}:lease:{organization_id}:{project_id}:{job_id}
+Key:  joborc:{env}:lease:{organization_id}:{project_id}:{job_id}
 Value JSON/hash: { worker_id, fence/lease_token, visibility_deadline, attempt_id }
 TTL:  visibility timeout (renewed by heartbeat)
 ```
@@ -759,13 +759,13 @@ TTL:  visibility timeout (renewed by heartbeat)
 
 | event_type | TX with |
 |------------|---------|
-| `jobinn.jobs.job.enqueued.v1` | INSERT jobs |
-| `jobinn.jobs.job.claimed.v1` | optional; may be skippable if high volume — **MVP SHOULD emit sparingly or metric-only** |
-| `jobinn.jobs.job.completed.v1` | success transition |
-| `jobinn.jobs.job.failed.v1` | terminal fail + DLQ |
-| `jobinn.jobs.job.retry_scheduled.v1` | retrying |
-| `jobinn.jobs.job.cancelled.v1` | cancel |
-| `jobinn.jobs.job.payload_gc_requested.v1` | retention |
+| `joborc.jobs.job.enqueued.v1` | INSERT jobs |
+| `joborc.jobs.job.claimed.v1` | optional; may be skippable if high volume — **MVP SHOULD emit sparingly or metric-only** |
+| `joborc.jobs.job.completed.v1` | success transition |
+| `joborc.jobs.job.failed.v1` | terminal fail + DLQ |
+| `joborc.jobs.job.retry_scheduled.v1` | retrying |
+| `joborc.jobs.job.cancelled.v1` | cancel |
+| `joborc.jobs.job.payload_gc_requested.v1` | retention |
 
 Outbox columns: §11.7.
 
@@ -897,4 +897,4 @@ Outbox columns: §11.7.
 
 ---
 
-**End of JOBINN-P3-04**
+**End of JOBORC-P3-04**

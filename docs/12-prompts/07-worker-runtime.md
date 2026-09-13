@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-07` |
+| **Document ID** | `JOBORC-P12-07` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Data-plane |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`06-queue-service.md`](./06-queue-service.md) (QueuePort + Jobs SoR); `/docs/04-backend/worker-runtime/**`; `/docs/02-architecture/08-worker-runtime.md` (**JOBINN-P2-08**); `/docs/02-architecture/06-queue-layer.md`; `/docs/03-database/04-queues-jobs-attempts-schema.md` (attempts / leases note) |
+| **Depends on** | [`06-queue-service.md`](./06-queue-service.md) (QueuePort + Jobs SoR); `/docs/04-backend/worker-runtime/**`; `/docs/02-architecture/08-worker-runtime.md` (**JOBORC-P2-08**); `/docs/02-architecture/06-queue-layer.md`; `/docs/03-database/04-queues-jobs-attempts-schema.md` (attempts / leases note) |
 | **Blocks** | Phase 7 worker SDK; HTTP delivery; north-star e2e claim→complete |
 | **Module name (auth phrase)** | `worker-runtime` |
 | **Global order** | **6 — worker** |
@@ -67,11 +67,11 @@ Completes the MVP north-star journey after identity + enqueue:
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| **Worker runtime README** | `/docs/04-backend/worker-runtime/README.md` | JOBINN-P4-WR-00 |
+| **Worker runtime README** | `/docs/04-backend/worker-runtime/README.md` | JOBORC-P4-WR-00 |
 | Worker HTTP API | `/docs/04-backend/worker-runtime/api.md` | P4-WR-API |
 | Worker events | `/docs/04-backend/worker-runtime/events.md` | P4-WR-EVT |
 | Worker tests | `/docs/04-backend/worker-runtime/tests.md` | P4-WR-TEST |
-| **Worker architecture** | `/docs/02-architecture/08-worker-runtime.md` | **JOBINN-P2-08** |
+| **Worker architecture** | `/docs/02-architecture/08-worker-runtime.md` | **JOBORC-P2-08** |
 | Queue layer / leases | `/docs/02-architecture/06-queue-layer.md` | P2-06 |
 | Queue service claim ports | `/docs/04-backend/queue-service/README.md`, `repositories.md` | P4-QS |
 | Jobs schema / attempts | `/docs/03-database/04-queues-jobs-attempts-schema.md` | P3-04 |
@@ -390,7 +390,7 @@ Share lease validation helpers; ensure queue-service and worker-runtime do not d
 **Worked RFC:** claim waitSeconds > 25 vs gateway timeout.
 
 ```markdown
-# RFC-JOBINN-20260909-claim-long-poll-cap
+# RFC-JOBORC-20260909-claim-long-poll-cap
 ## Problem
 Implementer wants 60s long-poll; P2-08 ADR caps ≤25s gateway-safe.
 ## Docs consulted

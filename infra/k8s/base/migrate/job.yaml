@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: migrate
     app.kubernetes.io/component: db-migrations
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   ttlSecondsAfterFinished: 3600
   backoffLimit: 2
@@ -13,7 +13,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: migrate
-        app.kubernetes.io/part-of: jobinn
+        app.kubernetes.io/part-of: joborc
     spec:
       restartPolicy: Never
       serviceAccountName: migrate
@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: jobinn/api:latest
+          image: joborc/api:latest
           imagePullPolicy: IfNotPresent
           command: ["node", "packages/db-migrations/bin/migrate.js", "up"]
           env:
@@ -34,7 +34,7 @@ spec:
               value: "production"
           envFrom:
             - secretRef:
-                name: jobinn-migrate-secrets
+                name: joborc-migrate-secrets
           resources:
             requests:
               cpu: 200m

@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Global Flags Extractor (JOBINN-P8-01 §13 / JOBINN-P8-13 §13)
+ * @joborc/cli — Global Flags Extractor (JOBORC-P8-01 §13 / JOBORC-P8-13 §13)
  */
 import { GlobalFlags, OutputMode } from '../types/index.js';
 

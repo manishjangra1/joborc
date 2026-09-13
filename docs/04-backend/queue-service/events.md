@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-QS-EVT` |
+| **Document ID** | `JOBORC-P4-QS-EVT` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend |
@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-Define **domain** (in-process) and **integration** (outbox) events for the Jobs/Queues context, including outbox payload shapes mapped to `jobs.outbox_messages` (`JOBINN-P3-04`).
+Define **domain** (in-process) and **integration** (outbox) events for the Jobs/Queues context, including outbox payload shapes mapped to `jobs.outbox_messages` (`JOBORC-P3-04`).
 
 ---
 
@@ -22,7 +22,7 @@ Define **domain** (in-process) and **integration** (outbox) events for the Jobs/
 | Goal | Signal |
 |------|--------|
 | Durable cross-context facts | Outbox same-TX as state change |
-| Stable type names | `jobinn.jobs.*.v1` |
+| Stable type names | `joborc.jobs.*.v1` |
 | Idempotent consumers | Natural keys in `data` |
 | No dual-write lies | Redis projection consumes outbox only |
 
@@ -40,7 +40,7 @@ In: job lifecycle + queue config events. Out: worker presence heartbeats as inte
 |----|-------------|
 | EVT-QS-01 | Integration events inserted in same TX as aggregate mutation |
 | EVT-QS-02 | Envelope per Phase 4 index |
-| EVT-QS-03 | `organizationId` + `projectId` in `jobinn` extension |
+| EVT-QS-03 | `organizationId` + `projectId` in `joborc` extension |
 | EVT-QS-04 | Consumers idempotent |
 | EVT-QS-05 | Payload excludes large job body by default (ref + hash only) |
 
@@ -73,8 +73,8 @@ flowchart TB
 
 ```text
 packages/contracts-events/
-  jobinn/jobs/job.enqueued.v1.json
-  jobinn/jobs/job.started.v1.json
+  joborc/jobs/job.enqueued.v1.json
+  joborc/jobs/job.started.v1.json
   ...
 packages/domain-jobs/src/events/   # domain-only
 ```
@@ -131,11 +131,11 @@ sequenceDiagram
 interface IntegrationEvent<T> {
   id: string;
   type: string;
-  source: 'jobinn/queue-service';
+  source: 'joborc/queue-service';
   time: string;
   subject: string;
   data: T;
-  jobinn: {
+  joborc: {
     organizationId: string;
     projectId: string;
     traceparent?: string;
@@ -171,7 +171,7 @@ Domain events need not hit outbox unless mapped.
 
 ### 13.2 Integration events
 
-#### `jobinn.jobs.job.enqueued.v1`
+#### `joborc.jobs.job.enqueued.v1`
 
 ```json
 {
@@ -192,7 +192,7 @@ Domain events need not hit outbox unless mapped.
 
 **Consumers:** Redis ready/delayed projector; metrics; audit.
 
-#### `jobinn.jobs.job.started.v1`
+#### `joborc.jobs.job.started.v1`
 
 ```json
 {
@@ -205,7 +205,7 @@ Domain events need not hit outbox unless mapped.
 }
 ```
 
-#### `jobinn.jobs.job.succeeded.v1`
+#### `joborc.jobs.job.succeeded.v1`
 
 ```json
 {
@@ -217,7 +217,7 @@ Domain events need not hit outbox unless mapped.
 }
 ```
 
-#### `jobinn.jobs.job.failed.v1`
+#### `joborc.jobs.job.failed.v1`
 
 ```json
 {
@@ -226,13 +226,13 @@ Domain events need not hit outbox unless mapped.
   "attemptNumber": 2,
   "retrying": true,
   "nextRunAt": "…",
-  "errorCode": "JOBINN-JOB-HANDLER_FAILED",
+  "errorCode": "JOBORC-JOB-HANDLER_FAILED",
   "errorMessage": "redacted…",
   "terminal": false
 }
 ```
 
-#### `jobinn.jobs.job.dead_lettered.v1`
+#### `joborc.jobs.job.dead_lettered.v1`
 
 ```json
 {
@@ -244,7 +244,7 @@ Domain events need not hit outbox unless mapped.
 }
 ```
 
-#### `jobinn.jobs.job.cancelled.v1`
+#### `joborc.jobs.job.cancelled.v1`
 
 ```json
 {
@@ -254,7 +254,7 @@ Domain events need not hit outbox unless mapped.
 }
 ```
 
-#### `jobinn.jobs.job.replayed.v1`
+#### `joborc.jobs.job.replayed.v1`
 
 ```json
 {
@@ -269,9 +269,9 @@ Domain events need not hit outbox unless mapped.
 
 | Type | Data highlights |
 |------|-----------------|
-| `jobinn.queues.queue.created.v1` | queueId, name, concurrencyLimit, vt |
-| `jobinn.queues.queue.updated.v1` | changed fields |
-| `jobinn.queues.queue.paused.v1` | queueId, pausedAt |
+| `joborc.queues.queue.created.v1` | queueId, name, concurrencyLimit, vt |
+| `joborc.queues.queue.updated.v1` | changed fields |
+| `joborc.queues.queue.paused.v1` | queueId, pausedAt |
 
 ---
 
@@ -289,7 +289,7 @@ Domain events need not hit outbox unless mapped.
 - Outbox batch size tunable; `SKIP LOCKED`.
 - Projector idempotent on `jobId`+`status` version.
 - LISTEN/NOTIFY optional wakeup (P2-04).
-- Poison outbox: isolate by aggregate; metric `jobinn_outbox_poison_total`.
+- Poison outbox: isolate by aggregate; metric `joborc_outbox_poison_total`.
 
 ---
 
@@ -309,7 +309,7 @@ Domain events need not hit outbox unless mapped.
 | Item | Notes |
 |------|-------|
 | `.v2` payloads | Additive first; bump on break |
-| Kafka topic mapping | `jobinn.jobs.v1` topic |
+| Kafka topic mapping | `joborc.jobs.v1` topic |
 | Customer webhooks | notifications service maps subset |
 | CDC drain | Debezium alternative to poller |
 
@@ -373,9 +373,9 @@ For a single `jobId`, producers write events in causal order within one TX bound
 ```json
 {
   "id": "018f8a2e-7c3b-7e11-9c1a-7a6b5c4d3e2f",
-  "type": "jobinn.jobs.job.enqueued.v1",
+  "type": "joborc.jobs.job.enqueued.v1",
   "specversion": "1.0",
-  "source": "jobinn/queue-service",
+  "source": "joborc/queue-service",
   "time": "2026-09-09T10:15:30.123Z",
   "subject": "018f8a2e-7c3b-7e11-9c1a-111122223333",
   "datacontenttype": "application/json",
@@ -393,7 +393,7 @@ For a single `jobId`, producers write events in causal order within one TX bound
     "idempotencyKey": "welcome-email-42",
     "maxAttempts": 5
   },
-  "jobinn": {
+  "joborc": {
     "organizationId": "018f…",
     "projectId": "018f…",
     "traceparent": "00-…"

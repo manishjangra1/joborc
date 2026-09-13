@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — CLI Domain Errors (JOBINN-P8-02)
+ * @joborc/cli — CLI Domain Errors (JOBORC-P8-02)
  */
 import { ExitCode } from '../types/index.js';
 
@@ -21,19 +21,19 @@ export class CliError extends Error {
 
 export class ArgvError extends CliError {
   constructor(message: string, detail?: string) {
-    super(message, ExitCode.USAGE, 'JOBINN-VALIDATION-ARGV', 400, detail);
+    super(message, ExitCode.USAGE, 'JOBORC-VALIDATION-ARGV', 400, detail);
   }
 }
 
 export class ConfigError extends CliError {
   constructor(message: string, detail?: string) {
-    super(message, ExitCode.CONFIG, 'JOBINN-CONFIG-ERROR', undefined, detail);
+    super(message, ExitCode.CONFIG, 'JOBORC-CONFIG-ERROR', undefined, detail);
   }
 }
 
 export class AuthError extends CliError {
   constructor(message: string, detail?: string) {
-    super(message, ExitCode.AUTH, 'JOBINN-AUTH-UNAUTHENTICATED', 401, detail);
+    super(message, ExitCode.AUTH, 'JOBORC-AUTH-UNAUTHENTICATED', 401, detail);
   }
 }
 
@@ -42,7 +42,7 @@ export class DeferredFeatureError extends CliError {
     super(
       `Feature "${featureName}" is deferred and not available in this CLI version.`,
       ExitCode.DEFERRED,
-      'JOBINN-FEATURE-DEFERRED',
+      'JOBORC-FEATURE-DEFERRED',
       501,
       detail ?? 'See documentation for roadmap and availability.'
     );
@@ -51,18 +51,18 @@ export class DeferredFeatureError extends CliError {
 
 export class DependencyError extends CliError {
   constructor(message: string, detail?: string) {
-    super(message, ExitCode.DEPENDENCY, 'JOBINN-DEPENDENCY-MISSING', undefined, detail);
+    super(message, ExitCode.DEPENDENCY, 'JOBORC-DEPENDENCY-MISSING', undefined, detail);
   }
 }
 
 export class TimeoutError extends CliError {
   constructor(message: string, detail?: string) {
-    super(message, ExitCode.TIMEOUT, 'JOBINN-TIMEOUT', 408, detail);
+    super(message, ExitCode.TIMEOUT, 'JOBORC-TIMEOUT', 408, detail);
   }
 }
 
 export class CanceledError extends CliError {
   constructor(message = 'Command canceled by user') {
-    super(message, ExitCode.CANCELED, 'JOBINN-CANCELED');
+    super(message, ExitCode.CANCELED, 'JOBORC-CANCELED');
   }
 }

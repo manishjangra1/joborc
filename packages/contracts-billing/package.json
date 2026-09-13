@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/contracts-billing",
+  "name": "@joborc/contracts-billing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,12 +10,12 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/contracts-billing ok\"",
+    "lint": "echo \"lint @joborc/contracts-billing ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/contracts-billing ok\""
+    "test": "echo \"test @joborc/contracts-billing ok\""
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

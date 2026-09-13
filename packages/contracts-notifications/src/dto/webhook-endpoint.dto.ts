@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-notifications — Webhook Endpoint DTOs
+ * @joborc/contracts-notifications — Webhook Endpoint DTOs
  */
 
 export type WebhookEndpointStatus = 'enabled' | 'disabled';

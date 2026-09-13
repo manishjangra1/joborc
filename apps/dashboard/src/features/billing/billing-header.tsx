@@ -28,7 +28,7 @@ export function BillingHeader({
           <h1 className="text-xl font-semibold tracking-tight text-fg">
             {billingCopy.page.title}
           </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-2 py-0.5 text-xs text-fg-secondary font-mono">
+          <span className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2 py-0.5 text-xs text-fg-secondary font-mono">
             <ShieldCheck className="h-3.5 w-3.5 text-fg-muted" />
             <span className="font-medium text-fg">{account.name}</span>
             <span className="text-fg-muted">·</span>

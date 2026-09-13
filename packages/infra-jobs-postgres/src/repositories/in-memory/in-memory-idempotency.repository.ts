@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Idempotency Repository
+ * @joborc/infra-jobs-postgres — Idempotency Repository
  * Strictly per /docs/04-backend/queue-service/repositories.md §10.3 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.6
  */
 
@@ -10,7 +10,7 @@ import {
   IdempotencyRecord,
   IdempotencyResult,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 
 export class InMemoryIdempotencyRepository implements IdempotencyRepository {
   private records: Map<string, IdempotencyRecord> = new Map();

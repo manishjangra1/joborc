@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450000000_init_extensions_and_schemas
  * Purpose: Initialize required PostgreSQL extensions and domain schemas.
- * References: JOBINN-P3-03 §6, JOBINN-P3-04 §6, JOBINN-P3-11 §6
+ * References: JOBORC-P3-03 §6, JOBORC-P3-04 §6, JOBORC-P3-11 §6
  */
 
 /**

@@ -1,7 +1,7 @@
 /**
- * @jobinn/cli — Core Type Definitions & Ports (JOBINN-P8-01 / JOBINN-P8-02)
+ * @joborc/cli — Core Type Definitions & Ports (JOBORC-P8-01 / JOBORC-P8-02)
  */
-import type { JobinnClient } from '@jobinn/sdk';
+import type { JobOrcClient } from '@joborc/sdk';
 import type { CliHttpClient } from '../http/client.js';
 
 export type OutputMode = 'table' | 'json' | 'quiet';
@@ -113,7 +113,7 @@ export interface Printer {
 
 export interface CliContext {
   config: ResolvedConfig;
-  client: JobinnClient | null;
+  client: JobOrcClient | null;
   httpClient: CliHttpClient;
   credentials: CredentialsStore;
   output: Printer;

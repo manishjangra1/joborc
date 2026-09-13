@@ -1,10 +1,10 @@
 /**
- * @jobinn/application-jobs — GetQueue Query
+ * @joborc/application-jobs — GetQueue Query
  * Strictly per /docs/04-backend/queue-service/api.md §12.3
  */
 
-import { QueueNotFoundError } from '@jobinn/domain-jobs';
-import { QueueDto } from '@jobinn/contracts-jobs';
+import { QueueNotFoundError } from '@joborc/domain-jobs';
+import { QueueDto } from '@joborc/contracts-jobs';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { TenantRef } from '../ports/job-repository.port.js';
 
@@ -15,7 +15,7 @@ export interface GetQueueInput {
 }
 
 export class GetQueueQuery {
-  constructor(private queueRepo: QueueRepository) {}
+  constructor(private queueRepo: QueueRepository) { }
 
   async execute(input: GetQueueInput): Promise<QueueDto> {
     const tenant: TenantRef = {

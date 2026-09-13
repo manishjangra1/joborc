@@ -1,8 +1,8 @@
-# Folder Structures — Jobinn
+# Folder Structures — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-03` |
+| **Document ID** | `JOBORC-P1-03` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft complete |
 | **Owner** | Principal Software Architect / Staff Engineer |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document decides **where Jobinn code and docs live**, including the monorepo vs polyrepo decision, package topology, Clean Architecture layer folders per service, and **replaceability points** so infrastructure can change without rewriting domain logic.
+This document decides **where JobOrc code and docs live**, including the monorepo vs polyrepo decision, package topology, Clean Architecture layer folders per service, and **replaceability points** so infrastructure can change without rewriting domain logic.
 
 A wrong repository strategy fractures PC-01 (`await jobs.enqueue(...)`): SDK, API, worker, and dashboard drift into incompatible worlds. Stripe/Vercel/GitHub-grade platforms treat repo layout as architecture.
 
@@ -48,7 +48,7 @@ A wrong repository strategy fractures PC-01 (`await jobs.enqueue(...)`): SDK, AP
 
 - Kubernetes deploy layouts (Phase 8)  
 - Exact microservice split count (Phase 2 may map multiple contexts → one deployable initially)  
-- Publishing strategy for public `@jobinn/sdk` (Phase 7; tree reserves package)  
+- Publishing strategy for public `@joborc/sdk` (Phase 7; tree reserves package)  
 
 ---
 
@@ -59,7 +59,7 @@ A wrong repository strategy fractures PC-01 (`await jobs.enqueue(...)`): SDK, AP
 | FS-R01 | Single product monorepo for platform + SDK + dashboard + docs | P0 |
 | FS-R02 | `apps/*` are composition roots; `packages/*` are libraries | P0 |
 | FS-R03 | Domain / application / infrastructure packages separable | P0 |
-| FS-R04 | Config shared via `@jobinn/config` | P0 |
+| FS-R04 | Config shared via `@joborc/config` | P0 |
 | FS-R05 | No hardcoding of paths to secrets or env files in domain | P0 |
 | FS-R06 | Trees support horizontal scaling (stateless apps) | P0 |
 | FS-R07 | Documentation remains under `docs/` phase structure | P0 |
@@ -70,7 +70,7 @@ A wrong repository strategy fractures PC-01 (`await jobs.enqueue(...)`): SDK, AP
 
 ```mermaid
 flowchart TB
-  subgraph Repo["jobinn monorepo"]
+  subgraph Repo["joborc monorepo"]
     Apps["apps/"]
     Pkgs["packages/"]
     Docs["docs/"]
@@ -109,7 +109,7 @@ flowchart TB
 | Alternative | Description | Pros | Cons |
 |-------------|-------------|------|------|
 | **A. Polyrepo** | Separate repos: api, worker, sdk, dashboard, docs | Hard isolation; independent versioning | Cross-cutting changes (enqueue path) need multi-repo PRs; version hell; weak PC-01 coherence; onboarding tax |
-| **B. Two-repo** | `jobinn` platform + `jobinn-sdk` public | Clean public boundary | Still splits API contracts vs SDK; docs duplicate |
+| **B. Two-repo** | `joborc` platform + `joborc-sdk` public | Clean public boundary | Still splits API contracts vs SDK; docs duplicate |
 | **C. Monorepo** | One repo, many packages/apps | Atomic PRs across SDK+API+worker; shared types; single CI graph; Vercel/Turborepo-aligned | Requires tooling discipline; blast radius if CI misconfigured |
 | **D. Monorepo + later extract** | Start mono; extract SDK publish | Best of both over time | Need clear public package boundary from day 1 |
 
@@ -121,7 +121,7 @@ flowchart TB
 2. **Quality bar** — Vercel, Turborepo exemplars, and many Stripe-adjacent DX companies optimize monorepos for product speed.  
 3. **Clean Architecture** — packages encode dependency rules better than repo boundaries alone.  
 4. **Docs-as-product** — Phase 0–11 docs already live here; splitting loses the constitution.  
-5. **Publish boundary** — `@jobinn/sdk` remains a package with explicit public exports; can move to separate repo later without rewriting domain.
+5. **Publish boundary** — `@joborc/sdk` remains a package with explicit public exports; can move to separate repo later without rewriting domain.
 
 **Tradeoff accepted:** Must invest in Turborepo caching, package boundaries, and CODEOWNERS so the monorepo does not become a junk drawer.
 
@@ -151,7 +151,7 @@ flowchart TB
 ## 8. Folder Structure (Full Target Tree)
 
 ```text
-jobinn/
+joborc/
 ├── .github/
 │   ├── workflows/                 # CI (Phase 8 encodes)
 │   ├── CODEOWNERS
@@ -165,7 +165,7 @@ jobinn/
 ├── packages/
 │   ├── config/                    # eslint, prettier, tsconfig, turbo helpers
 │   ├── ui/                        # design-system components + tokens (Phase 5)
-│   ├── sdk/                       # @jobinn/sdk — PC-01 surface
+│   ├── sdk/                       # @joborc/sdk — PC-01 surface
 │   ├── contracts-jobs/            # shared DTOs / event types (wire)
 │   ├── contracts-identity/
 │   ├── domain-jobs/
@@ -313,22 +313,22 @@ apps/worker/
 
 ### 9.6 Dashboard app
 
-Next.js App Router + feature-first layout (Ash & Lime stack — see [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), [`JOBINN-P5-GATE`](../05-frontend/README.md)):
+Next.js App Router + feature-first layout (Ash & Lime stack — see [`JOBORC-P2-09`](../02-architecture/09-dashboard-architecture.md), [`JOBORC-P5-GATE`](../05-frontend/README.md)):
 
 ```text
 apps/dashboard/
 ├── package.json
 ├── next.config.ts
-├── tailwind.config.ts              # theme.extend → var(--jobinn-*)
+├── tailwind.config.ts              # theme.extend → var(--joborc-*)
 ├── src/
 │   ├── app/                        # App Router routes + layouts
 │   │   ├── (marketing)/            # landing
 │   │   ├── (auth)/                 # login / signup
 │   │   ├── (app)/                  # authenticated shell
 │   │   ├── api/                    # thin BFF Route Handlers + SSE proxy
-│   │   └── globals.css             # shadcn vars aliased to --jobinn-*
+│   │   └── globals.css             # shadcn vars aliased to --joborc-*
 │   ├── components/
-│   │   └── ui/                     # local shadcn copies skinned to Jobinn tokens
+│   │   └── ui/                     # local shadcn copies skinned to JobOrc tokens
 │   ├── features/                   # feature-first modules
 │   │   └── jobs/
 │   │       ├── components/
@@ -342,7 +342,7 @@ apps/dashboard/
 └── tests/
 ```
 
-Feature folders consume `@jobinn/tokens` / `@jobinn/ui` (+ tokenized Tailwind/shadcn) and the BFF/API client — **no** domain package imports in React (use DTO/contracts). Packages live at `packages/tokens` (`@jobinn/tokens`) and `packages/ui` (`@jobinn/ui`).
+Feature folders consume `@joborc/tokens` / `@joborc/ui` (+ tokenized Tailwind/shadcn) and the BFF/API client — **no** domain package imports in React (use DTO/contracts). Packages live at `packages/tokens` (`@joborc/tokens`) and `packages/ui` (`@joborc/ui`).
 
 ### 9.7 CLI app
 
@@ -447,16 +447,16 @@ sequenceDiagram
 
 | Seam (Port) | Default adapter | Replaceable with | Config key (illustrative) |
 |-------------|-----------------|------------------|---------------------------|
-| `JobRepository` | Postgres | Cockroach/other SQL | `JOBINN_JOBS_STORE` |
-| `QueueBroker` | Redis / chosen broker | SQS, NATS, Pulsar | `JOBINN_QUEUE_BROKER` |
-| `OutboxPublisher` | Postgres outbox + worker | Debezium later | `JOBINN_OUTBOX_MODE` |
+| `JobRepository` | Postgres | Cockroach/other SQL | `JOBORC_JOBS_STORE` |
+| `QueueBroker` | Redis / chosen broker | SQS, NATS, Pulsar | `JOBORC_QUEUE_BROKER` |
+| `OutboxPublisher` | Postgres outbox + worker | Debezium later | `JOBORC_OUTBOX_MODE` |
 | `Clock` | System clock | Frozen clock (tests) | n/a test |
-| `IdGenerator` | ULID | UUID v7 | `JOBINN_ID_STRATEGY` |
-| `BillingGateway` | Stripe | Other PSP / no-op | `JOBINN_BILLING_PROVIDER` |
-| `AuthProvider` | Jobinn keys + session | Enterprise SSO adapters | `JOBINN_AUTH_MODE` |
-| `FeatureFlagPort` | Config/env | LaunchDarkly etc. | `JOBINN_FLAGS_PROVIDER` |
+| `IdGenerator` | ULID | UUID v7 | `JOBORC_ID_STRATEGY` |
+| `BillingGateway` | Stripe | Other PSP / no-op | `JOBORC_BILLING_PROVIDER` |
+| `AuthProvider` | JobOrc keys + session | Enterprise SSO adapters | `JOBORC_AUTH_MODE` |
+| `FeatureFlagPort` | Config/env | LaunchDarkly etc. | `JOBORC_FLAGS_PROVIDER` |
 | `Telemetry` | OpenTelemetry SDK | Vendor exporters | OTEL env standards |
-| `ObjectStore` | S3-compatible | GCS/Azure | `JOBINN_BLOB_PROVIDER` |
+| `ObjectStore` | S3-compatible | GCS/Azure | `JOBORC_BLOB_PROVIDER` |
 
 **Rule:** New third-party dependency requires a port first if it touches application flow.
 
@@ -525,7 +525,7 @@ Contracts packages (`contracts-*`) hold **integration event type constants and p
 2. Phase 2 maps deployables to apps.  
 3. Phase 12 scaffolds root + `config` + MVP domain/application packages.  
 4. Add `apps/api` and `apps/worker` composition roots.  
-5. Add `@jobinn/sdk` thin client.  
+5. Add `@joborc/sdk` thin client.  
 6. Add dashboard + ui when Phase 5 ready.  
 7. Add remaining context packages as features unlock.  
 8. Extract SDK repo only if publishing/compliance requires.
@@ -621,7 +621,7 @@ Every package SHOULD declare:
 
 | Field | Value |
 |-------|-------|
-| `name` | `@jobinn/...` per naming doc |
+| `name` | `@joborc/...` per naming doc |
 | `private` | `true` except publishable `sdk` / future public packages |
 | `type` | `module` (ESM-first) |
 | `exports` | Explicit map; no accidental deep imports |
@@ -654,7 +654,7 @@ Every package SHOULD declare:
 | Worker CPU profile dominated by one language | Consider `apps/worker-<lang>` |
 | SDK download size / release cadence fights mono CI | Extract publish repo (posture D) |
 | Compliance requires separate audit boundary | Split with mirrored contracts packages |
-| Dashboard design system reused externally | Publish `@jobinn/ui` |
+| Dashboard design system reused externally | Publish `@joborc/ui` |
 
 ---
 
@@ -758,7 +758,7 @@ Monorepo keeps deploy config with product code for atomic change; IaC modules re
 
 ```json
 {
-  "name": "@jobinn/domain-jobs",
+  "name": "@joborc/domain-jobs",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -769,7 +769,7 @@ Monorepo keeps deploy config with product code for atomic change; IaC modules re
 }
 ```
 
-Deep imports like `@jobinn/domain-jobs/src/job.js` are **forbidden** — forces deliberate public API.
+Deep imports like `@joborc/domain-jobs/src/job.js` are **forbidden** — forces deliberate public API.
 
 ---
 

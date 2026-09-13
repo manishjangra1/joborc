@@ -1,13 +1,13 @@
 import {
   type StorageAdminUseCases,
   type OrphanGcUseCase,
-} from '@jobinn/application-storage';
+} from '@joborc/application-storage';
 import {
   type OrphanCandidateDto,
   type OrphanSweepRequestDto,
   type OrphanSweepResponseDto,
   type BlobObjectMetadataDto,
-} from '@jobinn/contracts-storage';
+} from '@joborc/contracts-storage';
 
 export interface OperatorContext {
   readonly organizationId: string;
@@ -16,14 +16,14 @@ export interface OperatorContext {
 }
 
 /**
- * Thin HTTP Controller for internal storage operations per JOBINN-P4-STORAGE-API.
+ * Thin HTTP Controller for internal storage operations per JOBORC-P4-STORAGE-API.
  * Zero business rules in controller (INV-04) — performs DTO mapping and calls application use-cases.
  */
 export class StorageAdminController {
   constructor(
     private readonly adminUseCases: StorageAdminUseCases,
     private readonly orphanGcUseCase: OrphanGcUseCase,
-  ) {}
+  ) { }
 
   /**
    * GET /v1/internal/storage/orphans

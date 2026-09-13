@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-11` |
+| **Document ID** | `JOBORC-P10-11` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / Reliability Test Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-1, G-REL-2, G-PERF-1), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P9-05`](../08-devops/05-monitoring.md), [`JOBINN-P9-10`](../08-devops/10-disaster-recovery.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`07-load-testing.md`](./07-load-testing.md), [`08-chaos-testing.md`](./08-chaos-testing.md), [`10-performance-benchmarking.md`](./10-performance-benchmarking.md) |
+| **Depends on** | [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-1, G-REL-2, G-PERF-1), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P9-05`](../08-devops/05-monitoring.md), [`JOBORC-P9-10`](../08-devops/10-disaster-recovery.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`07-load-testing.md`](./07-load-testing.md), [`08-chaos-testing.md`](./08-chaos-testing.md), [`10-performance-benchmarking.md`](./10-performance-benchmarking.md) |
 | **Blocks** | Error-budget-aware promote gates; Phase 12 SLO verification harness |
 | **Related** | [`12-flake-policy-quality-gates.md`](./12-flake-policy-quality-gates.md), [`09-security-testing.md`](./09-security-testing.md) |
 | **Rule** | **Documentation only.** Defines how we **verify SLOs and simulate error-budget burn** — not contractual enterprise SLA legal text (Phase 0/11 honesty rules still apply). |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-Phase 0 defined product guardrails; Phase 9 operationalized burn alerts. This document closes the loop: **SLO verification tests** and **error budget burn simulations** that prove Jobinn’s reliability control plane works *before* customers spend real budget in production.
+Phase 0 defined product guardrails; Phase 9 operationalized burn alerts. This document closes the loop: **SLO verification tests** and **error budget burn simulations** that prove JobOrc’s reliability control plane works *before* customers spend real budget in production.
 
 We verify:
 
@@ -28,7 +28,7 @@ We verify:
 
 Supporting SLIs (claim lag, outbox lag) are tested as **reliability indicators** that protect the product loop even when not always contractual.
 
-Error budget policy from [`JOBINN-P9-05`](../08-devops/05-monitoring.md) — healthy / slow burn / fast burn / exhausted — must be **rehearsable** in staging via controlled fault + load, with assertions that promote pipelines freeze correctly ([`JOBINN-P9-04`](../08-devops/04-cicd.md)).
+Error budget policy from [`JOBORC-P9-05`](../08-devops/05-monitoring.md) — healthy / slow burn / fast burn / exhausted — must be **rehearsable** in staging via controlled fault + load, with assertions that promote pipelines freeze correctly ([`JOBORC-P9-04`](../08-devops/04-cicd.md)).
 
 ---
 
@@ -42,7 +42,7 @@ Error budget policy from [`JOBINN-P9-05`](../08-devops/05-monitoring.md) — hea
 | RS-G4 | Promote freeze on fast burn rehearsed | Pipeline gate demonstrated in staging |
 | RS-G5 | SLI exclusion rules tested (4xx vs 5xx) | Availability math matches P9-05 honesty |
 | RS-G6 | Chaos + load compose into budget spend scenarios | Catalog linked |
-| RS-G7 | `JOBINN-*` failures correctly classified in SLI | Auth 401 excluded; 503 included |
+| RS-G7 | `JOBORC-*` failures correctly classified in SLI | Auth 401 excluded; 503 included |
 
 ### 2.1 Non-goals
 
@@ -97,7 +97,7 @@ Error budget policy from [`JOBINN-P9-05`](../08-devops/05-monitoring.md) — hea
 | RS-R04 | Fast-burn simulation drives multi-window burn rates above alert thresholds | P0 | P9-05 |
 | RS-R05 | Exhausted budget sets `reliability_freeze=true` flag consumed by promote pipeline | P0 | P9-04/05 |
 | RS-R06 | Availability denominator excludes unauthenticated/invalid client 4xx | P0 | P9-05 honesty |
-| RS-R07 | `JOBINN-AUTH-*` 401/403 do not burn availability; `JOBINN-UNAVAILABLE-*` 503 do | P0 | P1-06 |
+| RS-R07 | `JOBORC-AUTH-*` 401/403 do not burn availability; `JOBORC-UNAVAILABLE-*` 503 do | P0 | P1-06 |
 | RS-R08 | Claim lag / outbox lag supporting alerts verified monthly | P1 | P9-05 |
 | RS-R09 | Results archived for reliability review | P1 | Ops |
 | RS-R10 | Prod verification uses **tiny** continuous synthetics only — not burn sims | P0 | Safety |
@@ -200,7 +200,7 @@ ops/slo/
 ## 8. Data Flow — Fast burn simulation
 
 1. Start steady synthetic success traffic (baseline availability ~100%).
-2. Inject fault: API handler returns 503 `JOBINN-UNAVAILABLE-DEPENDENCY` for X% of valid authenticated enqueues **or** kill dependency via chaos.
+2. Inject fault: API handler returns 503 `JOBORC-UNAVAILABLE-DEPENDENCY` for X% of valid authenticated enqueues **or** kill dependency via chaos.
 3. Observe `burn_rate_5m` and `burn_rate_1h` (names per P9-05).
 4. Assert alert `EnqueueAvailabilityFastBurn` (or equivalent) transitions to firing.
 5. Assert notify path staging sink receives event with runbook URL.
@@ -220,11 +220,11 @@ sequenceDiagram
   participant SLI as SLI counter
 
   C->>API: bad key
-  API-->>C: 401 JOBINN-AUTH-UNAUTHENTICATED
+  API-->>C: 401 JOBORC-AUTH-UNAUTHENTICATED
   Note over SLI: excluded from availability denominator
 
   C->>API: valid enqueue
-  API-->>C: 503 JOBINN-UNAVAILABLE-DATASTORE
+  API-->>C: 503 JOBORC-UNAVAILABLE-DATASTORE
   Note over SLI: counts as failed good request — burns budget
 
   C->>API: valid enqueue
@@ -362,7 +362,7 @@ Drive mix of 401/403/404/429/503/201. Assert availability uses only valid authen
 | No 429 burns | Hides overload |
 | **Server-overloaded 429 burns; policy-quota 429 excluded via reason label** | **Select** |
 
-Tests must send both kinds with distinct labels/codes (`JOBINN-RATE_LIMIT-PROJECT` vs unavailable).
+Tests must send both kinds with distinct labels/codes (`JOBORC-RATE_LIMIT-PROJECT` vs unavailable).
 
 ### 17.2 SV-LAT-01 — p99 guardrail
 
@@ -422,7 +422,7 @@ With freeze set, attempt staging→prod promote dry-run; must abort.
 - [x] ADR-RS-001 tests rules/gates not only app
 - [x] ADR-RS-003 G-REL-2 binary fail accepted
 - [x] ADR-RS-004 rate-limit accounting decided
-- [x] `JOBINN-AUTH-*` vs `JOBINN-UNAVAILABLE-*` SLI classification tested
+- [x] `JOBORC-AUTH-*` vs `JOBORC-UNAVAILABLE-*` SLI classification tested
 - [x] Promote freeze rehearsal included
 - [x] Staging vs prod safety (no prod burn sims) stated
 - [x] P9-10 RPO honesty cited (ACK vs region)
@@ -468,8 +468,8 @@ Product rule: exhausted budget freezes feature launches — GATE-01 makes that *
 | Requests | Class | Count in denominator? | Count as success? |
 |----------|-------|-----------------------|-------------------|
 | 201 enqueue | good | yes | yes |
-| 503 `JOBINN-UNAVAILABLE-DATASTORE` | valid fail | yes | no |
-| 401 `JOBINN-AUTH-UNAUTHENTICATED` | excluded | no | n/a |
+| 503 `JOBORC-UNAVAILABLE-DATASTORE` | valid fail | yes | no |
+| 401 `JOBORC-AUTH-UNAUTHENTICATED` | excluded | no | n/a |
 | 404 cross-tenant | excluded or valid deny | **excluded** (client/authz) | n/a |
 | 429 policy quota labeled | excluded per ADR-RS-004 | no | n/a |
 | 429 overload labeled | burns | yes | no |
@@ -515,7 +515,7 @@ Always pair with an experiment that *could* lose jobs if Redis were wrongly trea
 3. G-REL-2 incidents (must be zero Sev-1).  
 4. Burn rehearsals executed (date, result).  
 5. Freeze events and promote blocks.  
-6. Top `JOBINN-UNAVAILABLE-*` causes.  
+6. Top `JOBORC-UNAVAILABLE-*` causes.  
 7. Actions → backlog with owners.  
 8. Doc drift: P9-05 rules vs staging rules checksum.
 
@@ -586,20 +586,20 @@ Annually (or pre-GA): simulate oracle miss in staging (deliberately delete a row
 
 ---
 
-## 32. JOBINN-* classification cheat sheet for SLIs
+## 32. JOBORC-* classification cheat sheet for SLIs
 
 | Code | Burns G-REL-1? | Notes |
 |------|----------------|-------|
-| `JOBINN-AUTH-UNAUTHENTICATED` | No | Excluded |
-| `JOBINN-AUTH-FORBIDDEN` | No | Excluded |
-| `JOBINN-AUTH-API_KEY_REVOKED` | No | Excluded |
-| `JOBINN-NOT_FOUND-*` | No | Client/tenancy |
-| `JOBINN-VALIDATION-*` | No | Client |
-| `JOBINN-CONFLICT-IDEMPOTENCY` | No* | Correct 409; see §23.1 |
-| `JOBINN-RATE_LIMIT-*` (quota) | No | ADR-RS-004 |
-| `JOBINN-RATE_LIMIT-*` (overload) | Yes | Labeled |
-| `JOBINN-UNAVAILABLE-*` | Yes | Dependency/datastore |
-| `JOBINN-INTERNAL` | Yes | Treat as failed valid |
+| `JOBORC-AUTH-UNAUTHENTICATED` | No | Excluded |
+| `JOBORC-AUTH-FORBIDDEN` | No | Excluded |
+| `JOBORC-AUTH-API_KEY_REVOKED` | No | Excluded |
+| `JOBORC-NOT_FOUND-*` | No | Client/tenancy |
+| `JOBORC-VALIDATION-*` | No | Client |
+| `JOBORC-CONFLICT-IDEMPOTENCY` | No* | Correct 409; see §23.1 |
+| `JOBORC-RATE_LIMIT-*` (quota) | No | ADR-RS-004 |
+| `JOBORC-RATE_LIMIT-*` (overload) | Yes | Labeled |
+| `JOBORC-UNAVAILABLE-*` | Yes | Dependency/datastore |
+| `JOBORC-INTERNAL` | Yes | Treat as failed valid |
 
 Latency SLI samples successful ACKs primarily; failed requests may be excluded from p99 ACK or reported separately — P9-05 panels should match this doc.
 
@@ -658,4 +658,4 @@ Enterprise contractual SLAs remain Phase 0/11 honesty — beta measures 99.5% ev
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 reliability/SLO testing draft |
 
-**End of JOBINN-P10-11**
+**End of JOBORC-P10-11**

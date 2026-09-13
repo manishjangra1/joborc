@@ -1,4 +1,4 @@
-# Jobinn Product Roadmap
+# JobOrc Product Roadmap
 
 **Document ID:** `00-product/12-product-roadmap`  
 **Phase:** 0 — Vision & Foundation  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This roadmap translates Jobinn’s vision — **the easiest background job platform** (`await jobs.enqueue(...)`) — into a **time-phased, dependency-aware plan** spanning Now / Next / Later horizons and **eight or more quarters**.
+This roadmap translates JobOrc’s vision — **the easiest background job platform** (`await jobs.enqueue(...)`) — into a **time-phased, dependency-aware plan** spanning Now / Next / Later horizons and **eight or more quarters**.
 
 It exists to:
 

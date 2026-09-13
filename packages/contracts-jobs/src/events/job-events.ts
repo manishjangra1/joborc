@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-jobs — Integration Events
+ * @joborc/contracts-jobs — Integration Events
  * Strictly per /docs/04-backend/queue-service/events.md
  */
 
@@ -7,12 +7,12 @@ export interface IntegrationEventEnvelope<T = unknown> {
   id: string; // UUIDv7
   type: string;
   specversion: '1.0';
-  source: string; // e.g. "jobinn/queue-service"
+  source: string; // e.g. "joborc/queue-service"
   time: string; // ISO 8601
   subject: string; // aggregate_id
   datacontenttype: 'application/json';
   data: T;
-  jobinn: {
+  joborc: {
     organizationId: string;
     projectId: string;
     traceparent?: string;
@@ -119,14 +119,14 @@ export type QueueUpdatedEvent = IntegrationEventEnvelope<QueueUpdatedEventData>;
 export type QueuePausedEvent = IntegrationEventEnvelope<QueuePausedEventData>;
 
 export const JOB_EVENT_TYPES = {
-  JOB_ENQUEUED: 'jobinn.jobs.job.enqueued.v1',
-  JOB_STARTED: 'jobinn.jobs.job.started.v1',
-  JOB_SUCCEEDED: 'jobinn.jobs.job.succeeded.v1',
-  JOB_FAILED: 'jobinn.jobs.job.failed.v1',
-  JOB_DEAD_LETTERED: 'jobinn.jobs.job.dead_lettered.v1',
-  JOB_CANCELLED: 'jobinn.jobs.job.cancelled.v1',
-  JOB_REPLAYED: 'jobinn.jobs.job.replayed.v1',
-  QUEUE_CREATED: 'jobinn.queues.queue.created.v1',
-  QUEUE_UPDATED: 'jobinn.queues.queue.updated.v1',
-  QUEUE_PAUSED: 'jobinn.queues.queue.paused.v1',
+  JOB_ENQUEUED: 'joborc.jobs.job.enqueued.v1',
+  JOB_STARTED: 'joborc.jobs.job.started.v1',
+  JOB_SUCCEEDED: 'joborc.jobs.job.succeeded.v1',
+  JOB_FAILED: 'joborc.jobs.job.failed.v1',
+  JOB_DEAD_LETTERED: 'joborc.jobs.job.dead_lettered.v1',
+  JOB_CANCELLED: 'joborc.jobs.job.cancelled.v1',
+  JOB_REPLAYED: 'joborc.jobs.job.replayed.v1',
+  QUEUE_CREATED: 'joborc.queues.queue.created.v1',
+  QUEUE_UPDATED: 'joborc.queues.queue.updated.v1',
+  QUEUE_PAUSED: 'joborc.queues.queue.paused.v1',
 } as const;

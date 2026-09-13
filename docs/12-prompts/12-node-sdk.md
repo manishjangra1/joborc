@@ -1,16 +1,16 @@
-# Phase 12 Prompt Pack — Node SDK (`@jobinn/sdk`)
+# Phase 12 Prompt Pack — Node SDK (`@joborc/sdk`)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-12` |
+| **Document ID** | `JOBORC-P12-12` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Staff DX |
 | **Module auth phrase** | `Implement node-sdk` |
-| **Package** | `@jobinn/sdk` (npm) — Node/TypeScript **first** |
+| **Package** | `@joborc/sdk` (npm) — Node/TypeScript **first** |
 | **Depends on** | Queue + worker + api-keys HTTP live locally; OpenAPI `/v1` stable enough for contract tests |
 | **Blocks** | CLI pack (consumes SDK); Python/Go/Rust packs (not in this file) |
-| **Quality bar** | PC-01 `await jobs.enqueue(...)` · thin client · no DB · no job-retry-engine · typed `JOBINN-*` errors |
+| **Quality bar** | PC-01 `await jobs.enqueue(...)` · thin client · no DB · no job-retry-engine · typed `JOBORC-*` errors |
 
 ---
 
@@ -26,12 +26,12 @@ Prepend [`01-universal-implementation-rules.md`](./01-universal-implementation-r
 
 ## 1. Purpose
 
-Cursor prompts to implement the **reference** Jobinn client:
+Cursor prompts to implement the **reference** JobOrc client:
 
 ```ts
-import { createJobinn } from "@jobinn/sdk";
+import { createJobOrc } from "@joborc/sdk";
 
-const jobs = createJobinn({ apiKey, projectId /* per docs */ });
+const jobs = createJobOrc({ apiKey, projectId /* per docs */ });
 await jobs.enqueue({ name, queue, payload /* … */ });
 ```
 
@@ -50,9 +50,9 @@ HTTP transport retries ≠ job retries. Preserve **PC-01** as the primary verb �
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| SDK-G1 | Publishable package layout per P7-10 | `packages/sdk` → `@jobinn/sdk` |
+| SDK-G1 | Publishable package layout per P7-10 | `packages/sdk` → `@joborc/sdk` |
 | SDK-G2 | Enqueue / get / list / cancel / replay / queues / workers | Match `03-public-api.md` |
-| SDK-G3 | Worker pull loop helper (Node) | `client.worker` / `@jobinn/sdk/worker` subpath per ADR |
+| SDK-G3 | Worker pull loop helper (Node) | `client.worker` / `@joborc/sdk/worker` subpath per ADR |
 | SDK-G4 | Typed errors map Problem+JSON | `04-error-handling.md` |
 | SDK-G5 | Idempotency-Key + transport retry policy | `05-retry-and-idempotency.md` |
 | SDK-G6 | Contract tests vs OpenAPI | P7-09 + P10-04 |
@@ -65,7 +65,7 @@ HTTP transport retries ≠ job retries. Preserve **PC-01** as the primary verb �
 ### 3.1 In scope (this pack)
 
 - Node 20+ LTS, TypeScript, ESM-first per P7-10 ADR-N-003.
-- Single package `@jobinn/sdk` with documented subpaths (`/worker`, `/errors` as specified).
+- Single package `@joborc/sdk` with documented subpaths (`/worker`, `/errors` as specified).
 - Auth: API keys / bearer as `06-authentication.md`.
 - User-Agent + semver per `07-versioning.md`.
 - Examples aligned to `08-examples.md` (docs site may lag; package README may link).
@@ -101,9 +101,9 @@ HTTP transport retries ≠ job retries. Preserve **PC-01** as the primary verb �
 
 ```text
 packages/sdk/
-  package.json                 # name: @jobinn/sdk
+  package.json                 # name: @joborc/sdk
   src/
-    index.ts                   # createJobinn, jobs.enqueue
+    index.ts                   # createJobOrc, jobs.enqueue
     client/
     resources/                 # jobs, queues, workers, schedules?
     worker/
@@ -112,7 +112,7 @@ packages/sdk/
   tests/
 ```
 
-Do not invent `@jobinn/worker` as a separate MVP package (rejected in P7-10).
+Do not invent `@joborc/worker` as a separate MVP package (rejected in P7-10).
 
 ---
 
@@ -150,7 +150,7 @@ No apps/ code. No publishing to npm in this stage.
 Implement strictly per /docs/06-sdk/02-interfaces.md + 03-public-api.md; gap → RFC — do not invent.
 
 Define TypeScript interfaces/types ONLY for:
-- JobinnClient / JobsResource / QueuesResource / WorkersResource
+- JobOrcClient / JobsResource / QueuesResource / WorkersResource
 - EnqueueOptions (runAt/delay, idempotencyKey, queue, name, payload, … exactly as docs)
 - Worker handlers and claim/complete types from worker-runtime api alignment
 Do not add undocumented options “for convenience.”
@@ -185,7 +185,7 @@ Implement strictly per 05-retry-and-idempotency.md + 04-error-handling.md + work
 Implement:
 - HttpClient with Idempotency-Key injection, User-Agent, timeouts from config
 - Transport retry policy (idempotent methods / documented cases ONLY)
-- Error mapper Problem+JSON → JobinnError subclasses
+- Error mapper Problem+JSON → JobOrcError subclasses
 - Worker loop: claim → handler → complete/nack per worker-runtime — NO local exponential job backoff invention
 Config via constructor env — no hardcoded base URLs.
 ```
@@ -195,7 +195,7 @@ Config via constructor env — no hardcoded base URLs.
 ```text
 Implement strictly per 03-public-api.md + 08-examples.md; gap → RFC — do not invent.
 
-“Controllers” = public facade createJobinn() and namespace methods.
+“Controllers” = public facade createJobOrc() and namespace methods.
 Ensure await jobs.enqueue(...) ergonomics match examples.
 Schedules namespace: if present, handle feature-flag 404 as documented — do not pretend cron always exists.
 Tree-shake-friendly named exports.
@@ -219,7 +219,7 @@ Forbidden: live prod keys in CI; embedding retry-engine tests that assert client
 Implement strictly per all Phase 7 Node docs; gap → RFC — do not invent.
 
 Finish packaging, README snippets pointing at docs/06-sdk/08-examples.md, version 0.x per versioning policy until GA.
-Wire monorepo build. Ensure CLI can depend on workspace:@jobinn/sdk.
+Wire monorepo build. Ensure CLI can depend on workspace:@joborc/sdk.
 Preserve PC-01 naming in all public docs strings.
 ```
 
@@ -242,14 +242,14 @@ Re-run contract tests.
 
 ## 7. Acceptance / Definition of Done
 
-- [x] `createJobinn` + `jobs.enqueue` works against local `/v1`
+- [x] `createJobOrc` + `jobs.enqueue` works against local `/v1`
 - [x] Delayed enqueue options match queue-service (`runAt`/`delay`)
 - [x] Cancel/replay methods match OpenAPI
 - [x] Worker helper claims/completes without local RetryPolicyEngine
 - [x] Errors are typed and include request ids when present
 - [x] Idempotency-Key supported on create paths
 - [x] Contract tests green
-- [x] Package name `@jobinn/sdk` only (no shadow packages)
+- [x] Package name `@joborc/sdk` only (no shadow packages)
 - [x] No `pg` / `ioredis` dependencies
 - [x] Examples still read as PC-01
 - [x] Schedules (if exported) tolerate FF 404
@@ -291,11 +291,11 @@ Re-run contract tests.
 
 ```mermaid
 flowchart LR
-  User[Node app] --> Facade[createJobinn]
+  User[Node app] --> Facade[createJobOrc]
   Facade --> Res[Resources jobs/queues/workers]
   Res --> Http[HttpClient]
   Http --> API[/v1 API]
-  WorkerSub[@jobinn/sdk/worker] --> Http
+  WorkerSub[@joborc/sdk/worker] --> Http
   Err[Error mapper] --> Facade
 ```
 
@@ -311,7 +311,7 @@ flowchart LR
 | Generated OpenAPI blob with zero hand-curation | Poor DX |
 | Browser-first API key SDK | Unsupported |
 | Embedding job backoff logic client-side | Server-owned |
-| Separate `@jobinn/worker` MVP package | Rejected in P7-10 |
+| Separate `@joborc/worker` MVP package | Rejected in P7-10 |
 
 ---
 
@@ -349,7 +349,7 @@ Start Stage 1 — Architecture only.
 
 ## 17. Acceptance Scenarios
 
-1. `createJobinn` + `jobs.enqueue` works against local API.
+1. `createJobOrc` + `jobs.enqueue` works against local API.
 2. Idempotency-Key set on create path when provided.
 3. Problem+JSON validation error maps to typed SDK error.
 4. Worker helper claims job, invokes handler, completes via server APIs.

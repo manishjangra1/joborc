@@ -1,6 +1,6 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import { ProjectRepository, ApiKeyRepository, OutboxPort, Clock } from '../../ports/index.js';
-import { IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 export class SoftDeleteProjectCommand {
   constructor(
@@ -8,13 +8,13 @@ export class SoftDeleteProjectCommand {
     private readonly apiKeyRepo: ApiKeyRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(organizationId: string, projectId: string): Promise<void> {
     const project = await this.projectRepo.getActive(organizationId, projectId);
     if (!project) {
       const err = new Error(`Project not found: ${projectId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
 
@@ -26,12 +26,12 @@ export class SoftDeleteProjectCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.PROJECT_DELETED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: now.toISOString(),
       subject: projectId,
       datacontenttype: 'application/json',
       data: { projectId, organizationId },
-      jobinn: { organizationId, projectId },
+      joborc: { organizationId, projectId },
     });
   }
 }

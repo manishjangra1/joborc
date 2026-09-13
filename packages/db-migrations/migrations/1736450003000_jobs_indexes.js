@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450003000_jobs_indexes
  * Purpose: Create hot-path indexes for jobs, attempts, DLQ, idempotency, and outbox tables.
- * References: JOBINN-P3-04 §11.3 - §11.7, JOBINN-P3-09 §5.1, §6
+ * References: JOBORC-P3-04 §11.3 - §11.7, JOBORC-P3-09 §5.1, §6
  */
 
 /**

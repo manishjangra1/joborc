@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-metrics — Public DTOs and Event Contracts for Product Metrics & Observability
+ * @joborc/contracts-metrics — Public DTOs and Event Contracts for Product Metrics & Observability
  */
 
 export * from './dto/metrics-usage.dto.js';

@@ -1,12 +1,12 @@
 /**
- * @jobinn/application-schedules — Fire Due Schedules Use Case (Scheduler Tick Service)
+ * @joborc/application-schedules — Fire Due Schedules Use Case (Scheduler Tick Service)
  * Strictly per /docs/04-backend/scheduler/README.md §26, §31 and /docs/02-architecture/07-scheduler.md §5.4
  */
 
 import {
   toFireBucket,
   buildScheduleFireIdempotencyKey,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import { ScheduleRepository, ScheduleRecord } from '../ports/schedule-repository.port.js';
 import { ScheduleRunRepository } from '../ports/schedule-run-repository.port.js';
 import { JobEnqueuePort } from '../ports/job-enqueue.port.js';
@@ -134,7 +134,7 @@ export class FireDueSchedulesUseCase {
           fireBucket,
           'enqueue_failed',
           null,
-          'JOBINN-ENQUEUE-FAILED',
+          'JOBORC-ENQUEUE-FAILED',
           errorMessage
         );
       }

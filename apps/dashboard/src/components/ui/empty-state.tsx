@@ -25,7 +25,7 @@ export function EmptyState({
         'flex flex-col items-center justify-center gap-3.5 text-center',
         embedded
           ? 'px-4 py-12'
-          : 'rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-6 py-16',
+          : 'rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-6 py-16',
         className,
       )}
     >

@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-02` |
+| **Document ID** | `JOBORC-P11-02` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Identity Architect |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) **ENT-SCIM-01…ENT-SCIM-05** |
-| **Depends on** | [`00-index.md`](./00-index.md); [`01-sso-saml-oidc.md`](./01-sso-saml-oidc.md) (JIT first); [`03-rbac.md`](./03-rbac.md); [`JOBINN-P3-03`](../03-database/03-identity-organizations-schema.md); [`JOBINN-P4-AUTH`](../04-backend/auth/README.md); [`JOBINN-P4-ORGS`](../04-backend/organizations/README.md); [`JOBINN-P3-08`](../03-database/08-audit-events-schema.md); [`JOBINN-P10-09`](../09-testing/09-security-testing.md) |
+| **Depends on** | [`00-index.md`](./00-index.md); [`01-sso-saml-oidc.md`](./01-sso-saml-oidc.md) (JIT first); [`03-rbac.md`](./03-rbac.md); [`JOBORC-P3-03`](../03-database/03-identity-organizations-schema.md); [`JOBORC-P4-AUTH`](../04-backend/auth/README.md); [`JOBORC-P4-ORGS`](../04-backend/organizations/README.md); [`JOBORC-P3-08`](../03-database/08-audit-events-schema.md); [`JOBORC-P10-09`](../09-testing/09-security-testing.md) |
 | **Blocks** | Enterprise E3 Lifecycle DoD; deprovision SLO evidence |
 | **Phasing** | **After** JIT SSO (P0 §4.2) — many deals accept JIT initially |
 | **Invariant** | **PC-01** — SCIM must not alter machine enqueue/API-key verify path |
@@ -21,7 +21,7 @@
 
 Engineer **SCIM 2.0** endpoints for **Users** and **Groups**, covering create/update/**deactivate**, group push mapped to roles or teams, **bearer token** auth for IdP provisioning clients, and **deprovision within target SLO** (e.g. ≤ 15 minutes — ENT-SCIM-05).
 
-This deepens P0 ENT-SCIM-* into API shapes, schema (`scim_tokens`, external ids), session revocation hooks, API key ownership policy on deactivate, audit events, and test labs (Okta/Azure). It does **not** make Jobinn an IdP; the customer IdP remains source of truth (P0 §5.2 #1).
+This deepens P0 ENT-SCIM-* into API shapes, schema (`scim_tokens`, external ids), session revocation hooks, API key ownership policy on deactivate, audit events, and test labs (Okta/Azure). It does **not** make JobOrc an IdP; the customer IdP remains source of truth (P0 §5.2 #1).
 
 ---
 
@@ -40,10 +40,10 @@ This deepens P0 ENT-SCIM-* into API shapes, schema (`scim_tokens`, external ids)
 
 ### 2.1 Non-goals
 
-- Real-time bidirectional sync of Jobinn-only users into IdP.
+- Real-time bidirectional sync of JobOrc-only users into IdP.
 - Replacing SSO (SCIM complements SSO).
 - Auto-issuing API keys for provisioned users.
-- Guaranteeing IdP push latency (SLO is Jobinn reaction time after request received).
+- Guaranteeing IdP push latency (SLO is JobOrc reaction time after request received).
 
 ---
 
@@ -101,7 +101,7 @@ This deepens P0 ENT-SCIM-* into API shapes, schema (`scim_tokens`, external ids)
 
 | ID | Requirement | Target |
 |----|-------------|--------|
-| SCIM-NFR01 | Deprovision reaction | ≤ 15 minutes end-to-end Jobinn (ENT-SCIM-05); **aspire ≤ 60 s** typical |
+| SCIM-NFR01 | Deprovision reaction | ≤ 15 minutes end-to-end JobOrc (ENT-SCIM-05); **aspire ≤ 60 s** typical |
 | SCIM-NFR02 | Burst | Rate limit documented; 429 with Retry-After |
 | SCIM-NFR03 | Enqueue path | Unaffected by SCIM traffic (isolate quotas) |
 | SCIM-NFR04 | Token verify | Cached like API keys; revoke busts cache |
@@ -114,7 +114,7 @@ This deepens P0 ENT-SCIM-* into API shapes, schema (`scim_tokens`, external ids)
 | **B. Soft deactivate (`active=false`, membership disabled)** | Recoverable; audit-friendly | Storage retained | **Select** |
 | C. Immediate GDPR erase | Privacy maximal | Conflicts with audit retention | Separate DSAR path (`05`) |
 
-**Tradeoff:** Compliance retention vs IdP “gone” expectation — document that Jobinn retains tombstoned identity per retention policy.
+**Tradeoff:** Compliance retention vs IdP “gone” expectation — document that JobOrc retains tombstoned identity per retention policy.
 
 ### 4.4 Decision ADR-SCIM-002 — API keys on user deprovision
 
@@ -208,7 +208,7 @@ DeactivateUserUseCase
 ├── SessionRevokePort.revokeAll(userId)
 ├── ApiKeyDeprovisionPort.applyPolicy(userId, orgId)
 ├── AuditAppender
-└── Outbox optional jobinn.identity.scim.user.deactivated.v1
+└── Outbox optional joborc.identity.scim.user.deactivated.v1
 ```
 
 ---
@@ -218,14 +218,14 @@ DeactivateUserUseCase
 ### 8.1 Provision
 
 1. IdP POST `/Users` with userName/email.
-2. Jobinn creates or links `identity.users`; adds membership with default/mapped role.
+2. JobOrc creates or links `identity.users`; adds membership with default/mapped role.
 3. Stores `scim_external_id`.
 4. Audit `scim.user.created`.
 
 ### 8.2 Deprovision (P0 §6.2)
 
 1. IdP PATCH `active=false` or DELETE.
-2. Jobinn disables user login for org (membership inactive / org ban list).
+2. JobOrc disables user login for org (membership inactive / org ban list).
 3. Active sessions revoked within SLO.
 4. API key policy applied (ADR-SCIM-002).
 5. Audit event emitted.
@@ -233,7 +233,7 @@ DeactivateUserUseCase
 ### 8.3 Group sync
 
 1. IdP PUT/PATCH Group members.
-2. Jobinn reconciles membership roles from mapping table.
+2. JobOrc reconciles membership roles from mapping table.
 3. Unmapped groups ignored (logged) or default deny — **ignore+metric** for GA.
 
 ---
@@ -245,7 +245,7 @@ DeactivateUserUseCase
 ```mermaid
 sequenceDiagram
   participant IdP
-  participant SCIM as Jobinn SCIM
+  participant SCIM as JobOrc SCIM
   participant Auth as P4 Auth
   participant Keys as API Keys
   participant Aud as audit_logs
@@ -333,7 +333,7 @@ CREATE TABLE identity.scim_groups (
   organization_id  uuid NOT NULL,
   external_id      text NOT NULL,
   display_name     text NOT NULL,
-  role_key         text NULL,          -- mapped Jobinn role
+  role_key         text NULL,          -- mapped JobOrc role
   updated_at       timestamptz NOT NULL DEFAULT now(),
   UNIQUE (organization_id, external_id)
 );
@@ -402,11 +402,11 @@ Errors: SCIM-shaped error responses for IdP clients; Problem+JSON for admin APIs
 
 | event_type | When |
 |------------|------|
-| `jobinn.identity.scim.user.created.v1` | POST Users |
-| `jobinn.identity.scim.user.updated.v1` | PATCH/PUT |
-| `jobinn.identity.scim.user.deactivated.v1` | deactivate |
-| `jobinn.identity.scim.group.synced.v1` | group update |
-| `jobinn.identity.scim.token.created.v1` / `.revoked.v1` | token lifecycle |
+| `joborc.identity.scim.user.created.v1` | POST Users |
+| `joborc.identity.scim.user.updated.v1` | PATCH/PUT |
+| `joborc.identity.scim.user.deactivated.v1` | deactivate |
+| `joborc.identity.scim.group.synced.v1` | group update |
+| `joborc.identity.scim.token.created.v1` / `.revoked.v1` | token lifecycle |
 
 Audit actions: `scim.user.created`, `scim.user.deactivated`, `scim.token.created`, `member.role_changed` (when group mapping changes roles).
 
@@ -502,7 +502,7 @@ Audit actions: `scim.user.created`, `scim.user.deactivated`, `scim.token.created
 
 | Attribute | Mutability | Notes |
 |-----------|------------|-------|
-| `id` | readOnly | Jobinn SCIM id |
+| `id` | readOnly | JobOrc SCIM id |
 | `externalId` | readWrite | IdP id; unique per org |
 | `userName` | readWrite | Often email |
 | `active` | readWrite | Deprovision flag |
@@ -575,7 +575,7 @@ Target ≤ 15 minutes (ENT-SCIM-05). Internal budget:
 
 ## 25. Error Mapping
 
-| SCIM status | Jobinn meaning |
+| SCIM status | JobOrc meaning |
 |-------------|----------------|
 | 401 | Bad/revoked token |
 | 403 | Entitlement missing |
@@ -584,7 +584,7 @@ Target ≤ 15 minutes (ENT-SCIM-05). Internal budget:
 | 429 | Rate limited |
 | 400 | schema invalid |
 
-Admin APIs use Problem+JSON (`JOBINN-SCIM-*`).
+Admin APIs use Problem+JSON (`JOBORC-SCIM-*`).
 
 ---
 
@@ -692,7 +692,7 @@ Quotas configurable; never starve enqueue rate limiter.
 
 ## 33. Attribute Mapping Table (Admin-Configurable Defaults)
 
-| SCIM path | Jobinn field | Required |
+| SCIM path | JobOrc field | Required |
 |-----------|--------------|----------|
 | `externalId` | `scim_user_links.external_id` | Yes |
 | `userName` | `scim_user_links.user_name` + login hint | Yes |

@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: outbox-relay
     app.kubernetes.io/component: event-relay
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   replicas: 2
   strategy:
@@ -20,7 +20,7 @@ spec:
       labels:
         app.kubernetes.io/name: outbox-relay
         app.kubernetes.io/component: event-relay
-        app.kubernetes.io/part-of: jobinn
+        app.kubernetes.io/part-of: joborc
     spec:
       serviceAccountName: outbox-relay
       terminationGracePeriodSeconds: 15
@@ -33,16 +33,16 @@ spec:
           type: RuntimeDefault
       containers:
         - name: outbox-relay
-          image: jobinn/outbox-relay:latest
+          image: joborc/outbox-relay:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_ENV
               value: "production"
             - name: OTEL_SERVICE_NAME
-              value: "jobinn-outbox-relay"
+              value: "joborc-outbox-relay"
           envFrom:
             - secretRef:
-                name: jobinn-outbox-secrets
+                name: joborc-outbox-secrets
           resources:
             requests:
               cpu: 150m
@@ -69,7 +69,7 @@ metadata:
   name: outbox-relay
   labels:
     app.kubernetes.io/name: outbox-relay
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -87,7 +87,7 @@ spec:
     - type: External
       external:
         metric:
-          name: jobinn_outbox_lag_seconds
+          name: joborc_outbox_lag_seconds
         target:
           type: Value
           averageValue: "5"

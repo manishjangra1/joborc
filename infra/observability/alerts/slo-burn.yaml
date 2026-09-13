@@ -1,21 +1,21 @@
 # Prometheus Multi-Window Burn Rate Alerts for Enqueue Availability (G-REL-1)
-# Reference: JOBINN-P9-05 §17, JOBINN-P2-13
+# Reference: JOBORC-P9-05 §17, JOBORC-P2-13
 
 groups:
-  - name: jobinn-slo-alerts
+  - name: joborc-slo-alerts
     rules:
       - alert: EnqueueAvailabilityBurnFast
         expr: |
           (
-            sum(rate(jobinn_enqueue_total{result!="success"}[5m]))
+            sum(rate(joborc_enqueue_total{result!="success"}[5m]))
             /
-            sum(rate(jobinn_enqueue_total[5m]))
+            sum(rate(joborc_enqueue_total[5m]))
           ) > (14 * (1 - 0.995))
           and
           (
-            sum(rate(jobinn_enqueue_total{result!="success"}[1h]))
+            sum(rate(joborc_enqueue_total{result!="success"}[1h]))
             /
-            sum(rate(jobinn_enqueue_total[1h]))
+            sum(rate(joborc_enqueue_total[1h]))
           ) > (14 * (1 - 0.995))
         for: 2m
         labels:
@@ -30,15 +30,15 @@ groups:
       - alert: EnqueueAvailabilityBurnSlow
         expr: |
           (
-            sum(rate(jobinn_enqueue_total{result!="success"}[30m]))
+            sum(rate(joborc_enqueue_total{result!="success"}[30m]))
             /
-            sum(rate(jobinn_enqueue_total[30m]))
+            sum(rate(joborc_enqueue_total[30m]))
           ) > (6 * (1 - 0.995))
           and
           (
-            sum(rate(jobinn_enqueue_total{result!="success"}[6h]))
+            sum(rate(joborc_enqueue_total{result!="success"}[6h]))
             /
-            sum(rate(jobinn_enqueue_total[6h]))
+            sum(rate(joborc_enqueue_total[6h]))
           ) > (6 * (1 - 0.995))
         for: 15m
         labels:

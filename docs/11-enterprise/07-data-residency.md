@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-07` |
+| **Document ID** | `JOBORC-P11-07` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../08-devops/11-multi-region-ops.md`](../08-devops/11-multi-region-ops.md), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../08-devops/11-multi-region-ops.md`](../08-devops/11-multi-region-ops.md), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`) |
 | **Blocks** | Enterprise residency SKU GA claims; customer DPA region schedules; Phase 12 residency routing prompts |
 | **Related** | [`08-private-cloud-dedicated-clusters.md`](./08-private-cloud-dedicated-clusters.md), [`09-key-management-byok.md`](./09-key-management-byok.md), [`10-procurement-security-packet.md`](./10-procurement-security-packet.md), [`../10-security/`](../10-security/) |
 | **Rule** | **Documentation only.** No IaC, no application code, no live account IDs. |
@@ -17,9 +17,9 @@
 
 ## 1. Purpose
 
-This document is the **engineering counterpart** to Phase 0 enterprise residency requirements ([`JOBINN-P0-11`](../00-product/11-enterprise-scope.md) §4.6): how Jobinn pins job data and payloads to a customer-selected **home region**, what may still touch a global control plane, how DR and backups interact with residency promises, and how isolation is proven with [`JOBINN-P10-09`](../09-testing/09-security-testing.md) suite IDs.
+This document is the **engineering counterpart** to Phase 0 enterprise residency requirements ([`JOBORC-P0-11`](../00-product/11-enterprise-scope.md) §4.6): how JobOrc pins job data and payloads to a customer-selected **home region**, what may still touch a global control plane, how DR and backups interact with residency promises, and how isolation is proven with [`JOBORC-P10-09`](../09-testing/09-security-testing.md) suite IDs.
 
-It deepens—not redefines—[`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md): **region pin** (single-writer per project) plus optional **active-passive** DR. MVP remains single-region; this pack specifies Enterprise wave delivery so implementers do not invent topology later.
+It deepens—not redefines—[`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md): **region pin** (single-writer per project) plus optional **active-passive** DR. MVP remains single-region; this pack specifies Enterprise wave delivery so implementers do not invent topology later.
 
 North-star preserved: `await jobs.enqueue(...)` ACK stays **persist-before-ACK in the home region** (MR-C1 / NFR-02). Residency must not make enqueue harder than a regional endpoint selection.
 
@@ -60,7 +60,7 @@ North-star preserved: `await jobs.enqueue(...)` ACK stays **persist-before-ACK i
 | Replication consent | Explicit opt-in; default no cross-region copy of payloads |
 | DR / backup interaction | In-region Multi-AZ vs cross-region standby |
 | Observability residency | Metrics, traces, support tooling |
-| Validation & errors | `JOBINN-*` codes for misroute / pin violations |
+| Validation & errors | `JOBORC-*` codes for misroute / pin violations |
 | Security & testing | STRIDE links; TEN suite consumption |
 
 ### 3.2 Out of scope
@@ -246,7 +246,7 @@ EntitlementGate (residency_choice)
                           └── Payload blobs (S3)
 ```
 
-Controllers never hardcode region strings; composition root injects resolver config ([`JOBINN-P1-03`](../01-engineering/03-folder-structures.md) DI).
+Controllers never hardcode region strings; composition root injects resolver config ([`JOBORC-P1-03`](../01-engineering/03-folder-structures.md) DI).
 
 ---
 
@@ -255,7 +255,7 @@ Controllers never hardcode region strings; composition root injects resolver con
 ### 8.1 Enqueue with correct pin
 
 1. Client SDK configured with regional base URL (or discovers via pin API).
-2. Edge resolves project → region; if URL host ≠ pin, return redirect or `JOBINN-RESIDENCY-MISROUTE`.
+2. Edge resolves project → region; if URL host ≠ pin, return redirect or `JOBORC-RESIDENCY-MISROUTE`.
 3. AuthN API key → AuthZ → tenant scope (P3-01).
 4. Persist job + outbox in regional Postgres; large payload to regional S3.
 5. ACK to client (RPO≈0 in-region).
@@ -428,12 +428,12 @@ Illustrative Admin / Control routes (versioned `/v1`):
 
 | Code | When |
 |------|------|
-| `JOBINN-RESIDENCY-MISROUTE` | Host/region ≠ pin; no write performed |
-| `JOBINN-RESIDENCY-ENTITLEMENT` | SKU lacks `residency_choice` |
-| `JOBINN-RESIDENCY-PIN_FROZEN` | Migration freeze active |
-| `JOBINN-RESIDENCY-CONSENT_REQUIRED` | Cross-region copy without consent |
-| `JOBINN-RESIDENCY-REGION_UNAVAILABLE` | Target cell not ready |
-| `JOBINN-NOT_FOUND-*` | Cross-tenant still 404 per ADR-ST-002 (P10-09) |
+| `JOBORC-RESIDENCY-MISROUTE` | Host/region ≠ pin; no write performed |
+| `JOBORC-RESIDENCY-ENTITLEMENT` | SKU lacks `residency_choice` |
+| `JOBORC-RESIDENCY-PIN_FROZEN` | Migration freeze active |
+| `JOBORC-RESIDENCY-CONSENT_REQUIRED` | Cross-region copy without consent |
+| `JOBORC-RESIDENCY-REGION_UNAVAILABLE` | Target cell not ready |
+| `JOBORC-NOT_FOUND-*` | Cross-tenant still 404 per ADR-ST-002 (P10-09) |
 
 Problem+JSON must not leak foreign-region payloads or sibling tenant names (P1-06, ST-R08).
 
@@ -465,7 +465,7 @@ Audit records follow P0-11 ENT-AUD-*: actor, IP, target, outcome. Payload secret
 | Log leakage of payloads during migrate | Redaction harness | Secret leakage suite §17.3 |
 | Supply chain implant in regional image | SAST/SCA/SBOM gates | §17.4 |
 
-**HIPAA:** Do **not** market EU/US pins as HIPAA-compliant storage. HIPAA remains **roadmap** pending BAA + architecture review (P0-11 §4.5). Guidance until then: customers must not place PHI in Jobinn job payloads under a HIPAA reliance theory.
+**HIPAA:** Do **not** market EU/US pins as HIPAA-compliant storage. HIPAA remains **roadmap** pending BAA + architecture review (P0-11 §4.5). Guidance until then: customers must not place PHI in JobOrc job payloads under a HIPAA reliance theory.
 
 Encryption at rest uses cell KMS (E0) progressing to CMEK/BYOK ([`09-...`](./09-key-management-byok.md)); key geography should match pin where cloud KMS allows.
 
@@ -477,7 +477,7 @@ Encryption at rest uses cell KMS (E0) progressing to CMEK/BYOK ([`09-...`](./09-
 |------|-------------|
 | Pin resolve | Memory/Redis cache; single-digit ms |
 | Enqueue | Dominated by regional Postgres commit — same NFR class as MVP |
-| Cross-region SDK | Customer places workers near pin; Jobinn does not magically make EU enqueue fast from US-only client |
+| Cross-region SDK | Customer places workers near pin; JobOrc does not magically make EU enqueue fast from US-only client |
 | Migration | Throughput bounded; progress metrics required |
 
 **Tradeoff:** Geo-DNS sticky routing vs explicit regional URLs — **prefer explicit regional base URLs in Enterprise SDK config** for honesty; DNS assist optional.
@@ -537,7 +537,7 @@ Property test (nightly): random projects across two cells; assert no cross-cell 
 - [x] Decisions ADR-DRSD-001..004 include alternatives and rationale
 - [x] Mermaid diagrams present for planes, enqueue, migration
 - [x] Interfaces and validation rules specified
-- [x] Error handling (`JOBINN-RESIDENCY-*`) and observability covered
+- [x] Error handling (`JOBORC-RESIDENCY-*`) and observability covered
 - [x] Security and multi-tenancy considered; TEN-01..10 cited
 - [x] Scalability and failure modes (misroute, freeze, DR lag) documented
 - [x] Extensibility / replaceability (catalog growth, dedicated cells) called out
@@ -573,7 +573,7 @@ Property test (nightly): random projects across two cells; assert no cross-cell 
 | User email, SSO subject | Identity | IdP remains source of truth |
 | Entitlements / SKU flags | Feature gates | Booleans / enums |
 | Pin directory | Routing | projectId → region only |
-| Invoices, payment refs | Stripe / billing | No card PAN in Jobinn (PCI out) |
+| Invoices, payment refs | Stripe / billing | No card PAN in JobOrc (PCI out) |
 | Status page incident blurbs | Comms | Aggregated |
 
 ### 21.3 Operational telemetry
@@ -597,7 +597,7 @@ In-region backups are the default continuity mechanism (P9-09 / P9-10). Copying 
 |---------|------|
 | SDK | Enterprise docs show `baseUrl` per pin; auto-geo without pin check is unsafe |
 | Worker | Connect to regional API; key scoped to project pin |
-| CLI | `jobinn config set region` / endpoint; TEN-08 still applies for cross-tenant |
+| CLI | `joborc config set region` / endpoint; TEN-08 still applies for cross-tenant |
 | Dashboard | Session may be global IdP; **data fetches** go to regional BFF/API for pinned projects |
 | Webhooks | Delivered from regional egress IPs documented per pin |
 

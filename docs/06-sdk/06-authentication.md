@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-06` |
+| **Document ID** | `JOBORC-P7-06` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`api-keys/api.md`](../04-backend/api-keys/api.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md) |
+| **Depends on** | [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`api-keys/api.md`](../04-backend/api-keys/api.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md) |
 | **Blocks** | Client config implementation; examples using env vars |
 | **Rule** | **Documentation only.** |
 
@@ -15,12 +15,12 @@
 
 ## 1. Purpose
 
-This document freezes how Jobinn SDKs authenticate to `/v1`: **API keys**, environment variable **`JOBINN_API_KEY`**, base URL configuration, project scoping, header injection, and **never log secrets**.
+This document freezes how JobOrc SDKs authenticate to `/v1`: **API keys**, environment variable **`JOBORC_API_KEY`**, base URL configuration, project scoping, header injection, and **never log secrets**.
 
 PC-01 assumes server-side usage:
 
 ```ts
-createJobinn({ apiKey: process.env.JOBINN_API_KEY!, baseUrl, projectId })
+createJobOrc({ apiKey: process.env.JOBORC_API_KEY!, baseUrl, projectId })
 ```
 
 Browser embedding of privileged keys is **unsupported** (P2-10 ADR-SDK-005). Dashboard uses session cookies — not this SDK auth path.
@@ -32,7 +32,7 @@ Browser embedding of privileged keys is **unsupported** (P2-10 ADR-SDK-005). Das
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | AUTH-G1 | API key Bearer auth as MVP | `Authorization: Bearer …` |
-| AUTH-G2 | Env-first DX for local/dev | `JOBINN_API_KEY` |
+| AUTH-G2 | Env-first DX for local/dev | `JOBORC_API_KEY` |
 | AUTH-G3 | Explicit base URL; no hardcoded prod in library | Config required or env |
 | AUTH-G4 | Zero secret leakage in logs/errors/telemetry | Redaction tests |
 | AUTH-G5 | Document key kinds (jk_ / jw_) and scopes | Worker vs enqueue |
@@ -57,9 +57,9 @@ OAuth device flows for SDK MVP; dashboard session cookies; mTLS customer certs (
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-AUTH-01 | Send `Authorization: Bearer <apiKey>` on all requests | P0 |
-| FR-AUTH-02 | Resolve key from config or `JOBINN_API_KEY` | P0 |
-| FR-AUTH-03 | Resolve `baseUrl` from config or `JOBINN_BASE_URL` | P0 |
-| FR-AUTH-04 | Resolve `projectId` from config or `JOBINN_PROJECT_ID` | P0 |
+| FR-AUTH-02 | Resolve key from config or `JOBORC_API_KEY` | P0 |
+| FR-AUTH-03 | Resolve `baseUrl` from config or `JOBORC_BASE_URL` | P0 |
+| FR-AUTH-04 | Resolve `projectId` from config or `JOBORC_PROJECT_ID` | P0 |
 | FR-AUTH-05 | Never write secrets to stdout/stderr/logger by default | P0 |
 | FR-AUTH-06 | Reject browser-like global detection with docs warning (Node: optional soft warn if `window` defined) | P1 |
 | FR-AUTH-07 | TLS required except localhost / explicit allowlist | P0 |
@@ -71,8 +71,8 @@ OAuth device flows for SDK MVP; dashboard session cookies; mTLS customer certs (
 
 ```mermaid
 flowchart LR
-  Env[JOBINN_API_KEY / BASE_URL / PROJECT_ID]
-  Cfg[JobinnConfig]
+  Env[JOBORC_API_KEY / BASE_URL / PROJECT_ID]
+  Cfg[JobOrcConfig]
   Inj[Auth header injector]
   HTTP[HttpTransport]
   API["/v1"]
@@ -88,15 +88,15 @@ flowchart LR
 | B. **Config overrides env; env fills gaps** | 12-factor friendly | Hidden env surprises | **Select** — document precedence |
 | C. Env-only | Minimal API | Hard in multi-project process | Reject |
 
-**Precedence:** explicit `createJobinn({ apiKey })` > `JOBINN_API_KEY`. Same for base URL and project ID.
+**Precedence:** explicit `createJobOrc({ apiKey })` > `JOBORC_API_KEY`. Same for base URL and project ID.
 
 **Decision ADR-P7-AUTH-002 — Base URL required (no silent prod default in library)**
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Default `https://api.jobinn.dev` in code | Zero config | Wrong env accidents; hard to mirror | Reject for library default |
-| B. **Require baseUrl or JOBINN_BASE_URL** | Safe | One more env | **Select** |
-| C. Default + `JOBINN_ENV` | Familiar | Implicit | Reject MVP |
+| A. Default `https://api.joborc.dev` in code | Zero config | Wrong env accidents; hard to mirror | Reject for library default |
+| B. **Require baseUrl or JOBORC_BASE_URL** | Safe | One more env | **Select** |
+| C. Default + `JOBORC_ENV` | Familiar | Implicit | Reject MVP |
 
 Docs/examples may show the public API host; the package must not force it without config/env.
 
@@ -114,7 +114,7 @@ src/http/headers.ts       # Authorization injection
 
 ## 7. Component Hierarchy
 
-`createJobinn` → `resolveConfig()` → freeze config on client → every `HttpTransport.request` calls `applyAuth(headers, config.apiKey)`.
+`createJobOrc` → `resolveConfig()` → freeze config on client → every `HttpTransport.request` calls `applyAuth(headers, config.apiKey)`.
 
 ---
 
@@ -122,9 +122,9 @@ src/http/headers.ts       # Authorization injection
 
 ```text
 resolveConfig(input):
-  apiKey = input.apiKey ?? env.JOBINN_API_KEY
-  baseUrl = normalizeUrl(input.baseUrl ?? env.JOBINN_BASE_URL)
-  projectId = input.projectId ?? env.JOBINN_PROJECT_ID
+  apiKey = input.apiKey ?? env.JOBORC_API_KEY
+  baseUrl = normalizeUrl(input.baseUrl ?? env.JOBORC_BASE_URL)
+  projectId = input.projectId ?? env.JOBORC_PROJECT_ID
   assert present
   assert tls rules
   return immutable config
@@ -143,8 +143,8 @@ sequenceDiagram
   participant App
   participant SDK
   participant API
-  App->>SDK: createJobinn({ projectId, baseUrl })
-  Note over SDK: reads JOBINN_API_KEY
+  App->>SDK: createJobOrc({ projectId, baseUrl })
+  Note over SDK: reads JOBORC_API_KEY
   App->>SDK: jobs.enqueue(...)
   SDK->>API: Authorization Bearer jk_...
   API-->>SDK: 201 / 401 Problem+JSON
@@ -171,13 +171,13 @@ sequenceDiagram
 ```ts
 // DOCUMENTATION ONLY
 
-interface JobinnAuthConfig {
+interface JobOrcAuthConfig {
   apiKey: string;
-  baseUrl: string;      // e.g. https://api.jobinn.dev
+  baseUrl: string;      // e.g. https://api.joborc.dev
   projectId: string;
 }
 
-interface CreateJobinnOptions extends Partial<JobinnAuthConfig> {
+interface CreateJobOrcOptions extends Partial<JobOrcAuthConfig> {
   apiKey?: string;
   baseUrl?: string;
   projectId?: string;
@@ -186,7 +186,7 @@ interface CreateJobinnOptions extends Partial<JobinnAuthConfig> {
   allowInsecureHttp?: boolean; // default false; localhost exception separate
 }
 
-function resolveConfig(opts: CreateJobinnOptions): JobinnAuthConfig;
+function resolveConfig(opts: CreateJobOrcOptions): JobOrcAuthConfig;
 
 function redactSecrets(value: string): string;
 // e.g. "Bearer jk_abc...xyz" → "Bearer jk_***"
@@ -196,11 +196,11 @@ function redactSecrets(value: string): string;
 
 | Variable | Purpose | Required |
 |----------|---------|----------|
-| `JOBINN_API_KEY` | API key (`jk_…` or `jw_…`) | If not passed in config |
-| `JOBINN_BASE_URL` | API origin without trailing slash preference | If not passed in config |
-| `JOBINN_PROJECT_ID` | Project UUID | If not passed in config |
+| `JOBORC_API_KEY` | API key (`jk_…` or `jw_…`) | If not passed in config |
+| `JOBORC_BASE_URL` | API origin without trailing slash preference | If not passed in config |
+| `JOBORC_PROJECT_ID` | Project UUID | If not passed in config |
 
-Optional future: `JOBINN_TIMEOUT_MS`, `JOBINN_MAX_TRANSPORT_RETRIES` — document in versioning/config; not auth-critical.
+Optional future: `JOBORC_TIMEOUT_MS`, `JOBORC_MAX_TRANSPORT_RETRIES` — document in versioning/config; not auth-critical.
 
 ### 11.2 Key kinds (product)
 
@@ -219,7 +219,7 @@ Exact issuance is api-keys service. SDK should not parse scopes locally beyond o
 
 ```http
 Authorization: Bearer jk_live_...
-User-Agent: jobinn-sdk-node/x.y.z
+User-Agent: joborc-sdk-node/x.y.z
 X-Request-Id: ...
 ```
 
@@ -227,7 +227,7 @@ Do not use `X-Api-Key` as primary (unless OpenAPI later dual-supports — MVP Be
 
 ### 12.2 401 / 403 handling
 
-Map to `JobinnAuthenticationError` / `JobinnPermissionError`. Messages must not echo the key. Suggest checking env and scopes in `detail` only if server sent safe text.
+Map to `JobOrcAuthenticationError` / `JobOrcPermissionError`. Messages must not echo the key. Suggest checking env and scopes in `detail` only if server sent safe text.
 
 ### 12.3 Base URL normalization
 
@@ -290,7 +290,7 @@ Auth injection is O(1). Do not refresh keys on every request in MVP (static key)
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Lazy fail on first call | Partial construction | Surprising | Reject |
-| B. **Validate on createJobinn** | Fast feedback | Needs env at import time in some apps | **Select** |
+| B. **Validate on createJobOrc** | Fast feedback | Needs env at import time in some apps | **Select** |
 
 ---
 
@@ -319,7 +319,7 @@ Auth injection is O(1). Do not refresh keys on every request in MVP (static key)
 ## 19. Review Checklist
 
 - [x] Bearer API key documented  
-- [x] JOBINN_API_KEY / BASE_URL / PROJECT_ID  
+- [x] JOBORC_API_KEY / BASE_URL / PROJECT_ID  
 - [x] Precedence config > env  
 - [x] No silent prod base URL default in library  
 - [x] Never log secrets / debug redaction  
@@ -356,7 +356,7 @@ P2-10 auth model · P4 api-keys · P1-09 auth schemes · P1-10 security · P7-07
 
 | Scenario | Behavior |
 |----------|----------|
-| Missing apiKey and env | Fail on `createJobinn` |
+| Missing apiKey and env | Fail on `createJobOrc` |
 | Empty string apiKey | Treat as missing |
 | Whitespace-only key | Reject |
 | `http://api.example.com` | Reject unless `allowInsecureHttp` |
@@ -430,30 +430,30 @@ Exact scope strings are server-owned. 403 → PermissionError with server detail
 ### 26.1 Twelve-factor local dev
 
 ```bash
-export JOBINN_API_KEY=jk_test_...
-export JOBINN_BASE_URL=http://localhost:8787
-export JOBINN_PROJECT_ID=...
+export JOBORC_API_KEY=jk_test_...
+export JOBORC_BASE_URL=http://localhost:8787
+export JOBORC_PROJECT_ID=...
 ```
 
 ```ts
 // DOCUMENTATION ONLY
-const jobinn = createJobinn({}); // all from env
+const joborc = createJobOrc({}); // all from env
 ```
 
 ### 26.2 Multi-tenant process
 
 ```ts
 // DOCUMENTATION ONLY
-const a = createJobinn({ projectId: "proj_a", apiKey: process.env.KEY_A!, baseUrl });
-const b = createJobinn({ projectId: "proj_b", apiKey: process.env.KEY_B!, baseUrl });
+const a = createJobOrc({ projectId: "proj_a", apiKey: process.env.KEY_A!, baseUrl });
+const b = createJobOrc({ projectId: "proj_b", apiKey: process.env.KEY_B!, baseUrl });
 ```
 
 ### 26.3 Worker key separation
 
 ```ts
 // DOCUMENTATION ONLY
-const worker = jobinn.worker({
-  apiKey: process.env.JOBINN_WORKER_KEY!,
+const worker = joborc.worker({
+  apiKey: process.env.JOBORC_WORKER_KEY!,
   handlers: { /* ... */ },
 });
 ```
@@ -462,7 +462,7 @@ Enqueue path keeps `jk_`; worker uses `jw_` with narrower scopes.
 
 ### 26.4 Accidental prod URL in tests
 
-CI must not set prod base URL. Testing doc forbids live prod; auth layer may optionally refuse known prod hosts when `JOBINN_ENV=test` (Growth).
+CI must not set prod base URL. Testing doc forbids live prod; auth layer may optionally refuse known prod hosts when `JOBORC_ENV=test` (Growth).
 
 ---
 
@@ -473,7 +473,7 @@ CI must not set prod base URL. Testing doc forbids live prod; auth layer may opt
 | Bearer vs raw key header? | Bearer per P1-09 / P2-10. |
 | Can we support OAuth now? | Not MVP; TokenProvider later. |
 | Is projectId in the key? | Opaque; still require projectId config. |
-| Env var names frozen? | Yes for MVP: JOBINN_API_KEY, JOBINN_BASE_URL, JOBINN_PROJECT_ID. |
+| Env var names frozen? | Yes for MVP: JOBORC_API_KEY, JOBORC_BASE_URL, JOBORC_PROJECT_ID. |
 | Windows env case? | Document case-sensitive Unix; Windows insensitive usually OK. |
 | Should SDK read `.env` files? | No — app/runtime loads env (dotenv outside SDK). |
 | mTLS? | Enterprise later; not MVP. |
@@ -683,7 +683,7 @@ P2-10 auth model. P4 api-keys issuance. P1-09 Bearer. P1-10 security. Scopes enf
 
 ### CI with OIDC future
 
-Today: inject JOBINN_API_KEY from secrets manager. Future TokenProvider swaps without changing resources.
+Today: inject JOBORC_API_KEY from secrets manager. Future TokenProvider swaps without changing resources.
 
 
 ## EXP.G Implementer FAQ (P7-06)
@@ -747,9 +747,9 @@ flowchart TD
 
 | Name | Pattern | Example |
 |------|---------|---------|
-| JOBINN_API_KEY | non-empty opaque | `jk_test_…` / `jw_test_…` |
-| JOBINN_BASE_URL | absolute URL | `https://api.jobinn.dev` |
-| JOBINN_PROJECT_ID | project id string/UUID | from dashboard |
+| JOBORC_API_KEY | non-empty opaque | `jk_test_…` / `jw_test_…` |
+| JOBORC_BASE_URL | absolute URL | `https://api.joborc.dev` |
+| JOBORC_PROJECT_ID | project id string/UUID | from dashboard |
 
 Resolution algorithm:
 
@@ -773,7 +773,7 @@ When server returns 403, SDK surfaces PermissionError. Suggested operator checkl
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Resolved: createJobinn
+  [*] --> Resolved: createJobOrc
   Resolved --> Active: requests
   Active --> Active: enqueue/claim
   Active --> [*]: process exit

@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-metrics",
+  "name": "@joborc/application-metrics",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,16 +10,16 @@
   },
   "scripts": {
     "build": "tsc -b --clean && tsc -b",
-    "lint": "echo \"lint @jobinn/application-metrics ok\"",
+    "lint": "echo \"lint @joborc/application-metrics ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-metrics": "workspace:*",
-    "@jobinn/contracts-metrics": "workspace:*"
+    "@joborc/domain-metrics": "workspace:*",
+    "@joborc/contracts-metrics": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

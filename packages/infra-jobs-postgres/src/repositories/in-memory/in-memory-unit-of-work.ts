@@ -1,10 +1,10 @@
 /**
- * @jobinn/infra-jobs-postgres — Unit of Work & Outbox Implementation
+ * @joborc/infra-jobs-postgres — Unit of Work & Outbox Implementation
  * Strictly per /docs/04-backend/queue-service/repositories.md §20 and /docs/04-backend/queue-service/events.md
  */
 
-import { IntegrationEventEnvelope } from '@jobinn/contracts-jobs';
-import { UnitOfWork, UnitOfWorkFactory, OutboxWriter } from '@jobinn/application-jobs';
+import { IntegrationEventEnvelope } from '@joborc/contracts-jobs';
+import { UnitOfWork, UnitOfWorkFactory, OutboxWriter } from '@joborc/application-jobs';
 
 export interface StoredOutboxMessage {
   id: string;
@@ -28,16 +28,16 @@ export class InMemoryOutboxWriter implements OutboxWriter {
   async append(event: IntegrationEventEnvelope<unknown>): Promise<void> {
     this.messages.push({
       id: event.id,
-      organizationId: event.jobinn.organizationId,
-      projectId: event.jobinn.projectId ?? null,
+      organizationId: event.joborc.organizationId,
+      projectId: event.joborc.projectId ?? null,
       aggregateType: event.source,
       aggregateId: event.subject,
       eventType: event.type,
       payload: event.data,
       headers: {
-        traceparent: event.jobinn.traceparent,
-        causationId: event.jobinn.causationId,
-        correlationId: event.jobinn.correlationId,
+        traceparent: event.joborc.traceparent,
+        causationId: event.joborc.causationId,
+        correlationId: event.joborc.correlationId,
       },
       occurredAt: new Date(event.time),
       createdAt: new Date(),

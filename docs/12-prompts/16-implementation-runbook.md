@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-16` |
+| **Document ID** | `JOBORC-P12-16` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
-| **Audience** | Humans authorizing Cursor / engineers implementing Jobinn beta |
+| **Audience** | Humans authorizing Cursor / engineers implementing JobOrc beta |
 | **Depends on** | Full `docs/12-prompts/` catalog; Phases 0–11 Complete/Approved |
 | **Quality bar** | Clear next pack · exact auth phrases · beta DoD · prompts≠auto-code |
 
@@ -188,7 +188,7 @@ Beta is ready when **all** below are true (product may add go-to-market checks o
 
 ### 8.1 Trust loop (PC-01)
 
-- [x] Developer can `await jobs.enqueue(...)` via `@jobinn/sdk` against deployed staging
+- [x] Developer can `await jobs.enqueue(...)` via `@joborc/sdk` against deployed staging
 - [x] Worker executes job; retries follow **server** policy
 - [x] Dashboard shows job + attempts; cancel/replay work
 - [x] CLI `jobs jobs enqueue` works with profile auth
@@ -200,7 +200,7 @@ Beta is ready when **all** below are true (product may add go-to-market checks o
 - [x] Signup/login/session (as auth pack)
 - [x] Org/project tenancy isolation proven (PC-07 tests)
 - [x] API keys create/revoke; show-once secret
-- [x] Free tier hard-cap returns clear `JOBINN-*` error
+- [x] Free tier hard-cap returns clear `JOBORC-*` error
 
 ### 8.3 Platform
 
@@ -248,7 +248,7 @@ Beta is ready when **all** below are true (product may add go-to-market checks o
 ## 10. Paste-Ready Session Opener
 
 ```text
-You are implementing Jobinn per Phase 12.
+You are implementing JobOrc per Phase 12.
 
 Gate: Implement strictly per the cited /docs paths in the active pack; if a gap exists, stop and open an RFC — do not invent.
 

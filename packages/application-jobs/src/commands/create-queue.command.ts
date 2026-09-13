@@ -1,15 +1,15 @@
 /**
- * @jobinn/application-jobs — CreateQueue Use Case
+ * @joborc/application-jobs — CreateQueue Use Case
  * Strictly per /docs/04-backend/queue-service/api.md §12.1 and /docs/04-backend/queue-service/events.md
  */
 
-import { Queue } from '@jobinn/domain-jobs';
+import { Queue } from '@joborc/domain-jobs';
 import {
   QueueDto,
   CreateQueueRequest,
   JOB_EVENT_TYPES,
   QueueCreatedEvent,
-} from '@jobinn/contracts-jobs';
+} from '@joborc/contracts-jobs';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { TenantRef } from '../ports/job-repository.port.js';
 import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
@@ -27,7 +27,7 @@ export class CreateQueueUseCase {
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: CreateQueueInput): Promise<QueueDto> {
     const tenant: TenantRef = {
@@ -76,7 +76,7 @@ export class CreateQueueUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.QUEUE_CREATED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: now.toISOString(),
         subject: inserted.id,
         datacontenttype: 'application/json',
@@ -87,7 +87,7 @@ export class CreateQueueUseCase {
           visibilityTimeoutSeconds: inserted.visibilityTimeoutSeconds,
           createdAt: inserted.createdAt.toISOString(),
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
         },

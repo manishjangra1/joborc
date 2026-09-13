@@ -9,7 +9,12 @@
     {
       "title": "API Request Rate (RPS)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
       "targets": [
         {
           "expr": "sum(rate(http_requests_total[2m])) by (status)",
@@ -20,7 +25,12 @@
     {
       "title": "API Error Rate",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{status=~\"5..\"}[2m])) / sum(rate(http_requests_total[2m])) * 100",
@@ -31,7 +41,12 @@
     {
       "title": "API Request Duration (p99 / p90 / p50)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
       "targets": [
         {
           "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))",
@@ -50,7 +65,14 @@
   ],
   "schemaVersion": 38,
   "style": "dark",
-  "tags": ["jobinn", "api", "red"],
-  "time": { "from": "now-1h", "to": "now" },
-  "title": "Jobinn API RED Dashboard"
+  "tags": [
+    "joborc",
+    "api",
+    "red"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "title": "JobOrc API RED Dashboard"
 }

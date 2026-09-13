@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Authentication helpers and secret redaction (P7-06)
+ * @joborc/sdk — Authentication helpers and secret redaction (P7-06)
  */
 
 /**
@@ -14,7 +14,7 @@ export function redactSecrets(value: string): string {
     return `Bearer ${prefix}***`;
   });
 
-  // Redact standalone Jobinn keys (jk_*, jw_*)
+  // Redact standalone JobOrc keys (jk_*, jw_*)
   result = result.replace(/\b(jk_|jw_)[a-zA-Z0-9_\-\.]+\b/g, (_match, prefix: string) => {
     return `${prefix}***`;
   });
@@ -27,7 +27,7 @@ export function redactSecrets(value: string): string {
  */
 export function validateApiKey(apiKey: unknown): string {
   if (typeof apiKey !== 'string' || apiKey.trim().length === 0) {
-    throw new Error('JOBINN: API key must be a non-empty string.');
+    throw new Error('JOBORC: API key must be a non-empty string.');
   }
   return apiKey.trim();
 }

@@ -1,8 +1,8 @@
 /**
- * @jobinn/sdk — Jobs Resource (PC-01 / P7-02 / P7-03)
+ * @joborc/sdk — Jobs Resource (PC-01 / P7-02 / P7-03)
  */
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnValidationError } from '../errors/types.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcValidationError } from '../errors/types.js';
 import { ensureIdempotencyKey } from '../http/idempotency.js';
 import { HttpTransport } from '../http/transport.js';
 import {
@@ -18,9 +18,9 @@ import {
 
 export class JobsResource implements JobsClient {
   constructor(
-    private readonly config: ResolvedJobinnConfig,
+    private readonly config: ResolvedJobOrcConfig,
     private readonly transport: HttpTransport
-  ) {}
+  ) { }
 
   async enqueue<TPayload = unknown>(
     jobType: string,
@@ -28,15 +28,15 @@ export class JobsResource implements JobsClient {
     options?: EnqueueOptions
   ): Promise<JobHandle> {
     if (!jobType || typeof jobType !== 'string' || jobType.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobType must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_TYPE',
+      throw new JobOrcValidationError('JOBORC: jobType must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_TYPE',
       });
     }
 
     if (options?.runAt !== undefined && options?.delaySeconds !== undefined) {
-      throw new JobinnValidationError(
-        'JOBINN: `runAt` and `delaySeconds` are mutually exclusive. Specify only one.',
-        { code: 'JOBINN-VALIDATION-MUTUALLY_EXCLUSIVE_DELAY' }
+      throw new JobOrcValidationError(
+        'JOBORC: `runAt` and `delaySeconds` are mutually exclusive. Specify only one.',
+        { code: 'JOBORC-VALIDATION-MUTUALLY_EXCLUSIVE_DELAY' }
       );
     }
 
@@ -47,8 +47,8 @@ export class JobsResource implements JobsClient {
       options?.runAt instanceof Date
         ? options.runAt.toISOString()
         : typeof options?.runAt === 'string'
-        ? options.runAt
-        : undefined;
+          ? options.runAt
+          : undefined;
 
     const requestBody = {
       queue: options?.queue ?? this.config.defaultQueue,
@@ -78,8 +78,8 @@ export class JobsResource implements JobsClient {
 
   async get(jobId: string): Promise<Job> {
     if (!jobId || typeof jobId !== 'string' || jobId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_ID',
+      throw new JobOrcValidationError('JOBORC: jobId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_ID',
       });
     }
 
@@ -102,9 +102,8 @@ export class JobsResource implements JobsClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs${
-      queryString ? `?${queryString}` : ''
-    }`;
+    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs${queryString ? `?${queryString}` : ''
+      }`;
 
     const response = await this.transport.request<CursorPage<JobSummary>>({
       method: 'GET',
@@ -117,8 +116,8 @@ export class JobsResource implements JobsClient {
 
   async cancel(jobId: string): Promise<Job> {
     if (!jobId || typeof jobId !== 'string' || jobId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_ID',
+      throw new JobOrcValidationError('JOBORC: jobId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_ID',
       });
     }
 
@@ -135,8 +134,8 @@ export class JobsResource implements JobsClient {
 
   async replay(jobId: string, options?: ReplayOptions): Promise<Job> {
     if (!jobId || typeof jobId !== 'string' || jobId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_ID',
+      throw new JobOrcValidationError('JOBORC: jobId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_ID',
       });
     }
 

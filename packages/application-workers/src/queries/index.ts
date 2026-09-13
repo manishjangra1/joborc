@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Queries Index
+ * @joborc/application-workers — Queries Index
  */
 
 export * from './list-workers.query.js';

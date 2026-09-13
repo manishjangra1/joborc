@@ -1,14 +1,14 @@
 /**
- * @jobinn/sdk — Client facade and factory (P7-01 / P7-03 / P7-10)
+ * @joborc/sdk — Client facade and factory (P7-01 / P7-03 / P7-10)
  */
-import { JobinnClientOptions, resolveConfig, ResolvedJobinnConfig } from './config.js';
+import { JobOrcClientOptions, resolveConfig, ResolvedJobOrcConfig } from './config.js';
 import { DefaultHttpTransport, HttpTransport } from './http/transport.js';
 import { JobsResource } from './resources/jobs.js';
 import { QueuesResource } from './resources/queues.js';
 import { SchedulesResource } from './resources/schedules.js';
 import { WorkersResource } from './resources/workers.js';
 import {
-  JobinnClient,
+  JobOrcClient,
   JobsClient,
   QueuesClient,
   SchedulesClient,
@@ -18,15 +18,15 @@ import {
 } from './types/public.js';
 import { WorkerManagerImpl } from './worker/manager.js';
 
-export class JobinnClientImpl implements JobinnClient {
+export class JobOrcClientImpl implements JobOrcClient {
   readonly jobs: JobsClient;
   readonly queues: QueuesClient;
   readonly schedules: SchedulesClient;
   readonly workers: WorkersClient;
-  private readonly config: ResolvedJobinnConfig;
+  private readonly config: ResolvedJobOrcConfig;
   private readonly transport: HttpTransport;
 
-  constructor(options?: JobinnClientOptions) {
+  constructor(options?: JobOrcClientOptions) {
     this.config = resolveConfig(options);
     this.transport = new DefaultHttpTransport(this.config);
 
@@ -42,22 +42,22 @@ export class JobinnClientImpl implements JobinnClient {
 }
 
 /**
- * Creates and initializes a Jobinn API client.
+ * Creates and initializes a JobOrc API client.
  *
  * @example
  * ```ts
- * import { createJobinn } from '@jobinn/sdk';
+ * import { createJobOrc } from '@joborc/sdk';
  *
- * const jobinn = createJobinn({
- *   apiKey: process.env.JOBINN_API_KEY,
- *   projectId: process.env.JOBINN_PROJECT_ID,
+ * const joborc = createJobOrc({
+ *   apiKey: process.env.JOBORC_API_KEY,
+ *   projectId: process.env.JOBORC_PROJECT_ID,
  * });
  *
  * // Enqueue a job (PC-01 hero verb)
- * const job = await jobinn.jobs.enqueue('email.send', { to: 'user@example.com' });
+ * const job = await joborc.jobs.enqueue('email.send', { to: 'user@example.com' });
  * console.log('Job enqueued:', job.id);
  * ```
  */
-export function createJobinn(options?: JobinnClientOptions): JobinnClient {
-  return new JobinnClientImpl(options);
+export function createJobOrc(options?: JobOrcClientOptions): JobOrcClient {
+  return new JobOrcClientImpl(options);
 }

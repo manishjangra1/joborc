@@ -1,8 +1,8 @@
-# Indexes, Constraints & Partitions — Jobinn
+# Indexes, Constraints & Partitions — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-09` |
+| **Document ID** | `JOBORC-P3-09` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -16,11 +16,11 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **physical integrity and access path strategy** for PostgreSQL: indexes (B-tree, partial, BRIN), `CHECK` / `UNIQUE` / FK / exclusion constraints, and a **partitioning posture** that scales job history without forcing native partitions on day one.
+This document defines JobOrc’s **physical integrity and access path strategy** for PostgreSQL: indexes (B-tree, partial, BRIN), `CHECK` / `UNIQUE` / FK / exclusion constraints, and a **partitioning posture** that scales job history without forcing native partitions on day one.
 
 It exists so Phase 4 adapters do not invent ad-hoc indexes that fight tenancy, enqueue p99 (NFR-01), claim freshness (NFR-04), or the Phase 2 multi-region **region pin** model ([`15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md)).
 
-**Documentation only** — DDL snippets are normative specs for migrations (`JOBINN-P3-11`), not checked-in application code.
+**Documentation only** — DDL snippets are normative specs for migrations (`JOBORC-P3-11`), not checked-in application code.
 
 ---
 
@@ -388,7 +388,7 @@ All customer-visible names and natural keys follow:
 | Non-overlapping Redis-style leases in Postgres | No — leases in Redis (P2-12) | **Do not add** |
 | Non-overlapping cron windows per schedule | No — single `cron` string per row | **Defer** |
 | Prevent two active `home_region` pins | N/A — pin is a column not a range | **N/A** |
-| GiST exclusion on calendar reservations | Not a Jobinn MVP product | **Reject** |
+| GiST exclusion on calendar reservations | Not a JobOrc MVP product | **Reject** |
 
 **Selected:** No exclusion constraints in MVP. Revisit if a product feature requires non-overlapping ranges (e.g. maintenance windows) — then `EXCLUDE USING gist (...)`.
 
@@ -487,7 +487,7 @@ Outbox rows are indexed for relay and TTL (P3-10). Event **payloads** must not b
 | Claim | NFR-04 | Partial ready index only over hot rows |
 | Dashboard | UX | Composite list index; cursor keyset |
 | Retention | Ops window | BRIN/partition later; batched deletes MVP |
-| Outbox lag | `jobinn_outbox_lag_seconds` | Partial unpublished index |
+| Outbox lag | `joborc_outbox_lag_seconds` | Partial unpublished index |
 
 **Tradeoff accepted:** Extra partial indexes cost write amplification on status transitions; benefit dominates because terminal rows are the long tail.
 

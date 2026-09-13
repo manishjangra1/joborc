@@ -1,8 +1,8 @@
-# Metrics & Monitoring Architecture — Jobinn
+# Metrics & Monitoring Architecture — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-13` |
+| **Document ID** | `JOBORC-P2-13` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Software Architect / DevOps Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **observability architecture**: OpenTelemetry traces, metrics, and logs; RED/USE signal models for APIs and queues; separation of **product metrics** vs **ops metrics**; ops dashboards; alerting philosophy; cardinality controls; and correlation via `request_id` / `job_id` / `trace_id`.
+This document defines JobOrc’s **observability architecture**: OpenTelemetry traces, metrics, and logs; RED/USE signal models for APIs and queues; separation of **product metrics** vs **ops metrics**; ops dashboards; alerting philosophy; cardinality controls; and correlation via `request_id` / `job_id` / `trace_id`.
 
 Phase 0 already defined *what* product success looks like (north-star SJC, TTFV, guardrails G-REL-*, G-PERF-1). Phase 1 logging standards defined structured JSON and correlation fields. This doc decides **how the platform emits, exports, stores, and acts on** telemetry for MVP ops — without replacing the product analytics program in `14-success-metrics.md`.
 
@@ -192,7 +192,7 @@ packages/
     tracing/
     metrics/
     logging-bridge/          # correlate JSON logs ↔ trace context
-    semantic-conventions/    # Jobinn attribute names
+    semantic-conventions/    # JobOrc attribute names
 apps/*/
   composition-root wires TracerProvider / MeterProvider
 docs/
@@ -235,8 +235,8 @@ flowchart TB
 ## 8. Data Flow
 
 1. Request enters API → create/continue trace; set `request_id` (API standards).
-2. Enqueue use case adds attributes: `jobinn.project_id` (bounded), **not** full payload; span events for persist.
-3. On ACK, metric `jobinn.enqueue.duration` histogram records latency; counter `jobinn.enqueue.total{result=...}`.
+2. Enqueue use case adds attributes: `joborc.project_id` (bounded), **not** full payload; span events for persist.
+3. On ACK, metric `joborc.enqueue.duration` histogram records latency; counter `joborc.enqueue.total{result=...}`.
 4. Worker claim continues or links trace via `job_id` attribute on span (trace may be new; **correlate by job_id in Tempo/Loki**).
 5. Logs include the same IDs (P1).
 6. Collector scrapes/receives → backends → Grafana.
@@ -293,22 +293,22 @@ Observability backends are **not** the product SoR. Logical “stores”:
 | Loki | Ops logs | 7–30 days (audit separate, longer — P1) |
 | Warehouse | Product facts | Per Phase 0 analytics |
 
-No Jobinn domain tables for metrics in Postgres MVP (avoid writing TSDB into SoR).
+No JobOrc domain tables for metrics in Postgres MVP (avoid writing TSDB into SoR).
 
 ---
 
 ## 11. Interfaces
 
-### 11.1 Semantic conventions (Jobinn)
+### 11.1 Semantic conventions (JobOrc)
 
 | Attribute / label | Allowed on metrics? | Allowed on spans/logs? |
 |-------------------|---------------------|------------------------|
 | `service.name` | Yes | Yes |
 | `deployment.environment` | Yes | Yes |
 | `http.route` (templated) | Yes | Yes |
-| `jobinn.operation` (`enqueue`,`claim`,…) | Yes | Yes |
-| `jobinn.result` (`success`,`client_error`,`server_error`) | Yes | Yes |
-| `jobinn.project_id` | **No** on metrics (cardinality) | Yes on spans/logs (sampled) |
+| `joborc.operation` (`enqueue`,`claim`,…) | Yes | Yes |
+| `joborc.result` (`success`,`client_error`,`server_error`) | Yes | Yes |
+| `joborc.project_id` | **No** on metrics (cardinality) | Yes on spans/logs (sampled) |
 | `job_id` | **Never** on metrics | Yes on spans/logs |
 | `tenant_id` / `org_id` | Prefer **no** on metrics; use exemplar/trace | Yes on logs/spans with redaction policy |
 | `sdk.language` | Yes (low cardinality) | Yes |
@@ -317,16 +317,16 @@ No Jobinn domain tables for metrics in Postgres MVP (avoid writing TSDB into SoR
 
 | Metric | Type | Labels (allowed) | Maps to |
 |--------|------|------------------|---------|
-| `jobinn_http_requests_total` | counter | service, route, method, status_class | RED rate/errors |
-| `jobinn_http_request_duration_seconds` | histogram | service, route, method | G-PERF-1 / NFR-01 |
-| `jobinn_enqueue_total` | counter | result, env | Throughput |
-| `jobinn_enqueue_duration_seconds` | histogram | env | Enqueue ACK latency |
-| `jobinn_claim_lag_seconds` | histogram | queue, env | NFR-04 |
-| `jobinn_queue_depth` | gauge | queue, env | Saturation |
-| `jobinn_worker_concurrency` | gauge | service | USE utilization |
-| `jobinn_outbox_lag_seconds` | gauge | env | Relay health |
-| `jobinn_lease_acquire_total` | counter | result | LeaseStore health |
-| `jobinn_durability_incident_total` | counter | — | G-REL-2 (manual/rare) |
+| `joborc_http_requests_total` | counter | service, route, method, status_class | RED rate/errors |
+| `joborc_http_request_duration_seconds` | histogram | service, route, method | G-PERF-1 / NFR-01 |
+| `joborc_enqueue_total` | counter | result, env | Throughput |
+| `joborc_enqueue_duration_seconds` | histogram | env | Enqueue ACK latency |
+| `joborc_claim_lag_seconds` | histogram | queue, env | NFR-04 |
+| `joborc_queue_depth` | gauge | queue, env | Saturation |
+| `joborc_worker_concurrency` | gauge | service | USE utilization |
+| `joborc_outbox_lag_seconds` | gauge | env | Relay health |
+| `joborc_lease_acquire_total` | counter | result | LeaseStore health |
+| `joborc_durability_incident_total` | counter | — | G-REL-2 (manual/rare) |
 
 ---
 

@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450001000_identity_tables
  * Purpose: Create control-plane physical tables for identity domain.
- * References: JOBINN-P3-03 §11.2 - §11.9
+ * References: JOBORC-P3-03 §11.2 - §11.9
  */
 
 /**

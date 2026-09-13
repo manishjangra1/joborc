@@ -1,7 +1,7 @@
 /**
  * Migration: 1736450004000_schedules_tables
  * Purpose: Create data-plane physical tables for schedules, schedule_runs, and scheduler_leader_leases.
- * References: JOBINN-P3-05 §10.2 - §10.4
+ * References: JOBORC-P3-05 §10.2 - §10.4
  */
 
 /**

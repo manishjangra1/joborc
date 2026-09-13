@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-METRICS-API` |
+| **Document ID** | `JOBORC-P4-METRICS-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md), [`../../01-engineering/06-error-handling-standards.md`](../../01-engineering/06-error-handling-standards.md), [`../../03-database/06-metrics-logs-schema.md`](../../03-database/06-metrics-logs-schema.md) |
@@ -82,10 +82,10 @@ flowchart LR
 
 | Code | HTTP |
 |------|------|
-| `JOBINN-NOT-FOUND` | 404 |
-| `JOBINN-FORBIDDEN` | 403 |
-| `JOBINN-VALIDATION-*` | 400 |
-| `JOBINN-RATE_LIMIT-*` | 429 |
+| `JOBORC-NOT-FOUND` | 404 |
+| `JOBORC-FORBIDDEN` | 403 |
+| `JOBORC-VALIDATION-*` | 400 |
+| `JOBORC-RATE_LIMIT-*` | 429 |
 
 ---
 
@@ -110,4 +110,4 @@ flowchart LR
 
 ---
 
-**End of JOBINN-P4-METRICS-API**
+**End of JOBORC-P4-METRICS-API**

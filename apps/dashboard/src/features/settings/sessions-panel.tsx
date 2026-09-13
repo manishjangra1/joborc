@@ -80,7 +80,7 @@ export function SessionsPanel() {
     <Card className="border-border bg-surface">
       <CardHeader className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
             <Laptop className="h-3.5 w-3.5" />
           </div>
           <div>
@@ -124,7 +124,7 @@ export function SessionsPanel() {
 
       <CardContent className="p-0">
         {feedback ? (
-          <div className="flex items-center gap-2 m-4 rounded-[var(--jobinn-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
+          <div className="flex items-center gap-2 m-4 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedback}</span>
           </div>

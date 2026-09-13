@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-08` |
+| **Document ID** | `JOBORC-P12-08` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
@@ -32,7 +32,7 @@ This pack turns approved scheduler architecture into **ordered, paste-ready Curs
 | Capability | MVP | Notes |
 |------------|-----|-------|
 | Delayed jobs (`run_at` / `delay`) | **MUST** | Shared queue clock / delayed promoter — **no** `schedules` row required |
-| Cron / one-shot product API | **Feature-flagged Next** | DDL + service designed; `JOBINN_FF_SCHEDULES` fail-closed (404 when off) |
+| Cron / one-shot product API | **Feature-flagged Next** | DDL + service designed; `JOBORC_FF_SCHEDULES` fail-closed (404 when off) |
 | Fire → enqueue | **ACL only** | `EnqueueJobCommand` — same lifecycle as `await jobs.enqueue(...)` (**PC-01**) |
 
 ---
@@ -57,7 +57,7 @@ This pack turns approved scheduler architecture into **ordered, paste-ready Curs
 - Schedule domain + application packages (behind flag).
 - Leader lease + tick loop + catch-up policies per P4.
 - Feature-flagged Schedules HTTP module.
-- Events `jobinn.schedules.schedule.fired.v1` when cron path enabled.
+- Events `joborc.schedules.schedule.fired.v1` when cron path enabled.
 
 ### 3.2 Out of scope
 
@@ -75,7 +75,7 @@ This pack turns approved scheduler architecture into **ordered, paste-ready Curs
 | Concern | Path |
 |---------|------|
 | Scheduler service | `/docs/04-backend/scheduler/README.md`, `api.md`, `events.md`, `tests.md` |
-| Architecture | `/docs/02-architecture/07-scheduler.md` (`JOBINN-P2-07`) |
+| Architecture | `/docs/02-architecture/07-scheduler.md` (`JOBORC-P2-07`) |
 | Queue delayed state | `/docs/02-architecture/06-queue-layer.md`, `/docs/04-backend/queue-service/` |
 | Schema | `/docs/03-database/` schedules / workflows schema (`P3-05` companion) |
 | Engineering | `/docs/01-engineering/04-architecture-rules.md`, `06-error-handling-standards.md`, `09-api-standards.md`, `11-testing-standards.md` |
@@ -92,7 +92,7 @@ Per P4 scheduler README + P1-03:
 packages/domain-schedules/
 packages/application-schedules/
 packages/infra-schedules-postgres/
-apps/api/src/modules/schedules/          # JOBINN_FF_SCHEDULES gated
+apps/api/src/modules/schedules/          # JOBORC_FF_SCHEDULES gated
 apps/worker/src/scheduler/               # leader.ts, tick-loop.ts, catch-up.ts
 apps/worker/src/promoters/delayed-promoter.ts
 ```
@@ -113,7 +113,7 @@ Module: scheduler. Human authorized: Implement scheduler.
 Produce ONLY an architecture plan (no code yet):
 1. Diagram delayed-promoter vs schedule-tick paths; cite ADR-SCH-* from P2-07/P4.
 2. Confirm fire uses EnqueueJobCommand ACL only (PC-01); forbid direct Redis lease APIs from schedules domain.
-3. State MVP MUST: delayed jobs; cron/one-shot behind JOBINN_FF_SCHEDULES fail-closed.
+3. State MVP MUST: delayed jobs; cron/one-shot behind JOBORC_FF_SCHEDULES fail-closed.
 4. List ClockPort, LeaderLeasePort, ScheduleRepository ports from docs — do not invent extras.
 5. List failure modes: leader loss, thundering herd, catch-up skip/fire_once/fire_all_capped.
 6. Cite every /docs path you will obey.
@@ -144,7 +144,7 @@ Define TypeScript port interfaces ONLY (no implementations):
 - EnqueueJobCommand (import from jobs ACL — do not duplicate enqueue semantics)
 - CronExpressionPort / Timezone validation port as named in P4
 Document Idempotency-Key format: sched:{scheduleId}:fire:{fireBucket}.
-Document feature-flag behavior: public 404 when JOBINN_FF_SCHEDULES off (api.md decision).
+Document feature-flag behavior: public 404 when JOBORC_FF_SCHEDULES off (api.md decision).
 ```
 
 ### Stage 4 — Entities
@@ -192,8 +192,8 @@ Implement strictly per /docs/04-backend/scheduler/api.md + /docs/01-engineering/
 Implement SchedulesController (transport only):
 - Routes under /v1/projects/{projectId}/schedules as specified
 - Idempotency-Key on create
-- Problem+JSON + JOBINN-* codes from docs
-- When JOBINN_FF_SCHEDULES is false: return 404 for schedule routes (fail-closed)
+- Problem+JSON + JOBORC-* codes from docs
+- When JOBORC_FF_SCHEDULES is false: return 404 for schedule routes (fail-closed)
 Map validation errors fail-closed. No domain imports of Redis. No BL in controller.
 ```
 
@@ -325,7 +325,7 @@ flowchart LR
 | SCH-INV-01 | Scheduler never calls Redis lease APIs directly |
 | SCH-INV-02 | Fire creates a normal Job via ACL — PC-01 lifecycle |
 | SCH-INV-03 | `fire_bucket` + Idempotency-Key suppress duplicate fires |
-| SCH-INV-04 | Cron writers disabled when `JOBINN_FF_SCHEDULES` off |
+| SCH-INV-04 | Cron writers disabled when `JOBORC_FF_SCHEDULES` off |
 | SCH-INV-05 | Delayed path does not require `schedules` rows |
 | SCH-INV-06 | IANA TZ only — no silent server-local TZ |
 
@@ -388,7 +388,7 @@ I authorize: Implement scheduler
 Prepend: /docs/12-prompts/01-universal-implementation-rules.md
 Active pack: /docs/12-prompts/08-scheduler.md
 
-MVP posture: Delayed MUST; cron/one-shot behind JOBINN_FF_SCHEDULES (public 404 when off).
+MVP posture: Delayed MUST; cron/one-shot behind JOBORC_FF_SCHEDULES (public 404 when off).
 Preserve PC-01: fires use EnqueueJobCommand only.
 
 Start Stage 1 — Architecture. No code until plan accepted.

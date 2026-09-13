@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Public API for Product Metrics Domain
+ * @joborc/domain-metrics — Public API for Product Metrics Domain
  */
 
 export * from './uuid.js';

@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Commands Index
+ * @joborc/application-workers — Commands Index
  */
 
 export * from './claim-jobs.command.js';

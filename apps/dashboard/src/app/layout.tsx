@@ -22,8 +22,8 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Jobinn',
-    template: '%s · Jobinn',
+    default: 'JobOrc',
+    template: '%s · JobOrc',
   },
   description: 'Reliable infrastructure for asynchronous work.',
   icons: {

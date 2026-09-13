@@ -1,10 +1,10 @@
 /**
- * @jobinn/application-jobs — ListDeadLetters Query
+ * @joborc/application-jobs — ListDeadLetters Query
  * Strictly per /docs/04-backend/queue-service/api.md §12.9
  */
 
-import { ValidationError } from '@jobinn/domain-jobs';
-import { DeadLetterListResponse } from '@jobinn/contracts-jobs';
+import { ValidationError } from '@joborc/domain-jobs';
+import { DeadLetterListResponse } from '@joborc/contracts-jobs';
 import { DeadLetterRepository } from '../ports/dead-letter-repository.port.js';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 
@@ -19,7 +19,7 @@ export class ListDeadLettersQuery {
   constructor(
     private deadLetterRepo: DeadLetterRepository,
     private jobRepo: JobRepository
-  ) {}
+  ) { }
 
   async execute(input: ListDeadLettersInput): Promise<DeadLetterListResponse> {
     const tenant: TenantRef = {
@@ -40,7 +40,7 @@ export class ListDeadLettersQuery {
           id: String(json.i),
         };
       } catch {
-        throw new ValidationError('Invalid pagination cursor format', 'JOBINN-VALIDATION-CURSOR');
+        throw new ValidationError('Invalid pagination cursor format', 'JOBORC-VALIDATION-CURSOR');
       }
     }
 

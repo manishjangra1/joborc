@@ -6,7 +6,7 @@ import {
   PayloadBytes,
   PayloadTooLargeError,
   BlobRef,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import { type PutExternalizedUseCase } from '../use-cases/put-externalized.use-case.js';
 
 export interface RouteAndPersistParams {
@@ -29,14 +29,14 @@ export interface RouteAndPersistResult {
 
 /**
  * Single decision point service for routing payloads between inline Postgres and object store
- * per JOBINN-P4-STORAGE §12.2 and JOBINN-P2-12.
+ * per JOBORC-P4-STORAGE §12.2 and JOBORC-P2-12.
  */
 export class PayloadRouterService implements PayloadRouterPort {
   constructor(
     private readonly config: StorageConfigPort,
     private readonly putExternalizedUseCase?: PutExternalizedUseCase,
     private readonly keyFactory?: KeyFactoryPort,
-  ) {}
+  ) { }
 
   validateSize(payloadBytes: Uint8Array): void {
     if (payloadBytes.byteLength > this.config.payloadMaxBytes) {

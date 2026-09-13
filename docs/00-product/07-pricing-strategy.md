@@ -1,7 +1,7 @@
-# Jobinn Pricing Strategy
+# JobOrc Pricing Strategy
 
 **Document ID:** `00-product/07-pricing-strategy`  
-**Product:** Jobinn — the easiest background job platform for developers  
+**Product:** JobOrc — the easiest background job platform for developers  
 **North-star DX:** `await jobs.enqueue(...)`  
 **Status:** Draft for Phase 0 product sign-off  
 **Audience:** Product, finance, growth, engineering (billing/entitlements), sales  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s pricing philosophy, metering dimensions, plan packaging, overage rules, fair-use policy, grandfathering, competitive posture, and experimentation framework.
+This document defines JobOrc’s pricing philosophy, metering dimensions, plan packaging, overage rules, fair-use policy, grandfathering, competitive posture, and experimentation framework.
 
 Pricing must reinforce the product promise: durable background work feels as easy as a function call, and bills feel as predictable as a well-designed cloud product (Stripe-like clarity, Vercel-like upgrade moments—not AWS bill shock).
 
@@ -124,7 +124,7 @@ flowchart TB
 4. **No hostage features:** Security basics (API keys, audit of critical actions) available appropriately; SSO/SAML is Enterprise-grade for good reason, not arbitrary.
 5. **Margin-aware:** Every dimension maps to a COGS driver.
 6. **DX-safe:** Pricing must not force awkward API shapes (e.g., avoiding “batch everything to save money” hacks that break semantics).
-7. **Honest comparisons:** Publish how Jobinn counts an “execution” vs competitors.
+7. **Honest comparisons:** Publish how JobOrc counts an “execution” vs competitors.
 
 ### 5.2 Decision: what is an “execution”?
 
@@ -443,7 +443,7 @@ subscription = base_plan_price * interval_factor + seats * seat_price
 | Seats | 1 |
 | Support | Community / docs |
 | Overage | **None** (hard cap) |
-| Branding | “Powered by Jobinn” optional later — **Won’t** force early |
+| Branding | “Powered by JobOrc” optional later — **Won’t** force early |
 | Purpose | Learning, demos, tiny hobby |
 
 ### 19.2 Pro — indicative $49 / mo ($470 / yr)
@@ -585,7 +585,7 @@ Credits apply to subscription first, then overage.
 
 ### 23.1 Posture table
 
-| Vendor | Primary model | Free tier posture | Paid entry posture | Enterprise | Jobinn implication |
+| Vendor | Primary model | Free tier posture | Paid entry posture | Enterprise | JobOrc implication |
 |--------|---------------|-------------------|--------------------|------------|--------------------|
 | Trigger.dev | Usage + cloud | Generous DX-led free | Mid-market cloud jobs | Yes | Match clarity; compete on simplicity + packaging |
 | Inngest | Events/steps usage | Free with limits | Usage-heavy | Yes | Explain execution vs event counting clearly |
@@ -607,13 +607,13 @@ Credits apply to subscription first, then overage.
 | DIY BullMQ/Celery/Sidekiq | Low software $ | High | Build yourself | Queue experts |
 | Hyperscaler glue | Low–med | Med–high | CloudWatch etc. | Cloud architects |
 | Temporal | Med–high | Med | Excellent for workflows | Workflow expertise |
-| Jobinn | Med | Low | Included | Minimal |
+| JobOrc | Med | Low | Included | Minimal |
 
-Jobinn prices for **TCO win**, not always lowest invoice line.
+JobOrc prices for **TCO win**, not always lowest invoice line.
 
 ### 23.3 Packaging comparison (simplified)
 
-| Capability priced | Jobinn | Trigger-like | Inngest-like | Temporal Cloud | SQS+Lambda |
+| Capability priced | JobOrc | Trigger-like | Inngest-like | Temporal Cloud | SQS+Lambda |
 |-------------------|--------|--------------|--------------|----------------|------------|
 | DX simplicity | Primary | Primary | Primary | Secondary | Low |
 | Durable workflows | Growth path | Strong | Strong | Primary | Step Functions extra |

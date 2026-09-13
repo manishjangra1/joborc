@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 import { AuthLayout } from '@/features/auth';
 
 export const metadata: Metadata = {
-  title: 'Create your account | Jobinn',
-  description: 'Start managing asynchronous work with Jobinn.',
+  title: 'Create your account | JobOrc',
+  description: 'Start managing asynchronous work with JobOrc.',
 };
 
 export default function SignupPage() {

@@ -1,15 +1,15 @@
-@import '@jobinn/tokens/css/index.css';
+@import '@joborc/tokens/css/index.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /**
- * Next font wiring only — colors/spacing come from @jobinn/tokens.
+ * Next font wiring only — colors/spacing come from @joborc/tokens.
  */
 :root {
-  --jobinn-font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --jobinn-font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --joborc-font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --joborc-font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -25,14 +25,14 @@
   }
 
   ::selection {
-    background: var(--jobinn-color-selection, rgba(255, 255, 255, 0.15));
-    color: var(--jobinn-color-selection-fg, inherit);
+    background: var(--joborc-color-selection, rgba(255, 255, 255, 0.15));
+    color: var(--joborc-color-selection-fg, inherit);
   }
 
   /* Kill browser blue on checkboxes / radios — black/white Ash accent */
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: var(--jobinn-color-fg);
+    accent-color: var(--joborc-color-fg);
   }
 
   /* Chrome/Safari autofill paints blue/yellow — force surface tokens */
@@ -42,10 +42,10 @@
   input:-webkit-autofill:active,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    -webkit-text-fill-color: var(--jobinn-color-fg);
-    caret-color: var(--jobinn-color-fg);
-    box-shadow: 0 0 0 1000px var(--jobinn-color-surface) inset;
-    border-color: var(--jobinn-color-border) !important;
+    -webkit-text-fill-color: var(--joborc-color-fg);
+    caret-color: var(--joborc-color-fg);
+    box-shadow: 0 0 0 1000px var(--joborc-color-surface) inset;
+    border-color: var(--joborc-color-border) !important;
     transition: background-color 99999s ease-out 0s;
   }
 
@@ -71,6 +71,7 @@
 /* -------------------------------------------------------------------------- */
 
 @layer utilities {
+
   /* Subtle SVG Noise Layer (zero external asset, GPU friendly) */
   .bg-infra-noise {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
@@ -79,39 +80,33 @@
   /* Precision Technical Grid */
   .bg-infra-grid {
     background-size: 32px 32px;
-    background-image: 
-      linear-gradient(to right, var(--jobinn-infra-grid-line, rgba(0,0,0,0.038)) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--jobinn-infra-grid-line, rgba(0,0,0,0.038)) 1px, transparent 1px);
+    background-image:
+      linear-gradient(to right, var(--joborc-infra-grid-line, rgba(0, 0, 0, 0.038)) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--joborc-infra-grid-line, rgba(0, 0, 0, 0.038)) 1px, transparent 1px);
   }
 
   /* Fine Dotted Grid */
   .bg-infra-dots {
     background-size: 24px 24px;
-    background-image: radial-gradient(
-      circle at 1px 1px,
-      var(--jobinn-infra-crosshair, rgba(0,0,0,0.14)) 1px,
-      transparent 0
-    );
+    background-image: radial-gradient(circle at 1px 1px,
+        var(--joborc-infra-crosshair, rgba(0, 0, 0, 0.14)) 1px,
+        transparent 0);
   }
 
   /* Terminal Scanline Texture */
   .bg-infra-scanlines {
     background-size: 100% 4px;
-    background-image: linear-gradient(
-      to bottom,
-      var(--jobinn-infra-scanline, rgba(0,0,0,0.025)) 50%,
-      transparent 50%
-    );
+    background-image: linear-gradient(to bottom,
+        var(--joborc-infra-scanline, rgba(0, 0, 0, 0.025)) 50%,
+        transparent 50%);
   }
 
   /* Horizontal Telemetry Tracks */
   .bg-infra-data-tracks {
     background-size: 100% 48px;
-    background-image: linear-gradient(
-      to bottom,
-      var(--jobinn-infra-line-subtle, rgba(0,0,0,0.04)) 1px,
-      transparent 1px
-    );
+    background-image: linear-gradient(to bottom,
+        var(--joborc-infra-line-subtle, rgba(0, 0, 0, 0.04)) 1px,
+        transparent 1px);
   }
 }
 
@@ -123,4 +118,3 @@
     scroll-behavior: auto !important;
   }
 }
-

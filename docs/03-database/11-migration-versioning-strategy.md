@@ -1,8 +1,8 @@
-# Migration & Versioning Strategy — Jobinn
+# Migration & Versioning Strategy — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-11` |
+| **Document ID** | `JOBORC-P3-11` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document selects Jobinn’s **schema migration tool**, **ownership model**, **version table**, **expand/contract / zero-downtime rules**, **locking**, **seed policy**, and **rollback policy** for PostgreSQL — the system of record ([`12-storage-architecture.md`](../02-architecture/12-storage-architecture.md)).
+This document selects JobOrc’s **schema migration tool**, **ownership model**, **version table**, **expand/contract / zero-downtime rules**, **locking**, **seed policy**, and **rollback policy** for PostgreSQL — the system of record ([`12-storage-architecture.md`](../02-architecture/12-storage-architecture.md)).
 
 Phase 1 folder structures allowed per-infra migrations with a single runner. Phase 3 **refines** that to a **single migrations package** with one linear history so `api`, `worker`, `scheduler`, and `outbox-relay` never diverge on schema version.
 
@@ -101,7 +101,7 @@ Phase 1 folder structures allowed per-infra migrations with a single runner. Pha
 
 **Selected: `node-pg-migrate`.**
 
-**Rationale:** Jobinn’s Phase 3 physical design needs **first-class SQL** (partial indexes, BRIN, CHECK, ready-to-partition comments, later `PARTITION BY`). A TypeScript monorepo (pnpm + Turborepo) should run migrations with Node — not a JVM sidecar. Drizzle is premature before repository ORM choice; Atlas remains a documented escape hatch.
+**Rationale:** JobOrc’s Phase 3 physical design needs **first-class SQL** (partial indexes, BRIN, CHECK, ready-to-partition comments, later `PARTITION BY`). A TypeScript monorepo (pnpm + Turborepo) should run migrations with Node — not a JVM sidecar. Drizzle is premature before repository ORM choice; Atlas remains a documented escape hatch.
 
 **Refine Phase 1:** Prefer **one** `packages/db-migrations` package (linear order) over scattering version numbers across multiple `infra-*/migrations` trees. Infra packages **consume** the applied schema; they do not each own a version clock.
 
@@ -306,10 +306,10 @@ pgmigrations (
 
 ```text
 # package scripts (illustrative)
-pnpm --filter @jobinn/db-migrations migrate:up
-pnpm --filter @jobinn/db-migrations migrate:down   # local only
-pnpm --filter @jobinn/db-migrations migrate:create -- <slug>
-pnpm --filter @jobinn/db-migrations migrate:status
+pnpm --filter @joborc/db-migrations migrate:up
+pnpm --filter @joborc/db-migrations migrate:down   # local only
+pnpm --filter @joborc/db-migrations migrate:create -- <slug>
+pnpm --filter @joborc/db-migrations migrate:status
 ```
 
 Env:
@@ -317,8 +317,8 @@ Env:
 | Variable | Purpose |
 |----------|---------|
 | `DATABASE_URL` | Postgres DSN (migrate role) |
-| `JOBINN_MIGRATE_LOCK_TIMEOUT` | Lock timeout |
-| `JOBINN_MIGRATE_STATEMENT_TIMEOUT` | Statement timeout |
+| `JOBORC_MIGRATE_LOCK_TIMEOUT` | Lock timeout |
+| `JOBORC_MIGRATE_STATEMENT_TIMEOUT` | Statement timeout |
 
 Migrate role privileges: DDL on app schema; not a superuser in prod if avoidable (extensions may need bootstrap once).
 
@@ -339,8 +339,8 @@ Schema migrations do **not** emit domain outbox events. Ops may emit metric/log:
 
 | Signal | Meaning |
 |--------|---------|
-| `jobinn_migrate_success` | Version applied |
-| `jobinn_migrate_duration_seconds` | Observe lock risk |
+| `joborc_migrate_success` | Version applied |
+| `joborc_migrate_duration_seconds` | Observe lock risk |
 | Structured log | migration name, git sha |
 
 ---

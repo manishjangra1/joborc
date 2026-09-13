@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — ExtendLease Use Case
+ * @joborc/application-jobs — ExtendLease Use Case
  * Strictly per /docs/04-backend/queue-service/README.md §26.1 and /docs/02-architecture/06-queue-layer.md §12.1
  */
 
@@ -15,7 +15,7 @@ export interface ExtendLeaseInput {
 }
 
 export class ExtendLeaseUseCase {
-  constructor(private queuePort: QueuePort) {}
+  constructor(private queuePort: QueuePort) { }
 
   async execute(input: ExtendLeaseInput): Promise<{ visibilityDeadline: Date }> {
     const tenant: TenantRef = {

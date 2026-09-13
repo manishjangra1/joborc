@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-08` |
+| **Document ID** | `JOBORC-P10-08` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / Reliability Test Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) (§17 Phase 10 hooks), [`JOBINN-P2-06`](../02-architecture/06-queue-layer.md), [`JOBINN-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P9-03`](../08-devops/03-kubernetes.md), [`JOBINN-P9-05`](../08-devops/05-monitoring.md), [`JOBINN-P9-09`](../08-devops/09-backup.md), [`JOBINN-P9-10`](../08-devops/10-disaster-recovery.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) (§17 Phase 10 hooks), [`JOBORC-P2-06`](../02-architecture/06-queue-layer.md), [`JOBORC-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P9-03`](../08-devops/03-kubernetes.md), [`JOBORC-P9-05`](../08-devops/05-monitoring.md), [`JOBORC-P9-09`](../08-devops/09-backup.md), [`JOBORC-P9-10`](../08-devops/10-disaster-recovery.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md) |
 | **Blocks** | Phase 12 chaos experiment scaffolds; game-day scripts referenced by P9-10 |
 | **Related** | [`07-load-testing.md`](./07-load-testing.md), [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md), [`09-security-testing.md`](./09-security-testing.md) |
 | **Rule** | **Documentation only.** Experiment catalogs and pass criteria — no live production chaos without explicit SRE change window. |
@@ -16,13 +16,13 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **chaos testing catalog**: controlled fault injection that proves the job lifecycle survives infrastructure and process failures without violating **G-REL-2** (no acknowledged-job loss) or inventing Redis-as-SoR myths.
+This document defines JobOrc’s **chaos testing catalog**: controlled fault injection that proves the job lifecycle survives infrastructure and process failures without violating **G-REL-2** (no acknowledged-job loss) or inventing Redis-as-SoR myths.
 
 Chaos here validates Phase 2 failure modes:
 
-- Worker pod death mid-heartbeat → lease expiry → reclaim ([`JOBINN-P2-08`](../02-architecture/08-worker-runtime.md)).
-- Redis flap / eviction → reconciler rehydrates from Postgres ([`JOBINN-P2-06`](../02-architecture/06-queue-layer.md)).
-- Postgres Multi-AZ failover → enqueue returns typed `JOBINN-UNAVAILABLE-*` then recovers ([`JOBINN-P9-10`](../08-devops/10-disaster-recovery.md)).
+- Worker pod death mid-heartbeat → lease expiry → reclaim ([`JOBORC-P2-08`](../02-architecture/08-worker-runtime.md)).
+- Redis flap / eviction → reconciler rehydrates from Postgres ([`JOBORC-P2-06`](../02-architecture/06-queue-layer.md)).
+- Postgres Multi-AZ failover → enqueue returns typed `JOBORC-UNAVAILABLE-*` then recovers ([`JOBORC-P9-10`](../08-devops/10-disaster-recovery.md)).
 - Lease expiry storms → reclaim metrics bound; no duplicate **ack** corruption (at-least-once OK; fencing tokens required).
 
 Chaos **complements** load ([`07-load-testing.md`](./07-load-testing.md)) and DR drills (P9-10). It does not replace backups or monitoring.
@@ -134,7 +134,7 @@ flowchart TB
     ORACLE[Durability oracle]
   end
 
-  subgraph System["Staging Jobinn"]
+  subgraph System["Staging JobOrc"]
     API[api]
     W[worker]
     OUT[outbox-relay]
@@ -200,7 +200,7 @@ ops/game-days/
 1. Seed N jobs with known IDs (synthetic tenant); wait for ACK.
 2. Snapshot oracle: `{acked}`, `{succeeded}`, `{inflight}`.
 3. Inject fault for duration `T`.
-4. Observe errors: expect `JOBINN-UNAVAILABLE-*` where appropriate; **never** silent 200 with lost durability.
+4. Observe errors: expect `JOBORC-UNAVAILABLE-*` where appropriate; **never** silent 200 with lost durability.
 5. Heal fault; wait reconciler / failover complete.
 6. Drain workers; oracle asserts every ACKed job reaches terminal success/fail/DLQ or still retrying with attempt history — **none missing**.
 7. Capture metrics: reclaim count, outbox lag, p99 ACK during/after.
@@ -245,7 +245,7 @@ sequenceDiagram
   RD--xRD: flap / network deny
   API-->>API: enqueue still OK if PG up
   W->>RD: claim fails / empty
-  Note over W: backoff; JOBINN-UNAVAILABLE-BROKER possible on claim API
+  Note over W: backoff; JOBORC-UNAVAILABLE-BROKER possible on claim API
   RD->>RD: heal
   REC->>PG: scan ready jobs
   REC->>RD: rehydrate ZSET
@@ -264,7 +264,7 @@ sequenceDiagram
 
   VU->>API: POST /v1/jobs
   PG--xPG: failover
-  API-->>VU: 503 JOBINN-UNAVAILABLE-DATASTORE (retryable)
+  API-->>VU: 503 JOBORC-UNAVAILABLE-DATASTORE (retryable)
   PG->>PG: new primary
   VU->>API: retry
   API-->>VU: 201 ACK
@@ -329,7 +329,7 @@ interface ChaosExperiment {
   duration: string;
   steadyLoadProfile?: string; // cite 07-load-testing profile name
   abortCriteria: string[];
-  expectedErrors: string[]; // JOBINN-* codes
+  expectedErrors: string[]; // JOBORC-* codes
   durabilityOracle: "required";
   alertsExpected: string[]; // P9-05 alert names
   owner: string;
@@ -354,7 +354,7 @@ Chaos does not add public APIs. Optional **internal staging-only** admin hooks (
 | Force VT expiry for jobId | Deterministic lease storm without waiting |
 | Trigger reconciler scan | Speed heal verification |
 
-These hooks are **forbidden in production images** or behind break-glass RBAC + audit ([`JOBINN-P1-10`](../01-engineering/10-security-standards.md)).
+These hooks are **forbidden in production images** or behind break-glass RBAC + audit ([`JOBORC-P1-10`](../01-engineering/10-security-standards.md)).
 
 ---
 
@@ -362,8 +362,8 @@ These hooks are **forbidden in production images** or behind break-glass RBAC + 
 
 | Event / metric | Chaos expectation |
 |----------------|-------------------|
-| `jobinn.workers.lease.expired.v1` | Spikes on worker kill / lease storm |
-| `jobinn.queues.message.reclaimed.v1` | Correlates with expiry |
+| `joborc.workers.lease.expired.v1` | Spikes on worker kill / lease storm |
+| `joborc.queues.message.reclaimed.v1` | Correlates with expiry |
 | Outbox lag | Spikes on `CH-OUTBOX-STALL`; must drain after heal |
 | Enqueue availability SLI | Dips on PG failover; should not dip on Redis-only flap for ACK path |
 
@@ -419,7 +419,7 @@ Chaos often **degrades** latency — that is expected. Pair with light steady lo
 
 | Field | Value |
 |-------|-------|
-| Hypothesis | Multi-AZ failover surfaces retryable `JOBINN-UNAVAILABLE-DATASTORE`; recovers within RTO |
+| Hypothesis | Multi-AZ failover surfaces retryable `JOBORC-UNAVAILABLE-DATASTORE`; recovers within RTO |
 | Method | Staging RDS failover initiate |
 | Pass | Typed errors; post-heal enqueue OK; no duplicate corrupt idempotency rows |
 | Fail | False ACK; data corruption; RTO ≫ P9-10 |
@@ -478,7 +478,7 @@ Chaos often **degrades** latency — that is expected. Pair with light steady lo
 - [x] P9-10 PG failover drill linked; RPO honesty preserved (ACK RPO≈0 ≠ region RPO)
 - [x] P9-05 alerts/runbooks exercised
 - [x] G-REL-2 pass criteria explicit
-- [x] `JOBINN-UNAVAILABLE-*` expected during PG/broker faults
+- [x] `JOBORC-UNAVAILABLE-*` expected during PG/broker faults
 - [x] Staging default; prod game-day only
 - [x] Tenancy/synthetic orgs required
 - [x] Mermaid + sequences present
@@ -511,7 +511,7 @@ Chaos often **degrades** latency — that is expected. Pair with light steady lo
 3. **Fault:** `kubectl delete pod -l app=worker --grace-period=0` on 50% pods (or Chaos Mesh PodKill).
 4. **Observe 10m:** heartbeats cease; VT sweeper reclaims; `lease.expired` / reclaim metrics rise; replacement pods schedule (PDB permitting).
 5. **Oracle:** All 500 ACKed jobs terminal or actively retrying with monotonic attempts.
-6. **Negatives:** If a killed worker’s late network packet tries `complete` with old token → reject (`JOBINN-CONFLICT-STATE` or authz/lease failure).
+6. **Negatives:** If a killed worker’s late network packet tries `complete` with old token → reject (`JOBORC-CONFLICT-STATE` or authz/lease failure).
 7. **Alerts:** Expect worker fleet / claim lag signals per P9-05 — confirm runbook links resolve.
 8. **Pass notes:** Record MTTR reclaim p99.
 
@@ -521,7 +521,7 @@ Chaos often **degrades** latency — that is expected. Pair with light steady lo
 
 1. Seed 200 ACKed jobs; wait until some projected to Redis.
 2. NetworkChaos: deny egress from `api`/`worker` to Redis service for 3 minutes **or** scale Redis statefulset to 0 briefly in staging only.
-3. **During flap:** Enqueue must still ACK if Postgres up (P2-06 invariant). Claim may return empty / `JOBINN-UNAVAILABLE-BROKER`.
+3. **During flap:** Enqueue must still ACK if Postgres up (P2-06 invariant). Claim may return empty / `JOBORC-UNAVAILABLE-BROKER`.
 4. Heal Redis; trigger reconciler if auto-scan slow.
 5. Oracle + lag clear < 15m target.
 6. **Fail conditions:** Enqueue blocked solely due to Redis; jobs missing; reconciler silent with permanent divergence.
@@ -530,7 +530,7 @@ Chaos often **degrades** latency — that is expected. Pair with light steady lo
 
 1. Coordinate with data owner; snapshot metrics.
 2. Initiate RDS Multi-AZ failover in staging.
-3. Clients retry with backoff; record codes — expect `JOBINN-UNAVAILABLE-DATASTORE` / timeout variants, **not** empty 500 without code.
+3. Clients retry with backoff; record codes — expect `JOBORC-UNAVAILABLE-DATASTORE` / timeout variants, **not** empty 500 without code.
 4. Measure RTO to first successful ACK; compare to P9-10 “minutes typical.”
 5. Idempotency: concurrent retries with same key must not create divergent fingerprints.
 6. Post: vacuum/analyze not required for pass; connection pool recovery is.
@@ -653,4 +653,4 @@ Each experiment uploads: timeline JSON, oracle report, alert screenshots, `kubec
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 chaos-testing draft |
 
-**End of JOBINN-P10-08**
+**End of JOBORC-P10-08**

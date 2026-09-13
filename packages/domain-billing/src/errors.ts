@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Domain Errors
+ * @joborc/domain-billing — Domain Errors
  * Maps to /docs/04-backend/billing/README.md §19 and /docs/01-engineering/06-error-handling-standards.md
  */
 
@@ -21,7 +21,7 @@ export class QuotaExceededError extends BillingDomainError {
   constructor(dimension = 'executions', remaining = 0) {
     super(
       `Commercial quota limit reached for dimension '${dimension}' (remaining: ${remaining}). Please upgrade your plan or enable overage.`,
-      'JOBINN-QUOTA-EXCEEDED',
+      'JOBORC-QUOTA-EXCEEDED',
       402, // HTTP 402 Payment Required per ADR
       false
     );
@@ -32,7 +32,7 @@ export class SpendLimitHitError extends BillingDomainError {
   constructor(spentCents: number, capCents: number) {
     super(
       `Monthly spend cap hit (spent: $${(spentCents / 100).toFixed(2)}, cap: $${(capCents / 100).toFixed(2)}). Enqueue paused per spend limit mode.`,
-      'JOBINN-SPEND-LIMIT-HIT',
+      'JOBORC-SPEND-LIMIT-HIT',
       402,
       false
     );
@@ -43,7 +43,7 @@ export class FeatureDisabledError extends BillingDomainError {
   constructor(featureKey: string, planCode: string) {
     super(
       `Feature '${featureKey}' is not enabled on plan '${planCode}'.`,
-      'JOBINN-FEATURE-DISABLED',
+      'JOBORC-FEATURE-DISABLED',
       403,
       false
     );
@@ -52,12 +52,12 @@ export class FeatureDisabledError extends BillingDomainError {
 
 export class SubscriptionStateInvalidError extends BillingDomainError {
   constructor(message: string) {
-    super(message, 'JOBINN-BILLING-SUBSCRIPTION-INVALID', 409, false);
+    super(message, 'JOBORC-BILLING-SUBSCRIPTION-INVALID', 409, false);
   }
 }
 
 export class StripeSignatureInvalidError extends BillingDomainError {
   constructor(message = 'Invalid Stripe webhook signature') {
-    super(message, 'JOBINN-BILLING-STRIPE-SIGNATURE-INVALID', 401, false);
+    super(message, 'JOBORC-BILLING-STRIPE-SIGNATURE-INVALID', 401, false);
   }
 }

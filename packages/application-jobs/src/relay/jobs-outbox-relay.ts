@@ -3,7 +3,7 @@
  * Idempotent: markPublished after successful projectReady.
  */
 import { QueuePort } from '../ports/queue-port.js';
-import { JOB_EVENT_TYPES } from '@jobinn/contracts-jobs';
+import { JOB_EVENT_TYPES } from '@joborc/contracts-jobs';
 
 export interface OutboxMessageForRelay {
   id: string;
@@ -22,7 +22,7 @@ export class JobsOutboxRelay {
   constructor(
     private readonly store: JobsOutboxDrainStore,
     private readonly queuePort: QueuePort,
-  ) {}
+  ) { }
 
   async tick(limit = 100): Promise<number> {
     const messages = await this.store.listUnpublished(limit);

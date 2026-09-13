@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-03` |
+| **Document ID** | `JOBORC-P10-03` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Engineer / QA Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`02-unit-testing.md`](./02-unit-testing.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`JOBINN-P2-06`](../02-architecture/06-queue-layer.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P3-01`](../03-database/01-data-architecture-tenancy.md), [`JOBINN-P3-04`](../03-database/04-queues-jobs-attempts-schema.md), [`JOBINN-P3-11`](../03-database/11-migration-versioning-strategy.md), [`JOBINN-P4-00`](../04-backend/00-index.md), Phase 0 **PC-07**, [`JOBINN-P9-01`](../08-devops/01-environments.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`02-unit-testing.md`](./02-unit-testing.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`JOBORC-P2-06`](../02-architecture/06-queue-layer.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P3-01`](../03-database/01-data-architecture-tenancy.md), [`JOBORC-P3-04`](../03-database/04-queues-jobs-attempts-schema.md), [`JOBORC-P3-11`](../03-database/11-migration-versioning-strategy.md), [`JOBORC-P4-00`](../04-backend/00-index.md), Phase 0 **PC-07**, [`JOBORC-P9-01`](../08-devops/01-environments.md) |
 | **Blocks** | Phase 12 adapter test scaffolds; CI integration job design |
 | **Rule** | **Documentation only.** Testcontainers strategies — no runnable compose-as-SoT. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **integration / adapter testing** for Jobinn: how Postgres and Redis are provisioned ephemerally (Testcontainers or equivalent), how migrations apply, how adapters prove they honor domain ports, and how flake is avoided when outbox relays, leases, and transactions meet real infrastructure.
+This document freezes **integration / adapter testing** for JobOrc: how Postgres and Redis are provisioned ephemerally (Testcontainers or equivalent), how migrations apply, how adapters prove they honor domain ports, and how flake is avoided when outbox relays, leases, and transactions meet real infrastructure.
 
 Integration tests are **15–25%** of the pyramid (P1-11) and the primary instrument for the **adapters ≥ 70%** coverage floor. They prove **persist-before-ACK**, lease exclusivity in Redis, tenant predicates in SQL (PC-07), and publish-after-commit outbox behavior that unit fakes can only approximate.
 
@@ -83,7 +83,7 @@ They must never point at shared mutable staging databases (P1-11 NFR-T-03, P9-01
 | INT-R06 | Cross-tenant SQL tests for every new query path | P0 |
 | INT-R07 | Persist-before-ACK demonstrated (job row exists before success response path) | P0 |
 | INT-R08 | Lease claim exclusivity demonstrated under concurrent clients | P0 |
-| INT-R09 | Adapter error mapping to `JOBINN-*` codes tested | P0 |
+| INT-R09 | Adapter error mapping to `JOBORC-*` codes tested | P0 |
 | INT-R10 | Flake ≤48h; ban sleep-based readiness without timeout budgets | P0 |
 | INT-R11 | Coverage for adapter packages ≥70% line | P0 |
 
@@ -555,7 +555,7 @@ Do not call real third-party SaaS in PR CI.
 
 Focus coverage on:
 
-- Error branches (connection errors → JOBINN codes)
+- Error branches (connection errors → JOBORC codes)
 - Tenant predicate queries
 - Serialization edge cases (nullables, JSON payloads)
 - Transaction rollback paths
@@ -666,7 +666,7 @@ Domain may unit-test the pure limiter math; Redis adapter proves the counter key
 
 ## 33. Closing guidance
 
-Integration tests are where Jobinn proves honesty about durability and leases. Prefer one sharp Testcontainers suite over a dozen flaky staging hits. Keep relays synchronous, tenants explicit, and Redis non-SoR. When unsure whether a case is unit or integration, ask: “Would a fake hide the bug?” If yes, write integration.
+Integration tests are where JobOrc proves honesty about durability and leases. Prefer one sharp Testcontainers suite over a dozen flaky staging hits. Keep relays synchronous, tenants explicit, and Redis non-SoR. When unsure whether a case is unit or integration, ask: “Would a fake hide the bug?” If yes, write integration.
 
 ---
 

@@ -1,8 +1,8 @@
-# Storage Service — Jobinn (BlobStore)
+# Storage Service — JobOrc (BlobStore)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-STORAGE` |
+| **Document ID** | `JOBORC-P4-STORAGE` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -18,11 +18,11 @@
 
 ## 1. Purpose
 
-Engineering specification for Jobinn’s **Storage module/service**: the **`BlobStore` adapter**, **payload externalization** (inline vs object), and **retention GC** for blobs aligned with job history TTL.
+Engineering specification for JobOrc’s **Storage module/service**: the **`BlobStore` adapter**, **payload externalization** (inline vs object), and **retention GC** for blobs aligned with job history TTL.
 
 **P2-12 locks:** Postgres SoR; S3-compatible blobs; `PAYLOAD_INLINE_THRESHOLD_BYTES` default **32 KiB**; `PAYLOAD_MAX_BYTES` default **256 KiB**; keys opaque and tenant-scoped; blobs GC’d with jobs + orphan grace (**ST-R03, ST-R07, ST-R08**). **P3-10** defines retention anchors and orphan grace (**24h**).
 
-This is primarily an **internal port + workers** concern. Public customers send payload once on enqueue; Jobinn chooses inline vs object (P2-12 SDK contract). Admin APIs optional for ops GC triggers / inspection.
+This is primarily an **internal port + workers** concern. Public customers send payload once on enqueue; JobOrc chooses inline vs object (P2-12 SDK contract). Admin APIs optional for ops GC triggers / inspection.
 
 **North-star (PC-01):** callers always `await jobs.enqueue(...)` with payload bytes/JSON once — no customer “upload URL” required in MVP. Storage transparency preserves DX while protecting Postgres row size and enqueue p99.
 
@@ -64,7 +64,7 @@ This is primarily an **internal port + workers** concern. Public customers send 
 | Orphan GC worker | 24h grace (**P3-10**) |
 | Retention delete ordering with jobs | Delete blob when job hard-deleted |
 | Internal/admin APIs | Orphan list/sweep; metadata get |
-| Events for GC | `jobinn.storage.*` (events.md) |
+| Events for GC | `joborc.storage.*` (events.md) |
 
 ### 3.2 Out of scope
 
@@ -166,7 +166,7 @@ sequenceDiagram
     BS-->>Router: ref
     Router->>PG: INSERT job payload_ref
   else
-    Router-->>API: JOBINN-VALIDATION-PAYLOAD-TOO-LARGE
+    Router-->>API: JOBORC-VALIDATION-PAYLOAD-TOO-LARGE
   end
 ```
 
@@ -248,24 +248,24 @@ apps/
 
 ### 8.1 Enqueue with externalize
 
-1. Validate size ≤ 256 KiB else `JOBINN-VALIDATION-PAYLOAD-TOO-LARGE`.
+1. Validate size ≤ 256 KiB else `JOBORC-VALIDATION-PAYLOAD-TOO-LARGE`.
 2. If ≤ 32 KiB: inline bytes/json on job row in TX with outbox → 201.
 3. If > 32 KiB: `BlobStore.put` with idempotent key; on success BEGIN TX insert job with `payload_ref` + outbox COMMIT → 201.
 4. If TX fails after put: blob becomes orphan candidate; sweeper deletes after 24h if still unreferenced.
-5. Emit optional `jobinn.storage.blob.stored.v1` (no bytes).
+5. Emit optional `joborc.storage.blob.stored.v1` (no bytes).
 
 ### 8.2 Get job
 
 1. Read job row with tenancy.
 2. If inline: return payload.
-3. If ref: `BlobStore.get`; if missing → fail soft with `JOBINN-STORAGE-BLOB-MISSING` + alert event.
+3. If ref: `BlobStore.get`; if missing → fail soft with `JOBORC-STORAGE-BLOB-MISSING` + alert event.
 
 ### 8.3 Retention
 
 1. Job retention worker selects expired jobs (entitlement-aware TTL).
 2. Skip if legal hold (P3-10).
 3. Delete blob refs via `BlobStore.delete` (idempotent); hard-delete job rows per P3-10 ordering.
-4. Emit `jobinn.storage.blob.deleted.v1` reason=`retention`.
+4. Emit `joborc.storage.blob.deleted.v1` reason=`retention`.
 
 ### 8.4 Orphan GC
 
@@ -416,7 +416,7 @@ Admin (optional MVP):
 | GET | `/v1/internal/storage/objects/{key}` | Metadata only |
 | DELETE | `/v1/internal/storage/objects/{key}` | Operator delete + audit |
 
-Errors: `JOBINN-VALIDATION-PAYLOAD-TOO-LARGE`, `JOBINN-STORAGE-BLOB-MISSING`, `JOBINN-UNAVAILABLE` (503 retryable).
+Errors: `JOBORC-VALIDATION-PAYLOAD-TOO-LARGE`, `JOBORC-STORAGE-BLOB-MISSING`, `JOBORC-UNAVAILABLE` (503 retryable).
 
 ---
 
@@ -503,7 +503,7 @@ See [`tests.md`](./tests.md). Themes: threshold boundaries (32KiB-1, 32KiB, 32Ki
 - [x] ADR-STO-001 library module selected
 - [x] ADR-STO-003 presign deferred
 - [x] No bytes on event bus
-- [x] `JOBINN-VALIDATION-PAYLOAD-TOO-LARGE` stable
+- [x] `JOBORC-VALIDATION-PAYLOAD-TOO-LARGE` stable
 - [x] Missing blob fail-closed / alert
 - [x] Key factory server-side only
 - [x] Encryption at rest noted
@@ -531,7 +531,7 @@ If Postgres commits a `payload_ref` before the object exists, get-job races and 
 
 ## 22. Deep Dive — Why 32 KiB / 256 KiB
 
-Inline small payloads keep enqueue on a single Postgres TX (fast, atomic with outbox). 256 KiB max matches MVP product NFR and avoids turning Jobinn into a general object CDN. Growth presign expands size without rewriting domain ports.
+Inline small payloads keep enqueue on a single Postgres TX (fast, atomic with outbox). 256 KiB max matches MVP product NFR and avoids turning JobOrc into a general object CDN. Growth presign expands size without rewriting domain ports.
 
 ---
 
@@ -704,11 +704,11 @@ Enqueue clients retry on network uncertainty. PayloadRouter must not create a ne
 
 | Code | HTTP | Notes |
 |------|------|-------|
-| `JOBINN-VALIDATION-PAYLOAD-TOO-LARGE` | 400 | > max |
-| `JOBINN-STORAGE-BLOB-MISSING` | 404/409 policy | Unexpected missing |
-| `JOBINN-UNAVAILABLE` | 503 | S3/PG retryable |
-| `JOBINN-FORBIDDEN` | 403 | Admin/tenancy |
-| `JOBINN-CONFLICT-IDEMPOTENCY` | 409 | From enqueue layer |
+| `JOBORC-VALIDATION-PAYLOAD-TOO-LARGE` | 400 | > max |
+| `JOBORC-STORAGE-BLOB-MISSING` | 404/409 policy | Unexpected missing |
+| `JOBORC-UNAVAILABLE` | 503 | S3/PG retryable |
+| `JOBORC-FORBIDDEN` | 403 | Admin/tenancy |
+| `JOBORC-CONFLICT-IDEMPOTENCY` | 409 | From enqueue layer |
 
 ---
 
@@ -740,7 +740,7 @@ docker-compose: MinIO + create bucket + env `BLOB_BACKEND=minio`. Fake in-memory
 - [x] Customer-supplied object keys
 - [x] Public `s3:GetObject` without authz proxy
 - [x] Logging payload bodies at info
-- [x] Bytes on `jobinn.storage.*` events
+- [x] Bytes on `joborc.storage.*` events
 - [x] Equating RDS PITR days with Free retention days
 - [x] Sync malware scan blocking enqueue MVP without budget
 
@@ -777,7 +777,7 @@ Estimate externalized fraction × enqueue rate × average object size × retenti
 
 ## 49. SDK contract reminder (P2-12 / PC-01)
 
-Callers send payload once. Jobinn chooses inline vs object. No mandatory presigned upload in MVP. Document max 256 KiB in SDK errors with stable code so clients can fail fast before upload.
+Callers send payload once. JobOrc chooses inline vs object. No mandatory presigned upload in MVP. Document max 256 KiB in SDK errors with stable code so clients can fail fast before upload.
 
 ---
 
@@ -786,4 +786,4 @@ Callers send payload once. Jobinn chooses inline vs object. No mandatory presign
 Storage protects Postgres and preserves PC-01’s one-shot enqueue. Locked numbers — **32 KiB**, **256 KiB**, **put-then-PG**, **24h GC** — are load-bearing; change them only with Phase 2/3 ADR amendments.
 
 
-**End of JOBINN-P4-STORAGE README**
+**End of JOBORC-P4-STORAGE README**

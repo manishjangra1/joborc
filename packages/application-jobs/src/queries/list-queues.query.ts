@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-jobs — ListQueues Query
+ * @joborc/application-jobs — ListQueues Query
  * Strictly per /docs/04-backend/queue-service/api.md §12.2
  */
 
-import { QueueListResponse } from '@jobinn/contracts-jobs';
+import { QueueListResponse } from '@joborc/contracts-jobs';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { TenantRef } from '../ports/job-repository.port.js';
 
@@ -15,7 +15,7 @@ export interface ListQueuesInput {
 }
 
 export class ListQueuesQuery {
-  constructor(private queueRepo: QueueRepository) {}
+  constructor(private queueRepo: QueueRepository) { }
 
   async execute(input: ListQueuesInput): Promise<QueueListResponse> {
     const tenant: TenantRef = {

@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Attempt Repository
+ * @joborc/infra-jobs-postgres — Postgres Attempt Repository
  */
 import type { Pool } from 'pg';
 import {
@@ -9,7 +9,7 @@ import {
   AttemptRecord,
   FinalizeAttemptInput,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { codedError, isUniqueViolation, query, resolveQueryClient } from './pg-client.js';
 
 interface AttemptRow {
@@ -49,7 +49,7 @@ function mapAttemptRow(row: AttemptRow): AttemptRecord {
 }
 
 export class PgAttemptRepository implements AttemptRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async insertRunning(
     attempt: NewAttemptRecord,
@@ -93,7 +93,7 @@ export class PgAttemptRepository implements AttemptRepository {
       if (isUniqueViolation(err)) {
         throw codedError(
           `Attempt #${attempt.attemptNumber} already exists for job '${attempt.jobId}'`,
-          'JOBINN-CONFLICT-ATTEMPT_NUMBER',
+          'JOBORC-CONFLICT-ATTEMPT_NUMBER',
         );
       }
       throw err;
@@ -139,7 +139,7 @@ export class PgAttemptRepository implements AttemptRepository {
     );
 
     if (updateResult.rows.length === 0) {
-      throw codedError(`Attempt '${attemptId}' not found`, 'JOBINN-NOT_FOUND-ATTEMPT');
+      throw codedError(`Attempt '${attemptId}' not found`, 'JOBORC-NOT_FOUND-ATTEMPT');
     }
 
     return mapAttemptRow(updateResult.rows[0]!);

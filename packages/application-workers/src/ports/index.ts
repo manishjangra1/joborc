@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Ports Index
+ * @joborc/application-workers — Ports Index
  */
 
 export * from './worker-presence-repository.port.js';

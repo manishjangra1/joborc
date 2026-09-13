@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-notifications-postgres — Notifications Repositories
+ * @joborc/infra-notifications-postgres — Notifications Repositories
  * Strictly per /docs/04-backend/notifications/README.md
  */
 
@@ -7,12 +7,12 @@ import {
   WebhookEndpoint,
   WebhookDelivery,
   NotificationPreference,
-} from '@jobinn/domain-notifications';
+} from '@joborc/domain-notifications';
 import {
   WebhookEndpointRepository,
   WebhookDeliveryRepository,
   NotificationPreferenceRepository,
-} from '@jobinn/application-notifications';
+} from '@joborc/application-notifications';
 
 export class PgWebhookEndpointRepository implements WebhookEndpointRepository {
   private endpoints: Map<string, WebhookEndpoint> = new Map();

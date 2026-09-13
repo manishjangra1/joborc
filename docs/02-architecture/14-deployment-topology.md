@@ -1,8 +1,8 @@
-# Deployment Topology — Jobinn
+# Deployment Topology — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-14` |
+| **Document ID** | `JOBORC-P2-14` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Software Architect / DevOps Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **deployment topology**: environments (local, preview, staging, prod), the MVP runtime platform decision, deployable services (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`), health/readiness, HPA signals, secrets, rollout strategy, and the **stateless rule**.
+This document defines JobOrc’s **deployment topology**: environments (local, preview, staging, prod), the MVP runtime platform decision, deployable services (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`), health/readiness, HPA signals, secrets, rollout strategy, and the **stateless rule**.
 
 Phase 1 selected modular packages in few deployables (`api`, `worker`, …) — not microservices day one. Phase 0 requires observability and durability without specifying Kubernetes. This ADR picks a concrete MVP path so Phase 8 does not thrash.
 
@@ -113,7 +113,7 @@ Phase 1 selected modular packages in few deployables (`api`, `worker`, …) — 
 
 **Cloud adjacency:** Amazon RDS PostgreSQL (or Aurora PostgreSQL), ElastiCache Redis, S3, AWS Secrets Manager, OTel Collector on cluster ([`12`](./12-storage-architecture.md), [`13`](./13-metrics-monitoring.md)).
 
-**Why not ECS as primary:** Jobinn needs queue-lag-based scaling, multiple long-running consumer deployables, and preview namespaces; EKS + Prometheus adapter (or KEDA) fits cleanly. ECS remains a documented escape hatch if EKS ops cost proves too high pre-PMF — manifests should keep app images **platform-agnostic**.
+**Why not ECS as primary:** JobOrc needs queue-lag-based scaling, multiple long-running consumer deployables, and preview namespaces; EKS + Prometheus adapter (or KEDA) fits cleanly. ECS remains a documented escape hatch if EKS ops cost proves too high pre-PMF — manifests should keep app images **platform-agnostic**.
 
 ---
 
@@ -180,7 +180,7 @@ flowchart LR
 | **staging** | Integration, load soak, SLO rehearsal | Synthetic + scrubbed | No |
 | **prod** | Customers | Real | Yes |
 
-Customer **project environments** (`development` / `production` in product sense — MVP scope) are **data plane tenants**, not the same as Jobinn’s staging/prod clusters. Do not conflate naming in dashboards.
+Customer **project environments** (`development` / `production` in product sense — MVP scope) are **data plane tenants**, not the same as JobOrc’s staging/prod clusters. Do not conflate naming in dashboards.
 
 ---
 

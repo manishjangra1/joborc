@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Heartbeat DTOs
+ * @joborc/application-workers — Heartbeat DTOs
  * Strictly per /docs/04-backend/worker-runtime/api.md §11
  */
 

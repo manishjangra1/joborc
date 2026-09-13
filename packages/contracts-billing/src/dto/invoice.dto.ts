@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Invoice DTOs
+ * @joborc/contracts-billing — Invoice DTOs
  */
 
 export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'void' | 'uncollectible';

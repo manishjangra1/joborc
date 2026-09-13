@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-06` |
+| **Document ID** | `JOBORC-P12-06` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Data-plane |
@@ -25,7 +25,7 @@
 
 ## 1. Purpose
 
-This is the **critical path** prompt pack for Jobinn’s product north-star:
+This is the **critical path** prompt pack for JobOrc’s product north-star:
 
 ```ts
 await jobs.enqueue(...)
@@ -57,16 +57,16 @@ The **queue-service** bounded context owns durable job aggregates, named queues,
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| **Queue service README (primary)** | `/docs/04-backend/queue-service/README.md` | JOBINN-P4-QS-00 |
+| **Queue service README (primary)** | `/docs/04-backend/queue-service/README.md` | JOBORC-P4-QS-00 |
 | OpenAPI / HTTP | `/docs/04-backend/queue-service/api.md` | P4-QS-API |
 | Events / outbox | `/docs/04-backend/queue-service/events.md` | P4-QS-EVT |
 | Repository ports | `/docs/04-backend/queue-service/repositories.md` | P4-QS-REPO |
 | Tests matrix | `/docs/04-backend/queue-service/tests.md` | P4-QS-TEST |
-| **Queue layer architecture** | `/docs/02-architecture/06-queue-layer.md` | **JOBINN-P2-06** |
+| **Queue layer architecture** | `/docs/02-architecture/06-queue-layer.md` | **JOBORC-P2-06** |
 | Data plane | `/docs/02-architecture/03-data-plane.md` | P2-03 |
 | Storage / payloads | `/docs/02-architecture/12-storage-architecture.md` | P2-12 |
 | Service communication / outbox | `/docs/02-architecture/04-service-communication.md` | P2-04 |
-| **Jobs schema** | `/docs/03-database/04-queues-jobs-attempts-schema.md` | **JOBINN-P3-04** |
+| **Jobs schema** | `/docs/03-database/04-queues-jobs-attempts-schema.md` | **JOBORC-P3-04** |
 | Phase 4 index / INV | `/docs/04-backend/00-index.md` | P4-00 |
 | API / Idempotency-Key | `/docs/01-engineering/09-api-standards.md` | P1-09 |
 | Architecture rules / outbox | `/docs/01-engineering/04-architecture-rules.md` | P1-04 AR-R05 |
@@ -200,7 +200,7 @@ Enforce:
 - payload size validation via config thresholds
 - priority int semantics as documented
 
-Domain errors map to JOBINN-* codes cited in docs.
+Domain errors map to JOBORC-* codes cited in docs.
 No Redis types in domain.
 ```
 
@@ -215,7 +215,7 @@ Stage: Repositories
 Postgres adapters for jobs.*, idempotency_keys, outbox_messages, dead_letter_jobs, queues.
 EVERY read/write predicates organization_id + project_id.
 CAS updates use version.
-Idempotency: unique (project_id, key); replay returns same job; body mismatch → JOBINN-CONFLICT-IDEMPOTENCY (exact code from docs).
+Idempotency: unique (project_id, key); replay returns same job; body mismatch → JOBORC-CONFLICT-IDEMPOTENCY (exact code from docs).
 
 Redis QueuePort adapter: VT leases, fence tokens, ready index — per P2-06 / P4. Include reconcile path reading PG as SoR.
 Fallback SKIP LOCKED only if docs mark as fallback mode — do not make it default MVP hot path.
@@ -409,7 +409,7 @@ Remove duplication between claim support ports and enqueue. Extract mappers. Do 
 **Worked RFC:** P2-06 vs P4-QS lease field name conflict.
 
 ```markdown
-# RFC-JOBINN-20260909-lease-token-field-name
+# RFC-JOBORC-20260909-lease-token-field-name
 ## Problem
 P2-06 prose uses “fence”; api.md uses “leaseToken” opaque blob.
 ## Docs consulted

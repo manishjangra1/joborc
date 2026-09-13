@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Resume Schedule Use Case
+ * @joborc/application-schedules — Resume Schedule Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12
  */
 
@@ -7,7 +7,7 @@ import {
   CronExpression,
   ScheduleNotFoundError,
   ScheduleStateError,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef } from '../ports/schedule-repository.port.js';
 import { ClockPort } from '../ports/clock.port.js';
 import { ScheduleDto, toScheduleDto } from '../dto/schedule.dto.js';
@@ -22,7 +22,7 @@ export class ResumeScheduleUseCase {
   constructor(
     private scheduleRepo: ScheduleRepository,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: ResumeScheduleInput): Promise<ScheduleDto> {
     const tenant: TenantRef = {

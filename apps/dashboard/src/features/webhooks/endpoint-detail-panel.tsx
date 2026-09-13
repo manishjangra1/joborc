@@ -26,7 +26,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatRelativeTime } from '@/lib/format';
-import { formatWebhookEventShort, getWebhookEventById } from '@jobinn/contracts-notifications';
+import { formatWebhookEventShort, getWebhookEventById } from '@joborc/contracts-notifications';
 import type { WebhookEndpoint, WebhookDelivery } from './types';
 import { cn } from '@/lib/utils';
 

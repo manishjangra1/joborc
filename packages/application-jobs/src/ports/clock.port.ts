@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Clock Port
+ * @joborc/application-jobs — Clock Port
  */
 
 export interface ClockPort {

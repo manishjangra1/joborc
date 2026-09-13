@@ -1,5 +1,5 @@
-import { EmailSender, Clock, ApiKeyCache } from '@jobinn/application-identity';
-import { Principal } from '@jobinn/contracts-identity';
+import { EmailSender, Clock, ApiKeyCache } from '@joborc/application-identity';
+import { Principal } from '@joborc/contracts-identity';
 
 export class InMemoryEmailSender implements EmailSender {
   public sentMagicLinks: Array<{ email: string; magicLinkUrl: string }> = [];

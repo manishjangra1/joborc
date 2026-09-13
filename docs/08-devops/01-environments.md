@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-01` |
+| **Document ID** | `JOBORC-P9-01` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Complete / Authorized** — 2026-09-09 |
 | **Owner** | Platform SRE / DevOps Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P9-00`](./00-index.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) |
+| **Depends on** | [`JOBORC-P9-00`](./00-index.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) |
 | **Blocks** | [`02-docker.md`](./02-docker.md) registry promote rules; [`04-cicd.md`](./04-cicd.md) environment gates; Phase 12 Compose/EKS scaffolding |
 | **Rule** | **Documentation only.** Compose / namespace / Terraform snippets are **NORMATIVE SPEC**. No secrets. |
 
@@ -15,11 +15,11 @@
 
 ## 1. Purpose
 
-This document defines Jobinn’s **environment ladder** and **promotion rules**: how code and configuration move from a developer laptop to production without corrupting customer data, leaking secrets, or conflating product tenant environments with platform clusters.
+This document defines JobOrc’s **environment ladder** and **promotion rules**: how code and configuration move from a developer laptop to production without corrupting customer data, leaking secrets, or conflating product tenant environments with platform clusters.
 
-[`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) already named four platform environments — **local**, **preview**, **staging**, **prod** — and selected Docker Compose for local and Amazon EKS for staging/prod. This Phase 9 doc makes those environments operable: data classes, isolation boundaries, who may promote, what must pass before promote, and how multi-region design ([`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md)) constrains naming so MVP single-region does not paint a corner.
+[`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) already named four platform environments — **local**, **preview**, **staging**, **prod** — and selected Docker Compose for local and Amazon EKS for staging/prod. This Phase 9 doc makes those environments operable: data classes, isolation boundaries, who may promote, what must pass before promote, and how multi-region design ([`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md)) constrains naming so MVP single-region does not paint a corner.
 
-Jobinn’s product promise — durable `await jobs.enqueue(...)` — requires that **prod** is the only place real customer job SoR lives at scale, that **staging** rehearses SLO burn under synthetic load, and that **preview** never holds production payloads.
+JobOrc’s product promise — durable `await jobs.enqueue(...)` — requires that **prod** is the only place real customer job SoR lives at scale, that **staging** rehearses SLO burn under synthetic load, and that **preview** never holds production payloads.
 
 ---
 
@@ -68,7 +68,7 @@ Jobinn’s product promise — durable `await jobs.enqueue(...)` — requires th
 
 ### 3.3 Documentation-only constraint
 
-Examples use placeholders: `DATABASE_URL=***`, `arn:aws:secretsmanager:…:secret:jobinn/staging/db`. Never paste real credentials, customer org IDs from prod, or private keys.
+Examples use placeholders: `DATABASE_URL=***`, `arn:aws:secretsmanager:…:secret:joborc/staging/db`. Never paste real credentials, customer org IDs from prod, or private keys.
 
 ---
 
@@ -174,7 +174,7 @@ flowchart TB
 | Env | Purpose | Runtime | Data class | Prod data? | Public DNS | Pages on-call? |
 |-----|---------|---------|------------|------------|------------|----------------|
 | **local** | Inner loop | Compose (+ optional Kind) | Fixtures / synthetic | No | localhost | No |
-| **preview** | PR validation + demos | EKS namespace `pr-{n}` | Ephemeral / anonymized | No | `pr-N.preview.jobinn.dev` (example) | No (Slack only) |
+| **preview** | PR validation + demos | EKS namespace `pr-{n}` | Ephemeral / anonymized | No | `pr-N.preview.joborc.dev` (example) | No (Slack only) |
 | **staging** | Integration, soak, SLO rehearsal | EKS | Synthetic + scrubbed | No | `staging.api…` | Sev-2 optional business hours |
 | **prod** | Customers | EKS single region MVP | Real | Yes | `api…` / app domain | Yes Sev-1/2 |
 
@@ -185,11 +185,11 @@ flowchart TB
 | Platform env | `local`, `preview`, `staging`, `prod` | OTel `deployment.environment`, K8s labels |
 | Product tenant env | Customer project `development` / `production` | Postgres tenancy columns / API | 
 
-**Rule:** CI never names a platform namespace `production` for a customer project. Dashboard UX must not say “promote to staging” when meaning “switch Jobinn product environment.”
+**Rule:** CI never names a platform namespace `production` for a customer project. Dashboard UX must not say “promote to staging” when meaning “switch JobOrc product environment.”
 
 ### 5.4 Multi-region readiness (MVP single-region)
 
-Cite [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md):
+Cite [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md):
 
 | Rule | MVP | Later |
 |------|-----|-------|
@@ -372,9 +372,9 @@ Retention workers (P3-10) enabled in staging/prod; disabled or aggressive TTL in
 
 | Interface | Contract |
 |-----------|----------|
-| Env label | `jobinn.io/environment: local\|preview\|staging\|prod` |
-| Preview annotation | `jobinn.io/pr-number: "123"` |
-| Secrets path | `jobinn/{env}/...` in Secrets Manager — never cross-env mounts |
+| Env label | `joborc.io/environment: local\|preview\|staging\|prod` |
+| Preview annotation | `joborc.io/pr-number: "123"` |
+| Secrets path | `joborc/{env}/...` in Secrets Manager — never cross-env mounts |
 | DNS | Separate zones or subdomains per env |
 | OTel resource | `deployment.environment` matches matrix |
 | Promote API | Manual workflow_dispatch or protected environment in GitHub (04) — not a public HTTP API |
@@ -427,8 +427,8 @@ Placeholders only in docs:
 
 ```text
 # NORMATIVE SPEC — placeholders
-DATABASE_URL=postgresql://jobinn:***@localhost:5432/jobinn
-AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/jobinn-api-staging
+DATABASE_URL=postgresql://joborc:***@localhost:5432/joborc
+AWS_ROLE_ARN=arn:aws:iam::ACCOUNT_ID:role/joborc-api-staging
 ```
 
 ---

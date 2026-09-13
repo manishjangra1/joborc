@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-billing-postgres — Postgres Repositories for Billing
+ * @joborc/infra-billing-postgres — Postgres Repositories for Billing
  */
 
 export * from './repositories/pg-billing.repositories.js';

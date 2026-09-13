@@ -1,9 +1,9 @@
 /**
- * @jobinn/infra-schedules-postgres — Postgres Schedule Run Repository
+ * @joborc/infra-schedules-postgres — Postgres Schedule Run Repository
  * Strictly per /docs/04-backend/scheduler/README.md §10, §11 and /docs/03-database/05-schedules-workflows-schema.md §10.3
  */
 
-import { ScheduleRunStatus } from '@jobinn/domain-schedules';
+import { ScheduleRunStatus } from '@joborc/domain-schedules';
 import {
   ScheduleRunRepository,
   ScheduleRunRecord,
@@ -12,12 +12,12 @@ import {
   TenantRef,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import { randomUUID } from 'node:crypto';
 import { SqlQueryExecutor } from './pg-schedule.repository.js';
 
 export class PgScheduleRunRepository implements ScheduleRunRepository {
-  constructor(private pool: SqlQueryExecutor) {}
+  constructor(private pool: SqlQueryExecutor) { }
 
   private getExecutor(uow?: UnitOfWork): SqlQueryExecutor {
     if (uow && 'getClient' in uow && typeof (uow as any).getClient === 'function') {

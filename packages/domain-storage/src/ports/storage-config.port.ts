@@ -1,5 +1,5 @@
 /**
- * Storage configuration port per JOBINN-P2-12 and JOBINN-P4-STORAGE §24.
+ * Storage configuration port per JOBORC-P2-12 and JOBORC-P4-STORAGE §24.
  * Thresholds and GC grace defaults come from configuration — never hardcoded domain literals.
  */
 

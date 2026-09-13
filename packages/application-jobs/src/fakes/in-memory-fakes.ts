@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — In-Memory Test Doubles / Fakes
+ * @joborc/application-jobs — In-Memory Test Doubles / Fakes
  * Strictly for pure application-layer unit testing without infra dependencies.
  */
 
@@ -36,8 +36,8 @@ import {
   LeasedMessage,
   NackDisposition,
 } from '../index.js';
-import { IntegrationEventEnvelope } from '@jobinn/contracts-jobs';
-import { LeaseFenceConflictError } from '@jobinn/domain-jobs';
+import { IntegrationEventEnvelope } from '@joborc/contracts-jobs';
+import { LeaseFenceConflictError } from '@joborc/domain-jobs';
 
 export class FakeOutboxWriter implements OutboxWriter {
   public messages: IntegrationEventEnvelope<unknown>[] = [];
@@ -129,12 +129,12 @@ export class FakeJobRepository implements JobRepository {
     const job = this.jobs.get(id);
     if (!job || job.organizationId !== tenant.organizationId || job.projectId !== tenant.projectId || job.deletedAt) {
       const err = new Error(`Job '${id}' not found`);
-      (err as any).code = 'JOBINN-NOT_FOUND-JOB';
+      (err as any).code = 'JOBORC-NOT_FOUND-JOB';
       throw err;
     }
     if (job.version !== expectedVersion) {
       const err = new Error(`Optimistic concurrency conflict on job '${id}'`);
-      (err as any).code = 'JOBINN-CONFLICT-VERSION';
+      (err as any).code = 'JOBORC-CONFLICT-VERSION';
       throw err;
     }
     const updated: JobRecord = {
@@ -199,7 +199,7 @@ export class FakeQueueRepository implements QueueRepository {
     const q = await this.getByName(tenant, name);
     if (!q) {
       const err = new Error(`Queue '${name}' not found`);
-      (err as any).code = 'JOBINN-NOT_FOUND-QUEUE';
+      (err as any).code = 'JOBORC-NOT_FOUND-QUEUE';
       throw err;
     }
     const updated: QueueRecord = { ...q, ...patch, updatedAt: new Date() };
@@ -248,7 +248,7 @@ export class FakeAttemptRepository implements AttemptRepository {
     const att = this.attempts.get(attemptId);
     if (!att || att.organizationId !== tenant.organizationId || att.projectId !== tenant.projectId) {
       const err = new Error(`Attempt '${attemptId}' not found`);
-      (err as any).code = 'JOBINN-NOT_FOUND-ATTEMPT';
+      (err as any).code = 'JOBORC-NOT_FOUND-ATTEMPT';
       throw err;
     }
     const updated: AttemptRecord = { ...att, ...result, durationMs: result.durationMs ?? (result.finishedAt.getTime() - att.startedAt.getTime()) };

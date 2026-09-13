@@ -1,16 +1,16 @@
 /**
- * @jobinn/worker — Ready Reconciler
+ * @joborc/worker — Ready Reconciler
  * Strictly per /docs/04-backend/queue-service/README.md §26.3
  */
 
-import { JobRepository, QueuePort, ClockPort } from '@jobinn/application-jobs';
+import { JobRepository, QueuePort, ClockPort } from '@joborc/application-jobs';
 
 export class ReadyReconciler {
   constructor(
     private jobRepo: JobRepository,
     private queuePort: QueuePort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async reconcile(batchSize = 100): Promise<{ scanned: number; reprojected: number }> {
     const runnable = await this.jobRepo.listRunnableForReconcile(batchSize);

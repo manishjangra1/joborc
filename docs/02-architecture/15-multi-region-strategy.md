@@ -1,8 +1,8 @@
-# Multi-Region Strategy — Jobinn (Design)
+# Multi-Region Strategy — JobOrc (Design)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-15` |
+| **Document ID** | `JOBORC-P2-15` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Draft** — authorized 2026-09-09 — **design-only / post-MVP** |
 | **Owner** | Principal Software Architect / DevOps Architect |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document is a **post-MVP design** for Jobinn multi-region operation: active-passive vs active-active, data residency, routing, conflict rules, and RPO/RTO **product-claim placeholders** aligned with Phase 0. It also lists what MVP **must not paint into a corner**, including **region pin per org/project**.
+This document is a **post-MVP design** for JobOrc multi-region operation: active-passive vs active-active, data residency, routing, conflict rules, and RPO/RTO **product-claim placeholders** aligned with Phase 0. It also lists what MVP **must not paint into a corner**, including **region pin per org/project**.
 
 Phase 0 MVP explicitly **WON’T** ship multi-region active-active or customer-selectable residency (`10-mvp-scope.md`). Enterprise scope requires extension points for residency without rewrite (`11-enterprise-scope.md`). This doc is that extension-point contract.
 

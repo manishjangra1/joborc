@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-09` |
+| **Document ID** | `JOBORC-P12-09` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
@@ -33,7 +33,7 @@ Paste-ready prompts for **three coupled MVP slices**:
 2. **Notifications** — outbound signed webhooks + email alert subset; central outbox consumer.
 3. **Metrics (product)** — Postgres product facts for dashboard timelines/usage — **not** Prometheus-as-billing (P2-13 boundary).
 
-North-star: `await jobs.enqueue(...)` (**PC-01**) must fail closed with clear `JOBINN-*` quota errors — never silent or mysterious.
+North-star: `await jobs.enqueue(...)` (**PC-01**) must fail closed with clear `JOBORC-*` quota errors — never silent or mysterious.
 
 ---
 
@@ -43,7 +43,7 @@ North-star: `await jobs.enqueue(...)` (**PC-01**) must fail closed with clear `J
 |---------|------|----------------|
 | BNM-G1 | Free hard-cap authorize on enqueue path | Denied with documented error code |
 | BNM-G2 | Idempotent metering (`dedupe_key`) | Dual-write counters + ledger safe under at-least-once |
-| BNM-G3 | HMAC webhooks per P1-09 §12.6 | Verifiable `Jobinn-Signature` |
+| BNM-G3 | HMAC webhooks per P1-09 §12.6 | Verifiable `JobOrc-Signature` |
 | BNM-G4 | Product metrics APIs from P3-06 | No Prom SoR for invoices |
 | BNM-G5 | Thin controllers; thick use-cases | P4 quality bar |
 
@@ -123,7 +123,7 @@ Architecture plan only (no code):
 2. Draw notifications as central outbox consumer — forbid per-service customer webhook HTTP.
 3. Draw product metrics PG reads vs P2-13 OTel ops stack — invoices never from Prometheus.
 4. List ports: EntitlementPort, UsageLedgerPort, StripeWebhookPort, WebhookDeliveryPort, EmailPort, TimelineQueryPort.
-5. Confirm PC-01: quota denial is explicit JOBINN-* Problem+JSON.
+5. Confirm PC-01: quota denial is explicit JOBORC-* Problem+JSON.
 6. Cite all /docs paths. Stop.
 ```
 
@@ -147,9 +147,9 @@ Implement strictly per billing/notifications/metrics Interfaces + api.md compani
 Define ports and DTO contracts ONLY:
 - AuthorizeEnqueueCommand / result (allow | deny+code)
 - RecordUsageCommand with dedupe_key
-- WebhookEndpoint CRUD DTOs; Jobinn-Signature header contract
+- WebhookEndpoint CRUD DTOs; JobOrc-Signature header contract
 - UsageSummaryQuery, JobTimelineQuery with bound caps from P3-06
-Map error codes to JOBINN-* from docs. Do not invent “soft quota warning only” for Free hard-cap.
+Map error codes to JOBORC-* from docs. Do not invent “soft quota warning only” for Free hard-cap.
 ```
 
 ### Stage 4 — Entities
@@ -291,7 +291,7 @@ Apply must-fix only. No scope creep (no SIEM product, no tax engine). Re-run tes
 ```mermaid
 flowchart TB
   Enq[EnqueueJob] --> Authz{EntitlementPort}
-  Authz -->|deny Free cap| Err[JOBINN-* Problem+JSON]
+  Authz -->|deny Free cap| Err[JOBORC-* Problem+JSON]
   Authz -->|allow| Commit[Job TX]
   Run[Attempt RUNNING] --> Meter[RecordUsage dedupe_key]
   Meter --> Ledger[(usage_records)]
@@ -388,7 +388,7 @@ I authorize: Implement billing-notifications-metrics
 Prepend: /docs/12-prompts/01-universal-implementation-rules.md
 Active pack: /docs/12-prompts/09-billing-notifications-metrics.md
 
-PC-01: quota denial must be explicit JOBINN-* — never mysterious.
+PC-01: quota denial must be explicit JOBORC-* — never mysterious.
 Product metrics ≠ Prometheus billing.
 
 Start Stage 1 — Architecture only.

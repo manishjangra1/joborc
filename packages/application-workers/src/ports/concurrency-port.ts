@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Concurrency Port
+ * @joborc/application-workers — Concurrency Port
  * Strictly per /docs/04-backend/worker-runtime/README.md §11, §26
  */
 

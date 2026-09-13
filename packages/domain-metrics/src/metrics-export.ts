@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Metrics Export Job Entity
+ * @joborc/domain-metrics — Metrics Export Job Entity
  */
 
 import { generateUuidV7 } from './uuid.js';

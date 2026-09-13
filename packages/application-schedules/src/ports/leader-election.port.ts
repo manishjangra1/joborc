@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Leader Election Port
+ * @joborc/application-schedules — Leader Election Port
  * Strictly per /docs/04-backend/scheduler/README.md §11, §35 and /docs/02-architecture/07-scheduler.md §5.3
  */
 

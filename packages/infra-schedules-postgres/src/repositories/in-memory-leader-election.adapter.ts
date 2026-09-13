@@ -1,11 +1,11 @@
 /**
- * @jobinn/infra-schedules-postgres — In-Memory Leader Election Adapter
+ * @joborc/infra-schedules-postgres — In-Memory Leader Election Adapter
  */
 
 import {
   SchedulerLeaderPort,
   AcquireLeaderResult,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 
 export class InMemorySchedulerLeaderAdapter implements SchedulerLeaderPort {
   private leases: Map<

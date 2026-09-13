@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   UserRepository,
   SessionRepository,
@@ -10,7 +10,7 @@ import {
   RedeemMagicLinkRequestDto,
   LoginResponseDto,
   IDENTITY_EVENT_TYPES,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 import { createHash, randomBytes } from 'node:crypto';
 
 export class RedeemMagicLinkCommand {
@@ -21,21 +21,21 @@ export class RedeemMagicLinkCommand {
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
     private readonly sessionTtlSeconds = 30 * 24 * 60 * 60
-  ) {}
+  ) { }
 
   async execute(dto: RedeemMagicLinkRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
     const tokenHash = createHash('sha256').update(dto.token).digest('hex');
     const consumed = await this.magicLinkRepo.consumeValid(tokenHash);
     if (!consumed) {
       const err = new Error('Invalid or expired magic link');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-INVALID-MAGIC-LINK';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-INVALID-MAGIC-LINK';
       throw err;
     }
 
     const user = await this.userRepo.findActiveByEmail(consumed.email);
     if (!user) {
       const err = new Error('User not found');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
 
@@ -57,12 +57,12 @@ export class RedeemMagicLinkCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: user.id,
       datacontenttype: 'application/json',
       data: { userId: user.id, sessionId, email: user.email, method: 'magic_link' },
-      jobinn: {},
+      joborc: {},
     });
 
     return {

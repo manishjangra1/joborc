@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Spend Limit DTOs
+ * @joborc/contracts-billing — Spend Limit DTOs
  */
 
 export type SpendLimitMode = 'hard_stop' | 'alert_only';

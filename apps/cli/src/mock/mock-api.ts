@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — In-Memory Mock API for Offline / Mock Dev Mode (ADR-CLI-005)
+ * @joborc/cli — In-Memory Mock API for Offline / Mock Dev Mode (ADR-CLI-005)
  */
 import { randomUUID } from 'node:crypto';
 
@@ -46,7 +46,7 @@ export function createMockFetch(): typeof globalThis.fetch {
     if (method === 'GET' && path === '/v1/me') {
       return new Response(
         JSON.stringify({
-          user: { id: 'usr_mock_1', email: 'developer@jobinn.local', name: 'Local Developer' },
+          user: { id: 'usr_mock_1', email: 'developer@joborc.local', name: 'Local Developer' },
           currentProject: { id: 'proj_mock_local', name: 'Local Project' },
           currentOrganization: { id: 'org_mock_local', name: 'Local Org' },
         }),
@@ -117,7 +117,7 @@ export function createMockFetch(): typeof globalThis.fetch {
         if (!job) {
           return new Response(
             JSON.stringify({
-              code: 'JOBINN-NOT_FOUND-JOB',
+              code: 'JOBORC-NOT_FOUND-JOB',
               status: 404,
               title: 'Not Found',
               detail: `Job ${id} not found`,

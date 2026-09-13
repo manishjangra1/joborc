@@ -5,14 +5,14 @@ import {
   ListApiKeysQuery,
   GetApiKeyQuery,
   AuthorizePort,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 import {
   CreateApiKeyDto,
   RotateApiKeyDto,
   ApiKeyMetaDto,
   ApiKeyCreatedResponseDto,
   Principal,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 
 /**
  * ApiKeysController — Thin controller for machine API key lifecycle.
@@ -27,7 +27,7 @@ export class ApiKeysController {
     private readonly listKeysQuery: ListApiKeysQuery,
     private readonly getKeyQuery: GetApiKeyQuery,
     private readonly authz: AuthorizePort
-  ) {}
+  ) { }
 
   async create(
     orgId: string,
@@ -37,7 +37,7 @@ export class ApiKeysController {
   ): Promise<ApiKeyCreatedResponseDto> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required for API key creation');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     await this.authz.requirePermission(principal, 'keys:manage', { organizationId: orgId, projectId });
@@ -68,7 +68,7 @@ export class ApiKeysController {
   ): Promise<ApiKeyCreatedResponseDto> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required for API key rotation');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     await this.authz.requirePermission(principal, 'keys:manage', { organizationId: orgId, projectId });

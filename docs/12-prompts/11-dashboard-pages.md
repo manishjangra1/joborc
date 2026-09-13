@@ -2,20 +2,20 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-11` |
+| **Document ID** | `JOBORC-P12-11` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Principal Frontend |
 | **Module auth phrase** | `Implement dashboard-pages` |
 | **Depends on** | `Implement design-system-ui` DoD green; auth session APIs; queue/worker/metrics read APIs as needed |
 | **App** | `apps/dashboard` — Next.js App Router |
-| **Quality bar** | Compose `@jobinn/ui` only · tables not job card grids · PC-01 observe loop · session cookies not API keys in JS |
+| **Quality bar** | Compose `@joborc/ui` only · tables not job card grids · PC-01 observe loop · session cookies not API keys in JS |
 
 ---
 
 ## Gate (binding)
 
-> Implement strictly per `/docs/05-frontend/pages/` (Phase 6), `/docs/05-frontend/design-system/10-layout-system.md`, `/docs/02-architecture/09-dashboard-architecture.md`, `/docs/04-backend/*/api.md` for cited reads/actions, and Phase 1 frontend-relevant standards; if a gap exists, stop and open an RFC — do not invent. Never invent new `@jobinn/ui` atoms — open RFC lite or extend Phase 5 first.
+> Implement strictly per `/docs/05-frontend/pages/` (Phase 6), `/docs/05-frontend/design-system/10-layout-system.md`, `/docs/02-architecture/09-dashboard-architecture.md`, `/docs/04-backend/*/api.md` for cited reads/actions, and Phase 1 frontend-relevant standards; if a gap exists, stop and open an RFC — do not invent. Never invent new `@joborc/ui` atoms — open RFC lite or extend Phase 5 first.
 
 **Do not implement until a human says:** `Implement dashboard-pages`
 
@@ -124,7 +124,7 @@ Create App Router tree and feature folders ONLY (empty page shells OK):
 - (app)/ layout with AppShell slots
 - pages routes for the seven MVP screens
 - lib/api or BFF routes only if documented
-Depend on @jobinn/ui and @jobinn/tokens. No new packages for one-off components.
+Depend on @joborc/ui and @joborc/tokens. No new packages for one-off components.
 ```
 
 ### Stage 3 — Interfaces
@@ -153,7 +153,7 @@ Implement strictly per P2-09 + P4 api.md; gap → RFC — do not invent.
 
 Implement data access adapters (fetchers) for documented endpoints:
 - queues, jobs list/detail, cancel/replay actions, workers presence, api keys CRUD, session user/org context
-Cursor pagination as API specifies. Problem+JSON error mapping to Banner/Toast patterns from @jobinn/ui.
+Cursor pagination as API specifies. Problem+JSON error mapping to Banner/Toast patterns from @joborc/ui.
 No invented shadow REST.
 ```
 
@@ -173,7 +173,7 @@ Implement:
 ```text
 Implement strictly per Component Hierarchy in each of 01–05, 13, 15 page docs; gap → RFC — do not invent.
 
-Implement pages + drawers/modals composing ONLY @jobinn/ui:
+Implement pages + drawers/modals composing ONLY @joborc/ui:
 - Overview, Queues (+ create/edit Drawer), Jobs table, Job details (+ attempts timeline), Workers
 - Settings hub shell
 - API keys list + create show-once Modal
@@ -231,7 +231,7 @@ Apply must-fix. Extract only documented feature composites. Re-run e2e. No billi
 - [x] No API keys in localStorage
 - [x] No job card grids; tokens-only styling
 - [x] Playwright critical-path green
-- [x] No new `@jobinn/ui` primitives invented
+- [x] No new `@joborc/ui` primitives invented
 
 ---
 
@@ -310,7 +310,7 @@ I authorize: Implement dashboard-pages
 Prepend: /docs/12-prompts/01-universal-implementation-rules.md
 Active pack: /docs/12-prompts/11-dashboard-pages.md
 
-Use @jobinn/ui only. Tables not job card grids. Session auth only.
+Use @joborc/ui only. Tables not job card grids. Session auth only.
 
 Start Stage 1 — Architecture only.
 ```

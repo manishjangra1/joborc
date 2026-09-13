@@ -1,13 +1,13 @@
-# Rollbacks & Progressive Delivery — Jobinn
+# Rollbacks & Progressive Delivery — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-07` |
+| **Document ID** | `JOBORC-P9-07` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | DevOps Architect / Platform SRE |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md) (`JOBINN-P2-14` — rolling default, blue/green option, migrate-before-roll), [`../02-architecture/13-metrics-monitoring.md`](../02-architecture/13-metrics-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-*, G-PERF-1), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01/02/03), [`../03-database/11-migration-versioning-strategy.md`](../03-database/11-migration-versioning-strategy.md), [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) |
+| **Depends on** | [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md) (`JOBORC-P2-14` — rolling default, blue/green option, migrate-before-roll), [`../02-architecture/13-metrics-monitoring.md`](../02-architecture/13-metrics-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-REL-*, G-PERF-1), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01/02/03), [`../03-database/11-migration-versioning-strategy.md`](../03-database/11-migration-versioning-strategy.md), [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) |
 | **Blocks** | Production promotion automation; Phase 12 deploy prompts |
 | **Related** | [`08-secrets-certificates.md`](./08-secrets-certificates.md), [`10-disaster-recovery.md`](./10-disaster-recovery.md), [`12-security-ops-compliance.md`](./12-security-ops-compliance.md) |
 | **Quality bar** | Stripe deploy discipline · Kubernetes progressive delivery · zero durable ACK loss during rollback |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines how Jobinn **ships and unships** changes safely on the MVP topology from `JOBINN-P2-14`: Amazon EKS for staging/prod, five deployables (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`), expand/contract migrations, and **stateless** app pods.
+This document defines how JobOrc **ships and unships** changes safely on the MVP topology from `JOBORC-P2-14`: Amazon EKS for staging/prod, five deployables (`api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`), expand/contract migrations, and **stateless** app pods.
 
 It operationalizes P2-14 §16:
 
@@ -45,8 +45,8 @@ It operationalizes P2-14 §16:
 ### 2.1 Non-goals
 
 - Choosing a specific progressive-delivery controller vendor SKU as irreversible lock-in.
-- Customer-facing “deployment API” for Jobinn tenants.
-- Multi-region cutover (see [`11-multi-region-ops.md`](./11-multi-region-ops.md) / `JOBINN-P2-15`).
+- Customer-facing “deployment API” for JobOrc tenants.
+- Multi-region cutover (see [`11-multi-region-ops.md`](./11-multi-region-ops.md) / `JOBORC-P2-15`).
 - Using Redis state as a deploy barrier (Redis is non-SoR — P2-12).
 
 ---
@@ -575,7 +575,7 @@ Rolling must preserve **persist-before-ACK**; never “speed up deploy” by ski
 
 ## 22. Per-deployable rollout nuances
 
-Jobinn’s five deployables do not share identical risk profiles. Progressive delivery policy must respect each role from P2-14 §7.
+JobOrc’s five deployables do not share identical risk profiles. Progressive delivery policy must respect each role from P2-14 §7.
 
 ### 22.1 api
 

@@ -1,23 +1,23 @@
 /**
- * @jobinn/cli — HTTP API Client Helper for Identity, Keys, and Logs endpoints (JOBINN-P8-01 / P2-11)
+ * @joborc/cli — HTTP API Client Helper for Identity, Keys, and Logs endpoints (JOBORC-P8-01 / P2-11)
  */
 import { ResolvedConfig } from '../types/index.js';
 import {
-  JobinnApiError,
-  JobinnAuthenticationError,
-  JobinnNotFoundError,
-  JobinnPermissionError,
-  JobinnTransportError,
-} from '@jobinn/sdk';
+  JobOrcApiError,
+  JobOrcAuthenticationError,
+  JobOrcNotFoundError,
+  JobOrcPermissionError,
+  JobOrcTransportError,
+} from '@joborc/sdk';
 
 export class CliHttpClient {
-  constructor(private readonly config: ResolvedConfig) {}
+  constructor(private readonly config: ResolvedConfig) { }
 
   async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const url = `${this.config.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'user-agent': 'Jobinn-CLI/0.1.0 (Node.js)',
+      'user-agent': 'JobOrc-CLI/0.1.0 (Node.js)',
     };
 
     if (this.config.apiKey) {
@@ -52,15 +52,15 @@ export class CliHttpClient {
         const requestId = errData.requestId || res.headers.get('x-request-id') || undefined;
 
         if (res.status === 401) {
-          throw new JobinnAuthenticationError(msg, { code, requestId });
+          throw new JobOrcAuthenticationError(msg, { code, requestId });
         }
         if (res.status === 403) {
-          throw new JobinnPermissionError(msg, { code, requestId });
+          throw new JobOrcPermissionError(msg, { code, requestId });
         }
         if (res.status === 404) {
-          throw new JobinnNotFoundError(msg, { code, requestId });
+          throw new JobOrcNotFoundError(msg, { code, requestId });
         }
-        throw new JobinnApiError(msg, { status: res.status, code, requestId });
+        throw new JobOrcApiError(msg, { status: res.status, code, requestId });
       }
 
       if (res.status === 204) {
@@ -69,15 +69,15 @@ export class CliHttpClient {
 
       return (await res.json()) as T;
     } catch (err: unknown) {
-      if (err instanceof JobinnAuthenticationError ||
-          err instanceof JobinnPermissionError ||
-          err instanceof JobinnNotFoundError ||
-          err instanceof JobinnApiError) {
+      if (err instanceof JobOrcAuthenticationError ||
+        err instanceof JobOrcPermissionError ||
+        err instanceof JobOrcNotFoundError ||
+        err instanceof JobOrcApiError) {
         throw err;
       }
-      throw new JobinnTransportError(
+      throw new JobOrcTransportError(
         err instanceof Error ? err.message : String(err),
-        { code: 'JOBINN-TRANSPORT-ERROR' }
+        { code: 'JOBORC-TRANSPORT-ERROR' }
       );
     }
   }

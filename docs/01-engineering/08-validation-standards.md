@@ -1,8 +1,8 @@
-# Jobinn Validation Standards
+# JobOrc Validation Standards
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-08` |
+| **Document ID** | `JOBORC-P1-08` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft for Staff Eng + Platform sign-off |
 | **Owner** | Staff Backend / Platform Engineer |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines **fail-closed validation** at every Jobinn trust boundary so that `await jobs.enqueue(...)` accepts only well-formed, authorized, size-bounded, tenant-safe inputs.
+This document defines **fail-closed validation** at every JobOrc trust boundary so that `await jobs.enqueue(...)` accepts only well-formed, authorized, size-bounded, tenant-safe inputs.
 
 Validation is the first line of **secure defaults**: unknown fields, oversized payloads, malformed idempotency keys, and client-supplied tenant identifiers must never silently pass into domain services.
 
@@ -34,7 +34,7 @@ It selects a **schema-first** approach for TypeScript with recorded tradeoffs, a
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| G-VAL-01 | Fail-closed at all ingress boundaries | No “best effort parse”; invalid → `JOBINN-VALIDATION-*` |
+| G-VAL-01 | Fail-closed at all ingress boundaries | No “best effort parse”; invalid → `JOBORC-VALIDATION-*` |
 | G-VAL-02 | Schema-first contracts | OpenAPI ↔ TS schemas generated or checked in CI |
 | G-VAL-03 | Clear DTO vs domain split | Aggregates do not parse HTTP JSON; controllers do not enforce deep invariants |
 | G-VAL-04 | Configurable limits | Payload max bytes from config, not hardcoded |
@@ -46,7 +46,7 @@ It selects a **schema-first** approach for TypeScript with recorded tradeoffs, a
 
 - Full JSON Schema marketing docs site (Phase 6/docs).
 - Enterprise DLP classifiers (Phase 11).
-- Validating customer business logic inside job handlers (customer responsibility; Jobinn validates platform envelope).
+- Validating customer business logic inside job handlers (customer responsibility; JobOrc validates platform envelope).
 
 ---
 
@@ -85,7 +85,7 @@ No runtime validators shipped in this phase — contracts only.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-VAL-01 | Every external input decoded through a schema; unknown fields rejected or stripped per explicit policy (default: **reject**) | P0 |
-| FR-VAL-02 | Validation failures map to `JOBINN-VALIDATION-*` with field paths | P0 |
+| FR-VAL-02 | Validation failures map to `JOBORC-VALIDATION-*` with field paths | P0 |
 | FR-VAL-03 | Domain invariants enforced in domain layer even if DTO valid | P0 |
 | FR-VAL-04 | Job payload size ≤ configured `jobs.payload.max_bytes` | P0 |
 | FR-VAL-05 | Idempotency-Key validated for length, charset, and uniqueness scope | P0 |
@@ -171,7 +171,7 @@ DTO success never implies domain success.
 | Situation | Behavior |
 |-----------|----------|
 | Missing Content-Type on JSON APIs | 415 / validation error |
-| Body > max bytes | 413 `JOBINN-JOB-PAYLOAD_TOO_LARGE` (or generic payload too large) |
+| Body > max bytes | 413 `JOBORC-JOB-PAYLOAD_TOO_LARGE` (or generic payload too large) |
 | JSON parse error | 400 validation |
 | Unknown properties | **Reject** (default secure) |
 | AdditionalProperties in internal evolving DTOs | Opt-in allowlist via schema version — documented exception |
@@ -243,7 +243,7 @@ AuthContextBinder ──► forbids body tenant override
 
 1. Dequeue raw bytes.
 2. Validate envelope schema (job id, attempt, lease, trace headers).
-3. If corrupt → non-retryable dead-letter + `JOBINN-VALIDATION-*`.
+3. If corrupt → non-retryable dead-letter + `JOBORC-VALIDATION-*`.
 4. Payload already stored; re-check size against **current** config only for new enqueues (old jobs grandfathered with metric warning if over new limit).
 
 ### 8.3 SDK pre-validation
@@ -268,7 +268,7 @@ sequenceDiagram
   Dev->>SDK: await jobs.enqueue(input)
   SDK->>SDK: client schema validate
   alt client invalid
-    SDK-->>Dev: JobinnValidationError
+    SDK-->>Dev: JobOrcValidationError
   else client ok
     SDK->>API: POST /v1/jobs + Idempotency-Key
     API->>API: size limit + Content-Type
@@ -366,10 +366,10 @@ Exact field names freeze in OpenAPI; this table constrains intent.
 | Charset | `A–Z, a–z, 0–9, _-:.` |
 | Required | Optional on enqueue for MVP; **recommended** in SDK docs |
 | Scope | Per tenant + project |
-| Fingerprint | Hash of canonical validated body; conflict → `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Fingerprint | Hash of canonical validated body; conflict → `JOBORC-CONFLICT-IDEMPOTENCY` |
 | Retry safety | Clients may retry same key safely; platforms return original job |
 
-Invalid key → `JOBINN-VALIDATION-IDEMPOTENCY_KEY` (400), non-retryable.
+Invalid key → `JOBORC-VALIDATION-IDEMPOTENCY_KEY` (400), non-retryable.
 
 ### 11.4 Sanitization rules
 
@@ -417,7 +417,7 @@ Validation errors use Problem+JSON:
 
 ```json
 {
-  "code": "JOBINN-VALIDATION-PAYLOAD",
+  "code": "JOBORC-VALIDATION-PAYLOAD",
   "status": 400,
   "title": "Validation failed",
   "detail": "One or more fields are invalid.",
@@ -517,7 +517,7 @@ Response schemas should also be validated in CI against OpenAPI for **versioned 
 - [x] Sanitization rules
 - [x] Multi-tenant injection bans
 - [x] Controllers thin; no business logic
-- [x] Errors map to `JOBINN-VALIDATION-*`
+- [x] Errors map to `JOBORC-VALIDATION-*`
 - [x] Retry classification for corrupt envelopes
 - [x] OpenTelemetry/logging: no raw invalid payloads logged
 - [x] Alternatives documented
@@ -527,11 +527,11 @@ Response schemas should also be validated in CI against OpenAPI for **versioned 
 
 ## Appendix A — Reserved metadata keys
 
-Clients must not set metadata keys prefixed with `jobinn.` or `x-jobinn-`. Platform may inject:
+Clients must not set metadata keys prefixed with `joborc.` or `x-joborc-`. Platform may inject:
 
-- `jobinn.trace_id`
-- `jobinn.enqueued_by`
-- `jobinn.sdk_version`
+- `joborc.trace_id`
+- `joborc.enqueued_by`
+- `joborc.sdk_version`
 
 Attempts to set reserved keys → validation error.
 
@@ -568,7 +568,7 @@ Fingerprint = SHA-256 of canonical bytes. Stored alongside idempotency key for c
 | Boundary | Size limit | Schema | Auth bind | Unknown fields | On failure | Retryable? |
 |----------|------------|--------|-----------|----------------|------------|------------|
 | Public REST enqueue | `http.request.max_bytes` + payload max | Zod/OpenAPI enqueue DTO | API key / Bearer → tenant/project | Reject | 400/413 Problem+JSON | no |
-| SDK preflight | same schemas (client copy) | Zod in TS SDK | n/a (local) | Reject | SDK `JobinnValidationError` | n/a |
+| SDK preflight | same schemas (client copy) | Zod in TS SDK | n/a (local) | Reject | SDK `JobOrcValidationError` | n/a |
 | CLI | flags → same DTO | shared package | user login / key flag | Reject | nonzero exit + JSON error | n/a |
 | Worker claim envelope | small fixed max | envelope schema | worker key scopes | Reject | DLQ / non-retryable | **no** |
 | Worker heartbeat | small | heartbeat schema | lease token | Reject | 400; lease may expire | no |
@@ -587,14 +587,14 @@ These pass DTO validation but must still be enforced in domain/application layer
 
 | Invariant | Layer | Error code family |
 |-----------|-------|-------------------|
-| Cannot complete a cancelled job | domain | `JOBINN-CONFLICT-STATE` |
-| Cannot enqueue to paused queue when policy forbids | domain/application | `JOBINN-CONFLICT-STATE` or validation |
-| `max_attempts` ≤ plan/tier ceiling | application | `JOBINN-VALIDATION-*` or quota code |
+| Cannot complete a cancelled job | domain | `JOBORC-CONFLICT-STATE` |
+| Cannot enqueue to paused queue when policy forbids | domain/application | `JOBORC-CONFLICT-STATE` or validation |
+| `max_attempts` ≤ plan/tier ceiling | application | `JOBORC-VALIDATION-*` or quota code |
 | Schedule timezone must be IANA | domain/application | validation |
 | Job name immutable after create | domain | conflict |
 | Lease token must match active claim | application | unauthorized/conflict |
 | Project must belong to authenticated tenant | application | forbidden / not-found |
-| Idempotency fingerprint mismatch | application | `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Idempotency fingerprint mismatch | application | `JOBORC-CONFLICT-IDEMPOTENCY` |
 
 Engineers must not “fix” these in HTTP controllers; map domain/application outcomes only (**zero business logic in controllers**).
 
@@ -609,7 +609,7 @@ Engineers must not “fix” these in HTTP controllers; map domain/application o
 | Billion laughs / entity expansion | JSON only; no XML entities |
 | `__proto__` keys | Reject unknown / forbidden keys |
 | `tenant_id` spoof in body | Reject field entirely |
-| Idempotency key with spaces/emoji | `JOBINN-VALIDATION-IDEMPOTENCY_KEY` |
+| Idempotency key with spaces/emoji | `JOBORC-VALIDATION-IDEMPOTENCY_KEY` |
 | Payload with embedded PEM private key | Allowed at schema level (customer data) but **never logged**; docs warn; future DLP optional |
 | Array as top-level payload | Reject unless version explicitly allows |
 | Cron `* * * * * * * * *` exotic | Reject via allowlisted parser |
@@ -645,4 +645,4 @@ Either is acceptable; **dual hand-editing is not**. CI must fail if public route
 
 This preserves **versioned APIs**, SDK generation for `jobs.enqueue`, and fail-closed runtime checks simultaneously.
 
-**End of JOBINN-P1-08**
+**End of JOBORC-P1-08**

@@ -30,7 +30,7 @@ describe('Database Migrations Contract Test', () => {
     }
   });
 
-  it('validates identity schema DDL matches JOBINN-P3-03 specification', async () => {
+  it('validates identity schema DDL matches JOBORC-P3-03 specification', async () => {
     const executedSql = [];
     const mockPgm = {
       sql: (statement) => executedSql.push(statement),
@@ -61,7 +61,7 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('projects_org_slug_active_uidx'), 'projects active slug unique index missing');
   });
 
-  it('validates jobs schema DDL matches JOBINN-P3-04 specification', async () => {
+  it('validates jobs schema DDL matches JOBORC-P3-04 specification', async () => {
     const executedSql = [];
     const mockPgm = {
       sql: (statement) => executedSql.push(statement),
@@ -89,7 +89,7 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('idempotency_keys_project_key_uidx'), 'idempotency project key unique index missing');
   });
 
-  it('validates hot-path indexes match JOBINN-P3-04 and P3-09 specifications', async () => {
+  it('validates hot-path indexes match JOBORC-P3-04 and P3-09 specifications', async () => {
     const executedSql = [];
     const mockPgm = {
       sql: (statement) => executedSql.push(statement),
@@ -108,7 +108,7 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('jobs_outbox_unpublished_idx'), 'jobs_outbox_unpublished_idx index missing');
   });
 
-  it('validates schedules schema DDL matches JOBINN-P3-05 specification', async () => {
+  it('validates schedules schema DDL matches JOBORC-P3-05 specification', async () => {
     const executedSql = [];
     const mockPgm = {
       sql: (statement) => executedSql.push(statement),

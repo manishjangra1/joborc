@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-AUTH-REPOS` |
+| **Document ID** | `JOBORC-P4-AUTH-REPOS` |
 | **Phase** | 4 — Backend Services |
 | **Parent** | [`README.md`](./README.md) |
-| **Depends on** | `JOBINN-P3-03`, `JOBINN-P3-01` tenancy, `JOBINN-P1-04` |
+| **Depends on** | `JOBORC-P3-03`, `JOBORC-P3-01` tenancy, `JOBORC-P1-04` |
 | **Last updated** | 2026-09-09 |
 
 ---
@@ -145,7 +145,7 @@ CREATE UNIQUE INDEX magic_link_tokens_token_hash_uidx
 | `updatePasswordHash` | `UPDATE password_hash, updated_at` | |
 | `softDelete` | set `deleted_at` | rare; retention P3-10 |
 
-Unique violation on email → map to `JOBINN-AUTH-EMAIL-TAKEN`.
+Unique violation on email → map to `JOBORC-AUTH-EMAIL-TAKEN`.
 
 ### 11.2 `SessionRepository`
 
@@ -245,7 +245,7 @@ WebAuthn credential repository; OAuth connection repository activating P3 stubs.
 
 ---
 
-**End of JOBINN-P4-AUTH-REPOS**
+**End of JOBORC-P4-AUTH-REPOS**
 
 
 ---

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-03` |
+| **Document ID** | `JOBORC-P12-03` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Data |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | Pack [`02-monorepo-scaffold.md`](./02-monorepo-scaffold.md) complete; `/docs/03-database/11-migration-versioning-strategy.md` (**JOBINN-P3-11**); `/docs/03-database/03-identity-organizations-schema.md` (**JOBINN-P3-03**); `/docs/03-database/04-queues-jobs-attempts-schema.md` (**JOBINN-P3-04**); `/docs/03-database/01-data-architecture-tenancy.md`; `/docs/03-database/09-indexes-constraints-partitions.md` (MVP indexes only) |
+| **Depends on** | Pack [`02-monorepo-scaffold.md`](./02-monorepo-scaffold.md) complete; `/docs/03-database/11-migration-versioning-strategy.md` (**JOBORC-P3-11**); `/docs/03-database/03-identity-organizations-schema.md` (**JOBORC-P3-03**); `/docs/03-database/04-queues-jobs-attempts-schema.md` (**JOBORC-P3-04**); `/docs/03-database/01-data-architecture-tenancy.md`; `/docs/03-database/09-indexes-constraints-partitions.md` (MVP indexes only) |
 | **Blocks** | Identity services, queue adapters, worker persistence |
 | **Module name (auth phrase)** | `db-migrations` |
 | **Global order** | **2 — migrations** |
@@ -24,7 +24,7 @@
 
 ## 1. Purpose
 
-Prompt pack for **`packages/db-migrations`** using **`node-pg-migrate`** (ADR in JOBINN-P3-11): single linear schema history for MVP tables required by identity, jobs, and outbox — the durability spine behind **PC-01** `await jobs.enqueue(...)`.
+Prompt pack for **`packages/db-migrations`** using **`node-pg-migrate`** (ADR in JOBORC-P3-11): single linear schema history for MVP tables required by identity, jobs, and outbox — the durability spine behind **PC-01** `await jobs.enqueue(...)`.
 
 **MVP migration content (this pack):**
 
@@ -56,9 +56,9 @@ Migrations are **SQL-first specs from Phase 3**. Phase 12 turns documented `CREA
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| Migration tool & package layout | `/docs/03-database/11-migration-versioning-strategy.md` | JOBINN-P3-11 |
-| Identity DDL | `/docs/03-database/03-identity-organizations-schema.md` | JOBINN-P3-03 |
-| Jobs / queues / attempts / DLQ / idempotency / outbox | `/docs/03-database/04-queues-jobs-attempts-schema.md` | JOBINN-P3-04 |
+| Migration tool & package layout | `/docs/03-database/11-migration-versioning-strategy.md` | JOBORC-P3-11 |
+| Identity DDL | `/docs/03-database/03-identity-organizations-schema.md` | JOBORC-P3-03 |
+| Jobs / queues / attempts / DLQ / idempotency / outbox | `/docs/03-database/04-queues-jobs-attempts-schema.md` | JOBORC-P3-04 |
 | Tenancy columns / PC-07 | `/docs/03-database/01-data-architecture-tenancy.md` | P3-01 / PC-07 |
 | ER context | `/docs/03-database/02-core-er-diagrams.md` | P3-02 |
 | Indexes | `/docs/03-database/09-indexes-constraints-partitions.md` | P3-09 |
@@ -370,7 +370,7 @@ Split oversized migrations for readability without changing applied checksum his
 **Worked RFC:** extension list disagreement.
 
 ```markdown
-# RFC-JOBINN-20260909-pg-extensions-list
+# RFC-JOBORC-20260909-pg-extensions-list
 ## Problem
 P3-03 mentions citext; P3-04 silent; implementer unsure pgcrypto.
 ## Docs consulted

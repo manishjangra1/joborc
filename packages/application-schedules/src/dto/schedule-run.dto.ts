@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Schedule Run DTOs
+ * @joborc/application-schedules — Schedule Run DTOs
  * Strictly per /docs/04-backend/scheduler/api.md §11
  */
 
-import { ScheduleRunStatus } from '@jobinn/domain-schedules';
+import { ScheduleRunStatus } from '@joborc/domain-schedules';
 import { ScheduleRunRecord } from '../ports/schedule-run-repository.port.js';
 
 export interface ScheduleRunDto {

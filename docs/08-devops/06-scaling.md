@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-06` |
+| **Document ID** | `JOBORC-P9-06` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Platform SRE |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P9-03`](./03-kubernetes.md), [`JOBINN-P9-05`](./05-monitoring.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md) |
+| **Depends on** | [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P9-03`](./03-kubernetes.md), [`JOBORC-P9-05`](./05-monitoring.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md) |
 | **Blocks** | Karpenter/node sizing prompts; KEDA adoption; Phase 10 load tests |
 | **Related** | [`04-cicd.md`](./04-cicd.md), [`11-multi-region-ops.md`](./11-multi-region-ops.md) |
 | **Rule** | **Documentation only.** HPA/KEDA YAML snippets are **NORMATIVE SPEC**. No secrets. |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-This document freezes **how Jobinn scales** the five **stateless** deployables on Amazon EKS — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard` — using Horizontal Pod Autoscaler signals (CPU, RPS, **queue depth/lag**), leader-safe scheduler capacity, and data-plane headroom so that `await jobs.enqueue(...)` stays within **G-PERF-1** / **G-REL-1** without violating **ACK RPO ≈ 0** (sync Postgres commit before ACK).
+This document freezes **how JobOrc scales** the five **stateless** deployables on Amazon EKS — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard` — using Horizontal Pod Autoscaler signals (CPU, RPS, **queue depth/lag**), leader-safe scheduler capacity, and data-plane headroom so that `await jobs.enqueue(...)` stays within **G-PERF-1** / **G-REL-1** without violating **ACK RPO ≈ 0** (sync Postgres commit before ACK).
 
-It operationalizes P2-14 scale guidance and P2-13 metrics (`jobinn_claim_lag_seconds`, `jobinn_queue_depth`, HTTP histograms) without inventing Redis-as-SoR scale tricks or sticky sessions.
+It operationalizes P2-14 scale guidance and P2-13 metrics (`joborc_claim_lag_seconds`, `joborc_queue_depth`, HTTP histograms) without inventing Redis-as-SoR scale tricks or sticky sessions.
 
 ---
 
@@ -349,7 +349,7 @@ apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
   name: worker
-  namespace: jobinn-prod
+  namespace: joborc-prod
 spec:
   scaleTargetRef:
     name: worker
@@ -359,8 +359,8 @@ spec:
     - type: prometheus
       metadata:
         serverAddress: http://prometheus.observability.svc:9090
-        metricName: jobinn_claim_lag_p95
-        query: histogram_quantile(0.95, sum(rate(jobinn_claim_lag_seconds_bucket{env="prod"}[2m])) by (le))
+        metricName: joborc_claim_lag_p95
+        query: histogram_quantile(0.95, sum(rate(joborc_claim_lag_seconds_bucket{env="prod"}[2m])) by (le))
         threshold: "15"  # seconds — tune per SLO
 ```
 
@@ -664,15 +664,15 @@ HPA/KEDA should prefer **recording rules** over raw histograms in triggers:
 ```yaml
 # NORMATIVE SPEC — prometheus recording rules (illustrative)
 groups:
-  - name: jobinn-scaling
+  - name: joborc-scaling
     interval: 15s
     rules:
-      - record: jobinn:claim_lag:p95_2m
-        expr: histogram_quantile(0.95, sum(rate(jobinn_claim_lag_seconds_bucket[2m])) by (le, env))
-      - record: jobinn:enqueue_rps:2m
-        expr: sum(rate(jobinn_enqueue_total{result="success"}[2m])) by (env)
-      - record: jobinn:outbox_lag:max
-        expr: max(jobinn_outbox_lag_seconds) by (env)
+      - record: joborc:claim_lag:p95_2m
+        expr: histogram_quantile(0.95, sum(rate(joborc_claim_lag_seconds_bucket[2m])) by (le, env))
+      - record: joborc:enqueue_rps:2m
+        expr: sum(rate(joborc_enqueue_total{result="success"}[2m])) by (env)
+      - record: joborc:outbox_lag:max
+        expr: max(joborc_outbox_lag_seconds) by (env)
 ```
 
 Tune thresholds in staging soak before prod. Changing a threshold is a production change — use [`04-cicd.md`](./04-cicd.md) promote discipline for observability config when possible.
@@ -714,13 +714,13 @@ MVP may start global; document evolution without Redis SoR sharding.
 
 ## Appendix-06-1 — Additional operational detail
 
-This appendix deepens Phase 9 normative guidance for Jobinn without changing prior ADRs. It exists to keep implementers from inventing topology during Phase 12.
+This appendix deepens Phase 9 normative guidance for JobOrc without changing prior ADRs. It exists to keep implementers from inventing topology during Phase 12.
 
 ### Context reminders
 
-- Compute path: Amazon EKS for staging/prod ([`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md)).
-- Telemetry: OTel → Prometheus / Grafana / Tempo / Loki ([`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md)).
-- Multi-region design: active-passive + region pin ([`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md)).
+- Compute path: Amazon EKS for staging/prod ([`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md)).
+- Telemetry: OTel → Prometheus / Grafana / Tempo / Loki ([`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md)).
+- Multi-region design: active-passive + region pin ([`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md)).
 - Product SLOs: G-REL-1, G-PERF-1, G-REL-2 with ACK RPO ≈ 0 in-region ([`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md)).
 - Trunk-based delivery ([`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md)).
 - Secrets Manager + IRSA ([`08-secrets-certificates.md`](./08-secrets-certificates.md)).

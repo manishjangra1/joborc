@@ -1,9 +1,9 @@
 /**
- * @jobinn/infra-notifications-email — Email Port Adapters
+ * @joborc/infra-notifications-email — Email Port Adapters
  * Complies with /docs/04-backend/notifications/README.md §5.4 (ADR-NTF-002)
  */
 
-import { EmailPort } from '@jobinn/application-notifications';
+import { EmailPort } from '@joborc/application-notifications';
 
 export class ConsoleEmailAdapter implements EmailPort {
   public sentEmails: Array<{ to: string; subject: string; textBody: string }> = [];

@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-08` |
+| **Document ID** | `JOBORC-P11-08` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Enterprise Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`07-data-residency.md`](./07-data-residency.md) (`JOBINN-P11-07`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`07-data-residency.md`](./07-data-residency.md) (`JOBORC-P11-07`), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`) |
 | **Blocks** | Enterprise Plus dedicated SKU GA; private connectivity quotes |
 | **Related** | [`09-key-management-byok.md`](./09-key-management-byok.md), [`10-procurement-security-packet.md`](./10-procurement-security-packet.md), [`../10-security/`](../10-security/) |
 | **Rule** | **Documentation only.** No Terraform/application code. |
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-Defines Jobinn’s **isolation ladder** beyond shared multi-tenant SaaS: private connectivity, dedicated data plane, and full dedicated stack options demanded by Enterprise buyers ([`JOBINN-P0-11`](../00-product/11-enterprise-scope.md) §4.6). It operationalizes P3-01 escape hatches (schema/DB-per-tenant / dedicated cluster) without rewriting the shared product codebase.
+Defines JobOrc’s **isolation ladder** beyond shared multi-tenant SaaS: private connectivity, dedicated data plane, and full dedicated stack options demanded by Enterprise buyers ([`JOBORC-P0-11`](../00-product/11-enterprise-scope.md) §4.6). It operationalizes P3-01 escape hatches (schema/DB-per-tenant / dedicated cluster) without rewriting the shared product codebase.
 
 **PC-01 (binding):** isolation is a **deployment & tenancy topology** concern gated by entitlements (`dedicated`, `private_link`). Customers keep `await jobs.enqueue(...)` — same SDK, same ACK semantics, same persist-before-ACK law (P2-15 MR-C1 / NFR-02). Only the regional/dedicated base URL and network path change.
 
@@ -132,7 +132,7 @@ This pack tells Sales, Sec, and Eng how to speak honestly about blast radius, sh
 | B. **Shared control / dedicated data** | Operable; SSO once | Metadata on shared control | **Select default Enterprise Plus** |
 | C. Customer-managed K8s | Flexibility | Support unbounded | Reject default |
 
-**Tradeoff:** Shared control means org names/emails/billing may live outside dedicated cell — disclose like residency Wave 1 (P11-07 ADR-DRSD-002). Never claim “no Jobinn metadata outside your cell” under default SKU.
+**Tradeoff:** Shared control means org names/emails/billing may live outside dedicated cell — disclose like residency Wave 1 (P11-07 ADR-DRSD-002). Never claim “no JobOrc metadata outside your cell” under default SKU.
 
 ### 4.5 Decision ADR-PCD-003 — Network path
 
@@ -157,9 +157,9 @@ Aligns P3-01: dedicated is a **physical** escape hatch, not a license to weaken 
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Always Jobinn-hosted workers in dedicated cell | Simple DX | Customer may want own runners | Default |
+| A. Always JobOrc-hosted workers in dedicated cell | Simple DX | Customer may want own runners | Default |
 | B. Customer workers hitting dedicated API only | Customer compute isolation | Network/ACL complexity | Supported |
-| C. Hosted runners in Jobinn VPC as default | Attractive | Scope creep | Future (P0-11 future) |
+| C. Hosted runners in JobOrc VPC as default | Attractive | Scope creep | Future (P0-11 future) |
 
 **Select:** A default; B supported via worker API keys against dedicated endpoint (PC-01 unchanged).
 
@@ -176,7 +176,7 @@ flowchart TB
     VPC[Customer VPC]
   end
 
-  subgraph JobinnShared["Shared control plane — DISCLOSE"]
+  subgraph JobOrcShared["Shared control plane — DISCLOSE"]
     SSO[SSO / RBAC / Billing]
     Edge[Edge / PrivateLink service]
     PinDir[Pin directory]
@@ -221,9 +221,9 @@ A dedicated cell **is** a regional cell with stronger physical isolation. `home_
 
 Shared multi-tenant DB remains the default. Dedicated operationalizes the escape hatch: physical instance (or cluster) for one org while the application still applies `organization_id` / `project_id` predicates (PC-07). Schema-per-tenant remains an optional mid-tier, not a substitute for dedicated when buyers demand noisy-neighbor elimination.
 
-### 5.5 What “private cloud” means in Jobinn language
+### 5.5 What “private cloud” means in JobOrc language
 
-| Phrase buyers say | Honest Jobinn mapping |
+| Phrase buyers say | Honest JobOrc mapping |
 |-------------------|------------------------|
 | “Private cloud” | Dedicated data plane + private connectivity (default Enterprise Plus story) |
 | “Single-tenant” | Dedicated data plane (logical single-tenant DB; shared control disclosed) |
@@ -238,7 +238,7 @@ Normative layout for later Phase 12 prompts (not implemented in this doc):
 
 ```text
 infra/
-  terraform/modules/jobinn-cell/
+  terraform/modules/joborc-cell/
     networking/
     data-plane/
     privatelink/
@@ -313,10 +313,10 @@ Composition root selects cell DSN / Redis / bucket by pin + isolation tier. Doma
 sequenceDiagram
   participant Cust as Customer VPC
   participant PL as PrivateLink endpoint
-  participant Edge as Jobinn NLB / service
+  participant Edge as JobOrc NLB / service
   participant API as Dedicated API
 
-  Cust->>PL: Create endpoint to Jobinn service name
+  Cust->>PL: Create endpoint to JobOrc service name
   PL->>Edge: Private TCP
   Cust->>API: HTTPS enqueue via private DNS
   API-->>Cust: 201 ACK
@@ -326,7 +326,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-  actor Ops as Jobinn Ops
+  actor Ops as JobOrc Ops
   participant Prov as CellProvisioner
   participant Cloud as Cloud APIs
   participant Dir as Pin directory
@@ -343,7 +343,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-  actor Support as Jobinn Support
+  actor Support as JobOrc Support
   participant Dual as Dual-control gate
   participant Cell as Dedicated API/DB
   participant Aud as Audit
@@ -430,7 +430,7 @@ interface EnqueueClientConfig {
 - Region must match residency catalog (P11-07).  
 - Tier upgrades audited; downgrades require data migration plan.  
 - `dedicated` entitlement required before `provisioning` state.  
-- PrivateLink service names must match Jobinn-published catalog per cloud.
+- PrivateLink service names must match JobOrc-published catalog per cloud.
 
 ---
 
@@ -444,7 +444,7 @@ interface EnqueueClientConfig {
 | POST | `/v1/organizations/{id}/isolation/deprovision` | Dual control |
 | GET | `/v1/projects/{id}/endpoints` | Returns dedicated base URL when pinned |
 
-Errors: `JOBINN-ISOLATION-ENTITLEMENT`, `JOBINN-ISOLATION-PROVISIONING`, `JOBINN-ISOLATION-NETWORK_INVALID`, `JOBINN-ISOLATION-REGION_MISMATCH`, `JOBINN-ISOLATION-DEPROVISION_PENDING`.
+Errors: `JOBORC-ISOLATION-ENTITLEMENT`, `JOBORC-ISOLATION-PROVISIONING`, `JOBORC-ISOLATION-NETWORK_INVALID`, `JOBORC-ISOLATION-REGION_MISMATCH`, `JOBORC-ISOLATION-DEPROVISION_PENDING`.
 
 Public job APIs (`POST /v1/jobs`, claim/complete) **unchanged** for PC-01 — only host/path base may be cell-specific.
 
@@ -478,7 +478,7 @@ Never include connection strings, PrivateLink account IDs beyond need-to-know ha
 | Insider | Dual control break-glass; audit | ENT-AUD |
 | Backups | Encrypted; cell-scoped access | P9-09/10 |
 
-Insider risk: dedicated reduces noisy neighbor but **Jobinn operators** still need break-glass — dual control + audit mandatory. Dedicated does not eliminate operator risk; it reduces cross-tenant blast radius for data-plane incidents.
+Insider risk: dedicated reduces noisy neighbor but **JobOrc operators** still need break-glass — dual control + audit mandatory. Dedicated does not eliminate operator risk; it reduces cross-tenant blast radius for data-plane incidents.
 
 Threat model links: TM-PLT-D1 (cell outage), TM-PLT-E1 (overbroad IRSA), enterprise residency misroute when cells span regions — see [`../10-security/01-threat-models.md`](../10-security/01-threat-models.md).
 
@@ -513,7 +513,7 @@ Quarantining TEN suites on dedicated is **forbidden** without Staff Sec + Eng di
 
 ## 18. Future Expansion
 
-- Customer-hosted runners in Jobinn VPC with stronger isolation (P0-11 future).  
+- Customer-hosted runners in JobOrc VPC with stronger isolation (P0-11 future).  
 - Confidential VMs / TEE.  
 - Automated cell right-sizing.  
 - HIPAA architecture review track (**gated** — not implied by this SKU).  
@@ -527,7 +527,7 @@ Quarantining TEN suites on dedicated is **forbidden** without Staff Sec + Eng di
 | Step | Deliverable |
 |------|-------------|
 | 1 | ADR-PCD-001..005 approval + SKU pricing input |
-| 2 | Terraform module `jobinn-cell` |
+| 2 | Terraform module `joborc-cell` |
 | 3 | Pin directory dedicated URL support |
 | 4 | IP allowlist |
 | 5 | PrivateLink GA (per cloud adapter) |

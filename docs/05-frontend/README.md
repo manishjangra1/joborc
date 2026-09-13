@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-GATE` |
+| **Document ID** | `JOBORC-P5-GATE` |
 | **Phase 5 Status** | **Revised — Redesign 2026-09-10** |
 | **Phase 6 Status** | **Revised — Redesign 2026-09-10** (screen catalog expanding; Ash & Lime SoT) |
 | **Last updated** | 2026-09-10 |
-| **Depends on** | [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), Phase 0 personas / MVP, Phase 1 naming + folders |
+| **Depends on** | [`JOBORC-P2-09`](../02-architecture/09-dashboard-architecture.md), Phase 0 personas / MVP, Phase 1 naming + folders |
 | **Blocks** | Phase 12 dashboard reimplementation until redesign docs are green |
 | **Visual system** | **Ash & Lime** (monochrome + neon-lime `#D9FF3F`) — **border-first, low-radius** (cards `none`/`sm`; controls `sm`/`md` 4–8px); **no glassmorphism / backdrop-blur** — supersedes Ink & Signal |
 | **Rule** | **Docs before code.** Redesign docs are source of truth before Phase 12 reimplementation |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This README is the **top-level frontend gate** for Jobinn.
+This README is the **top-level frontend gate** for JobOrc.
 
 It answers:
 
@@ -28,12 +28,12 @@ It answers:
 
 - Design system **before** pages. Never build pages first.
 - **Docs before code.** Ash & Lime redesign documentation supersedes prior Ink & Signal page/token assumptions; Phase 12 must cite these docs — not invent a third palette.
-- Pages compose **`@jobinn/ui`** (and tokenized Tailwind/shadcn utilities) only — no one-off primitives, no hardcoded hex/spacing/type/routes/API URLs.
+- Pages compose **`@joborc/ui`** (and tokenized Tailwind/shadcn utilities) only — no one-off primitives, no hardcoded hex/spacing/type/routes/API URLs.
 - Never hardcode colors, spacing, icons, labels, sizes, routes, typography, or API URLs. Use tokens, config, theme, i18n, API clients, reusable components, and typed models only.
 
 **Documentation only.** No React/TSX application implementation in this phase folder.
 
-Parent architecture: [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md). Redesign ADR summary: [`design-system/11-redesign-ash-lime.md`](./design-system/11-redesign-ash-lime.md).
+Parent architecture: [`JOBORC-P2-09`](../02-architecture/09-dashboard-architecture.md). Redesign ADR summary: [`design-system/11-redesign-ash-lime.md`](./design-system/11-redesign-ash-lime.md).
 
 ---
 
@@ -59,14 +59,14 @@ Authoritative brand ADR: [`design-system/00-index.md`](./design-system/00-index.
 | Layer | Choice |
 |-------|--------|
 | App framework | **Next.js App Router** + **TypeScript** (`apps/dashboard`) |
-| Styling | **Tailwind CSS** + semantic CSS vars from **`@jobinn/tokens`** |
-| Accessible primitives | **shadcn/ui** (Radix-based), skinned to Jobinn tokens |
-| Jobinn patterns | **`@jobinn/ui`** — wrappers/composites on top of shadcn |
-| Server state | **TanStack Query** (features only — never inside `@jobinn/ui`) |
+| Styling | **Tailwind CSS** + semantic CSS vars from **`@joborc/tokens`** |
+| Accessible primitives | **shadcn/ui** (Radix-based), skinned to JobOrc tokens |
+| JobOrc patterns | **`@joborc/ui`** — wrappers/composites on top of shadcn |
+| Server state | **TanStack Query** (features only — never inside `@joborc/ui`) |
 | Tables | **TanStack Table** |
 | Forms | **React Hook Form** + **Zod** |
 | Charts | **Recharts** (palette constrained to Ash & Lime chart tokens) |
-| Icons | **Lucide** via `@jobinn/ui` registry |
+| Icons | **Lucide** via `@joborc/ui` registry |
 | Motion | **Framer Motion** (honor `prefers-reduced-motion`) |
 | Themes | **next-themes** |
 
@@ -74,8 +74,8 @@ Authoritative brand ADR: [`design-system/00-index.md`](./design-system/00-index.
 
 | Package | Role |
 |---------|------|
-| `@jobinn/tokens` | Primitive → semantic → component tokens; CSS sheets + TS mirrors |
-| `@jobinn/ui` | Tokenized primitives/patterns/nav; shadcn re-exports skinned to Jobinn |
+| `@joborc/tokens` | Primitive → semantic → component tokens; CSS sheets + TS mirrors |
+| `@joborc/ui` | Tokenized primitives/patterns/nav; shadcn re-exports skinned to JobOrc |
 
 Local shadcn scaffolding lives under `apps/dashboard/components/ui/` (see P2-09 folder tree). Features own data fetching, SSE, and BFF clients — not the UI package.
 
@@ -85,10 +85,10 @@ Local shadcn scaffolding lives under `apps/dashboard/components/ui/` (see P2-09 
 
 ```text
 05-frontend/
-├── README.md                 ← this gate (JOBINN-P5-GATE)
+├── README.md                 ← this gate (JOBORC-P5-GATE)
 ├── design-system/            Phase 5 — tokens, type, color, motion, layout, redesign ADR
 ├── components/               Phase 5 — primitives, patterns, navigation/feedback
-└── pages/                    Phase 6 — screen specs (compose @jobinn/ui only)
+└── pages/                    Phase 6 — screen specs (compose @joborc/ui only)
 ```
 
 | Area | Index | Notes |
@@ -102,7 +102,7 @@ Local shadcn scaffolding lives under `apps/dashboard/components/ui/` (see P2-09 
 
 ## 5. Page catalog
 
-All Phase 6 page specs are **Revised — Redesign 2026-09-10** (Ash & Lime). Authority: [`pages/00-index.md`](./pages/00-index.md). Do not invent page-local UI outside `@jobinn/ui`.
+All Phase 6 page specs are **Revised — Redesign 2026-09-10** (Ash & Lime). Authority: [`pages/00-index.md`](./pages/00-index.md). Do not invent page-local UI outside `@joborc/ui`.
 
 ### 5.1 Locked IA screen specs (ship)
 
@@ -190,8 +190,8 @@ Redesign docs are the **source of truth**. Phase 6 pages `00`–`21` are revised
 Frontend work (docs now; code in Phase 12) must satisfy:
 
 - [ ] Complete design system before pages — never build pages first  
-- [ ] Everything uses reusable components (`@jobinn/ui` / shadcn wrappers)  
-- [ ] Everything uses design tokens (`@jobinn/tokens` → CSS vars → Tailwind/shadcn)  
+- [ ] Everything uses reusable components (`@joborc/ui` / shadcn wrappers)  
+- [ ] Everything uses design tokens (`@joborc/tokens` → CSS vars → Tailwind/shadcn)  
 - [ ] Dark mode supported (first-class; light default)  
 - [ ] Accessibility path (WCAG 2.2 AA; keyboard navigation)  
 - [ ] Responsive layouts (ops laptop first; density tokens)  

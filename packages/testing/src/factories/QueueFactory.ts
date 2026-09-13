@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md and PC-07
  */
 
-import { Queue, QueueProps } from '@jobinn/domain-jobs';
+import { Queue, QueueProps } from '@joborc/domain-jobs';
 import { DeterministicIdGenerator } from '../ids/DeterministicIdGenerator.js';
 
 export interface QueueBuildOverrides {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Authentication | Jobinn',
+  title: 'Authentication | JobOrc',
   description: 'Enterprise asynchronous background job orchestration platform.',
   robots: {
     index: false,

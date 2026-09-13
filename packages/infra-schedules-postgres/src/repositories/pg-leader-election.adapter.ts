@@ -1,16 +1,16 @@
 /**
- * @jobinn/infra-schedules-postgres — Postgres Leader Election Adapter
+ * @joborc/infra-schedules-postgres — Postgres Leader Election Adapter
  * Strictly per /docs/04-backend/scheduler/README.md §35 and /docs/03-database/05-schedules-workflows-schema.md §10.4
  */
 
 import {
   SchedulerLeaderPort,
   AcquireLeaderResult,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import { SqlQueryExecutor } from './pg-schedule.repository.js';
 
 export class PgSchedulerLeaderAdapter implements SchedulerLeaderPort {
-  constructor(private pool: SqlQueryExecutor) {}
+  constructor(private pool: SqlQueryExecutor) { }
 
   async tryAcquire(
     shardId: string,

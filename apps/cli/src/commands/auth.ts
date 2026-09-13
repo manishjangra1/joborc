@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Auth Commands (`login`, `logout`, `whoami` per JOBINN-P8-03)
+ * @joborc/cli — Auth Commands (`login`, `logout`, `whoami` per JOBORC-P8-03)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
@@ -7,7 +7,7 @@ import { AuthError } from '../errors/cli-error.js';
 
 export const loginCommand: CommandModule = {
   name: 'login',
-  description: 'Authenticate with Jobinn Cloud and save credentials',
+  description: 'Authenticate with JobOrc Cloud and save credentials',
   usage: 'jobs auth login [--api-key <key>] [--profile <name>]',
   examples: [
     'jobs login --api-key jk_live_1234567890',
@@ -60,8 +60,8 @@ export const whoamiCommand: CommandModule = {
   async run(_argv: string[], ctx: CliContext): Promise<void> {
     if (!ctx.config.apiKey && !ctx.config.accessToken) {
       throw new AuthError(
-        'Not authenticated. Please run "jobs login" or set JOBINN_API_KEY.',
-        'Run "jobs login" to save credentials or export JOBINN_API_KEY in your environment.'
+        'Not authenticated. Please run "jobs login" or set JOBORC_API_KEY.',
+        'Run "jobs login" to save credentials or export JOBORC_API_KEY in your environment.'
       );
     }
 

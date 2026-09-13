@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Idempotency key helper (P7-05 / ADR-SDK-003 / ADR-P7-RID-001)
+ * @joborc/sdk — Idempotency key helper (P7-05 / ADR-SDK-003 / ADR-P7-RID-001)
  */
 import { randomUUID } from 'node:crypto';
 

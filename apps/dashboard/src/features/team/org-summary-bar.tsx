@@ -62,7 +62,7 @@ export function OrgSummaryBar({
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
       {/* Identity */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
           <Building2 className="h-4.5 w-4.5 text-fg-secondary" />
         </div>
 
@@ -153,7 +153,7 @@ export function OrgSummaryBar({
 
             {menuOpen && (
               <div
-                className="absolute right-0 z-50 mt-1 w-52 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
+                className="absolute right-0 z-50 mt-1 w-52 rounded-[var(--joborc-radius-sm)] border border-border bg-surface py-1 shadow-[var(--joborc-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
                 role="menu"
               >
                 <button

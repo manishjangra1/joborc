@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { ApiKeyRow } from './types';
 import { RotateCw, AlertTriangle, KeyRound, Loader2, ShieldCheck } from 'lucide-react';

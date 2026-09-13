@@ -1,12 +1,12 @@
 /**
- * @jobinn/infra-jobs-redis — Redis QueuePort Adapter (production)
+ * @joborc/infra-jobs-redis — Redis QueuePort Adapter (production)
  * Key layout mirrors InMemoryRedisQueuePort:
- *   jobinn:{projectId}:q:{queueId}:ready     ZSET score = -priority*1e15 + runAtMs
- *   jobinn:{projectId}:q:{queueId}:delayed   ZSET score = runAtMs
- *   jobinn:{projectId}:q:{queueId}:inflight  SET
- *   jobinn:{projectId}:lease:{jobId}         HASH
- *   jobinn:{projectId}:fence:{jobId}         STRING counter
- *   jobinn:paused:{projectId}:{queueId}      STRING
+ *   joborc:{projectId}:q:{queueId}:ready     ZSET score = -priority*1e15 + runAtMs
+ *   joborc:{projectId}:q:{queueId}:delayed   ZSET score = runAtMs
+ *   joborc:{projectId}:q:{queueId}:inflight  SET
+ *   joborc:{projectId}:lease:{jobId}         HASH
+ *   joborc:{projectId}:fence:{jobId}         STRING counter
+ *   joborc:paused:{projectId}:{queueId}      STRING
  */
 import {
   QueuePort,
@@ -15,8 +15,8 @@ import {
   LeaseRequest,
   LeasedMessage,
   NackDisposition,
-} from '@jobinn/application-jobs';
-import { LeaseFenceConflictError } from '@jobinn/domain-jobs';
+} from '@joborc/application-jobs';
+import { LeaseFenceConflictError } from '@joborc/domain-jobs';
 import { createClient, type RedisClientType } from 'redis';
 
 function readyScore(priority: number, runAt: Date): number {
@@ -41,7 +41,7 @@ export class RedisQueuePort implements QueuePort {
   constructor(
     private readonly redisUrl: string,
     private clock?: { now(): Date },
-  ) {}
+  ) { }
 
   async connect(): Promise<void> {
     if (this.client?.isOpen) return;
@@ -71,22 +71,22 @@ export class RedisQueuePort implements QueuePort {
   }
 
   private readyKey(projectId: string, queueId: string): string {
-    return `jobinn:${projectId}:q:${queueId}:ready`;
+    return `joborc:${projectId}:q:${queueId}:ready`;
   }
   private delayedKey(projectId: string, queueId: string): string {
-    return `jobinn:${projectId}:q:${queueId}:delayed`;
+    return `joborc:${projectId}:q:${queueId}:delayed`;
   }
   private inflightKey(projectId: string, queueId: string): string {
-    return `jobinn:${projectId}:q:${queueId}:inflight`;
+    return `joborc:${projectId}:q:${queueId}:inflight`;
   }
   private leaseKey(projectId: string, jobId: string): string {
-    return `jobinn:${projectId}:lease:${jobId}`;
+    return `joborc:${projectId}:lease:${jobId}`;
   }
   private fenceKey(projectId: string, jobId: string): string {
-    return `jobinn:${projectId}:fence:${jobId}`;
+    return `joborc:${projectId}:fence:${jobId}`;
   }
   private pausedKey(projectId: string, queueId: string): string {
-    return `jobinn:paused:${projectId}:${queueId}`;
+    return `joborc:paused:${projectId}:${queueId}`;
   }
 
   async projectReady(projection: JobReadyProjection): Promise<void> {

@@ -1,15 +1,15 @@
-# Responsive Rules — Jobinn (Ash & Lime)
+# Responsive Rules — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-08` |
+| **Document ID** | `JOBORC-P5-08` |
 | **Phase** | 5 — Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist responsive guidance (2026-09-09 drafts) |
-| **Depends on** | Spacing/typography tokens, [`07-theme-rules.md`](./07-theme-rules.md), [`10-layout-system.md`](./10-layout-system.md), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
-| **Consumers** | `@jobinn/ui` density props, dashboard shell layout |
+| **Depends on** | Spacing/typography tokens, [`07-theme-rules.md`](./07-theme-rules.md), [`10-layout-system.md`](./10-layout-system.md), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Consumers** | `@joborc/ui` density props, dashboard shell layout |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · Framer Motion · next-themes · CSS variables |
 | **Quality bar** | GitHub dense tables + Linear calm breakpoints — ops dashboard, not consumer mobile-first |
 
@@ -17,9 +17,9 @@
 
 ## 1. Purpose
 
-Define Jobinn’s **Ash & Lime** breakpoints, shell collapse, density, touch targets, and content reflow so `@jobinn/ui` and the Next.js dashboard adapt without per-page media-query snowflakes.
+Define JobOrc’s **Ash & Lime** breakpoints, shell collapse, density, touch targets, and content reflow so `@joborc/ui` and the Next.js dashboard adapt without per-page media-query snowflakes.
 
-Jobinn is an **ops dashboard**. Primary surfaces are jobs, queues, workers, metrics — optimized for **Desktop / Laptop / Tablet / Mobile**, with coherent narrow layouts. **Never hide critical ops information** — reflow tables and lists intelligently.
+JobOrc is an **ops dashboard**. Primary surfaces are jobs, queues, workers, metrics — optimized for **Desktop / Laptop / Tablet / Mobile**, with coherent narrow layouts. **Never hide critical ops information** — reflow tables and lists intelligently.
 
 Normative chrome:
 
@@ -64,7 +64,7 @@ Breakpoints, containers, density, touch/pointer, shell collapse, table/list refl
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| RSP-R01 | Breakpoints as tokens / media helpers in `@jobinn/ui` | P0 |
+| RSP-R01 | Breakpoints as tokens / media helpers in `@joborc/ui` | P0 |
 | RSP-R02 | Classes: Desktop / Laptop / Tablet / Mobile documented | P0 |
 | RSP-R03 | Sidebar **280px** expanded; collapse to icon rail / drawer | P0 |
 | RSP-R04 | Topbar height **72px** | P0 |
@@ -82,8 +82,8 @@ Breakpoints, containers, density, touch/pointer, shell collapse, table/list refl
 
 | Alternative | Pros | Cons | Verdict |
 |-------------|------|------|---------|
-| Tailwind defaults only | Familiar | Not Jobinn-named | Alias OK |
-| **Semantic Jobinn breakpoints + device classes** | Shell behavior clear | Need docs | **Select** |
+| Tailwind defaults only | Familiar | Not JobOrc-named | Alias OK |
+| **Semantic JobOrc breakpoints + device classes** | Shell behavior clear | Need docs | **Select** |
 | Container queries only | Modern | Incomplete for shell MVP | Additive later |
 
 ### 5.1 Device classes
@@ -113,7 +113,7 @@ Breakpoints, containers, density, touch/pointer, shell collapse, table/list refl
 | ≥ `--bp-lg` and user-collapsed / mid | **Icon rail** |
 | ≥ `--bp-lg` default / Desktop | **Expanded 280px** |
 
-Features use `@jobinn/ui` media helpers — not raw magic numbers.
+Features use `@joborc/ui` media helpers — not raw magic numbers.
 
 ---
 
@@ -149,7 +149,7 @@ export type Density = 'comfortable' | 'compact';
 | Icon size | 18 / 20 | 16 / 18 |
 | Nav item padding | roomier | tighter |
 
-**Persistence:** `jobinn_density` cookie / localStorage. Default: **comfortable**. Density is **orthogonal** to breakpoint.
+**Persistence:** `joborc_density` cookie / localStorage. Default: **comfortable**. Density is **orthogonal** to breakpoint.
 
 ---
 
@@ -300,9 +300,9 @@ Respect `env(safe-area-inset-*)` on narrow devices for fixed top bar / drawer. A
 
 | Key | Values | Scope |
 |-----|--------|-------|
-| `jobinn_nav` | `expanded` \| `rail` | ≥ lg |
-| `jobinn_density` | `comfortable` \| `compact` | Global |
-| `jobinn_theme` | light / dark / hc / system | Global |
+| `joborc_nav` | `expanded` \| `rail` | ≥ lg |
+| `joborc_density` | `comfortable` \| `compact` | Global |
+| `joborc_theme` | light / dark / hc / system | Global |
 
 Defaults: nav expanded on Desktop, density comfortable, theme light.
 

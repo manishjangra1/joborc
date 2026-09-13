@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-notifications — Webhook Delivery DTOs
+ * @joborc/contracts-notifications — Webhook Delivery DTOs
  */
 
 export type WebhookDeliveryStatus = 'pending' | 'in_flight' | 'delivered' | 'failed_permanently';
@@ -32,8 +32,8 @@ export interface WebhookCustomerPayload<T = unknown> {
 }
 
 export interface WebhookSignatureHeaders {
-  'Jobinn-Signature': string;
-  'Jobinn-Timestamp': string;
-  'Jobinn-Event-Id': string;
+  'JobOrc-Signature': string;
+  'JobOrc-Timestamp': string;
+  'JobOrc-Event-Id': string;
   'Content-Type': 'application/json';
 }

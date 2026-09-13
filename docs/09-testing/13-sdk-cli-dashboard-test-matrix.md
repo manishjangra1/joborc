@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-13` |
+| **Document ID** | `JOBORC-P10-13` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / DX + Frontend + Reliability |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) (§16.5–16.7), [`JOBINN-P7-09`](../06-sdk/09-testing.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBINN-P2-09`](../02-architecture/09-dashboard-architecture.md), [`../07-cli/02-exit-codes.md`](../07-cli/02-exit-codes.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`09-security-testing.md`](./09-security-testing.md), [`12-flake-policy-quality-gates.md`](./12-flake-policy-quality-gates.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) (§16.5–16.7), [`JOBORC-P7-09`](../06-sdk/09-testing.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBORC-P2-09`](../02-architecture/09-dashboard-architecture.md), [`../07-cli/02-exit-codes.md`](../07-cli/02-exit-codes.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`09-security-testing.md`](./09-security-testing.md), [`12-flake-policy-quality-gates.md`](./12-flake-policy-quality-gates.md) |
 | **Blocks** | Cross-surface CI planning; Phase 12 multi-package test wiring |
 | **Related** | [`07-load-testing.md`](./07-load-testing.md), [`10-performance-benchmarking.md`](./10-performance-benchmarking.md), [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md) |
 | **Rule** | **Documentation only.** Coverage **map** across SDK, CLI, and Dashboard — not a rewrite of per-surface test docs. |
@@ -16,15 +16,15 @@
 
 ## 1. Purpose
 
-Jobinn’s product promise is experienced through **three operator surfaces** plus the API/worker core:
+JobOrc’s product promise is experienced through **three operator surfaces** plus the API/worker core:
 
 ```text
-SDK (await jobs.enqueue) · CLI (jobinn jobs …) · Dashboard (observe/retry)
+SDK (await jobs.enqueue) · CLI (joborc jobs …) · Dashboard (observe/retry)
 ```
 
-Defects often appear as **skew**: SDK maps `JOBINN-CONFLICT-IDEMPOTENCY` correctly while CLI exits wrong; dashboard shows a job the API would 404 for another tenant; worker SDK completes while dashboard SSE lags.
+Defects often appear as **skew**: SDK maps `JOBORC-CONFLICT-IDEMPOTENCY` correctly while CLI exits wrong; dashboard shows a job the API would 404 for another tenant; worker SDK completes while dashboard SSE lags.
 
-This document is the **cross-surface coverage map**: which behaviors must be proven on which surfaces, at which pyramid layer, with shared fixtures and shared error expectations. It cites [`JOBINN-P7-09`](../06-sdk/09-testing.md), CLI exit-code law, dashboard critical e2e from P1-11, and security tenancy suites from [`09-security-testing.md`](./09-security-testing.md).
+This document is the **cross-surface coverage map**: which behaviors must be proven on which surfaces, at which pyramid layer, with shared fixtures and shared error expectations. It cites [`JOBORC-P7-09`](../06-sdk/09-testing.md), CLI exit-code law, dashboard critical e2e from P1-11, and security tenancy suites from [`09-security-testing.md`](./09-security-testing.md).
 
 ---
 
@@ -33,7 +33,7 @@ This document is the **cross-surface coverage map**: which behaviors must be pro
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | XM-G1 | No critical job lifecycle gap across SDK/CLI/UI | Matrix cells filled |
-| XM-G2 | Shared `JOBINN-*` expectations | One error fixture pack reused |
+| XM-G2 | Shared `JOBORC-*` expectations | One error fixture pack reused |
 | XM-G3 | Tenancy negatives on all surfaces | TEN-* mirrored |
 | XM-G4 | CI cost bounded | Path filters + shared contracts |
 | XM-G5 | Boundaries respected | CLI/SDK never touch Postgres (P2-10/11) |
@@ -54,8 +54,8 @@ This document is the **cross-surface coverage map**: which behaviors must be pro
 
 | Surface | Packages (logical) |
 |---------|-------------------|
-| SDK | `@jobinn/sdk` (+ future langs) |
-| CLI | `jobinn` CLI |
+| SDK | `@joborc/sdk` (+ future langs) |
+| CLI | `joborc` CLI |
 | Dashboard | Next.js app + BFF |
 | Shared | OpenAPI contracts, Problem+JSON fixtures, tenant factories |
 
@@ -71,7 +71,7 @@ This document is the **cross-surface coverage map**: which behaviors must be pro
 
 - [x] Matrix covers enqueue, observe, retry/cancel, auth failure, tenancy, idempotency.
 - [x] Layers (unit/contract/integration/e2e) marked per cell.
-- [x] Exit code ↔ `JOBINN-*` mapping tested for CLI.
+- [x] Exit code ↔ `JOBORC-*` mapping tested for CLI.
 - [x] Dashboard SSE/poll observe path included.
 - [x] Gate ownership linked to P10-12.
 
@@ -160,7 +160,7 @@ flowchart TB
 ```text
 tests/cross-surface/
   fixtures/
-    problem_json/                 # JOBINN-* golden
+    problem_json/                 # JOBORC-* golden
     openapi_examples/
   matrix/
     coverage_matrix.md            # this doc’s executable mirror
@@ -196,7 +196,7 @@ Per-package tests remain under SDK/CLI/dashboard trees per P1-03 folder rules wh
 2. SDK `jobs.enqueue` with idempotency key → 201.
 3. Worker noop handler completes.
 4. Dashboard (playwright-class) login as Member → job details `succeeded`.
-5. CLI `jobinn jobs get <id>` → exit 0 + status succeeded.
+5. CLI `joborc jobs get <id>` → exit 0 + status succeeded.
 6. Teardown tenant.
 
 Failure at any surface fails the journey; triage by layer logs.
@@ -214,7 +214,7 @@ sequenceDiagram
   participant API as api
 
   SDK->>API: enqueue duplicate idempotency different body
-  API-->>SDK: 409 JOBINN-CONFLICT-IDEMPOTENCY
+  API-->>SDK: 409 JOBORC-CONFLICT-IDEMPOTENCY
   Note over SDK: throws typed ConflictError
 
   CLI->>API: same
@@ -299,19 +299,19 @@ interface MatrixCell {
 | behaviorId | SDK | CLI | Dashboard | API | Gate | Notes |
 |------------|-----|-----|-----------|-----|------|-------|
 | `enqueue_success` | unit+contract+e2e | unit+integ+e2e | e2e observe | integ+contract | merge | PC-01 |
-| `enqueue_validation` | contract | unit exit | form errors | contract | merge | `JOBINN-VALIDATION-*` |
+| `enqueue_validation` | contract | unit exit | form errors | contract | merge | `JOBORC-VALIDATION-*` |
 | `idempotency_replay` | unit+contract | integ | — | domain+integ | merge | same body |
-| `idempotency_conflict` | contract | exit 5 | toast/error | contract | merge | `JOBINN-CONFLICT-IDEMPOTENCY` |
+| `idempotency_conflict` | contract | exit 5 | toast/error | contract | merge | `JOBORC-CONFLICT-IDEMPOTENCY` |
 | `get_job` | contract | integ | page | integ | merge | |
 | `list_jobs` | contract | integ | table | integ | merge | pagination |
-| `cancel_job` | contract | integ | action | integ | merge | `JOBINN-CONFLICT-STATE` cases |
+| `cancel_job` | contract | integ | action | integ | merge | `JOBORC-CONFLICT-STATE` cases |
 | `replay_job` | contract | integ | action | integ | merge | |
-| `auth_unauthenticated` | unit mapper | exit | redirect | integ | merge | `JOBINN-AUTH-UNAUTHENTICATED` |
-| `auth_revoked_key` | contract | integ | — | integ | merge | `JOBINN-AUTH-API_KEY_REVOKED` |
-| `auth_forbidden_rbac` | — | — | e2e Viewer | integ | merge | `JOBINN-AUTH-FORBIDDEN` |
+| `auth_unauthenticated` | unit mapper | exit | redirect | integ | merge | `JOBORC-AUTH-UNAUTHENTICATED` |
+| `auth_revoked_key` | contract | integ | — | integ | merge | `JOBORC-AUTH-API_KEY_REVOKED` |
+| `auth_forbidden_rbac` | — | — | e2e Viewer | integ | merge | `JOBORC-AUTH-FORBIDDEN` |
 | `tenancy_cross_get` | integ neg | integ neg | e2e | TEN-01 | merge | 404 |
-| `rate_limit` | mapper | exit 6 | banner | integ | nightly | `JOBINN-RATE_LIMIT-*` |
-| `unavailable_503` | retry unit | exit map | error | integ | merge | `JOBINN-UNAVAILABLE-*` |
+| `rate_limit` | mapper | exit 6 | banner | integ | nightly | `JOBORC-RATE_LIMIT-*` |
+| `unavailable_503` | retry unit | exit map | error | integ | merge | `JOBORC-UNAVAILABLE-*` |
 | `worker_claim_complete` | unit+integ | — | status reflect | worker integ | merge | P2-08 |
 | `retry_then_fail` | — | — | history UI | e2e | merge | P1-11 path 2 |
 | `manual_retry_ui` | — | — | e2e | API | merge | P1-11 path 3 |
@@ -363,16 +363,16 @@ Security suites quarantine rules: P10-12 / P10-09.
 
 ### 17.1 Error → exit map (CLI)
 
-| `JOBINN-*` | HTTP | CLI exit (cite P8) | SDK |
+| `JOBORC-*` | HTTP | CLI exit (cite P8) | SDK |
 |------------|------|---------------------|-----|
-| `JOBINN-VALIDATION-*` | 400 | non-zero validation | ValidationError |
-| `JOBINN-AUTH-UNAUTHENTICATED` | 401 | auth exit | AuthError |
-| `JOBINN-AUTH-FORBIDDEN` | 403 | auth/forbidden | AuthError |
-| `JOBINN-NOT_FOUND-*` | 404 | not-found (4) | NotFound |
-| `JOBINN-CONFLICT-*` | 409 | conflict (5) | Conflict |
-| `JOBINN-RATE_LIMIT-*` | 429 | rate (6) | RateLimit |
-| `JOBINN-QUOTA-*` | 402 | rate/quota (6) | Quota |
-| `JOBINN-UNAVAILABLE-*` | 503/504 | retryable/unavailable | Unavailable |
+| `JOBORC-VALIDATION-*` | 400 | non-zero validation | ValidationError |
+| `JOBORC-AUTH-UNAUTHENTICATED` | 401 | auth exit | AuthError |
+| `JOBORC-AUTH-FORBIDDEN` | 403 | auth/forbidden | AuthError |
+| `JOBORC-NOT_FOUND-*` | 404 | not-found (4) | NotFound |
+| `JOBORC-CONFLICT-*` | 409 | conflict (5) | Conflict |
+| `JOBORC-RATE_LIMIT-*` | 429 | rate (6) | RateLimit |
+| `JOBORC-QUOTA-*` | 402 | rate/quota (6) | Quota |
+| `JOBORC-UNAVAILABLE-*` | 503/504 | retryable/unavailable | Unavailable |
 
 Exact exit integers follow [`../07-cli/02-exit-codes.md`](../07-cli/02-exit-codes.md); this table mandates **tests exist** for each row used by MVP commands.
 
@@ -416,7 +416,7 @@ Exact exit integers follow [`../07-cli/02-exit-codes.md`](../07-cli/02-exit-code
 - [x] Matrix includes enqueue/observe/retry/auth/tenancy/idempotency
 - [x] ADR-XM-001 shared fixtures selected
 - [x] ADR-XM-002 limits e2e combinatorial explosion
-- [x] CLI exit ↔ `JOBINN-*` test obligation tabulated
+- [x] CLI exit ↔ `JOBORC-*` test obligation tabulated
 - [x] P2-10/11 no direct DB from surfaces stated
 - [x] P7-09 no prod in SDK CI cited
 - [x] P1-11 critical paths covered by journeys
@@ -462,7 +462,7 @@ R=Responsible, A=Accountable, C=Consulted.
 | Obligation | Detail |
 |------------|--------|
 | Contract | Request/response vs OpenAPI for enqueue/get/list/cancel/replay/claim/complete |
-| Mapper | Every MVP `JOBINN-*` → typed error class |
+| Mapper | Every MVP `JOBORC-*` → typed error class |
 | Retries | Fake timers; honor `Retry-After`; no prod |
 | Worker manager | Mock claim loop; leaseToken plumbing |
 | Redaction | Debug logger tests |
@@ -548,7 +548,7 @@ When Python SDK ships:
 Before SDK/CLI release:
 
 - [x] Matrix cells for changed behaviors green on CI  
-- [x] Error map updated if new `JOBINN-*`  
+- [x] Error map updated if new `JOBORC-*`  
 - [x] Journey e2e green on staging digest  
 - [x] No prod keys in fixtures  
 - [x] Versioning/semver tests pass (P7)
@@ -596,7 +596,7 @@ Developers debug with `X-Request-Id` / `trace_id` shared across SDK→API→work
 | Workflows UI | dashboard+api | workflows GA |
 | Pause queue | CLI+UI+API | queue admin growth |
 | Multi-lang SDK enqueue | sdk_* | per language GA |
-| Billing entitlement errors | all | billing GA (`JOBINN-QUOTA-*`) |
+| Billing entitlement errors | all | billing GA (`JOBORC-QUOTA-*`) |
 
 Add rows rather than overloading MVP cells.
 
@@ -659,7 +659,7 @@ Skipping 3–4 is allowed only with an explicit matrix cell saying `n/a` and rat
 
 ## 38. Narrative summary for implementers
 
-SDK, CLI, and Dashboard are three doors into the same `/v1` house. The matrix ensures each door handles success, `JOBINN-*` failures, and PC-07 tenancy without drift. Prefer shared fixtures and few journeys over combinatorial e2e explosion. CLI should wrap SDK when practical. Dashboard must enforce RBAC on the BFF, not only hide buttons. When OpenAPI changes, update fixtures, mappers, exits, UI maps, and this matrix in the same PR. Phase 12 scaffolds CI jobs from these behavior IDs — greppable tags are mandatory.
+SDK, CLI, and Dashboard are three doors into the same `/v1` house. The matrix ensures each door handles success, `JOBORC-*` failures, and PC-07 tenancy without drift. Prefer shared fixtures and few journeys over combinatorial e2e explosion. CLI should wrap SDK when practical. Dashboard must enforce RBAC on the BFF, not only hide buttons. When OpenAPI changes, update fixtures, mappers, exits, UI maps, and this matrix in the same PR. Phase 12 scaffolds CI jobs from these behavior IDs — greppable tags are mandatory.
 
 ## Document control
 
@@ -667,4 +667,4 @@ SDK, CLI, and Dashboard are three doors into the same `/v1` house. The matrix en
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 cross-surface matrix draft |
 
-**End of JOBINN-P10-13**
+**End of JOBORC-P10-13**

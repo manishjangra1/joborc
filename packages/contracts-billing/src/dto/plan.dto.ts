@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Plan DTOs
+ * @joborc/contracts-billing — Plan DTOs
  */
 
 export interface PlanPriceDto {

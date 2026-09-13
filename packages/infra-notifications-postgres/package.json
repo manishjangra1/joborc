@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-notifications-postgres",
+  "name": "@joborc/infra-notifications-postgres",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,17 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-notifications-postgres ok\"",
+    "lint": "echo \"lint @joborc/infra-notifications-postgres ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-notifications": "workspace:*",
-    "@jobinn/contracts-notifications": "workspace:*",
-    "@jobinn/application-notifications": "workspace:*"
+    "@joborc/domain-notifications": "workspace:*",
+    "@joborc/contracts-notifications": "workspace:*",
+    "@joborc/application-notifications": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

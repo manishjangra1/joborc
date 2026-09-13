@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/components/providers/tenant-provider';
@@ -121,7 +121,7 @@ export function CreateProjectModal({
     >
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
             <FolderPlus className="h-5 w-5" />
           </div>
           <p className="text-xs text-fg-muted">
@@ -131,7 +131,7 @@ export function CreateProjectModal({
         </div>
 
         {error ? (
-          <div className="rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
+          <div className="rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
             {error}
           </div>
         ) : null}
@@ -156,7 +156,7 @@ export function CreateProjectModal({
               <label className="mb-1 block text-xs font-medium text-fg-muted">
                 {projectModalCopy.create.slugLabel}
               </label>
-              <div className="rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated px-3 py-1.5 font-mono text-xs text-fg-secondary">
+              <div className="rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-3 py-1.5 font-mono text-xs text-fg-secondary">
                 {slug || 'project-slug'}
               </div>
             </div>

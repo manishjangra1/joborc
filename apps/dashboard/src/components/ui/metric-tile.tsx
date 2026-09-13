@@ -61,12 +61,12 @@ export function MetricTile({
 
   const strokeColor =
     status === 'danger'
-      ? 'var(--jobinn-color-danger)'
+      ? 'var(--joborc-color-danger)'
       : status === 'warning'
-        ? 'var(--jobinn-color-warning)'
+        ? 'var(--joborc-color-warning)'
         : status === 'brand'
-          ? 'var(--jobinn-color-brand)'
-          : 'var(--jobinn-color-fg)';
+          ? 'var(--joborc-color-brand)'
+          : 'var(--joborc-color-fg)';
 
   return (
     <div

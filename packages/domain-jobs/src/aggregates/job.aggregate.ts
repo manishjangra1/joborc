@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-jobs — Job Aggregate
+ * @joborc/domain-jobs — Job Aggregate
  * Strictly per /docs/04-backend/queue-service/README.md §5.5 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.3
  */
 

@@ -1,4 +1,4 @@
-# Jobinn Enterprise Scope
+# JobOrc Enterprise Scope
 
 **Document ID:** `00-product/11-enterprise-scope`  
 **Phase:** 0 — Vision & Foundation  
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines **enterprise-grade product capabilities** for Jobinn beyond the MVP core loop (`await jobs.enqueue(...)`). It exists so that:
+This document defines **enterprise-grade product capabilities** for JobOrc beyond the MVP core loop (`await jobs.enqueue(...)`). It exists so that:
 
 1. Early architecture (Phase 2–4) leaves **extension points** for SSO, SCIM, audit, RBAC, residency, and dedicated tenancy without a rewrite.
 2. Sales, security reviews, and procurement can answer “when / what / how” with a single source of truth.
@@ -34,7 +34,7 @@ Enterprise is **not** MVP. Per [`10-mvp-scope.md`](./10-mvp-scope.md), SSO/SCIM/
 | EG-4 | Offer isolation options: dedicated clusters / private networking / residency | Risk-sensitive workloads |
 | EG-5 | Offer cryptographic control: KMS/BYOK roadmap | Finance / healthcare RFPs |
 | EG-6 | Contractual clarity: SLA, support, DPA, BAA roadmap | Procurement |
-| EG-7 | Preserve Jobinn DX — enterprise features must not make `enqueue` harder | Differentiation |
+| EG-7 | Preserve JobOrc DX — enterprise features must not make `enqueue` harder | Differentiation |
 
 ### 2.2 Non-goals
 
@@ -82,10 +82,10 @@ Enterprise is **not** MVP. Per [`10-mvp-scope.md`](./10-mvp-scope.md), SSO/SCIM/
 
 ### 3.2 OUT OF SCOPE (Enterprise program — explicitly not promised)
 
-- Jobinn as a replacement for customer IAM (Okta/Azure AD remain source of truth)
+- JobOrc as a replacement for customer IAM (Okta/Azure AD remain source of truth)
 - On-prem air-gapped appliance (different product motion; revisit only with strategic deal)
 - Custom protocol SSO beyond SAML/OIDC
-- Customer-written authorization plugins inside Jobinn control plane
+- Customer-written authorization plugins inside JobOrc control plane
 - Guaranteed FedRAMP without a dedicated public-sector program
 - Per-customer full source code escrow as default (handle via legal exception)
 - Unlimited custom retention without pricing
@@ -137,7 +137,7 @@ See §15. Program DoD for “Enterprise GA”:
 | ENT-ID-02 | Org admin can configure OIDC IdP (client id/secret, issuer, scopes) |
 | ENT-ID-03 | Support SP-initiated SSO; document IdP-initiated if supported |
 | ENT-ID-04 | Just-in-time (JIT) provisioning of users on first SSO login |
-| ENT-ID-05 | Map IdP groups/claims to Jobinn roles (configurable) |
+| ENT-ID-05 | Map IdP groups/claims to JobOrc roles (configurable) |
 | ENT-ID-06 | Enforce SSO for an org (“disable password login”) |
 | ENT-ID-07 | Session timeout / re-auth policies respect enterprise needs (configurable bounds) |
 | ENT-ID-08 | Break-glass local admin account with strict controls and audit |
@@ -211,8 +211,8 @@ See §15. Program DoD for “Enterprise GA”:
 | **SOC 2 Type I** | Target before Enterprise GA marketing | Controls design |
 | **SOC 2 Type II** | Target within N months of Type I | Observation window |
 | **ISO 27001** | Later / optional | Overlap with SOC |
-| **HIPAA** | Roadmap only until BAA + controls + architecture review complete | No PHI in Jobinn payloads guidance until then |
-| **PCI** | Not in scope unless Jobinn stores card data (it should not) | Use Stripe etc. |
+| **HIPAA** | Roadmap only until BAA + controls + architecture review complete | No PHI in JobOrc payloads guidance until then |
+| **PCI** | Not in scope unless JobOrc stores card data (it should not) | Use Stripe etc. |
 | **FedRAMP** | Out until public sector bet approved | Kill criteria in risks |
 
 **Messaging rule:** Never claim “HIPAA compliant” without BAA + legal + security sign-off.
@@ -245,8 +245,8 @@ See §15. Program DoD for “Enterprise GA”:
 
 | Phase | Capability |
 |-------|------------|
-| E0 | Jobinn-managed keys in cloud KMS; encryption at rest documented |
-| E1 | CMEK: customer provides KMS key Jobinn uses |
+| E0 | JobOrc-managed keys in cloud KMS; encryption at rest documented |
+| E1 | CMEK: customer provides KMS key JobOrc uses |
 | E2 | BYOK / external key manager patterns where cloud allows |
 | E3 | Envelope encryption details in security whitepaper |
 
@@ -309,14 +309,14 @@ flowchart TB
     KMS_C["Customer KMS optional"]
   end
 
-  subgraph Jobinn["Jobinn enterprise SaaS"]
+  subgraph JobOrc["JobOrc enterprise SaaS"]
     Edge["Edge / TLS termination"]
     SSO["SSO / Session service"]
     RBAC["RBAC evaluator"]
     API["Job APIs"]
     Aud["Audit log service"]
     Data["Regional job data"]
-    KMS_J["Jobinn or CMEK"]
+    KMS_J["JobOrc or CMEK"]
   end
 
   IdP -->|"SAML/OIDC"| SSO
@@ -358,7 +358,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   actor U as User
-  participant J as Jobinn
+  participant J as JobOrc
   participant IdP as Customer IdP
 
   U->>J: Open dashboard
@@ -373,7 +373,7 @@ sequenceDiagram
 ### 6.2 SCIM deprovision
 
 1. IdP sends SCIM deactivate.  
-2. Jobinn disables user login.  
+2. JobOrc disables user login.  
 3. Active sessions revoked within SLO.  
 4. API keys owned solely by user — policy choice: **revoke vs retain with transfer** (document; prefer org-owned keys).  
 5. Audit event emitted.
@@ -381,7 +381,7 @@ sequenceDiagram
 ### 6.3 Audit export
 
 1. Admin requests export or configures sink.  
-2. Jobinn streams events (no payload secrets by default).  
+2. JobOrc streams events (no payload secrets by default).  
 3. Integrity checksum provided for batch exports.
 
 ---
@@ -476,7 +476,7 @@ Enterprise features must not degrade core enqueue NFRs from MVP:
 | Entitlements | Feature gate negative tests |
 | Chaos | IdP outage behavior (cached sessions policy) |
 
-**DoD for Enterprise SSO GA:** Three customer IdPs in production for 30 days with < 1% login failure attributable to Jobinn.
+**DoD for Enterprise SSO GA:** Three customer IdPs in production for 30 days with < 1% login failure attributable to JobOrc.
 
 ---
 
@@ -504,7 +504,7 @@ Exact pricing is GTM-owned; **entitlement mapping** is product-owned.
 ## 12. Future Expansion
 
 - Continuous controls monitoring productized for customers.
-- Customer-managed workers inside Jobinn VPC (hosted runners) with enterprise isolation.
+- Customer-managed workers inside JobOrc VPC (hosted runners) with enterprise isolation.
 - Confidential compute / TEE for payload processing — speculative.
 - Marketplace of approved subprocessors automation.
 - Public sector / FedRAMP track (gated bet).

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-00` |
+| **Document ID** | `JOBORC-P2-00` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Principal Software Architect |
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-Phase 2 establishes the **system architecture truth** for Jobinn before any physical schema, service implementation, or infrastructure-as-code is authored.
+Phase 2 establishes the **system architecture truth** for JobOrc before any physical schema, service implementation, or infrastructure-as-code is authored.
 
 This phase answers:
 
@@ -39,7 +39,7 @@ Without Phase 2, Phase 3 invents tenancy tables that fight plane boundaries; Pha
 | G2-2 | Map end-to-end enqueue → persist → schedule/dispatch → worker → retry → observe | Sequence diagrams approved; failure domains named |
 | G2-3 | Select MVP communication fabric with replaceable adapters | ADR recorded; ports exist for bus/queue swap |
 | G2-4 | Align deployables to pnpm + Turborepo monorepo apps | `apps/api`, `apps/worker`, `apps/dashboard`, `apps/cli` roles locked |
-| G2-5 | Preserve Phase 0 PC-01…PC-07 and Phase 1 law without reinterpretation | Every major doc cites contracts and `JOBINN-P1-*` decisions |
+| G2-5 | Preserve Phase 0 PC-01…PC-07 and Phase 1 law without reinterpretation | Every major doc cites contracts and `JOBORC-P1-*` decisions |
 | G2-6 | Unblock Phase 3 with high-level store inventory only | Physical schema deferred; store *roles* explicit |
 | G2-7 | Produce review checklists that parent can green later | Unchecked `- [ ]` items on every doc |
 
@@ -92,7 +92,7 @@ Without Phase 2, Phase 3 invents tenancy tables that fight plane boundaries; Pha
 |----|-------------|----------|
 | FR-P2-01 | Every Phase 2 doc includes Purpose, Goals, Scope, Requirements, Architecture, Folder Structure, Component Hierarchy, Data Flow, Sequence Diagrams, Mermaid Diagrams, Database (high-level stores only), Interfaces, API Design (boundary), Events, Security, Performance, Testing, Future Expansion, Implementation Order, Review Checklist | P0 |
 | FR-P2-02 | Every major decision includes alternatives, tradeoffs, and selected rationale (ADR style) | P0 |
-| FR-P2-03 | Docs cite Phase 0 contracts **PC-01…PC-07** and Phase 1 decisions (pnpm+Turborepo, Clean Architecture + DDD, selective CQRS, transactional outbox, ESLint boundaries, `JOBINN-*` errors, OpenAPI SoT, `/v1` REST, cursor pagination, `Idempotency-Key`, OTel, fail-closed validation) | P0 |
+| FR-P2-03 | Docs cite Phase 0 contracts **PC-01…PC-07** and Phase 1 decisions (pnpm+Turborepo, Clean Architecture + DDD, selective CQRS, transactional outbox, ESLint boundaries, `JOBORC-*` errors, OpenAPI SoT, `/v1` REST, cursor pagination, `Idempotency-Key`, OTel, fail-closed validation) | P0 |
 | FR-P2-04 | Technology selections are explicit — no unresolved “TBD technology” without ADR stub | P0 |
 | FR-P2-05 | Control plane and data plane do not share mutable DB tables across contexts; collaboration via ports/events | P0 |
 | FR-P2-06 | Wave A (00–05) must be complete before Phase 3 starts | P0 |
@@ -105,8 +105,8 @@ Without Phase 2, Phase 3 invents tenancy tables that fight plane boundaries; Pha
 | NFR-P2-01 | Depth | Principal Architect; implementable without inventing topology |
 | NFR-P2-02 | Length / density | ~3,500–6,000+ words or equivalent tables/diagrams per major doc |
 | NFR-P2-03 | Comparables | Explicit quality bar: Vercel, Stripe, Supabase, Cloudflare, Temporal |
-| NFR-P2-04 | Consistency | Product name **Jobinn**; north-star DX always `await jobs.enqueue(...)` (PC-01) |
-| NFR-P2-05 | Traceability | Document IDs `JOBINN-P2-*`; decisions tagged for RFC |
+| NFR-P2-04 | Consistency | Product name **JobOrc**; north-star DX always `await jobs.enqueue(...)` (PC-01) |
+| NFR-P2-05 | Traceability | Document IDs `JOBORC-P2-*`; decisions tagged for RFC |
 | NFR-P2-06 | Replaceability | Every infra choice has a port + DI adapter story |
 
 ---
@@ -119,7 +119,7 @@ Phase 2 is a layered **runtime constitution**:
 flowchart TB
   subgraph Phase0["Phase 0 — Product Truth"]
     PC["PC-01…PC-07"]
-    MVP["JOBINN-P0-10 MVP"]
+    MVP["JOBORC-P0-10 MVP"]
   end
 
   subgraph Phase1["Phase 1 — Engineering Law"]
@@ -213,7 +213,7 @@ docs/02-architecture/
   15-multi-region-strategy.md        # P2-15 (Wave B)
 ```
 
-Monorepo deployable mapping (inherited from `JOBINN-P1-03`):
+Monorepo deployable mapping (inherited from `JOBORC-P1-03`):
 
 ```text
 apps/
@@ -302,17 +302,17 @@ See §5 and §8. Additional plane split:
 
 ```mermaid
 C4Context
-  title Jobinn Phase 2 — Context (index summary)
+  title JobOrc Phase 2 — Context (index summary)
   Person(dev, "Developer", "Uses await jobs.enqueue(...)")
   Person(ops, "Org Admin", "Manages keys, billing, members")
-  System(jobinn, "Jobinn", "Background job platform")
+  System(joborc, "JobOrc", "Background job platform")
   System_Ext(stripe, "Stripe", "Billing provider")
   System_Ext(idp, "IdP optional", "OAuth / future SSO")
 
-  Rel(dev, jobinn, "HTTPS /v1 + SDK")
-  Rel(ops, jobinn, "Dashboard HTTPS")
-  Rel(jobinn, stripe, "Entitlements webhooks")
-  Rel(jobinn, idp, "Auth federation later")
+  Rel(dev, joborc, "HTTPS /v1 + SDK")
+  Rel(ops, joborc, "Dashboard HTTPS")
+  Rel(joborc, stripe, "Entitlements webhooks")
+  Rel(joborc, idp, "Auth federation later")
 ```
 
 ---
@@ -338,7 +338,7 @@ Phase 2 **does not** define physical schema. Store **roles** authorized for Phas
 | Contract | Source | Consumer | Notes |
 |----------|--------|----------|-------|
 | PC-01…PC-07 | Phase 0 | All P2 docs | Immutable without RFC |
-| `JOBINN-P1-*` standards | Phase 1 | All P2 docs | Binding engineering law |
+| `JOBORC-P1-*` standards | Phase 1 | All P2 docs | Binding engineering law |
 | Plane boundary map | P2-01…03 | Phase 3–4 | Control vs data ownership |
 | Communication ADR | P2-04 | Phase 3–4, 8 | Outbox + Redis decision |
 | Gateway ADR | P2-05 | Phase 8 DevOps | Edge stack selection |
@@ -350,13 +350,13 @@ Phase 2 **does not** define physical schema. Store **roles** authorized for Phas
 
 Public API law inherited and not redefined:
 
-- OpenAPI 3.1 source of truth (`JOBINN-P1-09`)
+- OpenAPI 3.1 source of truth (`JOBORC-P1-09`)
 - Versioned `/v1` REST
 - Cursor pagination
 - `Idempotency-Key` on creating mutations (esp. enqueue)
-- Problem+JSON + `JOBINN-*` codes
-- Fail-closed validation (`JOBINN-P1-08`)
-- OTel / W3C `traceparent` (`JOBINN-P1-07`)
+- Problem+JSON + `JOBORC-*` codes
+- Fail-closed validation (`JOBORC-P1-08`)
+- OTel / W3C `traceparent` (`JOBORC-P1-07`)
 
 Phase 2 adds **routing ownership**: which plane serves which `/v1` resource families (detailed in P2-02, P2-03, P2-05).
 
@@ -370,7 +370,7 @@ Phase 2 adds **routing ownership**: which plane serves which `/v1` resource fami
 | Integration events | Cross-context | Transactional outbox → relay |
 | Hot-path dispatch signals | Data plane | Redis streams/lists behind ports (see P2-04) |
 
-Naming follows Phase 1: `jobinn.<context>.<entity>.<event>.v1`.
+Naming follows Phase 1: `joborc.<context>.<entity>.<event>.v1`.
 
 ---
 
@@ -381,7 +381,7 @@ Naming follows Phase 1: `jobinn.<context>.<entity>.<event>.v1`.
 | Tenant isolation (PC-07) | Plane-wide invariant; no cross-tenant shortcuts |
 | API key auth | Bearer at gateway + control plane verification |
 | Least privilege | Project-scoped keys; RBAC skeleton in control plane |
-| Secrets | Never hardcoded; config + DI (`JOBINN-P1-01`) |
+| Secrets | Never hardcoded; config + DI (`JOBORC-P1-01`) |
 | Edge | TLS termination, WAF notes (P2-05) |
 
 ---
@@ -452,7 +452,7 @@ Naming follows Phase 1: `jobinn.<context>.<entity>.<event>.v1`.
 | Selective CQRS | P1-04 | Dashboard vs write models |
 | Transactional outbox | P1-04 | Cross-context facts |
 | ESLint boundaries | P1-05 | Enforce plane/package deps |
-| `JOBINN-*` errors | P1-06 | Gateway + API envelopes |
+| `JOBORC-*` errors | P1-06 | Gateway + API envelopes |
 | OpenAPI SoT, `/v1`, cursor, Idempotency-Key | P1-09 | Gateway alignment |
 | OTel | P1-07 | Trace across planes |
 | Fail-closed validation | P1-08 | Edge + service boundaries |
@@ -562,7 +562,7 @@ Wave A is sufficient to model Phase 3 stores without these.
 
 ## 27. Quality Bar Mapping
 
-| Comparable | What Jobinn Wave A borrows |
+| Comparable | What JobOrc Wave A borrows |
 |------------|----------------------------|
 | Stripe | API versioning discipline, idempotency, webhook/outbox honesty |
 | Vercel | Project mental model, DX-first enqueue path |
@@ -572,4 +572,4 @@ Wave A is sufficient to model Phase 3 stores without these.
 
 Phase 2 Wave A is complete enough to **block vague TBDs** from entering Phase 3 schemas.
 
-**End of JOBINN-P2-00**
+**End of JOBORC-P2-00**

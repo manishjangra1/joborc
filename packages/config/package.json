@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/config",
+  "name": "@joborc/config",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/config ok\"",
+    "lint": "echo \"lint @joborc/config ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"test @jobinn/config ok\""
+    "test": "echo \"test @joborc/config ok\""
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

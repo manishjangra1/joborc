@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Fail Job DTOs
+ * @joborc/application-workers — Fail Job DTOs
  * Strictly per /docs/04-backend/worker-runtime/api.md §11
  */
 

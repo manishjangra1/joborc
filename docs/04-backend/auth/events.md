@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-AUTH-EVENTS` |
+| **Document ID** | `JOBORC-P4-AUTH-EVENTS` |
 | **Phase** | 4 — Backend Services |
 | **Parent** | [`README.md`](./README.md) |
-| **Depends on** | `JOBINN-P2-04` communication, `JOBINN-P3-03` outbox, `JOBINN-P3-08` audit |
+| **Depends on** | `JOBORC-P2-04` communication, `JOBORC-P3-03` outbox, `JOBORC-P3-08` audit |
 | **Last updated** | 2026-09-09 |
 
 ---
@@ -105,7 +105,7 @@ sequenceDiagram
   UC->>PG: INSERT user + session + outbox user.registered
   UC->>PG: COMMIT
   Rel->>PG: SELECT unpublished
-  Rel->>Bill: jobinn.identity.user.registered.v1
+  Rel->>Bill: joborc.identity.user.registered.v1
   Bill->>Bill: ensure customer idempotent
   Rel->>PG: mark published
 ```
@@ -145,7 +145,7 @@ N/A for public HTTP. Internal relay may expose admin replay — out of Auth MVP.
 
 ## 13. Events (catalog)
 
-### 13.1 `jobinn.identity.user.registered.v1`
+### 13.1 `joborc.identity.user.registered.v1`
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -162,17 +162,17 @@ N/A for public HTTP. Internal relay may expose admin replay — out of Auth MVP.
 | Full email on all consumers | Reject for general bus |
 | `user_id` only + Audit private | **Select** for integration bus; Audit TX may store email under retention policy |
 
-### 13.2 `jobinn.identity.session.created.v1`
+### 13.2 `joborc.identity.session.created.v1`
 
 `session_id`, `user_id`, `expires_at`, `ip_inet` (optional), `user_agent` (optional truncated). No token.
 
-### 13.3 `jobinn.identity.session.revoked.v1`
+### 13.3 `joborc.identity.session.revoked.v1`
 
 `session_id`, `user_id`, `reason` (`logout` \| `user_revoke` \| `password_change` \| `admin` \| `expiry_job`).
 
 Consumers: Redis principal cache delete by `session_id` mapping.
 
-### 13.4 `jobinn.identity.user.password_changed.v1`
+### 13.4 `joborc.identity.user.password_changed.v1`
 
 `user_id`, `changed_at`. May trigger revoke-all policy in same command TX before event.
 
@@ -241,7 +241,7 @@ Risk signals (`login.anomalous`); step-up completed events; SSO assertion events
 
 ---
 
-**End of JOBINN-P4-AUTH-EVENTS**
+**End of JOBORC-P4-AUTH-EVENTS**
 
 
 ---
@@ -342,7 +342,7 @@ Breaking payload changes require `.v2` and dual-publish window. Additive fields 
 {
   "aggregate_type": "session",
   "aggregate_id": "…",
-  "event_type": "jobinn.identity.session.revoked.v1",
+  "event_type": "joborc.identity.session.revoked.v1",
   "payload": { "session_id": "…", "user_id": "…", "reason": "logout", "revoked_at": "…" },
   "organization_id": null,
   "project_id": null

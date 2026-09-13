@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-10` |
+| **Document ID** | `JOBORC-P10-10` |
 | **Phase** | 10 — Testing |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Engineer / Reliability Test Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01, NFR-04), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-PERF-1), [`JOBINN-P2-06`](../02-architecture/06-queue-layer.md), [`JOBINN-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P9-05`](../08-devops/05-monitoring.md), [`07-load-testing.md`](./07-load-testing.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) (NFR-01, NFR-04), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) (G-PERF-1), [`JOBORC-P2-06`](../02-architecture/06-queue-layer.md), [`JOBORC-P2-08`](../02-architecture/08-worker-runtime.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P9-05`](../08-devops/05-monitoring.md), [`07-load-testing.md`](./07-load-testing.md) |
 | **Blocks** | Phase 12 microbench packages; regression bench CI jobs |
 | **Related** | [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md), [`12-flake-policy-quality-gates.md`](./12-flake-policy-quality-gates.md) |
 | **Rule** | **Documentation only.** Benchmark contracts and budgets — no shipped bench binaries in this phase. |
@@ -23,7 +23,7 @@ This document freezes:
 1. **Latency budgets** for p99 enqueue ACK (G-PERF-1 / NFR-01) and claim/lease hot path (P2-06 / NFR-04).
 2. **Regression benches** that run in CI with statistical discipline (not single-shot noise).
 3. Separation between **microbenches** (domain/adapters in isolation) and **system benches** (staging profiles).
-4. How benchmark failures relate to merge gates without turning CI into a flake factory ([`JOBINN-P1-11`](../01-engineering/11-testing-standards.md)).
+4. How benchmark failures relate to merge gates without turning CI into a flake factory ([`JOBORC-P1-11`](../01-engineering/11-testing-standards.md)).
 
 Benchmarks defend the north-star DX — `await jobs.enqueue(...)` must stay fast after durable persist — without pretending Redis lease p99 equals end-to-end product latency.
 
@@ -38,7 +38,7 @@ Benchmarks defend the north-star DX — `await jobs.enqueue(...)` must stay fast
 | PB-G3 | Detect claim/lease regressions on Redis hot path | Adapter benches + staging |
 | PB-G4 | Statistical method frozen | Median of N runs; ignore warmup |
 | PB-G5 | Budgets align with P0 SLOs and P9 dashboards | Same 500 ms / 200 ms lines |
-| PB-G6 | Typed errors under overload still measured | `JOBINN-UNAVAILABLE-*` not counted as “fast success” |
+| PB-G6 | Typed errors under overload still measured | `JOBORC-UNAVAILABLE-*` not counted as “fast success” |
 | PB-G7 | Extensible to workflows later | Harness hooks only |
 
 ### 2.1 Non-goals
@@ -92,7 +92,7 @@ Benchmarks defend the north-star DX — `await jobs.enqueue(...)` must stay fast
 | PB-R04 | Benches that measure enqueue MUST include durable Postgres commit path | P0 | G-REL-2 |
 | PB-R05 | Regression compare uses stored baseline per `main` digest on reference runners | P0 | CI |
 | PB-R06 | Failures emit structured report with before/after histograms | P0 | DX |
-| PB-R07 | Overload benches classify `JOBINN-RATE_LIMIT-*` / `JOBINN-UNAVAILABLE-*` separately | P0 | P1-06 |
+| PB-R07 | Overload benches classify `JOBORC-RATE_LIMIT-*` / `JOBORC-UNAVAILABLE-*` separately | P0 | P1-06 |
 | PB-R08 | Microbenches never alone gate GA release | P0 | P1-11 §15 |
 | PB-R09 | Staging system bench shares SLI names with P9-05 panels | P1 | P9-05 |
 | PB-R10 | Clock/RNG deterministic in microbenches | P0 | P1-11 |
@@ -296,7 +296,7 @@ interface BenchResult {
   p50Ms: number;
   p95Ms: number;
   p99Ms: number;
-  errorCounts: Record<string, number>; // JOBINN-* 
+  errorCounts: Record<string, number>; // JOBORC-* 
 }
 
 interface BenchComparePolicy {
@@ -425,7 +425,7 @@ Report p50/p95/p99; do not gate on mean alone. For microbenches, prefer library 
 - [x] Dual-track micro vs system selected
 - [x] Regression deltas (+10% warn / +20% fail) defined
 - [x] Reference runners required
-- [x] `JOBINN-*` overload codes separated from success latency
+- [x] `JOBORC-*` overload codes separated from success latency
 - [x] Mermaid + sequences present
 - [x] Interfaces for BenchResult / budgets specified
 - [x] Cross-links to P1-11, P0, P2-06/08, P9-05, P10-07
@@ -468,7 +468,7 @@ This example teaches reviewers that budget breaches are **investigation triggers
 
 ### 23.1 `micro/idempotency_fingerprint`
 
-Measures hashing/canonicalization cost for idempotency keys + body fingerprints. Informational only — must not gate releases. Ensures pathological payloads (large JSON) are bounded or rejected before hash blowups (`JOBINN-JOB-PAYLOAD_TOO_LARGE`).
+Measures hashing/canonicalization cost for idempotency keys + body fingerprints. Informational only — must not gate releases. Ensures pathological payloads (large JSON) are bounded or rejected before hash blowups (`JOBORC-JOB-PAYLOAD_TOO_LARGE`).
 
 ### 23.2 `adapter/pg_enqueue_tx`
 
@@ -553,7 +553,7 @@ Local microbenches remain useful for algorithmic changes; always re-confirm on r
 |---------|---------|
 | 1 KiB JSON | Default SLO bench |
 | 32 KiB inline threshold | Near product inline limit (P2-12) |
-| > max | Expect `JOBINN-JOB-PAYLOAD_TOO_LARGE` — not latency success |
+| > max | Expect `JOBORC-JOB-PAYLOAD_TOO_LARGE` — not latency success |
 
 Do not mix payload sizes in one baseline without renaming the bench.
 
@@ -607,7 +607,7 @@ NFR-04 p50 ≤ 1s is a **product freshness** budget, not a promise that Lua alon
 
 ## 34. Tie-in to HPA and scaling docs
 
-Benchmark and load results feed [`JOBINN-P9-06`](../08-devops/06-scaling.md). If lease p99 healthy but claim lag high, scale workers — not API. If ACK p99 unhealthy with high PG commit, scale RDS/pool — not worker replicas. Performance docs exist so teams stop scaling the wrong dimension.
+Benchmark and load results feed [`JOBORC-P9-06`](../08-devops/06-scaling.md). If lease p99 healthy but claim lag high, scale workers — not API. If ACK p99 unhealthy with high PG commit, scale RDS/pool — not worker replicas. Performance docs exist so teams stop scaling the wrong dimension.
 
 
 ---
@@ -647,7 +647,7 @@ PR reviewers should reject benches that advertise SLO compliance while using for
 - [x] `runner_label` documented
 - [x] Warmup discarded
 - [x] Persist-before-ACK honored for enqueue_ack
-- [x] `JOBINN-*` errors not counted as fast successes
+- [x] `JOBORC-*` errors not counted as fast successes
 - [x] Baseline comparison attached or explained if first run
 - [x] No forbidden optimizations (§36)
 
@@ -664,4 +664,4 @@ Performance benchmarking exists so regressions in `await jobs.enqueue(...)` ACK 
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Initial Phase 10 performance-benchmarking draft |
 
-**End of JOBINN-P10-10**
+**End of JOBORC-P10-10**

@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-jobs",
+  "name": "@joborc/application-jobs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,18 +10,18 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/application-jobs ok\"",
+    "lint": "echo \"lint @joborc/application-jobs ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-jobs": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*",
-    "@jobinn/domain-storage": "workspace:*",
-    "@jobinn/application-storage": "workspace:*"
+    "@joborc/domain-jobs": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*",
+    "@joborc/domain-storage": "workspace:*",
+    "@joborc/application-storage": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

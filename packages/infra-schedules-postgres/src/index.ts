@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-schedules-postgres — Postgres & In-Memory Adapters Entry Point
+ * @joborc/infra-schedules-postgres — Postgres & In-Memory Adapters Entry Point
  */
 
 export * from './repositories/in-memory-schedule.repository.js';

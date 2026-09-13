@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Schedule Run Repository Port
+ * @joborc/application-schedules — Schedule Run Repository Port
  * Strictly per /docs/04-backend/scheduler/README.md §11 and /docs/03-database/05-schedules-workflows-schema.md §10.3
  */
 
-import { ScheduleRunStatus } from '@jobinn/domain-schedules';
+import { ScheduleRunStatus } from '@joborc/domain-schedules';
 import { TenantRef, CursorPage } from './schedule-repository.port.js';
 import { UnitOfWork } from './unit-of-work.port.js';
 

@@ -23,12 +23,12 @@ describe('Authoritative Webhook Event Registry', () => {
   });
 
   it('validates exact event IDs and wildcard filters correctly', () => {
-    assert.equal(isValidWebhookEventFilter('jobinn.jobs.job.failed.v1'), true);
-    assert.equal(isValidWebhookEventFilter('jobinn.billing.invoice.finalized.v1'), true);
-    assert.equal(isValidWebhookEventFilter('jobinn.schedules.schedule.fired.v1'), true);
+    assert.equal(isValidWebhookEventFilter('joborc.jobs.job.failed.v1'), true);
+    assert.equal(isValidWebhookEventFilter('joborc.billing.invoice.finalized.v1'), true);
+    assert.equal(isValidWebhookEventFilter('joborc.schedules.schedule.fired.v1'), true);
     assert.equal(isValidWebhookEventFilter('*'), true);
-    assert.equal(isValidWebhookEventFilter('jobinn.jobs.*'), true);
-    assert.equal(isValidWebhookEventFilter('jobinn.billing.*'), true);
+    assert.equal(isValidWebhookEventFilter('joborc.jobs.*'), true);
+    assert.equal(isValidWebhookEventFilter('joborc.billing.*'), true);
 
     // Invalid / misspelled events
     assert.equal(isValidWebhookEventFilter('job.faild'), false);
@@ -37,13 +37,13 @@ describe('Authoritative Webhook Event Registry', () => {
   });
 
   it('retrieves event definitions and formats short names', () => {
-    const jobFailed = getWebhookEventById('jobinn.jobs.job.failed.v1');
+    const jobFailed = getWebhookEventById('joborc.jobs.job.failed.v1');
     assert.ok(jobFailed);
     assert.equal(jobFailed?.name, 'Job Failed');
     assert.equal(jobFailed?.category, 'Jobs');
 
-    assert.equal(formatWebhookEventShort('jobinn.jobs.job.failed.v1'), 'job.failed');
-    assert.equal(formatWebhookEventShort('jobinn.billing.invoice.finalized.v1'), 'invoice.finalized');
+    assert.equal(formatWebhookEventShort('joborc.jobs.job.failed.v1'), 'job.failed');
+    assert.equal(formatWebhookEventShort('joborc.billing.invoice.finalized.v1'), 'invoice.finalized');
   });
 
   it('groups all events cleanly by category', () => {

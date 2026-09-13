@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-notifications — Notification Preference DTOs
+ * @joborc/contracts-notifications — Notification Preference DTOs
  */
 
 export interface NotificationPreferenceDto {

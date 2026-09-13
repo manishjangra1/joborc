@@ -133,30 +133,30 @@ export function MetricsTrendChart({
           <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
             <defs>
               <linearGradient id="brandSeriesFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--joborc-color-brand)" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="var(--joborc-color-brand)" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="dangerSeriesFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--joborc-color-danger)" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="var(--joborc-color-danger)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
 
             <CartesianGrid
-              stroke="var(--jobinn-color-border)"
+              stroke="var(--joborc-color-border)"
               strokeDasharray="2 4"
               vertical={false}
             />
 
             <XAxis
               dataKey="t"
-              tick={{ fill: 'var(--jobinn-color-fg-muted)', fontSize: 11, fontFamily: 'var(--font-jetbrains-mono)' }}
-              axisLine={{ stroke: 'var(--jobinn-color-border)' }}
+              tick={{ fill: 'var(--joborc-color-fg-muted)', fontSize: 11, fontFamily: 'var(--font-jetbrains-mono)' }}
+              axisLine={{ stroke: 'var(--joborc-color-border)' }}
               tickLine={false}
             />
 
             <YAxis
-              tick={{ fill: 'var(--jobinn-color-fg-muted)', fontSize: 11, fontFamily: 'var(--font-jetbrains-mono)' }}
+              tick={{ fill: 'var(--joborc-color-fg-muted)', fontSize: 11, fontFamily: 'var(--font-jetbrains-mono)' }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : String(val))}
@@ -205,10 +205,10 @@ export function MetricsTrendChart({
                 type="monotone"
                 dataKey="executions"
                 name="Executions"
-                stroke="var(--jobinn-color-brand)"
+                stroke="var(--joborc-color-brand)"
                 fill="url(#brandSeriesFill)"
                 strokeWidth={1.75}
-                activeDot={{ r: 4, stroke: 'var(--jobinn-color-brand)', strokeWidth: 2, fill: 'var(--jobinn-color-surface)' }}
+                activeDot={{ r: 4, stroke: 'var(--joborc-color-brand)', strokeWidth: 2, fill: 'var(--joborc-color-surface)' }}
               />
             )}
 
@@ -218,7 +218,7 @@ export function MetricsTrendChart({
                 type="monotone"
                 dataKey="failures"
                 name="Failures"
-                stroke="var(--jobinn-color-danger)"
+                stroke="var(--joborc-color-danger)"
                 fill="url(#dangerSeriesFill)"
                 strokeWidth={1.5}
                 strokeDasharray="3 3"

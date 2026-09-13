@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Idempotency Repository Port
+ * @joborc/application-jobs — Idempotency Repository Port
  * Strictly per /docs/04-backend/queue-service/repositories.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 
@@ -17,7 +17,7 @@ export interface NewIdempotencyRecord {
   expiresAt: Date;
 }
 
-export interface IdempotencyRecord extends NewIdempotencyRecord {}
+export interface IdempotencyRecord extends NewIdempotencyRecord { }
 
 export type IdempotencyResult =
   | { type: 'inserted'; record: IdempotencyRecord }

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — Domain Errors
+ * @joborc/domain-notifications — Domain Errors
  */
 
 export class NotificationsDomainError extends Error {
@@ -18,7 +18,7 @@ export class WebhookUrlInvalidError extends NotificationsDomainError {
   constructor(reason: string) {
     super(
       `Webhook URL is invalid or violates security policies: ${reason}`,
-      'JOBINN-WEBHOOK-URL-INVALID',
+      'JOBORC-WEBHOOK-URL-INVALID',
       400,
       false
     );
@@ -27,13 +27,13 @@ export class WebhookUrlInvalidError extends NotificationsDomainError {
 
 export class WebhookEndpointNotFoundError extends NotificationsDomainError {
   constructor(id: string) {
-    super(`Webhook endpoint '${id}' not found.`, 'JOBINN-NOT-FOUND', 404, false);
+    super(`Webhook endpoint '${id}' not found.`, 'JOBORC-NOT-FOUND', 404, false);
   }
 }
 
 export class DeliveryNotFoundError extends NotificationsDomainError {
   constructor(id: string) {
-    super(`Webhook delivery '${id}' not found.`, 'JOBINN-NOT-FOUND', 404, false);
+    super(`Webhook delivery '${id}' not found.`, 'JOBORC-NOT-FOUND', 404, false);
   }
 }
 
@@ -41,7 +41,7 @@ export class InvalidWebhookEventFilterError extends NotificationsDomainError {
   constructor(invalidFilters: string[]) {
     super(
       `Invalid webhook event filter(s): ${invalidFilters.join(', ')}. Events must exist in the authoritative registry or use valid wildcard syntax.`,
-      'JOBINN-WEBHOOK-EVENT-INVALID',
+      'JOBORC-WEBHOOK-EVENT-INVALID',
       400,
       false
     );

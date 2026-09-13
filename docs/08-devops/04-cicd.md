@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-04` |
+| **Document ID** | `JOBORC-P9-04` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Platform Eng / DevOps Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P9-00`](./00-index.md), [`JOBINN-P9-01`](./01-environments.md), [`JOBINN-P9-02`](./02-docker.md), [`JOBINN-P9-03`](./03-kubernetes.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P1-13`](../01-engineering/13-branch-strategy.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) |
+| **Depends on** | [`JOBORC-P9-00`](./00-index.md), [`JOBORC-P9-01`](./01-environments.md), [`JOBORC-P9-02`](./02-docker.md), [`JOBORC-P9-03`](./03-kubernetes.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P1-13`](../01-engineering/13-branch-strategy.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) |
 | **Blocks** | Phase 12 GitHub Actions scaffolding; progressive delivery wiring in [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md) |
 | **Related** | [`08-secrets-certificates.md`](./08-secrets-certificates.md), [`05-monitoring.md`](./05-monitoring.md) |
 | **Rule** | **Documentation only.** Workflow YAML snippets are **NORMATIVE SPEC** — not real `.github/workflows` trees. **No secrets.** |
@@ -16,14 +16,14 @@
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **continuous integration and continuous delivery** contract: how changes on the single trunk (`main`) become immutable OCI digests and how those digests promote through **preview → staging → prod** on Amazon EKS without inventing alternate SoR paths or long-lived environment branches.
+This document freezes JobOrc’s **continuous integration and continuous delivery** contract: how changes on the single trunk (`main`) become immutable OCI digests and how those digests promote through **preview → staging → prod** on Amazon EKS without inventing alternate SoR paths or long-lived environment branches.
 
 It operationalizes:
 
 | Source | Binding decision |
 |--------|------------------|
-| [`JOBINN-P1-13`](../01-engineering/13-branch-strategy.md) | **Trunk-based development**; no `staging`/`prod` git branches; feature flags over long-lived feature branches |
-| [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) | Compose local; EKS staging/prod; migrate-before-roll; Secrets Manager + **IRSA** |
+| [`JOBORC-P1-13`](../01-engineering/13-branch-strategy.md) | **Trunk-based development**; no `staging`/`prod` git branches; feature flags over long-lived feature branches |
+| [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) | Compose local; EKS staging/prod; migrate-before-roll; Secrets Manager + **IRSA** |
 | [`01-environments.md`](./01-environments.md) | Promotion gates; digest-only prod apply |
 | [`02-docker.md`](./02-docker.md) | Multi-stage images, SBOM, scan, non-root |
 | [`03-kubernetes.md`](./03-kubernetes.md) | Kustomize overlays; five Deployments + migrate Job |
@@ -97,7 +97,7 @@ Without this contract, Phase 12 invents GitFlow release trains, deploys `latest`
 | CI-R03 | Build five OCI images (or matrix) with multi-stage Dockerfiles | P0 | P9-02, P2-14 |
 | CI-R04 | SBOM generated and stored with image | P0 | P1-10 supply chain |
 | CI-R05 | Vulnerability scan gate with documented exception process | P0 | P1-10 |
-| CI-R06 | Preview: create `jobinn-pr-<n>`, migrate, deploy, comment URL | P0 | P2-14, P9-01 |
+| CI-R06 | Preview: create `joborc-pr-<n>`, migrate, deploy, comment URL | P0 | P2-14, P9-01 |
 | CI-R07 | Staging auto-apply on `main` green (or scheduled) | P0 | P9-01 |
 | CI-R08 | Prod apply only previously staged digests; human or dual-control gate | P0 | P9-01 ENV-R04 |
 | CI-R09 | Order: migrate Job → api → worker → scheduler/outbox → dashboard | P0 | P2-14, P9-07 |
@@ -189,7 +189,7 @@ flowchart TB
 
 | Field | Rule |
 |-------|------|
-| Image name | `jobinn/<deployable>` |
+| Image name | `joborc/<deployable>` |
 | Mutable tag (debug only) | `gitsha-<12>` |
 | Prod reference | `@sha256:<digest>` only |
 | Provenance | SLSA-ish attestation or build metadata blob in registry |
@@ -258,9 +258,9 @@ ops/
 open PR
   → lint + unit (+ integration if labeled / path-filtered)
   → optional: build changed images
-  → optional: preview namespace jobinn-pr-N
+  → optional: preview namespace joborc-pr-N
        migrate → deploy five services (reduced replicas)
-       comment https://pr-N.preview.jobinn.example
+       comment https://pr-N.preview.joborc.example
   → review + squash merge (P1-15)
   → teardown preview on merge/close
 ```
@@ -444,7 +444,7 @@ jobs:
       - name: OIDC AWS
         uses: aws-actions/configure-aws-credentials@<pinned-sha>
         with:
-          role-to-assume: arn:aws:iam::***:role/jobinn-gha-staging-deploy
+          role-to-assume: arn:aws:iam::***:role/joborc-gha-staging-deploy
           aws-region: ${{ vars.AWS_REGION }}
       - name: Migrate then roll
         run: |
@@ -461,7 +461,7 @@ jobs:
 
 ## 13. API Design (health / ops)
 
-CI/CD does not expose a public Jobinn “pipeline API.” Ops surfaces:
+CI/CD does not expose a public JobOrc “pipeline API.” Ops surfaces:
 
 | Surface | Rule |
 |---------|------|
@@ -578,7 +578,7 @@ Flaky test policy: quarantine with owner + expiry; do not silently `continue-on-
 
 ## 22. Path filters & monorepo matrix
 
-Jobinn is expected to live as a monorepo (apps + infra + docs). Path filters prevent rebuilding all five images on every docs typo while still forcing full builds when shared packages change.
+JobOrc is expected to live as a monorepo (apps + infra + docs). Path filters prevent rebuilding all five images on every docs typo while still forcing full builds when shared packages change.
 
 | Path glob | Build set |
 |-----------|-----------|

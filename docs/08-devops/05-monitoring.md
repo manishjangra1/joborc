@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-05` |
+| **Document ID** | `JOBORC-P9-05` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | SRE / Platform |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P9-00`](./00-index.md), [`JOBINN-P9-03`](./03-kubernetes.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md) |
+| **Depends on** | [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P9-00`](./00-index.md), [`JOBORC-P9-03`](./03-kubernetes.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md) |
 | **Blocks** | On-call runbooks; HPA custom metrics in [`06-scaling.md`](./06-scaling.md); Phase 10 chaos signal validation |
 | **Related** | [`04-cicd.md`](./04-cicd.md), [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md), [`10-disaster-recovery.md`](./10-disaster-recovery.md) |
 | **Rule** | **Documentation only.** Dashboard/alert YAML snippets are **NORMATIVE SPEC**. No secrets. Deepens P2-13 — does not redefine the stack. |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document operationalizes [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) for day-2 SRE: **who owns which dashboards**, how **SLO error budgets** map to paging, how alerts require **runbook pointers** (MM-R08), and how the OTel → Prometheus / Grafana / Tempo / Loki path defends product guardrails without turning Grafana into a customer-facing product UI.
+This document operationalizes [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) for day-2 SRE: **who owns which dashboards**, how **SLO error budgets** map to paging, how alerts require **runbook pointers** (MM-R08), and how the OTel → Prometheus / Grafana / Tempo / Loki path defends product guardrails without turning Grafana into a customer-facing product UI.
 
 Phase 0 already defined *what* success looks like: **G-REL-1** enqueue availability, **G-PERF-1** enqueue ACK latency, **G-REL-2** zero acknowledged-job loss (ACK **RPO ≈ 0** in-region via sync commit). Phase 2 selected the telemetry stack. Phase 9-05 makes that stack **operable** for the five stateless deployables — `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard` — on EKS (P2-14).
 
@@ -224,10 +224,10 @@ ops/runbooks/
 
 ```text
 SDK → api handler
-  → start span jobinn.enqueue
+  → start span joborc.enqueue
   → BEGIN; persist job; COMMIT   # ACK RPO≈0 boundary
-  → record histogram jobinn_enqueue_duration_seconds
-  → counter jobinn_enqueue_total{result=...}
+  → record histogram joborc_enqueue_duration_seconds
+  → counter joborc_enqueue_total{result=...}
   → return ACK job_id
   → OTLP batch export (async; must not delay ACK beyond budget)
 ```
@@ -238,7 +238,7 @@ SDK → api handler
 PromQL / Grafana condition true
   → alert instance with labels {severity, service, runbook, owner}
   → group/inhibit
-  → notify Slack #jobinn-oncall + Pager if Sev-1/2
+  → notify Slack #joborc-oncall + Pager if Sev-1/2
   → human opens runbook
   → optionally open Tempo from exemplar
 ```
@@ -345,7 +345,7 @@ App pods remain without PVC SoR; monitors must not invent “disk full on worker
 | Cardinality lint | CI check on metric registration helpers |
 | Deploy annotation API | CI posts `deploy_id` + git SHA |
 
-Semantic conventions remain those in P2-13 §11 (`service.name`, `deployment.environment`, `jobinn.operation`, …).
+Semantic conventions remain those in P2-13 §11 (`service.name`, `deployment.environment`, `joborc.operation`, …).
 
 ---
 
@@ -421,13 +421,13 @@ Semantic conventions remain those in P2-13 §11 (`service.name`, `deployment.env
 ```yaml
 # NORMATIVE SPEC — alerts/slo-burn.yaml (illustrative)
 groups:
-  - name: jobinn-slo
+  - name: joborc-slo
     rules:
       - alert: EnqueueAvailabilityBurnFast
         expr: |
           # multi-window burn placeholder — implement per Pyrra/Google SRE
-          jobinn:enqueue_availability:burn_rate_5m > 14
-          and jobinn:enqueue_availability:burn_rate_1h > 7
+          joborc:enqueue_availability:burn_rate_5m > 14
+          and joborc:enqueue_availability:burn_rate_1h > 7
         labels:
           severity: page
           sev: "2"
@@ -503,7 +503,7 @@ groups:
 | Primary/secondary | Weekly rotation; shadow for new SREs |
 | Hand-off | Unresolved alerts listed; burn state noted |
 | Customer status | Sev-1 may trigger status page — template only |
-| Incident channel | `#inc-jobinn-YYYYMMDD` |
+| Incident channel | `#inc-joborc-YYYYMMDD` |
 | Blameless review | Within 5 business days for Sev-1/2 |
 
 ---
@@ -565,7 +565,7 @@ Cost overruns must not be “fixed” by deleting durability or availability SLI
 
 ---
 
-## 27. Mapping P2-13 alert philosophy to Jobinn services
+## 27. Mapping P2-13 alert philosophy to JobOrc services
 
 | Service | Primary symptoms | Supporting causes |
 |---------|------------------|-------------------|
@@ -588,7 +588,7 @@ Acknowledged job loss is a **Sev-1** product+ops event:
 3. Determine whether ACK occurred (client received job_id) vs client timeout with unknown outcome.  
 4. If Postgres SoR intact → restore worker path; do **not** rebuild SoR from Redis.  
 5. If corruption suspected → PITR considerations per [`09-backup.md`](./09-backup.md) / [`10-disaster-recovery.md`](./10-disaster-recovery.md).  
-6. Increment `jobinn_durability_incident_total` (manual/ops).  
+6. Increment `joborc_durability_incident_total` (manual/ops).  
 7. Customer comms + blameless review.
 
 **Never** market a workaround that ACKs before sync commit.
@@ -610,11 +610,11 @@ Acknowledged job loss is a **Sev-1** product+ops event:
 
 Monitoring exports (via Prom) the signals [`06-scaling.md`](./06-scaling.md) consumes:
 
-- `jobinn_http_requests_total` / RPS derived  
+- `joborc_http_requests_total` / RPS derived  
 - CPU / memory from cAdvisor / Kubelet  
-- `jobinn_claim_lag_seconds`  
-- `jobinn_queue_depth` (context only)  
-- `jobinn_outbox_lag_seconds`  
+- `joborc_claim_lag_seconds`  
+- `joborc_queue_depth` (context only)  
+- `joborc_outbox_lag_seconds`  
 
 HPA must not invent a parallel metric namespace.
 

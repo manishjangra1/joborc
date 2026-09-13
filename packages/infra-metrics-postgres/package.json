@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-metrics-postgres",
+  "name": "@joborc/infra-metrics-postgres",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,17 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-metrics-postgres ok\"",
+    "lint": "echo \"lint @joborc/infra-metrics-postgres ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-metrics": "workspace:*",
-    "@jobinn/contracts-metrics": "workspace:*",
-    "@jobinn/application-metrics": "workspace:*"
+    "@joborc/domain-metrics": "workspace:*",
+    "@joborc/contracts-metrics": "workspace:*",
+    "@joborc/application-metrics": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

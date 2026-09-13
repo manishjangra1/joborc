@@ -1,10 +1,10 @@
-# JOBINN-P6-16 — Audit Logs
+# JOBORC-P6-16 — Audit Logs
 
 > **CUT — deferred.** No audit-logs API in MVP alignment. Remove from SideNav and §19 build order. Do not ship coming-soon theater. Doc retained for future when `/v1/organizations/{org_id}/audit-logs` ships.
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-16` |
+| **Document ID** | `JOBORC-P6-16` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |

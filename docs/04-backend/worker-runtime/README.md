@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-WR-00` |
+| **Document ID** | `JOBORC-P4-WR-00` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Backend / Data-plane |
@@ -18,10 +18,10 @@
 
 The **worker-runtime** specifies how execution fleets **register**, **claim** work, **heartbeat** (extend visibility), respect **concurrency**, invoke handlers, **complete/fail**, shut down gracefully, and optionally receive work via **HTTP delivery**.
 
-MVP hosting model (`JOBINN-P2-08` ADR-WR-001):
+MVP hosting model (`JOBORC-P2-08` ADR-WR-001):
 
-1. **Customer-hosted pull workers** — SDK/CLI poll Jobinn claim APIs.
-2. **Optional HTTP delivery** — Jobinn POSTs signed job payloads to customer URLs.
+1. **Customer-hosted pull workers** — SDK/CLI poll JobOrc claim APIs.
+2. **Optional HTTP delivery** — JobOrc POSTs signed job payloads to customer URLs.
 3. **Later** — managed runners / sandboxes (same protocol where possible).
 
 Retry **authority** remains in queue-service Jobs policy engine; workers report outcomes with lease fences. Controllers stay zero-BL; use-cases orchestrate `QueuePort` + job CAS transitions.
@@ -311,9 +311,9 @@ sequenceDiagram
 
 ## 10. Database
 
-Uses P3-04: `jobs.jobs`, `jobs.job_attempts`, `jobs.queues`, outbox. **No** MVP `job_leases` table — Redis SoT for VT (`JOBINN-P3-04` ADR-JQ-004). Optional denormalized `locked_by_worker_id`, `lock_fenced_at` on jobs for dashboard.
+Uses P3-04: `jobs.jobs`, `jobs.job_attempts`, `jobs.queues`, outbox. **No** MVP `job_leases` table — Redis SoT for VT (`JOBORC-P3-04` ADR-JQ-004). Optional denormalized `locked_by_worker_id`, `lock_fenced_at` on jobs for dashboard.
 
-Presence: Redis keys `jobinn:{projectId}:worker:{workerId}` TTL — non-SoR.
+Presence: Redis keys `joborc:{projectId}:worker:{workerId}` TTL — non-SoR.
 
 ---
 
@@ -379,7 +379,7 @@ See [`api.md`](./api.md):
 
 ## 13. Events
 
-See [`events.md`](./events.md): may emit `jobinn.workers.worker.heartbeat.v1` (metrics; optional outbox sparingly), `jobinn.workers.lease.expired.v1`, rely on job.* for lifecycle.
+See [`events.md`](./events.md): may emit `joborc.workers.worker.heartbeat.v1` (metrics; optional outbox sparingly), `joborc.workers.lease.expired.v1`, rely on job.* for lifecycle.
 
 **Decision:** Do **not** outbox every heartbeat (cardinality) — metrics/presence only; outbox lease.expired on reclaim.
 
@@ -481,9 +481,9 @@ See [`tests.md`](./tests.md): fence rejection, double complete, heartbeat extend
 
 | Condition | Code | HTTP |
 |-----------|------|------|
-| Invalid lease | `JOBINN-WORKER-LEASE_INVALID` | 409 |
-| Fence mismatch | `JOBINN-WORKER-LEASE_FENCE` | 409 |
-| Queue paused | `JOBINN-QUEUE-PAUSED` | 409/503 |
+| Invalid lease | `JOBORC-WORKER-LEASE_INVALID` | 409 |
+| Fence mismatch | `JOBORC-WORKER-LEASE_FENCE` | 409 |
+| Queue paused | `JOBORC-QUEUE-PAUSED` | 409/503 |
 | Concurrency exhausted wait timeout | empty claim 200 | 200 with `[]` |
 | Delivery SSRF blocked | internal | n/a |
 
@@ -507,11 +507,11 @@ See [`tests.md`](./tests.md): fence rejection, double complete, heartbeat extend
 
 | Metric | Notes |
 |--------|-------|
-| `jobinn_worker_claim_latency` | |
-| `jobinn_worker_inflight` | |
-| `jobinn_worker_heartbeat_failures` | |
-| `jobinn_worker_reclaims_total` | |
-| `jobinn_delivery_http_attempts` | status |
+| `joborc_worker_claim_latency` | |
+| `joborc_worker_inflight` | |
+| `joborc_worker_heartbeat_failures` | |
+| `joborc_worker_reclaims_total` | |
+| `joborc_delivery_http_attempts` | status |
 
 Logs: workerId, leaseFence, jobId — not payload.
 
@@ -540,7 +540,7 @@ Logs: workerId, leaseFence, jobId — not payload.
 }
 ```
 
-Serialized compact JSON or protobuf-lite → base64url → HMAC-SHA256 with platform secret (`JOBINN_LEASE_HMAC_KEY`). Workers treat as opaque string.
+Serialized compact JSON or protobuf-lite → base64url → HMAC-SHA256 with platform secret (`JOBORC_LEASE_HMAC_KEY`). Workers treat as opaque string.
 
 ### 25.2 Verification steps
 
@@ -551,7 +551,7 @@ Serialized compact JSON or protobuf-lite → base64url → HMAC-SHA256 with plat
 
 ### 25.3 Fence increment rules
 
-Fence increments on every successful new claim/reclaim generation. Heartbeat does **not** increment fence. Complete/fail with old fence after reclaim → `JOBINN-WORKER-LEASE_FENCE`.
+Fence increments on every successful new claim/reclaim generation. Heartbeat does **not** increment fence. Complete/fail with old fence after reclaim → `JOBORC-WORKER-LEASE_FENCE`.
 
 ---
 
@@ -576,9 +576,9 @@ Process-level SDK concurrency is client-side; platform still enforces queue conc
 ```http
 POST {customerUrl}
 Content-Type: application/json
-X-Jobinn-Signature: v1={hex}
-X-Jobinn-Timestamp: {unix}
-X-Jobinn-Delivery-Id: {UUIDv7}
+X-JobOrc-Signature: v1={hex}
+X-JobOrc-Timestamp: {unix}
+X-JobOrc-Delivery-Id: {UUIDv7}
 
 {
   "id": "jobId",
@@ -625,7 +625,7 @@ Platform should not treat reconnecting worker as hostile; presence TTL expires n
 |----------|----------------|------------|
 | HB fail + reclaim + complete late | Yes | Fence reject late complete |
 | Complete response lost + retry complete | Possible double handler if complete not applied | Complete idempotent on terminal success |
-| Delivery 200 lost before ack | Customer side effect once; Jobinn retries | Customer idempotency keys |
+| Delivery 200 lost before ack | Customer side effect once; JobOrc retries | Customer idempotency keys |
 
 ---
 
@@ -666,11 +666,11 @@ Recommended: `{hostname}:{pid}:{ulid}` generated by SDK. Max length 128. Stored 
 ### 32.2 Presence key schema
 
 ```text
-SET jobinn:{projectId}:worker:{workerId} = json(meta) EX heartbeat*3
+SET joborc:{projectId}:worker:{workerId} = json(meta) EX heartbeat*3
 meta: { queues, version, startedAt, lastClaimAt }
 ```
 
-List workers scans or maintains a SET index `jobinn:{projectId}:workers` with ZSET scores by last_seen — **Select ZSET** for cheap listing.
+List workers scans or maintains a SET index `joborc:{projectId}:workers` with ZSET scores by last_seen — **Select ZSET** for cheap listing.
 
 ---
 
@@ -749,7 +749,7 @@ Same job must not be delivered via both modes. Queue config `deliveryMode = pull
 3. Map handler results to complete/fail.
 4. Implement shutdown protocol.
 5. Propagate traceparent to handler context.
-6. Never invent local durable queue that diverges from Jobinn SoR.
+6. Never invent local durable queue that diverges from JobOrc SoR.
 
 ---
 
@@ -790,7 +790,7 @@ Same job must not be delivered via both modes. Queue config `deliveryMode = pull
 
 ### Appendix §1
 
-Operational honesty demands at-least-once delivery language: lease expiry can redeliver work; schedule ticks can retry; outbox relays can redeliver events. Exactly-once side effects are a customer handler responsibility aided by deterministic idempotency keys. Observability uses OpenTelemetry traces linking enqueue to claim to completion, with metrics for depth, lag, reclaim, and DLQ rates as specified in Phase 2 monitoring docs (`JOBINN-P2-13`). Local emphasis for this document: continuity item 2-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Operational honesty demands at-least-once delivery language: lease expiry can redeliver work; schedule ticks can retry; outbox relays can redeliver events. Exactly-once side effects are a customer handler responsibility aided by deterministic idempotency keys. Observability uses OpenTelemetry traces linking enqueue to claim to completion, with metrics for depth, lag, reclaim, and DLQ rates as specified in Phase 2 monitoring docs (`JOBORC-P2-13`). Local emphasis for this document: continuity item 2-1 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §2
 
@@ -798,11 +798,11 @@ MVP cut lines are product constraints, not accidental omissions: delayed jobs sh
 
 ### Appendix §3
 
-Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBINN-P2-12`). Local emphasis for this document: continuity item 2-3 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Security baselines include fail-closed validation, scoped API keys, SSRF protections for HTTP delivery, redaction of payloads in logs and events, and preference for HTTP 404 over 403 when cross-tenant resource ids are probed to reduce existence leaks. Performance baselines favor sync Postgres commit before enqueue ACK, Redis sub-100ms lease hot path, outbox lag alerting, and payload inline thresholds of 32 KiB / 256 KiB max (`JOBORC-P2-12`). Local emphasis for this document: continuity item 2-3 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §4
 
-Testing strategy follows the pyramid in `JOBINN-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 2-4 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Testing strategy follows the pyramid in `JOBORC-P1-11`: pure domain unit tests without Docker; application tests with fakes; integration tests with Postgres and Redis testcontainers; contract tests for OpenAPI and event JSON schemas; targeted chaos for reclaim and leader failover. CI should run relays synchronously inside tests to avoid background flake. Cross-tenant negative tests are mandatory for every new read/write path. Local emphasis for this document: continuity item 2-4 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §5
 
@@ -810,12 +810,12 @@ When alternatives were considered—Redis Streams as primary, Postgres-only leas
 
 ### Appendix §6
 
-Cross-service collaboration patterns are limited to: synchronous `/v1` for user intent; in-process ACL commands for same-deployable contexts (scheduler → jobs); outbox integration events for durable fan-out; Redis for non-SoR hot signals. Shared mutable tables across bounded contexts remain forbidden (`JOBINN-P1-04` AR-R04). Wave B control-plane services will issue credentials but must not bypass these data-plane invariants. Local emphasis for this document: continuity item 2-6 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Cross-service collaboration patterns are limited to: synchronous `/v1` for user intent; in-process ACL commands for same-deployable contexts (scheduler → jobs); outbox integration events for durable fan-out; Redis for non-SoR hot signals. Shared mutable tables across bounded contexts remain forbidden (`JOBORC-P1-04` AR-R04). Wave B control-plane services will issue credentials but must not bypass these data-plane invariants. Local emphasis for this document: continuity item 2-6 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §7
 
-This section reiterates binding citations so implementers do not invent topology: Postgres is the system of record for accepted work (`JOBINN-P2-06`, `JOBINN-P3-04`); Redis provides leases, ready indexes, and rate-limit counters only; the transactional outbox (`JOBINN-P1-04` AR-R05, `JOBINN-P2-04`) publishes integration events after the same commit that mutates aggregates; public HTTP remains versioned under `/v1` with OpenAPI as source of truth (`JOBINN-P1-09`); errors use Problem+JSON and `JOBINN-*` codes (`JOBINN-P1-06`); controllers perform transport mapping only and never encode retry, tenancy, or state-machine rules; dependency injection points inward so domain packages do not import infrastructure adapters (`JOBINN-P1-03`, `JOBINN-P1-05`). Local emphasis for this document: continuity item 2-7 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+This section reiterates binding citations so implementers do not invent topology: Postgres is the system of record for accepted work (`JOBORC-P2-06`, `JOBORC-P3-04`); Redis provides leases, ready indexes, and rate-limit counters only; the transactional outbox (`JOBORC-P1-04` AR-R05, `JOBORC-P2-04`) publishes integration events after the same commit that mutates aggregates; public HTTP remains versioned under `/v1` with OpenAPI as source of truth (`JOBORC-P1-09`); errors use Problem+JSON and `JOBORC-*` codes (`JOBORC-P1-06`); controllers perform transport mapping only and never encode retry, tenancy, or state-machine rules; dependency injection points inward so domain packages do not import infrastructure adapters (`JOBORC-P1-03`, `JOBORC-P1-05`). Local emphasis for this document: continuity item 2-7 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
 
 ### Appendix §8
 
-Tenant isolation (Phase 0 PC-07) requires every repository method to accept and apply `organization_id` and `project_id` predicates. Resource identifiers are UUIDv7 (`JOBINN-P3-01`). Idempotent create/enqueue flows honor the `Idempotency-Key` header with fingerprint comparison, returning conflict when the same key is reused with a different body (`JOBINN-CONFLICT-IDEMPOTENCY`). The product north-star remains `await jobs.enqueue(...)` (PC-01); scheduler and workflow designs must enqueue through Jobs application ports rather than writing queue broker rows directly. Local emphasis for this document: continuity item 2-8 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.
+Tenant isolation (Phase 0 PC-07) requires every repository method to accept and apply `organization_id` and `project_id` predicates. Resource identifiers are UUIDv7 (`JOBORC-P3-01`). Idempotent create/enqueue flows honor the `Idempotency-Key` header with fingerprint comparison, returning conflict when the same key is reused with a different body (`JOBORC-CONFLICT-IDEMPOTENCY`). The product north-star remains `await jobs.enqueue(...)` (PC-01); scheduler and workflow designs must enqueue through Jobs application ports rather than writing queue broker rows directly. Local emphasis for this document: continuity item 2-8 ensures reading order and review checklists remain actionable for Staff Backend reviewers authorizing Phase 5/7 consumption.

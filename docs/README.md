@@ -1,6 +1,6 @@
-# Jobinn — Engineering Documentation
+# JobOrc — Engineering Documentation
 
-**Product:** Jobinn — the easiest background job platform for developers  
+**Product:** JobOrc — the easiest background job platform for developers  
 **North-star DX:** `await jobs.enqueue(...)` — everything else is automatic  
 **Status:** Documentation-first. Implementation is forbidden until documentation for the relevant phase is complete and reviewed.
 
@@ -153,4 +153,4 @@ Every substantive document must include:
 
 ## Product Vision One-Liner
 
-> Jobinn makes durable background work as easy as a function call: developers enqueue; the platform schedules, retries, observes, and scales.
+> JobOrc makes durable background work as easy as a function call: developers enqueue; the platform schedules, retries, observes, and scales.

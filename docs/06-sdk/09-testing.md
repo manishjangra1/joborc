@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-09` |
+| **Document ID** | `JOBORC-P7-09` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), OpenAPI contracts |
+| **Depends on** | [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), OpenAPI contracts |
 | **Blocks** | Phase 12 SDK test scaffolds; CI jobs for packages |
 | **Rule** | **Documentation only.** **No live production API in CI.** |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document freezes how Jobinn SDKs are tested: **contract tests** against OpenAPI, **WireMock / MSW** (and language equivalents), **recording/replay** of HTTP fixtures, unit tests for pure helpers, and hard rules that **CI never calls live production**.
+This document freezes how JobOrc SDKs are tested: **contract tests** against OpenAPI, **WireMock / MSW** (and language equivalents), **recording/replay** of HTTP fixtures, unit tests for pure helpers, and hard rules that **CI never calls live production**.
 
-Thin clients fail when they drift from OpenAPI or mishandle Problem+JSON. Testing must catch that without coupling to Jobinn prod tenants.
+Thin clients fail when they drift from OpenAPI or mishandle Problem+JSON. Testing must catch that without coupling to JobOrc prod tenants.
 
 ---
 
@@ -43,7 +43,7 @@ Unit, contract, integration-with-mock, worker manager tests, CI rules, fixture g
 
 ### 3.2 Out of scope
 
-Load testing Jobinn cloud; chaos on prod; full Phase 10 platform test strategy (cite only).
+Load testing JobOrc cloud; chaos on prod; full Phase 10 platform test strategy (cite only).
 
 ---
 
@@ -74,7 +74,7 @@ flowchart TB
   end
 
   subgraph Forbidden["Forbidden in CI"]
-    Prod[api.jobinn.dev prod]
+    Prod[api.joborc.dev prod]
     Customer[Customer tenants]
   end
 
@@ -198,7 +198,7 @@ sequenceDiagram
 
 ## 10. Database
 
-**N/A.** Mocks must not require Postgres. If a “local mock Jobinn” exists later (CLI), it is still not prod.
+**N/A.** Mocks must not require Postgres. If a “local mock JobOrc” exists later (CLI), it is still not prod.
 
 ---
 
@@ -207,7 +207,7 @@ sequenceDiagram
 ```ts
 // DOCUMENTATION ONLY — test helper ports
 
-interface MockJobinnServer {
+interface MockJobOrcServer {
   onEnqueue(handler: (req) => ResponseFixture): void;
   onClaim(handler: (req) => ResponseFixture): void;
 }
@@ -265,7 +265,7 @@ Use OpenAPI from `packages/contracts-*` version pinned in SDK.
 | Store | Fixtures committed; raw HAR gitignored if contains secrets |
 | CI | `RECORD=1` must be disabled; fail if prod host detected |
 
-**Host allowlist for recording scripts:** localhost, explicit staging host env `JOBINN_RECORD_BASE_URL`. Refuse `api.jobinn.dev` production unless `--i-know-what-im-doing` **and** still scrub — prefer hard-ban prod hostname list in tooling.
+**Host allowlist for recording scripts:** localhost, explicit staging host env `JOBORC_RECORD_BASE_URL`. Refuse `api.joborc.dev` production unless `--i-know-what-im-doing` **and** still scrub — prefer hard-ban prod hostname list in tooling.
 
 ### 12.5 CI matrix
 
@@ -394,7 +394,7 @@ P1-11 testing standards · P2-10 testing sketch · P7 architecture layers · Ope
 
 ## 23. Anti-patterns / reject list
 
-1. Default CI job with `JOBINN_BASE_URL=https://api.jobinn.dev`.  
+1. Default CI job with `JOBORC_BASE_URL=https://api.joborc.dev`.  
 2. Checking in `jk_live_` fixtures.  
 3. `await sleep(3000)` for backoff tests.  
 4. Hitting shared staging without scrub from PR CI.  
@@ -413,7 +413,7 @@ Assert telemetry hooks receive `requestId` and never Authorization. Example:
 // DOCUMENTATION ONLY
 const seen: string[] = [];
 const transport = /* mock */;
-const client = createJobinn({
+const client = createJobOrc({
   /* … */
   telemetry: { onRequest: ({ requestId }) => seen.push(requestId) },
 });
@@ -442,7 +442,7 @@ expect(seen[0]).toBeTruthy();
 
 ### 26.1 Regenerating a fixture safely
 
-1. Engineer sets `JOBINN_RECORD_BASE_URL` to staging.  
+1. Engineer sets `JOBORC_RECORD_BASE_URL` to staging.  
 2. Runs recording script with test project.  
 3. Scrubber removes Authorization and replaces emails.  
 4. PR shows fixture diff; reviewer checks scrub.  
@@ -602,7 +602,7 @@ forbid:
 
 ```markdown
 # Recording fixtures
-1. Export JOBINN_RECORD_BASE_URL (staging/local only)
+1. Export JOBORC_RECORD_BASE_URL (staging/local only)
 2. Export test API key from secrets manager
 3. npm run record:fixtures
 4. npm run scrub:fixtures
@@ -763,4 +763,4 @@ Testing strategy is complete when Staff DX can implement CI without inventing ho
 
 ## 52. Closing guidance for test authors
 
-SDK tests exist to prove the thin client stays honest to OpenAPI, maps Problem+JSON correctly, honors Idempotency-Key defaults, and never phones production from CI. Prefer pure unit tests for retry math and redaction; prefer MSW or language-idiomatic mocks for resource behavior; prefer pinned contracts for schema drift. Recording is a human tool with mandatory scrubbing—not a merge-gate dependency. If a test requires the job-retry-engine, it belongs on the server, not in `@jobinn/sdk`.
+SDK tests exist to prove the thin client stays honest to OpenAPI, maps Problem+JSON correctly, honors Idempotency-Key defaults, and never phones production from CI. Prefer pure unit tests for retry math and redaction; prefer MSW or language-idiomatic mocks for resource behavior; prefer pinned contracts for schema drift. Recording is a human tool with mandatory scrubbing—not a merge-gate dependency. If a test requires the job-retry-engine, it belongs on the server, not in `@joborc/sdk`.

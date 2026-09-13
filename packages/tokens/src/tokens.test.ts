@@ -11,7 +11,7 @@ import {
   applyTheme,
 } from './index.js';
 
-describe('@jobinn/tokens', () => {
+describe('@joborc/tokens', () => {
   test('mode parity: light, dark, hc have identical semantic keys', () => {
     const lightKeys = Object.keys(lightSemanticColors).sort();
     const darkKeys = Object.keys(darkSemanticColors).sort();
@@ -58,7 +58,7 @@ describe('@jobinn/tokens', () => {
     assert.equal(primitiveShadow[0], 'none');
   });
 
-  test('Jobinn brand accent is Burnt Signal Orange', () => {
+  test('JobOrc brand accent is Burnt Signal Orange', () => {
     assert.equal(primitiveColors.brand[500], '#C65D2E');
     assert.equal(lightSemanticColors.brand, '#C65D2E');
     assert.equal(lightSemanticColors.bg, '#F6F7F4');

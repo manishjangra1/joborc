@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-metrics — Export DTOs
+ * @joborc/contracts-metrics — Export DTOs
  */
 
 export type MetricsExportStatus = 'pending' | 'processing' | 'completed' | 'failed';

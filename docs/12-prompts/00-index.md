@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-00` |
+| **Document ID** | `JOBORC-P12-00` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
@@ -28,7 +28,7 @@ Phase 12 is the **implementation gate**: a catalog of Cursor-ready prompt packs 
 Without this phase:
 
 - Agents invent OpenAPI paths that fight `04-backend/*/api.md`.
-- Migrations diverge from `03-database/` and `JOBINN-P3-11`.
+- Migrations diverge from `03-database/` and `JOBORC-P3-11`.
 - Controllers absorb business logic (violates P1 Clean Architecture).
 - `await jobs.enqueue(...)` (**PC-01**) drifts across SDK, API, and worker.
 
@@ -120,23 +120,23 @@ Preserve **PC-01**. Do not invent a second job model, broker-facing SDK, or Redi
 
 | # | Pack | Document ID | Primary SoT | Global order slot |
 |---|------|-------------|-------------|-------------------|
-| 0 | Universal rules | `JOBINN-P12-01` | P1 + P4 INV-* | Always prepend |
-| 1 | Monorepo scaffold | `JOBINN-P12-02` | P1-03, P4 ADR-P4-001 | **1 — scaffold** |
-| 2 | DB migrations | `JOBINN-P12-03` | P3-11, P3-03, P3-04 | **2 — migrations** |
-| 3 | Auth / Orgs / API keys | `JOBINN-P12-04` | P4-AUTH, P4-ORGS, P4-KEYS, P3-03, P2-02 | **3 — identity** |
-| 4 | Storage / BlobStore | `JOBINN-P12-05` | P4-STORAGE, P2-12, P3-04 payload, P3-10 | **4 — storage** |
-| 5 | Queue service | `JOBINN-P12-06` | P4-QS, P3-04, P2-06 | **5 — queue** |
-| 6 | Worker runtime | `JOBINN-P12-07` | P4-WR, P2-08, P3-04 leases | **6 — worker** |
+| 0 | Universal rules | `JOBORC-P12-01` | P1 + P4 INV-* | Always prepend |
+| 1 | Monorepo scaffold | `JOBORC-P12-02` | P1-03, P4 ADR-P4-001 | **1 — scaffold** |
+| 2 | DB migrations | `JOBORC-P12-03` | P3-11, P3-03, P3-04 | **2 — migrations** |
+| 3 | Auth / Orgs / API keys | `JOBORC-P12-04` | P4-AUTH, P4-ORGS, P4-KEYS, P3-03, P2-02 | **3 — identity** |
+| 4 | Storage / BlobStore | `JOBORC-P12-05` | P4-STORAGE, P2-12, P3-04 payload, P3-10 | **4 — storage** |
+| 5 | Queue service | `JOBORC-P12-06` | P4-QS, P3-04, P2-06 | **5 — queue** |
+| 6 | Worker runtime | `JOBORC-P12-07` | P4-WR, P2-08, P3-04 leases | **6 — worker** |
 
 ### 5.2 Wave P12-B (files on disk — do not rewrite from Wave A)
 
 | # | Pack | Document ID | Primary SoT | Global order slot |
 |---|------|-------------|-------------|-------------------|
-| 7 | Scheduler | `JOBINN-P12-08` | P4-SCHED, P2-07, P3-05 | After queue+worker; delayed MUST |
-| 8 | Billing / notifications / metrics | `JOBINN-P12-09` | P4 billing/notif/metrics | Thin MVP slices |
-| 9 | Design system UI | `JOBINN-P12-10` | `05-frontend/design-system/` | Before dashboard pages |
-| 10 | Dashboard pages | `JOBINN-P12-11` | `05-frontend/pages/` | Observe PC-01 loop |
-| 11 | Node SDK | `JOBINN-P12-12` | `06-sdk/` | **PC-01 client** `await jobs.enqueue` |
+| 7 | Scheduler | `JOBORC-P12-08` | P4-SCHED, P2-07, P3-05 | After queue+worker; delayed MUST |
+| 8 | Billing / notifications / metrics | `JOBORC-P12-09` | P4 billing/notif/metrics | Thin MVP slices |
+| 9 | Design system UI | `JOBORC-P12-10` | `05-frontend/design-system/` | Before dashboard pages |
+| 10 | Dashboard pages | `JOBORC-P12-11` | `05-frontend/pages/` | Observe PC-01 loop |
+| 11 | Node SDK | `JOBORC-P12-12` | `06-sdk/` | **PC-01 client** `await jobs.enqueue` |
 
 ### 5.3 Later (no pack file yet)
 
@@ -295,7 +295,7 @@ Use this matrix when opening a Cursor session or reviewing a PR that claims “P
 **Gap:** P1-03 tree lists a package Wave A needs, but P4 service README omits it.
 
 ```markdown
-# RFC-JOBINN-20260909-package-path-conflict
+# RFC-JOBORC-20260909-package-path-conflict
 ## Problem
 P1-03 §8 lists packages/X; P4-QS Folder Structure omits it.
 ## Docs consulted
@@ -311,7 +311,7 @@ None until ports exist; blocks scaffold completeness only.
 **Gap:** Human asks to implement dashboard before queue.
 
 ```markdown
-# RFC-JOBINN-20260909-order-override-dashboard-early
+# RFC-JOBORC-20260909-order-override-dashboard-early
 ## Problem
 Request to Implement dashboard-pages before queue-service DoD.
 ## Docs consulted

@@ -1,15 +1,15 @@
-# P7-13 — Rust SDK (`jobinn` crate)
+# P7-13 — Rust SDK (`joborc` crate)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-13` |
+| **Document ID** | `JOBORC-P7-13` |
 | **Phase** | 7 — SDK |
 | **Status** | Draft — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX |
 | **Last updated** | 2026-09-09 |
-| **Package** | `jobinn` on crates.io |
+| **Package** | `joborc` on crates.io |
 | **Ship priority** | **Later (W3)** — after Node MVP and Python W2 enqueue ([`14-parity-matrix.md`](./14-parity-matrix.md)) |
-| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBINN-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md) (`JOBINN-P4-QS-API`), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md) (`JOBINN-P4-WR-API`), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md) (`JOBINN-P4-KEYS-API`), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
+| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBORC-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md) (`JOBORC-P4-QS-API`), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md) (`JOBORC-P4-WR-API`), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md) (`JOBORC-P4-KEYS-API`), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
 | **Blocks** | Phase 12 Rust SDK prompts |
 | **Quality bar** | Stripe Rust patterns · async reqwest · thiserror · feature flags · minimal default deps |
 | **Constraint** | **Documentation only** — Rust fences are idiomatic contracts, not shippable source |
@@ -27,9 +27,9 @@ let job = client
     .await?;
 ```
 
-Rust has no exceptions; **`Result<T, JobinnError>`** is the contract. The HTTP mapping remains P4 OpenAPI; semantics remain [`02-interfaces.md`](./02-interfaces.md) ports. This document binds Phase 7 cross-cutting law ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) to Rust packaging, **tokio** runtime expectations, **reqwest** transport, **thiserror** error types, **Cargo feature flags**, and a pull-**Worker** loop comparable to Node’s `WorkerManager`.
+Rust has no exceptions; **`Result<T, JobOrcError>`** is the contract. The HTTP mapping remains P4 OpenAPI; semantics remain [`02-interfaces.md`](./02-interfaces.md) ports. This document binds Phase 7 cross-cutting law ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) to Rust packaging, **tokio** runtime expectations, **reqwest** transport, **thiserror** error types, **Cargo feature flags**, and a pull-**Worker** loop comparable to Node’s `WorkerManager`.
 
-Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) applies: no Postgres, no Redis drivers, no server domain crates, no job-retry-engine in the client.
+Everything forbidden in [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) applies: no Postgres, no Redis drivers, no server domain crates, no job-retry-engine in the client.
 
 ---
 
@@ -39,11 +39,11 @@ Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) 
 |---------|------|----------------|
 | R-G1 | PC-01 parity in spirit | `jobs().enqueue(...).await?` is hero API |
 | R-G2 | Async-first with tokio | Document `tokio` as default runtime; optional sync blocking API Later |
-| R-G3 | Typed errors via thiserror | `JobinnError` enum + `is_retryable()` |
+| R-G3 | Typed errors via thiserror | `JobOrcError` enum + `is_retryable()` |
 | R-G4 | reqwest HTTP with connection pooling | Shared `Client` behind `Arc` |
 | R-G5 | Feature flags for lean installs | `default = ["rustls"]`; optional worker, http2 |
 | R-G6 | Worker with bounded concurrency | `tokio::Semaphore` + graceful shutdown |
-| R-G7 | User-Agent + semver | `jobinn-sdk-rust/x.y.z` per [`07-versioning.md`](./07-versioning.md) |
+| R-G7 | User-Agent + semver | `joborc-sdk-rust/x.y.z` per [`07-versioning.md`](./07-versioning.md) |
 | R-G8 | `#![forbid(unsafe_code)]` in crate root | Supply chain simplicity |
 
 ### 2.1 Non-goals
@@ -51,7 +51,7 @@ Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) 
 - `no_std` support in MVP (HTTP requires std).
 - WASM/browser client with secret keys (forbidden — P2-10 ADR-SDK-005).
 - gRPC transport until server offers it.
-- Proc-macro DSL for job handlers in MVP (Growth may add `jobinn-macros`).
+- Proc-macro DSL for job handlers in MVP (Growth may add `joborc-macros`).
 
 ---
 
@@ -61,14 +61,14 @@ Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) 
 
 | Area | Detail |
 |------|--------|
-| Crate | `jobinn` on crates.io |
-| Client | `JobinnClient::new(Config)` |
+| Crate | `joborc` on crates.io |
+| Client | `JobOrcClient::new(Config)` |
 | Jobs API | `enqueue`, `get`, `list`, `cancel`, `replay` |
 | Queues API | thin CRUD |
 | Worker | `Worker` async run loop |
 | HTTP | reqwest, retries, idempotency |
 | Types | OpenAPI-generated + hand wrappers |
-| Errors | `JobinnError` + domain variants |
+| Errors | `JobOrcError` + domain variants |
 | Features | `rustls`, `native-tls`, `worker`, `http2` |
 | Offline/dev | mock `HttpTransport` trait impl |
 
@@ -98,9 +98,9 @@ Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) 
 | R-FR-07 | Heartbeat task per claimed job | P0 |
 | R-FR-08 | Graceful shutdown: stop claim, drain in-flight | P0 |
 | R-FR-09 | Headers: Authorization, User-Agent, X-Request-Id, optional traceparent | P0 |
-| R-FR-10 | `JobinnError` carries `code`, `status`, `request_id` | P0 |
+| R-FR-10 | `JobOrcError` carries `code`, `status`, `request_id` | P0 |
 | R-FR-11 | `queues()` thin CRUD | P1 |
-| R-FR-12 | Env: `JOBINN_API_KEY`, `JOBINN_BASE_URL`, `JOBINN_PROJECT_ID` | P0 |
+| R-FR-12 | Env: `JOBORC_API_KEY`, `JOBORC_BASE_URL`, `JOBORC_PROJECT_ID` | P0 |
 
 ### 4.2 Non-functional
 
@@ -122,7 +122,7 @@ Everything forbidden in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) 
 ```mermaid
 flowchart TB
   App[Customer Rust binary]
-  Pub[jobinn public API]
+  Pub[joborc public API]
   Jobs[JobsClient]
   Queues[QueuesClient]
   Worker[Worker]
@@ -180,11 +180,11 @@ Document in README: add `tokio = { features = ["rt-multi-thread", "macros"] }` d
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| **A. thiserror enum JobinnError** | Idiomatic; pattern match | Large enum | **Select** |
+| **A. thiserror enum JobOrcError** | Idiomatic; pattern match | Large enum | **Select** |
 | B. anyhow only | Ergonomic | Loses typed codes | Reject public API |
 | C. error_stack | Rich context | Heavy | Reject MVP |
 
-Map Problem+JSON `code` to enum variants where stable; fallback `JobinnError::Api(ApiErrorDetails)`.
+Map Problem+JSON `code` to enum variants where stable; fallback `JobOrcError::Api(ApiErrorDetails)`.
 
 ### 5.5 Decision: Feature flags (ADR-R-004)
 
@@ -212,11 +212,11 @@ mock = []     # in-memory transport for tests
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| **A. Single crate `jobinn`** | Simple `cargo add jobinn` | Large crate | **Select** |
-| B. `jobinn` + `jobinn-worker` | Split | Version sync pain | Reject MVP |
+| **A. Single crate `joborc`** | Simple `cargo add joborc` | Large crate | **Select** |
+| B. `joborc` + `joborc-worker` | Split | Version sync pain | Reject MVP |
 | C. Workspace only unpublished | — | No crates.io DX | Reject |
 
-Crate name `jobinn` on crates.io per ADR-P7-PKG ([`00-index.md`](./00-index.md)).
+Crate name `joborc` on crates.io per ADR-P7-PKG ([`00-index.md`](./00-index.md)).
 
 ### 5.7 Decision: Idempotency default (ADR-R-006)
 
@@ -235,7 +235,7 @@ packages/sdk-rust/              # or standalone repo
 ├── README.md
 ├── src/
 │   ├── lib.rs                  # pub use; forbid(unsafe_code)
-│   ├── client.rs               # JobinnClient
+│   ├── client.rs               # JobOrcClient
 │   ├── config.rs
 │   ├── jobs/
 │   │   ├── mod.rs
@@ -273,13 +273,13 @@ packages/sdk-rust/              # or standalone repo
 
 ```mermaid
 flowchart TB
-  JobinnClient --> jobs_fn[jobs]
-  JobinnClient --> queues_fn[queues]
-  JobinnClient --> worker_fn[worker]
+  JobOrcClient --> jobs_fn[jobs]
+  JobOrcClient --> queues_fn[queues]
+  JobOrcClient --> worker_fn[worker]
   jobs_fn --> JobsClient
   queues_fn --> QueuesClient
   worker_fn --> Worker
-  JobinnClient --> HttpTransport
+  JobOrcClient --> HttpTransport
   Worker --> HandlerMap
   Worker --> Semaphore
   HttpTransport --> RetryPolicy
@@ -288,11 +288,11 @@ flowchart TB
 
 | Component | Responsibility |
 |-----------|----------------|
-| `JobinnClient` | Holds `Arc<Config>`, shared reqwest client |
+| `JobOrcClient` | Holds `Arc<Config>`, shared reqwest client |
 | `JobsClient` | PC-01 + admin verbs |
 | `HttpTransport` | reqwest, headers, retries |
 | `Worker` | Claim loop, handler dispatch |
-| `JobinnError` | Typed API failures |
+| `JobOrcError` | Typed API failures |
 
 ---
 
@@ -328,7 +328,7 @@ Worker::run(shutdown_token)
 ```text
 non-success status
   → read body as Problem+JSON
-  → map to JobinnError variant
+  → map to JobOrcError variant
   → return Err (no panic)
 ```
 
@@ -341,7 +341,7 @@ non-success status
 ```mermaid
 sequenceDiagram
   participant App
-  participant SDK as jobinn crate
+  participant SDK as joborc crate
   participant API as P4 Queue API
 
   App->>SDK: enqueue(...).await
@@ -396,15 +396,15 @@ flowchart LR
   default[default rustls] --> reqwest
   worker[feature worker] --> WorkerModule
   mock[feature mock] --> MockTransport
-  jobinn[jobinn crate] --> default
-  jobinn --> worker
+  joborc[joborc crate] --> default
+  joborc --> worker
 ```
 
 ### 10.2 SDK boundary
 
 ```mermaid
 flowchart TB
-  SDK[jobinn crate] -->|HTTPS| API[/v1/]
+  SDK[joborc crate] -->|HTTPS| API[/v1/]
   SDK -.->|forbidden| PG[(Postgres)]
   SDK -.->|forbidden| Domain[server domain crates]
 ```
@@ -436,11 +436,11 @@ pub struct Config {
     pub max_http_retries: Option<u32>,
 }
 
-pub struct JobinnClient { /* ... */ }
+pub struct JobOrcClient { /* ... */ }
 
-impl JobinnClient {
-    pub fn new(config: Config) -> Result<Self, JobinnError>;
-    pub fn from_env() -> Result<Self, JobinnError>;
+impl JobOrcClient {
+    pub fn new(config: Config) -> Result<Self, JobOrcError>;
+    pub fn from_env() -> Result<Self, JobOrcError>;
     pub fn jobs(&self) -> JobsClient<'_>;
     pub fn queues(&self) -> QueuesClient<'_>;
     #[cfg(feature = "worker")]
@@ -478,18 +478,18 @@ impl JobsClient<'_> {
         job_type: &str,
         payload: &P,
         options: EnqueueOptions,
-    ) -> Result<JobHandle, JobinnError>;
+    ) -> Result<JobHandle, JobOrcError>;
 
-    pub async fn get(&self, job_id: &str) -> Result<Job, JobinnError>;
-    pub async fn list(&self, params: ListJobsParams) -> Result<CursorPage<JobSummary>, JobinnError>;
-    pub async fn cancel(&self, job_id: &str) -> Result<Job, JobinnError>;
-    pub async fn replay(&self, job_id: &str, body: ReplayBody) -> Result<Job, JobinnError>;
+    pub async fn get(&self, job_id: &str) -> Result<Job, JobOrcError>;
+    pub async fn list(&self, params: ListJobsParams) -> Result<CursorPage<JobSummary>, JobOrcError>;
+    pub async fn cancel(&self, job_id: &str) -> Result<Job, JobOrcError>;
+    pub async fn replay(&self, job_id: &str, body: ReplayBody) -> Result<Job, JobOrcError>;
 }
 
 #[cfg(feature = "worker")]
 pub type Handler = Arc<dyn Fn(JobContext, serde_json::Value) -> HandlerFuture + Send + Sync>;
 #[cfg(feature = "worker")]
-pub type HandlerFuture = Pin<Box<dyn Future<Output = Result<(), JobinnError>> + Send>>;
+pub type HandlerFuture = Pin<Box<dyn Future<Output = Result<(), JobOrcError>> + Send>>;
 
 #[cfg(feature = "worker")]
 pub struct WorkerConfig {
@@ -506,7 +506,7 @@ pub struct Worker { /* ... */ }
 
 #[cfg(feature = "worker")]
 impl Worker {
-    pub async fn run(self, shutdown: tokio_util::sync::CancellationToken) -> Result<(), JobinnError>;
+    pub async fn run(self, shutdown: tokio_util::sync::CancellationToken) -> Result<(), JobOrcError>;
 }
 ```
 
@@ -517,7 +517,7 @@ impl Worker {
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-pub enum JobinnError {
+pub enum JobOrcError {
     #[error("validation: {0}")]
     Validation(String),
 
@@ -545,7 +545,7 @@ pub enum JobinnError {
     Json(#[from] serde_json::Error),
 }
 
-impl JobinnError {
+impl JobOrcError {
     pub fn code(&self) -> Option<&str> { /* ... */ }
     pub fn is_retryable(&self) -> bool { /* ... */ }
 }
@@ -555,7 +555,7 @@ Pattern match in application:
 
 ```rust
 match client.jobs().enqueue("t", &payload, Default::default()).await {
-    Err(JobinnError::Api { code, .. }) if code == "JOBINN-CONFLICT-IDEMPOTENCY" => { /* fix key */ }
+    Err(JobOrcError::Api { code, .. }) if code == "JOBORC-CONFLICT-IDEMPOTENCY" => { /* fix key */ }
     Err(e) if e.is_retryable() => { /* backoff */ }
     other => other?,
 }
@@ -598,7 +598,7 @@ Feature `mock` provides `MockTransport`:
 ```rust
 // DOCUMENTATION ONLY
 #[cfg(feature = "mock")]
-let client = JobinnClient::new_with_transport(MockTransport::new(), config)?;
+let client = JobOrcClient::new_with_transport(MockTransport::new(), config)?;
 ```
 
 Rules align [`09-testing.md`](./09-testing.md): no prod in unit tests; contract tests use wiremock or httptest equivalent (`wiremock` crate).
@@ -660,12 +660,12 @@ Node ships **first**; Rust W3 follows parity matrix.
 #### PC-01 enqueue
 
 ```rust
-use jobinn::{Config, EnqueueOptions, JobinnClient};
+use joborc::{Config, EnqueueOptions, JobOrcClient};
 use serde_json::json;
 
 #[tokio::main]
-async fn main() -> Result<(), jobinn::JobinnError> {
-    let client = JobinnClient::from_env()?;
+async fn main() -> Result<(), joborc::JobOrcError> {
+    let client = JobOrcClient::from_env()?;
 
     let job = client
         .jobs()
@@ -702,7 +702,7 @@ client.jobs().replay(&job.id, ReplayBody { reset_attempts: false }).await?;
 #### Worker (feature `worker`)
 
 ```rust
-use jobinn::{Handler, WorkerConfig};
+use joborc::{Handler, WorkerConfig};
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 
@@ -739,14 +739,14 @@ worker.run(shutdown).await?;
 #### Error handling
 
 ```rust
-use jobinn::JobinnError;
+use joborc::JobOrcError;
 
 if let Err(e) = client.jobs().enqueue("billing.charge", &payload, Default::default()).await {
     match &e {
-        JobinnError::RateLimit { retry_after, .. } => {
+        JobOrcError::RateLimit { retry_after, .. } => {
             /* sleep */
         }
-        JobinnError::Api { code, .. } if code == "JOBINN-CONFLICT-IDEMPOTENCY" => {
+        JobOrcError::Api { code, .. } if code == "JOBORC-CONFLICT-IDEMPOTENCY" => {
             /* fix caller */
         }
         _ if e.is_retryable() => { /* retry enqueue */ }
@@ -767,7 +767,7 @@ SDK does not publish platform outbox events. Optional `tracing` spans only. Serv
 
 | Rule | Detail |
 |------|--------|
-| Secrets | `from_env()` reads `JOBINN_API_KEY`; never `println!("{:?}", config)` |
+| Secrets | `from_env()` reads `JOBORC_API_KEY`; never `println!("{:?}", config)` |
 | TLS | rustls default; pin certs not in MVP |
 | Key separation | Worker key for claim ([`06-authentication.md`](./06-authentication.md), P4-KEYS) |
 | Supply chain | `cargo deny` in CI; crates.io 2FA |
@@ -806,7 +806,7 @@ Per [`09-testing.md`](./09-testing.md):
 | Item | Wave |
 |------|------|
 | `blocking` feature (sync enqueue) | Growth |
-| `jobinn-macros` handler derive | Later |
+| `joborc-macros` handler derive | Later |
 | Schedules namespace | Growth |
 | gRPC behind trait | Later |
 | WASM target without secrets | Forbidden for keys |
@@ -815,7 +815,7 @@ Per [`09-testing.md`](./09-testing.md):
 
 ## 19. Implementation Order
 
-1. Crate skeleton + Config + `JobinnError`.
+1. Crate skeleton + Config + `JobOrcError`.
 2. reqwest transport + Problem+JSON mapper.
 3. Transport retries + idempotency ([`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md)).
 4. `jobs.enqueue/get/list` (PC-01).
@@ -854,7 +854,7 @@ Use `cargo deny` for license and advisory checks. Prefer rustls over native-tls 
 
 ### 17.3 Async runtime integration
 
-Document that library is runtime-agnostic if caller provides tokio — examples use `#[tokio::main]`. For embedders using `async-std`, reqwest still works but Jobinn docs only test tokio.
+Document that library is runtime-agnostic if caller provides tokio — examples use `#[tokio::main]`. For embedders using `async-std`, reqwest still works but JobOrc docs only test tokio.
 
 **Cancellation:** Pass `CancellationToken` from `tokio-util` to worker; child tokens per handler for lease loss.
 
@@ -870,8 +870,8 @@ Enqueue accepts `&P where P: Serialize`. Document patterns:
 
 | Use case | Cargo.toml |
 |----------|------------|
-| Enqueue only | `jobinn = "1"` (default) |
-| Worker | `jobinn = { version = "1", features = ["worker"] }` |
+| Enqueue only | `joborc = "1"` (default) |
+| Worker | `joborc = { version = "1", features = ["worker"] }` |
 | Tests | `features = ["mock"]` dev-dep |
 | HTTP/2 | `features = ["http2"]` |
 
@@ -879,11 +879,11 @@ docs.rs builds `--all-features` — ensure doc comments gate worker-only items w
 
 ### 17.6 Error matching idioms
 
-Document matching on `JobinnError::Api { code, .. }` vs helper methods:
+Document matching on `JobOrcError::Api { code, .. }` vs helper methods:
 
 ```rust
 // DOCUMENTATION ONLY
-impl JobinnError {
+impl JobOrcError {
     pub fn is_rate_limit(&self) -> bool { /* ... */ }
     pub fn is_idempotency_conflict(&self) -> bool { /* ... */ }
 }
@@ -969,7 +969,7 @@ Semantic equivalence verified by shared contract test vectors JSON exported from
 - [x] ADR-R-002 tokio async model documented
 - [x] ADR-R-003 thiserror Result errors documented
 - [x] ADR-R-004 feature flags documented
-- [x] ADR-R-005 crate name `jobinn` decided
+- [x] ADR-R-005 crate name `joborc` decided
 - [x] ADR-R-006 idempotency default matches P7-05
 - [x] Folder structure bans server imports
 - [x] Component hierarchy complete
@@ -999,7 +999,7 @@ Semantic equivalence verified by shared contract test vectors JSON exported from
 | ADR-R-002 | tokio async-first |
 | ADR-R-003 | thiserror + Result |
 | ADR-R-004 | Feature flags: rustls, worker, mock, http2 |
-| ADR-R-005 | Single crate `jobinn` |
+| ADR-R-005 | Single crate `joborc` |
 | ADR-R-006 | Auto Idempotency-Key default |
 
 ---
@@ -1015,4 +1015,4 @@ Semantic equivalence verified by shared contract test vectors JSON exported from
 | P7-10 | Node reference surface |
 | P7-14 | MVP vs Later matrix |
 
-**End of JOBINN-P7-13**
+**End of JOBORC-P7-13**

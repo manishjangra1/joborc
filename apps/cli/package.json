@@ -1,11 +1,11 @@
 {
-  "name": "@jobinn/cli",
+  "name": "@joborc/cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
     "jobs": "./dist/main.js",
-    "jobinn": "./dist/main.js"
+    "joborc": "./dist/main.js"
   },
   "main": "./dist/main.js",
   "engines": {
@@ -13,13 +13,13 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/cli ok\"",
+    "lint": "echo \"lint @joborc/cli ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/tests/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/config": "workspace:*",
-    "@jobinn/sdk": "workspace:*"
+    "@joborc/config": "workspace:*",
+    "@joborc/sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

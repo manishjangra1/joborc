@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Printer Implementation (JOBINN-P8-01 ADR-P8-OUT & ADR-P8-PIPE)
+ * @joborc/cli — Printer Implementation (JOBORC-P8-01 ADR-P8-OUT & ADR-P8-PIPE)
  */
 import { OutputMode, Printer } from '../types/index.js';
 import { colors } from '../ui/themes.js';

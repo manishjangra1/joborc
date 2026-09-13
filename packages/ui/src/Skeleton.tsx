@@ -7,7 +7,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Skeleton: React.FC<SkeletonProps> = ({
   width = '100%',
-  height = 'var(--jobinn-space-5)',
+  height = 'var(--joborc-space-5)',
   className,
   style,
   ...rest
@@ -19,10 +19,10 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       style={{
         width,
         height,
-        backgroundColor: 'var(--jobinn-color-bg-muted)',
-        borderRadius: 'var(--jobinn-radius-sm)',
+        backgroundColor: 'var(--joborc-color-bg-muted)',
+        borderRadius: 'var(--joborc-radius-sm)',
         opacity: 0.8,
-        animation: `jobinn-pulse var(--jobinn-motion-duration-slow) var(--jobinn-motion-ease-standard) infinite alternate`,
+        animation: `joborc-pulse var(--joborc-motion-duration-slow) var(--joborc-motion-ease-standard) infinite alternate`,
         ...style,
       }}
       {...rest}

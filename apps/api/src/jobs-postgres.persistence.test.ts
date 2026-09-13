@@ -23,7 +23,7 @@ describe('apps/api — Postgres jobs/queues persistence', { skip: !databaseUrl }
     container = createApiContainer({
       NODE_ENV: 'test',
       DATABASE_URL: databaseUrl,
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
     });
 
     const signupRes = await container.router.handleRequest({
@@ -112,7 +112,7 @@ describe('apps/api — Postgres jobs/queues persistence', { skip: !databaseUrl }
     const restarted = createApiContainer({
       NODE_ENV: 'test',
       DATABASE_URL: databaseUrl,
-      JOBINN_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
+      JOBORC_PEPPER_SECRET: 'test-pepper-secret-key-12345678901234567890',
     });
     const list = await restarted.router.handleRequest({
       method: 'GET',
@@ -145,7 +145,7 @@ describe('apps/api — Postgres jobs/queues persistence', { skip: !databaseUrl }
       () =>
         createApiContainer({
           NODE_ENV: 'production',
-          JOBINN_PEPPER_SECRET: 'x',
+          JOBORC_PEPPER_SECRET: 'x',
         }),
       /DATABASE_URL is required in production/,
     );

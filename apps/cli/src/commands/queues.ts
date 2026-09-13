@@ -1,14 +1,14 @@
 /**
- * @jobinn/cli — Queues Resource Commands (JOBINN-P8-08)
+ * @joborc/cli — Queues Resource Commands (JOBORC-P8-08)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError } from '../errors/cli-error.js';
-import type { Queue } from '@jobinn/sdk';
+import type { Queue } from '@joborc/sdk';
 
 export const queuesCommand: CommandModule = {
   name: 'queues',
-  description: 'Manage Jobinn processing queues and rate limits',
+  description: 'Manage JobOrc processing queues and rate limits',
   usage: 'jobs queues <list|create|get|update> [name] [options]',
   examples: [
     'jobs queues list',
@@ -22,7 +22,7 @@ export const queuesCommand: CommandModule = {
     const subAction = positionals[0] || 'list';
 
     if (!ctx.client) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     if (subAction === 'list') {

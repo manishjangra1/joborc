@@ -1,13 +1,13 @@
-# Secrets & Certificates — Jobinn
+# Secrets & Certificates — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-08` |
+| **Document ID** | `JOBORC-P9-08` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | DevOps Architect / Security Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md) (`JOBINN-P2-14` — AWS Secrets Manager, IRSA, External Secrets), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBINN-P1-10`), [`../04-backend/secrets/README.md`](../04-backend/secrets/README.md), [`../04-backend/api-keys/README.md`](../04-backend/api-keys/README.md), [`../02-architecture/12-storage-architecture.md`](../02-architecture/12-storage-architecture.md) |
+| **Depends on** | [`../02-architecture/14-deployment-topology.md`](../02-architecture/14-deployment-topology.md) (`JOBORC-P2-14` — AWS Secrets Manager, IRSA, External Secrets), [`../01-engineering/10-security-standards.md`](../01-engineering/10-security-standards.md) (`JOBORC-P1-10`), [`../04-backend/secrets/README.md`](../04-backend/secrets/README.md), [`../04-backend/api-keys/README.md`](../04-backend/api-keys/README.md), [`../02-architecture/12-storage-architecture.md`](../02-architecture/12-storage-architecture.md) |
 | **Blocks** | Prod cluster secret wiring; Phase 12 infra prompts |
 | **Related** | [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md), [`12-security-ops-compliance.md`](./12-security-ops-compliance.md), [`09-backup.md`](./09-backup.md) |
 | **Quality bar** | Stripe secret hygiene · AWS IRSA least privilege · cert-manager/TLS discipline · never in git/images |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document specifies **how Jobinn stores, injects, rotates, and audits platform secrets and TLS certificates** in the MVP topology (local Compose, preview namespaces, staging/prod EKS).
+This document specifies **how JobOrc stores, injects, rotates, and audits platform secrets and TLS certificates** in the MVP topology (local Compose, preview namespaces, staging/prod EKS).
 
 It operationalizes P2-14 requirements:
 
@@ -375,11 +375,11 @@ PITR recovers data; it does **not** replace secret rotation after suspected leak
 ### 12.1 Naming convention (patterns — examples are fake)
 
 ```text
-jobinn/{env}/platform/database
-jobinn/{env}/platform/redis
-jobinn/{env}/platform/api-key-pepper
-jobinn/{env}/platform/stripe-webhook
-jobinn/{env}/platform/otel-basic-auth   # if any
+joborc/{env}/platform/database
+joborc/{env}/platform/redis
+joborc/{env}/platform/api-key-pepper
+joborc/{env}/platform/stripe-webhook
+joborc/{env}/platform/otel-basic-auth   # if any
 ```
 
 `{env}` ∈ `staging` | `prod`. Preview may use ephemeral SM suffix or sealed preview vault **not** prod.
@@ -388,11 +388,11 @@ jobinn/{env}/platform/otel-basic-auth   # if any
 
 ```json
 {
-  "username": "jobinn_app",
+  "username": "joborc_app",
   "password": "<rotated>",
-  "host": "jobinn-staging.example.rds.amazonaws.com",
+  "host": "joborc-staging.example.rds.amazonaws.com",
   "port": "5432",
-  "dbname": "jobinn",
+  "dbname": "joborc",
   "sslmode": "require"
 }
 ```
@@ -408,7 +408,7 @@ Apps compose DSN in code/config loader — avoid stringly secrets in multiple fo
 | `scheduler` | No S3 write unless required |
 | `outbox-relay` | Minimal; no broad S3 |
 | `dashboard` | No payload bucket |
-| `external-secrets` | `GetSecretValue` + `DescribeSecret` on `jobinn/{env}/platform/*` |
+| `external-secrets` | `GetSecretValue` + `DescribeSecret` on `joborc/{env}/platform/*` |
 
 Deny `*` on IAM Keys creation from app roles.
 
@@ -582,7 +582,7 @@ Local: `.env.example` only; developers use Compose secrets file gitignored.
 | TLS | Optional mkcert; never copy prod certs |
 | Pepper | Distinct from staging/prod; documented as insecure-ok for laptop |
 
-Developers must not point local apps at prod SM. CI should fail if `jobinn/prod/` paths appear in Compose overrides committed to git.
+Developers must not point local apps at prod SM. CI should fail if `joborc/prod/` paths appear in Compose overrides committed to git.
 
 ### 22.2 preview
 
@@ -599,7 +599,7 @@ Preview namespaces are high-churn: prefer short-lived credentials and automatic 
 
 | Rule | Detail |
 |------|--------|
-| Source | `jobinn/staging/platform/*` in staging AWS account |
+| Source | `joborc/staging/platform/*` in staging AWS account |
 | IRSA | Full pattern rehearsal for prod |
 | Rotation drills | **Execute here first** |
 | Stripe | Test-mode webhook secrets only |
@@ -608,7 +608,7 @@ Preview namespaces are high-churn: prefer short-lived credentials and automatic 
 
 | Rule | Detail |
 |------|--------|
-| Source | `jobinn/prod/platform/*` separate account |
+| Source | `joborc/prod/platform/*` separate account |
 | Human read | Break-glass only |
 | Certs | ACM preferred on ALB |
 | Dual-control | Optional: second approver for pepper/Stripe rotates |
@@ -631,7 +631,7 @@ Preview namespaces are high-churn: prefer short-lived credentials and automatic 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Per-host certificates | Least privilege | More objects | Select for prod api/dashboard |
-| B. Wildcard `*.env.jobinn` | Convenient | Broader blast | Allow preview only |
+| B. Wildcard `*.env.joborc` | Convenient | Broader blast | Allow preview only |
 | C. Customer custom domains MVP | Enterprise appeal | Ops + TLS complexity | Defer Enterprise |
 
 ---

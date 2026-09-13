@@ -1,8 +1,8 @@
 import { MembershipRepository } from '../../ports/index.js';
-import { MembershipDto } from '@jobinn/contracts-identity';
+import { MembershipDto } from '@joborc/contracts-identity';
 
 export class ListMembersQuery {
-  constructor(private readonly membershipRepo: MembershipRepository) {}
+  constructor(private readonly membershipRepo: MembershipRepository) { }
 
   async execute(organizationId: string): Promise<MembershipDto[]> {
     const members = await this.membershipRepo.listByOrg(organizationId);
@@ -15,9 +15,9 @@ export class ListMembersQuery {
       updatedAt: m.updatedAt.toISOString(),
       user: m.userEmail
         ? {
-            email: m.userEmail,
-            name: m.userName ?? undefined,
-          }
+          email: m.userEmail,
+          name: m.userName ?? undefined,
+        }
         : undefined,
     }));
   }

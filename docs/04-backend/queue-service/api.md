@@ -2,18 +2,18 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-QS-API` |
+| **Document ID** | `JOBORC-P4-QS-API` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend |
-| **Depends on** | [`README.md`](./README.md), `JOBINN-P1-09`, `JOBINN-P1-06`, `JOBINN-P3-04` |
+| **Depends on** | [`README.md`](./README.md), `JOBORC-P1-09`, `JOBORC-P1-06`, `JOBORC-P3-04` |
 | **Blocks** | Phase 7 SDK methods; OpenAPI freeze |
 
 ---
 
 ## 1. Purpose
 
-Freeze REST/OpenAPI resource contracts for **queues** and **jobs** enqueue/list/get/cancel/replay (plus DLQ list). Controllers expose transport only; use-cases own behavior (`JOBINN-P1-09`).
+Freeze REST/OpenAPI resource contracts for **queues** and **jobs** enqueue/list/get/cancel/replay (plus DLQ list). Controllers expose transport only; use-cases own behavior (`JOBORC-P1-09`).
 
 ---
 
@@ -24,7 +24,7 @@ Freeze REST/OpenAPI resource contracts for **queues** and **jobs** enqueue/list/
 | Stable `/v1` for PC-01 | SDK maps 1:1 |
 | Idempotent enqueue | Header semantics tested |
 | Cursor list | No offset pages |
-| Problem+JSON errors | `JOBINN-*` codes |
+| Problem+JSON errors | `JOBORC-*` codes |
 
 ---
 
@@ -55,7 +55,7 @@ flowchart LR
   Auth --> UC[Use Case]
   UC --> Pres[Presenter DTO]
   Pres --> Res[HTTP Response]
-  UC --> Err[Map Domain → JOBINN-*]
+  UC --> Err[Map Domain → JOBORC-*]
   Err --> Res
 ```
 
@@ -432,7 +432,7 @@ ORDER BY created_at DESC, id DESC
 LIMIT n
 ```
 
-Invalid cursor → 400 `JOBINN-VALIDATION-CURSOR`.
+Invalid cursor → 400 `JOBORC-VALIDATION-CURSOR`.
 
 ---
 
@@ -440,10 +440,10 @@ Invalid cursor → 400 `JOBINN-VALIDATION-CURSOR`.
 
 ```json
 {
-  "type": "https://jobinn.dev/errors/conflict-idempotency",
+  "type": "https://joborc.dev/errors/conflict-idempotency",
   "title": "Idempotency conflict",
   "status": 409,
-  "code": "JOBINN-CONFLICT-IDEMPOTENCY",
+  "code": "JOBORC-CONFLICT-IDEMPOTENCY",
   "detail": "Idempotency-Key reused with a different request fingerprint",
   "requestId": "018f..."
 }

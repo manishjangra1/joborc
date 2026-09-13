@@ -1,8 +1,8 @@
-# Billing Service — Jobinn
+# Billing Service — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-BILLING` |
+| **Document ID** | `JOBORC-P4-BILLING` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer (Commercial / Entitlements) |
@@ -16,15 +16,15 @@
 
 ## 1. Purpose
 
-This document is the **engineering specification for Jobinn’s Billing service** (commercial + entitlements + metering application layer). It translates Phase 0 pricing philosophy and Phase 3 billing/usage schema into implementable responsibilities, ports, workers, APIs, events, retries, metrics, logs, security, and an ordered build plan.
+This document is the **engineering specification for JobOrc’s Billing service** (commercial + entitlements + metering application layer). It translates Phase 0 pricing philosophy and Phase 3 billing/usage schema into implementable responsibilities, ports, workers, APIs, events, retries, metrics, logs, security, and an ordered build plan.
 
-Jobinn’s north-star DX remains:
+JobOrc’s north-star DX remains:
 
 ```text
 await jobs.enqueue(...)
 ```
 
-Billing must **never** make that call mysterious. Free orgs must fail closed with a clear `JOBINN-*` quota error (Phase 1 error standards). Pro/Team orgs must see predictable allowances, optional overage, and configurable spend limits (Phase 0 PR-03 / PR-04). Controllers remain transport-only; **domain and application use-cases own all commercial rules**.
+Billing must **never** make that call mysterious. Free orgs must fail closed with a clear `JOBORC-*` quota error (Phase 1 error standards). Pro/Team orgs must see predictable allowances, optional overage, and configurable spend limits (Phase 0 PR-03 / PR-04). Controllers remain transport-only; **domain and application use-cases own all commercial rules**.
 
 **Documentation only** — no application code in this phase.
 
@@ -111,7 +111,7 @@ Billing must **never** make that call mysterious. Free orgs must fail closed wit
 | BILL-R12 | Grandfather pin via `plan_version` on subscription | P1 | Pricing grandfathering; BU-R09 |
 | BILL-R13 | Workflow step attempts meter as executions when workflows enabled | P1 | PR-07; BU-R11 |
 | BILL-R14 | Commercial mutations append audit rows | P0 | P3-08 AE-R01 |
-| BILL-R15 | Public REST under `/v1`; Problem+JSON + `JOBINN-*` | P0 | P1-09; P1-06 |
+| BILL-R15 | Public REST under `/v1`; Problem+JSON + `JOBORC-*` | P0 | P1-09; P1-06 |
 | BILL-R16 | Mutations accept `Idempotency-Key` where create/apply | P0 | FR-API-04 |
 | BILL-R17 | Seat metering only Team+ | P0 | PR-05 |
 | BILL-R18 | Compute metering MVP uses duration buckets, not full GB-seconds | P1 | Pricing §18.1 |
@@ -216,7 +216,7 @@ sequenceDiagram
   end
   AuthZ->>AuthZ: check remaining / overage / spend
   alt Free hard cap exceeded
-    AuthZ-->>Enqueue: deny JOBINN-QUOTA-EXCEEDED
+    AuthZ-->>Enqueue: deny JOBORC-QUOTA-EXCEEDED
     Enqueue-->>SDK: 429/402 Problem+JSON
   else allowed
     AuthZ-->>Enqueue: allow (+ overage flag)
@@ -362,7 +362,7 @@ Controllers map HTTP → these commands only.
 
 | Plan | At included exhaustion | Spend limit hit |
 |------|------------------------|-----------------|
-| Free | Deny `JOBINN-QUOTA-EXCEEDED` | N/A |
+| Free | Deny `JOBORC-QUOTA-EXCEEDED` | N/A |
 | Pro/Team overage-on | Allow; mark overage | Deny or pause overage per config (`spend_limit.hit`) |
 | Pro/Team hard-cap toggle | Deny like Free | — |
 | Enterprise | Commit burndown rules | Contractual |
@@ -379,7 +379,7 @@ Controllers map HTTP → these commands only.
 | `max_concurrency` | PlanIncludedQuota | Concurrency gate |
 | `retention_days` | PlanIncludedQuota | Informs storage retention config |
 | `seats_included` / `seats_used` | Plan + org members | Team+ seat gate |
-| `features` map | PlanFeature | `JOBINN-FEATURE-DISABLED` |
+| `features` map | PlanFeature | `JOBORC-FEATURE-DISABLED` |
 | `period_start` / `period_end` | Subscription | Counter keying |
 | `grandfather_pin` | Subscription | Plan-change rules |
 
@@ -415,7 +415,7 @@ flowchart LR
 1. Select orgs with `period_end <= now` and subscription `active|past_due`.
 2. Ensure rollups for period are complete (compactor lag check).
 3. Compute line items: base subscription + seat add-ons + execution overage + compute bucket overage + retention add-on (Pricing §18.2).
-4. Insert `invoices` stub `draft` → `open` / `finalized`; emit `jobinn.billing.invoice.finalized.v1`.
+4. Insert `invoices` stub `draft` → `open` / `finalized`; emit `joborc.billing.invoice.finalized.v1`.
 5. If live Stripe enabled: create Stripe invoice/items idempotently keyed by `invoice_id`; mirror status via webhooks.
 6. Advance subscription period markers; reset or rotate counter period keys.
 
@@ -521,18 +521,18 @@ Internal port (in-process): `EntitlementPort.authorize(...)`, `MeteringPort.reco
 
 ## 17. Events (summary)
 
-Full contract: [`events.md`](./events.md). Naming: `jobinn.billing.<entity>.<event>.vN` (Phase 1 naming conventions).
+Full contract: [`events.md`](./events.md). Naming: `joborc.billing.<entity>.<event>.vN` (Phase 1 naming conventions).
 
 | Event | When |
 |-------|------|
-| `jobinn.billing.subscription.changed.v1` | Plan/status change |
-| `jobinn.billing.spend_limit.updated.v1` | Spend limit change |
-| `jobinn.billing.spend_limit.approaching.v1` | Threshold (e.g. 80%) |
-| `jobinn.billing.spend_limit.hit.v1` | Cap reached |
-| `jobinn.billing.usage.threshold.v1` | Included usage watermark |
-| `jobinn.billing.invoice.finalized.v1` | Stub/live invoice ready |
-| `jobinn.billing.stripe.customer_linked.v1` | Stripe link |
-| `jobinn.audit…` companion | Via AuditWriter for security-relevant |
+| `joborc.billing.subscription.changed.v1` | Plan/status change |
+| `joborc.billing.spend_limit.updated.v1` | Spend limit change |
+| `joborc.billing.spend_limit.approaching.v1` | Threshold (e.g. 80%) |
+| `joborc.billing.spend_limit.hit.v1` | Cap reached |
+| `joborc.billing.usage.threshold.v1` | Included usage watermark |
+| `joborc.billing.invoice.finalized.v1` | Stub/live invoice ready |
+| `joborc.billing.stripe.customer_linked.v1` | Stripe link |
+| `joborc.audit…` companion | Via AuditWriter for security-relevant |
 
 Outbox in same TX as subscription mutations (P2-12 ST-R06; P3-08 AE-R04).
 
@@ -550,17 +550,17 @@ Maps to P1-06 taxonomy + Problem+JSON:
 
 | Code | HTTP | Retryable | Meaning |
 |------|------|-----------|---------|
-| `JOBINN-QUOTA-EXCEEDED` | 429 or 402 (choose one consistently — **decision:** **402** for commercial hard-cap; **429** for rate limit distinct) | false | Free/hard-cap exhausted |
-| `JOBINN-SPEND-LIMIT-HIT` | 402 | false | Overage paused |
-| `JOBINN-FEATURE-DISABLED` | 403 | false | Plan feature gate |
-| `JOBINN-BILLING-SUBSCRIPTION-INVALID` | 409 | false | Bad state transition |
-| `JOBINN-BILLING-STRIPE-SIGNATURE-INVALID` | 401 | false | Webhook verify fail |
-| `JOBINN-BILLING-STRIPE-EVENT-DUPLICATE` | 200 | — | Idempotent ACK |
-| `JOBINN-CONFLICT-IDEMPOTENCY` | 409 | false | Body mismatch same key |
-| `JOBINN-VALIDATION-*` | 400 | false | Schema |
-| `JOBINN-UNAUTHORIZED` / `FORBIDDEN` | 401/403 | false | AuthZ |
+| `JOBORC-QUOTA-EXCEEDED` | 429 or 402 (choose one consistently — **decision:** **402** for commercial hard-cap; **429** for rate limit distinct) | false | Free/hard-cap exhausted |
+| `JOBORC-SPEND-LIMIT-HIT` | 402 | false | Overage paused |
+| `JOBORC-FEATURE-DISABLED` | 403 | false | Plan feature gate |
+| `JOBORC-BILLING-SUBSCRIPTION-INVALID` | 409 | false | Bad state transition |
+| `JOBORC-BILLING-STRIPE-SIGNATURE-INVALID` | 401 | false | Webhook verify fail |
+| `JOBORC-BILLING-STRIPE-EVENT-DUPLICATE` | 200 | — | Idempotent ACK |
+| `JOBORC-CONFLICT-IDEMPOTENCY` | 409 | false | Body mismatch same key |
+| `JOBORC-VALIDATION-*` | 400 | false | Schema |
+| `JOBORC-UNAUTHORIZED` / `FORBIDDEN` | 401/403 | false | AuthZ |
 
-**Decision — HTTP for quota:** Use **402 Payment Required** for commercial quota/spend denials so clients can distinguish platform rate limits (429 `JOBINN-RATE_LIMIT-*`) from plan exhaustion. Document in OpenAPI and SDK.
+**Decision — HTTP for quota:** Use **402 Payment Required** for commercial quota/spend denials so clients can distinguish platform rate limits (429 `JOBORC-RATE_LIMIT-*`) from plan exhaustion. Document in OpenAPI and SDK.
 
 ---
 
@@ -663,7 +663,7 @@ See [`tests.md`](./tests.md). Mandatory: Free hard-cap denial, Pro overage allow
 - [x] P3-06 counters used for live quota; Prometheus not used as billing SoR
 - [x] P3-08 audit on commercial mutations
 - [x] P1-09 `/v1`, OpenAPI, Idempotency-Key, webhook verify-before-parse
-- [x] P1-06 Problem+JSON + stable `JOBINN-*` codes; 402 vs 429 distinction
+- [x] P1-06 Problem+JSON + stable `JOBORC-*` codes; 402 vs 429 distinction
 - [x] Controllers thin; domain owns commercial math
 - [x] Entitlement cache bust on plan/spend change
 - [x] Stripe PAN never stored; webhook `event_id` dedupe
@@ -680,4 +680,4 @@ See [`tests.md`](./tests.md). Mandatory: Free hard-cap denial, Pro overage allow
 
 ---
 
-**End of JOBINN-P4-BILLING README**
+**End of JOBORC-P4-BILLING README**

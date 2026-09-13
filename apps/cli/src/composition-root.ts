@@ -1,7 +1,7 @@
 /**
- * @jobinn/cli — Composition Root (Dependency Injection Wiring)
+ * @joborc/cli — Composition Root (Dependency Injection Wiring)
  */
-import { createJobinn, JobinnClient } from '@jobinn/sdk';
+import { createJobOrc, JobOrcClient } from '@joborc/sdk';
 import { CliContext, GlobalFlags, Printer } from './types/index.js';
 import { FileCredentialsStore } from './config/credentials-store.js';
 import { resolveConfig } from './config/load-config.js';
@@ -39,21 +39,21 @@ export async function createCliContext(options: CreateContextOptions): Promise<C
 
   const httpClient = new CliHttpClient(config);
 
-  let client: JobinnClient | null = null;
+  let client: JobOrcClient | null = null;
   const isOffline = Boolean(flags.offline);
 
   if (isOffline) {
     if (!config.projectId) {
-      throw new Error('Offline mode requires --project-id or JOBINN_PROJECT_ID.');
+      throw new Error('Offline mode requires --project-id or JOBORC_PROJECT_ID.');
     }
-    client = createJobinn({
+    client = createJobOrc({
       apiKey: config.apiKey ?? 'jk_offline_mock',
       projectId: config.projectId,
       baseUrl: config.baseUrl,
       fetch: createMockFetch(),
     });
   } else if (config.apiKey || config.accessToken) {
-    client = createJobinn({
+    client = createJobOrc({
       apiKey: config.apiKey ?? config.accessToken ?? '',
       projectId: config.projectId ?? undefined,
       baseUrl: config.baseUrl,

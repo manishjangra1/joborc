@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-metrics — Usage Metrics DTOs
+ * @joborc/contracts-metrics — Usage Metrics DTOs
  */
 
 export interface UsageMetricSeriesPointDto {

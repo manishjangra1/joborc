@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
+import { createJobOrc } from '../../client.js';
 
 describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
   const projectId = '018f3a74-9f88-7f91-88f1-5f0c5a2c4e11';
@@ -30,7 +30,7 @@ describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -61,7 +61,7 @@ describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -84,7 +84,7 @@ describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -108,7 +108,7 @@ describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
       );
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -118,13 +118,13 @@ describe('Workers Resource Contract (P7-02 / P7-03 / P4-WR-API)', () => {
     const res = await client.workers.fail({
       jobId: 'job-1',
       leaseToken: 'lease-token-abc',
-      errorCode: 'JOBINN-CUSTOM-ERROR',
+      errorCode: 'JOBORC-CUSTOM-ERROR',
       errorMessage: 'Network timeout',
       retryable: true,
     });
 
     assert.strictEqual(res.status, 'retrying');
-    assert.strictEqual(capturedBody.errorCode, 'JOBINN-CUSTOM-ERROR');
+    assert.strictEqual(capturedBody.errorCode, 'JOBORC-CUSTOM-ERROR');
     assert.strictEqual(capturedBody.retryable, true);
   });
 });

@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-C01` |
+| **Document ID** | `JOBORC-P5-C01` |
 | **Phase** | 5 — Design System / Components |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Visual system** | **Ash & Lime** — monochrome + neon-lime `#D9FF3F` (via tokens only) |
-| **Package** | `@jobinn/ui` (wrappers / re-exports on **shadcn/ui** + `@jobinn/tokens`) |
-| **Depends on** | Tokens, [`../design-system/06-icons.md`](../design-system/06-icons.md), [`07-theme-rules.md`](../design-system/07-theme-rules.md), [`09-accessibility-rules.md`](../design-system/09-accessibility-rules.md), WCAG 2.2 AA+, [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), [`00-index.md`](./00-index.md) |
+| **Package** | `@joborc/ui` (wrappers / re-exports on **shadcn/ui** + `@joborc/tokens`) |
+| **Depends on** | Tokens, [`../design-system/06-icons.md`](../design-system/06-icons.md), [`07-theme-rules.md`](../design-system/07-theme-rules.md), [`09-accessibility-rules.md`](../design-system/09-accessibility-rules.md), WCAG 2.2 AA+, [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), [`00-index.md`](./00-index.md) |
 | **Quality bar** | Accessible controls · tokenized Ash & Lime · keyboard-first |
 
 ---
@@ -20,7 +20,7 @@ Specify **primitive** components: lowest-level interactive and display atoms use
 
 Primitives know **nothing** about jobs APIs, SSE, TanStack Query caches, or org tenancy — only presentation, interaction states, and accessibility.
 
-Foundation: **shadcn/ui** (Radix) for behavior; **`@jobinn/tokens`** for look; **`@jobinn/ui`** (or dashboard `components/ui` configured to the same tokens) for the public Jobinn API.
+Foundation: **shadcn/ui** (Radix) for behavior; **`@joborc/tokens`** for look; **`@joborc/ui`** (or dashboard `components/ui` configured to the same tokens) for the public JobOrc API.
 
 **Documentation only.** TypeScript interfaces are contracts. **No page compositions.**
 
@@ -90,7 +90,7 @@ Card, Table, Dialog, Charts, StatusBadge, AppShell, feature widgets, Phase 6 scr
 | Option | Verdict |
 |--------|---------|
 | Ship default shadcn zinc/slate theme | Reject |
-| **Map shadcn CSS vars → `@jobinn/tokens` Ash & Lime** | **Select** |
+| **Map shadcn CSS vars → `@joborc/tokens` Ash & Lime** | **Select** |
 | Fork every primitive without Radix | Reject |
 
 ---
@@ -119,7 +119,7 @@ export interface ButtonProps
   size?: ButtonSize;
   /** Shows Spinner; disables pointer; keeps width stable */
   loading?: boolean;
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   iconPosition?: 'start' | 'end';
   fullWidth?: boolean;
   asChild?: boolean; // Slot — Next.js Link composition
@@ -165,7 +165,7 @@ Compact actions (retry row, copy, overflow) with **required accessible name**.
 ```ts
 export interface IconButtonProps {
   label: string; // required — aria-label
-  icon: JobinnIconName;
+  icon: JobOrcIconName;
   variant?: 'ghost' | 'secondary' | 'danger';
   size?: 'sm' | 'md';
   loading?: boolean;
@@ -313,7 +313,7 @@ export type BadgeTone =
 export interface BadgeProps {
   tone?: BadgeTone;
   size?: 'sm' | 'md';
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   children: React.ReactNode;
   variant?: 'subtle' | 'outline';
 }
@@ -375,7 +375,7 @@ Menu for overflow actions, row menus, account menus — builds on shadcn Dropdow
 export interface DropdownItem {
   id: string;
   label: string;
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   disabled?: boolean;
   destructive?: boolean;
   onSelect?: () => void;
@@ -521,7 +521,7 @@ Form controls in product UI: wrap with `FormField`. Overlays for menus: Dropdown
 
 ## 23. Theming
 
-All primitives respond to `next-themes` / `data-theme` / `data-contrast` via `@jobinn/tokens`. No primitive-specific dark hardcodes. HC increases border contrast and focus width. Forced colors: rely on system; transparent backgrounds where required by UA.
+All primitives respond to `next-themes` / `data-theme` / `data-contrast` via `@joborc/tokens`. No primitive-specific dark hardcodes. HC increases border contrast and focus width. Forced colors: rely on system; transparent backgrounds where required by UA.
 
 Accent (lime) on dark ash: ensure `--fg-on-accent` meets contrast — token sheet owns the pair.
 
@@ -554,7 +554,7 @@ Each entry: default, sizes, variants, disabled, invalid (fields), loading (butto
 
 ## 26. Implementation order (Phase 12)
 
-1. Bind shadcn theme CSS vars → `@jobinn/tokens` Ash & Lime  
+1. Bind shadcn theme CSS vars → `@joborc/tokens` Ash & Lime  
 2. Button + IconButton + Spinner + asChild  
 3. Label + Input / Textarea + addons  
 4. Checkbox / Switch / Separator  
@@ -612,7 +612,7 @@ Input, Textarea, Select, Checkbox, Switch align with this shape for FormField co
 | ADR | Selection |
 |-----|-----------|
 | PRIM-001 | Modest control radius; 16px cards at pattern layer |
-| PRIM-002 | shadcn skinned via `@jobinn/tokens` |
+| PRIM-002 | shadcn skinned via `@joborc/tokens` |
 | PRIM-003 | Accent Button scarce; primary = black |
 | PRIM-004 | IconButton tooltip default on |
 | PRIM-005 | Custom/shadcn Select default + native escape hatch |
@@ -626,7 +626,7 @@ Input, Textarea, Select, Checkbox, Switch align with this shape for FormField co
 A: Ops density needs a calm default action. Lime is brand signal — reserve Accent for rare moments.
 
 **Q: May features import shadcn directly?**  
-A: Prefer `@jobinn/ui`. Local `components/ui` is scaffolding only; do not invent parallel Button APIs.
+A: Prefer `@joborc/ui`. Local `components/ui` is scaffolding only; do not invent parallel Button APIs.
 
 **Q: Success Button variant?**  
 A: No — use primary/secondary + Toast success. Avoid green spam.
@@ -652,7 +652,7 @@ A: Never — use `--brand` / `--accent`.
 - [ ] Accent scarcity ADR recorded  
 - [ ] Keyboard / focus table present  
 - [ ] Storybook + testing expectations listed  
-- [ ] `@jobinn/ui` + tokens + P2-09 + WCAG 2.2 AA+ cited  
+- [ ] `@joborc/ui` + tokens + P2-09 + WCAG 2.2 AA+ cited  
 - [ ] No page compositions  
 
 ---

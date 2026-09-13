@@ -1,11 +1,11 @@
-import { type OrphanGcUseCase } from '@jobinn/application-storage';
+import { type OrphanGcUseCase } from '@joborc/application-storage';
 
 export interface OrphanGcRunnerOptions {
   readonly intervalMs?: number; // default: 1 hour (3600000 ms)
 }
 
 /**
- * Background runner loop for Storage Orphan GC sweeps per JOBINN-P4-STORAGE §8.4.
+ * Background runner loop for Storage Orphan GC sweeps per JOBORC-P4-STORAGE §8.4.
  */
 export class OrphanGcRunner {
   private timer: NodeJS.Timeout | null = null;
@@ -14,7 +14,7 @@ export class OrphanGcRunner {
   constructor(
     private readonly orphanGcUseCase: OrphanGcUseCase,
     private readonly options: OrphanGcRunnerOptions = {},
-  ) {}
+  ) { }
 
   async runOnce(): Promise<void> {
     try {

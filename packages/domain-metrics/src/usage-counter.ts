@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Usage Counter & Rollup Entities
+ * @joborc/domain-metrics — Usage Counter & Rollup Entities
  */
 
 import { generateUuidV7 } from './uuid.js';

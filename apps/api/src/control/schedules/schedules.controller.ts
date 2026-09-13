@@ -1,5 +1,5 @@
 /**
- * @jobinn/api — Schedules Controller
+ * @joborc/api — Schedules Controller
  * Thin HTTP adapter mapping requests -> use-cases -> responses. Zero business logic.
  * Strictly per /docs/04-backend/scheduler/api.md and /docs/01-engineering/09-api-standards.md
  */
@@ -15,8 +15,8 @@ import {
   ScheduleDto,
   ScheduleRunDto,
   CursorPage,
-} from '@jobinn/application-schedules';
-import { Principal } from '@jobinn/contracts-identity';
+} from '@joborc/application-schedules';
+import { Principal } from '@joborc/contracts-identity';
 import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export interface CreateScheduleHttpRequest {
@@ -60,12 +60,12 @@ export class SchedulesController {
     private listSchedulesUseCase: ListSchedulesUseCase,
     private listScheduleRunsUseCase: ListScheduleRunsUseCase,
     public readonly featureFlagEnabled: boolean = false
-  ) {}
+  ) { }
 
   private checkFeatureFlag(): void {
     if (!this.featureFlagEnabled) {
       const err = new Error('Not Found');
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT_FOUND';
       (err as unknown as { statusCode: number }).statusCode = 404;
       throw err;
     }
@@ -83,7 +83,7 @@ export class SchedulesController {
     if (principal.type === 'api_key') {
       if (principal.projectId !== projectId) {
         const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         (err as unknown as { statusCode: number }).statusCode = 403;
         throw err;
       }
@@ -94,7 +94,7 @@ export class SchedulesController {
         !principal.scopes.includes('*')
       ) {
         const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
         (err as unknown as { statusCode: number }).statusCode = 403;
         throw err;
       }

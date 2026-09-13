@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/dashboard",
+  "name": "@joborc/dashboard",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
-    "@jobinn/tokens": "workspace:*",
-    "@jobinn/ui": "workspace:*",
-    "@jobinn/contracts-notifications": "workspace:*",
+    "@joborc/tokens": "workspace:*",
+    "@joborc/ui": "workspace:*",
+    "@joborc/contracts-notifications": "workspace:*",
     "@tanstack/react-query": "^5.66.0",
     "@tanstack/react-table": "^8.21.0",
     "class-variance-authority": "^0.7.1",

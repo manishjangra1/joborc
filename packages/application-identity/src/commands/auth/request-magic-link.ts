@@ -1,11 +1,11 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   UserRepository,
   MagicLinkRepository,
   EmailSender,
   Clock,
 } from '../../ports/index.js';
-import { MagicLinkRequestDto } from '@jobinn/contracts-identity';
+import { MagicLinkRequestDto } from '@joborc/contracts-identity';
 import { createHash, randomBytes } from 'node:crypto';
 
 export class RequestMagicLinkCommand {
@@ -15,7 +15,7 @@ export class RequestMagicLinkCommand {
     private readonly emailSender: EmailSender,
     private readonly clock: Clock,
     private readonly magicLinkTtlSeconds = 15 * 60 // 15 minutes
-  ) {}
+  ) { }
 
   async execute(dto: MagicLinkRequestDto, baseUrl = 'http://localhost:3000'): Promise<{ success: boolean }> {
     const email = dto.email.trim().toLowerCase();

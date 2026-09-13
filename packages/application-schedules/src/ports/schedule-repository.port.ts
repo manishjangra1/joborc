@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Schedule Repository Port
+ * @joborc/application-schedules — Schedule Repository Port
  * Strictly per /docs/04-backend/scheduler/README.md §11 and /docs/03-database/05-schedules-workflows-schema.md §10.2
  */
 
@@ -8,7 +8,7 @@ import {
   ScheduleStatus,
   CatchUpPolicy,
   OverlapPolicy,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import { UnitOfWork } from './unit-of-work.port.js';
 
 export interface TenantRef {

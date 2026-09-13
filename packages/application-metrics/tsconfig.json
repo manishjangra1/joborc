@@ -1,8 +1,10 @@
 {
-  "extends": "@jobinn/config/tsconfig.base.json",
+  "extends": "@joborc/config/tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src"
   },
-  "include": ["src/**/*"]
+  "include": [
+    "src/**/*"
+  ]
 }

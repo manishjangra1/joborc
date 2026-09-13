@@ -1,5 +1,5 @@
 /**
- * Health check handler stub per JOBINN-P1-03 §9.4.
+ * Health check handler stub per JOBORC-P1-03 §9.4.
  * Thin HTTP route: zero business logic.
  */
 export interface HealthStatus {

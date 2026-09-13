@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * Default configuration per JOBINN-P3-11.
+ * Default configuration per JOBORC-P3-11.
  * Single linear version clock in `pgmigrations` table.
  */
 export function getEnvConfig(): MigrationRunnerConfig {
@@ -16,12 +16,12 @@ export function getEnvConfig(): MigrationRunnerConfig {
     throw new Error('DATABASE_URL environment variable is required to run migrations.');
   }
 
-  const lockTimeoutMs = process.env.JOBINN_MIGRATE_LOCK_TIMEOUT
-    ? Number.parseInt(process.env.JOBINN_MIGRATE_LOCK_TIMEOUT, 10)
+  const lockTimeoutMs = process.env.JOBORC_MIGRATE_LOCK_TIMEOUT
+    ? Number.parseInt(process.env.JOBORC_MIGRATE_LOCK_TIMEOUT, 10)
     : 10000;
 
-  const statementTimeoutMs = process.env.JOBINN_MIGRATE_STATEMENT_TIMEOUT
-    ? Number.parseInt(process.env.JOBINN_MIGRATE_STATEMENT_TIMEOUT, 10)
+  const statementTimeoutMs = process.env.JOBORC_MIGRATE_STATEMENT_TIMEOUT
+    ? Number.parseInt(process.env.JOBORC_MIGRATE_STATEMENT_TIMEOUT, 10)
     : 30000;
 
   // Resolve migrations directory relative to package root
@@ -33,7 +33,7 @@ export function getEnvConfig(): MigrationRunnerConfig {
     migrationsTable: 'pgmigrations',
     lockTimeoutMs,
     statementTimeoutMs,
-    verbose: process.env.JOBINN_MIGRATE_VERBOSE === 'true',
+    verbose: process.env.JOBORC_MIGRATE_VERBOSE === 'true',
   };
 }
 

@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/application-notifications",
+  "name": "@joborc/application-notifications",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,16 +10,16 @@
   },
   "scripts": {
     "build": "tsc -b --clean && tsc -b",
-    "lint": "echo \"lint @jobinn/application-notifications ok\"",
+    "lint": "echo \"lint @joborc/application-notifications ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@jobinn/domain-notifications": "workspace:*",
-    "@jobinn/contracts-notifications": "workspace:*"
+    "@joborc/domain-notifications": "workspace:*",
+    "@joborc/contracts-notifications": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

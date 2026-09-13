@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Job Repository
+ * @joborc/infra-jobs-postgres — Postgres Job Repository
  */
 import type { Pool } from 'pg';
 import {
@@ -11,12 +11,12 @@ import {
   JobListQuery,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { codedError, query, resolveQueryClient } from './pg-client.js';
 import { JobRow, mapJobRow } from './pg-mappers.js';
 
 export class PgJobRepository implements JobRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async insert(job: NewJobRecord, uow?: UnitOfWork): Promise<JobRecord> {
     const client = resolveQueryClient(this.pool, uow);
@@ -158,7 +158,7 @@ export class PgJobRepository implements JobRepository {
   ): Promise<JobRecord> {
     const existing = await this.get(tenant, id);
     if (!existing) {
-      throw codedError(`Job '${id}' not found`, 'JOBINN-NOT_FOUND-JOB');
+      throw codedError(`Job '${id}' not found`, 'JOBORC-NOT_FOUND-JOB');
     }
 
     const client = resolveQueryClient(this.pool, uow);
@@ -231,7 +231,7 @@ export class PgJobRepository implements JobRepository {
     if (result.rowCount === 0) {
       throw codedError(
         `Optimistic concurrency conflict on job '${id}'. Expected version ${expectedVersion}`,
-        'JOBINN-CONFLICT-VERSION',
+        'JOBORC-CONFLICT-VERSION',
       );
     }
 

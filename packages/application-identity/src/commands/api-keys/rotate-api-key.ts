@@ -1,7 +1,7 @@
 import { ApiKeyRepository } from '../../ports/index.js';
 import { CreateApiKeyCommand } from './create-api-key.js';
 import { RevokeApiKeyCommand } from './revoke-api-key.js';
-import { ApiKeyCreatedResponseDto, RotateApiKeyDto } from '@jobinn/contracts-identity';
+import { ApiKeyCreatedResponseDto, RotateApiKeyDto } from '@joborc/contracts-identity';
 
 /**
  * Rotate API key atomically: creates a new key with identical metadata/scopes, and optionally revokes the existing key (ADR-KEY-004)
@@ -11,7 +11,7 @@ export class RotateApiKeyCommand {
     private readonly apiKeyRepo: ApiKeyRepository,
     private readonly createKeyCmd: CreateApiKeyCommand,
     private readonly revokeKeyCmd: RevokeApiKeyCommand
-  ) {}
+  ) { }
 
   async execute(
     organizationId: string,
@@ -23,7 +23,7 @@ export class RotateApiKeyCommand {
     const existing = await this.apiKeyRepo.getMeta(organizationId, projectId, existingKeyId);
     if (!existing) {
       const err = new Error(`API key not found: ${existingKeyId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-KEYS-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-KEYS-NOT-FOUND';
       throw err;
     }
 

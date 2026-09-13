@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — ListWorkers Query
+ * @joborc/application-workers — ListWorkers Query
  * Strictly per /docs/04-backend/worker-runtime/api.md §12
  */
 
@@ -12,7 +12,7 @@ export interface ListWorkersInput {
 }
 
 export class ListWorkersQuery {
-  constructor(private presenceRepo: WorkerPresenceRepository) {}
+  constructor(private presenceRepo: WorkerPresenceRepository) { }
 
   async execute(input: ListWorkersInput): Promise<ListWorkersResponse> {
     const list = await this.presenceRepo.listByOrganizationProject(

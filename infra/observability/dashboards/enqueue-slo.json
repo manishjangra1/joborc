@@ -21,10 +21,15 @@
     {
       "title": "Enqueue Availability (G-REL-1)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
       "targets": [
         {
-          "expr": "sum(rate(jobinn_enqueue_total{result=\"success\"}[5m])) / sum(rate(jobinn_enqueue_total[5m])) * 100",
+          "expr": "sum(rate(joborc_enqueue_total{result=\"success\"}[5m])) / sum(rate(joborc_enqueue_total[5m])) * 100",
           "legendFormat": "Availability %"
         }
       ]
@@ -32,18 +37,23 @@
     {
       "title": "Enqueue ACK Latency p99 / p95 / p50 (G-PERF-1)",
       "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
       "targets": [
         {
-          "expr": "histogram_quantile(0.99, sum(rate(jobinn_enqueue_duration_seconds_bucket[5m])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(joborc_enqueue_duration_seconds_bucket[5m])) by (le))",
           "legendFormat": "p99"
         },
         {
-          "expr": "histogram_quantile(0.95, sum(rate(jobinn_enqueue_duration_seconds_bucket[5m])) by (le))",
+          "expr": "histogram_quantile(0.95, sum(rate(joborc_enqueue_duration_seconds_bucket[5m])) by (le))",
           "legendFormat": "p95"
         },
         {
-          "expr": "histogram_quantile(0.50, sum(rate(jobinn_enqueue_duration_seconds_bucket[5m])) by (le))",
+          "expr": "histogram_quantile(0.50, sum(rate(joborc_enqueue_duration_seconds_bucket[5m])) by (le))",
           "legendFormat": "p50"
         }
       ]
@@ -51,10 +61,15 @@
     {
       "title": "Synthetic Canary Enqueue Success Rate",
       "type": "gauge",
-      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 8 },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
       "targets": [
         {
-          "expr": "sum(rate(jobinn_synthetic_enqueue_total{result=\"success\"}[10m])) / sum(rate(jobinn_synthetic_enqueue_total[10m])) * 100",
+          "expr": "sum(rate(joborc_synthetic_enqueue_total{result=\"success\"}[10m])) / sum(rate(joborc_synthetic_enqueue_total[10m])) * 100",
           "legendFormat": "Canary %"
         }
       ]
@@ -62,10 +77,15 @@
     {
       "title": "Error Budget Remaining (30d window)",
       "type": "stat",
-      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
       "targets": [
         {
-          "expr": "jobinn:enqueue_availability:error_budget_ratio * 100",
+          "expr": "joborc:enqueue_availability:error_budget_ratio * 100",
           "legendFormat": "Budget %"
         }
       ]
@@ -73,7 +93,14 @@
   ],
   "schemaVersion": 38,
   "style": "dark",
-  "tags": ["jobinn", "slo", "pc-01"],
-  "time": { "from": "now-6h", "to": "now" },
-  "title": "Jobinn Enqueue SLO Dashboard"
+  "tags": [
+    "joborc",
+    "slo",
+    "pc-01"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "JobOrc Enqueue SLO Dashboard"
 }

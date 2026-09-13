@@ -1,4 +1,4 @@
-import { User, CredentialPolicy, generateUuidV7 } from '@jobinn/domain-identity';
+import { User, CredentialPolicy, generateUuidV7 } from '@joborc/domain-identity';
 import {
   UserRepository,
   SessionRepository,
@@ -11,7 +11,7 @@ import {
   SignupResponseDto,
   IDENTITY_EVENT_TYPES,
   IntegrationEventEnvelope,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 import { createHash, randomBytes } from 'node:crypto';
 
 export class SignupUserCommand {
@@ -22,13 +22,13 @@ export class SignupUserCommand {
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
     private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
-  ) {}
+  ) { }
 
   async execute(dto: SignupRequestDto, options?: { createSession?: boolean }): Promise<SignupResponseDto> {
     const existing = await this.userRepo.findActiveByEmail(dto.email);
     if (existing) {
       const err = new Error(`User with email ${dto.email} already exists`);
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-EMAIL-TAKEN';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-EMAIL-TAKEN';
       throw err;
     }
 
@@ -37,7 +37,7 @@ export class SignupUserCommand {
       const val = CredentialPolicy.validatePassword(dto.password);
       if (!val.valid) {
         const err = new Error(val.errors.join(', '));
-        (err as unknown as { code: string }).code = 'JOBINN-AUTH-PASSWORD-POLICY-VIOLATION';
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-PASSWORD-POLICY-VIOLATION';
         throw err;
       }
       passwordHash = await this.passwordHasher.hash(dto.password);
@@ -63,7 +63,7 @@ export class SignupUserCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.USER_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: createdUser.id,
       datacontenttype: 'application/json',
@@ -72,7 +72,7 @@ export class SignupUserCommand {
         email: createdUser.email,
         name: createdUser.name,
       },
-      jobinn: {},
+      joborc: {},
     };
     await this.outbox.append(userEvent);
 

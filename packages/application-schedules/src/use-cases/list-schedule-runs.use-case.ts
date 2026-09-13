@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — List Schedule Runs Use Case
+ * @joborc/application-schedules — List Schedule Runs Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12, §27
  */
 
-import { ScheduleNotFoundError } from '@jobinn/domain-schedules';
+import { ScheduleNotFoundError } from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef, CursorPage } from '../ports/schedule-repository.port.js';
 import { ScheduleRunRepository } from '../ports/schedule-run-repository.port.js';
 import { ScheduleRunDto, toScheduleRunDto } from '../dto/schedule-run.dto.js';
@@ -20,7 +20,7 @@ export class ListScheduleRunsUseCase {
   constructor(
     private scheduleRepo: ScheduleRepository,
     private runRepo: ScheduleRunRepository
-  ) {}
+  ) { }
 
   async execute(input: ListScheduleRunsInput): Promise<CursorPage<ScheduleRunDto>> {
     const tenant: TenantRef = {

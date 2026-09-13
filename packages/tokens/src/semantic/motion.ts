@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — Semantic Motion Tokens
+ * @joborc/tokens — Semantic Motion Tokens
  */
 
 import { primitiveDuration, primitiveEasing } from '../primitives/motion.js';
@@ -9,7 +9,7 @@ export const semanticMotion = {
   'duration-fast': primitiveDuration.fast,
   'duration-normal': primitiveDuration.normal,
   'duration-slow': primitiveDuration.slow,
-  
+
   'ease-standard': primitiveEasing.standard,
   'ease-presence': primitiveEasing.presence,
   'ease-hierarchy': primitiveEasing.hierarchy,

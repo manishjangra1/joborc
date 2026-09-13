@@ -6,9 +6,9 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApiContainer, ApiContainer } from './composition-root.js';
-import { HmacSigner, WebhookEndpoint } from '@jobinn/domain-notifications';
-import { JobTimelineEvent, LogObjectRef } from '@jobinn/domain-metrics';
-import { QuotaExceededError, SpendLimitHitError } from '@jobinn/domain-billing';
+import { HmacSigner, WebhookEndpoint } from '@joborc/domain-notifications';
+import { JobTimelineEvent, LogObjectRef } from '@joborc/domain-metrics';
+import { QuotaExceededError, SpendLimitHitError } from '@joborc/domain-billing';
 
 describe('Billing, Notifications & Metrics Integration Suite', () => {
   let container: ApiContainer;
@@ -128,7 +128,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.billing.useCases.authorizeEnqueue(orgId);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBINN-QUOTA-EXCEEDED');
+          assert.equal(err.code, 'JOBORC-QUOTA-EXCEEDED');
           assert.equal(err.httpStatus, 402);
           return true;
         }
@@ -146,7 +146,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           });
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBINN-QUOTA-EXCEEDED');
+          assert.equal(err.code, 'JOBORC-QUOTA-EXCEEDED');
           assert.equal(err.status, 402);
           return true;
         }
@@ -407,13 +407,13 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
 
   describe('6. Cross-Tenant Isolation Enforcement', () => {
     it('prevents org1 from reading or updating org2 billing or webhooks', async () => {
-      // Trying to access org2 with org1 API key principal throws JOBINN-FORBIDDEN
+      // Trying to access org2 with org1 API key principal throws JOBORC-FORBIDDEN
       await assert.rejects(
         async () => {
           await container.billing.controller.getSubscription(orgId2, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBINN-FORBIDDEN');
+          assert.equal(err.code, 'JOBORC-FORBIDDEN');
           return true;
         }
       );
@@ -423,7 +423,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.notifications.controller.listEndpoints(orgId2, {}, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBINN-FORBIDDEN');
+          assert.equal(err.code, 'JOBORC-FORBIDDEN');
           return true;
         }
       );
@@ -433,7 +433,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.metrics.controller.getOrgUsage(orgId2, {}, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBINN-FORBIDDEN');
+          assert.equal(err.code, 'JOBORC-FORBIDDEN');
           return true;
         }
       );

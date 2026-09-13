@@ -1,13 +1,13 @@
-# API Keys Service — Jobinn Control Plane
+# API Keys Service — JobOrc Control Plane
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-KEYS` |
+| **Document ID** | `JOBORC-P4-KEYS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | Spec complete — awaiting Staff Backend + Security review |
 | **Owner** | Staff Backend Engineer (Identity / AuthN machine) |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBINN-P2-02` CP-R02–R04, CP-NFR02–03), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`identity.api_keys`), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (§11.2 hashing, RBAC `keys:manage`), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**), [`../organizations/README.md`](../organizations/README.md), [`../auth/README.md`](../auth/README.md) |
+| **Depends on** | [`../../02-architecture/02-control-plane.md`](../../02-architecture/02-control-plane.md) (`JOBORC-P2-02` CP-R02–R04, CP-NFR02–03), [`../../03-database/03-identity-organizations-schema.md`](../../03-database/03-identity-organizations-schema.md) (`identity.api_keys`), [`../../01-engineering/10-security-standards.md`](../../01-engineering/10-security-standards.md) (§11.2 hashing, RBAC `keys:manage`), [`../../03-database/01-data-architecture-tenancy.md`](../../03-database/01-data-architecture-tenancy.md) (**PC-07**), [`../organizations/README.md`](../organizations/README.md), [`../auth/README.md`](../auth/README.md) |
 | **Blocks** | SDK/CLI machine auth; enqueue AuthN; worker credentials; dashboard key UI |
 | **Companions** | [`api.md`](./api.md) · [`events.md`](./events.md) · [`tests.md`](./tests.md) |
 | **Quality bar** | Stripe API keys (show once, prefix, revoke) · GitHub PAT scoping pragmatism |
@@ -18,11 +18,11 @@
 
 ## 1. Purpose
 
-The API Keys service owns the **machine credential lifecycle** for Jobinn: create, list (metadata only), revoke, and rotate project-scoped API keys; verify Bearer keys on the hot path; store **only hashes**; attach **scopes**; invalidate caches on revoke.
+The API Keys service owns the **machine credential lifecycle** for JobOrc: create, list (metadata only), revoke, and rotate project-scoped API keys; verify Bearer keys on the hot path; store **only hashes**; attach **scopes**; invalidate caches on revoke.
 
 Human sessions are Auth; tenancy hierarchy is Organizations. API Keys bind a high-entropy secret to `{ organization_id, project_id }` so `await jobs.enqueue(...)` is fail-closed under **PC-07**. Plaintext is shown **once** at creation (and once per rotate), never stored, never logged, never returned from list/get.
 
-Packaged inside `apps/api` control modules per `JOBINN-P2-02` modular monorepo ADR — verify path must meet low-tens-of-ms p99 with cache (CP-NFR02).
+Packaged inside `apps/api` control modules per `JOBORC-P2-02` modular monorepo ADR — verify path must meet low-tens-of-ms p99 with cache (CP-NFR02).
 
 ---
 
@@ -41,7 +41,7 @@ Packaged inside `apps/api` control modules per `JOBINN-P2-02` modular monorepo A
 ### 2.1 Non-goals
 
 - Re-showing plaintext (rejected ADR in P1-10 / P3-03).
-- Browser-held API keys (`JOBINN-P2-09`).
+- Browser-held API keys (`JOBORC-P2-09`).
 - Customer secret vault for third-party tokens (Secrets service).
 - Per-environment keys until Growth environments ship.
 
@@ -83,7 +83,7 @@ Packaged inside `apps/api` control modules per `JOBINN-P2-02` modular monorepo A
 | KEY-R02 | Store `key_prefix` + `key_hash` only | P0 | P1-10, P3-03 |
 | KEY-R03 | Plaintext shown once on create | P0 | P2-02 CP-R02 |
 | KEY-R04 | Revoke sets `revoked_at`; verify fails closed | P0 | CP-R03 |
-| KEY-R05 | Emit `jobinn.identity.api_key.revoked.v1` in same TX | P0 | CP-R10 |
+| KEY-R05 | Emit `joborc.identity.api_key.revoked.v1` in same TX | P0 | CP-R10 |
 | KEY-R06 | List/get never return secret material | P0 | MVP UX |
 | KEY-R07 | Verify binds Principal api_key with org+project+scopes | P0 | PC-07 |
 | KEY-R08 | Scopes validated against allowlist; null = full project MVP defaults | P0 | P1-10 |
@@ -281,7 +281,7 @@ Authorization: Bearer jk_live_…
 ```text
 BEGIN UPDATE revoked_at; INSERT outbox revoked; COMMIT
   → cache DEL
-  → subsequent verify 401 JOBINN-AUTH-INVALID-API-KEY
+  → subsequent verify 401 JOBORC-AUTH-INVALID-API-KEY
 ```
 
 ### 8.4 Rotate
@@ -370,7 +370,7 @@ flowchart LR
 
 ## 11. Database (cite Phase 3)
 
-**`JOBINN-P3-03` §11.8 `identity.api_keys`** — normative columns: `id`, `organization_id`, `project_id`, `created_by_user_id`, `name`, `key_prefix`, `key_hash`, `scopes` jsonb, `last_used_at`, `expires_at`, `revoked_at`, timestamps.
+**`JOBORC-P3-03` §11.8 `identity.api_keys`** — normative columns: `id`, `organization_id`, `project_id`, `created_by_user_id`, `name`, `key_prefix`, `key_hash`, `scopes` jsonb, `last_used_at`, `expires_at`, `revoked_at`, timestamps.
 
 Constraints: unique `key_prefix`; indexes on project/org where active; prefix length CHECK 8–32.
 
@@ -418,7 +418,7 @@ interface CreateApiKey {
 }
 ```
 
-Errors: `JOBINN-AUTH-INVALID-API-KEY` (401), `JOBINN-AUTH-FORBIDDEN` (403), `JOBINN-KEYS-NOT-FOUND` (404), `JOBINN-KEYS-INVALID-SCOPE` (422), `JOBINN-KEYS-REVOKED` (optional distinct).
+Errors: `JOBORC-AUTH-INVALID-API-KEY` (401), `JOBORC-AUTH-FORBIDDEN` (403), `JOBORC-KEYS-NOT-FOUND` (404), `JOBORC-KEYS-INVALID-SCOPE` (422), `JOBORC-KEYS-REVOKED` (optional distinct).
 
 ---
 
@@ -551,7 +551,7 @@ Document DX: create a key with scopes `["workers:run"]` for pull workers; do not
 
 ---
 
-**End of JOBINN-P4-KEYS**
+**End of JOBORC-P4-KEYS**
 
 
 ---
@@ -618,7 +618,7 @@ Updating `last_used_at` on every enqueue doubles write load. Throttle per key id
 
 ## 29. Deep Dive — Compatibility with Secrets
 
-Customers sometimes paste third-party tokens as “API keys” into Jobinn. Those belong in Secrets (deferred vault) or customer worker env — not `identity.api_keys`. API keys are Jobinn’s own auth material only. DX copy should say “Jobinn API key” vs “secret”.
+Customers sometimes paste third-party tokens as “API keys” into JobOrc. Those belong in Secrets (deferred vault) or customer worker env — not `identity.api_keys`. API keys are JobOrc’s own auth material only. DX copy should say “JobOrc API key” vs “secret”.
 
 ---
 
@@ -626,10 +626,10 @@ Customers sometimes paste third-party tokens as “API keys” into Jobinn. Thos
 
 | Concern | Doc |
 |---------|-----|
-| CP key requirements | `JOBINN-P2-02` |
-| DDL | `JOBINN-P3-03` §11.8 |
-| Hashing standards | `JOBINN-P1-10` §11.2 |
-| PC-07 columns | `JOBINN-P3-01` |
+| CP key requirements | `JOBORC-P2-02` |
+| DDL | `JOBORC-P3-03` §11.8 |
+| Hashing standards | `JOBORC-P1-10` §11.2 |
+| PC-07 columns | `JOBORC-P3-01` |
 | Auth Principal | `../auth/` |
 | Org delete orchestration | `../organizations/` |
 
@@ -641,7 +641,7 @@ Customers sometimes paste third-party tokens as “API keys” into Jobinn. Thos
 
 1. Developer creates key named `github-actions` with scopes `jobs:enqueue`, `jobs:read`.
 2. Plaintext stored in GitHub Actions secrets (customer responsibility).
-3. Workflow calls Jobinn API with Bearer key; middleware verifies HMAC; Principal carries project scope.
+3. Workflow calls JobOrc API with Bearer key; middleware verifies HMAC; Principal carries project scope.
 4. Key leaked in public fork log → developer revokes in dashboard; outbox busts cache; subsequent jobs 401.
 5. Developer rotates: new key created, old revoked, GitHub secret updated.
 
@@ -687,7 +687,7 @@ Metrics: `api_key_verify_total{result}`, `api_key_verify_duration_ms`, `api_key_
 
 ## 35. Comparison to Stripe keys
 
-Stripe show-once, prefix display, restricted keys ≈ Jobinn scopes. Jobinn adds explicit project scoping mandatory for PC-07 (Stripe has account-level keys). Revoke propagation via outbox analogous to Stripe’s dashboard revoke.
+Stripe show-once, prefix display, restricted keys ≈ JobOrc scopes. JobOrc adds explicit project scoping mandatory for PC-07 (Stripe has account-level keys). Revoke propagation via outbox analogous to Stripe’s dashboard revoke.
 
 ---
 
@@ -731,7 +731,7 @@ Node SDK attaches `Authorization: Bearer ${apiKey}` and never logs the key (P2-1
 
 ## 40. Quota hooks (future)
 
-Billing may limit active keys per project via EntitlementPort before CreateApiKey — Organizations/API Keys call port; deny with `JOBINN-BILLING-QUOTA`. Not MVP required but CreateApiKey should accept optional entitlement check hook.
+Billing may limit active keys per project via EntitlementPort before CreateApiKey — Organizations/API Keys call port; deny with `JOBORC-BILLING-QUOTA`. Not MVP required but CreateApiKey should accept optional entitlement check hook.
 
 ---
 
@@ -755,38 +755,38 @@ A new tenant creates org, creates key, enqueues job with SDK, revokes key, obser
 
 ### Note 1: hashing
 
-Regarding **hashing**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **hashing**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 2: scopes
 
-Regarding **scopes**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **scopes**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 3: rotate
 
-Regarding **rotate**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Cross-service contracts require explicit versioning; additive fields are preferred over renames; consumers must ignore unknown fields to preserve forward compatibility across rolling deploys. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **rotate**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Cross-service contracts require explicit versioning; additive fields are preferred over renames; consumers must ignore unknown fields to preserve forward compatibility across rolling deploys. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 4: cache bust
 
-Regarding **cache bust**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Tenant isolation under PC-07 is non-negotiable: every repository method that touches tenant-owned rows accepts verified scope from AuthZ, never trusts client-supplied organization or project identifiers alone. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **cache bust**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Tenant isolation under PC-07 is non-negotiable: every repository method that touches tenant-owned rows accepts verified scope from AuthZ, never trusts client-supplied organization or project identifiers alone. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 5: verify path
 
-Regarding **verify path**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Security regressions are release blockers; automated tests for redaction, revoke fail-closed behavior, and cross-tenant denial must stay green in CI before control-plane features are marked GA. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **verify path**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Security regressions are release blockers; automated tests for redaction, revoke fail-closed behavior, and cross-tenant denial must stay green in CI before control-plane features are marked GA. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 6: PC-07
 
-Regarding **PC-07**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Performance budgets inherited from Phase 2 control-plane NFRs apply: authentication verify paths stay off the critical enqueue path except for API key verification, which must remain cache-friendly. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **PC-07**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Performance budgets inherited from Phase 2 control-plane NFRs apply: authentication verify paths stay off the critical enqueue path except for API key verification, which must remain cache-friendly. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 7: pepper
 
-Regarding **pepper**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Operational runbooks should describe revoke, rotation, and incident response steps without embedding live secrets into tickets, screenshots, or chat logs. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **pepper**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Operational runbooks should describe revoke, rotation, and incident response steps without embedding live secrets into tickets, screenshots, or chat logs. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 8: hashing
 
-Regarding **hashing**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Dashboard and SDK clients consume only public /v1 contracts; zero business logic belongs in controllers; use-cases own orchestration, domain invariants, and outbox appends in the same transaction as aggregate writes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **hashing**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Dashboard and SDK clients consume only public /v1 contracts; zero business logic belongs in controllers; use-cases own orchestration, domain invariants, and outbox appends in the same transaction as aggregate writes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 9: scopes
 
-Regarding **scopes**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Feature flags gate deferred capabilities so stubs can ship safely; default deny keeps production surface small while preserving stable URL paths for future enablement without SDK churn. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **scopes**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Feature flags gate deferred capabilities so stubs can ship safely; default deny keeps production surface small while preserving stable URL paths for future enablement without SDK churn. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 

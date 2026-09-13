@@ -1,8 +1,8 @@
-# Motion — Jobinn (Ash & Lime)
+# Motion — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-05` |
+| **Document ID** | `JOBORC-P5-05` |
 | **Phase** | 5 — Frontend Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
@@ -10,18 +10,18 @@
 | **Supersedes** | Ink & Signal / teal / Geist motion guidance (2026-09-09 drafts) |
 | **Depends on** | [`00-index.md`](./00-index.md); [`01-design-tokens.md`](./01-design-tokens.md); [`03-colors.md`](./03-colors.md); [`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md); [`09-accessibility-rules.md`](./09-accessibility-rules.md); [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) SSE |
 | **Blocks** | Interactive primitive behavior; Phase 6 live job UX |
-| **Package** | `@jobinn/tokens` (durations/easing) + `@jobinn/ui` (motion primitives) |
+| **Package** | `@joborc/tokens` (durations/easing) + `@joborc/ui` (motion primitives) |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · Lucide · **Framer Motion** · next-themes · CSS variables |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **Ash & Lime** motion principles: **subtle, fast, professional** animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
+This document freezes JobOrc’s **Ash & Lime** motion principles: **subtle, fast, professional** animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
 
 Allowed motion vocabulary: **hover elevation**, **fade**, **scale**, **slide**. Brand accent `#D9FF3F` may tint live highlights via semantic tokens — **never** as glow pulses or neon bloom as primary feedback.
 
-Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**.
+Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**.
 
 **Documentation only.** Durations, easing token names, and behavioral rules are normative. No React implementation code in this file.
 
@@ -32,7 +32,7 @@ Phase 2 selected **SSE** for live job updates ([`JOBINN-P2-09` ADR-DASH-003](../
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | MO-G1 | Three primary motion roles | Presence, hierarchy, feedback |
-| MO-G2 | Tokenized duration + easing | `--jobinn-motion-*` |
+| MO-G2 | Tokenized duration + easing | `--joborc-motion-*` |
 | MO-G3 | First-class `prefers-reduced-motion` | Essential feedback remains without motion |
 | MO-G4 | SSE updates subtle | One-shot highlight; no flash loops |
 | MO-G5 | Performance-safe | Prefer `transform` / `opacity` |
@@ -117,7 +117,7 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 | No visual change | Calm | Users doubt liveness | Reject |
 | **One-shot muted lime/ash tint + status icon/text change** | Trust without flash | Needs debounce | **Select** |
 
-Highlight uses semantic `--jobinn-color-accent-muted` (derived from `#D9FF3F`), not raw neon flash.
+Highlight uses semantic `--joborc-color-accent-muted` (derived from `#D9FF3F`), not raw neon flash.
 
 ---
 
@@ -232,11 +232,11 @@ export interface LiveUpdateHighlightApi {
 
 | Token | Value | Roles |
 |-------|-------|-------|
-| `--jobinn-motion-duration-instant` | `0ms` | Reduced / snap |
-| `--jobinn-motion-duration-fast` | `120ms` | Hover, press, focus micro |
-| `--jobinn-motion-duration-normal` | `200ms` | Presence menus; SSE highlight; fade/slide |
-| `--jobinn-motion-duration-slow` | `320ms` | Hierarchy expand; modal; sidebar |
-| `--jobinn-motion-duration-skeleton` | `1200ms` | Skeleton shimmer period |
+| `--joborc-motion-duration-instant` | `0ms` | Reduced / snap |
+| `--joborc-motion-duration-fast` | `120ms` | Hover, press, focus micro |
+| `--joborc-motion-duration-normal` | `200ms` | Presence menus; SSE highlight; fade/slide |
+| `--joborc-motion-duration-slow` | `320ms` | Hierarchy expand; modal; sidebar |
+| `--joborc-motion-duration-skeleton` | `1200ms` | Skeleton shimmer period |
 
 Do **not** add 600ms+ decorative delays.
 
@@ -244,10 +244,10 @@ Do **not** add 600ms+ decorative delays.
 
 | Token | Cubic-bezier | Use |
 |-------|--------------|-----|
-| `--jobinn-motion-ease-standard` | `cubic-bezier(0.2, 0.0, 0, 1.0)` | Default presence/feedback |
-| `--jobinn-motion-ease-emphasized` | Same family; snappier via shorter duration | Hierarchy open |
-| `--jobinn-motion-ease-exit` | `cubic-bezier(0.4, 0.0, 1, 1)` | Exit opacity |
-| `--jobinn-motion-ease-linear` | `linear` | Determinate progress only |
+| `--joborc-motion-ease-standard` | `cubic-bezier(0.2, 0.0, 0, 1.0)` | Default presence/feedback |
+| `--joborc-motion-ease-emphasized` | Same family; snappier via shorter duration | Hierarchy open |
+| `--joborc-motion-ease-exit` | `cubic-bezier(0.4, 0.0, 1, 1)` | Exit opacity |
+| `--joborc-motion-ease-linear` | `linear` | Determinate progress only |
 
 Avoid bouncy spring easings in the dashboard MVP. Marketing landing may use restrained Framer springs for hero presence only.
 
@@ -285,10 +285,10 @@ Avoid bouncy spring easings in the dashboard MVP. Marketing landing may use rest
 ```css
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --jobinn-motion-duration-fast: 0ms;
-    --jobinn-motion-duration-normal: 0ms;
-    --jobinn-motion-duration-slow: 0ms;
-    --jobinn-motion-duration-skeleton: 0ms;
+    --joborc-motion-duration-fast: 0ms;
+    --joborc-motion-duration-normal: 0ms;
+    --joborc-motion-duration-slow: 0ms;
+    --joborc-motion-duration-skeleton: 0ms;
   }
 }
 ```
@@ -307,8 +307,8 @@ Framer Motion components **must** read `useReducedMotion()` (or equivalent) and 
 ### 12.5 SSE live update subtlety (normative)
 
 1. On relevant `job.*` event, merge into cache (Phase 2).  
-2. If row visible, apply `data-live-update="true"` for `--jobinn-motion-duration-normal`.  
-3. Style: background `var(--jobinn-color-accent-muted)` then return — **single cycle**.  
+2. If row visible, apply `data-live-update="true"` for `--joborc-motion-duration-normal`.  
+3. Style: background `var(--joborc-color-accent-muted)` then return — **single cycle**.  
 4. Update `JobStatusBadge` (icon + text + semantic color).  
 5. Debounce: coalesce to ≤ one highlight per 1s per row.  
 6. Never auto-scroll the page on every event.  
@@ -325,7 +325,7 @@ Framer Motion components **must** read `useReducedMotion()` (or equivalent) and 
 
 ### 12.7 Focus
 
-Focus rings appear instantly (`duration-instant` / ≤80ms). Do not animate focus ring color through neon lime rainbow. Use `--jobinn-color-focus` tokens.
+Focus rings appear instantly (`duration-instant` / ≤80ms). Do not animate focus ring color through neon lime rainbow. Use `--joborc-color-focus` tokens.
 
 ### 12.8 Hover elevation (Ash & Lime)
 
@@ -344,10 +344,10 @@ Design-system motion **reacts** to product SSE events; it does not define bus co
 
 | Product event (examples) | Motion reaction |
 |--------------------------|-----------------|
-| `jobinn.jobs.job.enqueued.v1` | Optional list insert presence; badge queued |
-| `jobinn.jobs.job.started.v1` / running | Badge → running; optional spinner |
-| `jobinn.jobs.job.completed.v1` / succeeded | Feedback highlight + succeeded badge |
-| `jobinn.jobs.job.failed.v1` | Feedback highlight + danger badge; assertive live region on detail |
+| `joborc.jobs.job.enqueued.v1` | Optional list insert presence; badge queued |
+| `joborc.jobs.job.started.v1` / running | Badge → running; optional spinner |
+| `joborc.jobs.job.completed.v1` / succeeded | Feedback highlight + succeeded badge |
+| `joborc.jobs.job.failed.v1` | Feedback highlight + danger badge; assertive live region on detail |
 | retrying / cancelled | Badge remap + one-shot highlight |
 
 Exact event type strings owned by Phase 4; UI maps by status field primarily.
@@ -398,7 +398,7 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 ## 18. Implementation Order
 
-1. Add motion duration/ease CSS vars to `@jobinn/tokens`.  
+1. Add motion duration/ease CSS vars to `@joborc/tokens`.  
 2. Global reduced-motion overrides.  
 3. CSS feedback: hover elevation, button press, LiveUpdateHighlight.  
 4. Presence recipes on Menu/Toast/Modal (CSS and/or Framer).  
@@ -532,24 +532,24 @@ Focus rings do not animate around the screen. Skip links appear instantly. Comma
 | Vercel | Snappy presence without glow |
 | Raycast | Hierarchy snap for palette |
 
-Jobinn differentiator: **SSE live subtlety** for job queues — not realtime theater. Accent `#D9FF3F` signals brand on dark chrome; motion must not weaponize it as neon flash.
+JobOrc differentiator: **SSE live subtlety** for job queues — not realtime theater. Accent `#D9FF3F` signals brand on dark chrome; motion must not weaponize it as neon flash.
 
 ---
 
 ## 29. SSE highlight CSS (conceptual)
 
 ```css
-@keyframes jobinn-live-fade {
-  0% { background-color: var(--jobinn-color-accent-muted); }
+@keyframes joborc-live-fade {
+  0% { background-color: var(--joborc-color-accent-muted); }
   100% { background-color: transparent; }
 }
 [data-live-update="true"] {
-  animation: jobinn-live-fade var(--jobinn-motion-duration-normal) var(--jobinn-motion-ease-standard) 1;
+  animation: joborc-live-fade var(--joborc-motion-duration-normal) var(--joborc-motion-ease-standard) 1;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-live-update="true"] {
     animation: none;
-    background-color: var(--jobinn-color-accent-muted);
+    background-color: var(--joborc-color-accent-muted);
   }
 }
 ```
@@ -559,16 +559,16 @@ Jobinn differentiator: **SSE live subtlety** for job queues — not realtime the
 ## 30. Motion token freeze list
 
 ```
---jobinn-motion-duration-instant
---jobinn-motion-duration-fast
---jobinn-motion-duration-normal
---jobinn-motion-duration-slow
---jobinn-motion-duration-skeleton
---jobinn-motion-ease-standard
---jobinn-motion-ease-emphasized
---jobinn-motion-ease-exit
---jobinn-motion-ease-linear
---jobinn-toast-enter-offset
+--joborc-motion-duration-instant
+--joborc-motion-duration-fast
+--joborc-motion-duration-normal
+--joborc-motion-duration-slow
+--joborc-motion-duration-skeleton
+--joborc-motion-ease-standard
+--joborc-motion-ease-emphasized
+--joborc-motion-ease-exit
+--joborc-motion-ease-linear
+--joborc-toast-enter-offset
 ```
 
 ---
@@ -582,7 +582,7 @@ Jobinn differentiator: **SSE live subtlety** for job queues — not realtime the
 | MO-AT-03 | No infinite animations on idle list without running jobs |
 | MO-AT-04 | Running spinner becomes static under reduced motion |
 | MO-AT-05 | Toasts still announce via live regions without motion |
-| MO-AT-06 | No glow-pulse keyframes as primary feedback in `@jobinn/ui` |
+| MO-AT-06 | No glow-pulse keyframes as primary feedback in `@joborc/ui` |
 | MO-AT-07 | Framer Motion components respect reduced-motion |
 
 ### Closing constraint
@@ -608,5 +608,5 @@ If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend t
 | Presence / Hierarchy / Feedback | Motion roles |
 | SSE highlight | One-shot live update affordance |
 | HC | High-contrast theme `data-theme="hc"` |
-| `@jobinn/tokens` | Token package |
-| `@jobinn/ui` | UI package consuming tokens |
+| `@joborc/tokens` | Token package |
+| `@joborc/ui` | UI package consuming tokens |

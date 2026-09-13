@@ -85,7 +85,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <User className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -102,7 +102,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
         <CardContent className="p-4 sm:p-5 space-y-4">
           <form onSubmit={handleSave} className="space-y-4 max-w-xl">
             {savedSuccess ? (
-              <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
+              <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{settingsCopy.profile.saved}</span>
               </div>
@@ -211,7 +211,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Globe className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -235,7 +235,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
               <select
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="w-full rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-xs text-fg focus:border-brand focus:outline-none"
+                className="w-full rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-xs text-fg focus:border-brand focus:outline-none"
               >
                 {TIMEZONES.map((tz) => (
                   <option key={tz.value} value={tz.value}>
@@ -256,7 +256,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
               <select
                 value={dateFormat}
                 onChange={(e) => setDateFormat(e.target.value)}
-                className="w-full rounded-[var(--jobinn-radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-xs text-fg focus:border-brand focus:outline-none"
+                className="w-full rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-xs text-fg focus:border-brand focus:outline-none"
               >
                 {DATE_FORMATS.map((df) => (
                   <option key={df.value} value={df.value}>

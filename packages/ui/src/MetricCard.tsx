@@ -20,18 +20,18 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     <Card
       className={className}
       style={{
-        padding: 'var(--jobinn-space-4)',
+        padding: 'var(--joborc-space-4)',
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--jobinn-space-2)',
-        borderRadius: 'var(--jobinn-radius-sm)',
+        gap: 'var(--joborc-space-2)',
+        borderRadius: 'var(--joborc-radius-sm)',
         ...style,
       }}
     >
       <div
         style={{
           fontSize: '0.875rem',
-          color: 'var(--jobinn-color-fg-secondary)',
+          color: 'var(--joborc-color-fg-secondary)',
         }}
       >
         {label}
@@ -41,8 +41,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           fontSize: '1.5rem',
           fontWeight: 600,
           letterSpacing: '-0.02em',
-          color: 'var(--jobinn-color-fg)',
-          fontFeatureSettings: 'var(--jobinn-font-feature-tabular)',
+          color: 'var(--joborc-color-fg)',
+          fontFeatureSettings: 'var(--joborc-font-feature-tabular)',
         }}
       >
         {value}
@@ -51,7 +51,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <div
           style={{
             fontSize: '0.75rem',
-            color: 'var(--jobinn-color-fg-muted)',
+            color: 'var(--joborc-color-fg-muted)',
           }}
         >
           {hint}

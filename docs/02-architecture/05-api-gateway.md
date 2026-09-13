@@ -1,13 +1,13 @@
-# API Gateway Architecture — Jobinn
+# API Gateway Architecture — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-05` |
+| **Document ID** | `JOBORC-P2-05` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft complete — awaiting architecture review greens |
 | **Owner** | Principal Software Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`04-service-communication.md`](./04-service-communication.md), `JOBINN-P1-09` API, `JOBINN-P1-10` Security, Phase 0 **PC-01, PC-07** |
+| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`04-service-communication.md`](./04-service-communication.md), `JOBORC-P1-09` API, `JOBORC-P1-10` Security, Phase 0 **PC-01, PC-07** |
 | **Blocks** | Phase 8 edge IaC; Phase 4 route registration alignment; enterprise gateway upgrade path |
 | **Quality bar** | Cloudflare edge · Stripe API front door · Vercel protection · Kong/Envoy enterprise readiness |
 
@@ -15,9 +15,9 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **edge API gateway**: TLS termination, authentication presentation (Bearer API keys), rate limiting, request ID propagation, routing to control and data plane HTTP APIs, WAF notes, `/v1` versioning alignment with OpenAPI as source of truth, and an ADR choosing the MVP gateway stack with a path to enterprise.
+This document specifies JobOrc’s **edge API gateway**: TLS termination, authentication presentation (Bearer API keys), rate limiting, request ID propagation, routing to control and data plane HTTP APIs, WAF notes, `/v1` versioning alignment with OpenAPI as source of truth, and an ADR choosing the MVP gateway stack with a path to enterprise.
 
-The gateway is the **front door** for `await jobs.enqueue(...)` (PC-01). It must be boringly reliable, fail-closed on auth presentation errors, and never invent a second API contract beside OpenAPI (`JOBINN-P1-09`).
+The gateway is the **front door** for `await jobs.enqueue(...)` (PC-01). It must be boringly reliable, fail-closed on auth presentation errors, and never invent a second API contract beside OpenAPI (`JOBORC-P1-09`).
 
 ---
 
@@ -25,7 +25,7 @@ The gateway is the **front door** for `await jobs.enqueue(...)` (PC-01). It must
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| GW-G1 | Single public hostname strategy for API | `api.jobinn.*` serves `/v1` |
+| GW-G1 | Single public hostname strategy for API | `api.joborc.*` serves `/v1` |
 | GW-G2 | TLS everywhere external | Grade A posture |
 | GW-G3 | Coarse edge rate limits + fine app limits | Abuse blocked early |
 | GW-G4 | Request correlation | `X-Request-Id` + `traceparent` |
@@ -164,9 +164,9 @@ flowchart LR
 
 | Host | Purpose |
 |------|---------|
-| `api.jobinn.example` | Public `/v1` REST |
-| `app.jobinn.example` | Dashboard SPA |
-| `hooks.jobinn.example` optional | Stripe webhooks (or path on api host with stricter WAF) |
+| `api.joborc.example` | Public `/v1` REST |
+| `app.joborc.example` | Dashboard SPA |
+| `hooks.joborc.example` optional | Stripe webhooks (or path on api host with stricter WAF) |
 
 Webhook host may share API with path allowlist `/internal/webhooks/*` restricted by signature + IP allowlists where Stripe publishes.
 
@@ -197,7 +197,7 @@ docs/02-architecture/05-api-gateway.md  # this file
 packages/contracts-*/openapi/           # SoT artifacts Phase 4
 ```
 
-No custom Node edge app in MVP deployables list (`JOBINN-P1-03` apps remain api/worker/dashboard/cli).
+No custom Node edge app in MVP deployables list (`JOBORC-P1-03` apps remain api/worker/dashboard/cli).
 
 ---
 
@@ -275,7 +275,7 @@ sequenceDiagram
   API->>ID: authenticate bearer
   alt invalid
     ID-->>API: unauthorized
-    API-->>SDK: 401 Problem+JSON JOBINN-AUTH-*
+    API-->>SDK: 401 Problem+JSON JOBORC-AUTH-*
   else valid
     API->>API: enqueue use case
     API-->>SDK: 201 Job + X-Request-Id
@@ -297,7 +297,7 @@ sequenceDiagram
   participant Honest as Honest SDK
   Honest->>Edge: normal
   Edge->>API: forward
-  API-->>Honest: 429 JOBINN-RATE-* (project quota)
+  API-->>Honest: 429 JOBORC-RATE-* (project quota)
 ```
 
 ### 9.3 OpenAPI alignment check (CI, not runtime invent)
@@ -389,7 +389,7 @@ interface OriginRoute {
 
 ### 13.1 Versioning
 
-- Public API version in path: `/v1/...` (`JOBINN-P1-09`).
+- Public API version in path: `/v1/...` (`JOBORC-P1-09`).
 - Gateway must not strip version segments.
 - Future `/v2` introduced as additive route; sunset headers per standards.
 
@@ -559,11 +559,11 @@ Mixing SPA and API on one host complicates caching and WAF. Prefer separate host
 
 ### 21.5 Alignment with fail-closed validation
 
-Gateway body size limits are a first fail-closed gate; app schema validation is the second. Both required (`JOBINN-P1-08`). Neither replaces the other.
+Gateway body size limits are a first fail-closed gate; app schema validation is the second. Both required (`JOBORC-P1-08`). Neither replaces the other.
 
 ### 21.6 Rate limit headers
 
-When app returns 429, include standard rate limit headers per `JOBINN-P1-09`. Edge 429s should also expose Retry-After where possible so SDK backoff works uniformly.
+When app returns 429, include standard rate limit headers per `JOBORC-P1-09`. Edge 429s should also expose Retry-After where possible so SDK backoff works uniformly.
 
 ---
 
@@ -628,8 +628,8 @@ Gateway upgrade to Envoy/Kong often coincides with mTLS to origins.
 | Edge RL | 429 | Retry-After |
 | Origin down | 502/503 | JSON problem template |
 | Origin timeout | 504 | JSON problem template |
-| App auth fail | 401 | App Problem+JSON `JOBINN-AUTH-*` |
-| App RL | 429 | App Problem+JSON `JOBINN-RATE-*` |
+| App auth fail | 401 | App Problem+JSON `JOBORC-AUTH-*` |
+| App RL | 429 | App Problem+JSON `JOBORC-RATE-*` |
 
 SDK must parse Problem+JSON; gateway must not return HTML on `api` host.
 
@@ -645,7 +645,7 @@ Enterprise gateway:
 /v1/* → 95% api-stable, 5% api-canary
 ```
 
-Header `X-Jobinn-Canary: 1` optional sticky for internal testers. Domain packages unaware.
+Header `X-JobOrc-Canary: 1` optional sticky for internal testers. Domain packages unaware.
 
 ---
 
@@ -660,7 +660,7 @@ Header `X-Jobinn-Canary: 1` optional sticky for internal testers. Domain package
 | Host header attacks | Explicit virtual host allowlist |
 | TRACE/debug methods | Disable |
 
-Aligns with `JOBINN-P1-10`.
+Aligns with `JOBORC-P1-10`.
 
 ---
 
@@ -729,4 +729,4 @@ Gateway architecture exists to make that thin client safe.
 | Pen test | WAF + origin hardening |
 | Status page | Separate from api host |
 
-**End of JOBINN-P2-05**
+**End of JOBORC-P2-05**

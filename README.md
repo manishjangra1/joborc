@@ -1,4 +1,4 @@
-# Jobinn
+# JobOrc
 
 The easiest background job platform for developers.
 

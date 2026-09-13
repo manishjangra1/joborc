@@ -1,17 +1,17 @@
 /**
- * @jobinn/infra-billing-stripe — Stripe Adapter
+ * @joborc/infra-billing-stripe — Stripe Adapter
  * Complies with /docs/04-backend/billing/README.md and /docs/01-engineering/09-api-standards.md §12.6
  */
 
-import { StripeBillingPort } from '@jobinn/application-billing';
-import { StripeSignatureInvalidError } from '@jobinn/domain-billing';
+import { StripeBillingPort } from '@joborc/application-billing';
+import { StripeSignatureInvalidError } from '@joborc/domain-billing';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export class StripeBillingAdapter implements StripeBillingPort {
   constructor(
     private readonly webhookSecret: string = 'whsec_test_stripe_secret',
     private readonly apiKey: string = 'sk_test_stripe_key'
-  ) {}
+  ) { }
 
   async ensureCustomer(organizationId: string, email?: string): Promise<{ stripeCustomerId: string }> {
     return {

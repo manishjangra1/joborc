@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-billing-stripe — Stripe Adapter
+ * @joborc/infra-billing-stripe — Stripe Adapter
  */
 
 export * from './stripe-billing-adapter.js';

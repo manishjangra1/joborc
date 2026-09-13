@@ -1,5 +1,5 @@
 /**
- * KeyFactoryPort interface per JOBINN-P4-STORAGE §5.6 and ADR-STO-004.
+ * KeyFactoryPort interface per JOBORC-P4-STORAGE §5.6 and ADR-STO-004.
  * Generates server-side tenant-isolated opaque object keys.
  */
 

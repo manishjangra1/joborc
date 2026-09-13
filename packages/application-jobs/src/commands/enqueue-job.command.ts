@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — EnqueueJob Use Case (PC-01 Server Critical Path)
+ * @joborc/application-jobs — EnqueueJob Use Case (PC-01 Server Critical Path)
  * Strictly per /docs/04-backend/queue-service/README.md §5.6, §28 and /docs/04-backend/queue-service/api.md §12.4
  */
 
@@ -8,13 +8,13 @@ import {
   Job,
   ValidationError,
   IdempotencyConflictError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   JobDto,
   JOB_EVENT_TYPES,
   JobEnqueuedEvent,
-} from '@jobinn/contracts-jobs';
-import { BlobStorePort } from '@jobinn/domain-storage';
+} from '@joborc/contracts-jobs';
+import { BlobStorePort } from '@joborc/domain-storage';
 import { JobRepository, TenantRef } from '../ports/job-repository.port.js';
 import { QueueRepository } from '../ports/queue-repository.port.js';
 import { IdempotencyRepository } from '../ports/idempotency-repository.port.js';
@@ -57,7 +57,7 @@ export class EnqueueJobUseCase {
     private maxPayloadBytes = 262144, // 256 KiB
     private entitlementAuthorizer?: (organizationId: string) => Promise<void>,
     private queuePort?: QueuePort,
-  ) {}
+  ) { }
 
   async execute(input: EnqueueJobInput): Promise<EnqueueJobResult> {
     const tenant: TenantRef = {
@@ -73,21 +73,21 @@ export class EnqueueJobUseCase {
     if (!input.idempotencyKey || input.idempotencyKey.trim().length === 0 || input.idempotencyKey.length > 256) {
       throw new ValidationError(
         'Idempotency-Key header is required and must be between 1 and 256 characters',
-        'JOBINN-VALIDATION-IDEMPOTENCY_KEY'
+        'JOBORC-VALIDATION-IDEMPOTENCY_KEY'
       );
     }
 
     if (!input.jobType || !/^[a-zA-Z][a-zA-Z0-9._-]*$/.test(input.jobType) || input.jobType.length > 128) {
       throw new ValidationError(
         `jobType '${input.jobType}' is invalid. Must match regex ^[a-zA-Z][a-zA-Z0-9._-]*$ and be <= 128 characters`,
-        'JOBINN-VALIDATION-JOB_TYPE'
+        'JOBORC-VALIDATION-JOB_TYPE'
       );
     }
 
     if (input.runAt !== undefined && input.delaySeconds !== undefined) {
       throw new ValidationError(
         'Cannot specify both runAt and delaySeconds. Please specify one.',
-        'JOBINN-VALIDATION-PAYLOAD'
+        'JOBORC-VALIDATION-PAYLOAD'
       );
     }
 
@@ -96,11 +96,11 @@ export class EnqueueJobUseCase {
     if (input.runAt) {
       resolvedRunAt = typeof input.runAt === 'string' ? new Date(input.runAt) : input.runAt;
       if (isNaN(resolvedRunAt.getTime())) {
-        throw new ValidationError('Invalid runAt timestamp format', 'JOBINN-VALIDATION-PAYLOAD');
+        throw new ValidationError('Invalid runAt timestamp format', 'JOBORC-VALIDATION-PAYLOAD');
       }
     } else if (input.delaySeconds !== undefined) {
       if (input.delaySeconds < 0) {
-        throw new ValidationError('delaySeconds cannot be negative', 'JOBINN-VALIDATION-PAYLOAD');
+        throw new ValidationError('delaySeconds cannot be negative', 'JOBORC-VALIDATION-PAYLOAD');
       }
       resolvedRunAt = new Date(now.getTime() + input.delaySeconds * 1000);
     }
@@ -130,7 +130,7 @@ export class EnqueueJobUseCase {
     if (payloadBytes > this.maxPayloadBytes) {
       throw new ValidationError(
         `Payload size of ${payloadBytes} bytes exceeds maximum allowed limit of ${this.maxPayloadBytes} bytes`,
-        'JOBINN-JOB-PAYLOAD_TOO_LARGE'
+        'JOBORC-JOB-PAYLOAD_TOO_LARGE'
       );
     }
 
@@ -172,7 +172,7 @@ export class EnqueueJobUseCase {
         await uow.rollback();
 
         if (!existingJob) {
-          throw new ValidationError('Previous idempotent job was not found', 'JOBINN-NOT_FOUND-JOB');
+          throw new ValidationError('Previous idempotent job was not found', 'JOBORC-NOT_FOUND-JOB');
         }
 
         const existingQueue = await this.queueRepo.getById(tenant, existingJob.queueId);
@@ -235,7 +235,7 @@ export class EnqueueJobUseCase {
           // Concurrent create (dashboard / another enqueue) — reuse existing queue.
           const code = (err as { code?: string } | null)?.code;
           const msg = err instanceof Error ? err.message : String(err);
-          if (code === 'JOBINN-CONFLICT-QUEUE_EXISTS' || /already exists/i.test(msg)) {
+          if (code === 'JOBORC-CONFLICT-QUEUE_EXISTS' || /already exists/i.test(msg)) {
             queue = await this.queueRepo.getByName(tenant, queueName);
             if (!queue) throw err;
           } else {
@@ -326,7 +326,7 @@ export class EnqueueJobUseCase {
         await uow.rollback();
         const existingJob = await this.jobRepo.get(tenant, existing.jobId);
         if (!existingJob) {
-          throw new ValidationError('Previous idempotent job was not found', 'JOBINN-NOT_FOUND-JOB');
+          throw new ValidationError('Previous idempotent job was not found', 'JOBORC-NOT_FOUND-JOB');
         }
         const existingQueue = await this.queueRepo.getById(tenant, existingJob.queueId);
         return {
@@ -367,7 +367,7 @@ export class EnqueueJobUseCase {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_ENQUEUED,
         specversion: '1.0',
-        source: 'jobinn/queue-service',
+        source: 'joborc/queue-service',
         time: now.toISOString(),
         subject: inserted.id,
         datacontenttype: 'application/json',
@@ -385,7 +385,7 @@ export class EnqueueJobUseCase {
           idempotencyKey: inserted.idempotencyKey,
           maxAttempts: inserted.maxAttempts,
         },
-        jobinn: {
+        joborc: {
           organizationId: tenant.organizationId,
           projectId: tenant.projectId,
           traceparent: input.traceparent,

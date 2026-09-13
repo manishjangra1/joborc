@@ -3,12 +3,12 @@ import {
   type BlobStorePort,
   type OrphanLedgerPort,
   type StorageConfigPort,
-} from '@jobinn/domain-storage';
+} from '@joborc/domain-storage';
 import {
   STORAGE_EVENT_TYPES,
   type StorageOrphanSweepCompletedEventV1,
   type StorageBlobDeletedEventV1,
-} from '@jobinn/contracts-storage';
+} from '@joborc/contracts-storage';
 import { type StorageEventEmitterPort } from '../ports/event-emitter.port.js';
 
 export interface OrphanGcSweepOptions {
@@ -28,7 +28,7 @@ export interface OrphanGcSweepResult {
 /**
  * Use-case for reaping orphan blobs that were written to object store
  * but never referenced by a committed job row after the 24h grace period.
- * Per JOBINN-P4-STORAGE §8.4 and P3-10.
+ * Per JOBORC-P4-STORAGE §8.4 and P3-10.
  */
 export class OrphanGcUseCase {
   constructor(
@@ -36,7 +36,7 @@ export class OrphanGcUseCase {
     private readonly orphanLedger: OrphanLedgerPort,
     private readonly config: StorageConfigPort,
     private readonly eventEmitter?: StorageEventEmitterPort,
-  ) {}
+  ) { }
 
   async sweep(opts?: OrphanGcSweepOptions): Promise<OrphanGcSweepResult> {
     const batchId = randomUUID();

@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Dead Letter Repository
+ * @joborc/infra-jobs-postgres — Dead Letter Repository
  * Strictly per /docs/04-backend/queue-service/repositories.md §10.5 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.5
  */
 
@@ -10,7 +10,7 @@ import {
   DeadLetterRecord,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 
 export class InMemoryDeadLetterRepository implements DeadLetterRepository {
   private deadLetters: Map<string, DeadLetterRecord> = new Map();

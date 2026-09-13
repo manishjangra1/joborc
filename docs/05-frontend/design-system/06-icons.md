@@ -1,15 +1,15 @@
-# Icons — Jobinn (Ash & Lime)
+# Icons — JobOrc (Ash & Lime)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-06` |
+| **Document ID** | `JOBORC-P5-06` |
 | **Phase** | 5 — Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist icon guidance (2026-09-09 drafts) |
-| **Depends on** | Token docs (`01`–`05`), [`../README.md`](../README.md), [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) (`JOBINN-P2-09`), job states schema, WCAG 2.2 AA+ |
-| **Consumers** | `@jobinn/ui` Icon wrapper, `apps/dashboard` (Next.js App Router), Phase 6 screen specs |
+| **Depends on** | Token docs (`01`–`05`), [`../README.md`](../README.md), [`../../02-architecture/09-dashboard-architecture.md`](../../02-architecture/09-dashboard-architecture.md) (`JOBORC-P2-09`), job states schema, WCAG 2.2 AA+ |
+| **Consumers** | `@joborc/ui` Icon wrapper, `apps/dashboard` (Next.js App Router), Phase 6 screen specs |
 | **Stack** | Next.js App Router · Tailwind CSS · shadcn/ui · **Lucide React** · Framer Motion · next-themes · CSS variables |
 | **Quality bar** | Linear / GitHub / Stripe icon discipline — one stroke family, no emoji chrome |
 
@@ -17,11 +17,11 @@
 
 ## 1. Purpose
 
-Define Jobinn’s **Ash & Lime** icon set policy: Lucide-only strokes, tokenized sizes, accessibility semantics, and **job-state icon mapping** so every surface in the Next.js dashboard (`JOBINN-P2-09`) and `@jobinn/ui` shares one visual grammar.
+Define JobOrc’s **Ash & Lime** icon set policy: Lucide-only strokes, tokenized sizes, accessibility semantics, and **job-state icon mapping** so every surface in the Next.js dashboard (`JOBORC-P2-09`) and `@joborc/ui` shares one visual grammar.
 
 Icons are **tokens of meaning**, not decoration spam. They must:
 
-1. Resolve through the `@jobinn/ui` **Icon** wrapper **or** approved Lucide imports — **never** ad-hoc SVG dumps in features.  
+1. Resolve through the `@joborc/ui` **Icon** wrapper **or** approved Lucide imports — **never** ad-hoc SVG dumps in features.  
 2. Use **design tokens** for size, color, and motion — never hardcoded hex; size only via the frozen 16/18/20/24 scale.  
 3. Remain legible at table density and at touch targets (≥40px hosts).  
 4. Never be the **only** channel for job state — always **icon + text + semantic color**.
@@ -38,7 +38,7 @@ Icons are **tokens of meaning**, not decoration spam. They must:
 | ICON-G2 | Stroke **1.75** everywhere; sizes **16 / 18 / 20 / 24** only | Token map + lint |
 | ICON-G3 | A11y rules for decorative vs meaningful | Checklist + `aria-*` contracts |
 | ICON-G4 | Canonical job-state icons | Enum ↔ icon ↔ semantic color ↔ label |
-| ICON-G5 | Prevent icon sprawl | Contribution gate in `@jobinn/ui` |
+| ICON-G5 | Prevent icon sprawl | Contribution gate in `@joborc/ui` |
 
 ---
 
@@ -64,7 +64,7 @@ Icon library selection, packaging, size/stroke tokens, color inheritance, job-st
 | ICON-R01 | **Lucide React ONLY** for product UI icons; custom SVGs only via ADR | P0 |
 | ICON-R02 | Stroke width **1.75** via token — never ad-hoc `strokeWidth` in features | P0 |
 | ICON-R03 | Sizes **16, 18, 20, 24** only — tokenized; no other px sizes | P0 |
-| ICON-R04 | Resolve via `@jobinn/ui` Icon wrapper or **approved** Lucide imports | P0 |
+| ICON-R04 | Resolve via `@joborc/ui` Icon wrapper or **approved** Lucide imports | P0 |
 | ICON-R05 | No ad-hoc SVG dumps in `apps/dashboard` features | P0 |
 | ICON-R06 | Decorative icons `aria-hidden`; meaningful icons have accessible names | P0 |
 | ICON-R07 | Job states: **icon + text + semantic color** (never color-only) | P0 |
@@ -79,7 +79,7 @@ Icon library selection, packaging, size/stroke tokens, color inheritance, job-st
 |-------------|------|------|---------|
 | **A. Lucide React** | Huge set; MIT; stroke-consistent; tree-shake; familiar | Generic if unconstrained | **Select** |
 | B. Phosphor | Weight variants | Weight sprawl | Reject default |
-| C. Custom Jobinn set | Perfect brand | High cost | Reject MVP; additive brand marks only |
+| C. Custom JobOrc set | Perfect brand | High cost | Reject MVP; additive brand marks only |
 | D. Heroicons | Tailwind-native | Fill/outline bifurcation | Reject |
 | E. Remix / Tabler | Fine | Weaker DX vs Lucide for our stack | Reject |
 
@@ -93,20 +93,20 @@ Ash & Lime favors **thin, consistent stroke icons** on monochrome ash surfaces w
 
 | Path | Allowed? |
 |------|----------|
-| `import { Icon, JobStateIcon } from '@jobinn/ui'` | **Preferred** |
-| Named icons from `@jobinn/ui` allowlist registry | **Preferred** |
+| `import { Icon, JobStateIcon } from '@joborc/ui'` | **Preferred** |
+| Named icons from `@joborc/ui` allowlist registry | **Preferred** |
 | Direct `lucide-react` imports **inside** `packages/ui` icon layer | Yes |
 | Direct `lucide-react` in features when on the **approved allowlist** and using tokenized size/stroke helpers | Allowed with review |
 | Inline SVG / copied path dumps in features | **Forbidden** |
 | Mixing other icon sets | **Forbidden** |
 
-ESLint should prefer `@jobinn/ui` and ban unrestricted Lucide outside approved paths.
+ESLint should prefer `@joborc/ui` and ban unrestricted Lucide outside approved paths.
 
 ### 5.3 Custom exceptions
 
 | Allowed custom | Rule |
 |----------------|------|
-| Jobinn wordmark / logomark | `packages/ui/assets/brand/` — not Lucide |
+| JobOrc wordmark / logomark | `packages/ui/assets/brand/` — not Lucide |
 | Rare domain glyph missing in Lucide | ADR + design review; stroke **1.75** |
 | Third-party brand marks (GitHub OAuth) | Official SVGs; isolated |
 
@@ -114,7 +114,7 @@ ESLint should prefer `@jobinn/ui` and ban unrestricted Lucide outside approved p
 
 ---
 
-## 6. Architecture — packaging in `@jobinn/ui`
+## 6. Architecture — packaging in `@joborc/ui`
 
 ```text
 packages/ui/
@@ -125,17 +125,17 @@ packages/ui/
 │   │   ├── Icon.tsx             # size/stroke/color token wrapper
 │   │   └── index.ts             # public named exports
 │   └── tokens/
-│       └── icon.css             # --jobinn-icon-size-*, --jobinn-icon-stroke
+│       └── icon.css             # --joborc-icon-size-*, --joborc-icon-stroke
 ```
 
 ### 6.1 Wrapper contract (sketch)
 
 ```ts
-/** @jobinn/ui — documentation contract only */
+/** @joborc/ui — documentation contract only */
 export type IconSizeToken = 16 | 18 | 20 | 24;
 
 export interface IconProps {
-  name: JobinnIconName;
+  name: JobOrcIconName;
   size?: IconSizeToken;          // default 16 or 20 by context
   /** Fixed product stroke — always 1.75 via token */
   color?: 'inherit' | 'fg' | 'fg-muted' | 'accent' | 'danger' | 'warning' | 'success' | 'info';
@@ -145,7 +145,7 @@ export interface IconProps {
 }
 ```
 
-**Normative:** `strokeWidth` resolves to `--jobinn-icon-stroke: 1.75`. Features must not pass other stroke values.
+**Normative:** `strokeWidth` resolves to `--joborc-icon-stroke: 1.75`. Features must not pass other stroke values.
 
 ### 6.2 Dependency graph
 
@@ -172,10 +172,10 @@ flowchart LR
 
 | Token | CSS variable | px | Typical use |
 |-------|--------------|-----|-------------|
-| `16` | `--jobinn-icon-size-16` | 16 | Dense table inline, badges, compact chrome |
-| `18` | `--jobinn-icon-size-18` | 18 | Default inline with body text |
-| `20` | `--jobinn-icon-size-20` | 20 | Buttons, inputs, nav items, topbar |
-| `24` | `--jobinn-icon-size-24` | 24 | Empty states, page headers, marketing accents |
+| `16` | `--joborc-icon-size-16` | 16 | Dense table inline, badges, compact chrome |
+| `18` | `--joborc-icon-size-18` | 18 | Default inline with body text |
+| `20` | `--joborc-icon-size-20` | 20 | Buttons, inputs, nav items, topbar |
+| `24` | `--joborc-icon-size-24` | 24 | Empty states, page headers, marketing accents |
 
 **No other sizes** (no 12, 14, 22, 28, 32 for product Lucide icons). Brand marks may use separate brand tokens.
 
@@ -192,7 +192,7 @@ flowchart LR
 
 | Token | Value | Intent |
 |-------|-------|--------|
-| `--jobinn-icon-stroke` | **1.75** | Sole product UI stroke |
+| `--joborc-icon-stroke` | **1.75** | Sole product UI stroke |
 
 **Rules:**
 
@@ -330,7 +330,7 @@ All pass through the allowlist. New Lucide icon = PR to registry + visual review
 ```ts
 export type IconSizeToken = 16 | 18 | 20 | 24;
 
-export type JobinnIconName =
+export type JobOrcIconName =
   | 'CircleDashed' | 'CirclePlay' | 'CircleCheck' | 'CircleX'
   | 'RotateCw' | 'Ban' | 'Inbox' | 'Archive' | 'LoaderCircle'
   | 'LayoutDashboard' | 'ListTodo' | 'Layers' | 'Server'
@@ -342,7 +342,7 @@ export type JobinnIconName =
   | 'FileJson' | 'Terminal';
 
 export interface IconRegistryEntry {
-  name: JobinnIconName;
+  name: JobOrcIconName;
   lucideExport: string;
   category: 'nav' | 'action' | 'status' | 'feedback' | 'brand';
   defaultDecorative: boolean;
@@ -354,7 +354,7 @@ export interface IconRegistryEntry {
 
 | Gate | Rule |
 |------|------|
-| ESLint | Restrict raw SVG dumps; prefer `@jobinn/ui` Icon |
+| ESLint | Restrict raw SVG dumps; prefer `@joborc/ui` Icon |
 | Stroke | Fail if Lucide `strokeWidth` ≠ 1.75 outside token wrapper |
 | Size | Fail if size not in `{16,18,20,24}` |
 | Storybook | Every registry icon at all four sizes × light/dark/hc |
@@ -443,7 +443,7 @@ Staff/SRE: legible at **16** in compact tables. First-run empty states: **24** w
 - [ ] Lucide React ONLY selected with ADR  
 - [ ] Stroke **1.75** frozen  
 - [ ] Sizes **16 / 18 / 20 / 24** only  
-- [ ] `@jobinn/ui` Icon wrapper or approved Lucide imports  
+- [ ] `@joborc/ui` Icon wrapper or approved Lucide imports  
 - [ ] No ad-hoc SVG dumps  
 - [ ] Decorative vs meaningful rules  
 - [ ] Job states: icon + text + semantic color  

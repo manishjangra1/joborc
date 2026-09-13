@@ -201,18 +201,18 @@ export function DateField({
         top: coords.top,
         left: coords.left,
         width: POPOVER_WIDTH,
-        zIndex: 'var(--jobinn-z-popover)' as React.CSSProperties['zIndex'],
+        zIndex: 'var(--joborc-z-popover)' as React.CSSProperties['zIndex'],
       }}
       className={cn(
-        'overflow-hidden rounded-[var(--jobinn-radius-sm)] border border-border bg-surface',
-        'shadow-[var(--jobinn-shadow-dropdown)]',
+        'overflow-hidden rounded-[var(--joborc-radius-sm)] border border-border bg-surface',
+        'shadow-[var(--joborc-shadow-dropdown)]',
       )}
     >
       <div className="flex items-center gap-1 border-b border-border bg-surface-elevated px-2 py-2">
         <button
           type="button"
           aria-label="Previous month"
-          className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-muted transition-colors hover:border-border-strong hover:text-fg outline-none"
+          className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface text-fg-muted transition-colors hover:border-border-strong hover:text-fg outline-none"
           onClick={() => setVisibleMonth((m) => addMonths(m, -1))}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -223,7 +223,7 @@ export function DateField({
         <button
           type="button"
           aria-label="Next month"
-          className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface text-fg-muted transition-colors hover:border-border-strong hover:text-fg outline-none"
+          className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface text-fg-muted transition-colors hover:border-border-strong hover:text-fg outline-none"
           onClick={() => setVisibleMonth((m) => addMonths(m, 1))}
         >
           <ChevronRight className="h-3.5 w-3.5" />
@@ -258,7 +258,7 @@ export function DateField({
                 disabled={dayDisabled}
                 onClick={() => pick(iso)}
                 className={cn(
-                  'relative flex h-8 items-center justify-center rounded-[var(--jobinn-radius-sm)] text-xs outline-none transition-colors',
+                  'relative flex h-8 items-center justify-center rounded-[var(--joborc-radius-sm)] text-xs outline-none transition-colors',
                   'disabled:cursor-not-allowed disabled:opacity-30',
                   isSelected
                     ? 'bg-brand font-semibold text-brand-fg'
@@ -282,7 +282,7 @@ export function DateField({
       <div className="flex items-center justify-between border-t border-border bg-surface-elevated px-2 py-1.5">
         <button
           type="button"
-          className="rounded-[var(--jobinn-radius-sm)] px-2 py-1 text-xs font-medium text-fg-secondary transition-colors hover:bg-surface hover:text-fg"
+          className="rounded-[var(--joborc-radius-sm)] px-2 py-1 text-xs font-medium text-fg-secondary transition-colors hover:bg-surface hover:text-fg"
           onClick={() => {
             const today = new Date();
             if (!isDisabledDay(today)) {
@@ -295,7 +295,7 @@ export function DateField({
         </button>
         <button
           type="button"
-          className="rounded-[var(--jobinn-radius-sm)] px-2 py-1 text-xs font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+          className="rounded-[var(--joborc-radius-sm)] px-2 py-1 text-xs font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
           onClick={() => setOpen(false)}
         >
           Done
@@ -323,7 +323,7 @@ export function DateField({
           controlSurfaceClass,
           open && controlOpenClass,
           invalid &&
-            'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--jobinn-color-danger)_28%,transparent)]',
+          'border-danger focus:border-danger focus-visible:border-danger focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--joborc-color-danger)_28%,transparent)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
           selected ? 'text-fg' : 'text-fg-muted',
         )}

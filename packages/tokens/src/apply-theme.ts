@@ -1,5 +1,5 @@
 /**
- * @jobinn/tokens — applyTheme runtime helper
+ * @joborc/tokens — applyTheme runtime helper
  *
  * Sets data-theme and colorScheme on the root document element.
  */

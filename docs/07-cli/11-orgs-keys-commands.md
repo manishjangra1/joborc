@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-11` |
+| **Document ID** | `JOBORC-P8-11` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
+| **Binary** | `jobs` (alias `joborc`) |
 | **Depends on** | [organizations/api.md](../04-backend/organizations/api.md), [api-keys/api.md](../04-backend/api-keys/api.md), [P7-06 auth](../06-sdk/06-authentication.md), [P2-11](../02-architecture/11-cli-boundary.md), [03-auth-commands.md](./03-auth-commands.md), [02-exit-codes.md](./02-exit-codes.md) |
 | **Rule** | **Documentation only.** |
 
@@ -17,7 +17,7 @@
 
 Specify **`jobs orgs`** (organizations/projects context) and **`jobs keys`** (API key lifecycle) so developers can bootstrap tenancy and credentials without only using the dashboard. Org mutations are typically **session-auth** (after `jobs login`); API key create returns plaintext **once** — CLI must treat display as a show-once secret event (Stripe-like), never re-fetchable.
 
-These commands complete CI onboarding: login or inject `JOBINN_API_KEY`, select org/project context, create narrowly scoped keys for automation.
+These commands complete CI onboarding: login or inject `JOBORC_API_KEY`, select org/project context, create narrowly scoped keys for automation.
 
 ---
 
@@ -47,7 +47,7 @@ These commands complete CI onboarding: login or inject `JOBINN_API_KEY`, select 
 
 - Full member/invitation admin (dashboard primary; CLI may add Growth)  
 - Billing  
-- Embedding keys in `.jobinn/config.json` committed files  
+- Embedding keys in `.joborc/config.json` committed files  
 
 ---
 
@@ -73,14 +73,14 @@ These commands complete CI onboarding: login or inject `JOBINN_API_KEY`, select 
 flowchart LR
   subgraph AuthN
     Login[jobs login session]
-    Env[JOBINN_API_KEY]
+    Env[JOBORC_API_KEY]
   end
   Orgs[jobs orgs] --> Login
   Keys[jobs keys] --> Login
   Keys --> Env
   Orgs --> ORGAPI["/v1/organizations"]
   Keys --> KEYAPI["/v1/projects/P/api-keys"]
-  Orgs --> Cfg[.jobinn config org/project ids]
+  Orgs --> Cfg[.joborc config org/project ids]
 ```
 
 **Decision ADR-P8-OK-001 — `jobs keys` vs `jobs api-keys`**
@@ -167,7 +167,7 @@ flowchart TD
   A[jobs login] --> B[jobs orgs list]
   B --> C[jobs orgs use]
   C --> D[jobs keys create]
-  D --> E[Export JOBINN_API_KEY in CI secret store]
+  D --> E[Export JOBORC_API_KEY in CI secret store]
   E --> F[jobs jobs enqueue smoke]
 ```
 
@@ -205,7 +205,7 @@ type KeysCreateFlags = {
 | `--json` | — | JSON |
 | `--yes` | — | Confirm |
 | `--no-color` | `NO_COLOR` | Plain |
-| `--profile` | `JOBINN_PROFILE` | Creds |
+| `--profile` | `JOBORC_PROFILE` | Creds |
 
 ---
 
@@ -256,7 +256,7 @@ jobs orgs get <orgId> [--json]
 jobs orgs use --org <orgId> --project <projectId> [--json]
 ```
 
-Writes to resolved config path (project `.jobinn/config.json` if present else user config) **ids only**.
+Writes to resolved config path (project `.joborc/config.json` if present else user config) **ids only**.
 
 #### Examples
 
@@ -484,24 +484,24 @@ Key ops rare; list pagination cursor required.
 
 ```bash
 NO_COLOR=1 jobs keys create --name gha-prod --scopes jobs:enqueue,jobs:read --yes --json > /tmp/k.json
-gh secret set JOBINN_API_KEY --body "$(jq -r .key /tmp/k.json)"
+gh secret set JOBORC_API_KEY --body "$(jq -r .key /tmp/k.json)"
 shred -u /tmp/k.json 2>/dev/null || rm -P /tmp/k.json
 ```
 
 ### Non-interactive org context in container
 
 ```bash
-export JOBINN_ORG_ID=…
-export JOBINN_PROJECT_ID=…
+export JOBORC_ORG_ID=…
+export JOBORC_PROJECT_ID=…
 # or
-jobs orgs use --org "$JOBINN_ORG_ID" --project "$JOBINN_PROJECT_ID" --yes
+jobs orgs use --org "$JOBORC_ORG_ID" --project "$JOBORC_PROJECT_ID" --yes
 ```
 
 ---
 
 ## 23. Scope catalog hint
 
-CLI does not invent scopes; pass through strings validated by API (`JOBINN-KEYS-INVALID-SCOPE`). Common MVP sets:
+CLI does not invent scopes; pass through strings validated by API (`JOBORC-KEYS-INVALID-SCOPE`). Common MVP sets:
 
 - `jobs:enqueue`, `jobs:read`, `jobs:write`  
 - `queues:read`, `queues:write`  
@@ -556,7 +556,7 @@ Request ids; never include key material in tracing attributes.
 
 ```text
 WARNING: The API key secret is shown ONLY now. Store it in a secret manager.
-Jobinn cannot display this secret again. Prefix: jk_live_ab12cd
+JobOrc cannot display this secret again. Prefix: jk_live_ab12cd
 ```
 
 ---
@@ -593,7 +593,7 @@ Login may store key in keychain for interactive use. `jobs keys create` mints **
 | ADR-P8-OK-003 | orgs use config ids only |
 | ADR-P8-OK-004 | rotate defaults revoke_existing true |
 
-**End of JOBINN-P8-11**
+**End of JOBORC-P8-11**
 
 
 ---
@@ -651,7 +651,7 @@ Security review must approve show-once copy and CI shred recipe before Phase 12 
 |------|---------|
 | Thin client | CLI calls `/v1` / SDK only; no Postgres/Redis |
 | PC-01 | North-star `await jobs.enqueue(...)` |
-| Problem+JSON | Error body with `JOBINN-*` code |
+| Problem+JSON | Error body with `JOBORC-*` code |
 | Idempotency-Key | Deduplicate mutating creates |
 | Non-interactive | non-TTY, `CI=true`, or `--yes` |
 | NO_COLOR | Disables ANSI per community convention |
@@ -714,7 +714,7 @@ Exact permission names live in P4 organizations/authz — CLI must not soft-chec
 
 ### Why does the CLI wrap the SDK?
 
-Duplicating HTTP, idempotency, and error mapping would drift from [`JOBINN-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
+Duplicating HTTP, idempotency, and error mapping would drift from [`JOBORC-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
 
 ### What if OpenAPI adds a field?
 
@@ -726,7 +726,7 @@ Phase 12 prompts should generate golden tests from fenced bash blocks marked wit
 
 ### Windows notes
 
-Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `jobinn.exe` alias should behave identically for argv parsing when added.
+Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `joborc.exe` alias should behave identically for argv parsing when added.
 
 ### Rate limits
 
@@ -764,7 +764,7 @@ Sparse patches must omit undefined fields rather than sending nulls unless the u
 
 ## Extended security narrative
 
-Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBINN_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
+Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBORC_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
 
 Multi-tenant safety is enforced by API path binding (PC-07). The CLI passes project ids but must not allow `--project` from an untrusted PR build without acknowledging that secrets grant access — CI OIDC/secret cloud policies are customer responsibility.
 
@@ -785,7 +785,7 @@ Smoke tests against staging must use dedicated projects and idempotency keys nam
 
 ### Why does the CLI wrap the SDK?
 
-Duplicating HTTP, idempotency, and error mapping would drift from [`JOBINN-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
+Duplicating HTTP, idempotency, and error mapping would drift from [`JOBORC-P7-03`](../06-sdk/03-public-api.md). The CLI is a presentation and argv layer over the same client libraries applications use. Transport retries follow SDK policy; job retries remain server-side.
 
 ### What if OpenAPI adds a field?
 
@@ -797,7 +797,7 @@ Phase 12 prompts should generate golden tests from fenced bash blocks marked wit
 
 ### Windows notes
 
-Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `jobinn.exe` alias should behave identically for argv parsing when added.
+Primary MVP targets macOS/Linux per P2-11. Windows keychain and path separators are Growth; examples use POSIX. `joborc.exe` alias should behave identically for argv parsing when added.
 
 ### Rate limits
 
@@ -835,7 +835,7 @@ Sparse patches must omit undefined fields rather than sending nulls unless the u
 
 ## Extended security narrative
 
-Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBINN_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
+Tokens in process memory should not be logged. Crash reporters (if any) must scrub `JOBORC_API_KEY` and `Authorization`. Core dumps are out of scope but document that developers should not run CLI under elevated strace logging in shared demos when using live keys.
 
 Multi-tenant safety is enforced by API path binding (PC-07). The CLI passes project ids but must not allow `--project` from an untrusted PR build without acknowledging that secrets grant access — CI OIDC/secret cloud policies are customer responsibility.
 

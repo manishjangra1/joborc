@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-schedules — Domain Unit Tests
+ * @joborc/domain-schedules — Domain Unit Tests
  * Strictly per /docs/04-backend/scheduler/tests.md and /docs/01-engineering/11-testing-standards.md
  */
 

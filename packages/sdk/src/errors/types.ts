@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Error hierarchy (P7-04 / JOBINN-P1-06)
+ * @joborc/sdk — Error hierarchy (P7-04 / JOBORC-P1-06)
  */
 import { redactSecrets } from '../auth/api-key.js';
 
@@ -21,7 +21,7 @@ export interface ProblemBody {
   retry_after?: number;
 }
 
-export interface JobinnErrorOptions {
+export interface JobOrcErrorOptions {
   code: string;
   status?: number;
   title?: string;
@@ -34,10 +34,10 @@ export interface JobinnErrorOptions {
 }
 
 /**
- * Base error class for all Jobinn SDK errors.
+ * Base error class for all JobOrc SDK errors.
  * Never leaks Authorization headers or raw secret keys in messages or stringification.
  */
-export class JobinnError extends Error {
+export class JobOrcError extends Error {
   readonly code: string;
   readonly status?: number;
   readonly title?: string;
@@ -47,10 +47,10 @@ export class JobinnError extends Error {
   readonly fieldErrors?: ProblemFieldError[];
   readonly retryAfterSeconds?: number;
 
-  constructor(message: string, options: JobinnErrorOptions) {
+  constructor(message: string, options: JobOrcErrorOptions) {
     const sanitizedMessage = redactSecrets(message);
     super(sanitizedMessage, { cause: options.cause });
-    this.name = 'JobinnError';
+    this.name = 'JobOrcError';
     this.code = options.code;
     this.status = options.status;
     this.title = options.title;
@@ -81,130 +81,130 @@ export class JobinnError extends Error {
 }
 
 /** 400 Bad Request / Client validation errors */
-export class JobinnValidationError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcValidationError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-VALIDATION-CLIENT',
+      code: options?.code ?? 'JOBORC-VALIDATION-CLIENT',
       status: options?.status ?? 400,
       retryable: false,
       ...options,
     });
-    this.name = 'JobinnValidationError';
+    this.name = 'JobOrcValidationError';
   }
 }
-export { JobinnValidationError as ValidationError };
+export { JobOrcValidationError as ValidationError };
 
 /** 401 Unauthorized */
-export class JobinnAuthenticationError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcAuthenticationError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-AUTH-UNAUTHORIZED',
+      code: options?.code ?? 'JOBORC-AUTH-UNAUTHORIZED',
       status: options?.status ?? 401,
       retryable: false,
       ...options,
     });
-    this.name = 'JobinnAuthenticationError';
+    this.name = 'JobOrcAuthenticationError';
   }
 }
-export { JobinnAuthenticationError as AuthenticationError };
+export { JobOrcAuthenticationError as AuthenticationError };
 
 /** 403 Forbidden */
-export class JobinnPermissionError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcPermissionError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-AUTHZ-FORBIDDEN',
+      code: options?.code ?? 'JOBORC-AUTHZ-FORBIDDEN',
       status: options?.status ?? 403,
       retryable: false,
       ...options,
     });
-    this.name = 'JobinnPermissionError';
+    this.name = 'JobOrcPermissionError';
   }
 }
-export { JobinnPermissionError as PermissionError };
-export { JobinnPermissionError as AuthorizationError };
+export { JobOrcPermissionError as PermissionError };
+export { JobOrcPermissionError as AuthorizationError };
 
 /** 404 Not Found */
-export class JobinnNotFoundError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcNotFoundError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-NOT_FOUND',
+      code: options?.code ?? 'JOBORC-NOT_FOUND',
       status: options?.status ?? 404,
       retryable: false,
       ...options,
     });
-    this.name = 'JobinnNotFoundError';
+    this.name = 'JobOrcNotFoundError';
   }
 }
-export { JobinnNotFoundError as NotFoundError };
+export { JobOrcNotFoundError as NotFoundError };
 
 /** 409 Conflict (idempotency payload fingerprint mismatch, lease expiration, etc.) */
-export class JobinnConflictError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcConflictError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-CONFLICT',
+      code: options?.code ?? 'JOBORC-CONFLICT',
       status: options?.status ?? 409,
       retryable: false,
       ...options,
     });
-    this.name = 'JobinnConflictError';
+    this.name = 'JobOrcConflictError';
   }
 }
-export { JobinnConflictError as ConflictError };
+export { JobOrcConflictError as ConflictError };
 
 /** 429 Rate Limit */
-export class JobinnRateLimitError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcRateLimitError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-RATE_LIMIT',
+      code: options?.code ?? 'JOBORC-RATE_LIMIT',
       status: options?.status ?? 429,
       retryable: true,
       ...options,
     });
-    this.name = 'JobinnRateLimitError';
+    this.name = 'JobOrcRateLimitError';
   }
 }
-export { JobinnRateLimitError as RateLimitError };
+export { JobOrcRateLimitError as RateLimitError };
 
 /** 502/503/504 Service Unavailable / Dependency failure */
-export class JobinnUnavailableError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcUnavailableError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-SERVICE-UNAVAILABLE',
+      code: options?.code ?? 'JOBORC-SERVICE-UNAVAILABLE',
       status: options?.status ?? 503,
       retryable: true,
       ...options,
     });
-    this.name = 'JobinnUnavailableError';
+    this.name = 'JobOrcUnavailableError';
   }
 }
-export { JobinnUnavailableError as UnavailableError };
+export { JobOrcUnavailableError as UnavailableError };
 
 /** Generic API error fallback (500, unclassified codes) */
-export class JobinnApiError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcApiError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     const status = options?.status ?? 500;
     super(message, {
-      code: options?.code ?? `JOBINN-HTTP-${status}`,
+      code: options?.code ?? `JOBORC-HTTP-${status}`,
       status,
       retryable: status >= 500 || status === 408,
       ...options,
     });
-    this.name = 'JobinnApiError';
+    this.name = 'JobOrcApiError';
   }
 }
-export { JobinnApiError as ApiError };
-export { JobinnApiError as InternalError };
+export { JobOrcApiError as ApiError };
+export { JobOrcApiError as InternalError };
 
 /** Network connection / DNS / socket transport errors */
-export class JobinnTransportError extends JobinnError {
-  constructor(message: string, options?: Partial<JobinnErrorOptions>) {
+export class JobOrcTransportError extends JobOrcError {
+  constructor(message: string, options?: Partial<JobOrcErrorOptions>) {
     super(message, {
-      code: options?.code ?? 'JOBINN-TRANSPORT-ERROR',
+      code: options?.code ?? 'JOBORC-TRANSPORT-ERROR',
       status: undefined,
       retryable: options?.retryable ?? true,
       ...options,
     });
-    this.name = 'JobinnTransportError';
+    this.name = 'JobOrcTransportError';
   }
 }
-export { JobinnTransportError as TransportError };
+export { JobOrcTransportError as TransportError };

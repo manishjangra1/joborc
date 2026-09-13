@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-01` |
+| **Document ID** | `JOBORC-P7-01` |
 | **Phase** | 7 — SDK |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBINN-P1-05`](../01-engineering/05-dependency-rules.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), P4 OpenAPI (queue-service, worker-runtime, scheduler) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md), [`JOBORC-P1-05`](../01-engineering/05-dependency-rules.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), P4 OpenAPI (queue-service, worker-runtime, scheduler) |
 | **Blocks** | [`02-interfaces.md`](./02-interfaces.md), Phase 12 package scaffolding prompts |
 | **Rule** | **Documentation only.** Folder trees are intended layouts — not source to create now. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes the **internal architecture** of Jobinn language SDKs: layered modules (config, HTTP, resources, errors, telemetry), dependency rules, and the **codegen vs hand-written** ADR that keeps PC-01 delightful while staying honest to OpenAPI `/v1`.
+This document freezes the **internal architecture** of JobOrc language SDKs: layered modules (config, HTTP, resources, errors, telemetry), dependency rules, and the **codegen vs hand-written** ADR that keeps PC-01 delightful while staying honest to OpenAPI `/v1`.
 
 The SDK exists so developers write:
 
@@ -25,7 +25,7 @@ await jobs.enqueue("email.send", payload)
 
 …and never learn lease Lua, outbox, or RetryPolicyEngine. Architecture must make that thinness structural: every layer above HTTP is ergonomics; every layer at HTTP is a faithful transport; nothing below HTTP exists in the package.
 
-Cite [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) as the boundary SoT. This doc **implements the boundary as a module design**, not a second policy.
+Cite [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md) as the boundary SoT. This doc **implements the boundary as a module design**, not a second policy.
 
 ---
 
@@ -34,7 +34,7 @@ Cite [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) as the boundary SoT
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | ARCH-G1 | Clear layers with one-way dependencies | Import graph enforceable in CI (Phase 12) |
-| ARCH-G2 | Config is explicit, env-friendly, secret-safe | `JOBINN_API_KEY`, base URL, timeouts |
+| ARCH-G2 | Config is explicit, env-friendly, secret-safe | `JOBORC_API_KEY`, base URL, timeouts |
 | ARCH-G3 | HTTP transport owns retries, headers, request IDs | No resource module speaks TCP |
 | ARCH-G4 | Resources map 1:1 to OpenAPI resources | jobs / queues / schedules / workers |
 | ARCH-G5 | Errors are a single mapper from Problem+JSON | No stringly `catch` in resource code |
@@ -100,7 +100,7 @@ Cite [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md) as the boundary SoT
 ```mermaid
 flowchart TB
   subgraph Public["Public surface"]
-    Factory[createJobinn / Client]
+    Factory[createJobOrc / Client]
     JobsR[jobs resource]
     QueuesR[queues resource]
     SchedR[schedules resource]
@@ -132,7 +132,7 @@ flowchart TB
   HTTP --> Idem
   HTTP --> Tel
   JobsR --> Types
-  HTTP -->|HTTPS /v1| API[Jobinn Public API]
+  HTTP -->|HTTPS /v1| API[JobOrc Public API]
 ```
 
 ### 5.2 Layer responsibilities
@@ -155,7 +155,7 @@ flowchart TB
 | C. **Generate types (+ optional low-level ops); hand-write resource wrappers** | Contract fidelity + delightful DX | Two-track maintenance | **Select** |
 | D. GraphQL client gen | — | Not MVP API | Reject |
 
-**Selected rationale:** OpenAPI is SoT ([`JOBINN-P1-09`](../01-engineering/09-api-standards.md)). Hand wrappers preserve `jobs.enqueue` naming ([`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md)) and Stripe-like ergonomics. Generated `JobCreateRequest` stays internal or advanced escape hatch.
+**Selected rationale:** OpenAPI is SoT ([`JOBORC-P1-09`](../01-engineering/09-api-standards.md)). Hand wrappers preserve `jobs.enqueue` naming ([`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md)) and Stripe-like ergonomics. Generated `JobCreateRequest` stays internal or advanced escape hatch.
 
 **Tradeoff:** CI must fail on OpenAPI ↔ wrapper drift (contract tests in [`09-testing.md`](./09-testing.md)).
 
@@ -182,15 +182,15 @@ SDK MUST NOT:
 
 ## 6. Folder Structure
 
-### 6.1 Node / TypeScript reference (`@jobinn/sdk`)
+### 6.1 Node / TypeScript reference (`@joborc/sdk`)
 
 ```text
 packages/sdk/
-├── package.json                 # name: @jobinn/sdk
+├── package.json                 # name: @joborc/sdk
 ├── tsconfig.json
 ├── src/
 │   ├── index.ts                 # public exports ONLY
-│   ├── client.ts                # createJobinn
+│   ├── client.ts                # createJobOrc
 │   ├── config.ts                # resolve env + validate
 │   ├── http/
 │   │   ├── transport.ts
@@ -217,10 +217,10 @@ packages/sdk/
 └── README.md                    # points to docs/06-sdk
 ```
 
-### 6.2 Python parity sketch (`jobinn`)
+### 6.2 Python parity sketch (`joborc`)
 
 ```text
-sdks/python/src/jobinn/
+sdks/python/src/joborc/
   __init__.py
   client.py
   config.py
@@ -247,12 +247,12 @@ Same layer names under idiomatic layouts (`internal/http`, `jobs`, `errors`). Pu
 
 ```mermaid
 flowchart TB
-  createJobinn --> Config
-  createJobinn --> HttpTransport
-  createJobinn --> JobsClient
-  createJobinn --> QueuesClient
-  createJobinn --> SchedulesClient
-  createJobinn --> WorkerFactory
+  createJobOrc --> Config
+  createJobOrc --> HttpTransport
+  createJobOrc --> JobsClient
+  createJobOrc --> QueuesClient
+  createJobOrc --> SchedulesClient
+  createJobOrc --> WorkerFactory
   JobsClient --> Enqueue
   JobsClient --> Get
   JobsClient --> List
@@ -343,7 +343,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  CLI[@jobinn/cli] --> SDK[@jobinn/sdk]
+  CLI[@joborc/cli] --> SDK[@joborc/sdk]
   SDK --> Types[OpenAPI types]
   SDK -.->|forbidden| Dom[domain-jobs]
   Dash[dashboard] -.->|no privileged SDK| SDK
@@ -362,7 +362,7 @@ flowchart LR
 ```ts
 // DOCUMENTATION ONLY — architectural ports; full DX in 02-interfaces.md
 
-interface JobinnConfig {
+interface JobOrcConfig {
   apiKey: string;
   baseUrl: string;
   projectId: string;
@@ -393,7 +393,7 @@ interface TelemetryHooks {
 }
 ```
 
-Resources depend on `HttpTransport` + `JobinnConfig`, never on concrete `fetch`.
+Resources depend on `HttpTransport` + `JobOrcConfig`, never on concrete `fetch`.
 
 ---
 
@@ -414,7 +414,7 @@ Escape hatch (advanced): optional `client.raw.request(...)` **may** exist Growth
 
 ## 13. Events
 
-**N/A as publisher.** Telemetry hooks are client-local observers, not Jobinn platform events. Do not confuse with outbox `job.enqueued` etc.
+**N/A as publisher.** Telemetry hooks are client-local observers, not JobOrc platform events. Do not confuse with outbox `job.enqueued` etc.
 
 Webhook verification helpers (future) would live under `resources/webhooks` or `crypto/` — still no delivery engine.
 
@@ -459,7 +459,7 @@ Webhook verification helpers (future) would live under `resources/webhooks` or `
 
 | Expansion | Impact |
 |-----------|--------|
-| `@jobinn/sdk/worker` subpath | Split Manager for smaller enqueue-only installs |
+| `@joborc/sdk/worker` subpath | Split Manager for smaller enqueue-only installs |
 | gRPC transport | Same resources; new HttpTransport analog |
 | Middleware pipeline | Ordered hooks before/after request |
 | Auto-pagination helpers | Iterator over cursor pages |
@@ -599,7 +599,7 @@ sequenceDiagram
 ### 26.1 Replace default fetch with undici MockAgent in tests
 
 1. Implement `HttpTransport` interface.  
-2. Inject via `createJobinn({ transport: mock })`.  
+2. Inject via `createJobOrc({ transport: mock })`.  
 3. Resources unchanged — proves ADR-P7-HTTP.
 
 ### 26.2 OpenAPI adds optional `Job.tags[]`
@@ -675,7 +675,7 @@ CI dependency-cruiser / eslint boundary fails the build. Architecture NFR-ARCH-0
 ```mermaid
 sequenceDiagram
   participant App
-  participant Factory as createJobinn
+  participant Factory as createJobOrc
   App->>Factory: missing apiKey and env
   Factory-->>App: throw config/auth error before any HTTP
 ```
@@ -713,7 +713,7 @@ flowchart TB
 |--------|----------|
 | `undici` / `fetch` inside default transport | Yes |
 | `pg` / `ioredis` / `kafkajs` | Never |
-| `@jobinn/domain-jobs` | Never |
+| `@joborc/domain-jobs` | Never |
 | OpenAPI generated types package | Yes (internal) |
 | OpenTelemetry API optional peer | Yes if behind hooks |
 

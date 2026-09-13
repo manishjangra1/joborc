@@ -1,10 +1,10 @@
 /**
- * @jobinn/worker — Webhook Delivery Background Runner
+ * @joborc/worker — Webhook Delivery Background Runner
  * Periodically processes pending webhook delivery attempts with backoff
  * Strictly per /docs/04-backend/notifications/README.md §7
  */
 
-import { NotificationsUseCases } from '@jobinn/application-notifications';
+import { NotificationsUseCases } from '@joborc/application-notifications';
 
 export interface WebhookDeliveryRunnerOptions {
   intervalMs?: number;
@@ -19,7 +19,7 @@ export class WebhookDeliveryRunner {
   constructor(
     private notificationsUseCases: NotificationsUseCases,
     private options: WebhookDeliveryRunnerOptions = {}
-  ) {}
+  ) { }
 
   start(): void {
     if (this.isRunning) return;

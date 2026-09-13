@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-00` |
+| **Document ID** | `JOBORC-P9-00` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | DevOps Architect / Platform SRE |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), Phase 4 deployable inventory |
+| **Depends on** | [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md), [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md), [`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), Phase 4 deployable inventory |
 | **Blocks** | Phase 10 chaos/DR test plans that assume env semantics; Phase 11 residency ops; Phase 12 IaC/CI scaffolding prompts |
 | **Rule** | **Documentation only.** Dockerfile / Helm / Actions / Terraform snippets in markdown are **normative SPEC** — do not create real `.yml` / `.tf` / Dockerfile trees as Phase 9 deliverables. **No secrets** in docs. |
 
@@ -15,13 +15,13 @@
 
 ## 1. Purpose
 
-This index is the **catalog of truth** for Jobinn Phase 9 DevOps documentation. It freezes how the platform runs from a developer laptop to Amazon EKS production so that `await jobs.enqueue(...)` remains durable, observable, and promoteable without inventing topology at implementation time.
+This index is the **catalog of truth** for JobOrc Phase 9 DevOps documentation. It freezes how the platform runs from a developer laptop to Amazon EKS production so that `await jobs.enqueue(...)` remains durable, observable, and promoteable without inventing topology at implementation time.
 
-Phase 2 already selected the MVP compute path ([`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md): local Compose → preview namespaces → staging/prod **EKS**), the observability stack ([`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md): OTel → Prometheus / Tempo / Loki / Grafana), storage ownership ([`JOBINN-P2-12`](../02-architecture/12-storage-architecture.md)), and post-MVP multi-region design ([`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md)). Phase 0 defined product SLOs and guardrails ([`14-success-metrics.md`](../00-product/14-success-metrics.md)). Phase 1 locked secure defaults ([`JOBINN-P1-10`](../01-engineering/10-security-standards.md)). Phase 3 defined retention vs backup ([`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md)).
+Phase 2 already selected the MVP compute path ([`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md): local Compose → preview namespaces → staging/prod **EKS**), the observability stack ([`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md): OTel → Prometheus / Tempo / Loki / Grafana), storage ownership ([`JOBORC-P2-12`](../02-architecture/12-storage-architecture.md)), and post-MVP multi-region design ([`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md)). Phase 0 defined product SLOs and guardrails ([`14-success-metrics.md`](../00-product/14-success-metrics.md)). Phase 1 locked secure defaults ([`JOBORC-P1-10`](../01-engineering/10-security-standards.md)). Phase 3 defined retention vs backup ([`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md)).
 
 **Phase 9 does not redefine those ADRs.** It operationalizes them: environment promotion rules, container contracts, Kubernetes layouts, CI/CD, alerting/runbooks ownership, and autoscaling signals for the five **stateless** deployables: `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
 
-Without this catalog, Phase 12 invents ECS-only paths, embeds secrets in images, conflates product `development`/`production` tenants with Jobinn staging/prod clusters, or pages on queue depth without lag/SLO context.
+Without this catalog, Phase 12 invents ECS-only paths, embeds secrets in images, conflates product `development`/`production` tenants with JobOrc staging/prod clusters, or pages on queue depth without lag/SLO context.
 
 Parent gate: [`README.md`](./README.md). Authorization date: **2026-09-09**.
 
@@ -192,7 +192,7 @@ docs/08-devops/
 
 ### 6.2 Intended infra layout (Phase 12 — not created now)
 
-Cite [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) §6 and [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md):
+Cite [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) §6 and [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md):
 
 ```text
 infra/
@@ -393,7 +393,7 @@ Customer metrics remain product `/v1/.../metrics` (P2-13 boundary) — never pro
 
 ## 15. Security
 
-Cites [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) and P2-14 §14:
+Cites [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) and P2-14 §14:
 
 | Control | Phase 9 stance |
 |---------|----------------|
@@ -469,7 +469,7 @@ Cites [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) and P2-14 §1
 - [x] Documentation-only / no secrets rule explicit  
 - [x] Exit criteria measurable for Phase 12 unlock  
 - [x] Deferred topics listed without inventing parallel conventions  
-- [x] Product tenant envs ≠ Jobinn cluster envs called out  
+- [x] Product tenant envs ≠ JobOrc cluster envs called out  
 - [x] Mermaid dependency and topology diagrams present  
 - [x] Health/readiness and SLO mappings present  
 
@@ -479,19 +479,19 @@ Cites [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) and P2-14 §1
 
 | Doc ID | File | Owner | Status |
 |--------|------|-------|--------|
-| JOBINN-P9-00 | [`00-index.md`](./00-index.md) | DevOps Architect | Authorized 2026-09-09 |
-| JOBINN-P9-01 | [`01-environments.md`](./01-environments.md) | Platform SRE | Authorized 2026-09-09 |
-| JOBINN-P9-02 | [`02-docker.md`](./02-docker.md) | Platform / AppSec | Authorized 2026-09-09 |
-| JOBINN-P9-03 | [`03-kubernetes.md`](./03-kubernetes.md) | DevOps Architect | Authorized 2026-09-09 |
-| JOBINN-P9-04 | [`04-cicd.md`](./04-cicd.md) | Platform Eng | Draft 2026-09-09 |
-| JOBINN-P9-05 | [`05-monitoring.md`](./05-monitoring.md) | SRE | Draft 2026-09-09 |
-| JOBINN-P9-06 | [`06-scaling.md`](./06-scaling.md) | Platform SRE | Draft 2026-09-09 |
-| JOBINN-P9-07 | [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md) | DevOps Architect | Draft 2026-09-09 |
-| JOBINN-P9-08 | [`08-secrets-certificates.md`](./08-secrets-certificates.md) | DevOps / Security | Draft 2026-09-09 |
-| JOBINN-P9-09 | [`09-backup.md`](./09-backup.md) | DevOps / Data | Draft 2026-09-09 |
-| JOBINN-P9-10 | [`10-disaster-recovery.md`](./10-disaster-recovery.md) | DevOps Architect | Draft 2026-09-09 |
-| JOBINN-P9-11 | [`11-multi-region-ops.md`](./11-multi-region-ops.md) | Platform SRE | Draft 2026-09-09 |
-| JOBINN-P9-12 | [`12-security-ops-compliance.md`](./12-security-ops-compliance.md) | Security / DevOps | Draft 2026-09-09 |
+| JOBORC-P9-00 | [`00-index.md`](./00-index.md) | DevOps Architect | Authorized 2026-09-09 |
+| JOBORC-P9-01 | [`01-environments.md`](./01-environments.md) | Platform SRE | Authorized 2026-09-09 |
+| JOBORC-P9-02 | [`02-docker.md`](./02-docker.md) | Platform / AppSec | Authorized 2026-09-09 |
+| JOBORC-P9-03 | [`03-kubernetes.md`](./03-kubernetes.md) | DevOps Architect | Authorized 2026-09-09 |
+| JOBORC-P9-04 | [`04-cicd.md`](./04-cicd.md) | Platform Eng | Draft 2026-09-09 |
+| JOBORC-P9-05 | [`05-monitoring.md`](./05-monitoring.md) | SRE | Draft 2026-09-09 |
+| JOBORC-P9-06 | [`06-scaling.md`](./06-scaling.md) | Platform SRE | Draft 2026-09-09 |
+| JOBORC-P9-07 | [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md) | DevOps Architect | Draft 2026-09-09 |
+| JOBORC-P9-08 | [`08-secrets-certificates.md`](./08-secrets-certificates.md) | DevOps / Security | Draft 2026-09-09 |
+| JOBORC-P9-09 | [`09-backup.md`](./09-backup.md) | DevOps / Data | Draft 2026-09-09 |
+| JOBORC-P9-10 | [`10-disaster-recovery.md`](./10-disaster-recovery.md) | DevOps Architect | Draft 2026-09-09 |
+| JOBORC-P9-11 | [`11-multi-region-ops.md`](./11-multi-region-ops.md) | Platform SRE | Draft 2026-09-09 |
+| JOBORC-P9-12 | [`12-security-ops-compliance.md`](./12-security-ops-compliance.md) | Security / DevOps | Draft 2026-09-09 |
 
 ---
 

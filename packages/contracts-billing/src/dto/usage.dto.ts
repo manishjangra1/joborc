@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-billing — Usage DTOs
+ * @joborc/contracts-billing — Usage DTOs
  */
 
 import { UsageDimension } from './entitlement.dto.js';

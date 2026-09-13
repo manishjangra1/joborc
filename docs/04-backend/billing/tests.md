@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-BILLING-TESTS` |
+| **Document ID** | `JOBORC-P4-BILLING-TESTS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -63,14 +63,14 @@ flowchart TB
 | Case | Expect |
 |------|--------|
 | Free remaining &gt; 0 | allow |
-| Free remaining = 0 | deny `JOBINN-QUOTA-EXCEEDED` |
+| Free remaining = 0 | deny `JOBORC-QUOTA-EXCEEDED` |
 | Pro within included | allow overage=false |
 | Pro past included overage-on | allow overage=true |
-| Pro spend hard_stop hit | deny `JOBINN-SPEND-LIMIT-HIT` |
-| Feature workflows disabled | deny `JOBINN-FEATURE-DISABLED` |
+| Pro spend hard_stop hit | deny `JOBORC-SPEND-LIMIT-HIT` |
+| Feature workflows disabled | deny `JOBORC-FEATURE-DISABLED` |
 | Execution definition: only RUNNING counts | helper pure function |
 | Workflow 3 steps × 2 attempts | 6 executions (Pricing scenario) |
-| Seat limit Team full | `JOBINN` seat exceeded code |
+| Seat limit Team full | `JOBORC` seat exceeded code |
 | Grandfather plan_version pin | change respects pin rules |
 
 ---
@@ -95,7 +95,7 @@ flowchart TB
 | Catalog schema | matches OpenAPI |
 | Plan-change without Idempotency-Key | 400 validation |
 | Plan-change replay same key/body | same result |
-| Plan-change same key different body | 409 `JOBINN-CONFLICT-IDEMPOTENCY` |
+| Plan-change same key different body | 409 `JOBORC-CONFLICT-IDEMPOTENCY` |
 | Quota deny Problem+JSON | 402 + code |
 | Webhook invalid signature | 401 |
 
@@ -134,4 +134,4 @@ flowchart TB
 
 ---
 
-**End of JOBINN-P4-BILLING-TESTS**
+**End of JOBORC-P4-BILLING-TESTS**

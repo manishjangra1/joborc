@@ -23,7 +23,7 @@ export function DeveloperPanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Terminal className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -68,7 +68,7 @@ export function DeveloperPanel() {
               </Button>
             </div>
             <p className="text-[11px] text-fg-muted leading-relaxed">
-              This will authenticate your local machine using OAuth device flow and save credentials in <code className="font-mono bg-surface-elevated px-1 py-0.5 rounded">~/.jobinn/config.json</code>.
+              This will authenticate your local machine using OAuth device flow and save credentials in <code className="font-mono bg-surface-elevated px-1 py-0.5 rounded">~/.joborc/config.json</code>.
             </p>
           </div>
         </CardContent>
@@ -78,7 +78,7 @@ export function DeveloperPanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Code2 className="h-3.5 w-3.5" />
             </div>
             <div>

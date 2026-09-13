@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-04` |
+| **Document ID** | `JOBORC-P8-04` |
 | **Phase** | 8 — CLI |
 | **Status** | Authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`03-auth-commands.md`](./03-auth-commands.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBINN-P7-06`](../06-sdk/06-authentication.md), [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md) |
+| **Depends on** | [`01-cli-architecture.md`](./01-cli-architecture.md), [`02-exit-codes.md`](./02-exit-codes.md), [`03-auth-commands.md`](./03-auth-commands.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBORC-P7-06`](../06-sdk/06-authentication.md), [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md) |
 | **Blocks** | `jobs init` defaults; scripted profile switching |
 | **Rule** | **Documentation only.** |
 
@@ -54,7 +54,7 @@ Aligns with P2-11 CLI-FR-05 (project/org context) and P7-06 env names.
 |-------|-------|
 | Editing keychain secrets | `login` / `logout` |
 | Server-side org settings | Dashboard / P4 orgs API |
-| `jobinn.config.ts` handler map | [`05-init-and-dev.md`](./05-init-and-dev.md) |
+| `joborc.config.ts` handler map | [`05-init-and-dev.md`](./05-init-and-dev.md) |
 
 ---
 
@@ -63,7 +63,7 @@ Aligns with P2-11 CLI-FR-05 (project/org context) and P7-06 env names.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-CFG-01 | Support get/set/list for registered keys | P0 |
-| FR-CFG-02 | Default write scope: `--local` if `./.jobinn` exists or cwd project; else `--global` profile | P0 |
+| FR-CFG-02 | Default write scope: `--local` if `./.joborc` exists or cwd project; else `--global` profile | P0 |
 | FR-CFG-03 | Reject keys `apiKey`, `token`, `password`, etc. | P0 |
 | FR-CFG-04 | `list --effective` shows resolved values + source layer | P0 |
 | FR-CFG-05 | `config get` prints value only in quiet; table/json otherwise | P0 |
@@ -80,8 +80,8 @@ flowchart TB
   Cmd[jobs config *]
   Cmd --> Reg[KeyRegistry]
   Cmd --> Scope[ScopeResolver local|global|profile]
-  Scope --> Local["./.jobinn/config.json"]
-  Scope --> User["~/.config/jobinn/config.json"]
+  Scope --> Local["./.joborc/config.json"]
+  Scope --> User["~/.config/joborc/config.json"]
   Cmd --> Eff[Effective overlay: flags+env+files]
 ```
 
@@ -91,7 +91,7 @@ flowchart TB
 |-------------|------|------|----------|
 | A. Always global | Simple | Pollutes laptop when switching repos | Reject sole |
 | B. Always local | Repo-centric | Fails outside project | Reject sole |
-| C. **Prefer local when `.jobinn/` exists; else global profile** | Natural DX | Must document | **Select** |
+| C. **Prefer local when `.joborc/` exists; else global profile** | Natural DX | Must document | **Select** |
 | D. Require explicit always | Clear | Verbose | Allow flags override |
 
 **Decision ADR-P8-CFGKEYS — Allowlist keys only**
@@ -106,13 +106,13 @@ flowchart TB
 
 | Key | Type | Stored in | Env mirror | Description |
 |-----|------|-----------|------------|-------------|
-| `baseUrl` | URL | user profile / local | `JOBINN_BASE_URL` | API origin |
-| `projectId` | string | user profile / local | `JOBINN_PROJECT_ID` | Default project |
-| `dashboardUrl` | URL | user profile / local | `JOBINN_DASHBOARD_URL` | For `jobs dashboard` |
-| `defaultQueue` | string | local preferred | `JOBINN_DEFAULT_QUEUE` | Hint for enqueue/dev |
-| `output` | enum | user profile | `JOBINN_OUTPUT` | `table`/`json`/`quiet` default |
-| `currentProfile` | string | user config root only | `JOBINN_PROFILE` | Active profile name |
-| `timeoutMs` | int | user profile | `JOBINN_TIMEOUT_MS` | HTTP timeout |
+| `baseUrl` | URL | user profile / local | `JOBORC_BASE_URL` | API origin |
+| `projectId` | string | user profile / local | `JOBORC_PROJECT_ID` | Default project |
+| `dashboardUrl` | URL | user profile / local | `JOBORC_DASHBOARD_URL` | For `jobs dashboard` |
+| `defaultQueue` | string | local preferred | `JOBORC_DEFAULT_QUEUE` | Hint for enqueue/dev |
+| `output` | enum | user profile | `JOBORC_OUTPUT` | `table`/`json`/`quiet` default |
+| `currentProfile` | string | user config root only | `JOBORC_PROFILE` | Active profile name |
+| `timeoutMs` | int | user profile | `JOBORC_TIMEOUT_MS` | HTTP timeout |
 
 **Forbidden keys (always):** `apiKey`, `api_key`, `accessToken`, `refreshToken`, `token`, `password`, `secret`, `credentials`.
 
@@ -121,9 +121,9 @@ flowchart TB
 Effective value for networked commands (from architecture):
 
 1. Flag (`--project`, …)  
-2. Env (`JOBINN_*`)  
-3. Local `./.jobinn/config.json`  
-4. User profile in `~/.config/jobinn/config.json`  
+2. Env (`JOBORC_*`)  
+3. Local `./.joborc/config.json`  
+4. User profile in `~/.config/joborc/config.json`  
 5. CLI defaults  
 
 `jobs config set` only writes layers 3 or 4. It never changes process env or flags.
@@ -155,7 +155,7 @@ apps/cli/src/config/
 ```text
 config set projectId proj_abc --local
   → validate key + value
-  → ensure ./.jobinn exists (create with mkdir if needed? ADR-P8-CFGDIR)
+  → ensure ./.joborc exists (create with mkdir if needed? ADR-P8-CFGDIR)
   → write JSON atomic replace
   → print confirmation
 
@@ -164,12 +164,12 @@ config get baseUrl --effective
   → print value (+ source if table)
 ```
 
-**Decision ADR-P8-CFGDIR — `set --local` creates `.jobinn/` if missing**
+**Decision ADR-P8-CFGDIR — `set --local` creates `.joborc/` if missing**
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | A. Fail if missing | Explicit init | Friction | Reject |
-| B. **Create `.jobinn/` + gitignore stub** | Smooth | Surprising | **Select**; mention in output |
+| B. **Create `.joborc/` + gitignore stub** | Smooth | Surprising | **Select**; mention in output |
 | C. Redirect to `jobs init` | Teaching | Blocks quick set | Tip only |
 
 ---
@@ -183,7 +183,7 @@ sequenceDiagram
   participant FS as Config files
   U->>CLI: config set projectId proj_1 --local
   CLI->>CLI: validate allowlist
-  CLI->>FS: atomic write .jobinn/config.json
+  CLI->>FS: atomic write .joborc/config.json
   CLI-->>U: Set projectId (local)
 ```
 
@@ -204,7 +204,7 @@ sequenceDiagram
 flowchart TB
   subgraph Example["projectId resolution"]
     F["Flag --project proj_flag"]
-    E["Env JOBINN_PROJECT_ID=proj_env"]
+    E["Env JOBORC_PROJECT_ID=proj_env"]
     L["Local file proj_local"]
     G["Global profile proj_global"]
   end
@@ -215,7 +215,7 @@ flowchart TB
 Concrete teaching example in docs/help:
 
 ```bash
-export JOBINN_PROJECT_ID=proj_env
+export JOBORC_PROJECT_ID=proj_env
 jobs config set projectId proj_file --local
 jobs whoami --project proj_flag
 # effective projectId = proj_flag
@@ -335,7 +335,7 @@ jobs config set <key> <value> [options]
 
 | Flag | Description |
 |------|-------------|
-| `--local` | Write `./.jobinn/config.json` |
+| `--local` | Write `./.joborc/config.json` |
 | `--global` | Write current profile in user config |
 | `--json` | Machine confirmation |
 
@@ -343,7 +343,7 @@ jobs config set <key> <value> [options]
 
 ```bash
 jobs config set projectId proj_01ABC --local
-jobs config set baseUrl https://api.jobinn.dev --global
+jobs config set baseUrl https://api.joborc.dev --global
 jobs config set output json --global
 jobs config set currentProfile staging --global
 ```
@@ -364,7 +364,7 @@ jobs config set currentProfile staging --global
 #### UX notes
 
 Print: `Set baseUrl = https://… (global profile: default)`.  
-If creating `.jobinn/`, note gitignore ensured.
+If creating `.joborc/`, note gitignore ensured.
 
 #### Security (token)
 
@@ -462,7 +462,7 @@ Config read is small JSON; cache per process in `CliContext`.
 
 | Test | Expect |
 |------|--------|
-| set local creates directory | `.jobinn/config.json` |
+| set local creates directory | `.joborc/config.json` |
 | env overrides stored in `--effective` | source=`env` |
 | forbidden key | exit 2 |
 | get quiet | exact value |
@@ -511,14 +511,14 @@ Config read is small JSON; cache per process in `CliContext`.
 
 | Variable | Config key | Used by | Notes |
 |----------|------------|---------|-------|
-| `JOBINN_API_KEY` | *(secret; not a config key)* | All networked commands | P7-06; never `config set` |
-| `JOBINN_BASE_URL` | `baseUrl` | SDK client | No trailing slash preference |
-| `JOBINN_PROJECT_ID` | `projectId` | Most commands | |
-| `JOBINN_DASHBOARD_URL` | `dashboardUrl` | `dashboard` | |
-| `JOBINN_DEFAULT_QUEUE` | `defaultQueue` | enqueue/dev hints | |
-| `JOBINN_OUTPUT` | `output` | Printer | `table`/`json`/`quiet` |
-| `JOBINN_PROFILE` | `currentProfile` | Resolver | |
-| `JOBINN_TIMEOUT_MS` | `timeoutMs` | HTTP | |
+| `JOBORC_API_KEY` | *(secret; not a config key)* | All networked commands | P7-06; never `config set` |
+| `JOBORC_BASE_URL` | `baseUrl` | SDK client | No trailing slash preference |
+| `JOBORC_PROJECT_ID` | `projectId` | Most commands | |
+| `JOBORC_DASHBOARD_URL` | `dashboardUrl` | `dashboard` | |
+| `JOBORC_DEFAULT_QUEUE` | `defaultQueue` | enqueue/dev hints | |
+| `JOBORC_OUTPUT` | `output` | Printer | `table`/`json`/`quiet` |
+| `JOBORC_PROFILE` | `currentProfile` | Resolver | |
+| `JOBORC_TIMEOUT_MS` | `timeoutMs` | HTTP | |
 | `NO_COLOR` / `FORCE_COLOR` | — | Printer | Industry standard |
 | `CI` | — | Implies non-interactive | Treat like `--yes` for prompts |
 
@@ -528,9 +528,9 @@ Given:
 
 ```text
 flag --project proj_flag
-env JOBINN_PROJECT_ID=proj_env
-./.jobinn/config.json { "projectId": "proj_local" }
-~/.config/jobinn profile.default.projectId = proj_global
+env JOBORC_PROJECT_ID=proj_env
+./.joborc/config.json { "projectId": "proj_local" }
+~/.config/joborc profile.default.projectId = proj_global
 ```
 
 Effective `projectId` = **`proj_flag`**.
@@ -544,10 +544,10 @@ Clear profile → CLI may require explicit project (exit 2 on commands that need
 
 ```json
 [
-  { "key": "baseUrl", "value": "https://api.jobinn.dev", "source": "default" },
+  { "key": "baseUrl", "value": "https://api.joborc.dev", "source": "default" },
   { "key": "projectId", "value": "proj_env", "source": "env" },
   { "key": "output", "value": "json", "source": "global" },
-  { "key": "dashboardUrl", "value": "https://dashboard.jobinn.dev", "source": "default" }
+  { "key": "dashboardUrl", "value": "https://dashboard.joborc.dev", "source": "default" }
 ]
 ```
 
@@ -557,7 +557,7 @@ Scripts should switch on `source` to detect accidental env leakage into develope
 
 | Workflow | Recommendation |
 |----------|----------------|
-| Open-source sample repo | Commit `.jobinn/config.json` with public demo project id **or** omit project id and document env |
+| Open-source sample repo | Commit `.joborc/config.json` with public demo project id **or** omit project id and document env |
 | Private monorepo | Commit local `projectId` + `defaultQueue`; secrets via CI env |
 | Agency multi-client laptop | Profiles only; avoid committing client project ids to shared templates |
 | Ephemeral codespaces | Env-only; skip `config set` |
@@ -568,8 +568,8 @@ Scripts should switch on `source` to detect accidental env leakage into develope
 |--------------|-------------|------------|
 | `config set apiKey …` | Secrets in git-friendly JSON | `login` / env |
 | Putting `baseUrl` only in shell aliases | Invisible to teammates | Local or global config |
-| Copying `~/.config/jobinn` between machines including credentials file | Credential sprawl | Re-login; use keychain |
-| Relying on CLI default `baseUrl` in prod CI | Wrong-env risk | Set `JOBINN_BASE_URL` explicitly |
+| Copying `~/.config/joborc` between machines including credentials file | Credential sprawl | Re-login; use keychain |
+| Relying on CLI default `baseUrl` in prod CI | Wrong-env risk | Set `JOBORC_BASE_URL` explicitly |
 
 ---
 
@@ -605,8 +605,8 @@ Atomic write algorithm: write `config.json.tmp` → `fsync` → rename over targ
 
 | ADR | Decision |
 |-----|----------|
-| ADR-P8-CFGSCOPE | Local if `.jobinn` exists else global; flags override |
+| ADR-P8-CFGSCOPE | Local if `.joborc` exists else global; flags override |
 | ADR-P8-CFGKEYS | Allowlisted keys only |
-| ADR-P8-CFGDIR | `set --local` may create `.jobinn/` |
+| ADR-P8-CFGDIR | `set --local` may create `.joborc/` |
 
-**End of JOBINN-P8-04**
+**End of JOBORC-P8-04**

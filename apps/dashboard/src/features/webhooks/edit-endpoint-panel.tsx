@@ -125,7 +125,7 @@ export function EditEndpointPanel({
               setUrl(e.target.value);
               if (validationError) setValidationError(null);
             }}
-            placeholder="https://api.yourdomain.com/webhooks/jobinn"
+            placeholder="https://api.yourdomain.com/webhooks/joborc"
             disabled={isPending}
             className="font-mono text-xs"
           />

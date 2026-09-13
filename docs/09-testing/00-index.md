@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-00` |
+| **Document ID** | `JOBORC-P10-00` |
 | **Phase** | 10 — Testing |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Staff Engineer / QA Architect |
 | **Last updated** | 2026-09-09 |
 | **Quality bar** | Stripe reliability rigor · Temporal durability empathy · Playwright discipline · Pact/OpenAPI contract honesty |
-| **Depends on** | [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 [`10-mvp-scope.md`](../00-product/10-mvp-scope.md) (enqueue→execute→observe), Phase 0 **PC-07**, [`JOBINN-P2-03`](../02-architecture/03-data-plane.md) job lifecycle, [`JOBINN-P4-00`](../04-backend/00-index.md), [`JOBINN-P7-00`](../06-sdk/00-index.md) / [`JOBINN-P7-09`](../06-sdk/09-testing.md), [`JOBINN-P8-12`](../07-cli/12-ux-ci-testing.md), [`JOBINN-P9-01`](../08-devops/01-environments.md), [`JOBINN-P9-04`](../08-devops/04-cicd.md) |
+| **Depends on** | [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 [`10-mvp-scope.md`](../00-product/10-mvp-scope.md) (enqueue→execute→observe), Phase 0 **PC-07**, [`JOBORC-P2-03`](../02-architecture/03-data-plane.md) job lifecycle, [`JOBORC-P4-00`](../04-backend/00-index.md), [`JOBORC-P7-00`](../06-sdk/00-index.md) / [`JOBORC-P7-09`](../06-sdk/09-testing.md), [`JOBORC-P8-12`](../07-cli/12-ux-ci-testing.md), [`JOBORC-P9-01`](../08-devops/01-environments.md), [`JOBORC-P9-04`](../08-devops/04-cicd.md) |
 | **Blocks** | Phase 12 test harness scaffolds; merge/release quality gates |
 | **Rule** | **Documentation only.** Test plans, matrices, fixture strategies, harness APIs as contracts — **no application test code trees** authored in this phase. |
 
@@ -16,13 +16,13 @@
 
 ## 1. Purpose
 
-This index is the **catalog of truth** for Jobinn Phase 10 Testing. It freezes how the organization proves that the product trust loop remains intact:
+This index is the **catalog of truth** for JobOrc Phase 10 Testing. It freezes how the organization proves that the product trust loop remains intact:
 
 ```text
 enqueue → persist → claim → execute → retry/observe → complete|fail
 ```
 
-Phase 1 already locked binding standards in [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md): domain-heavy pyramid, coverage floors (**domain ≥ 90%**, **overall ≥ 80%**, **adapters ≥ 70%**), flake quarantine **≤ 48h**, and **deterministic clock/RNG**. Phase 10 does not redefine those laws. It **operationalizes** them across P4 services, P7 SDK, P8 CLI, P2 job lifecycle, dashboard e2e, and PC-07 tenancy isolation — with quality gates, reading order, ownership, and exit criteria that Phase 12 prompts and CI must cite.
+Phase 1 already locked binding standards in [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md): domain-heavy pyramid, coverage floors (**domain ≥ 90%**, **overall ≥ 80%**, **adapters ≥ 70%**), flake quarantine **≤ 48h**, and **deterministic clock/RNG**. Phase 10 does not redefine those laws. It **operationalizes** them across P4 services, P7 SDK, P8 CLI, P2 job lifecycle, dashboard e2e, and PC-07 tenancy isolation — with quality gates, reading order, ownership, and exit criteria that Phase 12 prompts and CI must cite.
 
 Without this catalog, implementers invent e2e-heavy suites, share mutable staging databases, skip cross-tenant negatives, or treat coverage theater as reliability. Phase 10 is the anti-fragmentation layer for **verification**.
 
@@ -93,12 +93,12 @@ Authorization date: **2026-09-09**.
 | Surface | Citation | Test emphasis |
 |---------|----------|---------------|
 | MVP critical path | P0 [`10-mvp-scope.md`](../00-product/10-mvp-scope.md) | E2E + contracts |
-| Job lifecycle | [`JOBINN-P2-03`](../02-architecture/03-data-plane.md) | Unit state machine + integration + e2e |
-| Backend services | [`JOBINN-P4-00`](../04-backend/00-index.md) | Per-service unit/integration/contract |
-| SDK | [`JOBINN-P7-09`](../06-sdk/09-testing.md) | Unit + OpenAPI contract; no live prod |
-| CLI | [`JOBINN-P8-12`](../07-cli/12-ux-ci-testing.md) | Unit + fake API + smoke |
+| Job lifecycle | [`JOBORC-P2-03`](../02-architecture/03-data-plane.md) | Unit state machine + integration + e2e |
+| Backend services | [`JOBORC-P4-00`](../04-backend/00-index.md) | Per-service unit/integration/contract |
+| SDK | [`JOBORC-P7-09`](../06-sdk/09-testing.md) | Unit + OpenAPI contract; no live prod |
+| CLI | [`JOBORC-P8-12`](../07-cli/12-ux-ci-testing.md) | Unit + fake API + smoke |
 | Tenancy | Phase 0 **PC-07** | Mandatory cross-tenant negatives |
-| Environments | [`JOBINN-P9-01`](../08-devops/01-environments.md) | Ephemeral / no shared mutable DB |
+| Environments | [`JOBORC-P9-01`](../08-devops/01-environments.md) | Ephemeral / no shared mutable DB |
 
 ---
 
@@ -230,7 +230,7 @@ e2e/critical-path/
 tools/test/{clocks,rng,factories}/
 ```
 
-**Rule:** Docs describe placement *principles*. Exact monorepo paths remain owned by [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md).
+**Rule:** Docs describe placement *principles*. Exact monorepo paths remain owned by [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md).
 
 ---
 
@@ -602,7 +602,7 @@ Phase 10 **Wave A** is exit-ready when:
 | 11 | [`07-load-testing.md`](./07-load-testing.md) / [`10-performance-benchmarking.md`](./10-performance-benchmarking.md) | Reliability |
 | 12 | [`08-chaos-testing.md`](./08-chaos-testing.md) / [`11-reliability-slo-testing.md`](./11-reliability-slo-testing.md) | SRE |
 
-**Prerequisite reading:** [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md) in full before any Phase 10 child doc review.
+**Prerequisite reading:** [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md) in full before any Phase 10 child doc review.
 
 ---
 

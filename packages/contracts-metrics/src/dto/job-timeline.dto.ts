@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-metrics — Job Timeline DTOs
+ * @joborc/contracts-metrics — Job Timeline DTOs
  */
 
 export interface JobTimelineEventDto {

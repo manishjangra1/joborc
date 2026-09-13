@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-NOTIFICATIONS-TESTS` |
+| **Document ID** | `JOBORC-P4-NOTIFICATIONS-TESTS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`api.md`](./api.md), [`../../01-engineering/11-testing-standards.md`](../../01-engineering/11-testing-standards.md), [`../../01-engineering/09-api-standards.md`](../../01-engineering/09-api-standards.md) |
@@ -56,7 +56,7 @@ flowchart TB
 | Unit | HMAC matches documented vector | pass |
 | Unit | Skew beyond tolerance rejected by verify helper | fail verify |
 | Unit | Rotation accepts either secret | pass |
-| Unit | SSRF: `169.254.169.254` rejected | `JOBINN-WEBHOOK-URL-INVALID` |
+| Unit | SSRF: `169.254.169.254` rejected | `JOBORC-WEBHOOK-URL-INVALID` |
 | Integration | 500 then 200 | retries then success |
 | Integration | Duplicate event_id+endpoint | single successful delivery record outcome |
 | Integration | 410 | endpoint disabled |
@@ -85,4 +85,4 @@ flowchart TB
 
 ---
 
-**End of JOBINN-P4-NOTIFICATIONS-TESTS**
+**End of JOBORC-P4-NOTIFICATIONS-TESTS**

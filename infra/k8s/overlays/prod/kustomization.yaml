@@ -1,13 +1,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: jobinn-prod
+namespace: joborc-prod
 
 resources:
   - ../../base
 
 commonLabels:
-  jobinn.io/environment: prod
+  joborc.io/environment: prod
 
 patches:
   - target:
@@ -44,18 +44,18 @@ patches:
                 app.kubernetes.io/name: worker
 
 images:
-  - name: jobinn/api
-    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-api
+  - name: joborc/api
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/joborc-api
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-  - name: jobinn/worker
-    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-worker
+  - name: joborc/worker
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/joborc-worker
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-  - name: jobinn/scheduler
-    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-scheduler
+  - name: joborc/scheduler
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/joborc-scheduler
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-  - name: jobinn/outbox-relay
-    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-outbox-relay
+  - name: joborc/outbox-relay
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/joborc-outbox-relay
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-  - name: jobinn/dashboard
-    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/jobinn-dashboard
+  - name: joborc/dashboard
+    newName: 987654321098.dkr.ecr.us-east-1.amazonaws.com/joborc-dashboard
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

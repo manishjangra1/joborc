@@ -12,7 +12,7 @@
 
 ## Purpose
 
-Complete data model for Jobinn: ER diagrams, tables, relationships, indexes, constraints, partitions, retention, multi-tenancy, audit, billing, metrics, event/outbox stores, and migration strategy.
+Complete data model for JobOrc: ER diagrams, tables, relationships, indexes, constraints, partitions, retention, multi-tenancy, audit, billing, metrics, event/outbox stores, and migration strategy.
 
 **Documentation only** — DDL in markdown is normative specification, not checked-in runnable app code until Phase 12.
 

@@ -1,8 +1,8 @@
 /**
- * @jobinn/sdk — Workers Resource (P7-02 / P7-03)
+ * @joborc/sdk — Workers Resource (P7-02 / P7-03)
  */
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnValidationError } from '../errors/types.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcValidationError } from '../errors/types.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   ClaimRequest,
@@ -13,14 +13,14 @@ import {
 
 export class WorkersResource implements WorkersClient {
   constructor(
-    private readonly config: ResolvedJobinnConfig,
+    private readonly config: ResolvedJobOrcConfig,
     private readonly transport: HttpTransport
-  ) {}
+  ) { }
 
   async claim(input: ClaimRequest): Promise<ClaimResponse> {
     if (!input?.workerId || typeof input.workerId !== 'string' || input.workerId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: workerId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_WORKER_ID',
+      throw new JobOrcValidationError('JOBORC: workerId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_WORKER_ID',
       });
     }
 
@@ -45,8 +45,8 @@ export class WorkersResource implements WorkersClient {
 
   async heartbeat(input: { leaseToken: string }): Promise<{ ok: true; expiresAt: string }> {
     if (!input?.leaseToken || typeof input.leaseToken !== 'string' || input.leaseToken.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: leaseToken must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_LEASE_TOKEN',
+      throw new JobOrcValidationError('JOBORC: leaseToken must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_LEASE_TOKEN',
       });
     }
 
@@ -64,14 +64,14 @@ export class WorkersResource implements WorkersClient {
 
   async complete(input: { jobId: string; leaseToken: string }): Promise<{ id: string; status: 'succeeded' }> {
     if (!input?.jobId || typeof input.jobId !== 'string' || input.jobId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_ID',
+      throw new JobOrcValidationError('JOBORC: jobId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_ID',
       });
     }
 
     if (!input?.leaseToken || typeof input.leaseToken !== 'string' || input.leaseToken.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: leaseToken must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_LEASE_TOKEN',
+      throw new JobOrcValidationError('JOBORC: leaseToken must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_LEASE_TOKEN',
       });
     }
 
@@ -96,14 +96,14 @@ export class WorkersResource implements WorkersClient {
     retryable?: boolean;
   }): Promise<{ id: string; status: 'retrying' | 'failed' }> {
     if (!input?.jobId || typeof input.jobId !== 'string' || input.jobId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: jobId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_ID',
+      throw new JobOrcValidationError('JOBORC: jobId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_ID',
       });
     }
 
     if (!input?.leaseToken || typeof input.leaseToken !== 'string' || input.leaseToken.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: leaseToken must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_LEASE_TOKEN',
+      throw new JobOrcValidationError('JOBORC: leaseToken must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_LEASE_TOKEN',
       });
     }
 
@@ -113,7 +113,7 @@ export class WorkersResource implements WorkersClient {
       body: {
         jobId: input.jobId.trim(),
         leaseToken: input.leaseToken.trim(),
-        errorCode: input.errorCode || 'JOBINN-WORKER-HANDLER',
+        errorCode: input.errorCode || 'JOBORC-WORKER-HANDLER',
         errorMessage: (input.errorMessage || 'Handler execution failed').slice(0, 1024),
         retryable: input.retryable ?? true,
       },

@@ -72,13 +72,13 @@ jobs:
           file: apps/${{ matrix.service }}/Dockerfile
           push: false
           load: true
-          tags: jobinn-${{ matrix.service }}:${{ github.sha }}
+          tags: joborc-${{ matrix.service }}:${{ github.sha }}
           sbom: true
 
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
         with:
-          image-ref: jobinn-${{ matrix.service }}:${{ github.sha }}
+          image-ref: joborc-${{ matrix.service }}:${{ github.sha }}
           format: 'table'
           exit-code: '0'
           ignore-unfixed: true
@@ -97,7 +97,7 @@ jobs:
       - name: Configure AWS Credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@ece584000a37128e61a072605f18160e7f4758b6 # v4.1.0
         with:
-          role-to-assume: arn:aws:iam::123456789012:role/jobinn-gha-staging-deploy
+          role-to-assume: arn:aws:iam::123456789012:role/joborc-gha-staging-deploy
           aws-region: us-east-1
 
       - name: Setup kubectl & kustomize
@@ -107,13 +107,13 @@ jobs:
         run: |
           echo "Applying migration Job to staging..."
           # kubectl apply -k infra/k8s/overlays/staging
-          # kubectl wait --for=condition=complete --timeout=300s job/migrate -n jobinn-staging
+          # kubectl wait --for=condition=complete --timeout=300s job/migrate -n joborc-staging
 
       - name: Rolling Update Deployments
         run: |
           echo "Rolling staging deployments to gitsha ${{ github.sha }}..."
-          # kubectl rollout status deployment/api -n jobinn-staging --timeout=300s
-          # kubectl rollout status deployment/worker -n jobinn-staging --timeout=300s
+          # kubectl rollout status deployment/api -n joborc-staging --timeout=300s
+          # kubectl rollout status deployment/worker -n joborc-staging --timeout=300s
 
       - name: Smoke Test & Synthetic Canary Enqueue
         run: |

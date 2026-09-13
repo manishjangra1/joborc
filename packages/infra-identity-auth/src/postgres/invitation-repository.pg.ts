@@ -2,7 +2,7 @@ import {
   InvitationRepository,
   InvitationRecord,
   CreateInvitationInput,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 
 /**
  * In-memory / PostgreSQL adapter for InvitationRepository

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { createJobinn } from '../../client.js';
-import { JobinnWorkerError } from '../../errors/worker-error.js';
+import { createJobOrc } from '../../client.js';
+import { JobOrcWorkerError } from '../../errors/worker-error.js';
 
 describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
   const projectId = '018f3a74-9f88-7f91-88f1-5f0c5a2c4e11';
@@ -57,7 +57,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
       return new Response('{}', { status: 200 });
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -92,7 +92,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
     assert.ok(completed, 'Job should have completed via /worker/complete');
   });
 
-  it('fails job with retryable=false when handler throws JobinnWorkerError non-retryable', async () => {
+  it('fails job with retryable=false when handler throws JobOrcWorkerError non-retryable', async () => {
     let claimed = false;
     let failedWithRetryable: boolean | undefined;
     let failedErrorCode = '';
@@ -140,7 +140,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
       return new Response('{}', { status: 200 });
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -152,7 +152,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
       waitSeconds: 0,
       handlers: {
         'billing.charge': async () => {
-          throw new JobinnWorkerError('CARD_STOLEN', 'Card is reported stolen', { retryable: false });
+          throw new JobOrcWorkerError('CARD_STOLEN', 'Card is reported stolen', { retryable: false });
         },
       },
     });
@@ -216,7 +216,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
       return new Response('{}', { status: 200 });
     }) as any;
 
-    const client = createJobinn({
+    const client = createJobOrc({
       apiKey,
       projectId,
       baseUrl: 'http://localhost:8787',
@@ -227,7 +227,7 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
       concurrency: 1,
       waitSeconds: 0,
       handlers: {
-        'some.other.type': async () => {},
+        'some.other.type': async () => { },
       },
     });
 
@@ -240,6 +240,6 @@ describe('WorkerManager Integration Runtime (P7-10 / P7-09)', () => {
 
     await worker.stop({ drainTimeoutMs: 1000 });
 
-    assert.strictEqual(failedErrorCode, 'JOBINN-WORKER-UNKNOWN_TYPE');
+    assert.strictEqual(failedErrorCode, 'JOBORC-WORKER-UNKNOWN_TYPE');
   });
 });

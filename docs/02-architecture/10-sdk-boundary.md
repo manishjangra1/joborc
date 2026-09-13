@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-10` |
+| **Document ID** | `JOBORC-P2-10` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft for Principal Architect / Staff Backend / DX sign-off |
 | **Owner** | Principal Software Architect / Staff Backend (DX) |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines the **boundary of `@jobinn/sdk`**: what lives in the client SDK versus Jobinn server packages, how **PC-01** `await jobs.enqueue(...)` maps to `/v1`, authentication, retries, idempotency keys, typing, versioning, and the language matrix (**Node/TypeScript first**).
+This document defines the **boundary of `@joborc/sdk`**: what lives in the client SDK versus JobOrc server packages, how **PC-01** `await jobs.enqueue(...)` maps to `/v1`, authentication, retries, idempotency keys, typing, versioning, and the language matrix (**Node/TypeScript first**).
 
 **Forbidden in SDK:** embedding secrets in published artifacts, talking to Postgres/Redis, importing `domain-*` / `application-*` server packages, implementing retry policy engines, or bypassing the public API.
 
@@ -73,7 +73,7 @@ Package boundary, public surface sketch, auth, HTTP retries vs job retries, idem
 |----|-------------|----------|
 | SDK-NFR-01 | Zero Node server package imports | P0 |
 | SDK-NFR-02 | Bundle-friendly; no accidental fs/db deps in core | P0 |
-| SDK-NFR-03 | Semver for `@jobinn/sdk` | P0 |
+| SDK-NFR-03 | Semver for `@joborc/sdk` | P0 |
 | SDK-NFR-04 | Default HTTP retries only for idempotent/safe transport failures | P0 |
 
 ---
@@ -84,7 +84,7 @@ Package boundary, public surface sketch, auth, HTTP retries vs job retries, idem
 
 ```mermaid
 flowchart TB
-  subgraph SDK["@jobinn/sdk — ALLOWED"]
+  subgraph SDK["@joborc/sdk — ALLOWED"]
     Enq[Enqueue client]
     Auth[Auth header injector]
     HTTP[HTTP transport + retry]
@@ -94,7 +94,7 @@ flowchart TB
     WM[WorkerManager]
   end
 
-  subgraph Server["Jobinn server — FORBIDDEN to SDK"]
+  subgraph Server["JobOrc server — FORBIDDEN to SDK"]
     Dom[domain-*]
     App[application-*]
     PG[(Postgres)]
@@ -127,10 +127,10 @@ flowchart TB
 
 | Language | Package | MVP | Notes |
 |----------|---------|-----|-------|
-| **TypeScript/Node** | `@jobinn/sdk` | **Required** | Enqueue + worker |
-| Python | `jobinn` | Next | Enqueue first; worker later |
-| Go | `github.com/jobinn/jobinn-go` | Later | |
-| Rust | `jobinn` crate | Later | |
+| **TypeScript/Node** | `@joborc/sdk` | **Required** | Enqueue + worker |
+| Python | `joborc` | Next | Enqueue first; worker later |
+| Go | `github.com/joborc/joborc-go` | Later | |
+| Rust | `joborc` crate | Later | |
 | Java/Kotlin | TBD | Later | Enterprise demand |
 
 | Alternative | Pros | Cons | Decision |
@@ -156,9 +156,9 @@ flowchart TB
 
 ```ts
 // DOCUMENTATION ONLY
-createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!, // server-side only
-  baseUrl: "https://api.jobinn.dev",
+createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!, // server-side only
+  baseUrl: "https://api.joborc.dev",
 });
 ```
 
@@ -175,7 +175,7 @@ SDK must warn in docs: never ship API keys to SPAs.
 | Layer | Retries what |
 |-------|--------------|
 | SDK HTTP transport | Transient network, 408/429/5xx on **idempotent** requests; respects `Retry-After` |
-| Jobinn job retries | Handler failures after accept — server policy |
+| JobOrc job retries | Handler failures after accept — server policy |
 
 Enqueue with `Idempotency-Key` is safe to HTTP-retry. Without key, SDK **should not** auto-retry POST on ambiguity (or require key by default for enqueue).
 
@@ -193,8 +193,8 @@ Enqueue with `Idempotency-Key` is safe to HTTP-retry. Without key, SDK **should 
 | Channel | Policy |
 |---------|--------|
 | API | `/v1` sticky; additive first (Phase 1 API standards) |
-| `@jobinn/sdk` | Semver; major when breaking DX |
-| User-Agent | `jobinn-sdk-node/x.y.z` |
+| `@joborc/sdk` | Semver; major when breaking DX |
+| User-Agent | `joborc-sdk-node/x.y.z` |
 | Min API | SDK declares `minApiVersion`; server may reject with upgrade hint |
 
 Changesets in monorepo for publish (Phase 1 folders).
@@ -205,10 +205,10 @@ Changesets in monorepo for publish (Phase 1 folders).
 
 ```text
 packages/sdk/
-├── package.json                 # name: @jobinn/sdk
+├── package.json                 # name: @joborc/sdk
 ├── src/
 │   ├── index.ts                 # public exports only
-│   ├── client.ts                # createJobinn
+│   ├── client.ts                # createJobOrc
 │   ├── jobs/
 │   │   ├── enqueue.ts
 │   │   ├── get.ts
@@ -231,7 +231,7 @@ packages/sdk/
 
 **Ban:** imports from `packages/domain-*`, `application-*`, `infra-*`, `apps/*`.
 
-CLI may depend on `@jobinn/sdk`; SDK must not depend on CLI.
+CLI may depend on `@joborc/sdk`; SDK must not depend on CLI.
 
 ---
 
@@ -239,9 +239,9 @@ CLI may depend on `@jobinn/sdk`; SDK must not depend on CLI.
 
 ```mermaid
 flowchart TB
-  createJobinn --> JobsNamespace
-  createJobinn --> WorkerFactory
-  createJobinn --> HttpTransport
+  createJobOrc --> JobsNamespace
+  createJobOrc --> WorkerFactory
+  createJobOrc --> HttpTransport
   JobsNamespace --> Enqueue
   JobsNamespace --> Get
   WorkerFactory --> WorkerManager
@@ -257,7 +257,7 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   participant App as Customer App
-  participant SDK as @jobinn/sdk
+  participant SDK as @joborc/sdk
   participant API as POST /v1/jobs
 
   App->>SDK: await jobs.enqueue(...)
@@ -291,7 +291,7 @@ sequenceDiagram
 sequenceDiagram
   participant SDK
   participant API
-  API-->>SDK: 429 Problem+JSON JOBINN-RATE_LIMIT
+  API-->>SDK: 429 Problem+JSON JOBORC-RATE_LIMIT
   SDK-->>SDK: throw RateLimitError
 ```
 
@@ -301,7 +301,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  CLI[@jobinn/cli] --> SDK[@jobinn/sdk]
+  CLI[@joborc/cli] --> SDK[@joborc/sdk]
   Dash[dashboard] -.->|no| SDK
   SDK --> OpenAPI[contracts / types]
   SDK -.->|forbidden| Dom[domain-jobs]
@@ -322,7 +322,7 @@ Idempotency and jobs live server-side. Local offline/mock mode may use in-memory
 
 ```ts
 // DOCUMENTATION ONLY
-export interface JobinnClient {
+export interface JobOrcClient {
   jobs: JobsClient;
   worker(config: WorkerConfig): WorkerManager;
 }
@@ -367,7 +367,7 @@ SDK is not an HTTP API; it **consumes** OpenAPI:
 
 - Base path `/v1`  
 - Headers: `Authorization: Bearer jk_...`, `Idempotency-Key`, `X-Request-Id` (generate), `User-Agent`  
-- Errors: Problem+JSON → `JobinnError` hierarchy aligned with Phase 1 codes  
+- Errors: Problem+JSON → `JobOrcError` hierarchy aligned with Phase 1 codes  
 
 Version negotiation: prefer URL versioning only (no body version).
 
@@ -400,7 +400,7 @@ Worker completes cause **server** events.
 - Keep connections keepalive.  
 - Claim long-poll when API supports.  
 - Avoid giant default deps (no aws-sdk).  
-- Tree-shakeable subpath exports optional Growth (`@jobinn/sdk/worker`).
+- Tree-shakeable subpath exports optional Growth (`@joborc/sdk/worker`).
 
 ---
 
@@ -463,7 +463,7 @@ Worker completes cause **server** events.
 | ADR-SDK-002 | Node/TS first |
 | ADR-SDK-003 | Transport retries ≠ job retries; default idempotency keys |
 | ADR-SDK-004 | Semver SDK over sticky `/v1` |
-| ADR-SDK-005 | No `@jobinn/sdk` in browser for privileged keys |
+| ADR-SDK-005 | No `@joborc/sdk` in browser for privileged keys |
 
 ---
 

@@ -1,10 +1,10 @@
-# JOBINN-P6-07 — Logs Explorer
+# JOBORC-P6-07 — Logs Explorer
 
 > **CUT — deferred.** No standalone logs-explorer backend in MVP alignment. Remove from SideNav and §19 build order. Job-detail attempt logs remain on [`04-job-details.md`](./04-job-details.md). Do not ship coming-soon theater.
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-07` |
+| **Document ID** | `JOBORC-P6-07` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Cut / deferred** — no backend in MVP alignment |
 | **Owner** | Principal Frontend / UI/UX Lead |

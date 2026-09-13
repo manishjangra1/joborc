@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/dashboard-e2e",
+  "name": "@joborc/dashboard-e2e",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
     "test:e2e": "echo \"playwright test placeholder for CI environments\""
   },
   "dependencies": {
-    "@jobinn/sdk": "workspace:*",
-    "@jobinn/contracts-jobs": "workspace:*"
+    "@joborc/sdk": "workspace:*",
+    "@joborc/contracts-jobs": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.5.0"

@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — Heartbeat Use Case
+ * @joborc/application-workers — Heartbeat Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.4, §8.2 and /docs/04-backend/worker-runtime/api.md §12
  */
 
@@ -7,17 +7,17 @@ import {
   LeaseToken,
   WorkerLeaseInvalidError,
   WorkerLeaseFenceError,
-} from '@jobinn/domain-workers';
+} from '@joborc/domain-workers';
 import {
   LeaseFenceConflictError,
-} from '@jobinn/domain-jobs';
+} from '@joborc/domain-jobs';
 import {
   QueuePort,
   ClockPort,
   TenantRef,
   JobRepository,
   UnitOfWorkFactory,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 import { HeartbeatRequest, HeartbeatResponse } from '../dto/heartbeat.dto.js';
 
@@ -36,7 +36,7 @@ export class HeartbeatUseCase {
     private clock: ClockPort,
     private jobRepo?: JobRepository,
     private uowFactory?: UnitOfWorkFactory
-  ) {}
+  ) { }
 
   async execute(input: HeartbeatInput): Promise<HeartbeatResponse> {
     const { organizationId, projectId, request, leaseSecret } = input;

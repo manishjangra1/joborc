@@ -9,7 +9,7 @@ export interface ProblemDetails {
   status: number;
   detail?: string;
   instance?: string;
-  code?: string; // e.g. JOBINN-CONFLICT-IDEMPOTENCY
+  code?: string; // e.g. JOBORC-CONFLICT-IDEMPOTENCY
   invalidParams?: Array<{
     name: string;
     reason: string;

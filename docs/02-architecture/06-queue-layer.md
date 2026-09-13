@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-06` |
+| **Document ID** | `JOBORC-P2-06` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft for Principal Architect / Staff Backend sign-off |
 | **Owner** | Principal Software Architect / Staff Backend |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **queue layer**: the durable, multi-tenant abstraction that turns an accepted `await jobs.enqueue(...)` (**PC-01**) into a leasable unit of work with visibility timeout, priority, delay, per-queue rate limits, acknowledgements, negative acknowledgements, and dead-letter handling.
+This document specifies JobOrc’s **queue layer**: the durable, multi-tenant abstraction that turns an accepted `await jobs.enqueue(...)` (**PC-01**) into a leasable unit of work with visibility timeout, priority, delay, per-queue rate limits, acknowledgements, negative acknowledgements, and dead-letter handling.
 
 It freezes:
 
@@ -200,11 +200,11 @@ stateDiagram-v2
 **Key layout (logical):**
 
 ```text
-jobinn:{env}:q:{organizationId}:{projectId}:{queueName}:ready     # ZSET score = priorityBucket|availableAt|seq
-jobinn:{env}:q:{organizationId}:{projectId}:{queueName}:inflight  # HASH/ZSET by jobId → lease meta
-jobinn:{env}:q:{organizationId}:{projectId}:{queueName}:delayed   # ZSET score = availableAt
-jobinn:{env}:rl:{organizationId}:{projectId}:{queueName}          # rate-limit bucket
-jobinn:{env}:fair:{organizationId}:{projectId}                    # optional fairness token bucket
+joborc:{env}:q:{organizationId}:{projectId}:{queueName}:ready     # ZSET score = priorityBucket|availableAt|seq
+joborc:{env}:q:{organizationId}:{projectId}:{queueName}:inflight  # HASH/ZSET by jobId → lease meta
+joborc:{env}:q:{organizationId}:{projectId}:{queueName}:delayed   # ZSET score = availableAt
+joborc:{env}:rl:{organizationId}:{projectId}:{queueName}          # rate-limit bucket
+joborc:{env}:fair:{organizationId}:{projectId}                    # optional fairness token bucket
 ```
 
 **Fairness:** Claimers rotate across active queues with a per-project concurrency budget (Workers context + Billing entitlements). Never claim “global highest priority” across orgs.
@@ -234,7 +234,7 @@ Enqueue orchestration (Phase 1 sequence preserved):
 2. Billing entitlements port.  
 3. Jobs creates Job aggregate.  
 4. Queues resolves routing (default queue, priority, VT defaults).  
-5. Same TX: persist Job + outbox `jobinn.jobs.job.enqueued.v1` (+ optional `queue_messages` row).  
+5. Same TX: persist Job + outbox `joborc.jobs.job.enqueued.v1` (+ optional `queue_messages` row).  
 6. Relay projects into Redis hot index.  
 7. API returns `jobId` to SDK (**PC-01** complete from client view).
 
@@ -242,7 +242,7 @@ Enqueue orchestration (Phase 1 sequence preserved):
 
 ## 6. Folder Structure
 
-Aligned to Phase 1 monorepo (`JOBINN-P1-03`):
+Aligned to Phase 1 monorepo (`JOBORC-P1-03`):
 
 ```text
 packages/
@@ -396,7 +396,7 @@ sequenceDiagram
 
 ### 8.4 DLQ path
 
-Worker or retry policy decides terminal failure → Jobs marks failed → `QueuePort.nack(..., disposition: deadLetter)` → message removed from ready/inflight → inserted into DLQ store (Postgres) + optional Redis DLQ index for ops tools → emit `jobinn.queues.message.dead_lettered.v1`.
+Worker or retry policy decides terminal failure → Jobs marks failed → `QueuePort.nack(..., disposition: deadLetter)` → message removed from ready/inflight → inserted into DLQ store (Postgres) + optional Redis DLQ index for ops tools → emit `joborc.queues.message.dead_lettered.v1`.
 
 ---
 
@@ -615,14 +615,14 @@ Follow Phase 1 API standards: Problem+JSON, `Idempotency-Key` on create job, cur
 
 | Event type | When | Consumers |
 |------------|------|-----------|
-| `jobinn.jobs.job.enqueued.v1` | Job accepted | Queue projector, Obs, Billing |
-| `jobinn.queues.message.ready.v1` | Entered ready (optional) | Metrics |
-| `jobinn.queues.message.leased.v1` | Lease granted | Obs |
-| `jobinn.queues.message.acked.v1` | Ack | Obs |
-| `jobinn.queues.message.nacked.v1` | Nack | Obs, Alerts |
-| `jobinn.queues.message.dead_lettered.v1` | DLQ | Alerts, Dashboard projections |
-| `jobinn.queues.message.reclaimed.v1` | VT expiry reclaim | Obs, reliability |
-| `jobinn.queues.queue.paused.v1` | Pause | Workers |
+| `joborc.jobs.job.enqueued.v1` | Job accepted | Queue projector, Obs, Billing |
+| `joborc.queues.message.ready.v1` | Entered ready (optional) | Metrics |
+| `joborc.queues.message.leased.v1` | Lease granted | Obs |
+| `joborc.queues.message.acked.v1` | Ack | Obs |
+| `joborc.queues.message.nacked.v1` | Nack | Obs, Alerts |
+| `joborc.queues.message.dead_lettered.v1` | DLQ | Alerts, Dashboard projections |
+| `joborc.queues.message.reclaimed.v1` | VT expiry reclaim | Obs, reliability |
+| `joborc.queues.queue.paused.v1` | Pause | Workers |
 
 All critical publishes via **transactional outbox** (Phase 1 AR-R05).
 
@@ -692,7 +692,7 @@ Phase 1 testing standards: adapters touching Postgres/Redis **must** have integr
 ```text
 MVP:     HybridQueuePort (Postgres SoR + Redis ZSET lease)
 Growth:  Add Streams or sharded Redis; optional SKIP LOCKED fallback mode
-Ent:     Customer-region brokers behind QueuePort; still Jobs SoR in Jobinn PG (or BYO later RFC)
+Ent:     Customer-region brokers behind QueuePort; still Jobs SoR in JobOrc PG (or BYO later RFC)
 ```
 
 **Never** migrate by making Redis the only copy of accepted jobs without an RFC that revises Phase 0 durability.

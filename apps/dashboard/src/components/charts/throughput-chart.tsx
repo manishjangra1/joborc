@@ -33,30 +33,30 @@ export function ThroughputChart({
           <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="throughputFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="var(--jobinn-color-brand)" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--joborc-color-brand)" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="var(--joborc-color-brand)" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="failureFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="var(--jobinn-color-danger)" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--joborc-color-danger)" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="var(--joborc-color-danger)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="var(--jobinn-color-border)" strokeDasharray="3 3" />
+            <CartesianGrid stroke="var(--joborc-color-border)" strokeDasharray="3 3" />
             <XAxis
               dataKey="t"
-              tick={{ fill: 'var(--jobinn-color-fg-muted)', fontSize: 12 }}
-              axisLine={{ stroke: 'var(--jobinn-color-border)' }}
+              tick={{ fill: 'var(--joborc-color-fg-muted)', fontSize: 12 }}
+              axisLine={{ stroke: 'var(--joborc-color-border)' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: 'var(--jobinn-color-fg-muted)', fontSize: 12 }}
+              tick={{ fill: 'var(--joborc-color-fg-muted)', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
               contentStyle={{
-                background: 'var(--jobinn-color-surface)',
-                border: '1px solid var(--jobinn-color-border)',
+                background: 'var(--joborc-color-surface)',
+                border: '1px solid var(--joborc-color-border)',
                 borderRadius: 8,
               }}
             />
@@ -65,7 +65,7 @@ export function ThroughputChart({
               type="monotone"
               dataKey="throughput"
               name="Jobs/min"
-              stroke="var(--jobinn-color-brand)"
+              stroke="var(--joborc-color-brand)"
               fill="url(#throughputFill)"
               strokeWidth={2}
             />
@@ -73,7 +73,7 @@ export function ThroughputChart({
               type="monotone"
               dataKey="failures"
               name="Failures"
-              stroke="var(--jobinn-color-danger)"
+              stroke="var(--joborc-color-danger)"
               fill="url(#failureFill)"
               strokeWidth={2}
             />

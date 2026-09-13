@@ -7,7 +7,7 @@ import {
   FakeNotificationPreferenceRepository,
   FakeSecretResolver,
 } from './test-fakes.js';
-import { InvalidWebhookEventFilterError } from '@jobinn/domain-notifications';
+import { InvalidWebhookEventFilterError } from '@joborc/domain-notifications';
 
 describe('NotificationsUseCases — Webhook Management & Registry Validation', () => {
   function createSut() {
@@ -15,8 +15,8 @@ describe('NotificationsUseCases — Webhook Management & Registry Validation', (
     const deliveryRepo = new FakeWebhookDeliveryRepository();
     const preferenceRepo = new FakeNotificationPreferenceRepository();
     const secretResolver = new FakeSecretResolver();
-    const outbox = { publish: async () => {} };
-    const audit = { record: async () => {} };
+    const outbox = { publish: async () => { } };
+    const audit = { record: async () => { } };
     const clock = { now: () => new Date('2026-09-12T12:00:00Z') };
 
     const useCases = new NotificationsUseCases({
@@ -38,15 +38,15 @@ describe('NotificationsUseCases — Webhook Management & Registry Validation', (
     const result = await useCases.createEndpoint('org_1', {
       url: 'https://api.example.com/webhooks/jobs',
       description: 'Job alerts',
-      eventFilters: ['jobinn.jobs.job.failed.v1', 'jobinn.billing.*'],
+      eventFilters: ['joborc.jobs.job.failed.v1', 'joborc.billing.*'],
     });
 
     assert.ok(result.endpoint.id);
     assert.ok(result.secret.startsWith('whsec_'));
     assert.equal(result.endpoint.status, 'enabled');
     assert.deepEqual(result.endpoint.eventFilters, [
-      'jobinn.jobs.job.failed.v1',
-      'jobinn.billing.*',
+      'joborc.jobs.job.failed.v1',
+      'joborc.billing.*',
     ]);
   });
 
@@ -61,7 +61,7 @@ describe('NotificationsUseCases — Webhook Management & Registry Validation', (
         }),
       (err: Error) => {
         assert.ok(err instanceof InvalidWebhookEventFilterError);
-        assert.equal(err.code, 'JOBINN-WEBHOOK-EVENT-INVALID');
+        assert.equal(err.code, 'JOBORC-WEBHOOK-EVENT-INVALID');
         return true;
       }
     );

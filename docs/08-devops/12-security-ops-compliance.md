@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P9-12` |
+| **Document ID** | `JOBORC-P9-12` |
 | **Phase** | 9 — DevOps |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Security Engineer / DevOps Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P1-10`](../01-engineering/10-security-standards.md), [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBINN-P9-08`](./08-secrets-certificates.md), [`JOBINN-P9-04`](./04-cicd.md), [`JOBINN-P9-05`](./05-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md) |
+| **Depends on** | [`JOBORC-P1-10`](../01-engineering/10-security-standards.md), [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md), [`JOBORC-P9-08`](./08-secrets-certificates.md), [`JOBORC-P9-04`](./04-cicd.md), [`JOBORC-P9-05`](./05-monitoring.md), [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md) |
 | **Blocks** | SOC2 evidence collection automation; Phase 11 enterprise questionnaires |
 | **Related** | [`07-rollbacks-progressive-delivery.md`](./07-rollbacks-progressive-delivery.md), [`09-backup.md`](./09-backup.md), [`10-disaster-recovery.md`](./10-disaster-recovery.md), [`11-multi-region-ops.md`](./11-multi-region-ops.md) |
 | **Rule** | **Documentation only.** Control descriptions and evidence mappings — **no real secrets**, no customer data, no audit PDF dumps in repo. |
@@ -16,9 +16,9 @@
 
 ## 1. Purpose
 
-This document defines **security operations (SecOps)** and **compliance evidence hooks** for Jobinn’s MVP platform on Amazon EKS: how we operate least privilege (**Secrets Manager + IRSA**), supply-chain gates, runtime hardening, tenancy isolation, logging/audit, vulnerability management, and how those controls map toward **SOC 2-type** trust criteria without pretending a certification already exists.
+This document defines **security operations (SecOps)** and **compliance evidence hooks** for JobOrc’s MVP platform on Amazon EKS: how we operate least privilege (**Secrets Manager + IRSA**), supply-chain gates, runtime hardening, tenancy isolation, logging/audit, vulnerability management, and how those controls map toward **SOC 2-type** trust criteria without pretending a certification already exists.
 
-It binds Phase 1 secure defaults ([`JOBINN-P1-10`](../01-engineering/10-security-standards.md)) to Phase 9 runtime reality (P2-14 topology; P9-08 secrets; P9-04 trunk-based CI; P9-05 monitoring). Product durability SLOs (**ACK RPO ≈ 0**, G-REL-2) are treated as **integrity/availability** obligations, not only reliability vanity metrics.
+It binds Phase 1 secure defaults ([`JOBORC-P1-10`](../01-engineering/10-security-standards.md)) to Phase 9 runtime reality (P2-14 topology; P9-08 secrets; P9-04 trunk-based CI; P9-05 monitoring). Product durability SLOs (**ACK RPO ≈ 0**, G-REL-2) are treated as **integrity/availability** obligations, not only reliability vanity metrics.
 
 ---
 
@@ -212,7 +212,7 @@ infra/
 ### 8.1 Secret consume path
 
 ```text
-SM secret jobinn/{env}/db
+SM secret joborc/{env}/db
   → ExternalSecret sync
   → K8s Secret
   → env/file in pod via SA
@@ -385,7 +385,7 @@ Error messages must not leak SM ARNs, internal hostnames beyond necessity, or ot
 
 ### 15.4 Illustrative SOC2 mapping (not a certificate)
 
-| Trust criteria theme | Jobinn evidence examples |
+| Trust criteria theme | JobOrc evidence examples |
 |----------------------|--------------------------|
 | Change management | PRs, deploy_log, Environment approvals |
 | Logical access | SSO, IRSA, access reviews |
@@ -530,9 +530,9 @@ This addendum exists solely to complete Phase 9 documentation depth requirements
 
 ### Binding citations (reaffirmed)
 
-1. [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
-2. [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
-3. [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
+1. [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+2. [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
+3. [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
 4. [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) — G-REL-1, G-PERF-1, G-REL-2.
 5. [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) — trunk-based; no env branches.
 6. [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) — product TTL ≠ backup retention.
@@ -559,7 +559,7 @@ Readers of this file should also skim [`04-cicd.md`](./04-cicd.md), [`05-monitor
 
 ### Quality bar reminder
 
-Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to Jobinn’s enqueue-first north star `await jobs.enqueue(...)`.
+Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to JobOrc’s enqueue-first north star `await jobs.enqueue(...)`.
 
 
 
@@ -571,9 +571,9 @@ This addendum exists solely to complete Phase 9 documentation depth requirements
 
 ### Binding citations (reaffirmed)
 
-1. [`JOBINN-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
-2. [`JOBINN-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
-3. [`JOBINN-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
+1. [`JOBORC-P2-14`](../02-architecture/14-deployment-topology.md) — EKS staging/prod; Compose local; rolling default; Secrets Manager + IRSA; five stateless services `api`, `worker`, `scheduler`, `outbox-relay`, `dashboard`.
+2. [`JOBORC-P2-13`](../02-architecture/13-metrics-monitoring.md) — OTel → Prometheus / Grafana / Tempo / Loki; symptom-first alerts; no queue-depth-only paging.
+3. [`JOBORC-P2-15`](../02-architecture/15-multi-region-strategy.md) — active-passive + region pin; MR-C1 ACK RPO≈0 in home region; MR-C4 failover RPO minutes honesty.
 4. [`../00-product/14-success-metrics.md`](../00-product/14-success-metrics.md) — G-REL-1, G-PERF-1, G-REL-2.
 5. [`../01-engineering/13-branch-strategy.md`](../01-engineering/13-branch-strategy.md) — trunk-based; no env branches.
 6. [`../03-database/10-retention-deletion-policies.md`](../03-database/10-retention-deletion-policies.md) — product TTL ≠ backup retention.
@@ -600,7 +600,7 @@ Readers of this file should also skim [`04-cicd.md`](./04-cicd.md), [`05-monitor
 
 ### Quality bar reminder
 
-Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to Jobinn’s enqueue-first north star `await jobs.enqueue(...)`.
+Comparable ops discipline: Stripe change management, Kubernetes progressive delivery caution, AWS Well-Architected reliability/security lenses — adapted to JobOrc’s enqueue-first north star `await jobs.enqueue(...)`.
 
 ## 25. References
 

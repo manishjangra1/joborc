@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-storage
+ * @joborc/application-storage
  */
 
 export * from './ports/event-emitter.port.js';

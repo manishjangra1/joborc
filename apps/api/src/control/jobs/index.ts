@@ -1,5 +1,5 @@
 /**
- * @jobinn/api — Jobs & Queues HTTP Controllers
+ * @joborc/api — Jobs & Queues HTTP Controllers
  */
 
 export * from './jobs.controller.js';

@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: scheduler
     app.kubernetes.io/component: cron-scheduler
-    app.kubernetes.io/part-of: jobinn
+    app.kubernetes.io/part-of: joborc
 spec:
   replicas: 2
   strategy:
@@ -20,7 +20,7 @@ spec:
       labels:
         app.kubernetes.io/name: scheduler
         app.kubernetes.io/component: cron-scheduler
-        app.kubernetes.io/part-of: jobinn
+        app.kubernetes.io/part-of: joborc
     spec:
       serviceAccountName: scheduler
       terminationGracePeriodSeconds: 15
@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: scheduler
-          image: jobinn/scheduler:latest
+          image: joborc/scheduler:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_ENV
@@ -41,10 +41,10 @@ spec:
             - name: SCHEDULER_LEADER_ELECTION
               value: "true"
             - name: OTEL_SERVICE_NAME
-              value: "jobinn-scheduler"
+              value: "joborc-scheduler"
           envFrom:
             - secretRef:
-                name: jobinn-scheduler-secrets
+                name: joborc-scheduler-secrets
           resources:
             requests:
               cpu: 100m

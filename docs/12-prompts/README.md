@@ -89,9 +89,9 @@ Refactor
 |---|------|--------------------|-------------|
 | 8 | [`08-scheduler.md`](./08-scheduler.md) | `Implement scheduler` | P4 scheduler — delayed MUST; cron FF |
 | 9 | [`09-billing-notifications-metrics.md`](./09-billing-notifications-metrics.md) | `Implement billing-notifications-metrics` | P4 billing/notifications/metrics |
-| 10 | [`10-design-system-ui.md`](./10-design-system-ui.md) | `Implement design-system-ui` | P5 Ink & Signal `@jobinn/tokens` + `@jobinn/ui` |
+| 10 | [`10-design-system-ui.md`](./10-design-system-ui.md) | `Implement design-system-ui` | P5 Ink & Signal `@joborc/tokens` + `@joborc/ui` |
 | 11 | [`11-dashboard-pages.md`](./11-dashboard-pages.md) | `Implement dashboard-pages` | P6 shell + MVP pages |
-| 12 | [`12-node-sdk.md`](./12-node-sdk.md) | `Implement node-sdk` | P7 `@jobinn/sdk` Node first |
+| 12 | [`12-node-sdk.md`](./12-node-sdk.md) | `Implement node-sdk` | P7 `@joborc/sdk` Node first |
 
 ### Later catalog entries (13+)
 

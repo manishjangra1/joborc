@@ -1,15 +1,15 @@
-# P7-11 — Python SDK (`jobinn`)
+# P7-11 — Python SDK (`joborc`)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-11` |
+| **Document ID** | `JOBORC-P7-11` |
 | **Phase** | 7 — SDK |
 | **Status** | Draft — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX |
 | **Last updated** | 2026-09-09 |
-| **Package** | `jobinn` on PyPI |
+| **Package** | `joborc` on PyPI |
 | **Ship priority** | **Second language** — enqueue MVP first; worker next ([`14-parity-matrix.md`](./14-parity-matrix.md)) |
-| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBINN-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
+| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`10-node-typescript.md`](./10-node-typescript.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBORC-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
 | **Blocks** | Phase 12 Python SDK prompts |
 | **Quality bar** | Stripe Python · httpx · typed PEP 561 · Celery-familiar worker loop without Celery coupling |
 | **Constraint** | **Documentation only** — Python fences are idiomatic contracts |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Specify the **idiomatic Python** client so `jobinn` on PyPI exposes the same *spirit* as Node’s `@jobinn/sdk`, with **PC-01** expressed as:
+Specify the **idiomatic Python** client so `joborc` on PyPI exposes the same *spirit* as Node’s `@joborc/sdk`, with **PC-01** expressed as:
 
 ```python
 await jobs.enqueue("email.send", {"to": "a@b.co"})
@@ -26,7 +26,7 @@ await jobs.enqueue("email.send", {"to": "a@b.co"})
 jobs.enqueue("email.send", {"to": "a@b.co"})
 ```
 
-This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) to CPython packaging, typing, httpx transport, and a pull-worker loop against [`JOBINN-P4-QS-API`](../04-backend/queue-service/api.md) / [`JOBINN-P4-WR-API`](../04-backend/worker-runtime/api.md). It must not invent a second product metaphor (no `queue.push` as primary).
+This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) to CPython packaging, typing, httpx transport, and a pull-worker loop against [`JOBORC-P4-QS-API`](../04-backend/queue-service/api.md) / [`JOBORC-P4-WR-API`](../04-backend/worker-runtime/api.md). It must not invent a second product metaphor (no `queue.push` as primary).
 
 ---
 
@@ -39,8 +39,8 @@ This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md
 | P-G3 | First-class typing | `py.typed`, generics for payloads |
 | P-G4 | httpx as HTTP stack | Connection pooling; HTTP/2 optional |
 | P-G5 | Worker loop usable under asyncio **and** sync | Documented patterns for FastAPI / Django / scripts |
-| P-G6 | Errors expose `JOBINN-*` codes | Align P7-04 + P1-06 |
-| P-G7 | Semver + User-Agent | `jobinn-sdk-python/x.y.z` |
+| P-G6 | Errors expose `JOBORC-*` codes | Align P7-04 + P1-06 |
+| P-G7 | Semver + User-Agent | `joborc-sdk-python/x.y.z` |
 
 ### 2.1 Non-goals
 
@@ -56,8 +56,8 @@ This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md
 
 | Area | Detail |
 |------|--------|
-| PyPI package | `jobinn` |
-| Client | `Jobinn(...)` / `AsyncJobinn(...)` |
+| PyPI package | `joborc` |
+| Client | `JobOrc(...)` / `AsyncJobOrc(...)` |
 | Jobs | `enqueue`, `get`, `list`, `cancel`, `replay` |
 | Queues | thin CRUD |
 | Worker | `Worker` / `AsyncWorker` pull manager |
@@ -88,7 +88,7 @@ This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md
 | P-FR-05 | `queues` namespace thin CRUD | P1 |
 | P-FR-06 | Worker claim loop with concurrency + heartbeat | P0 (wave 2 after enqueue publish) |
 | P-FR-07 | Typed exceptions with `.code`, `.status_code`, `.request_id` | P0 |
-| P-FR-08 | Env: `JOBINN_API_KEY`, `JOBINN_BASE_URL`, `JOBINN_PROJECT_ID` | P0 |
+| P-FR-08 | Env: `JOBORC_API_KEY`, `JOBORC_BASE_URL`, `JOBORC_PROJECT_ID` | P0 |
 | P-FR-09 | Context managers: `with client:` / `async with client:` close httpx | P0 |
 
 ### 4.2 Non-functional
@@ -110,9 +110,9 @@ This document binds Phase 7 cross-cutting specs ([`01`](./01-sdk-architecture.md
 
 ```mermaid
 flowchart TB
-  Sync[Jobinn sync façade]
-  Async[AsyncJobinn asyncio façade]
-  Core[JobinnCore protocol methods]
+  Sync[JobOrc sync façade]
+  Async[AsyncJobOrc asyncio façade]
+  Core[JobOrcCore protocol methods]
   Transport[httpx Client / AsyncClient]
   Map[Error + DTO mappers]
   WorkerS[Worker sync]
@@ -143,7 +143,7 @@ flowchart TB
 |-------------|------|------|----------|
 | A. Async-only | Matches FastAPI | Breaks Django sync world | Reject sole |
 | B. Sync-only | Simple | Blocks event loops if misused | Reject sole |
-| **C. Dual: `Jobinn` + `AsyncJobinn`** | Idiomatic both worlds | Surface area ×2 | **Select** |
+| **C. Dual: `JobOrc` + `AsyncJobOrc`** | Idiomatic both worlds | Surface area ×2 | **Select** |
 | D. Sync with `asyncio.run` inside | Fake async | Deadlocks in running loops | Forbid |
 
 **Rules:**
@@ -156,22 +156,22 @@ flowchart TB
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| **A. Hatchling / src layout `jobinn`** | Modern PyPA | — | **Select** |
+| **A. Hatchling / src layout `joborc`** | Modern PyPA | — | **Select** |
 | B. Poetry-only | Nice lock | Ecosystem split | Hatch publish OK; poetry optional for apps |
-| C. Namespace `jobinn_sdk` | Avoid collisions | Worse DX | Reject — claim `jobinn` |
+| C. Namespace `joborc_sdk` | Avoid collisions | Worse DX | Reject — claim `joborc` |
 
 **Extras:**
 
 ```text
-jobinn[http2]  → httpx[http2]
-jobinn[dev]    → pytest, respx, mypy, ruff
+joborc[http2]  → httpx[http2]
+joborc[dev]    → pytest, respx, mypy, ruff
 ```
 
 **Modules:**
 
 ```text
-jobinn/
-  __init__.py          # exports Jobinn, AsyncJobinn, errors
+joborc/
+  __init__.py          # exports JobOrc, AsyncJobOrc, errors
   client.py
   async_client.py
   jobs.py
@@ -192,13 +192,13 @@ Versioning: Semver on PyPI aligned with [`07-versioning.md`](./07-versioning.md)
 ## 6. Folder Structure
 
 ```text
-packages/sdk-python/          # or repos/jobinn-python later
+packages/sdk-python/          # or repos/joborc-python later
 ├── pyproject.toml
 ├── README.md
-├── src/jobinn/
+├── src/joborc/
 │   ├── __init__.py
-│   ├── client.py             # Jobinn
-│   ├── async_client.py       # AsyncJobinn
+│   ├── client.py             # JobOrc
+│   ├── async_client.py       # AsyncJobOrc
 │   ├── jobs.py
 │   ├── queues.py
 │   ├── worker.py
@@ -225,12 +225,12 @@ OpenAPI types may be generated into `types.py` or `generated/`; hand-written fa�
 
 ```mermaid
 flowchart TB
-  Jobinn --> JobsAPI
-  Jobinn --> QueuesAPI
-  Jobinn --> WorkerFactory
-  AsyncJobinn --> JobsAPI
-  AsyncJobinn --> QueuesAPI
-  AsyncJobinn --> AsyncWorkerFactory
+  JobOrc --> JobsAPI
+  JobOrc --> QueuesAPI
+  JobOrc --> WorkerFactory
+  AsyncJobOrc --> JobsAPI
+  AsyncJobOrc --> QueuesAPI
+  AsyncJobOrc --> AsyncWorkerFactory
   JobsAPI --> Transport
   WorkerFactory --> Worker
   AsyncWorkerFactory --> AsyncWorker
@@ -241,7 +241,7 @@ flowchart TB
 
 | Component | Role |
 |-----------|------|
-| `Jobinn` / `AsyncJobinn` | Config + namespace holders |
+| `JobOrc` / `AsyncJobOrc` | Config + namespace holders |
 | `JobsAPI` | PC-01 + job admin |
 | `Transport` | httpx wrapper |
 | `Worker` / `AsyncWorker` | Claim loop |
@@ -290,7 +290,7 @@ await complete
 ```mermaid
 sequenceDiagram
   participant App as FastAPI route
-  participant SDK as AsyncJobinn
+  participant SDK as AsyncJobOrc
   participant API as P4 QS
 
   App->>SDK: await jobs.enqueue(...)
@@ -305,7 +305,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   participant View as Django view
-  participant SDK as Jobinn
+  participant SDK as JobOrc
   participant API as P4 QS
   View->>SDK: jobs.enqueue(...)
   SDK->>API: POST /jobs
@@ -335,7 +335,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  App[Customer Python app] --> PyPI[jobinn]
+  App[Customer Python app] --> PyPI[joborc]
   PyPI --> HTTPS[/v1 OpenAPI]
   PyPI -.->|forbidden| PG[(Postgres)]
   PyPI -.->|forbidden| Redis[(Redis)]
@@ -346,8 +346,8 @@ flowchart LR
 ```mermaid
 flowchart TD
   Q{Running under asyncio?}
-  Q -->|Yes FastAPI/Starlette| A[AsyncJobinn]
-  Q -->|No Django/Flask/scripts| S[Jobinn]
+  Q -->|Yes FastAPI/Starlette| A[AsyncJobOrc]
+  Q -->|No Django/Flask/scripts| S[JobOrc]
   Q -->|Celery task| S
 ```
 
@@ -355,7 +355,7 @@ flowchart TD
 
 ## 11. Database
 
-**N/A** — client only. Local pytest fakes may use dicts; never a real DB driver inside `jobinn`.
+**N/A** — client only. Local pytest fakes may use dicts; never a real DB driver inside `joborc`.
 
 ---
 
@@ -436,33 +436,33 @@ class JobContext:
     visibility_timeout_seconds: int
     traceparent: str | None = None
 
-class Jobinn:
+class JobOrc:
     jobs: JobsAPI
     queues: QueuesAPI
     def worker(self, *, queues: list[str] | None = None, concurrency: int = 1,
                handlers: Mapping[str, Handler], **kwargs: Any) -> Worker: ...
-    def __enter__(self) -> Jobinn: ...
+    def __enter__(self) -> JobOrc: ...
     def __exit__(self, *exc: object) -> None: ...
 
-class AsyncJobinn:
+class AsyncJobOrc:
     jobs: AsyncJobsAPI
     queues: AsyncQueuesAPI
     def worker(self, *, handlers: Mapping[str, AsyncHandler], **kwargs: Any) -> AsyncWorker: ...
-    async def __aenter__(self) -> AsyncJobinn: ...
+    async def __aenter__(self) -> AsyncJobOrc: ...
     async def __aexit__(self, *exc: object) -> None: ...
 ```
 
 ### 12.1 Errors
 
 ```python
-class JobinnError(Exception):
+class JobOrcError(Exception):
     code: str
     status_code: int | None
     request_id: str | None
     retryable: bool
     details: Any | None
 
-class RateLimitError(JobinnError):
+class RateLimitError(JobOrcError):
     retry_after_seconds: float | None
 ```
 
@@ -496,11 +496,11 @@ Snake_case in Python; JSON bodies remain **camelCase** as OpenAPI SoT (P1 API st
 #### Sync PC-01 (Django / script)
 
 ```python
-from jobinn import Jobinn
+from joborc import JobOrc
 
-with Jobinn(
-    api_key=os.environ["JOBINN_API_KEY"],
-    project_id=os.environ["JOBINN_PROJECT_ID"],
+with JobOrc(
+    api_key=os.environ["JOBORC_API_KEY"],
+    project_id=os.environ["JOBORC_PROJECT_ID"],
 ) as client:
     job = client.jobs.enqueue(
         "email.send",
@@ -515,11 +515,11 @@ with Jobinn(
 #### Async PC-01 (FastAPI)
 
 ```python
-from jobinn import AsyncJobinn
+from joborc import AsyncJobOrc
 
-async with AsyncJobinn(
-    api_key=os.environ["JOBINN_API_KEY"],
-    project_id=os.environ["JOBINN_PROJECT_ID"],
+async with AsyncJobOrc(
+    api_key=os.environ["JOBORC_API_KEY"],
+    project_id=os.environ["JOBORC_PROJECT_ID"],
 ) as client:
     job = await client.jobs.enqueue(
         "billing.charge",
@@ -540,13 +540,13 @@ client.jobs.replay(job.id, reset_attempts=False)
 #### Async worker loop
 
 ```python
-from jobinn import AsyncJobinn
+from joborc import AsyncJobOrc
 
 async def send_email(payload, ctx):
     await smtp_send(payload["to"])
 
 async def main():
-    async with AsyncJobinn(api_key=..., project_id=...) as client:
+    async with AsyncJobOrc(api_key=..., project_id=...) as client:
         worker = client.worker(
             queues=["emails"],
             concurrency=5,
@@ -568,7 +568,7 @@ worker.run_forever()  # blocks; SIGTERM → worker.stop()
 
 ### 13.2 Client-side validation rules
 
-Python validation mirrors Node advisory checks per [`02-interfaces.md`](./02-interfaces.md) FR-IF-08. Raise `jobinn.ValidationError` (subclass of `JobinnError`) before HTTP when:
+Python validation mirrors Node advisory checks per [`02-interfaces.md`](./02-interfaces.md) FR-IF-08. Raise `joborc.ValidationError` (subclass of `JobOrcError`) before HTTP when:
 
 | Check | Python implementation note |
 |-------|---------------------------|
@@ -578,14 +578,14 @@ Python validation mirrors Node advisory checks per [`02-interfaces.md`](./02-int
 | `idempotency_key` whitespace-only | Reject |
 | Calling sync client inside running loop | Detect via `asyncio.get_running_loop()`; raise helpful `RuntimeError` |
 
-Use `typing.TypedDict` for payload hints; optional Pydantic models in Growth extra `jobinn[pydantic]` — not MVP.
+Use `typing.TypedDict` for payload hints; optional Pydantic models in Growth extra `joborc[pydantic]` — not MVP.
 
 ### 13.3 Offline and development mode
 
 | Mode | Configuration | Use case |
 |------|---------------|----------|
 | Live | Default `httpx` client to `base_url` | Production / staging |
-| Mock transport | `Jobinn(transport=MockTransport())` | Unit tests |
+| Mock transport | `JobOrc(transport=MockTransport())` | Unit tests |
 | Respx | Test dependency | httpx mock in pytest |
 | CLI offline | Phase 8 injects mock | Local demos |
 
@@ -593,16 +593,16 @@ Mock transport stores jobs in `dict[str, JobHandle]` keyed by idempotency key. M
 
 **Django `DEBUG=True`:** Do not auto-enable mock — explicit test settings only.
 
-**FastAPI lifespan:** Share one `AsyncJobinn` instance via app state; close on shutdown with `await client.aclose()`.
+**FastAPI lifespan:** Share one `AsyncJobOrc` instance via app state; close on shutdown with `await client.aclose()`.
 
 ### 13.4 Observability
 
 | Signal | MVP | Growth |
 |--------|-----|--------|
-| User-Agent | `jobinn-sdk-python/{version}` | Same |
+| User-Agent | `joborc-sdk-python/{version}` | Same |
 | X-Request-Id | `uuid.uuid4()` default | Same |
 | traceparent | Optional on `EnqueueOptions` | OTel `opentelemetry-instrumentation-httpx` |
-| Logging | `logging.getLogger("jobinn")`; redact Authorization | Structured JSON logs |
+| Logging | `logging.getLogger("joborc")`; redact Authorization | Structured JSON logs |
 
 **httpx event hooks:** Use `event_hooks={"request": [redact_auth]}` in transport. Never enable `httpx` debug logging with keys present.
 
@@ -620,13 +620,13 @@ Mock transport stores jobs in `dict[str, JobHandle]` keyed by idempotency key. M
 | Async worker + blocking handler | Document "use `asyncio.to_thread`" — SDK does not auto-detect |
 | KeyboardInterrupt during `run_forever` | Map to graceful `worker.stop()` |
 
-**Exception chaining:** Preserve `raise ... from e` when wrapping httpx errors into `JobinnError` for debuggability.
+**Exception chaining:** Preserve `raise ... from e` when wrapping httpx errors into `JobOrcError` for debuggability.
 
 ### 13.6 Versioning and upgrade guidance
 
 PyPI semver independent of Node major number but **feature parity waves** tracked in [`14-parity-matrix.md`](./14-parity-matrix.md). Document mapping table:
 
-| Node `@jobinn/sdk` | Python `jobinn` | Notes |
+| Node `@joborc/sdk` | Python `joborc` | Notes |
 |--------------------|-----------------|-------|
 | 1.0.x | 1.0.x | Enqueue parity |
 | 1.1.x | 1.1.x | Worker loop |
@@ -636,7 +636,7 @@ PyPI semver independent of Node major number but **feature parity waves** tracke
 
 ### 13.7 OpenAPI codegen integration
 
-Generate models via `datamodel-code-generator` or OpenAPI Generator into `src/jobinn/generated/`. Hand-written `JobsAPI` converts snake_case kwargs → camelCase JSON:
+Generate models via `datamodel-code-generator` or OpenAPI Generator into `src/joborc/generated/`. Hand-written `JobsAPI` converts snake_case kwargs → camelCase JSON:
 
 ```python
 # DOCUMENTATION ONLY
@@ -661,7 +661,7 @@ Do not expose generated module in `__all__` — re-export stable names only.
 | Sync handler in async worker | Forbidden pattern — type hints use `AsyncHandler` |
 | `concurrency` > 32 | Clamp claim limit to P4 max |
 | Nested event loop (Jupyter) | Document `nest_asyncio` not supported officially |
-| Celery task enqueues via sync `Jobinn` | Supported pattern — one client per worker process |
+| Celery task enqueues via sync `JobOrc` | Supported pattern — one client per worker process |
 
 **Graceful shutdown:** `AsyncWorker.stop()` cancels claim task, awaits in-flight with timeout, mirrors Node `stop({ drain_timeout_ms })`.
 
@@ -671,17 +671,17 @@ Beyond §15 table:
 
 - Use `SecretStr` from Pydantic in app config if desired — SDK accepts plain `str` but docs recommend env vars.
 - **`pickle` payloads forbidden** — JSON only.
-- Audit `jobinn[http2]` extra dependencies in CI (`pip-audit`).
+- Audit `joborc[http2]` extra dependencies in CI (`pip-audit`).
 - Never pass API keys to `repr(client)`.
 
 ### 13.10 Comparison to Node surface
 
-| Capability | Node `@jobinn/sdk` | Python `jobinn` | Delta |
+| Capability | Node `@joborc/sdk` | Python `joborc` | Delta |
 |------------|-------------------|-----------------|-------|
 | PC-01 enqueue | `await jobs.enqueue(...)` | `await jobs.enqueue(...)` + sync twin | Python adds sync |
-| Client factory | `createJobinn` | `Jobinn` / `AsyncJobinn` | Naming |
+| Client factory | `createJobOrc` | `JobOrc` / `AsyncJobOrc` | Naming |
 | Worker | `WorkerManager.start()` | `AsyncWorker.run_forever()` | Method names |
-| Subpath imports | `@jobinn/sdk/worker` | Single package | Node tree-shake |
+| Subpath imports | `@joborc/sdk/worker` | Single package | Node tree-shake |
 | Idempotency default | Auto UUID | Auto UUID | Parity |
 | Error types | ES classes | Exception subclasses | Idiomatic |
 | Context on RPC | Implicit Promise | `async` only on async client | Go/Rust use explicit ctx |
@@ -694,14 +694,14 @@ Python **wave 2** ships enqueue before worker ([`14-parity-matrix.md`](./14-pari
 
 ```python
 from celery import shared_task
-from jobinn import Jobinn
+from joborc import JobOrc
 
-_client: Jobinn | None = None
+_client: JobOrc | None = None
 
-def get_client() -> Jobinn:
+def get_client() -> JobOrc:
     global _client
     if _client is None:
-        _client = Jobinn(api_key=..., project_id=...)
+        _client = JobOrc(api_key=..., project_id=...)
     return _client
 
 @shared_task
@@ -731,10 +731,10 @@ while True:
 ```python
 # DOCUMENTATION ONLY
 def test_enqueue_idempotent(respx_mock):
-    respx_mock.post("https://api.jobinn.dev/v1/projects/p/jobs").mock(
+    respx_mock.post("https://api.joborc.dev/v1/projects/p/jobs").mock(
         return_value=httpx.Response(201, json={"id": "job_1", ...})
     )
-    with Jobinn(api_key="jk_test", project_id="p") as c:
+    with JobOrc(api_key="jk_test", project_id="p") as c:
         a = c.jobs.enqueue("t", {}, idempotency_key="k")
         b = c.jobs.enqueue("t", {}, idempotency_key="k")
     assert a.id == b.id
@@ -790,7 +790,7 @@ Cite [`09-testing.md`](./09-testing.md).
 | Item | Wave |
 |------|------|
 | Pydantic v2 models as optional payload validators | Growth |
-| `jobinn.django` helpers | Later |
+| `joborc.django` helpers | Later |
 | Schedules namespace | Growth |
 | Type stubs package split | Only if needed |
 
@@ -824,34 +824,34 @@ Use `pytest-asyncio` for async client tests; `pytest-xdist` for parallel unit te
 
 ### 17.2 Typing and mypy policy
 
-Public API must pass `mypy --strict` on `src/jobinn/`:
+Public API must pass `mypy --strict` on `src/joborc/`:
 
 - All public methods fully annotated.
 - `TypedDict` for JSON payloads when stable schemas exist.
 - `TypeVar` for generic enqueue payload return hints (documentation-only ergonomics).
-- Re-export types in `jobinn.types` submodule.
+- Re-export types in `joborc.types` submodule.
 
 ### 17.3 Packaging and PyPI release
 
 | Topic | Policy |
 |-------|--------|
 | Build backend | Hatchling |
-| Version source | `src/jobinn/_version.py` |
+| Version source | `src/joborc/_version.py` |
 | Classifiers | `Programming Language :: Python :: 3.11+` |
 | Wheel | universal py3 none-any |
 | SDist | include `py.typed` |
 
-Document install: `pip install jobinn` and optional extras. Never publish test API keys in README examples.
+Document install: `pip install joborc` and optional extras. Never publish test API keys in README examples.
 
 ### 17.4 Django and Flask integration notes
 
-**Django:** Instantiate sync `Jobinn` in `AppConfig.ready` or lazy singleton; do not create new client per request. Use `django-environ` for keys.
+**Django:** Instantiate sync `JobOrc` in `AppConfig.ready` or lazy singleton; do not create new client per request. Use `django-environ` for keys.
 
-**Flask:** Store client on `app.extensions["jobinn"]`.
+**Flask:** Store client on `app.extensions["joborc"]`.
 
-**FastAPI:** Dependency `get_jobinn()` yielding `AsyncJobinn` from lifespan.
+**FastAPI:** Dependency `get_joborc()` yielding `AsyncJobOrc` from lifespan.
 
-These patterns are documentation-only; official framework packages are Growth (`jobinn.django`).
+These patterns are documentation-only; official framework packages are Growth (`joborc.django`).
 
 ### 17.5 Performance tuning guide
 
@@ -880,10 +880,10 @@ Document chaos scenarios for integration tests:
 - [x] Scope marks Python as second ship after Node
 - [x] Requirements list enqueue P0 and worker wave
 - [x] ADR-P-001 httpx selected with tradeoffs
-- [x] ADR-P-002 dual Jobinn / AsyncJobinn decided
-- [x] ADR-P-003 packaging `jobinn` on PyPI decided
+- [x] ADR-P-002 dual JobOrc / AsyncJobOrc decided
+- [x] ADR-P-003 packaging `joborc` on PyPI decided
 - [x] ADR-P-004 snake_case ↔ camelCase JSON translation decided
-- [x] Folder structure under `src/jobinn` with `py.typed`
+- [x] Folder structure under `src/joborc` with `py.typed`
 - [x] Component hierarchy documents shared core
 - [x] Data flows for enqueue + worker
 - [x] Sequence diagrams for FastAPI, Django, fail path
@@ -910,7 +910,7 @@ Document chaos scenarios for integration tests:
 |-----|----------|
 | ADR-P-001 | httpx for sync+async HTTP |
 | ADR-P-002 | Dual public clients, identical method names |
-| ADR-P-003 | PyPI name `jobinn`; Hatchling src layout |
+| ADR-P-003 | PyPI name `joborc`; Hatchling src layout |
 | ADR-P-004 | Snake façade; camelCase wire JSON |
 | ADR-P-005 | Auto idempotency key default (parity with Node) |
 | ADR-P-006 | Worker ships in same package; may lag enqueue release |
@@ -928,4 +928,4 @@ Document chaos scenarios for integration tests:
 | P7-10 | Reference idiomatic surface for parity |
 | P7-14 | MVP vs Later flags |
 
-**End of JOBINN-P7-11**
+**End of JOBORC-P7-11**

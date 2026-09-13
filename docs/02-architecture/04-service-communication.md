@@ -1,13 +1,13 @@
-# Service Communication — Jobinn
+# Service Communication — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-04` |
+| **Document ID** | `JOBORC-P2-04` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft complete — awaiting architecture review greens |
 | **Owner** | Principal Software Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`02-control-plane.md`](./02-control-plane.md), [`03-data-plane.md`](./03-data-plane.md), `JOBINN-P1-04` outbox/EDA, `JOBINN-P1-09` API |
+| **Depends on** | [`01-system-architecture-overview.md`](./01-system-architecture-overview.md), [`02-control-plane.md`](./02-control-plane.md), [`03-data-plane.md`](./03-data-plane.md), `JOBORC-P1-04` outbox/EDA, `JOBORC-P1-09` API |
 | **Blocks** | Phase 3 outbox/idempotency store shapes; Phase 4 relay implementation; Phase 8 bus ops |
 | **Quality bar** | Stripe webhook reliability · Temporal signals · Cloudflare Queues pragmatism · Kafka-grade future ports |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **how Jobinn services communicate**: synchronous HTTPS/REST versus asynchronous integration events plus transactional outbox; the **MVP message fabric ADR**; resilience patterns (timeouts, retries, circuit breakers, idempotency); and replaceability via DI ports.
+This document freezes **how JobOrc services communicate**: synchronous HTTPS/REST versus asynchronous integration events plus transactional outbox; the **MVP message fabric ADR**; resilience patterns (timeouts, retries, circuit breakers, idempotency); and replaceability via DI ports.
 
 **MVP recommendation (selected below):** **Postgres transactional outbox** (+ optional `LISTEN/NOTIFY` wakeups) for durable cross-context facts, and **Redis** for lease/queue hot-path signaling — not Kafka/NATS day one.
 
@@ -281,7 +281,7 @@ sequenceDiagram
     Stripe-->>CB: 200
     CB-->>Bill: ok
   else circuit open
-    CB-->>Bill: JOBINN-UPSTREAM-UNAVAILABLE
+    CB-->>Bill: JOBORC-UPSTREAM-UNAVAILABLE
   end
 ```
 
@@ -351,7 +351,7 @@ Phase 3 defines outbox columns (id, type, payload, headers, created_at, publishe
 ```ts
 interface OutboxMessage {
   id: string;                 // ULID/UUIDv7
-  type: string;               // jobinn.jobs.job.enqueued.v1
+  type: string;               // joborc.jobs.job.enqueued.v1
   aggregateType: string;
   aggregateId: string;
   occurredAt: string;         // ISO
@@ -394,7 +394,7 @@ Public communication remains REST `/v1` (OpenAPI SoT). This doc does **not** int
 
 Internal worker protocol may be HTTP under `/v1` or private routes — still versioned; still Problem+JSON for errors.
 
-Webhooks outbound (customer) follow `JOBINN-P1-09` signature rules when introduced; publish via outbox too.
+Webhooks outbound (customer) follow `JOBORC-P1-09` signature rules when introduced; publish via outbox too.
 
 ---
 
@@ -403,7 +403,7 @@ Webhooks outbound (customer) follow `JOBINN-P1-09` signature rules when introduc
 ### 14.1 Naming & versioning
 
 ```text
-jobinn.<context>.<entity>.<verb>.vN
+joborc.<context>.<entity>.<verb>.vN
 ```
 
 Breaking payload changes → `vN+1` with dual-publish window policy (Phase 4).
@@ -419,7 +419,7 @@ Breaking payload changes → `vN+1` with dual-publish window policy (Phase 4).
 
 ### 14.3 Domain vs integration
 
-Domain events stay in-process unless mapped to integration in application layer (`JOBINN-P1-04`).
+Domain events stay in-process unless mapped to integration in application layer (`JOBORC-P1-04`).
 
 ---
 
@@ -526,7 +526,7 @@ This is the difference between “demo realtime” and Stripe/Temporal-grade rel
 
 ### 21.1 Circuit breakers vs job retries
 
-Circuit breakers protect **Jobinn egress** to third parties. Job **handler** retries are data-plane RetryEngine concerns. Do not open a CB that drops customer jobs silently.
+Circuit breakers protect **JobOrc egress** to third parties. Job **handler** retries are data-plane RetryEngine concerns. Do not open a CB that drops customer jobs silently.
 
 ### 21.2 Timeout policy defaults (config-driven)
 
@@ -671,7 +671,7 @@ Misconfigured Redis eviction that drops leases causes duplicate execution — do
 ```json
 {
   "id": "01J…",
-  "type": "jobinn.jobs.job.enqueued.v1",
+  "type": "joborc.jobs.job.enqueued.v1",
   "aggregateType": "job",
   "aggregateId": "job_…",
   "occurredAt": "2026-09-09T10:00:00.000Z",
@@ -720,15 +720,15 @@ Thread/pool isolation: relay and claim loops must not share a single-threaded ev
 
 ---
 
-## 32. Naming Alignment with JOBINN-* Errors on Async Paths
+## 32. Naming Alignment with JOBORC-* Errors on Async Paths
 
 Async handlers should map failures to stable codes when surfacing to ops UI:
 
 | Situation | Code sketch |
 |-----------|-------------|
-| Handler idempotency store down | `JOBINN-INFRA-IDEMPOTENCY` |
-| Bus publish timeout | `JOBINN-INFRA-BUS` |
-| Poison outbox | `JOBINN-OUTBOX-POISON` |
+| Handler idempotency store down | `JOBORC-INFRA-IDEMPOTENCY` |
+| Bus publish timeout | `JOBORC-INFRA-BUS` |
+| Poison outbox | `JOBORC-OUTBOX-POISON` |
 
 Public SDK does not see relay errors directly; enqueue already succeeded. Support dashboards may.
 
@@ -738,4 +738,4 @@ Public SDK does not see relay errors directly; enqueue already succeeded. Suppor
 
 > **MVP communication:** Synchronous HTTPS `/v1` for user/SDK intent; transactional Postgres outbox (+ poller, optional LISTEN/NOTIFY) for durable integration events; Redis adapters for queue ready/lease/rate hot path; Kafka/NATS deferred behind `MessageBusPort`. All egress wrapped with timeout/retry/circuit breaker. At-least-once + idempotent consumers everywhere.
 
-**End of JOBINN-P2-04**
+**End of JOBORC-P2-04**

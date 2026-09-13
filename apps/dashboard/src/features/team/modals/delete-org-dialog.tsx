@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertTriangle, Loader2 } from 'lucide-react';
@@ -77,7 +77,7 @@ export function DeleteOrgDialog({
       }
     >
       <form id="delete-org-form" onSubmit={handleDelete} className="space-y-4">
-        <div className="flex items-start gap-3 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
+        <div className="flex items-start gap-3 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-danger">This action is destructive and irreversible.</p>

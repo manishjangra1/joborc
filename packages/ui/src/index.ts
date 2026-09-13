@@ -1,7 +1,7 @@
 /**
- * @jobinn/ui — Thin shared React primitives for Jobinn.
+ * @joborc/ui — Thin shared React primitives for JobOrc.
  *
- * Implements Ash & Lime (ADR-VIS-002) components consuming @jobinn/tokens
+ * Implements Ash & Lime (ADR-VIS-002) components consuming @joborc/tokens
  * CSS variables only (no hardcoded Ink & Signal teal / Geist).
  */
 

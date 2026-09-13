@@ -69,12 +69,12 @@ jobs:
           file: apps/${{ matrix.service }}/Dockerfile
           push: false
           load: true
-          tags: jobinn-${{ matrix.service }}:test
+          tags: joborc-${{ matrix.service }}:test
 
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@18f2510ee396bbf400402947b394f2dd8c87dbb0 # v0.29.0
         with:
-          image-ref: jobinn-${{ matrix.service }}:test
+          image-ref: joborc-${{ matrix.service }}:test
           format: 'table'
           exit-code: '0'
           ignore-unfixed: true

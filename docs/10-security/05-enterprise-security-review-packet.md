@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-SEC-05` |
+| **Document ID** | `JOBORC-P11-SEC-05` |
 | **Phase** | 10/11 — Cross-cutting Security |
 | **Status** | **Draft** — Phase 11 authorization 2026-09-09 |
 | **Owner** | Principal Security Architect + Solutions Engineering |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBINN-P0-11`), [`../11-enterprise/10-procurement-security-packet.md`](../11-enterprise/10-procurement-security-packet.md), [`00-index.md`](./00-index.md), [`01-threat-models.md`](./01-threat-models.md), [`02-secure-defaults-authz-matrix.md`](./02-secure-defaults-authz-matrix.md), [`03-secrets-supply-chain.md`](./03-secrets-supply-chain.md), [`04-vulnerability-pentest.md`](./04-vulnerability-pentest.md), [`../11-enterprise/07-data-residency.md`](../11-enterprise/07-data-residency.md), [`../11-enterprise/08-private-cloud-dedicated-clusters.md`](../11-enterprise/08-private-cloud-dedicated-clusters.md), [`../11-enterprise/09-key-management-byok.md`](../11-enterprise/09-key-management-byok.md), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBINN-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBINN-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBINN-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBINN-P9-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBINN-P10-09`) |
+| **Depends on** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) (`JOBORC-P0-11`), [`../11-enterprise/10-procurement-security-packet.md`](../11-enterprise/10-procurement-security-packet.md), [`00-index.md`](./00-index.md), [`01-threat-models.md`](./01-threat-models.md), [`02-secure-defaults-authz-matrix.md`](./02-secure-defaults-authz-matrix.md), [`03-secrets-supply-chain.md`](./03-secrets-supply-chain.md), [`04-vulnerability-pentest.md`](./04-vulnerability-pentest.md), [`../11-enterprise/07-data-residency.md`](../11-enterprise/07-data-residency.md), [`../11-enterprise/08-private-cloud-dedicated-clusters.md`](../11-enterprise/08-private-cloud-dedicated-clusters.md), [`../11-enterprise/09-key-management-byok.md`](../11-enterprise/09-key-management-byok.md), [`../02-architecture/15-multi-region-strategy.md`](../02-architecture/15-multi-region-strategy.md) (`JOBORC-P2-15`), [`../03-database/01-data-architecture-tenancy.md`](../03-database/01-data-architecture-tenancy.md) (`JOBORC-P3-01`), [`../08-devops/08-secrets-certificates.md`](../08-devops/08-secrets-certificates.md) (`JOBORC-P9-08`), [`../08-devops/10-disaster-recovery.md`](../08-devops/10-disaster-recovery.md) (`JOBORC-P9-10`), [`../09-testing/09-security-testing.md`](../09-testing/09-security-testing.md) (`JOBORC-P10-09`) |
 | **Blocks** | First enterprise pilot without bespoke security whitepaper |
 | **Rule** | **Documentation only.** Customer PDF export approved by Legal. |
 | **Quality bar** | P0-11 §4.10 twelve items · Now/Roadmap · TEN evidence · HIPAA roadmap only · **PC-01** |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-Binder that assembles P0-11 §4.10 **security review packet** contents into a single engineering-facing checklist with document pointers and evidence placeholders. Complements questionnaire drafts in [`JOBINN-P11-10`](../11-enterprise/10-procurement-security-packet.md).
+Binder that assembles P0-11 §4.10 **security review packet** contents into a single engineering-facing checklist with document pointers and evidence placeholders. Complements questionnaire drafts in [`JOBORC-P11-10`](../11-enterprise/10-procurement-security-packet.md).
 
 **Hard messaging rules:**
 
@@ -125,7 +125,7 @@ flowchart TB
 
 ### 5.1 Product one-liner (spine)
 
-Jobinn is a cloud background-jobs platform. Customers enqueue with `await jobs.enqueue(...)` (PC-01). Postgres is SoR for ACK’d jobs in the home region cell; Redis is non-SoR; blobs in object storage. Security controls: TLS, hashed API keys, deny-by-default AuthZ, row-level tenancy with TEN proofs, SM+IRSA secrets, Multi-AZ + PITR, Enterprise roadmap for SSO/SCIM/audit/residency/dedicated/CMEK. HIPAA roadmap only.
+JobOrc is a cloud background-jobs platform. Customers enqueue with `await jobs.enqueue(...)` (PC-01). Postgres is SoR for ACK’d jobs in the home region cell; Redis is non-SoR; blobs in object storage. Security controls: TLS, hashed API keys, deny-by-default AuthZ, row-level tenancy with TEN proofs, SM+IRSA secrets, Multi-AZ + PITR, Enterprise roadmap for SSO/SCIM/audit/residency/dedicated/CMEK. HIPAA roadmap only.
 
 ---
 
@@ -443,7 +443,7 @@ Track: packets issued / quarter; dry-run pass rate; average Legal turnaround; em
 
 ## 25. Narrative appendix — Architecture (printable)
 
-Jobinn runs as a multi-tenant cloud service. Customer applications and workers authenticate to a regional API using TLS and project API keys. Human operators use the dashboard (SSO on Enterprise roadmap). After AuthN, AuthZ enforces deny-by-default permissions. Job records and payloads for a project live in the project’s home-region data plane: Postgres is the system of record for acknowledged enqueues; Redis assists with leases and is not durable SoR; large payloads use object storage. Persist-before-ACK means successful enqueue implies durable commit in that cell (in-region RPO≈0). Cross-region disaster recovery, when offered, is active-passive with minute-level RPO unless a sync SKU is sold (P2-15, P9-10).
+JobOrc runs as a multi-tenant cloud service. Customer applications and workers authenticate to a regional API using TLS and project API keys. Human operators use the dashboard (SSO on Enterprise roadmap). After AuthN, AuthZ enforces deny-by-default permissions. Job records and payloads for a project live in the project’s home-region data plane: Postgres is the system of record for acknowledged enqueues; Redis assists with leases and is not durable SoR; large payloads use object storage. Persist-before-ACK means successful enqueue implies durable commit in that cell (in-region RPO≈0). Cross-region disaster recovery, when offered, is active-passive with minute-level RPO unless a sync SKU is sold (P2-15, P9-10).
 
 Enterprise isolation options add residency pins, dedicated data planes, and CMEK without changing the developer enqueue API (**PC-01**). Shared control plane metadata (identity, billing) may remain global in Wave 1 and is disclosed. HIPAA eligibility requires a separate gated program; this packet does not claim HIPAA compliance.
 
@@ -598,7 +598,7 @@ Use P11-10 for sentence-level answers; this binder for evidence.
 
 ## 36. Printable executive summary (draft)
 
-**Product.** Jobinn is a managed background job platform. Developers enqueue durable work with `await jobs.enqueue(...)` and observe execution through APIs, CLI, and dashboard.
+**Product.** JobOrc is a managed background job platform. Developers enqueue durable work with `await jobs.enqueue(...)` and observe execution through APIs, CLI, and dashboard.
 
 **Trust boundary.** TLS-protected APIs authenticate machine clients with hashed project API keys and authorize actions via deny-by-default permissions. Multi-tenant data is isolated with organization/project predicates in a shared Postgres system of record, continuously tested by suites TEN-01..TEN-10. Redis is not the system of record.
 

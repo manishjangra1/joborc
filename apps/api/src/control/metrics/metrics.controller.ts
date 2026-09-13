@@ -4,19 +4,19 @@
  * Cited from /docs/04-backend/metrics/api.md.
  */
 
-import { MetricsUseCases } from '@jobinn/application-metrics';
+import { MetricsUseCases } from '@joborc/application-metrics';
 import {
   MetricsUsageSummaryDto,
   JobTimelineResponseDto,
   JobLogsResponseDto,
   MetricsExportDto,
   StartMetricsExportRequestDto,
-} from '@jobinn/contracts-metrics';
-import { Principal } from '@jobinn/contracts-identity';
+} from '@joborc/contracts-metrics';
+import { Principal } from '@joborc/contracts-identity';
 import { resolveOrganizationId } from '../resolve-organization-id.js';
 
 export class MetricsController {
-  constructor(private readonly useCases: MetricsUseCases) {}
+  constructor(private readonly useCases: MetricsUseCases) { }
 
   // GET /v1/organizations/{org_id}/metrics/usage
   async getOrgUsage(
@@ -133,7 +133,7 @@ export class MetricsController {
   private assertTenantAccess(organizationId: string, principal: Principal): void {
     if (principal.type === 'api_key' && principal.organizationId !== organizationId) {
       const err = new Error('Cross-tenant access forbidden');
-      (err as unknown as { code: string }).code = 'JOBINN-FORBIDDEN';
+      (err as unknown as { code: string }).code = 'JOBORC-FORBIDDEN';
       throw err;
     }
   }

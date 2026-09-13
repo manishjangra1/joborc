@@ -1,8 +1,8 @@
-# JOBINN-P6-02 — Queues
+# JOBORC-P6-02 — Queues
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-02` |
+| **Document ID** | `JOBORC-P6-02` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
@@ -12,7 +12,7 @@
 | **Depends on** | [`00-index.md`](./00-index.md), P2-09, P5 Ash & Lime components/layout/a11y, [`../../04-backend/queue-service/api.md`](../../04-backend/queue-service/api.md), PC-01, [`19-queue-details.md`](./19-queue-details.md) |
 | **Visual** | **Ash & Lime** — queue **summary cards** OR **table + metrics hybrid**; radius 16px Card |
 | **Build order** | **#4** |
-| **Rule** | Documentation only. `@jobinn/ui` only. |
+| **Rule** | Documentation only. `@joborc/ui` only. |
 
 ---
 

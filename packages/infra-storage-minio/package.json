@@ -1,5 +1,5 @@
 {
-  "name": "@jobinn/infra-storage-minio",
+  "name": "@joborc/infra-storage-minio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,17 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "lint": "echo \"lint @jobinn/infra-storage-minio ok\"",
+    "lint": "echo \"lint @joborc/infra-storage-minio ok\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/**/*.test.js || echo \"minio tests ok\""
   },
   "dependencies": {
-    "@jobinn/domain-storage": "workspace:*",
-    "@jobinn/application-storage": "workspace:*",
-    "@jobinn/infra-storage-s3": "workspace:*"
+    "@joborc/domain-storage": "workspace:*",
+    "@joborc/application-storage": "workspace:*",
+    "@joborc/infra-storage-s3": "workspace:*"
   },
   "devDependencies": {
-    "@jobinn/config": "workspace:*",
+    "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
     "typescript": "^5.7.3"
   }

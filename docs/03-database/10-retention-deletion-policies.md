@@ -1,8 +1,8 @@
-# Retention & Deletion Policies — Jobinn
+# Retention & Deletion Policies — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-10` |
+| **Document ID** | `JOBORC-P3-10` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect / Security Architect |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document defines **how long Jobinn keeps data**, **how it is deleted**, and **how erasure / legal hold interact with schema** — for jobs, attempts, outbox, audit, and object-store blobs.
+This document defines **how long JobOrc keeps data**, **how it is deleted**, and **how erasure / legal hold interact with schema** — for jobs, attempts, outbox, audit, and object-store blobs.
 
 It aligns product retention (NFR-10: **≥ 7 days MVP**) with storage architecture (`JOB_HISTORY_RETENTION_DAYS`, `BLOB_GC_GRACE_HOURS` in [`12-storage-architecture.md`](../02-architecture/12-storage-architecture.md)) and enterprise extension points ([`11-enterprise-scope.md`](../00-product/11-enterprise-scope.md)) without promising SOC2/GDPR certification from schema alone.
 
@@ -38,7 +38,7 @@ It aligns product retention (NFR-10: **≥ 7 days MVP**) with storage architectu
 ### 2.1 Non-goals
 
 - Shipping customer self-serve retention UI in MVP (Growth / Enterprise E2).
-- Declaring Jobinn “GDPR certified” (program lives in Phase 11 / legal).
+- Declaring JobOrc “GDPR certified” (program lives in Phase 11 / legal).
 - PITR backup window == product retention (explicitly different — P2-12 §16).
 - Multi-region dual-delete protocols in MVP (single-region; pin later — P2-15).
 
@@ -410,7 +410,7 @@ Customer-facing “export my data” UX is out of scope per P2-12; schema readin
 | `erasure.completed` | Playbook done | request_id, org_id |
 | `legal_hold.set` / `.cleared` | Stub | org_id, project_id, ref |
 
-Emit via transactional outbox when tied to durable state; retention counts may be ops metrics instead of domain events if volume is high (avoid outbox flood — prefer metrics `jobinn_retention_jobs_deleted_total`).
+Emit via transactional outbox when tied to durable state; retention counts may be ops metrics instead of domain events if volume is high (avoid outbox flood — prefer metrics `joborc_retention_jobs_deleted_total`).
 
 ---
 

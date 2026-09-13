@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-billing — Standard Plan Catalog Seed
+ * @joborc/application-billing — Standard Plan Catalog Seed
  * Aligns strictly with /docs/00-product/07-pricing-strategy.md §19–§20
  */
 
-import { Plan, PlanPrice, PlanFeature } from '@jobinn/domain-billing';
+import { Plan, PlanPrice, PlanFeature } from '@joborc/domain-billing';
 
 export function createStandardPlanCatalog(): Plan[] {
   // 1. FREE PLAN

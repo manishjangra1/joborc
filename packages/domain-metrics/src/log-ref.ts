@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-metrics — Log Object Reference Entity
+ * @joborc/domain-metrics — Log Object Reference Entity
  * Complies with /docs/03-database/06-metrics-logs-schema.md §10.6
  */
 

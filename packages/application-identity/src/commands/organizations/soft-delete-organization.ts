@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   OrganizationRepository,
   ProjectRepository,
@@ -7,7 +7,7 @@ import {
   OutboxPort,
   Clock,
 } from '../../ports/index.js';
-import { IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 /**
  * Soft delete organization
@@ -21,13 +21,13 @@ export class SoftDeleteOrganizationCommand {
     private readonly apiKeyRepo: ApiKeyRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(organizationId: string): Promise<void> {
     const org = await this.orgRepo.getActive(organizationId);
     if (!org) {
       const err = new Error(`Organization not found: ${organizationId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-NOT-FOUND';
       throw err;
     }
 
@@ -41,12 +41,12 @@ export class SoftDeleteOrganizationCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.ORGANIZATION_DELETED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: now.toISOString(),
       subject: organizationId,
       datacontenttype: 'application/json',
       data: { organizationId },
-      jobinn: { organizationId },
+      joborc: { organizationId },
     });
   }
 }

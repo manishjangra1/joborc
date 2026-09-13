@@ -113,7 +113,7 @@ export function SecurityPanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <KeyRound className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -130,14 +130,14 @@ export function SecurityPanel() {
         <CardContent className="p-4 sm:p-5">
           <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
             {errorMessage ? (
-              <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-xs text-danger font-mono">
+              <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-xs text-danger font-mono">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             ) : null}
 
             {successMessage ? (
-              <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
+              <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{successMessage}</span>
               </div>
@@ -249,7 +249,7 @@ export function SecurityPanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <Smartphone className="h-3.5 w-3.5" />
             </div>
             <div>
@@ -265,7 +265,7 @@ export function SecurityPanel() {
 
         <CardContent className="p-4 sm:p-5 space-y-4">
           {twoFactorFeedback ? (
-            <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
+            <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{twoFactorFeedback}</span>
             </div>
@@ -325,7 +325,7 @@ export function SecurityPanel() {
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
               <ShieldCheck className="h-3.5 w-3.5" />
             </div>
             <div>

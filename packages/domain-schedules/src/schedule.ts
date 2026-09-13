@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-schedules — Schedule Aggregate & Entities
+ * @joborc/domain-schedules — Schedule Aggregate & Entities
  * Strictly per /docs/04-backend/scheduler/README.md §33 and /docs/03-database/05-schedules-workflows-schema.md §10.2
  */
 

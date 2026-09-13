@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-metrics — Application Ports
+ * @joborc/application-metrics — Application Ports
  */
 
 import {
@@ -8,7 +8,7 @@ import {
   UsageCounter,
   UsageRollup,
   MetricsExportJob,
-} from '@jobinn/domain-metrics';
+} from '@joborc/domain-metrics';
 
 export interface UsageReadRepository {
   summarize(params: {

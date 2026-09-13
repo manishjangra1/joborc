@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-workers — HTTP Delivery Command
+ * @joborc/application-workers — HTTP Delivery Command
  * Strictly per /docs/04-backend/worker-runtime/README.md §5.4, §27 and ADR-WR-P4-003
  */
 
-import { IdGeneratorPort } from '@jobinn/application-jobs';
+import { IdGeneratorPort } from '@joborc/application-jobs';
 import { HttpDeliverySigner } from '../ports/http-delivery-signer.port.js';
 import { HttpDeliveryClient } from '../ports/http-delivery-client.port.js';
 import { CompleteJobWorkerUseCase } from './complete-job.command.js';
@@ -34,7 +34,7 @@ export class HttpDeliverJobUseCase {
     private completeJobUseCase: CompleteJobWorkerUseCase,
     private failJobUseCase: FailJobWorkerUseCase,
     private idGenerator: IdGeneratorPort
-  ) {}
+  ) { }
 
   async execute(input: HttpDeliverJobInput): Promise<HttpDeliverJobResult> {
     const { organizationId, projectId, destinationUrl, deliverySecret, leaseSecret, job } = input;
@@ -53,9 +53,9 @@ export class HttpDeliverJobUseCase {
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'X-Jobinn-Signature': signature.signatureHeader,
-      'X-Jobinn-Timestamp': signature.timestampHeader,
-      'X-Jobinn-Delivery-Id': signature.deliveryId,
+      'X-JobOrc-Signature': signature.signatureHeader,
+      'X-JobOrc-Timestamp': signature.timestampHeader,
+      'X-JobOrc-Delivery-Id': signature.deliveryId,
     };
     if (job.traceparent) {
       headers['traceparent'] = job.traceparent;
@@ -96,7 +96,7 @@ export class HttpDeliverJobUseCase {
         projectId,
         request: {
           leaseToken: job.leaseToken,
-          errorCode: `JOBINN-DELIVERY-HTTP_${statusCode}`,
+          errorCode: `JOBORC-DELIVERY-HTTP_${statusCode}`,
           errorMessage: `HTTP delivery returned status code ${statusCode}`,
           retryable: isRetryable,
         },
@@ -115,7 +115,7 @@ export class HttpDeliverJobUseCase {
         projectId,
         request: {
           leaseToken: job.leaseToken,
-          errorCode: 'JOBINN-DELIVERY-NETWORK_ERROR',
+          errorCode: 'JOBORC-DELIVERY-NETWORK_ERROR',
           errorMessage: err.message ?? 'HTTP delivery network error or timeout',
           retryable: true,
         },

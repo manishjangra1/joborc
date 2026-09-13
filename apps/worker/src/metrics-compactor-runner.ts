@@ -1,10 +1,10 @@
 /**
- * @jobinn/worker — Metrics Rollup Compactor Background Runner
+ * @joborc/worker — Metrics Rollup Compactor Background Runner
  * Periodically aggregates hourly/daily usage counters into rollups
  * Strictly per /docs/04-backend/metrics/README.md §6
  */
 
-import { MetricsUseCases } from '@jobinn/application-metrics';
+import { MetricsUseCases } from '@joborc/application-metrics';
 
 export interface MetricsCompactorRunnerOptions {
   intervalMs?: number;
@@ -18,7 +18,7 @@ export class MetricsCompactorRunner {
   constructor(
     private metricsUseCases: MetricsUseCases,
     private options: MetricsCompactorRunnerOptions = {}
-  ) {}
+  ) { }
 
   start(): void {
     if (this.isRunning) return;

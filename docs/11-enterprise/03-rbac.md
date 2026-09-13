@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-03` |
+| **Document ID** | `JOBORC-P11-03` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Authorization Architect |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) §4.3 RBAC (Org/Project/Environment/API key scopes); EG-3; deny-by-default |
-| **Depends on** | [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) §11.3 RBAC skeleton; [`JOBINN-P3-03`](../03-database/03-identity-organizations-schema.md) memberships; [`JOBINN-P4-ORGS`](../04-backend/organizations/README.md); [`JOBINN-P4-AUTH`](../04-backend/auth/README.md) Principal; [`JOBINN-P10-09`](../09-testing/09-security-testing.md); [`01-sso-saml-oidc.md`](./01-sso-saml-oidc.md) mapping consumer |
+| **Depends on** | [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) §11.3 RBAC skeleton; [`JOBORC-P3-03`](../03-database/03-identity-organizations-schema.md) memberships; [`JOBORC-P4-ORGS`](../04-backend/organizations/README.md); [`JOBORC-P4-AUTH`](../04-backend/auth/README.md) Principal; [`JOBORC-P10-09`](../09-testing/09-security-testing.md); [`01-sso-saml-oidc.md`](./01-sso-saml-oidc.md) mapping consumer |
 | **Blocks** | SSO role mapping GA; audit:read gating; custom roles roadmap |
 | **Invariant** | **PC-01** — permission checks on enqueue use **cached API key scopes**; human RBAC depth must not add synchronous IdP calls to `jobs.enqueue` |
 
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Deepen Jobinn authorization from MVP **Owner/Member** (P3-03 CHECK; P4-ORGS ORG-R05) to **enterprise multi-role RBAC**: organization roles, project roles, environment inheritance, and API key permission sets — using the **stable permission strings** frozen in [`JOBINN-P1-10`](../01-engineering/10-security-standards.md) §11.3.
+Deepen JobOrc authorization from MVP **Owner/Member** (P3-03 CHECK; P4-ORGS ORG-R05) to **enterprise multi-role RBAC**: organization roles, project roles, environment inheritance, and API key permission sets — using the **stable permission strings** frozen in [`JOBORC-P1-10`](../01-engineering/10-security-standards.md) §11.3.
 
 Product intent (cite P0 §4.3): hierarchical RBAC with **deny-by-default**; ABAC deferred; flat roles insufficient for auditors; prod protection SHOULD→MUST for destructive actions. This document specifies the **roles/permissions matrix**, AuthzPolicyEngine evaluation, schema evolution (`roles` / `role_permissions` foreshadowed in P3-03 Future Expansion), SSO/SCIM mapping hooks, custom roles roadmap, and test matrix extensions beyond P10-09 skeleton Owner/Member/Viewer.
 
@@ -430,7 +430,7 @@ interface EffectivePermissionsQuery {
 | GET | `/v1/organizations/{org_id}/members/{user_id}/permissions` | `members:manage` or self |
 | POST | `/v1/organizations/{org_id}/roles` | `roles:manage` — **custom roles roadmap** |
 
-Errors: `JOBINN-AUTHZ-FORBIDDEN`, `JOBINN-AUTHZ-LAST_OWNER`, `JOBINN-AUTHZ-UNKNOWN_ROLE`, `JOBINN-AUTHZ-ENTITLEMENT`.
+Errors: `JOBORC-AUTHZ-FORBIDDEN`, `JOBORC-AUTHZ-LAST_OWNER`, `JOBORC-AUTHZ-UNKNOWN_ROLE`, `JOBORC-AUTHZ-ENTITLEMENT`.
 
 ---
 
@@ -438,9 +438,9 @@ Errors: `JOBINN-AUTHZ-FORBIDDEN`, `JOBINN-AUTHZ-LAST_OWNER`, `JOBINN-AUTHZ-UNKNO
 
 | event_type | When |
 |------------|------|
-| `jobinn.identity.membership.role_changed.v1` | Org role change |
-| `jobinn.identity.project_role.assigned.v1` | Project bind |
-| `jobinn.identity.role.created.v1` | Custom role (future) |
+| `joborc.identity.membership.role_changed.v1` | Org role change |
+| `joborc.identity.project_role.assigned.v1` | Project bind |
+| `joborc.identity.role.created.v1` | Custom role (future) |
 
 Audit: `member.role_changed` (P3-08 catalog).
 
@@ -597,7 +597,7 @@ Phase B (MUST): two-person approval object:
 DestructiveRequest { action, resource, requester, approver?, status, expires_at }
 ```
 
-Events: `jobinn.identity.destructive.requested.v1` / `.approved.v1`. Audit both. UI later; API first.
+Events: `joborc.identity.destructive.requested.v1` / `.approved.v1`. Audit both. UI later; API first.
 
 #### ADR-RBAC-004 — Approvals storage
 

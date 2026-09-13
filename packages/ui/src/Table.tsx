@@ -1,6 +1,6 @@
 import React from 'react';
 
-export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {}
+export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> { }
 
 export const Table: React.FC<TableProps> = ({ className, style, children, ...rest }) => {
   return (
@@ -10,9 +10,9 @@ export const Table: React.FC<TableProps> = ({ className, style, children, ...res
         style={{
           width: '100%',
           borderCollapse: 'collapse',
-          fontFamily: 'var(--jobinn-font-sans)',
+          fontFamily: 'var(--joborc-font-sans)',
           fontSize: '0.875rem',
-          color: 'var(--jobinn-color-fg)',
+          color: 'var(--joborc-color-fg)',
           ...style,
         }}
         {...rest}
@@ -23,7 +23,7 @@ export const Table: React.FC<TableProps> = ({ className, style, children, ...res
   );
 };
 
-export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
+export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> { }
 
 export const TableHeader: React.FC<TableHeaderProps> = ({
   className,
@@ -35,7 +35,7 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
     <thead
       className={className}
       style={{
-        borderBottom: '1px solid var(--jobinn-color-border)',
+        borderBottom: '1px solid var(--joborc-color-border)',
         ...style,
       }}
       {...rest}
@@ -45,7 +45,7 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
   );
 };
 
-export interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
+export interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> { }
 
 export const TableBody: React.FC<TableBodyProps> = ({
   className,
@@ -60,7 +60,7 @@ export const TableBody: React.FC<TableBodyProps> = ({
   );
 };
 
-export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {}
+export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> { }
 
 export const TableRow: React.FC<TableRowProps> = ({
   className,
@@ -72,7 +72,7 @@ export const TableRow: React.FC<TableRowProps> = ({
     <tr
       className={className}
       style={{
-        borderBottom: '1px solid var(--jobinn-color-border)',
+        borderBottom: '1px solid var(--joborc-color-border)',
         ...style,
       }}
       {...rest}
@@ -82,7 +82,7 @@ export const TableRow: React.FC<TableRowProps> = ({
   );
 };
 
-export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {}
+export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> { }
 
 export const TableHead: React.FC<TableHeadProps> = ({
   className,
@@ -94,15 +94,15 @@ export const TableHead: React.FC<TableHeadProps> = ({
     <th
       className={className}
       style={{
-        height: 'var(--jobinn-space-10)',
-        padding: 'var(--jobinn-space-3) var(--jobinn-space-4)',
+        height: 'var(--joborc-space-10)',
+        padding: 'var(--joborc-space-3) var(--joborc-space-4)',
         textAlign: 'left',
         verticalAlign: 'middle',
         fontSize: '0.75rem',
         fontWeight: 500,
         letterSpacing: '0.04em',
         textTransform: 'uppercase',
-        color: 'var(--jobinn-color-fg-muted)',
+        color: 'var(--joborc-color-fg-muted)',
         whiteSpace: 'nowrap',
         ...style,
       }}
@@ -113,7 +113,7 @@ export const TableHead: React.FC<TableHeadProps> = ({
   );
 };
 
-export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {}
+export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> { }
 
 export const TableCell: React.FC<TableCellProps> = ({
   className,
@@ -125,9 +125,9 @@ export const TableCell: React.FC<TableCellProps> = ({
     <td
       className={className}
       style={{
-        padding: 'var(--jobinn-space-3) var(--jobinn-space-4)',
+        padding: 'var(--joborc-space-3) var(--joborc-space-4)',
         verticalAlign: 'middle',
-        color: 'var(--jobinn-color-fg)',
+        color: 'var(--joborc-color-fg)',
         ...style,
       }}
       {...rest}

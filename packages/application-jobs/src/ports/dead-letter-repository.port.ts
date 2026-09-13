@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Dead Letter Repository Port
+ * @joborc/application-jobs — Dead Letter Repository Port
  * Strictly per /docs/04-backend/queue-service/repositories.md and /docs/03-database/04-queues-jobs-attempts-schema.md
  */
 
@@ -20,7 +20,7 @@ export interface NewDeadLetterRecord {
   createdAt: Date;
 }
 
-export interface DeadLetterRecord extends NewDeadLetterRecord {}
+export interface DeadLetterRecord extends NewDeadLetterRecord { }
 
 export interface DeadLetterRepository {
   insert(row: NewDeadLetterRecord, uow?: UnitOfWork): Promise<DeadLetterRecord>;

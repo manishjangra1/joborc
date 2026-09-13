@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-notifications — Public DTOs and Event Contracts for Notifications & Webhooks
+ * @joborc/contracts-notifications — Public DTOs and Event Contracts for Notifications & Webhooks
  */
 
 export * from './dto/webhook-endpoint.dto.js';

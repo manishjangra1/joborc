@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-workers — In-Memory Concurrency Port
+ * @joborc/application-workers — In-Memory Concurrency Port
  */
 
 import { ConcurrencyPort } from '../ports/concurrency-port.js';

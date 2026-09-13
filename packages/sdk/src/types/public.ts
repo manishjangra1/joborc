@@ -1,5 +1,5 @@
 /**
- * @jobinn/sdk — Public TypeScript types and interfaces (P7-02 / P7-03 / P7-10)
+ * @joborc/sdk — Public TypeScript types and interfaces (P7-02 / P7-03 / P7-10)
  */
 
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'retrying' | 'cancelled';
@@ -237,7 +237,7 @@ export interface WorkerManager {
 
 export interface JobsClient {
   /**
-   * Enqueue a new job onto Jobinn (PC-01).
+   * Enqueue a new job onto JobOrc (PC-01).
    * @param jobType The type/name identifier of the job (e.g. "email.send")
    * @param payload The JSON-serializable payload data
    * @param options Enqueue options including delay, priority, queue, idempotencyKey
@@ -292,7 +292,7 @@ export interface WorkersClient {
   list(): Promise<WorkerPresence[]>;
 }
 
-export interface JobinnClient {
+export interface JobOrcClient {
   readonly jobs: JobsClient;
   readonly queues: QueuesClient;
   readonly schedules: SchedulesClient;

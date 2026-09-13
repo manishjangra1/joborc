@@ -1,8 +1,8 @@
-# JOBINN-P6-17 — Landing Page
+# JOBORC-P6-17 — Landing Page
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-17` |
+| **Document ID** | `JOBORC-P6-17` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-Specify Jobinn’s **marketing landing** so Phase 12 ships a technical, credible first impression: **“Build background jobs. Jobinn runs the rest.”** The page must sell the **enqueue → observe → diagnose → retry** loop with honest product language — not generic AI-SaaS purple gradients or cream/terracotta clichés.
+Specify JobOrc’s **marketing landing** so Phase 12 ships a technical, credible first impression: **“Build background jobs. JobOrc runs the rest.”** The page must sell the **enqueue → observe → diagnose → retry** loop with honest product language — not generic AI-SaaS purple gradients or cream/terracotta clichés.
 
 Landing introduces Ash & Lime (monochrome + `#D9FF3F`), drives **Sign in / Start building**, and deep-links docs/SDK. It does **not** redefine the authenticated ops shell.
 
@@ -28,11 +28,11 @@ Landing introduces Ash & Lime (monochrome + `#D9FF3F`), drives **Sign in / Start
 
 | ID | Goal | Signal |
 |----|------|--------|
-| L-G1 | Brand-first first viewport | Jobinn name hero-level |
+| L-G1 | Brand-first first viewport | JobOrc name hero-level |
 | L-G2 | One composition, not a dashboard | Hero budget honored |
 | L-G3 | Technical proof (code enqueue snippet) | CodeViewer |
 | L-G4 | Clear CTAs to Auth | Primary black / Accent lime sparingly |
-| L-G5 | Token-only styling | `@jobinn/tokens` |
+| L-G5 | Token-only styling | `@joborc/tokens` |
 
 ---
 
@@ -96,7 +96,7 @@ LandingPage
 └── Footer
 ```
 
-Compose `@jobinn/ui` primitives where shared; marketing-only layout composites may live in `features/landing` without inventing new atoms (no GlowHero).
+Compose `@joborc/ui` primitives where shared; marketing-only layout composites may live in `features/landing` without inventing new atoms (no GlowHero).
 
 ---
 

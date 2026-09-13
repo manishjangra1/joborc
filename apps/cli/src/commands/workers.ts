@@ -1,10 +1,10 @@
 /**
- * @jobinn/cli — Workers Resource Command (JOBINN-P8-09)
+ * @joborc/cli — Workers Resource Command (JOBORC-P8-09)
  */
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { AuthError } from '../errors/cli-error.js';
-import type { WorkerPresence } from '@jobinn/sdk';
+import type { WorkerPresence } from '@joborc/sdk';
 
 export const workersCommand: CommandModule = {
   name: 'workers',
@@ -16,7 +16,7 @@ export const workersCommand: CommandModule = {
     const subAction = positionals[0] || 'list';
 
     if (!ctx.client) {
-      throw new AuthError('Authentication required. Set JOBINN_API_KEY or run "jobs login".');
+      throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
     const list: WorkerPresence[] = await ctx.client.workers.list();

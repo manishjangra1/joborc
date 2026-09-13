@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-notifications — Application Use-Cases
+ * @joborc/application-notifications — Application Use-Cases
  */
 
 import {
@@ -10,7 +10,7 @@ import {
   WebhookEndpointNotFoundError,
   DeliveryNotFoundError,
   InvalidWebhookEventFilterError,
-} from '@jobinn/domain-notifications';
+} from '@joborc/domain-notifications';
 import {
   WebhookEndpointRepository,
   WebhookDeliveryRepository,
@@ -28,7 +28,7 @@ import {
   NotificationPreferenceDto,
   NOTIFICATION_EVENT_TYPES,
   isValidWebhookEventFilter,
-} from '@jobinn/contracts-notifications';
+} from '@joborc/contracts-notifications';
 
 export interface NotificationsUseCasesDependencies {
   endpointRepo: WebhookEndpointRepository;
@@ -44,7 +44,7 @@ export interface NotificationsUseCasesDependencies {
 }
 
 export class NotificationsUseCases {
-  constructor(private readonly deps: NotificationsUseCasesDependencies) {}
+  constructor(private readonly deps: NotificationsUseCasesDependencies) { }
 
   // 1. Create Webhook Endpoint
   async createEndpoint(
@@ -327,24 +327,24 @@ export class NotificationsUseCases {
       const prefs = await this.getPreferences(event.organizationId);
 
       let shouldEmail = false;
-      let subject = `[Jobinn Alert] Notification for ${event.eventType}`;
+      let subject = `[JobOrc Alert] Notification for ${event.eventType}`;
       let body = `Event ${event.eventType} occurred at ${event.occurredAt ?? this.deps.clock.now()}`;
 
       if (event.eventType.includes('spend_limit') && prefs.emailSpendLimit) {
         shouldEmail = true;
-        subject = `[Jobinn Alert] Spend Limit Notification`;
+        subject = `[JobOrc Alert] Spend Limit Notification`;
         body = `A spend limit event was triggered for your organization: ${JSON.stringify(event.data)}`;
       } else if (event.eventType.includes('usage.threshold') && prefs.emailUsageThreshold) {
         shouldEmail = true;
-        subject = `[Jobinn Alert] Usage Threshold Warning`;
+        subject = `[JobOrc Alert] Usage Threshold Warning`;
         body = `Your organization has reached 80% of included quota for a dimension: ${JSON.stringify(event.data)}`;
       } else if (event.eventType.includes('invoice.finalized') && prefs.emailInvoiceFinalized) {
         shouldEmail = true;
-        subject = `[Jobinn Invoice] New Invoice Ready`;
+        subject = `[JobOrc Invoice] New Invoice Ready`;
         body = `A new invoice has been finalized: ${JSON.stringify(event.data)}`;
       } else if (event.eventType.includes('job.failed') && prefs.emailJobFailed) {
         shouldEmail = true;
-        subject = `[Jobinn Alert] Job Failed`;
+        subject = `[JobOrc Alert] Job Failed`;
         body = `A job execution failed: ${JSON.stringify(event.data)}`;
       }
 
@@ -399,9 +399,9 @@ export class NotificationsUseCases {
 
         const headers = {
           'Content-Type': 'application/json',
-          'Jobinn-Signature': HmacSigner.formatHeader(activeSignatures),
-          'Jobinn-Timestamp': timestamp.toString(),
-          'Jobinn-Event-Id': d.eventId,
+          'JobOrc-Signature': HmacSigner.formatHeader(activeSignatures),
+          'JobOrc-Timestamp': timestamp.toString(),
+          'JobOrc-Event-Id': d.eventId,
         };
 
         const response = await this.deps.httpClient.post(endpoint.url, headers, rawBody, 5000);

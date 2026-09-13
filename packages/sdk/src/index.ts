@@ -1,16 +1,16 @@
 /**
- * @jobinn/sdk — Official Node.js / TypeScript SDK for Jobinn
+ * @joborc/sdk — Official Node.js / TypeScript SDK for JobOrc
  *
  * North-star PC-01:
  * ```ts
- * import { createJobinn } from '@jobinn/sdk';
- * const jobinn = createJobinn({ apiKey, projectId });
- * await jobinn.jobs.enqueue('email.send', { to: 'user@example.com' });
+ * import { createJobOrc } from '@joborc/sdk';
+ * const joborc = createJobOrc({ apiKey, projectId });
+ * await joborc.jobs.enqueue('email.send', { to: 'user@example.com' });
  * ```
  */
 
-export { createJobinn, JobinnClientImpl } from './client.js';
-export type { JobinnClientOptions, ResolvedJobinnConfig } from './config.js';
+export { createJobOrc, JobOrcClientImpl } from './client.js';
+export type { JobOrcClientOptions, ResolvedJobOrcConfig } from './config.js';
 export { SDK_VERSION, SDK_USER_AGENT } from './version.js';
 
 // Re-export error classes and helpers

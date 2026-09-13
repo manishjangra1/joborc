@@ -1,6 +1,6 @@
 /**
- * @jobinn/testing — Shared test builders, mock ports, determinism utilities, and testing fixtures.
- * Strictly per Phase 12 JOBINN-P12-15 and /docs/09-testing/*
+ * @joborc/testing — Shared test builders, mock ports, determinism utilities, and testing fixtures.
+ * Strictly per Phase 12 JOBORC-P12-15 and /docs/09-testing/*
  */
 
 export const TESTING_VERSION = '0.1.0';

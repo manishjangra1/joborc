@@ -1,4 +1,4 @@
-import { generateUuidV7, ApiKeyScope, validateApiKeyScopes } from '@jobinn/domain-identity';
+import { generateUuidV7, ApiKeyScope, validateApiKeyScopes } from '@joborc/domain-identity';
 import {
   ApiKeyRepository,
   ApiKeyHasher,
@@ -10,7 +10,7 @@ import {
   CreateApiKeyDto,
   ApiKeyCreatedResponseDto,
   IDENTITY_EVENT_TYPES,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 import { randomBytes } from 'node:crypto';
 
 export class CreateApiKeyCommand {
@@ -20,7 +20,7 @@ export class CreateApiKeyCommand {
     private readonly apiKeyHasher: ApiKeyHasher,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(
     organizationId: string,
@@ -31,7 +31,7 @@ export class CreateApiKeyCommand {
     const project = await this.projectRepo.getActive(organizationId, projectId);
     if (!project) {
       const err = new Error(`Project not found: ${projectId}`);
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-PROJECT-NOT-FOUND';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-PROJECT-NOT-FOUND';
       throw err;
     }
 
@@ -39,7 +39,7 @@ export class CreateApiKeyCommand {
       const val = validateApiKeyScopes(dto.scopes);
       if (!val.valid) {
         const err = new Error(`Invalid API key scope: '${val.invalidScope}'`);
-        (err as unknown as { code: string }).code = 'JOBINN-KEYS-INVALID-SCOPE';
+        (err as unknown as { code: string }).code = 'JOBORC-KEYS-INVALID-SCOPE';
         throw err;
       }
     }
@@ -70,7 +70,7 @@ export class CreateApiKeyCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.API_KEY_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: keyId,
       datacontenttype: 'application/json',
@@ -81,7 +81,7 @@ export class CreateApiKeyCommand {
         keyPrefix,
         scopes: meta.scopes,
       },
-      jobinn: { organizationId, projectId },
+      joborc: { organizationId, projectId },
     });
 
     return {

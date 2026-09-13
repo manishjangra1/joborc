@@ -230,7 +230,7 @@ export default function WorkerDetailPage({
               <span className="text-fg font-semibold">{worker.id}</span>
             </div>
             <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
-              <span className="text-fg-muted">Jobinn Engine</span>
+              <span className="text-fg-muted">JobOrc Engine</span>
               <span className="text-fg">{worker.version || 'v1.0.0'}</span>
             </div>
             <div className="flex items-center justify-between border-b border-border/40 pb-1.5">

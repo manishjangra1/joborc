@@ -1,15 +1,15 @@
-# P7-10 — Node / TypeScript SDK (`@jobinn/sdk`)
+# P7-10 — Node / TypeScript SDK (`@joborc/sdk`)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P7-10` |
+| **Document ID** | `JOBORC-P7-10` |
 | **Phase** | 7 — SDK |
 | **Status** | Draft — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX |
 | **Last updated** | 2026-09-09 |
-| **Package** | `@jobinn/sdk` (npm) |
+| **Package** | `@joborc/sdk` (npm) |
 | **Ship priority** | **First language** (ADR-SDK-002) |
-| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBINN-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md) (`JOBINN-P4-QS-API`), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md) (`JOBINN-P4-WR-API`), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md) (`JOBINN-P4-KEYS-API`), [`../04-backend/auth/api.md`](../04-backend/auth/api.md) (`JOBINN-P4-AUTH-API`), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
+| **Depends on** | [`README.md`](./README.md), [`01-sdk-architecture.md`](./01-sdk-architecture.md), [`02-interfaces.md`](./02-interfaces.md), [`03-public-api.md`](./03-public-api.md), [`04-error-handling.md`](./04-error-handling.md), [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md), [`06-authentication.md`](./06-authentication.md), [`07-versioning.md`](./07-versioning.md), [`08-examples.md`](./08-examples.md), [`09-testing.md`](./09-testing.md), [`14-parity-matrix.md`](./14-parity-matrix.md), [`../02-architecture/10-sdk-boundary.md`](../02-architecture/10-sdk-boundary.md) (`JOBORC-P2-10`), [`../04-backend/queue-service/api.md`](../04-backend/queue-service/api.md) (`JOBORC-P4-QS-API`), [`../04-backend/worker-runtime/api.md`](../04-backend/worker-runtime/api.md) (`JOBORC-P4-WR-API`), [`../04-backend/api-keys/api.md`](../04-backend/api-keys/api.md) (`JOBORC-P4-KEYS-API`), [`../04-backend/auth/api.md`](../04-backend/auth/api.md) (`JOBORC-P4-AUTH-API`), Phase 0 **PC-01**, [`../01-engineering/06-error-handling-standards.md`](../01-engineering/06-error-handling-standards.md) |
 | **Blocks** | Phase 12 Node SDK implementation prompts; docs site examples |
 | **Quality bar** | Stripe Node · Trigger.dev · undici-first · tree-shakeable ESM |
 | **Constraint** | **Documentation only** — TypeScript fences are idiomatic contracts, not shippable source |
@@ -18,15 +18,15 @@
 
 ## 1. Purpose
 
-Specify the **idiomatic Node.js / TypeScript** surface for Jobinn so Phase 12 implementers can publish `@jobinn/sdk` without inventing HTTP clients, worker loops, error classes, or packaging choices.
+Specify the **idiomatic Node.js / TypeScript** surface for JobOrc so Phase 12 implementers can publish `@joborc/sdk` without inventing HTTP clients, worker loops, error classes, or packaging choices.
 
-This document is the language binding of the cross-cutting Phase 7 contracts ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) and the architectural law in [`JOBINN-P2-10`](../02-architecture/10-sdk-boundary.md). The north-star verb remains Phase 0 **PC-01**:
+This document is the language binding of the cross-cutting Phase 7 contracts ([`01`](./01-sdk-architecture.md)–[`09`](./09-testing.md)) and the architectural law in [`JOBORC-P2-10`](../02-architecture/10-sdk-boundary.md). The north-star verb remains Phase 0 **PC-01**:
 
 ```ts
 await jobs.enqueue("email.send", { to: "a@b.co" });
 ```
 
-Everything else (auth injection, idempotency, transport retries, Problem+JSON mapping, WorkerManager claim loop) exists to make that call trustworthy against [`JOBINN-P4-QS-API`](../04-backend/queue-service/api.md) and [`JOBINN-P4-WR-API`](../04-backend/worker-runtime/api.md).
+Everything else (auth injection, idempotency, transport retries, Problem+JSON mapping, WorkerManager claim loop) exists to make that call trustworthy against [`JOBORC-P4-QS-API`](../04-backend/queue-service/api.md) and [`JOBORC-P4-WR-API`](../04-backend/worker-runtime/api.md).
 
 ---
 
@@ -35,13 +35,13 @@ Everything else (auth injection, idempotency, transport retries, Problem+JSON ma
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | N-G1 | PC-01 is the first example in README and types | `jobs.enqueue` leads every guide |
-| N-G2 | One package for enqueue + worker (MVP) | `createJobinn` + `client.worker(...)` from `@jobinn/sdk` |
+| N-G2 | One package for enqueue + worker (MVP) | `createJobOrc` + `client.worker(...)` from `@joborc/sdk` |
 | N-G3 | Native ESM + first-class TypeScript | `"type": "module"`, `.d.ts` / `.d.mts` published |
 | N-G4 | Tree-shakeable public surface | Subpath exports; no accidental `fs`/`net` in core enqueue path |
 | N-G5 | Transport uses platform `fetch` / undici | No axios; keepalive + HTTP/2 where available |
-| N-G6 | Errors switchable by `JOBINN-*` code | Align [`04-error-handling.md`](./04-error-handling.md) + P1-06 |
+| N-G6 | Errors switchable by `JOBORC-*` code | Align [`04-error-handling.md`](./04-error-handling.md) + P1-06 |
 | N-G7 | WorkerManager is production-grade | Graceful SIGTERM, concurrency slots, lease heartbeat |
-| N-G8 | Semver + User-Agent honesty | `jobinn-sdk-node/x.y.z` per [`07-versioning.md`](./07-versioning.md) |
+| N-G8 | Semver + User-Agent honesty | `joborc-sdk-node/x.y.z` per [`07-versioning.md`](./07-versioning.md) |
 
 ### 2.1 Non-goals
 
@@ -58,8 +58,8 @@ Everything else (auth injection, idempotency, transport retries, Problem+JSON ma
 
 | Area | Detail |
 |------|--------|
-| Packaging | npm `@jobinn/sdk`, dual CJS/ESM only if forced by ecosystem; **prefer ESM-only** with Node 20+ LTS |
-| Client factory | `createJobinn(options)` |
+| Packaging | npm `@joborc/sdk`, dual CJS/ESM only if forced by ecosystem; **prefer ESM-only** with Node 20+ LTS |
+| Client factory | `createJobOrc(options)` |
 | Jobs API | `enqueue`, `get`, `list`, `cancel`, `replay` |
 | Queues API (thin) | `create`, `get`, `list`, `update` (pause helpers) |
 | Worker | `WorkerManager` pull loop over claim/heartbeat/complete/fail |
@@ -96,7 +96,7 @@ Everything else (auth injection, idempotency, transport retries, Problem+JSON ma
 | N-FR-09 | Inject `Authorization: Bearer`, `User-Agent`, `X-Request-Id`, optional `traceparent` | P0 |
 | N-FR-10 | Throw typed errors with `.code`, `.status`, `.requestId` | P0 |
 | N-FR-11 | `queues.*` thin CRUD matching P4-QS | P1 |
-| N-FR-12 | Env convenience: `JOBINN_API_KEY`, `JOBINN_BASE_URL`, `JOBINN_PROJECT_ID` | P0 |
+| N-FR-12 | Env convenience: `JOBORC_API_KEY`, `JOBORC_BASE_URL`, `JOBORC_PROJECT_ID` | P0 |
 
 ### 4.2 Non-functional
 
@@ -118,7 +118,7 @@ Everything else (auth injection, idempotency, transport retries, Problem+JSON ma
 ```mermaid
 flowchart TB
   App[Customer Node app]
-  Pub["@jobinn/sdk public API"]
+  Pub["@joborc/sdk public API"]
   Jobs[JobsClient]
   Queues[QueuesClient]
   WM[WorkerManager]
@@ -154,10 +154,10 @@ flowchart TB
 
 ```ts
 // DOCUMENTATION ONLY — injectable transport
-createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
-  baseUrl: "https://api.jobinn.dev",
+createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
+  baseUrl: "https://api.joborc.dev",
   fetch: globalThis.fetch, // or undici.fetch
 });
 ```
@@ -176,15 +176,15 @@ Worker internals may use `AbortController` + `setTimeout` for heartbeats; public
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| **A. Single package `@jobinn/sdk` with subpaths** | One install (P2-10 SDK-G4) | Larger download if naive | **Select** |
-| B. `@jobinn/sdk` + `@jobinn/worker` | Smaller enqueue | Two versions drift | Reject MVP |
+| **A. Single package `@joborc/sdk` with subpaths** | One install (P2-10 SDK-G4) | Larger download if naive | **Select** |
+| B. `@joborc/sdk` + `@joborc/worker` | Smaller enqueue | Two versions drift | Reject MVP |
 | C. ESM + CJS dual | Max compat | Dual build hell | Prefer **ESM-only**; revisit if enterprise CJS demand |
 
 **Proposed `package.json` exports (contract):**
 
 ```json
 {
-  "name": "@jobinn/sdk",
+  "name": "@joborc/sdk",
   "type": "module",
   "exports": {
     ".": {
@@ -215,22 +215,22 @@ Align [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md) + P2-10 ADR
 - Else if `options.disableIdempotencyKey === true` → omit header (HTTP retry of POST **disabled**).
 - Else → generate UUIDv4/v7 string client-side.
 
-P4 requires `Idempotency-Key` on enqueue ([`JOBINN-P4-QS-API`](../04-backend/queue-service/api.md) API-QS-02). Default-on satisfies PC-01 safety.
+P4 requires `Idempotency-Key` on enqueue ([`JOBORC-P4-QS-API`](../04-backend/queue-service/api.md) API-QS-02). Default-on satisfies PC-01 safety.
 
 ---
 
 ## 6. Folder Structure
 
-Monorepo placement per [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md) and P2-10:
+Monorepo placement per [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md) and P2-10:
 
 ```text
 packages/sdk/
-├── package.json                 # @jobinn/sdk
+├── package.json                 # @joborc/sdk
 ├── tsconfig.json
 ├── tsup.config.ts               # or unbuild — Phase 12 choice
 ├── src/
 │   ├── index.ts                 # public barrel
-│   ├── client.ts                # createJobinn
+│   ├── client.ts                # createJobOrc
 │   ├── jobs/
 │   │   ├── client.ts
 │   │   ├── enqueue.ts
@@ -241,7 +241,7 @@ packages/sdk/
 │   ├── queues/
 │   │   └── client.ts
 │   ├── worker/
-│   │   ├── index.ts             # @jobinn/sdk/worker
+│   │   ├── index.ts             # @joborc/sdk/worker
 │   │   ├── manager.ts
 │   │   ├── handlers.ts
 │   │   ├── heartbeat.ts
@@ -273,14 +273,14 @@ packages/sdk/
 
 ```mermaid
 flowchart TB
-  createJobinn --> JobinnClient
-  JobinnClient --> JobsClient
-  JobinnClient --> QueuesClient
-  JobinnClient --> workerFactory[worker]
+  createJobOrc --> JobOrcClient
+  JobOrcClient --> JobsClient
+  JobOrcClient --> QueuesClient
+  JobOrcClient --> workerFactory[worker]
   workerFactory --> WorkerManager
   WorkerManager --> HandlerRegistry
   WorkerManager --> LeaseTracker
-  JobinnClient --> HttpTransport
+  JobOrcClient --> HttpTransport
   HttpTransport --> AuthInjector
   HttpTransport --> RetryPolicyHttp
   HttpTransport --> ErrorMapper
@@ -288,13 +288,13 @@ flowchart TB
 
 | Component | Responsibility |
 |-----------|----------------|
-| `createJobinn` | Validate options; bind projectId; construct transport |
+| `createJobOrc` | Validate options; bind projectId; construct transport |
 | `JobsClient` | PC-01 + job read/admin verbs |
 | `QueuesClient` | Thin queue CRUD |
 | `HttpTransport` | fetch, timeouts, retries, User-Agent |
 | `WorkerManager` | Claim loop, concurrency semaphore, SIGTERM |
 | `HandlerRegistry` | jobType → async handler |
-| `ErrorMapper` | Problem+JSON → `JobinnError` |
+| `ErrorMapper` | Problem+JSON → `JobOrcError` |
 
 ---
 
@@ -333,7 +333,7 @@ start()
 ```mermaid
 sequenceDiagram
   participant App
-  participant SDK as @jobinn/sdk
+  participant SDK as @joborc/sdk
   participant API as P4 Queue API
 
   App->>SDK: await jobs.enqueue("email.send", payload)
@@ -371,7 +371,7 @@ sequenceDiagram
   participant SDK
   participant API
   App->>SDK: enqueue
-  API-->>SDK: 429 Problem+JSON JOBINN-RATE_LIMIT-PROJECT
+  API-->>SDK: 429 Problem+JSON JOBORC-RATE_LIMIT-PROJECT
   SDK-->>App: throw RateLimitError
 ```
 
@@ -383,8 +383,8 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  EnqOnly[import from @jobinn/sdk] --> Jobs
-  WorkerDeep[import from @jobinn/sdk/worker] --> WM
+  EnqOnly[import from @joborc/sdk] --> Jobs
+  WorkerDeep[import from @joborc/sdk/worker] --> WM
   Jobs -.->|must not require| WM
 ```
 
@@ -412,10 +412,10 @@ Canonical TypeScript contracts (must stay aligned with [`02-interfaces.md`](./02
 ```ts
 // DOCUMENTATION ONLY — public surface sketch
 
-export interface JobinnClientOptions {
+export interface JobOrcClientOptions {
   apiKey: string;
   projectId: string;
-  baseUrl?: string; // default https://api.jobinn.dev
+  baseUrl?: string; // default https://api.joborc.dev
   timeoutMs?: number;
   fetch?: typeof globalThis.fetch;
   userAgentSuffix?: string;
@@ -425,7 +425,7 @@ export interface JobinnClientOptions {
   maxHttpRetries?: number; // transport only
 }
 
-export interface JobinnClient {
+export interface JobOrcClient {
   jobs: JobsClient;
   queues: QueuesClient;
   worker(config: WorkerConfig): WorkerManager;
@@ -534,33 +534,33 @@ export interface WorkerManager {
   readonly running: boolean;
 }
 
-export declare function createJobinn(
-  options: JobinnClientOptions
-): JobinnClient;
+export declare function createJobOrc(
+  options: JobOrcClientOptions
+): JobOrcClient;
 ```
 
 ### 12.1 Error hierarchy (cite P7-04 + P1-06)
 
 ```ts
 // DOCUMENTATION ONLY
-export class JobinnError extends Error {
-  readonly code: string; // JOBINN-*
+export class JobOrcError extends Error {
+  readonly code: string; // JOBORC-*
   readonly status?: number;
   readonly requestId?: string;
   readonly retryable: boolean;
   readonly details?: unknown;
 }
 
-export class ValidationError extends JobinnError {}
-export class AuthenticationError extends JobinnError {}
-export class AuthorizationError extends JobinnError {}
-export class NotFoundError extends JobinnError {}
-export class ConflictError extends JobinnError {}
-export class RateLimitError extends JobinnError {
+export class ValidationError extends JobOrcError {}
+export class AuthenticationError extends JobOrcError {}
+export class AuthorizationError extends JobOrcError {}
+export class NotFoundError extends JobOrcError {}
+export class ConflictError extends JobOrcError {}
+export class RateLimitError extends JobOrcError {
   readonly retryAfterSeconds?: number;
 }
-export class UnavailableError extends JobinnError {}
-export class InternalError extends JobinnError {}
+export class UnavailableError extends JobOrcError {}
+export class InternalError extends JobOrcError {}
 ```
 
 ---
@@ -587,7 +587,7 @@ SDK is not a server. It **consumes** OpenAPI `/v1` resources.
 | `Idempotency-Key` | Required on enqueue; see ADR-N-004 |
 | `Content-Type` | `application/json` |
 | `Accept` | `application/json` |
-| `User-Agent` | `jobinn-sdk-node/{version}` (+ optional suffix) |
+| `User-Agent` | `joborc-sdk-node/{version}` (+ optional suffix) |
 | `X-Request-Id` | Generate UUIDv4 if caller omits |
 | `traceparent` | Optional W3C propagation from `JobContext` / caller |
 
@@ -614,14 +614,14 @@ SDK is not a server. It **consumes** OpenAPI `/v1` resources.
 #### Create client + PC-01 enqueue
 
 ```ts
-import { createJobinn } from "@jobinn/sdk";
+import { createJobOrc } from "@joborc/sdk";
 
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_API_KEY!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_API_KEY!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
-const job = await jobinn.jobs.enqueue(
+const job = await joborc.jobs.enqueue(
   "email.send",
   { to: "user@example.com", template: "welcome" },
   {
@@ -637,35 +637,35 @@ console.log(job.id, job.status);
 #### Get / list / cancel / replay
 
 ```ts
-const full = await jobinn.jobs.get(job.id);
-const page = await jobinn.jobs.list({ status: "failed", limit: 50 });
-await jobinn.jobs.cancel(job.id);
-await jobinn.jobs.replay(job.id, { resetAttempts: false });
+const full = await joborc.jobs.get(job.id);
+const page = await joborc.jobs.list({ status: "failed", limit: 50 });
+await joborc.jobs.cancel(job.id);
+await joborc.jobs.replay(job.id, { resetAttempts: false });
 ```
 
 #### Queues
 
 ```ts
-await jobinn.queues.create({
+await joborc.queues.create({
   name: "emails",
   concurrencyLimit: 20,
   visibilityTimeoutSeconds: 60,
 });
-await jobinn.queues.update("emails", { isPaused: true });
+await joborc.queues.update("emails", { isPaused: true });
 ```
 
 #### WorkerManager
 
 ```ts
-import { createJobinn } from "@jobinn/sdk";
-// or: import { ... } from "@jobinn/sdk/worker";
+import { createJobOrc } from "@joborc/sdk";
+// or: import { ... } from "@joborc/sdk/worker";
 
-const jobinn = createJobinn({
-  apiKey: process.env.JOBINN_WORKER_KEY!,
-  projectId: process.env.JOBINN_PROJECT_ID!,
+const joborc = createJobOrc({
+  apiKey: process.env.JOBORC_WORKER_KEY!,
+  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
-const worker = jobinn.worker({
+const worker = joborc.worker({
   queues: ["default", "emails"],
   concurrency: 5,
   handlers: {
@@ -686,15 +686,15 @@ process.on("SIGTERM", () => {
 #### Error handling
 
 ```ts
-import { RateLimitError, ConflictError } from "@jobinn/sdk/errors";
+import { RateLimitError, ConflictError } from "@joborc/sdk/errors";
 
 try {
-  await jobinn.jobs.enqueue("billing.charge", { orderId: "42" });
+  await joborc.jobs.enqueue("billing.charge", { orderId: "42" });
 } catch (err) {
   if (err instanceof RateLimitError) {
     // respect err.retryAfterSeconds — transport may already have waited
   }
-  if (err instanceof ConflictError && err.code === "JOBINN-CONFLICT-IDEMPOTENCY") {
+  if (err instanceof ConflictError && err.code === "JOBORC-CONFLICT-IDEMPOTENCY") {
     // same key, different body — fix caller
   }
   throw err;
@@ -703,7 +703,7 @@ try {
 
 ### 13.4 Client-side validation rules
 
-The SDK performs **advisory** validation before HTTP calls; the server remains authoritative per [`02-interfaces.md`](./02-interfaces.md) FR-IF-08 and [`03-public-api.md`](./03-public-api.md). Validation failures throw `ValidationError` with code `JOBINN-VALIDATION-CLIENT` (client-local prefix documented in [`04-error-handling.md`](./04-error-handling.md)) so callers distinguish pre-flight mistakes from API 422 responses.
+The SDK performs **advisory** validation before HTTP calls; the server remains authoritative per [`02-interfaces.md`](./02-interfaces.md) FR-IF-08 and [`03-public-api.md`](./03-public-api.md). Validation failures throw `ValidationError` with code `JOBORC-VALIDATION-CLIENT` (client-local prefix documented in [`04-error-handling.md`](./04-error-handling.md)) so callers distinguish pre-flight mistakes from API 422 responses.
 
 | Field / rule | Client check | Server SoT |
 |--------------|--------------|------------|
@@ -715,7 +715,7 @@ The SDK performs **advisory** validation before HTTP calls; the server remains a
 | `idempotencyKey` | Non-empty if provided; max 128 chars | P4 idempotency store |
 | `projectId` (config) | Required at client construction; UUID format advisory | 404 if wrong |
 
-**Payload schema versioning:** When `payloadSchemaVersion` is set, include in JSON body per OpenAPI. The SDK does not embed JSON Schema validators in MVP; Growth may add optional `@jobinn/sdk/validate` subpath. Typed generics (`enqueue<MyPayload>`) are compile-time only unless paired with runtime validators.
+**Payload schema versioning:** When `payloadSchemaVersion` is set, include in JSON body per OpenAPI. The SDK does not embed JSON Schema validators in MVP; Growth may add optional `@joborc/sdk/validate` subpath. Typed generics (`enqueue<MyPayload>`) are compile-time only unless paired with runtime validators.
 
 **Empty payload:** Allow `{}` or omit when job type permits; do not send `null` payload unless OpenAPI explicitly allows — prefer `{}` for object-shaped payloads.
 
@@ -725,8 +725,8 @@ Per [`01-sdk-architecture.md`](./01-sdk-architecture.md) and [`09-testing.md`](.
 
 | Mode | Trigger | Behavior |
 |------|---------|----------|
-| **Live** | Default when `baseUrl` points to Jobinn API | Real HTTPS |
-| **Mock transport** | `createJobinn({ transport: mockTransport })` or CLI `--offline` injection | In-memory job store; no network |
+| **Live** | Default when `baseUrl` points to JobOrc API | Real HTTPS |
+| **Mock transport** | `createJobOrc({ transport: mockTransport })` or CLI `--offline` injection | In-memory job store; no network |
 | **Record/replay** | Test-only fixture loader | Deterministic integration tests |
 
 Mock transport contract (documentation only):
@@ -748,9 +748,9 @@ export function createMockTransport(opts?: MockTransportOptions): FetchLike;
 - Mock transport must implement the same header semantics (Idempotency-Key dedupe in memory).
 - Never default mock mode in production builds — explicit opt-in only.
 - CI unit tests use mock; contract tests use OpenAPI Prism; staging integration uses real API with test project keys.
-- `JOBINN_BASE_URL=http://localhost:8787` for local stack; document TLS skip only via `allowInsecureHttp: true` on localhost.
+- `JOBORC_BASE_URL=http://localhost:8787` for local stack; document TLS skip only via `allowInsecureHttp: true` on localhost.
 
-**CLI coupling (Phase 8):** `jobinn dev worker` may inject mock transport when `--offline` is passed. SDK documents the hook; CLI owns UX.
+**CLI coupling (Phase 8):** `joborc dev worker` may inject mock transport when `--offline` is passed. SDK documents the hook; CLI owns UX.
 
 ### 13.6 Observability
 
@@ -758,11 +758,11 @@ Observability is **opt-in** per P2-10 §14 and [`01-sdk-architecture.md`](./01-s
 
 | Signal | MVP | Growth |
 |--------|-----|--------|
-| `User-Agent` | Always `jobinn-sdk-node/{semver}` | Same |
+| `User-Agent` | Always `joborc-sdk-node/{semver}` | Same |
 | `X-Request-Id` | UUIDv4 per request if caller omits | Same |
 | `traceparent` | Pass-through from caller config or `JobContext` | W3C full support |
-| Structured debug logs | `JOBINN_DEBUG=1` enables redacted request/response metadata | OpenTelemetry HTTP spans |
-| Metrics | None in SDK | Optional `@jobinn/sdk/telemetry` |
+| Structured debug logs | `JOBORC_DEBUG=1` enables redacted request/response metadata | OpenTelemetry HTTP spans |
+| Metrics | None in SDK | Optional `@joborc/sdk/telemetry` |
 
 **Redaction rules:** Log lines must never include full `Authorization`, API key substrings, or complete payloads containing PII when debug is on — log job IDs and codes only. Implementers cite [`06-authentication.md`](./06-authentication.md).
 
@@ -776,7 +776,7 @@ Observability is **opt-in** per P2-10 §14 and [`01-sdk-architecture.md`](./01-s
 |---------|--------------|---------------|
 | Network timeout | Transport retry if POST had Idempotency-Key ([`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md)) | None if idempotent |
 | 429 Rate limit | Throw `RateLimitError`; optional single wait from `Retry-After` | Backoff and retry enqueue |
-| 409 Idempotency conflict | Throw `ConflictError` `JOBINN-CONFLICT-IDEMPOTENCY` | Fix payload or use new key |
+| 409 Idempotency conflict | Throw `ConflictError` `JOBORC-CONFLICT-IDEMPOTENCY` | Fix payload or use new key |
 | 401 / 403 | `AuthenticationError` / `AuthorizationError`; no retry | Rotate key / fix scopes |
 | 503 Unavailable | Transport retry with jitter | Circuit-break at app layer |
 | Malformed JSON response | `InternalError` client-side parse failure | Report SDK bug |
@@ -795,7 +795,7 @@ Per [`07-versioning.md`](./07-versioning.md):
 
 | Topic | Policy |
 |-------|--------|
-| npm semver | `@jobinn/sdk` follows semver; breaking DX → major bump |
+| npm semver | `@joborc/sdk` follows semver; breaking DX → major bump |
 | OpenAPI pin | Generated types tagged with `openapiSha` in package `_meta` (Growth) |
 | Node engine | Major bump may raise `engines.node` floor |
 | Deprecations | `@deprecated` JSDoc + runtime `process.emitWarning` one release before removal |
@@ -836,7 +836,7 @@ packages/contracts-openapi/openapi.yaml  (SoT)
 
 | Edge case | Expected behavior |
 |-----------|-------------------|
-| Handler throws non-Error | Wrap as fail with `JOBINN-WORKER-HANDLER-ERROR` |
+| Handler throws non-Error | Wrap as fail with `JOBORC-WORKER-HANDLER-ERROR` |
 | Handler returns after `ctx.signal.aborted` | Ignore return; fail with lease lost if heartbeat failed |
 | Concurrency = 0 | Invalid config at `worker()` construction |
 | Empty `handlers` map | Warn; all jobs fail fast non-retryable |
@@ -852,17 +852,17 @@ packages/contracts-openapi/openapi.yaml  (SoT)
 
 | Variable | Required | Default | Notes |
 |----------|----------|---------|-------|
-| `JOBINN_API_KEY` | Yes* | — | `jk_` or `jw_` prefix |
-| `JOBINN_PROJECT_ID` | Yes* | — | UUID |
-| `JOBINN_BASE_URL` | No | `https://api.jobinn.dev` | Override for staging |
-| `JOBINN_DEBUG` | No | off | Redacted debug logs |
-| `JOBINN_MAX_HTTP_RETRIES` | No | `3` | Transport only |
+| `JOBORC_API_KEY` | Yes* | — | `jk_` or `jw_` prefix |
+| `JOBORC_PROJECT_ID` | Yes* | — | UUID |
+| `JOBORC_BASE_URL` | No | `https://api.joborc.dev` | Override for staging |
+| `JOBORC_DEBUG` | No | off | Redacted debug logs |
+| `JOBORC_MAX_HTTP_RETRIES` | No | `3` | Transport only |
 
-\* Required unless passed explicitly to `createJobinn`. Precedence: explicit options > env > error.
+\* Required unless passed explicitly to `createJobOrc`. Precedence: explicit options > env > error.
 
 ### 13.12 Comparison baseline (Node reference)
 
-Node `@jobinn/sdk` is the **reference implementation** for semantic parity ([`14-parity-matrix.md`](./14-parity-matrix.md)). Other languages mirror:
+Node `@joborc/sdk` is the **reference implementation** for semantic parity ([`14-parity-matrix.md`](./14-parity-matrix.md)). Other languages mirror:
 
 - Method semantics in [`03-public-api.md`](./03-public-api.md)
 - Header names and idempotency defaults in [`05-retry-and-idempotency.md`](./05-retry-and-idempotency.md)
@@ -891,7 +891,7 @@ WorkerManager may emit **local** EventEmitter-style hooks (`on("job:start")`) as
 | Supply chain | Lockfile; npm provenance; no postinstall scripts |
 | Scopes | Expect `jobs:write` / `jobs:read` / `worker:claim` as enforced server-side |
 
-Auth sessions from [`JOBINN-P4-AUTH-API`](../04-backend/auth/api.md) are **out of scope** for this package.
+Auth sessions from [`JOBORC-P4-AUTH-API`](../04-backend/auth/api.md) are **out of scope** for this package.
 
 ---
 
@@ -904,7 +904,7 @@ Auth sessions from [`JOBINN-P4-AUTH-API`](../04-backend/auth/api.md) are **out o
 | Concurrency | Semaphore in WorkerManager; do not over-claim |
 | Payload size | Fail fast client-side if known limit exceeded (optional); server authoritative 413 |
 | Cold start | Keep dependency graph tiny for Lambda/containers |
-| Tree-shaking | Prefer `@jobinn/sdk` named exports; avoid side-effect imports |
+| Tree-shaking | Prefer `@joborc/sdk` named exports; avoid side-effect imports |
 
 ---
 
@@ -933,7 +933,7 @@ Do not hit production APIs in unit tests.
 | Batch enqueue | Growth — when `POST /jobs/batch` exists |
 | Binary / gRPC transport behind same facade | Later |
 | Official Deno / Bun support statement | After CI matrix proves |
-| Split `@jobinn/worker` package | Only if size metrics demand |
+| Split `@joborc/worker` package | Only if size metrics demand |
 
 ---
 
@@ -987,7 +987,7 @@ Do not hit production APIs in unit tests.
 |-----|----------|
 | ADR-N-001 | Native `fetch` / undici; injectable `fetch` |
 | ADR-N-002 | async/await only |
-| ADR-N-003 | Single `@jobinn/sdk` + subpaths; ESM-first; Node ≥20 |
+| ADR-N-003 | Single `@joborc/sdk` + subpaths; ESM-first; Node ≥20 |
 | ADR-N-004 | Auto `Idempotency-Key` by default |
 | ADR-N-005 | WorkerManager in same package; optional `./worker` entry |
 | ADR-N-006 | Wire field `jobType`; DX arg still first positional string |
@@ -1008,4 +1008,4 @@ Do not hit production APIs in unit tests.
 | P7-01…09 | Architecture, interfaces, API, errors, retry, auth, versioning, examples, tests |
 | P7-14 | Cross-language parity |
 
-**End of JOBINN-P7-10**
+**End of JOBORC-P7-10**

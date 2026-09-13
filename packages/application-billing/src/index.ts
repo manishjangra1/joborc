@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-billing — Application Layer for Billing & Entitlements
+ * @joborc/application-billing — Application Layer for Billing & Entitlements
  */
 
 export * from './ports.js';

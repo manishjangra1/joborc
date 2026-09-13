@@ -1,5 +1,5 @@
 /**
- * Playwright E2E Test Configuration — Jobinn Dashboard & Critical Journey Smoke
+ * Playwright E2E Test Configuration — JobOrc Dashboard & Critical Journey Smoke
  * Strictly per /docs/09-testing/05-e2e-testing.md
  */
 

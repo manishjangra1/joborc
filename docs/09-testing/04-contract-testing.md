@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-04` |
+| **Document ID** | `JOBORC-P10-04` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Staff Engineer / QA Architect (with API + DX CODEOWNERS) |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), [`JOBINN-P2-04`](../02-architecture/04-service-communication.md), [`JOBINN-P4-00`](../04-backend/00-index.md), [`JOBINN-P7-09`](../06-sdk/09-testing.md), [`JOBINN-P7-14`](../06-sdk/14-parity-matrix.md), [`JOBINN-P8-12`](../07-cli/12-ux-ci-testing.md), Phase 0 **PC-01** |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), [`JOBORC-P2-04`](../02-architecture/04-service-communication.md), [`JOBORC-P4-00`](../04-backend/00-index.md), [`JOBORC-P7-09`](../06-sdk/09-testing.md), [`JOBORC-P7-14`](../06-sdk/14-parity-matrix.md), [`JOBORC-P8-12`](../07-cli/12-ux-ci-testing.md), Phase 0 **PC-01** |
 | **Blocks** | Phase 12 contract pipelines; SDK/CLI CI contract jobs |
 | **Rule** | **Documentation only.** Consumer-driven matrices — no Pact/OpenAPI runner source trees. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **contract testing** for Jobinn: how OpenAPI and AsyncAPI remain honest sources of truth, how **consumer-driven** checks prevent control plane, data plane, SDK, and CLI from drifting, and how Problem+JSON / `JOBINN-*` error envelopes stay stable across languages.
+This document freezes **contract testing** for JobOrc: how OpenAPI and AsyncAPI remain honest sources of truth, how **consumer-driven** checks prevent control plane, data plane, SDK, and CLI from drifting, and how Problem+JSON / `JOBORC-*` error envelopes stay stable across languages.
 
 Contract tests are **5–10%** of the pyramid (P1-11) but punch above their weight: they protect the north-star DX `await jobs.enqueue(...)` (PC-01) from silent request-shape breakage and ensure P7 SDK / P8 CLI never invent a second API.
 
@@ -112,7 +112,7 @@ Contract tests are **5–10%** of the pyramid (P1-11) but punch above their weig
 
 ### 5.2 Decision: generated clients vs hand SDKs
 
-Jobinn SDKs are **thin hand-crafted** (P7). Contracts assert that hand-crafted request builders match OpenAPI — they do **not** replace the SDK with generated code.
+JobOrc SDKs are **thin hand-crafted** (P7). Contracts assert that hand-crafted request builders match OpenAPI — they do **not** replace the SDK with generated code.
 
 ### 5.3 Decision: breaking change policy
 
@@ -589,7 +589,7 @@ Each class needs at least one golden fixture consumed by SDK + CLI maps.
 
 ## 30. Appendix — Dashboard BFF as consumer
 
-Dashboard is not `@jobinn/sdk` in browser (P7), but BFF routes are OpenAPI consumers. Contract tests may include BFF client vectors. Playwright does not replace those contracts.
+Dashboard is not `@joborc/sdk` in browser (P7), but BFF routes are OpenAPI consumers. Contract tests may include BFF client vectors. Playwright does not replace those contracts.
 
 ---
 

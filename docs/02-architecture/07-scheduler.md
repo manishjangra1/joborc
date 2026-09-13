@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P2-07` |
+| **Document ID** | `JOBORC-P2-07` |
 | **Phase** | 2 — High-Level Architecture |
 | **Status** | Draft for Principal Architect / Staff Backend sign-off |
 | **Owner** | Principal Software Architect / Staff Backend |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document specifies Jobinn’s **scheduler**: the component that turns **time** into durable jobs via **PC-01** `await jobs.enqueue(...)` (or the equivalent application command), without embedding broker logic.
+This document specifies JobOrc’s **scheduler**: the component that turns **time** into durable jobs via **PC-01** `await jobs.enqueue(...)` (or the equivalent application command), without embedding broker logic.
 
 It covers:
 
@@ -88,7 +88,7 @@ It covers:
 | SCH-FR-07 | Concurrency policy: `forbid` \| `allow` \| `replace` | P0 |
 | SCH-FR-08 | Catch-up policy configurable per schedule | P0 |
 | SCH-FR-09 | Pause / resume schedule | P1 |
-| SCH-FR-10 | Emit `jobinn.schedules.schedule.fired.v1` | P0 |
+| SCH-FR-10 | Emit `joborc.schedules.schedule.fired.v1` | P0 |
 | SCH-FR-11 | Tenant-scoped; no cross-project fire | P0 PC-07 |
 
 ### 4.2 Non-functional
@@ -175,7 +175,7 @@ sequenceDiagram
 | **At-least-once fire + idempotent enqueue** | Honest; achievable | Handlers must be idempotent | **Select** |
 | Effectively-once with transactional outbox + idempotency key | Best practical | Still ≥1 under replay before dedupe | **Select implementation pattern** |
 
-**Binding product language:** Jobinn does **not** guarantee exactly-once schedule execution. It guarantees:
+**Binding product language:** JobOrc does **not** guarantee exactly-once schedule execution. It guarantees:
 
 1. A schedule fire attempt is recorded durably (`ScheduleRun` / fire log).  
 2. Enqueue uses idempotency key:  
@@ -471,11 +471,11 @@ SDK may later expose `jobs.schedule(...)` sugar → same API. Delayed jobs remai
 
 | Event | Producer | Consumers |
 |-------|----------|-----------|
-| `jobinn.schedules.schedule.created.v1` | Schedules | Obs |
-| `jobinn.schedules.schedule.fired.v1` | Schedules | Obs, Audits |
-| `jobinn.schedules.schedule.fire_skipped.v1` | Schedules | Obs (overlap/catch-up skip) |
-| `jobinn.schedules.schedule.paused.v1` | Schedules | Dashboard |
-| `jobinn.jobs.job.enqueued.v1` | Jobs | Queue projector (unchanged) |
+| `joborc.schedules.schedule.created.v1` | Schedules | Obs |
+| `joborc.schedules.schedule.fired.v1` | Schedules | Obs, Audits |
+| `joborc.schedules.schedule.fire_skipped.v1` | Schedules | Obs (overlap/catch-up skip) |
+| `joborc.schedules.schedule.paused.v1` | Schedules | Dashboard |
+| `joborc.jobs.job.enqueued.v1` | Jobs | Queue projector (unchanged) |
 
 ---
 

@@ -1,8 +1,8 @@
-# Problem Statement — Jobinn
+# Problem Statement — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P0-02` |
+| **Document ID** | `JOBORC-P0-02` |
 | **Phase** | 0 — Product Vision & Foundation |
 | **Status** | Draft complete |
 | **Owner** | Product + Principal Architect |
@@ -14,9 +14,9 @@
 
 ## 1. Purpose
 
-This document defines the **problem space** Jobinn exists to solve: the persistent gap between “I need to run work asynchronously” and “I have a reliable, observable, low-ops durable execution substrate.”
+This document defines the **problem space** JobOrc exists to solve: the persistent gap between “I need to run work asynchronously” and “I have a reliable, observable, low-ops durable execution substrate.”
 
-It is written for senior PMs and architects. It deliberately goes deep on DIY queue stacks (Bull / BullMQ, Sidekiq, Celery), managed cloud primitives (SQS, Cloud Tasks, Pub/Sub), and modern durable platforms (Trigger.dev, Inngest, Temporal) — not to copy them, but to show **where pain still concentrates** and how Jobinn frames a coherent solution.
+It is written for senior PMs and architects. It deliberately goes deep on DIY queue stacks (Bull / BullMQ, Sidekiq, Celery), managed cloud primitives (SQS, Cloud Tasks, Pub/Sub), and modern durable platforms (Trigger.dev, Inngest, Temporal) — not to copy them, but to show **where pain still concentrates** and how JobOrc frames a coherent solution.
 
 ---
 
@@ -27,7 +27,7 @@ It is written for senior PMs and architects. It deliberately goes deep on DIY qu
 | GP-1 | Make the status quo’s failure modes undeniable |
 | GP-2 | Separate “queue plumbing problems” from “durable process problems” |
 | GP-3 | Quantify cost with explicit assumptions (not fake precision) |
-| GP-4 | Map problem classes → Jobinn capability pillars |
+| GP-4 | Map problem classes → JobOrc capability pillars |
 | GP-5 | Provide journey-level narratives later phases can test against |
 
 ---
@@ -42,11 +42,11 @@ It is written for senior PMs and architects. It deliberately goes deep on DIY qu
 - Operational tax and organizational cost  
 - Failure modes (technical + human)  
 - Competitive problem framing (category, not feature checklist war)  
-- Problem → solution mapping for Jobinn  
+- Problem → solution mapping for JobOrc  
 
 ### 3.2 Out of scope
 
-- Jobinn API schemas  
+- JobOrc API schemas  
 - Pricing finalization  
 - Detailed competitor teardown PRDs (future expansion doc)  
 
@@ -60,7 +60,7 @@ It is written for senior PMs and architects. It deliberately goes deep on DIY qu
 | PR-02 | Include ≥3 developer pain journeys |
 | PR-03 | Provide cost model with assumptions table |
 | PR-04 | Mermaid problem→solution map |
-| PR-05 | Explicit Jobinn problem framing statement |
+| PR-05 | Explicit JobOrc problem framing statement |
 | PR-06 | Alternatives for “whose problem is this” (app vs platform vs ops) |
 
 ---
@@ -100,7 +100,7 @@ flowchart TB
   W --> O --> M
 ```
 
-**Jobinn’s thesis:** Most product teams should own **Application layer** concerns only. Today they are forced to own Mid + large parts of Infra — repeatedly, poorly, and inconsistently across services.
+**JobOrc’s thesis:** Most product teams should own **Application layer** concerns only. Today they are forced to own Mid + large parts of Infra — repeatedly, poorly, and inconsistently across services.
 
 ### 5.1 Decision: problem is “owned surface area,” not “absence of tools”
 
@@ -176,7 +176,7 @@ Cloud queues solve **broker operations** better than self-hosted Redis. They do 
 
 These prove the category: developers will pay for managed async with better abstractions.
 
-| Residual gap / opportunity | Notes for Jobinn |
+| Residual gap / opportunity | Notes for JobOrc |
 |----------------------------|------------------|
 | Category education still early | Many teams still default to Bull |
 | Positioning confusion | Jobs vs functions vs workflows vs agents |
@@ -184,7 +184,7 @@ These prove the category: developers will pay for managed async with better abst
 | DIY inertia | “We already have Redis” is powerful status quo bias |
 | DX consistency | Opportunity to make `enqueue` the sharpest possible wedge |
 
-Jobinn does **not** claim “no competitors.” It claims **the easiest path from zero to reliable jobs**, with a durable execution arc that does not abandon simplicity.
+JobOrc does **not** claim “no competitors.” It claims **the easiest path from zero to reliable jobs**, with a durable execution arc that does not abandon simplicity.
 
 ---
 
@@ -226,7 +226,7 @@ flowchart LR
 | Month 2 | Redis OOM at launch spike | Panic |
 | Month 3 | Considers rewriting; ships less product | Resignation |
 
-**Jobinn intervention:** Enqueue + automatic retry classification + dashboard replay + no Redis ownership.
+**JobOrc intervention:** Enqueue + automatic retry classification + dashboard replay + no Redis ownership.
 
 ### Journey B — Startup backend engineer owns “jobs” for three squads
 
@@ -238,7 +238,7 @@ flowchart LR
 | Quarter 2 | Asks for platform eng; told “later” | Frustration |
 | Decision | Evaluates managed job platforms | Openness |
 
-**Jobinn intervention:** Shared org, env isolation, metrics, sane defaults → reduce heroics.
+**JobOrc intervention:** Shared org, env isolation, metrics, sane defaults → reduce heroics.
 
 ### Journey C — Staff / platform engineer consolidating chaos
 
@@ -247,10 +247,10 @@ flowchart LR
 | Audit | 4 queue systems, 3 cron boxes, 0 SLOs | Alarm |
 | Proposal | Build internal job platform | Ambition |
 | Estimate | 2–3 engineers × 2 quarters | Sticker shock |
-| Buy vs build | Evaluates Temporal/Trigger/Inngest/Jobinn | Analytical |
+| Buy vs build | Evaluates Temporal/Trigger/Inngest/JobOrc | Analytical |
 | Risk | Fear of migrating existing jobs | Caution |
 
-**Jobinn intervention:** Migration story + progressive adoption (new jobs first) + enterprise path.
+**JobOrc intervention:** Migration story + progressive adoption (new jobs first) + enterprise path.
 
 ### Journey D — DevOps/SRE incident loop
 
@@ -272,13 +272,13 @@ sequenceDiagram
   Note over Oncall: No single pane for job health
 ```
 
-**Jobinn intervention:** Rate limits, concurrency caps, queue pause, correlated metrics, runbooks as product features.
+**JobOrc intervention:** Rate limits, concurrency caps, queue pause, correlated metrics, runbooks as product features.
 
 ---
 
 ## 9. Failure Mode Catalog (Expandable)
 
-| ID | Failure mode | Layer | Severity | DIY likelihood | Cloud queue likelihood | Jobinn target mitigation |
+| ID | Failure mode | Layer | Severity | DIY likelihood | Cloud queue likelihood | JobOrc target mitigation |
 |----|--------------|-------|----------|----------------|------------------------|--------------------------|
 | FM-01 | Lost jobs on process crash | Mid | High | High | Low–Med | Durable lease + recover |
 | FM-02 | Duplicate side effects | App/Mid | High | High | High | Idempotency keys + docs |
@@ -333,7 +333,7 @@ Numbers are **planning models**, not audited benchmarks. Always show assumptions
 | Ongoing ownership 0.5 FTE | ~$90k / year |
 | **2-year cost** | **~$270k+** before feature parity with vendors |
 
-**Implication:** Jobinn pricing can be economically obvious long before it is “cheaper than Redis.” The product sells **reclaimed eng weeks + incident reduction + faster features**.
+**Implication:** JobOrc pricing can be economically obvious long before it is “cheaper than Redis.” The product sells **reclaimed eng weeks + incident reduction + faster features**.
 
 ### 10.4 Cost model mermaid
 
@@ -349,18 +349,18 @@ flowchart TB
   C3 --> TCO
   C4 --> TCO
   C5 --> TCO
-  TCO --> Switch[Buy Jobinn-class platform]
+  TCO --> Switch[Buy JobOrc-class platform]
 ```
 
 ---
 
-## 11. Jobinn Problem Framing
+## 11. JobOrc Problem Framing
 
 ### 11.1 Formal problem statement
 
 > Product engineering teams need to run asynchronous and long-running work reliably, but existing options force an unacceptable tradeoff: **DIY stacks** impose continuous operational and reliability tax; **cloud queues** remove some broker ops yet leave DX, worker lifecycle, and job observability fragmented; **durable platforms** improve abstractions but the market still lacks a default-easy, enqueue-first experience that progresses to durable workflows without making simple jobs feel like distributed systems PhD work.  
 >  
-> **Jobinn exists to collapse that tradeoff:** developers express intent with `await jobs.enqueue(...)`; the platform owns durability, scheduling, retries, workers, governance, and observability — deepening into workflows and enterprise controls without abandoning the simple verb.
+> **JobOrc exists to collapse that tradeoff:** developers express intent with `await jobs.enqueue(...)`; the platform owns durability, scheduling, retries, workers, governance, and observability — deepening into workflows and enterprise controls without abandoning the simple verb.
 
 ### 11.2 Problem hypotheses (to be tested)
 
@@ -387,7 +387,7 @@ flowchart LR
     P7[Ops heroics]
   end
 
-  subgraph Jobinn
+  subgraph JobOrc
     S1[Managed execution]
     S2[Retry engine]
     S3[Metrics/logs/UI]
@@ -406,7 +406,7 @@ flowchart LR
   P7 --> S7
 ```
 
-| Problem class | Jobinn pillar | Success condition |
+| Problem class | JobOrc pillar | Success condition |
 |---------------|---------------|-------------------|
 | Broker/worker ownership | Workers + Queues | Customer does not SSH to Redis for job health |
 | Retry complexity | Retry Engine | Defaults correct for 80% cases |
@@ -426,7 +426,7 @@ sequenceDiagram
   participant Sys as DIY Jobs
   participant Cust as End Customer
   participant Lead as Eng Lead
-  participant Vendor as Jobinn
+  participant Vendor as JobOrc
 
   Eng->>Sys: Ship feature on Bull
   Sys-->>Cust: Duplicate charge / delayed email
@@ -435,7 +435,7 @@ sequenceDiagram
   Eng->>Lead: “We need real job infra”
   Lead->>Vendor: Evaluate managed platform
   Vendor-->>Lead: DX demo + ROI model
-  Lead->>Vendor: Pilot new jobs on Jobinn
+  Lead->>Vendor: Pilot new jobs on JobOrc
 ```
 
 ---
@@ -455,7 +455,7 @@ sequenceDiagram
 
 DIY and naïve cloud usage create security problems that are **product opportunities**:
 
-| Problem | Risk | Jobinn framing |
+| Problem | Risk | JobOrc framing |
 |---------|------|----------------|
 | Shared Redis without ACL | Cross-app job read/write | Tenant isolation as default |
 | Payloads with tokens | Secret sprawl | Secrets pillar + guidance |
@@ -511,11 +511,11 @@ DIY and naïve cloud usage create security problems that are **product opportuni
 
 ## 20. Alternatives: “Whose problem is this?”
 
-| Owner model | Pros | Cons | Jobinn stance |
+| Owner model | Pros | Cons | JobOrc stance |
 |-------------|------|------|---------------|
 | Every app team | Autonomy | Chaos, duplicated tax | Reject as default |
-| Internal platform team | Consistency | Expensive; slow | Viable for huge cos; Jobinn still replaces build |
-| Managed Jobinn | Speed + expertise | Vendor trust | **Selected default** |
+| Internal platform team | Consistency | Expensive; slow | Viable for huge cos; JobOrc still replaces build |
+| Managed JobOrc | Speed + expertise | Vendor trust | **Selected default** |
 | Only cloud raw queues | Cheap durability | Weak DX | Insufficient |
 
 ---

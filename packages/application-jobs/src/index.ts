@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Application Ports, Commands, and Queries for Jobs & Queues
+ * @joborc/application-jobs — Application Ports, Commands, and Queries for Jobs & Queues
  */
 
 // Ports
@@ -34,4 +34,4 @@ export * from './queries/list-dead-letters.query.js';
 export * from './fakes/in-memory-fakes.js';
 export * from './relay/jobs-outbox-relay.js';
 
-export const APPLICATION_JOBS_PACKAGE = '@jobinn/application-jobs';
+export const APPLICATION_JOBS_PACKAGE = '@joborc/application-jobs';

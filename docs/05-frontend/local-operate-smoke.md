@@ -32,11 +32,11 @@ Optional: **Scheduler → Create schedule**, then open the schedule panel and co
 Requires API listening (default `http://localhost:8080`), a project-scoped API key with job enqueue scope, and org/project IDs.
 
 ```bash
-export JOBINN_API_URL=http://localhost:8080
-export JOBINN_API_KEY=jk_...          # from Settings → API keys
-export JOBINN_ORG_ID=org_...
-export JOBINN_PROJECT_ID=proj_...
-export JOBINN_QUEUE=default           # optional
+export JOBORC_API_URL=http://localhost:8080
+export JOBORC_API_KEY=jk_...          # from Settings → API keys
+export JOBORC_ORG_ID=org_...
+export JOBORC_PROJECT_ID=proj_...
+export JOBORC_QUEUE=default           # optional
 export SEED_COUNT=5                   # optional
 
 ./infra/scripts/dev-seed-enqueue.sh
@@ -44,28 +44,28 @@ export SEED_COUNT=5                   # optional
 
 Then refresh **Jobs** (and **Queues** if the queue was created by the first enqueue or via UI).
 
-## Standalone sample Next.js (`../jobinn-sample-next`)
+## Standalone sample Next.js (`../joborc-sample-next`)
 
 Consumer app lives **outside** this monorepo for independent testing:
 
 ```bash
-cd ../jobinn-sample-next
-cp .env.example .env.local   # JOBINN_API_KEY + JOBINN_PROJECT_ID
+cd ../joborc-sample-next
+cp .env.example .env.local   # JOBORC_API_KEY + JOBORC_PROJECT_ID
 pnpm install && pnpm dev     # http://localhost:3010
 pnpm worker                  # second terminal
 ```
 
-See that repo’s `README.md`. Requires `@jobinn/sdk` built in this monorepo (`pnpm --filter @jobinn/sdk build`).
+See that repo’s `README.md`. Requires `@joborc/sdk` built in this monorepo (`pnpm --filter @joborc/sdk build`).
 
 ## Worker presence (optional)
 
 Workers do not appear until a process claims/heartbeats. From the Node SDK (see `docs/06-sdk/08-examples.md`):
 
 ```ts
-import { createJobinn } from '@jobinn/sdk';
+import { createJobOrc } from '@joborc/sdk';
 
-const jobinn = createJobinn({ apiKey: process.env.JOBINN_API_KEY! });
-const worker = jobinn.worker({
+const joborc = createJobOrc({ apiKey: process.env.JOBORC_API_KEY! });
+const worker = joborc.worker({
   handlers: {
     'demo.ping': async () => ({ ok: true }),
   },
@@ -74,7 +74,7 @@ const worker = jobinn.worker({
 await worker.start();
 ```
 
-Env: `JOBINN_API_KEY`, and project context as required by your SDK config. Refresh **Workers** after heartbeats start.
+Env: `JOBORC_API_KEY`, and project context as required by your SDK config. Refresh **Workers** after heartbeats start.
 
 ## Smoke checklist
 

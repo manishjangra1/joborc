@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md and /docs/03-database/01-data-architecture-tenancy.md
  */
 
-import { Organization, OrganizationProps } from '@jobinn/domain-identity';
+import { Organization, OrganizationProps } from '@joborc/domain-identity';
 import { DeterministicIdGenerator } from '../ids/DeterministicIdGenerator.js';
 
 export interface OrganizationBuildOverrides {

@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Application Entry Point
+ * @joborc/application-schedules — Application Entry Point
  */
 
 export * from './ports/clock.port.js';

@@ -1,8 +1,8 @@
-# JOBINN-P6-12 — Team & Organization
+# JOBORC-P6-12 — Team & Organization
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-12` |
+| **Document ID** | `JOBORC-P6-12` |
 | **Phase** | 6 — Frontend Screens |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |

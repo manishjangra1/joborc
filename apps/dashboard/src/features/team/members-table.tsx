@@ -131,7 +131,7 @@ export function MembersTable({
                 Boolean(userId && currentUserId && userId === currentUserId) ||
                 Boolean(
                   currentUserEmail &&
-                    email.toLowerCase() === currentUserEmail.toLowerCase()
+                  email.toLowerCase() === currentUserEmail.toLowerCase()
                 );
               const isMenuOpen = openMenuId === userId;
 
@@ -218,7 +218,7 @@ export function MembersTable({
 
                         {isMenuOpen && (
                           <div
-                            className="absolute right-0 z-50 mt-1 w-48 rounded-[var(--jobinn-radius-sm)] border border-border bg-surface py-1 shadow-[var(--jobinn-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
+                            className="absolute right-0 z-50 mt-1 w-48 rounded-[var(--joborc-radius-sm)] border border-border bg-surface py-1 shadow-[var(--joborc-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
                             role="menu"
                           >
                             {role !== 'owner' ? (
@@ -307,7 +307,7 @@ export function MembersTable({
             Boolean(userId && currentUserId && userId === currentUserId) ||
             Boolean(
               currentUserEmail &&
-                email.toLowerCase() === currentUserEmail.toLowerCase()
+              email.toLowerCase() === currentUserEmail.toLowerCase()
             );
 
           return (

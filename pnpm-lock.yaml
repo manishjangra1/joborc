@@ -23,109 +23,109 @@ importers:
 
   apps/api:
     dependencies:
-      '@jobinn/application-billing':
+      '@joborc/application-billing':
         specifier: workspace:*
         version: link:../../packages/application-billing
-      '@jobinn/application-identity':
+      '@joborc/application-identity':
         specifier: workspace:*
         version: link:../../packages/application-identity
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
-      '@jobinn/application-metrics':
+      '@joborc/application-metrics':
         specifier: workspace:*
         version: link:../../packages/application-metrics
-      '@jobinn/application-notifications':
+      '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../../packages/application-notifications
-      '@jobinn/application-schedules':
+      '@joborc/application-schedules':
         specifier: workspace:*
         version: link:../../packages/application-schedules
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../../packages/application-storage
-      '@jobinn/application-workers':
+      '@joborc/application-workers':
         specifier: workspace:*
         version: link:../../packages/application-workers
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@jobinn/contracts-billing':
+      '@joborc/contracts-billing':
         specifier: workspace:*
         version: link:../../packages/contracts-billing
-      '@jobinn/contracts-identity':
+      '@joborc/contracts-identity':
         specifier: workspace:*
         version: link:../../packages/contracts-identity
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
-      '@jobinn/contracts-metrics':
+      '@joborc/contracts-metrics':
         specifier: workspace:*
         version: link:../../packages/contracts-metrics
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../../packages/contracts-notifications
-      '@jobinn/contracts-storage':
+      '@joborc/contracts-storage':
         specifier: workspace:*
         version: link:../../packages/contracts-storage
-      '@jobinn/domain-billing':
+      '@joborc/domain-billing':
         specifier: workspace:*
         version: link:../../packages/domain-billing
-      '@jobinn/domain-identity':
+      '@joborc/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../../packages/domain-jobs
-      '@jobinn/domain-metrics':
+      '@joborc/domain-metrics':
         specifier: workspace:*
         version: link:../../packages/domain-metrics
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../../packages/domain-notifications
-      '@jobinn/domain-schedules':
+      '@joborc/domain-schedules':
         specifier: workspace:*
         version: link:../../packages/domain-schedules
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
-      '@jobinn/domain-workers':
+      '@joborc/domain-workers':
         specifier: workspace:*
         version: link:../../packages/domain-workers
-      '@jobinn/infra-billing-postgres':
+      '@joborc/infra-billing-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-billing-postgres
-      '@jobinn/infra-billing-stripe':
+      '@joborc/infra-billing-stripe':
         specifier: workspace:*
         version: link:../../packages/infra-billing-stripe
-      '@jobinn/infra-identity-auth':
+      '@joborc/infra-identity-auth':
         specifier: workspace:*
         version: link:../../packages/infra-identity-auth
-      '@jobinn/infra-jobs-postgres':
+      '@joborc/infra-jobs-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-postgres
-      '@jobinn/infra-jobs-redis':
+      '@joborc/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
-      '@jobinn/infra-metrics-postgres':
+      '@joborc/infra-metrics-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-metrics-postgres
-      '@jobinn/infra-notifications-email':
+      '@joborc/infra-notifications-email':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-email
-      '@jobinn/infra-notifications-http':
+      '@joborc/infra-notifications-http':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-http
-      '@jobinn/infra-notifications-postgres':
+      '@joborc/infra-notifications-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-postgres
-      '@jobinn/infra-schedules-postgres':
+      '@joborc/infra-schedules-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-schedules-postgres
-      '@jobinn/infra-storage-minio':
+      '@joborc/infra-storage-minio':
         specifier: workspace:*
         version: link:../../packages/infra-storage-minio
-      '@jobinn/infra-storage-s3':
+      '@joborc/infra-storage-s3':
         specifier: workspace:*
         version: link:../../packages/infra-storage-s3
       pg:
@@ -144,10 +144,10 @@ importers:
 
   apps/cli:
     dependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@jobinn/sdk':
+      '@joborc/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
     devDependencies:
@@ -163,13 +163,13 @@ importers:
       '@hookform/resolvers':
         specifier: ^5.9.1
         version: 5.9.1(react-hook-form@7.87.0(react@19.3.0))(zod@4.6.1)
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../../packages/contracts-notifications
-      '@jobinn/tokens':
+      '@joborc/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
-      '@jobinn/ui':
+      '@joborc/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-query':
@@ -245,10 +245,10 @@ importers:
 
   apps/dashboard-e2e:
     dependencies:
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
-      '@jobinn/sdk':
+      '@joborc/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
     devDependencies:
@@ -258,76 +258,76 @@ importers:
 
   apps/worker:
     dependencies:
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../../packages/application-jobs
-      '@jobinn/application-metrics':
+      '@joborc/application-metrics':
         specifier: workspace:*
         version: link:../../packages/application-metrics
-      '@jobinn/application-notifications':
+      '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../../packages/application-notifications
-      '@jobinn/application-schedules':
+      '@joborc/application-schedules':
         specifier: workspace:*
         version: link:../../packages/application-schedules
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../../packages/application-storage
-      '@jobinn/application-workers':
+      '@joborc/application-workers':
         specifier: workspace:*
         version: link:../../packages/application-workers
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../../packages/contracts-jobs
-      '@jobinn/contracts-metrics':
+      '@joborc/contracts-metrics':
         specifier: workspace:*
         version: link:../../packages/contracts-metrics
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../../packages/contracts-notifications
-      '@jobinn/domain-metrics':
+      '@joborc/domain-metrics':
         specifier: workspace:*
         version: link:../../packages/domain-metrics
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../../packages/domain-notifications
-      '@jobinn/domain-schedules':
+      '@joborc/domain-schedules':
         specifier: workspace:*
         version: link:../../packages/domain-schedules
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../../packages/domain-storage
-      '@jobinn/infra-identity-auth':
+      '@joborc/infra-identity-auth':
         specifier: workspace:*
         version: link:../../packages/infra-identity-auth
-      '@jobinn/infra-jobs-postgres':
+      '@joborc/infra-jobs-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-postgres
-      '@jobinn/infra-jobs-redis':
+      '@joborc/infra-jobs-redis':
         specifier: workspace:*
         version: link:../../packages/infra-jobs-redis
-      '@jobinn/infra-metrics-postgres':
+      '@joborc/infra-metrics-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-metrics-postgres
-      '@jobinn/infra-notifications-email':
+      '@joborc/infra-notifications-email':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-email
-      '@jobinn/infra-notifications-http':
+      '@joborc/infra-notifications-http':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-http
-      '@jobinn/infra-notifications-postgres':
+      '@joborc/infra-notifications-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-postgres
-      '@jobinn/infra-schedules-postgres':
+      '@joborc/infra-schedules-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-schedules-postgres
-      '@jobinn/infra-storage-minio':
+      '@joborc/infra-storage-minio':
         specifier: workspace:*
         version: link:../../packages/infra-storage-minio
-      '@jobinn/infra-storage-s3':
+      '@joborc/infra-storage-s3':
         specifier: workspace:*
         version: link:../../packages/infra-storage-s3
     devDependencies:
@@ -340,14 +340,14 @@ importers:
 
   packages/application-billing:
     dependencies:
-      '@jobinn/contracts-billing':
+      '@joborc/contracts-billing':
         specifier: workspace:*
         version: link:../contracts-billing
-      '@jobinn/domain-billing':
+      '@joborc/domain-billing':
         specifier: workspace:*
         version: link:../domain-billing
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -359,14 +359,14 @@ importers:
 
   packages/application-identity:
     dependencies:
-      '@jobinn/contracts-identity':
+      '@joborc/contracts-identity':
         specifier: workspace:*
         version: link:../contracts-identity
-      '@jobinn/domain-identity':
+      '@joborc/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -378,20 +378,20 @@ importers:
 
   packages/application-jobs:
     dependencies:
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../application-storage
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../domain-storage
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -403,14 +403,14 @@ importers:
 
   packages/application-metrics:
     dependencies:
-      '@jobinn/contracts-metrics':
+      '@joborc/contracts-metrics':
         specifier: workspace:*
         version: link:../contracts-metrics
-      '@jobinn/domain-metrics':
+      '@joborc/domain-metrics':
         specifier: workspace:*
         version: link:../domain-metrics
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -422,14 +422,14 @@ importers:
 
   packages/application-notifications:
     dependencies:
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../contracts-notifications
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../domain-notifications
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -441,14 +441,14 @@ importers:
 
   packages/application-queues:
     dependencies:
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-queues':
+      '@joborc/domain-queues':
         specifier: workspace:*
         version: link:../domain-queues
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       typescript:
@@ -457,17 +457,17 @@ importers:
 
   packages/application-schedules:
     dependencies:
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-schedules':
+      '@joborc/domain-schedules':
         specifier: workspace:*
         version: link:../domain-schedules
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -479,14 +479,14 @@ importers:
 
   packages/application-storage:
     dependencies:
-      '@jobinn/contracts-storage':
+      '@joborc/contracts-storage':
         specifier: workspace:*
         version: link:../contracts-storage
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../domain-storage
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -498,23 +498,23 @@ importers:
 
   packages/application-workers:
     dependencies:
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
-      '@jobinn/domain-workers':
+      '@joborc/domain-workers':
         specifier: workspace:*
         version: link:../domain-workers
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
-      '@jobinn/infra-jobs-redis':
+      '@joborc/infra-jobs-redis':
         specifier: workspace:*
         version: link:../infra-jobs-redis
       '@types/node':
@@ -535,7 +535,7 @@ importers:
 
   packages/contracts-billing:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -547,7 +547,7 @@ importers:
 
   packages/contracts-identity:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -559,7 +559,7 @@ importers:
 
   packages/contracts-jobs:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -571,7 +571,7 @@ importers:
 
   packages/contracts-metrics:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -583,7 +583,7 @@ importers:
 
   packages/contracts-notifications:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -595,7 +595,7 @@ importers:
 
   packages/contracts-storage:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -614,7 +614,7 @@ importers:
         specifier: ^8.13.3
         version: 8.23.0
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -629,7 +629,7 @@ importers:
 
   packages/domain-billing:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -641,7 +641,7 @@ importers:
 
   packages/domain-identity:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -653,7 +653,7 @@ importers:
 
   packages/domain-jobs:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -665,7 +665,7 @@ importers:
 
   packages/domain-metrics:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -677,7 +677,7 @@ importers:
 
   packages/domain-notifications:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -689,7 +689,7 @@ importers:
 
   packages/domain-queues:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       typescript:
@@ -698,7 +698,7 @@ importers:
 
   packages/domain-schedules:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -710,7 +710,7 @@ importers:
 
   packages/domain-storage:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -722,7 +722,7 @@ importers:
 
   packages/domain-workers:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -734,17 +734,17 @@ importers:
 
   packages/infra-billing-postgres:
     dependencies:
-      '@jobinn/application-billing':
+      '@joborc/application-billing':
         specifier: workspace:*
         version: link:../application-billing
-      '@jobinn/contracts-billing':
+      '@joborc/contracts-billing':
         specifier: workspace:*
         version: link:../contracts-billing
-      '@jobinn/domain-billing':
+      '@joborc/domain-billing':
         specifier: workspace:*
         version: link:../domain-billing
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -756,17 +756,17 @@ importers:
 
   packages/infra-billing-stripe:
     dependencies:
-      '@jobinn/application-billing':
+      '@joborc/application-billing':
         specifier: workspace:*
         version: link:../application-billing
-      '@jobinn/contracts-billing':
+      '@joborc/contracts-billing':
         specifier: workspace:*
         version: link:../contracts-billing
-      '@jobinn/domain-billing':
+      '@joborc/domain-billing':
         specifier: workspace:*
         version: link:../domain-billing
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -778,20 +778,20 @@ importers:
 
   packages/infra-identity-auth:
     dependencies:
-      '@jobinn/application-identity':
+      '@joborc/application-identity':
         specifier: workspace:*
         version: link:../application-identity
-      '@jobinn/contracts-identity':
+      '@joborc/contracts-identity':
         specifier: workspace:*
         version: link:../contracts-identity
-      '@jobinn/domain-identity':
+      '@joborc/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
       pg:
         specifier: ^8.13.3
         version: 8.23.0
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -806,20 +806,20 @@ importers:
 
   packages/infra-jobs-postgres:
     dependencies:
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
       pg:
         specifier: ^8.13.3
         version: 8.23.0
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -834,26 +834,26 @@ importers:
 
   packages/infra-jobs-redis:
     dependencies:
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
-      '@jobinn/application-queues':
+      '@joborc/application-queues':
         specifier: workspace:*
         version: link:../application-queues
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
-      '@jobinn/domain-queues':
+      '@joborc/domain-queues':
         specifier: workspace:*
         version: link:../domain-queues
-      '@jobinn/domain-workers':
+      '@joborc/domain-workers':
         specifier: workspace:*
         version: link:../domain-workers
       redis:
         specifier: ^4.7.0
         version: 4.7.1
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -865,17 +865,17 @@ importers:
 
   packages/infra-metrics-postgres:
     dependencies:
-      '@jobinn/application-metrics':
+      '@joborc/application-metrics':
         specifier: workspace:*
         version: link:../application-metrics
-      '@jobinn/contracts-metrics':
+      '@joborc/contracts-metrics':
         specifier: workspace:*
         version: link:../contracts-metrics
-      '@jobinn/domain-metrics':
+      '@joborc/domain-metrics':
         specifier: workspace:*
         version: link:../domain-metrics
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -887,17 +887,17 @@ importers:
 
   packages/infra-notifications-email:
     dependencies:
-      '@jobinn/application-notifications':
+      '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../application-notifications
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../contracts-notifications
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../domain-notifications
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -909,17 +909,17 @@ importers:
 
   packages/infra-notifications-http:
     dependencies:
-      '@jobinn/application-notifications':
+      '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../application-notifications
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../contracts-notifications
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../domain-notifications
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -931,17 +931,17 @@ importers:
 
   packages/infra-notifications-postgres:
     dependencies:
-      '@jobinn/application-notifications':
+      '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../application-notifications
-      '@jobinn/contracts-notifications':
+      '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../contracts-notifications
-      '@jobinn/domain-notifications':
+      '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../domain-notifications
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -953,17 +953,17 @@ importers:
 
   packages/infra-schedules-postgres:
     dependencies:
-      '@jobinn/application-schedules':
+      '@joborc/application-schedules':
         specifier: workspace:*
         version: link:../application-schedules
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/domain-schedules':
+      '@joborc/domain-schedules':
         specifier: workspace:*
         version: link:../domain-schedules
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -975,17 +975,17 @@ importers:
 
   packages/infra-storage-minio:
     dependencies:
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../application-storage
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../domain-storage
-      '@jobinn/infra-storage-s3':
+      '@joborc/infra-storage-s3':
         specifier: workspace:*
         version: link:../infra-storage-s3
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -997,14 +997,14 @@ importers:
 
   packages/infra-storage-s3:
     dependencies:
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../application-storage
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../domain-storage
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -1016,7 +1016,7 @@ importers:
 
   packages/sdk:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -1028,43 +1028,43 @@ importers:
 
   packages/testing:
     dependencies:
-      '@jobinn/api':
+      '@joborc/api':
         specifier: workspace:*
         version: link:../../apps/api
-      '@jobinn/application-jobs':
+      '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
-      '@jobinn/application-storage':
+      '@joborc/application-storage':
         specifier: workspace:*
         version: link:../application-storage
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
-      '@jobinn/contracts-identity':
+      '@joborc/contracts-identity':
         specifier: workspace:*
         version: link:../contracts-identity
-      '@jobinn/contracts-jobs':
+      '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
-      '@jobinn/contracts-storage':
+      '@joborc/contracts-storage':
         specifier: workspace:*
         version: link:../contracts-storage
-      '@jobinn/domain-identity':
+      '@joborc/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
-      '@jobinn/domain-jobs':
+      '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
-      '@jobinn/domain-storage':
+      '@joborc/domain-storage':
         specifier: workspace:*
         version: link:../domain-storage
-      '@jobinn/infra-jobs-postgres':
+      '@joborc/infra-jobs-postgres':
         specifier: workspace:*
         version: link:../infra-jobs-postgres
-      '@jobinn/infra-storage-s3':
+      '@joborc/infra-storage-s3':
         specifier: workspace:*
         version: link:../infra-storage-s3
-      '@jobinn/sdk':
+      '@joborc/sdk':
         specifier: workspace:*
         version: link:../sdk
     devDependencies:
@@ -1077,7 +1077,7 @@ importers:
 
   packages/tokens:
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -1089,14 +1089,14 @@ importers:
 
   packages/ui:
     dependencies:
-      '@jobinn/tokens':
+      '@joborc/tokens':
         specifier: workspace:*
         version: link:../tokens
       react:
         specifier: ^19.0.0
         version: 19.3.0
     devDependencies:
-      '@jobinn/config':
+      '@joborc/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':

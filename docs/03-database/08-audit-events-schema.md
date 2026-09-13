@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P3-08` |
+| **Document ID** | `JOBORC-P3-08` |
 | **Phase** | 3 — Database Design |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Data Architect |
@@ -34,7 +34,7 @@ Actors, actions, resources, tenants, and `request_id` are first-class. **Retenti
 |---------|------|----------------|
 | AE-G1 | Audit append is tamper-evident by design (no UPDATE of row body) | DB privileges + app invariants |
 | AE-G2 | Outbox committed in same TX as state change | No publish-before-commit |
-| AE-G3 | Event type names match Phase 1 `jobinn.<context>.…vN` | Wire compatibility |
+| AE-G3 | Event type names match Phase 1 `joborc.<context>.…vN` | Wire compatibility |
 | AE-G4 | MVP records critical actions without waiting for Enterprise UI | Manual retry, key revoke, etc. |
 | AE-G5 | Clear separation: audit ≠ job timeline ≠ raw logs | No mixed tables |
 | AE-G6 | Retention/export hooks for Enterprise | ENT-AUD-04/05 |
@@ -98,7 +98,7 @@ Actors, actions, resources, tenants, and `request_id` are first-class. **Retenti
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Event sourcing all aggregates | Replay power | Massive complexity | **Reject** for Jobinn core |
+| A. Event sourcing all aggregates | Replay power | Massive complexity | **Reject** for JobOrc core |
 | B. Outbox only (delete/archive after publish) | Simple reliable messaging | Limited historical integration log | Acceptable MVP |
 | C. Outbox + durable `integration_events` archive | Support/debug; webhook redelivery | Storage cost | **Select Growth path; MVP B with optional archive flag** |
 
@@ -114,7 +114,7 @@ Actors, actions, resources, tenants, and `request_id` are first-class. **Retenti
 | B. Separate `audit_logs` table; optionally also emit outbox for SIEM | Clear compliance SoR | Dual write | **Select** |
 | C. Only external SIEM | — | No product UI; MVP gap | Reject |
 
-**Selected:** Write `audit_logs` in TX (or immediate follow-up TX with reliable producer). Optionally insert outbox `jobinn.audit.audit_log.appended.v1` for SIEM webhook later — **do not** make SIEM the only copy.
+**Selected:** Write `audit_logs` in TX (or immediate follow-up TX with reliable producer). Optionally insert outbox `joborc.audit.audit_log.appended.v1` for SIEM webhook later — **do not** make SIEM the only copy.
 
 #### ADR-AE-003 — Immutability enforcement
 
@@ -227,7 +227,7 @@ sequenceDiagram
   API->>PG: BEGIN
   API->>PG: UPDATE api_keys SET revoked_at=now()
   API->>PG: INSERT audit_logs (action=api_key.revoked)
-  API->>PG: INSERT outbox_messages (jobinn.identity.api_key.revoked.v1)
+  API->>PG: INSERT outbox_messages (joborc.identity.api_key.revoked.v1)
   API->>PG: COMMIT
   Relay->>PG: claim outbox row
   Relay->>Bus: publish
@@ -361,7 +361,7 @@ CREATE TABLE outbox_messages (
   id                    uuid PRIMARY KEY,
   organization_id       uuid NULL,              -- null for platform-global rare events
   project_id            uuid NULL,
-  event_type            text NOT NULL,          -- jobinn.jobs.job.enqueued.v1
+  event_type            text NOT NULL,          -- joborc.jobs.job.enqueued.v1
   aggregate_type        text NULL,              -- job|schedule|api_key
   aggregate_id          text NULL,
   payload               jsonb NOT NULL,
@@ -499,7 +499,7 @@ export interface OutboxRepository {
 | `GET` | `/v1/audit/exports/{exportId}` | Status + download URL |
 | — | Internal outbox metrics | Not public |
 
-Headers: `X-Jobinn-Request-Id` echoed into audit rows when present.
+Headers: `X-JobOrc-Request-Id` echoed into audit rows when present.
 
 ---
 
@@ -507,9 +507,9 @@ Headers: `X-Jobinn-Request-Id` echoed into audit rows when present.
 
 | Purpose | Wire type |
 |---------|-----------|
-| Audit appended (optional SIEM) | `jobinn.audit.audit_log.appended.v1` |
-| Outbox carries context events | `jobinn.jobs.job.enqueued.v1`, `jobinn.schedules.schedule.fired.v1`, `jobinn.identity.api_key.revoked.v1`, … |
-| Audit export completed | `jobinn.audit.export.completed.v1` |
+| Audit appended (optional SIEM) | `joborc.audit.audit_log.appended.v1` |
+| Outbox carries context events | `joborc.jobs.job.enqueued.v1`, `joborc.schedules.schedule.fired.v1`, `joborc.identity.api_key.revoked.v1`, … |
+| Audit export completed | `joborc.audit.export.completed.v1` |
 
 Outbox `event_type` **is** the integration event name (Phase 1 NC).
 
@@ -551,7 +551,7 @@ Outbox `event_type` **is** the integration event name (Phase 1 NC).
 | Retention delete before policy | Denied for app role |
 | Cross-tenant audit GET | Empty/403 |
 | Manual job retry | `job.retried` audit row with actor |
-| Event type naming | Matches `jobinn.*.v1` lint |
+| Event type naming | Matches `joborc.*.v1` lint |
 
 ---
 
@@ -587,7 +587,7 @@ Outbox `event_type` **is** the integration event name (Phase 1 NC).
 - [x] Immutability enforced in DB (trigger/grants), not app-only
 - [x] `outbox_messages` same-TX requirement cited (P2-12 ST-R06)
 - [x] Outbox payload immutable; status updates allowed
-- [x] Phase 1 event naming `jobinn.<context>.<entity>.<event>.vN`
+- [x] Phase 1 event naming `joborc.<context>.<entity>.<event>.vN`
 - [x] ADR: no full event-sourcing; outbox-only MVP; optional archive later
 - [x] Audit ≠ job timeline ≠ raw logs separation documented
 - [x] ENT-AUD requirements mapped; payload-not-logged-by-default honored

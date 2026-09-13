@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-identity-auth — Adapters, Repositories, and Cryptographic implementations
+ * @joborc/infra-identity-auth — Adapters, Repositories, and Cryptographic implementations
  */
 export * from './crypto/argon2-password-hasher.js';
 export * from './crypto/hmac-api-key-hasher.js';
@@ -19,4 +19,4 @@ export * from './postgres/pg-pool.js';
 
 export * from './adapters/index.js';
 
-export const INFRA_IDENTITY_AUTH_PACKAGE = '@jobinn/infra-identity-auth';
+export const INFRA_IDENTITY_AUTH_PACKAGE = '@joborc/infra-identity-auth';

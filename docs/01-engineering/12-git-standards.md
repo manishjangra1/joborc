@@ -1,4 +1,4 @@
-# Jobinn Git Standards
+# JobOrc Git Standards
 
 **Document ID:** `01-engineering/12-git-standards`  
 **Phase:** 1 — Engineering Standards  
@@ -11,9 +11,9 @@
 
 ## 1. Purpose
 
-This document defines **binding Git hygiene and repository integrity standards** for Jobinn.
+This document defines **binding Git hygiene and repository integrity standards** for JobOrc.
 
-Jobinn is a multi-tenant background jobs platform. A leaked API key in git history, an unsigned commit on `main`, or a 500 MB fixture accidentally committed is not a “oops” — it is an incident precursor. These standards make the repository a **safe, reviewable, automatable** source of truth for docs (now) and code (Phase 12+).
+JobOrc is a multi-tenant background jobs platform. A leaked API key in git history, an unsigned commit on `main`, or a 500 MB fixture accidentally committed is not a “oops” — it is an incident precursor. These standards make the repository a **safe, reviewable, automatable** source of truth for docs (now) and code (Phase 12+).
 
 This standard covers:
 
@@ -52,7 +52,7 @@ This standard covers:
 
 | Area | Applies to |
 |------|------------|
-| All Jobinn repositories | Docs monorepo now; application monorepo when created |
+| All JobOrc repositories | Docs monorepo now; application monorepo when created |
 | Contributor machines | Engineers, contractors, bots with write access |
 | CI | Must re-validate hooks that can be bypassed locally |
 | Automation | Dependabot/Renovate, release bots — must use signed commits where required |
@@ -95,7 +95,7 @@ This standard covers:
 | **pre-commit (Python framework)** | Huge hook ecosystem | Python toolchain dependency for all engineers | Reject as primary |
 | **CI-only (no local hooks)** | Simple | Slow feedback; more broken PRs; secrets may push then fail | Reject |
 
-**Selected: Lefthook** as the standard hook runner for Jobinn.
+**Selected: Lefthook** as the standard hook runner for JobOrc.
 
 **Install expectation:** Documented in contributor guide (Phase 9 / root README). `lefthook install` required after clone. CI still runs the same checks.
 
@@ -144,7 +144,7 @@ Developer commit
   → merge queue
 ```
 
-gitleaks ruleset: default + Jobinn custom allowlist only via reviewed config. Never disable globally.
+gitleaks ruleset: default + JobOrc custom allowlist only via reviewed config. Never disable globally.
 
 ---
 

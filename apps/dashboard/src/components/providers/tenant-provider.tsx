@@ -91,7 +91,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const savedOrgId = typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_org') : null;
+      const savedOrgId = typeof window !== 'undefined' ? localStorage.getItem('joborc_active_org') : null;
       const targetOrg = savedOrgId ? orgs.find((o) => o.id === savedOrgId) : undefined;
 
       if (!targetOrg) {
@@ -99,8 +99,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         setProjects([]);
         setActiveProjectIdState(null);
         if (typeof window !== 'undefined') {
-          localStorage.removeItem('jobinn_active_org');
-          localStorage.removeItem('jobinn_active_project');
+          localStorage.removeItem('joborc_active_org');
+          localStorage.removeItem('joborc_active_project');
         }
         return;
       }
@@ -111,12 +111,12 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       setProjects(projs);
 
       const savedProjId =
-        typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_project') : null;
+        typeof window !== 'undefined' ? localStorage.getItem('joborc_active_project') : null;
       const nextProjectId = restoreSavedProjectId(projs, savedProjId);
       setActiveProjectIdState(nextProjectId);
       if (typeof window !== 'undefined') {
-        if (nextProjectId) localStorage.setItem('jobinn_active_project', nextProjectId);
-        else localStorage.removeItem('jobinn_active_project');
+        if (nextProjectId) localStorage.setItem('joborc_active_project', nextProjectId);
+        else localStorage.removeItem('joborc_active_project');
       }
     } catch (err) {
       const message = err instanceof ApiError ? err.userMessage : 'Failed to load workspace';
@@ -138,7 +138,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
   const setActiveOrgId = useCallback(async (orgId: string, options?: { projectId?: string | null }) => {
     setActiveOrgIdState(orgId);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('jobinn_active_org', orgId);
+      localStorage.setItem('joborc_active_org', orgId);
     }
     const projs = await orgsApi.getProjects(orgId);
     setProjects(projs);
@@ -151,14 +151,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       }
     } else {
       const savedProjId =
-        typeof window !== 'undefined' ? localStorage.getItem('jobinn_active_project') : null;
+        typeof window !== 'undefined' ? localStorage.getItem('joborc_active_project') : null;
       nextProjectId = restoreSavedProjectId(projs, savedProjId);
     }
 
     setActiveProjectIdState(nextProjectId);
     if (typeof window !== 'undefined') {
-      if (nextProjectId) localStorage.setItem('jobinn_active_project', nextProjectId);
-      else localStorage.removeItem('jobinn_active_project');
+      if (nextProjectId) localStorage.setItem('joborc_active_project', nextProjectId);
+      else localStorage.removeItem('joborc_active_project');
     }
   }, []);
 
@@ -166,8 +166,8 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     const next = !projectId || projectId === 'all' ? null : projectId;
     setActiveProjectIdState(next);
     if (typeof window !== 'undefined') {
-      if (next) localStorage.setItem('jobinn_active_project', next);
-      else localStorage.removeItem('jobinn_active_project');
+      if (next) localStorage.setItem('joborc_active_project', next);
+      else localStorage.removeItem('joborc_active_project');
     }
   }, []);
 
@@ -190,7 +190,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     if (newProj?.id) {
       setActiveProjectIdState(newProj.id);
       if (typeof window !== 'undefined') {
-        localStorage.setItem('jobinn_active_project', newProj.id);
+        localStorage.setItem('joborc_active_project', newProj.id);
       }
     }
     return newProj;
@@ -210,7 +210,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       if (activeProjectId === projectId) {
         setActiveProjectIdState(null);
         if (typeof window !== 'undefined') {
-          localStorage.removeItem('jobinn_active_project');
+          localStorage.removeItem('joborc_active_project');
         }
       }
     },

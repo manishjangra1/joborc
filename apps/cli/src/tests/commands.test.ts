@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Command Execution Unit & Integration Tests (Offline / Mock)
+ * @joborc/cli — Command Execution Unit & Integration Tests (Offline / Mock)
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

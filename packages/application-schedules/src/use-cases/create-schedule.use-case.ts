@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-schedules — Create Schedule Use Case
+ * @joborc/application-schedules — Create Schedule Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12, §20 and /docs/04-backend/scheduler/README.md §8.1
  */
 
@@ -11,7 +11,7 @@ import {
   CronExpression,
   ScheduleConflictError,
   ScheduleValidationError,
-} from '@jobinn/domain-schedules';
+} from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef, NewScheduleRecord } from '../ports/schedule-repository.port.js';
 import { IdGeneratorPort } from '../ports/id-generator.port.js';
 import { ClockPort } from '../ports/clock.port.js';
@@ -41,7 +41,7 @@ export class CreateScheduleUseCase {
     private scheduleRepo: ScheduleRepository,
     private idGenerator: IdGeneratorPort,
     private clock: ClockPort
-  ) {}
+  ) { }
 
   async execute(input: CreateScheduleInput): Promise<ScheduleDto> {
     const tenant: TenantRef = {

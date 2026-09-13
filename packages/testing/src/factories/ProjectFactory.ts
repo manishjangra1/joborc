@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md and PC-07
  */
 
-import { Project, ProjectProps } from '@jobinn/domain-identity';
+import { Project, ProjectProps } from '@joborc/domain-identity';
 import { DeterministicIdGenerator } from '../ids/DeterministicIdGenerator.js';
 
 export interface ProjectBuildOverrides {

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — HMAC-SHA256 Signer
+ * @joborc/domain-notifications — HMAC-SHA256 Signer
  * Complies with /docs/01-engineering/09-api-standards.md §12.6 and /docs/04-backend/notifications/README.md §5.2
  */
 
@@ -15,14 +15,14 @@ export class HmacSigner {
   }
 
   /**
-   * Formats the Jobinn-Signature header value, allowing multiple v1 signatures during secret rotation
+   * Formats the JobOrc-Signature header value, allowing multiple v1 signatures during secret rotation
    */
   static formatHeader(signatures: string[]): string {
     return signatures.map((sig) => `v1=${sig}`).join(',');
   }
 
   /**
-   * Verifies an incoming Jobinn-Signature header against active secret(s) and tolerance window
+   * Verifies an incoming JobOrc-Signature header against active secret(s) and tolerance window
    */
   static verify(
     secretOrSecrets: string | string[],

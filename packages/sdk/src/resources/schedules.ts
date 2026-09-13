@@ -1,8 +1,8 @@
 /**
- * @jobinn/sdk — Schedules Resource (P7-02 / P7-03)
+ * @joborc/sdk — Schedules Resource (P7-02 / P7-03)
  */
-import { ResolvedJobinnConfig } from '../config.js';
-import { JobinnValidationError } from '../errors/types.js';
+import { ResolvedJobOrcConfig } from '../config.js';
+import { JobOrcValidationError } from '../errors/types.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   CreateScheduleInput,
@@ -15,26 +15,26 @@ import {
 
 export class SchedulesResource implements SchedulesClient {
   constructor(
-    private readonly config: ResolvedJobinnConfig,
+    private readonly config: ResolvedJobOrcConfig,
     private readonly transport: HttpTransport
-  ) {}
+  ) { }
 
   async create(input: CreateScheduleInput, options?: { idempotencyKey?: string }): Promise<Schedule> {
     if (!input?.name || typeof input.name !== 'string' || input.name.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: Schedule name must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_NAME',
+      throw new JobOrcValidationError('JOBORC: Schedule name must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_NAME',
       });
     }
 
     if (!input?.cron || typeof input.cron !== 'string' || input.cron.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: Schedule cron expression must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_CRON',
+      throw new JobOrcValidationError('JOBORC: Schedule cron expression must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_CRON',
       });
     }
 
     if (!input?.jobType || typeof input.jobType !== 'string' || input.jobType.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: Schedule jobType must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_JOB_TYPE',
+      throw new JobOrcValidationError('JOBORC: Schedule jobType must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_JOB_TYPE',
       });
     }
 
@@ -51,8 +51,8 @@ export class SchedulesResource implements SchedulesClient {
 
   async get(scheduleId: string): Promise<Schedule> {
     if (!scheduleId || typeof scheduleId !== 'string' || scheduleId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: scheduleId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_ID',
+      throw new JobOrcValidationError('JOBORC: scheduleId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_ID',
       });
     }
 
@@ -73,9 +73,8 @@ export class SchedulesResource implements SchedulesClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules${
-      queryString ? `?${queryString}` : ''
-    }`;
+    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules${queryString ? `?${queryString}` : ''
+      }`;
 
     const response = await this.transport.request<CursorPage<Schedule>>({
       method: 'GET',
@@ -88,8 +87,8 @@ export class SchedulesResource implements SchedulesClient {
 
   async update(scheduleId: string, patch: UpdateScheduleInput): Promise<Schedule> {
     if (!scheduleId || typeof scheduleId !== 'string' || scheduleId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: scheduleId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_ID',
+      throw new JobOrcValidationError('JOBORC: scheduleId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_ID',
       });
     }
 
@@ -107,8 +106,8 @@ export class SchedulesResource implements SchedulesClient {
 
   async pause(scheduleId: string): Promise<Schedule> {
     if (!scheduleId || typeof scheduleId !== 'string' || scheduleId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: scheduleId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_ID',
+      throw new JobOrcValidationError('JOBORC: scheduleId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_ID',
       });
     }
 
@@ -125,8 +124,8 @@ export class SchedulesResource implements SchedulesClient {
 
   async resume(scheduleId: string): Promise<Schedule> {
     if (!scheduleId || typeof scheduleId !== 'string' || scheduleId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: scheduleId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_ID',
+      throw new JobOrcValidationError('JOBORC: scheduleId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_ID',
       });
     }
 
@@ -146,8 +145,8 @@ export class SchedulesResource implements SchedulesClient {
     params?: { cursor?: string; limit?: number }
   ): Promise<CursorPage<ScheduleRun>> {
     if (!scheduleId || typeof scheduleId !== 'string' || scheduleId.trim().length === 0) {
-      throw new JobinnValidationError('JOBINN: scheduleId must be a non-empty string.', {
-        code: 'JOBINN-VALIDATION-INVALID_SCHEDULE_ID',
+      throw new JobOrcValidationError('JOBORC: scheduleId must be a non-empty string.', {
+        code: 'JOBORC-VALIDATION-INVALID_SCHEDULE_ID',
       });
     }
 

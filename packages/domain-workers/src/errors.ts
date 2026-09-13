@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-workers — Worker Domain Errors
+ * @joborc/domain-workers — Worker Domain Errors
  * Strictly per /docs/04-backend/worker-runtime/README.md §21 and /docs/01-engineering/06-error-handling-standards.md
  */
 
@@ -14,36 +14,36 @@ export abstract class WorkerDomainError extends Error {
 }
 
 export class WorkerLeaseInvalidError extends WorkerDomainError {
-  readonly code = 'JOBINN-WORKER-LEASE_INVALID';
+  readonly code = 'JOBORC-WORKER-LEASE_INVALID';
   readonly httpStatus = 409;
 }
 
 export class WorkerLeaseFenceError extends WorkerDomainError {
-  readonly code = 'JOBINN-WORKER-LEASE_FENCE';
+  readonly code = 'JOBORC-WORKER-LEASE_FENCE';
   readonly httpStatus = 409;
 }
 
 export class WorkerInvalidRequestError extends WorkerDomainError {
-  readonly code = 'JOBINN-VALIDATION-FAILED';
+  readonly code = 'JOBORC-VALIDATION-FAILED';
   readonly httpStatus = 400;
 }
 
 export class WorkerConcurrencyExhaustedError extends WorkerDomainError {
-  readonly code = 'JOBINN-WORKER-CONCURRENCY_EXHAUSTED';
+  readonly code = 'JOBORC-WORKER-CONCURRENCY_EXHAUSTED';
   readonly httpStatus = 429;
 }
 
 export class WorkerQueuePausedError extends WorkerDomainError {
-  readonly code = 'JOBINN-QUEUE-PAUSED';
+  readonly code = 'JOBORC-QUEUE-PAUSED';
   readonly httpStatus = 409;
 }
 
 export class WorkerNotFoundError extends WorkerDomainError {
-  readonly code = 'JOBINN-WORKER-NOT_FOUND';
+  readonly code = 'JOBORC-WORKER-NOT_FOUND';
   readonly httpStatus = 404;
 }
 
 export class WorkerSsrfBlockedError extends WorkerDomainError {
-  readonly code = 'JOBINN-WORKER-SSRF_BLOCKED';
+  readonly code = 'JOBORC-WORKER-SSRF_BLOCKED';
   readonly httpStatus = 400;
 }

@@ -1,8 +1,8 @@
 /**
- * @jobinn/infra-schedules-postgres — In-Memory Schedule Run Repository
+ * @joborc/infra-schedules-postgres — In-Memory Schedule Run Repository
  */
 
-import { ScheduleRunStatus } from '@jobinn/domain-schedules';
+import { ScheduleRunStatus } from '@joborc/domain-schedules';
 import {
   ScheduleRunRepository,
   ScheduleRunRecord,
@@ -11,7 +11,7 @@ import {
   TenantRef,
   CursorPage,
   UnitOfWork,
-} from '@jobinn/application-schedules';
+} from '@joborc/application-schedules';
 import { randomUUID } from 'node:crypto';
 
 export class InMemoryScheduleRunRepository implements ScheduleRunRepository {

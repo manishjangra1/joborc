@@ -1,4 +1,4 @@
-import { IDENTITY_ERROR_CODES, IdentityErrorCode } from '@jobinn/contracts-identity';
+import { IDENTITY_ERROR_CODES, IdentityErrorCode } from '@joborc/contracts-identity';
 
 export interface ProblemDetails {
   type: string;
@@ -16,14 +16,14 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
 
   // Prefix matching for Queue Service, Worker Runtime, and domain errors
   if (
-    rawCode?.startsWith('JOBINN-VALIDATION-') ||
-    rawCode === 'JOBINN-JOB-PAYLOAD_TOO_LARGE' ||
-    rawCode === 'JOBINN-STORAGE-HASH-MISMATCH' ||
-    rawCode === 'JOBINN-WORKER-INVALID_REQUEST' ||
-    rawCode === 'JOBINN-WORKER-SSRF_BLOCKED'
+    rawCode?.startsWith('JOBORC-VALIDATION-') ||
+    rawCode === 'JOBORC-JOB-PAYLOAD_TOO_LARGE' ||
+    rawCode === 'JOBORC-STORAGE-HASH-MISMATCH' ||
+    rawCode === 'JOBORC-WORKER-INVALID_REQUEST' ||
+    rawCode === 'JOBORC-WORKER-SSRF_BLOCKED'
   ) {
     return {
-      type: 'https://jobinn.dev/errors/validation-error',
+      type: 'https://joborc.dev/errors/validation-error',
       title: 'Validation Error',
       status: 400,
       detail: message,
@@ -33,14 +33,14 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   }
 
   if (
-    rawCode === 'JOBINN-WORKER-LEASE_INVALID' ||
-    rawCode === 'JOBINN-WORKER-LEASE_FENCE' ||
-    rawCode === 'JOBINN-WORKER-LEASE_FENCE_CONFLICT' ||
-    rawCode === 'JOBINN-WORKER-CONFLICT' ||
-    rawCode?.startsWith('JOBINN-WORKER-LEASE_')
+    rawCode === 'JOBORC-WORKER-LEASE_INVALID' ||
+    rawCode === 'JOBORC-WORKER-LEASE_FENCE' ||
+    rawCode === 'JOBORC-WORKER-LEASE_FENCE_CONFLICT' ||
+    rawCode === 'JOBORC-WORKER-CONFLICT' ||
+    rawCode?.startsWith('JOBORC-WORKER-LEASE_')
   ) {
     return {
-      type: 'https://jobinn.dev/errors/conflict',
+      type: 'https://joborc.dev/errors/conflict',
       title: 'Conflict',
       status: 409,
       detail: message,
@@ -50,24 +50,24 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   }
 
   if (
-    rawCode?.startsWith('JOBINN-NOT_FOUND-') ||
-    rawCode?.startsWith('JOBINN-NOT-FOUND-') ||
-    rawCode === 'JOBINN-NOT_FOUND' ||
+    rawCode?.startsWith('JOBORC-NOT_FOUND-') ||
+    rawCode?.startsWith('JOBORC-NOT-FOUND-') ||
+    rawCode === 'JOBORC-NOT_FOUND' ||
     (err as unknown as { statusCode?: number })?.statusCode === 404
   ) {
     return {
-      type: 'https://jobinn.dev/errors/not-found',
+      type: 'https://joborc.dev/errors/not-found',
       title: 'Resource Not Found',
       status: 404,
       detail: message,
-      code: rawCode ?? 'JOBINN-NOT_FOUND',
+      code: rawCode ?? 'JOBORC-NOT_FOUND',
       instance,
     };
   }
 
-  if (rawCode?.startsWith('JOBINN-CONFLICT-')) {
+  if (rawCode?.startsWith('JOBORC-CONFLICT-')) {
     return {
-      type: 'https://jobinn.dev/errors/conflict',
+      type: 'https://joborc.dev/errors/conflict',
       title: 'Conflict',
       status: 409,
       detail: message,
@@ -77,7 +77,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
   }
 
   switch (rawCode) {
-    case 'JOBINN-AUTH-UNAUTHORIZED':
+    case 'JOBORC-AUTH-UNAUTHORIZED':
     case IDENTITY_ERROR_CODES.AUTH_UNAUTHORIZED:
     case IDENTITY_ERROR_CODES.AUTH_INVALID_CREDENTIALS:
     case IDENTITY_ERROR_CODES.AUTH_SESSION_EXPIRED:
@@ -87,7 +87,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     case IDENTITY_ERROR_CODES.KEY_REVOKED:
     case IDENTITY_ERROR_CODES.KEY_EXPIRED:
       return {
-        type: 'https://jobinn.dev/errors/unauthorized',
+        type: 'https://joborc.dev/errors/unauthorized',
         title: 'Unauthorized',
         status: 401,
         detail: message,
@@ -95,30 +95,30 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
-    case 'JOBINN-AUTH-FORBIDDEN':
-    case 'JOBINN-FORBIDDEN':
+    case 'JOBORC-AUTH-FORBIDDEN':
+    case 'JOBORC-FORBIDDEN':
     case IDENTITY_ERROR_CODES.AUTH_FORBIDDEN:
     case IDENTITY_ERROR_CODES.KEY_FORBIDDEN_SCOPE:
       return {
-        type: 'https://jobinn.dev/errors/forbidden',
+        type: 'https://joborc.dev/errors/forbidden',
         title: 'Forbidden',
         status: 403,
         detail: message,
-        code: rawCode ?? 'JOBINN-FORBIDDEN',
+        code: rawCode ?? 'JOBORC-FORBIDDEN',
         instance,
       };
 
-    case 'JOBINN-STORAGE-BLOB-MISSING':
+    case 'JOBORC-STORAGE-BLOB-MISSING':
     case IDENTITY_ERROR_CODES.ORG_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_PROJECT_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_MEMBERSHIP_NOT_FOUND:
     case IDENTITY_ERROR_CODES.KEY_NOT_FOUND:
       return {
-        type: 'https://jobinn.dev/errors/not-found',
+        type: 'https://joborc.dev/errors/not-found',
         title: 'Resource Not Found',
         status: 404,
         detail: message,
-        code: rawCode ?? 'JOBINN-STORAGE-BLOB-MISSING',
+        code: rawCode ?? 'JOBORC-STORAGE-BLOB-MISSING',
         instance,
       };
 
@@ -128,7 +128,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     case IDENTITY_ERROR_CODES.ORG_ALREADY_MEMBER:
     case IDENTITY_ERROR_CODES.ORG_LAST_OWNER:
       return {
-        type: 'https://jobinn.dev/errors/conflict',
+        type: 'https://joborc.dev/errors/conflict',
         title: 'Conflict',
         status: 409,
         detail: message,
@@ -141,7 +141,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     case IDENTITY_ERROR_CODES.ORG_INVITATION_INVALID:
     case IDENTITY_ERROR_CODES.ORG_INVITATION_EXPIRED:
       return {
-        type: 'https://jobinn.dev/errors/unprocessable-entity',
+        type: 'https://joborc.dev/errors/unprocessable-entity',
         title: 'Unprocessable Entity',
         status: 422,
         detail: message,
@@ -149,9 +149,9 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
-    case 'JOBINN-UNAVAILABLE':
+    case 'JOBORC-UNAVAILABLE':
       return {
-        type: 'https://jobinn.dev/errors/service-unavailable',
+        type: 'https://joborc.dev/errors/service-unavailable',
         title: 'Service Unavailable',
         status: 503,
         detail: message,
@@ -161,7 +161,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
 
     case IDENTITY_ERROR_CODES.AUTH_NOT_IMPLEMENTED:
       return {
-        type: 'https://jobinn.dev/errors/not-implemented',
+        type: 'https://joborc.dev/errors/not-implemented',
         title: 'Not Implemented',
         status: 501,
         detail: message,
@@ -171,11 +171,11 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
 
     default:
       return {
-        type: 'https://jobinn.dev/errors/internal-server-error',
+        type: 'https://joborc.dev/errors/internal-server-error',
         title: 'Internal Server Error',
         status: 500,
         detail: message,
-        code: 'JOBINN-INTERNAL-ERROR',
+        code: 'JOBORC-INTERNAL-ERROR',
         instance,
       };
   }

@@ -1,9 +1,9 @@
 /**
- * @jobinn/infra-jobs-postgres — Postgres Unit of Work & Outbox
+ * @joborc/infra-jobs-postgres — Postgres Unit of Work & Outbox
  */
 import type { Pool, PoolClient } from 'pg';
-import { IntegrationEventEnvelope } from '@jobinn/contracts-jobs';
-import { UnitOfWork, UnitOfWorkFactory, OutboxWriter } from '@jobinn/application-jobs';
+import { IntegrationEventEnvelope } from '@joborc/contracts-jobs';
+import { UnitOfWork, UnitOfWorkFactory, OutboxWriter } from '@joborc/application-jobs';
 import { query } from './pg-client.js';
 import type { StoredOutboxMessage } from './in-memory/in-memory-unit-of-work.js';
 
@@ -65,16 +65,16 @@ async function insertOutboxMessage(
     `,
     [
       event.id,
-      event.jobinn.organizationId,
-      event.jobinn.projectId ?? null,
+      event.joborc.organizationId,
+      event.joborc.projectId ?? null,
       event.source,
       event.subject,
       event.type,
       JSON.stringify(event.data ?? {}),
       JSON.stringify({
-        traceparent: event.jobinn.traceparent,
-        causationId: event.jobinn.causationId,
-        correlationId: event.jobinn.correlationId,
+        traceparent: event.joborc.traceparent,
+        causationId: event.joborc.causationId,
+        correlationId: event.joborc.correlationId,
       }),
       new Date(event.time),
     ],
@@ -133,7 +133,7 @@ export class PgUnitOfWork implements UnitOfWork {
 }
 
 export class PgUnitOfWorkFactory implements UnitOfWorkFactory {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async create(): Promise<UnitOfWork> {
     const client = await this.pool.connect();
@@ -142,7 +142,7 @@ export class PgUnitOfWorkFactory implements UnitOfWorkFactory {
 }
 
 export class PgJobsOutboxStore {
-  constructor(private readonly pool: Pool) {}
+  constructor(private readonly pool: Pool) { }
 
   async listUnpublished(limit: number): Promise<StoredOutboxMessage[]> {
     const result = await query<OutboxRow>(

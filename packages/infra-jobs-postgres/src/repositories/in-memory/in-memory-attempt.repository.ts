@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-jobs-postgres — Attempt Repository
+ * @joborc/infra-jobs-postgres — Attempt Repository
  * Strictly per /docs/04-backend/queue-service/repositories.md §10.4 and /docs/03-database/04-queues-jobs-attempts-schema.md §11.4
  */
 
@@ -10,7 +10,7 @@ import {
   AttemptRecord,
   FinalizeAttemptInput,
   UnitOfWork,
-} from '@jobinn/application-jobs';
+} from '@joborc/application-jobs';
 
 export class InMemoryAttemptRepository implements AttemptRepository {
   private attempts: Map<string, AttemptRecord> = new Map();
@@ -28,7 +28,7 @@ export class InMemoryAttemptRepository implements AttemptRepository {
         const err = new Error(
           `Attempt #${attempt.attemptNumber} already exists for job '${attempt.jobId}'`
         );
-        (err as unknown as { code: string }).code = 'JOBINN-CONFLICT-ATTEMPT_NUMBER';
+        (err as unknown as { code: string }).code = 'JOBORC-CONFLICT-ATTEMPT_NUMBER';
         throw err;
       }
     }
@@ -51,7 +51,7 @@ export class InMemoryAttemptRepository implements AttemptRepository {
       attempt.projectId !== tenant.projectId
     ) {
       const err = new Error(`Attempt '${attemptId}' not found`);
-      (err as unknown as { code: string }).code = 'JOBINN-NOT_FOUND-ATTEMPT';
+      (err as unknown as { code: string }).code = 'JOBORC-NOT_FOUND-ATTEMPT';
       throw err;
     }
 

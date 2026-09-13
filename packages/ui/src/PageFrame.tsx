@@ -38,12 +38,12 @@ export const PageFrame: React.FC<PageFrameProps> = ({
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: 'var(--jobinn-space-2)',
+            gap: 'var(--joborc-space-2)',
             margin: 0,
             padding: 0,
             listStyle: 'none',
             fontSize: '0.875rem',
-            color: 'var(--jobinn-color-fg-muted)',
+            color: 'var(--joborc-color-fg-muted)',
           }}
         >
           {breadcrumbs.map((item, index) => {
@@ -54,11 +54,11 @@ export const PageFrame: React.FC<PageFrameProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 'var(--jobinn-space-2)',
+                  gap: 'var(--joborc-space-2)',
                 }}
               >
                 {index > 0 ? (
-                  <span aria-hidden style={{ color: 'var(--jobinn-color-fg-subtle)' }}>
+                  <span aria-hidden style={{ color: 'var(--joborc-color-fg-subtle)' }}>
                     /
                   </span>
                 ) : null}
@@ -66,7 +66,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
                   <a
                     href={item.href}
                     style={{
-                      color: 'var(--jobinn-color-fg-secondary)',
+                      color: 'var(--joborc-color-fg-secondary)',
                       textDecoration: 'none',
                     }}
                   >
@@ -75,7 +75,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
                 ) : (
                   <span
                     style={{
-                      color: isLast ? 'var(--jobinn-color-fg)' : 'var(--jobinn-color-fg-secondary)',
+                      color: isLast ? 'var(--joborc-color-fg)' : 'var(--joborc-color-fg-secondary)',
                     }}
                   >
                     {item.label}
@@ -94,8 +94,8 @@ export const PageFrame: React.FC<PageFrameProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 'var(--jobinn-space-6)',
-        fontFamily: 'var(--jobinn-font-sans)',
+        gap: 'var(--joborc-space-6)',
+        fontFamily: 'var(--joborc-font-sans)',
         boxSizing: 'border-box',
         ...style,
       }}
@@ -104,7 +104,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 'var(--jobinn-space-3)',
+          gap: 'var(--joborc-space-3)',
         }}
       >
         {breadcrumbNode}
@@ -114,18 +114,18 @@ export const PageFrame: React.FC<PageFrameProps> = ({
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
-            gap: 'var(--jobinn-space-4)',
+            gap: 'var(--joborc-space-4)',
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--jobinn-space-1)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--joborc-space-1)' }}>
             <h1
               style={{
                 margin: 0,
                 fontSize: '1.5rem',
                 fontWeight: 600,
                 letterSpacing: '-0.02em',
-                color: 'var(--jobinn-color-fg)',
+                color: 'var(--joborc-color-fg)',
               }}
             >
               {title}
@@ -135,7 +135,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
                 style={{
                   maxWidth: '42rem',
                   fontSize: '0.875rem',
-                  color: 'var(--jobinn-color-fg-secondary)',
+                  color: 'var(--joborc-color-fg-secondary)',
                 }}
               >
                 {description}
@@ -149,7 +149,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
-                gap: 'var(--jobinn-space-2)',
+                gap: 'var(--joborc-space-2)',
               }}
             >
               {actions}
@@ -163,7 +163,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 'var(--jobinn-space-2)',
+              gap: 'var(--joborc-space-2)',
             }}
           >
             {filters}

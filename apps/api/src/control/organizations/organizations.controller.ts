@@ -5,13 +5,13 @@ import {
   GetOrganizationQuery,
   ListOrganizationsForUserQuery,
   AuthorizePort,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 import {
   CreateOrganizationDto,
   UpdateOrganizationDto,
   OrganizationDto,
   Principal,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 
 /**
  * OrganizationsController — Thin controller for organization CRUD.
@@ -26,12 +26,12 @@ export class OrganizationsController {
     private readonly getOrgQuery: GetOrganizationQuery,
     private readonly listOrgsQuery: ListOrganizationsForUserQuery,
     private readonly authz: AuthorizePort
-  ) {}
+  ) { }
 
   async create(body: CreateOrganizationDto, principal: Principal): Promise<OrganizationDto> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required for organization creation');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     return this.createOrgCmd.execute(body, principal.userId);
@@ -40,7 +40,7 @@ export class OrganizationsController {
   async list(principal: Principal): Promise<OrganizationDto[]> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required for organization list');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     return this.listOrgsQuery.execute(principal.userId);

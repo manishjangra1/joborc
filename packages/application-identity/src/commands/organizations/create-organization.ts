@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   OrganizationRepository,
   MembershipRepository,
@@ -9,7 +9,7 @@ import {
   CreateOrganizationDto,
   OrganizationDto,
   IDENTITY_EVENT_TYPES,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 
 export class CreateOrganizationCommand {
   constructor(
@@ -17,7 +17,7 @@ export class CreateOrganizationCommand {
     private readonly membershipRepo: MembershipRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(dto: CreateOrganizationDto, userId: string): Promise<OrganizationDto> {
     const orgId = generateUuidV7();
@@ -41,24 +41,24 @@ export class CreateOrganizationCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.ORGANIZATION_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: org.id,
       datacontenttype: 'application/json',
       data: { organizationId: org.id, name: org.name, slug: org.slug, createdById: userId },
-      jobinn: { organizationId: org.id },
+      joborc: { organizationId: org.id },
     });
 
     await this.outbox.append({
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.MEMBERSHIP_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: membershipId,
       datacontenttype: 'application/json',
       data: { membershipId, organizationId: org.id, userId, role: 'owner' },
-      jobinn: { organizationId: org.id },
+      joborc: { organizationId: org.id },
     });
 
     return {

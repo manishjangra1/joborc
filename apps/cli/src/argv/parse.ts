@@ -1,5 +1,5 @@
 /**
- * @jobinn/cli — Command Argv Parser & Helper Utilities
+ * @joborc/cli — Command Argv Parser & Helper Utilities
  */
 export interface ParsedCommandArgs {
   positionals: string[];

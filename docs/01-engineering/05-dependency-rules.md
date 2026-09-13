@@ -1,8 +1,8 @@
-# Dependency Rules — Jobinn
+# Dependency Rules — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-05` |
+| **Document ID** | `JOBORC-P1-05` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft complete |
 | **Owner** | Principal Software Architect / Staff Engineer |
@@ -90,9 +90,9 @@ flowchart BT
 
 **Mental model:** source code import edges may only flow **down** the diagram toward more abstract policies (domain), except infrastructure/adapters which depend on application ports to implement them (classic CA: outer depends on inner abstractions).
 
-Clarification used by Jobinn:
+Clarification used by JobOrc:
 
-- **Domain** depends on nothing Jobinn-specific outward.  
+- **Domain** depends on nothing JobOrc-specific outward.  
 - **Application** depends on domain + port interfaces (ports live in application or domain — see §8).  
 - **Infrastructure** depends on application ports + domain types.  
 - **Apps** depend on application + infrastructure to wire.  
@@ -215,7 +215,7 @@ apps/*                      # composition roots
 | Every outbound I/O capability has a port interface | Named per `02` |
 | Adapter class in `infra-*` | `implements Port` |
 | Mapping isolated | `mappers/` — never leak DB row types upward |
-| Config selects adapter | Composition root reads `JOBINN_*_PROVIDER` |
+| Config selects adapter | Composition root reads `JOBORC_*_PROVIDER` |
 | Fail closed if provider unknown | Startup error |
 | Contract tests for adapters | Against port suite |
 
@@ -321,7 +321,7 @@ sequenceDiagram
   ES-->>Dev: error local
   Dev->>CI: push anyway
   CI-->>Dev: fail forbidden edge + cycle check
-  Rev->>Rev: cite JOBINN-P1-05
+  Rev->>Rev: cite JOBORC-P1-05
 ```
 
 ---
@@ -336,7 +336,7 @@ sequenceDiagram
   participant Mem as InMemoryJobRepository
 
   App->>Port: bind interface
-  alt config JOBINN_JOBS_STORE=postgres
+  alt config JOBORC_JOBS_STORE=postgres
     App->>PG: new PostgresJobRepository(db)
   else test
     App->>Mem: new InMemoryJobRepository()
@@ -445,7 +445,7 @@ flowchart TB
 | Rule | Detail |
 |------|--------|
 | Thin SDK dependency tree | Cruise max depth / dep count budgets later |
-| Avoid mega-barrel `@jobinn/application` | Prefer per-context packages |
+| Avoid mega-barrel `@joborc/application` | Prefer per-context packages |
 | Worker apps import only needed verticals | Smaller cold start |
 
 ---
@@ -581,7 +581,7 @@ ESLint boundaries mirror the same path groups for editor feedback.
 
 | Rule | Example |
 |------|---------|
-| Prefer package imports | `import { Job } from '@jobinn/domain-jobs'` |
+| Prefer package imports | `import { Job } from '@joborc/domain-jobs'` |
 | Forbid deep infra imports from apps except composition | OK in composition-root |
 | No wildcard re-exports across tiers | Prevents accidental graphs |
 | Type-only imports where possible | `import type` |
@@ -633,7 +633,7 @@ Go/Python/Rust SDKs MUST NOT depend on TypeScript domain packages. They depend o
 |--------|--------|
 | Forbidden edge count | 0 on main |
 | Cycle count | 0 |
-| Avg deps of `@jobinn/sdk` | Track; alert on spikes |
+| Avg deps of `@joborc/sdk` | Track; alert on spikes |
 | Time-to-fix illegal import in IDE | <1s ESLint |
 
 ---
@@ -655,7 +655,7 @@ Go/Python/Rust SDKs MUST NOT depend on TypeScript domain packages. They depend o
 ```diff
 # ILLEGAL — do not merge
 + import { PrismaClient } from '@prisma/client';
-+ import { stripe } from '@jobinn/infra-billing-stripe';
++ import { stripe } from '@joborc/infra-billing-stripe';
   // inside packages/domain-jobs/src/job.ts
 ```
 

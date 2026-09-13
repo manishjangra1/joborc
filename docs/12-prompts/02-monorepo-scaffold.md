@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-02` |
+| **Document ID** | `JOBORC-P12-02` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-universal-implementation-rules.md`](./01-universal-implementation-rules.md), `/docs/01-engineering/03-folder-structures.md` (**JOBINN-P1-03**), `/docs/04-backend/00-index.md` ADR-P4-001, `/docs/02-architecture/01-system-architecture-overview.md`, `/docs/02-architecture/14-deployment-topology.md` |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-universal-implementation-rules.md`](./01-universal-implementation-rules.md), `/docs/01-engineering/03-folder-structures.md` (**JOBORC-P1-03**), `/docs/04-backend/00-index.md` ADR-P4-001, `/docs/02-architecture/01-system-architecture-overview.md`, `/docs/02-architecture/14-deployment-topology.md` |
 | **Blocks** | All subsequent application packages |
 | **Module name (auth phrase)** | `monorepo-scaffold` |
 | **Global order** | **1 — scaffold** (before migrations) |
@@ -24,11 +24,11 @@
 
 ## 1. Purpose
 
-Prompt pack to scaffold Jobinn’s **pnpm workspaces + Turborepo** monorepo: `apps/*` composition roots and `packages/*` libraries per **JOBINN-P1-03**, composed into few deployables per **ADR-P4-001** (`apps/api`, `apps/worker`, later dashboard/cli).
+Prompt pack to scaffold JobOrc’s **pnpm workspaces + Turborepo** monorepo: `apps/*` composition roots and `packages/*` libraries per **JOBORC-P1-03**, composed into few deployables per **ADR-P4-001** (`apps/api`, `apps/worker`, later dashboard/cli).
 
 This pack creates **empty/skeleton structure, tooling, and boundary lint** — not business features. No runnable migrations here (see [`03-db-migrations.md`](./03-db-migrations.md)). No enqueue implementation (see [`06-queue-service.md`](./06-queue-service.md)).
 
-Preserve **PC-01**: package layout must keep `@jobinn/sdk`, API, and worker able to change atomically.
+Preserve **PC-01**: package layout must keep `@joborc/sdk`, API, and worker able to change atomically.
 
 ---
 
@@ -48,7 +48,7 @@ Preserve **PC-01**: package layout must keep `@jobinn/sdk`, API, and worker able
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| Folder structures / tooling ADR | `/docs/01-engineering/03-folder-structures.md` | JOBINN-P1-03 |
+| Folder structures / tooling ADR | `/docs/01-engineering/03-folder-structures.md` | JOBORC-P1-03 |
 | Dependency / CA rules | `/docs/01-engineering/04-architecture-rules.md`, `05-dependency-rules.md` | P1-04/05 |
 | Naming | `/docs/01-engineering/02-naming-conventions.md` | P1-02 |
 | Coding standards / TS | `/docs/01-engineering/01-coding-standards.md` | P1-01 |
@@ -282,7 +282,7 @@ Remove accidental god-files, align package names to P1-02 naming, ensure no circ
 
 ## 7. Review Checklist
 
-- [x] Tree matches JOBINN-P1-03 (cite section)
+- [x] Tree matches JOBORC-P1-03 (cite section)
 - [x] Turborepo pipelines named as standards require
 - [x] ADR-P4-001 composition respected (not 13 microservices)
 - [x] PC-01 sdk package reserved for pack `12-node-sdk`
@@ -310,7 +310,7 @@ Remove accidental god-files, align package names to P1-02 naming, ensure no circ
 | ADR-P4-001 | Few deployables api+worker | `/docs/04-backend/00-index.md` §5.1–5.2 | Architecture |
 | P2-01 | System boxes | `/docs/02-architecture/01-system-architecture-overview.md` | Architecture |
 | P2-14 | Topology | `/docs/02-architecture/14-deployment-topology.md` | Architecture |
-| PC-01 | Reserve `@jobinn/sdk` | `/docs/00-product/01-product-vision.md` | Folder Structure |
+| PC-01 | Reserve `@joborc/sdk` | `/docs/00-product/01-product-vision.md` | Folder Structure |
 | P1-11 | Test runner choice | `/docs/01-engineering/11-testing-standards.md` | Tests |
 | P12-02 | This pack hold | `/docs/12-prompts/02-monorepo-scaffold.md` | All |
 
@@ -331,7 +331,7 @@ Remove accidental god-files, align package names to P1-02 naming, ensure no circ
 **Worked gap:** P1-03 lists `infra-queue-redis` but agent wants `infra-jobs-redis`.
 
 ```markdown
-# RFC-JOBINN-20260909-infra-redis-package-name
+# RFC-JOBORC-20260909-infra-redis-package-name
 ## Problem
 Naming mismatch risk between P1-03 tree and P4-QS Folder Structure.
 ## Docs consulted

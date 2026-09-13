@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-05` |
+| **Document ID** | `JOBORC-P12-05` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Data-plane |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | Scaffold + migrations; `/docs/04-backend/storage/**`; `/docs/02-architecture/12-storage-architecture.md` (**JOBINN-P2-12**); `/docs/03-database/04-queues-jobs-attempts-schema.md` payload columns; `/docs/03-database/10-retention-deletion-policies.md` |
+| **Depends on** | Scaffold + migrations; `/docs/04-backend/storage/**`; `/docs/02-architecture/12-storage-architecture.md` (**JOBORC-P2-12**); `/docs/03-database/04-queues-jobs-attempts-schema.md` payload columns; `/docs/03-database/10-retention-deletion-policies.md` |
 | **Blocks** | Queue enqueue payload externalization; job get hydration |
 | **Module name (auth phrase)** | `storage-blobstore` |
 | **Global order** | **4 — storage** (before queue) |
@@ -24,7 +24,7 @@
 
 ## 1. Purpose
 
-Prompt pack for Jobinn **Storage / BlobStore**: transparent payload routing so **PC-01** callers still `await jobs.enqueue(...)` with one payload — platform chooses **inline Postgres** vs **S3-compatible object** per P2-12 / P4-STORAGE.
+Prompt pack for JobOrc **Storage / BlobStore**: transparent payload routing so **PC-01** callers still `await jobs.enqueue(...)` with one payload — platform chooses **inline Postgres** vs **S3-compatible object** per P2-12 / P4-STORAGE.
 
 **Locked decisions (do not renegotiate in code):**
 
@@ -58,9 +58,9 @@ This pack implements the **port, adapters, PayloadRouter, orphan GC worker hook*
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| Storage service README | `/docs/04-backend/storage/README.md` | JOBINN-P4-STORAGE |
+| Storage service README | `/docs/04-backend/storage/README.md` | JOBORC-P4-STORAGE |
 | Storage API / events / tests | `/docs/04-backend/storage/api.md`, `events.md`, `tests.md` | P4-STORAGE-* |
-| Storage architecture | `/docs/02-architecture/12-storage-architecture.md` | JOBINN-P2-12 |
+| Storage architecture | `/docs/02-architecture/12-storage-architecture.md` | JOBORC-P2-12 |
 | Jobs payload columns | `/docs/03-database/04-queues-jobs-attempts-schema.md` | P3-04 |
 | Retention / orphan grace | `/docs/03-database/10-retention-deletion-policies.md` | P3-10 |
 | Queue consumer of BlobStore | `/docs/04-backend/queue-service/README.md` | P4-QS (cite only) |
@@ -100,7 +100,7 @@ Stage: Architecture
 Auth: Implement storage-blobstore
 
 Cite:
-- /docs/02-architecture/12-storage-architecture.md (JOBINN-P2-12)
+- /docs/02-architecture/12-storage-architecture.md (JOBORC-P2-12)
 - /docs/04-backend/storage/README.md
 - /docs/04-backend/storage/api.md, events.md, tests.md
 - /docs/03-database/04-queues-jobs-attempts-schema.md (payload columns)
@@ -133,7 +133,7 @@ Stage: Folder Structure
 
 Create packages/folders per /docs/04-backend/storage/README.md Folder Structure:
 - BlobStore port module
-- infra S3/MinIO adapter package name as cited (do not invent @jobinn/infra-s3 if docs use different name)
+- infra S3/MinIO adapter package name as cited (do not invent @joborc/infra-s3 if docs use different name)
 - PayloadRouter in application layer as cited
 - GC worker entry wired into apps/worker composition (stub loop OK until Implementation)
 
@@ -195,7 +195,7 @@ Implement:
 1. PayloadRouter.route(payload) → Inline | Externalized{blobRef} | Reject
 2. PutExternalized: BlobStore.put then return ref for PG write by caller (queue TX)
 3. HydratePayload for job get (used later by queue)
-4. OrphanGC use-case: list candidates older than grace; deleteMany; emit jobinn.storage.* events per events.md
+4. OrphanGC use-case: list candidates older than grace; deleteMany; emit joborc.storage.* events per events.md
 5. Retention delete cooperation ordering per P3-10 — do not invent TTL days
 
 Never place payload bytes on outbox/event payloads.
@@ -274,7 +274,7 @@ GATE: Implement strictly per cited /docs/... paths; if a gap exists, stop and op
 Module: storage-blobstore
 Stage: Refactor
 
-Ensure PayloadRouter is the single decision point (no duplicate threshold checks in future queue controller). Extract shared errors JOBINN-* for payload too large.
+Ensure PayloadRouter is the single decision point (no duplicate threshold checks in future queue controller). Extract shared errors JOBORC-* for payload too large.
 ```
 
 ---
@@ -340,7 +340,7 @@ Ensure PayloadRouter is the single decision point (no duplicate threshold checks
 **Worked RFC:** orphan grace not 24h in one doc.
 
 ```markdown
-# RFC-JOBINN-20260909-orphan-grace-conflict
+# RFC-JOBORC-20260909-orphan-grace-conflict
 ## Problem
 P4 STO-R11 says 24h; another doc omits grace.
 ## Docs consulted
@@ -404,7 +404,7 @@ Acceptance criteria:
 
 **Storage non-negotiables (quick reference):** PayloadRouter is the only threshold decision point; put object storage **before** Postgres commit for externalized payloads; orphan GC honors documented grace; events never carry payload bytes; Redis is never a blob SoR; PC-01 callers never learn about multipart or bucket URLs. Queue pack 06 is the sole owner of `EnqueueJob` — this pack only supplies ports and adapters.
 
-**Operator note:** local MinIO vs prod S3 must differ only by validated config (`@jobinn/config` / env schema). Credentials come from env or IRSA per `/docs/04-backend/storage/` and `/docs/01-engineering/10-security-standards.md` — never commit access keys. If admin HTTP routes appear in `api.md`, they require operator authz + audit (STO-R13); otherwise keep GC worker-only inside `apps/worker`.
+**Operator note:** local MinIO vs prod S3 must differ only by validated config (`@joborc/config` / env schema). Credentials come from env or IRSA per `/docs/04-backend/storage/` and `/docs/01-engineering/10-security-standards.md` — never commit access keys. If admin HTTP routes appear in `api.md`, they require operator authz + audit (STO-R13); otherwise keep GC worker-only inside `apps/worker`.
 
 ---
 

@@ -1,8 +1,8 @@
 /**
- * @jobinn/application-workers — In-Memory Worker Presence Repository
+ * @joborc/application-workers — In-Memory Worker Presence Repository
  */
 
-import { WorkerPresence } from '@jobinn/domain-workers';
+import { WorkerPresence } from '@joborc/domain-workers';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
 
 export class InMemoryWorkerPresenceRepository implements WorkerPresenceRepository {

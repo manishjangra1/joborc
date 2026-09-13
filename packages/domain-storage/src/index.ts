@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-storage
+ * @joborc/domain-storage
  */
 
 export * from './ports/blob-store.port.js';

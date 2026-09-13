@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   UserRepository,
   SessionRepository,
@@ -8,7 +8,7 @@ import {
 import {
   LoginResponseDto,
   IDENTITY_EVENT_TYPES,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 import { createHash, randomBytes } from 'node:crypto';
 
 export interface OAuthLoginRequestDto {
@@ -24,7 +24,7 @@ export class OAuthLoginCommand {
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
     private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
-  ) {}
+  ) { }
 
   async execute(
     dto: OAuthLoginRequestDto,
@@ -46,7 +46,7 @@ export class OAuthLoginCommand {
         id: generateUuidV7(),
         type: IDENTITY_EVENT_TYPES.USER_CREATED,
         specversion: '1.0',
-        source: 'jobinn/identity',
+        source: 'joborc/identity',
         time: this.clock.now().toISOString(),
         subject: user.id,
         datacontenttype: 'application/json',
@@ -56,7 +56,7 @@ export class OAuthLoginCommand {
           name: user.name,
           provider: dto.provider,
         },
-        jobinn: {},
+        joborc: {},
       });
     }
 
@@ -78,7 +78,7 @@ export class OAuthLoginCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: user.id,
       datacontenttype: 'application/json',
@@ -88,7 +88,7 @@ export class OAuthLoginCommand {
         email: user.email,
         method: `oauth_${dto.provider}`,
       },
-      jobinn: {},
+      joborc: {},
     });
 
     return {

@@ -2,7 +2,7 @@
  * Webhook Feature Domain Types & View Models
  */
 
-import type { WebhookEventDefinition } from '@jobinn/contracts-notifications';
+import type { WebhookEventDefinition } from '@joborc/contracts-notifications';
 
 export interface WebhookEndpoint {
   id: string;

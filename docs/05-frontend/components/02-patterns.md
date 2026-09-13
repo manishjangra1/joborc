@@ -2,14 +2,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-C02` |
+| **Document ID** | `JOBORC-P5-C02` |
 | **Phase** | 5 — Design System / Components |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
 | **Visual system** | **Ash & Lime** — monochrome + neon-lime brand via tokens |
-| **Package** | `@jobinn/ui` (+ dashboard `components/charts` wrappers) |
-| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`00-index.md`](./00-index.md), design-system 06–10, job schema, [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
+| **Package** | `@joborc/ui` (+ dashboard `components/charts` wrappers) |
+| **Depends on** | [`01-primitives.md`](./01-primitives.md), [`00-index.md`](./00-index.md), design-system 06–10, job schema, [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
 | **Stack notes** | TanStack Table · Recharts · RHF + Zod (features) · Framer Motion |
 | **Quality bar** | Dense tables · honest empty/error · constrained charts · Raycast-speed command |
 
@@ -17,9 +17,9 @@
 
 ## 1. Purpose
 
-Specify **patterns**: reusable composites built from primitives for the Jobinn dashboard under **Ash & Lime**.
+Specify **patterns**: reusable composites built from primitives for the JobOrc dashboard under **Ash & Lime**.
 
-Patterns may encode **thin domain presentation** (`StatusBadge`, `PriorityBadge`, `QueueBadge`) but **must not** fetch APIs, own SSE clients, or run TanStack Query inside `@jobinn/ui`.
+Patterns may encode **thin domain presentation** (`StatusBadge`, `PriorityBadge`, `QueueBadge`) but **must not** fetch APIs, own SSE clients, or run TanStack Query inside `@joborc/ui`.
 
 **Prefer Table for job collections.** Cards are first-class for **interaction containers** and metrics — not for infinite job card grids.
 
@@ -210,7 +210,7 @@ Defer until measured; cursor/page size keeps DOM bounded. Hook point documented 
 | Option | Verdict |
 |--------|---------|
 | Homegrown table state | Reject |
-| **TanStack Table + Jobinn chrome** | **Select** |
+| **TanStack Table + JobOrc chrome** | **Select** |
 
 ---
 
@@ -382,7 +382,7 @@ export interface TimelineItem {
   title: string;
   description?: string;
   tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
 }
 
 export interface TimelineProps {
@@ -397,7 +397,7 @@ Vertical rail with tokenized markers. Used for attempt history, audit-lite. Neve
 
 ## 16. StatusBadge
 
-Domain status chip for jobs / attempts (replaces older `JobStatusBadge` naming in catalog; alias OK in `@jobinn/ui`).
+Domain status chip for jobs / attempts (replaces older `JobStatusBadge` naming in catalog; alias OK in `@joborc/ui`).
 
 ```ts
 export type JobStatus =
@@ -527,7 +527,7 @@ List semantics. Prefer for org activity / audit teasers. Dense; not card-per-eve
 
 ## 23. Charts (Recharts)
 
-Wrappers in `@jobinn/ui` or `components/charts/` — pages pass data only.
+Wrappers in `@joborc/ui` or `components/charts/` — pages pass data only.
 
 ```ts
 export type ChartSeriesTone = 'neutral' | 'brand' | 'success' | 'danger';
@@ -568,7 +568,7 @@ export interface ChartProps {
 | Option | Verdict |
 |--------|---------|
 | Recharts default palette | **Reject** |
-| **Tokenized 4-tone Jobinn palette** | **Select** |
+| **Tokenized 4-tone JobOrc palette** | **Select** |
 
 Tooltips / legends must not rely on color alone — include labels. Reduced motion: disable decorative animation.
 
@@ -618,7 +618,7 @@ export interface SkeletonProps {
 
 ```ts
 export interface EmptyStateProps {
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -635,7 +635,7 @@ Calm copy — no emoji. Zero entities vs zero-filter matches are different copy 
 export interface ErrorStateProps {
   title: string;
   description?: string;
-  code?: string; // JOBINN-* optional
+  code?: string; // JOBORC-* optional
   action?: React.ReactNode;
   tone?: 'danger' | 'warning';
 }
@@ -669,7 +669,7 @@ export interface CommandItem {
   id: string;
   label: string;
   group?: string;
-  icon?: JobinnIconName;
+  icon?: JobOrcIconName;
   shortcut?: string;
   onSelect: () => void;
   keywords?: string[];
@@ -824,7 +824,7 @@ export { ConfirmDialog } from './confirm-dialog';
 |-----|-----------|
 | PAT-001 | Cards for containers/metrics — not job grids |
 | PAT-002 | Defer table virtualization |
-| PAT-003 | TanStack Table + Jobinn chrome |
+| PAT-003 | TanStack Table + JobOrc chrome |
 | PAT-004 | Chart palette: gray + brand + success + danger |
 | PAT-005 | Cursor prev/next pagination |
 | PAT-006 | Command palette lite |
@@ -840,7 +840,7 @@ A: No — only `ChartSeriesTone`.
 **Q: Is DataList still a thing?**  
 A: Prefer Table + responsive column hiding; stacked row layouts may live as a Table density/responsive mode. Do not revive card grids under a new name.
 
-**Q: RHF inside `@jobinn/ui`?**  
+**Q: RHF inside `@joborc/ui`?**  
 A: No — features own RHF + Zod; FormField is dumb wiring.
 
 **Q: CopyButton?**  
@@ -860,8 +860,8 @@ A: Prefer IconButton / CodeViewer `copyable` — no separate catalog primitive r
 - [ ] CommandPalette + ConfirmDialog ADRs  
 - [ ] Overlay focus / Esc cited  
 - [ ] Tokens only; Ash & Lime respected  
-- [ ] No page compositions; no fetching in `@jobinn/ui`  
-- [ ] `@jobinn/ui`, P2-09, WCAG 2.2 AA+ cited  
+- [ ] No page compositions; no fetching in `@joborc/ui`  
+- [ ] `@joborc/ui`, P2-09, WCAG 2.2 AA+ cited  
 
 ---
 

@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-08` |
+| **Document ID** | `JOBORC-P8-08` |
 | **Phase** | 8 — CLI |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Binary** | `jobs` (alias `jobinn`) |
-| **Depends on** | [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`JOBINN-P7-03`](../06-sdk/03-public-api.md) §12.6–12.7, [`02-exit-codes.md`](./02-exit-codes.md), [`01-cli-architecture.md`](./01-cli-architecture.md) |
+| **Binary** | `jobs` (alias `joborc`) |
+| **Depends on** | [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`queue-service/api.md`](../04-backend/queue-service/api.md), [`JOBORC-P7-03`](../06-sdk/03-public-api.md) §12.6–12.7, [`02-exit-codes.md`](./02-exit-codes.md), [`01-cli-architecture.md`](./01-cli-architecture.md) |
 | **Blocks** | Phase 12 CLI queue command prompts |
 | **Rule** | **Documentation only.** |
 
@@ -190,16 +190,16 @@ type QueueUpdateFlags = {
 | `--json` | — | Machine-readable stdout; no spinners |
 | `--quiet` / `-q` | — | Suppress human chrome |
 | `--yes` / `-y` | — | Skip confirmations (CI mutating cmds) |
-| `--project <id>` | `JOBINN_PROJECT_ID` | Project scope |
-| `--org <id>` | `JOBINN_ORG_ID` | Org context when needed |
-| `--profile <name>` | `JOBINN_PROFILE` | Credentials profile |
-| `--api-key <secret>` | `JOBINN_API_KEY` | Prefer env in CI; flag warns |
-| `--base-url <url>` | `JOBINN_BASE_URL` | Override API host |
-| `--no-color` | `NO_COLOR` / `JOBINN_NO_COLOR=1` | Disable ANSI |
+| `--project <id>` | `JOBORC_PROJECT_ID` | Project scope |
+| `--org <id>` | `JOBORC_ORG_ID` | Org context when needed |
+| `--profile <name>` | `JOBORC_PROFILE` | Credentials profile |
+| `--api-key <secret>` | `JOBORC_API_KEY` | Prefer env in CI; flag warns |
+| `--base-url <url>` | `JOBORC_BASE_URL` | Override API host |
+| `--no-color` | `NO_COLOR` / `JOBORC_NO_COLOR=1` | Disable ANSI |
 | `--cursor <c>` | — | Opaque list cursor |
 | `--limit <n>` | — | Page size (default 50) |
 
-Non-interactive: if stdin is not a TTY **or** `CI=true` **or** `--yes` on mutating paths, never prompt. Config precedence: flags > env > `.jobinn/config.json` > `~/.config/jobinn/config.json` > defaults ([`01-cli-architecture.md`](./01-cli-architecture.md), [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md)).
+Non-interactive: if stdin is not a TTY **or** `CI=true` **or** `--yes` on mutating paths, never prompt. Config precedence: flags > env > `.joborc/config.json` > `~/.config/joborc/config.json` > defaults ([`01-cli-architecture.md`](./01-cli-architecture.md), [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md)).
 
 ---
 
@@ -380,7 +380,7 @@ List is lightweight; create/update rare. No watch loops in MVP.
 
 - `jobs queues delete` when API exists  
 - `pause`/`resume` aliases  
-- Import from `jobinn.config` declarative topology (`jobs deploy`)  
+- Import from `joborc.config` declarative topology (`jobs deploy`)  
 
 ---
 
@@ -401,9 +401,9 @@ List is lightweight; create/update rare. No watch loops in MVP.
 | `1` | Generic failure | Unexpected; prefer specific codes |
 | `2` | Usage / validation | Bad flags, XOR conflicts, missing args |
 | `3` | Auth | Missing/invalid credentials, 401/403 |
-| `4` | Not found | 404 `JOBINN-*-NOT_FOUND` |
+| `4` | Not found | 404 `JOBORC-*-NOT_FOUND` |
 | `5` | Conflict | 409 cancel/replay/idempotency/state |
-| `6` | Rate / quota | 429 / 402 `JOBINN-RATE_*` / `JOBINN-QUOTA-*` |
+| `6` | Rate / quota | 429 / 402 `JOBORC-RATE_*` / `JOBORC-QUOTA-*` |
 | `7` | Network | DNS, TLS, timeout, connection refused |
 | `8` | Server | 5xx Problem+JSON |
 | `15` | Feature disabled / deferred | Schedule FF off → mapped 404 |
@@ -469,7 +469,7 @@ Never introduce `jobs queues push`.
 
 ## 25. Observability
 
-`X-Request-Id` on all calls; print on errors. User-Agent `jobinn-cli`.
+`X-Request-Id` on all calls; print on errors. User-Agent `joborc-cli`.
 
 ---
 
@@ -498,7 +498,7 @@ Never introduce `jobs queues push`.
 | ADR-P8-Q-002 | No delete in MVP CLI |
 | ADR-P8-Q-003 | Address queues by name |
 
-**End of JOBINN-P8-08**
+**End of JOBORC-P8-08**
 
 
 ---
@@ -513,7 +513,7 @@ Never introduce `jobs queues push`.
 | `--rate-limit` | int or `none` | 1 | high | `none` clears / null |
 | `--description` | string | 0 | 512 | null |
 
-Client should reject obviously invalid ints with exit 2 before HTTP. Plan caps return `JOBINN-QUOTA-*` / validation from server → exit 6 or 2 per Problem+JSON mapping in exit-codes doc.
+Client should reject obviously invalid ints with exit 2 before HTTP. Plan caps return `JOBORC-QUOTA-*` / validation from server → exit 6 or 2 per Problem+JSON mapping in exit-codes doc.
 
 ---
 
@@ -559,7 +559,7 @@ Invalid boolean token → exit 2.
 ### Error envelope (`--json`)
 
 ```json
-{ "error": { "code": "JOBINN-CONFLICT", "status": 409, "title": "…", "detail": "…", "requestId": "…" } }
+{ "error": { "code": "JOBORC-CONFLICT", "status": 409, "title": "…", "detail": "…", "requestId": "…" } }
 ```
 
 ---
@@ -609,7 +609,7 @@ Enqueue work with:
   jobs jobs enqueue <jobType> --queue <name>
   await jobs.enqueue(...) // SDK PC-01
 
-Docs: https://jobinn.dev/docs/cli/queues
+Docs: https://joborc.dev/docs/cli/queues
 ```
 
 ---
@@ -737,7 +737,7 @@ If implementers discover OpenAPI allows patching `defaultPriority`, enable the f
 Human stderr:
 
 ```text
-Error: queue "emails" already exists (JOBINN-CONFLICT)
+Error: queue "emails" already exists (JOBORC-CONFLICT)
 requestId=018f…
 Hint: jobs queues get emails
 ```
@@ -746,7 +746,7 @@ Exit 5. CI get-or-create should catch this explicitly.
 
 ### 400 validation from server
 
-Map to exit 2 when `code` starts with `JOBINN-VALIDATION`. Include `detail` field.
+Map to exit 2 when `code` starts with `JOBORC-VALIDATION`. Include `detail` field.
 
 ### 401/403
 
@@ -768,4 +768,4 @@ Link: [`../04-backend/worker-runtime/README.md`](../04-backend/worker-runtime/RE
 
 ## 43. Review sign-off notes
 
-Reviewers should verify kebab-case names, sparse PATCH, and that help never mentions `push`/`publish`/`produce` as Jobinn verbs.
+Reviewers should verify kebab-case names, sparse PATCH, and that help never mentions `push`/`publish`/`produce` as JobOrc verbs.

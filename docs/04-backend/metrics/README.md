@@ -1,8 +1,8 @@
-# Metrics Service — Jobinn (Product Metrics)
+# Metrics Service — JobOrc (Product Metrics)
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-METRICS` |
+| **Document ID** | `JOBORC-P4-METRICS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Staff Backend Engineer |
@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document specifies the **Jobinn Metrics service** for **product-facing metrics aggregation and export**: usage rollups for dashboard charts, job timeline reads, log object pointer resolution metadata, and optional export feeds.
+This document specifies the **JobOrc Metrics service** for **product-facing metrics aggregation and export**: usage rollups for dashboard charts, job timeline reads, log object pointer resolution metadata, and optional export feeds.
 
 It deliberately **does not duplicate** Phase 2 [`13-metrics-monitoring.md`](../../02-architecture/13-metrics-monitoring.md) (**P2-13**). P2-13 owns **ops observability**: OpenTelemetry → Collector → Prometheus + Grafana + Tempo + Loki, RED/USE, alerting philosophy, and cardinality rules for infrastructure.
 
@@ -250,7 +250,7 @@ workers/
 ### 8.4 Export
 
 1. `POST .../metrics/exports` with `Idempotency-Key`.
-2. Persist export job; worker builds file; emit `jobinn.metrics.export.completed.v1` (events.md).
+2. Persist export job; worker builds file; emit `joborc.metrics.export.completed.v1` (events.md).
 3. Notifications may email link; UI polls status.
 
 ---
@@ -391,7 +391,7 @@ Normative detail in [`api.md`](./api.md).
 | GET/POST | `/v1/organizations/{org_id}/metrics/exports` | List / start |
 | GET | `.../exports/{export_id}` | Status / link |
 
-Query params: `period_start`, `period_end`, `granularity=hour|day`, `group_by=project|queue` (bounded enums). Errors: `JOBINN-NOT-FOUND`, `JOBINN-FORBIDDEN`, `JOBINN-VALIDATION-*`, `JOBINN-RATE_LIMIT-*`.
+Query params: `period_start`, `period_end`, `granularity=hour|day`, `group_by=project|queue` (bounded enums). Errors: `JOBORC-NOT-FOUND`, `JOBORC-FORBIDDEN`, `JOBORC-VALIDATION-*`, `JOBORC-RATE_LIMIT-*`.
 
 **No** `/v1/metrics/prometheus` and **no** Grafana proxy.
 
@@ -399,7 +399,7 @@ Query params: `period_start`, `period_end`, `granularity=hour|day`, `group_by=pr
 
 ## 14. Events
 
-See [`events.md`](./events.md). Emit `jobinn.metrics.rollup.completed.v1`, `export.requested|completed|failed.v1`. Distinct from OTel metric signals. MVP timeline writes are direct DB; async projectors optional Growth.
+See [`events.md`](./events.md). Emit `joborc.metrics.rollup.completed.v1`, `export.requested|completed|failed.v1`. Distinct from OTel metric signals. MVP timeline writes are direct DB; async projectors optional Growth.
 
 ---
 
@@ -481,7 +481,7 @@ See [`tests.md`](./tests.md). Themes: tenancy isolation; timeline bound enforcem
 - [x] Idempotency-Key on export create
 - [x] group_by enums bounded
 - [x] Logs API returns pointers not bodies
-- [x] Events naming `jobinn.metrics.*`
+- [x] Events naming `joborc.metrics.*`
 - [x] OTel still required for this deployable
 - [x] Dashboard deep-link pattern documented
 - [x] Performance indexes cited
@@ -499,7 +499,7 @@ See [`tests.md`](./tests.md). Themes: tenancy isolation; timeline bound enforcem
 
 ## 21. Deep Dive — Why not “just use Prometheus”
 
-Prometheus is optimized for ops cardinality patterns, scrape intervals, and ephemeral TSDB retention — not multi-tenant product billing truth. Using Prom for Free-tier hard-caps creates dual SoR bugs (MM philosophy in P2-13). Postgres product facts give transactional clarity and tenancy predicates. Grafana remains the **operator** UI; Jobinn dashboard remains the **customer** UI.
+Prometheus is optimized for ops cardinality patterns, scrape intervals, and ephemeral TSDB retention — not multi-tenant product billing truth. Using Prom for Free-tier hard-caps creates dual SoR bugs (MM philosophy in P2-13). Postgres product facts give transactional clarity and tenancy predicates. Grafana remains the **operator** UI; JobOrc dashboard remains the **customer** UI.
 
 ---
 
@@ -531,7 +531,7 @@ Operators debugging a failed job after enqueue need a crisp timeline, not an inf
 | Failure | Behavior |
 |---------|----------|
 | Rollup lag | UI merges live counters; show “partial” if needed |
-| Overflow blob missing | Problem+JSON + `jobinn.storage.blob.missing` path / alert |
+| Overflow blob missing | Problem+JSON + `joborc.storage.blob.missing` path / alert |
 | Export worker crash | Retryable job; failed event |
 | Cross-tenant access | 404/403 — no existence leak policy per security standards |
 | Prom down | **No impact** on product metrics APIs |
@@ -687,11 +687,11 @@ P3-10 GC removes old timeline rows and usage counters per plan TTL. Metrics serv
 
 | Code | When |
 |------|------|
-| `JOBINN-NOT-FOUND` | Job/export missing in tenant |
-| `JOBINN-FORBIDDEN` | Cross-tenant or insufficient RBAC |
-| `JOBINN-VALIDATION-PERIOD` | Invalid range / granularity |
-| `JOBINN-RATE_LIMIT-EXPORT` | Too many export creates |
-| `JOBINN-UNAVAILABLE` | PG timeout retryable |
+| `JOBORC-NOT-FOUND` | Job/export missing in tenant |
+| `JOBORC-FORBIDDEN` | Cross-tenant or insufficient RBAC |
+| `JOBORC-VALIDATION-PERIOD` | Invalid range / granularity |
+| `JOBORC-RATE_LIMIT-EXPORT` | Too many export creates |
+| `JOBORC-UNAVAILABLE` | PG timeout retryable |
 
 Map to Problem+JSON per P1-06. Never return PromQL errors through this API.
 
@@ -769,4 +769,4 @@ Phase 5/7 clients should call Metrics `/v1` for dashboard widgets, not scrape in
 Metrics exists so PC-01’s durable enqueue has a trustworthy aftermath: usage honesty and bounded timelines — without stealing Billing’s ledger or SRE’s observability stack. Keep that sentence in PR templates when someone proposes “just query Prometheus.”
 
 
-**End of JOBINN-P4-METRICS README**
+**End of JOBORC-P4-METRICS README**

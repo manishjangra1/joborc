@@ -2,13 +2,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P11-01` |
+| **Document ID** | `JOBORC-P11-01` |
 | **Phase** | 11 — Enterprise |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Owner** | Principal Security / Identity Architect |
 | **Last updated** | 2026-09-09 |
 | **Product requirements** | [`../00-product/11-enterprise-scope.md`](../00-product/11-enterprise-scope.md) **ENT-ID-01…ENT-ID-08** (cite; do not redefine) |
-| **Depends on** | [`00-index.md`](./00-index.md); [`JOBINN-P1-10`](../01-engineering/10-security-standards.md); [`JOBINN-P3-03`](../03-database/03-identity-organizations-schema.md) `sso_configs` / `oauth_connections` stubs; [`JOBINN-P4-AUTH`](../04-backend/auth/README.md) sessions/Principal; [`JOBINN-P4-ORGS`](../04-backend/organizations/README.md) memberships; [`03-rbac.md`](./03-rbac.md); [`JOBINN-P10-09`](../09-testing/09-security-testing.md) |
+| **Depends on** | [`00-index.md`](./00-index.md); [`JOBORC-P1-10`](../01-engineering/10-security-standards.md); [`JOBORC-P3-03`](../03-database/03-identity-organizations-schema.md) `sso_configs` / `oauth_connections` stubs; [`JOBORC-P4-AUTH`](../04-backend/auth/README.md) sessions/Principal; [`JOBORC-P4-ORGS`](../04-backend/organizations/README.md) memberships; [`03-rbac.md`](./03-rbac.md); [`JOBORC-P10-09`](../09-testing/09-security-testing.md) |
 | **Blocks** | Enterprise pilot GA (E1); SCIM role mapping consumers; enforce-SSO UX |
 | **Invariant** | **PC-01** — SSO must not change `await jobs.enqueue(...)` or worker API-key auth |
 | **Quality bar** | WorkOS/Auth0-grade correctness · Okta/Entra/Google reference guides · Stripe session revocability |
@@ -19,7 +19,7 @@
 
 ## 1. Purpose
 
-This document engineers **Single Sign-On** for Jobinn organizations: **SAML 2.0** and **OpenID Connect (OIDC)**, **just-in-time (JIT) provisioning**, **IdP group/claim → role mapping**, **SSO enforcement** (disable password login), **session linking** to P4 Auth sessions, and **break-glass** local admin (ENT-ID-08).
+This document engineers **Single Sign-On** for JobOrc organizations: **SAML 2.0** and **OpenID Connect (OIDC)**, **just-in-time (JIT) provisioning**, **IdP group/claim → role mapping**, **SSO enforcement** (disable password login), **session linking** to P4 Auth sessions, and **break-glass** local admin (ENT-ID-08).
 
 Buyer requirements live in P0 ENT-ID-*. This doc specifies adapters, data model extensions to P3-03 stubs, Auth service integration, security controls, performance budgets (P0 §9), and test packs that extend P10-09 (SSO deep packs deferred from Phase 10 to Phase 11).
 
@@ -35,13 +35,13 @@ SSO authenticates **humans for the dashboard**. Machines continue to use **proje
 | SSO-G2 | Org admin configures OIDC (client, issuer, scopes) | ENT-ID-02 AC |
 | SSO-G3 | SP-initiated SSO is primary; IdP-initiated documented if supported | ENT-ID-03 |
 | SSO-G4 | JIT creates/links users on first successful assertion | ENT-ID-04 |
-| SSO-G5 | Configurable group/claim → Jobinn role mapping | ENT-ID-05; needs `03-rbac` |
+| SSO-G5 | Configurable group/claim → JobOrc role mapping | ENT-ID-05; needs `03-rbac` |
 | SSO-G6 | Enforce SSO disables password/magic-link for org members | ENT-ID-06 |
 | SSO-G7 | Session timeout / re-auth bounds configurable | ENT-ID-07 |
 | SSO-G8 | Break-glass local admin with strict controls + audit | ENT-ID-08 |
 | SSO-G9 | Reference IdPs: Okta, Azure AD / Entra, Google Workspace | P0 acceptance |
 | SSO-G10 | Failed SSO visible to org admin without leaking secrets | P0 acceptance |
-| SSO-G11 | ≤ 3 s Jobinn-side overhead vs IdP time | P0 §9 |
+| SSO-G11 | ≤ 3 s JobOrc-side overhead vs IdP time | P0 §9 |
 
 ### 2.1 Non-goals
 
@@ -49,7 +49,7 @@ SSO authenticates **humans for the dashboard**. Machines continue to use **proje
 - Custom protocols beyond SAML/OIDC (P0 §3.2).
 - Replacing API key auth for workers/SDK.
 - SCIM lifecycle (owned by [`02-scim.md`](./02-scim.md); JIT is sufficient for many pilots).
-- Full MFA UI inside Jobinn — MFA via IdP (P0 §3.1 session policies).
+- Full MFA UI inside JobOrc — MFA via IdP (P0 §3.1 session policies).
 
 ---
 
@@ -83,7 +83,7 @@ SSO authenticates **humans for the dashboard**. Machines continue to use **proje
 - [x] Okta, Azure AD / Entra ID, and Google Workspace documented as reference IdPs.
 - [x] Failed SSO attempts visible to org admin (no secret leakage).
 - [x] Clock skew and certificate rotation runbooks exist.
-- [x] Three customer IdPs in production 30 days with &lt; 1% Jobinn-attributable login failure (SSO GA DoD).
+- [x] Three customer IdPs in production 30 days with &lt; 1% JobOrc-attributable login failure (SSO GA DoD).
 
 ---
 
@@ -97,7 +97,7 @@ SSO authenticates **humans for the dashboard**. Machines continue to use **proje
 | SSO-R02 | Configure OIDC: client_id, client_secret (encrypted), issuer, scopes | P0 | ENT-ID-02 |
 | SSO-R03 | SP-initiated SSO flow; document IdP-initiated support decision | P0 | ENT-ID-03 |
 | SSO-R04 | JIT: on first valid login, create `identity.users` if missing; create/update membership | P0 | ENT-ID-04 |
-| SSO-R05 | Map IdP groups/claims to Jobinn roles via admin config | P0 | ENT-ID-05 |
+| SSO-R05 | Map IdP groups/claims to JobOrc roles via admin config | P0 | ENT-ID-05 |
 | SSO-R06 | `enforce_sso=true` disables password and magic-link for org (exceptions: break-glass) | P0 | ENT-ID-06 |
 | SSO-R07 | Session max age / idle timeout within platform bounds | P0 | ENT-ID-07 |
 | SSO-R08 | Break-glass local admin: time-limited, dual-control preferred, fully audited | P0 | ENT-ID-08 |
@@ -114,7 +114,7 @@ SSO authenticates **humans for the dashboard**. Machines continue to use **proje
 
 | ID | Requirement | Target |
 |----|-------------|--------|
-| SSO-NFR01 | Jobinn-side SSO overhead | ≤ 3 s vs IdP (P0 §9) |
+| SSO-NFR01 | JobOrc-side SSO overhead | ≤ 3 s vs IdP (P0 §9) |
 | SSO-NFR02 | Assertion validation | Constant-time compare where applicable; fail closed |
 | SSO-NFR03 | Clock skew tolerance | Configurable, default ±3–5 minutes; documented |
 | SSO-NFR04 | Session verify | Compatible with P4 Redis cache bust on revoke |
@@ -171,7 +171,7 @@ flowchart TB
     Browser[Admin / User browser]
   end
 
-  subgraph JobinnCP["Control plane apps/api"]
+  subgraph JobOrcCP["Control plane apps/api"]
     Edge[TLS edge]
     SSOApp[SSO application]
     Auth[P4 Auth sessions]
@@ -204,7 +204,7 @@ SsoProtocolPort
 ### 5.3 Trust boundaries
 
 - **IdP is trusted for authentication** after signature/issuer validation.
-- **Jobinn remains authority for authorization** (RBAC) and tenancy (PC-07).
+- **JobOrc remains authority for authorization** (RBAC) and tenancy (PC-07).
 - **Never trust** client-supplied `organization_id` from the assertion alone without ACS/state binding to org config.
 - **API keys** never issued automatically by SSO; humans create keys under RBAC (`keys:manage`).
 
@@ -291,11 +291,11 @@ CompleteSsoLoginUseCase
 
 ### 8.1 SP-initiated SAML
 
-1. User opens Jobinn org login → `BeginSpLogin`.
-2. Jobinn redirects to IdP with AuthnRequest.
+1. User opens JobOrc org login → `BeginSpLogin`.
+2. JobOrc redirects to IdP with AuthnRequest.
 3. User authenticates (+ MFA at IdP).
-4. IdP POSTs Response to Jobinn ACS.
-5. Jobinn validates signature, audience, recipient, InResponseTo, conditions.
+4. IdP POSTs Response to JobOrc ACS.
+5. JobOrc validates signature, audience, recipient, InResponseTo, conditions.
 6. JIT + role map + session issue.
 7. Redirect to dashboard.
 
@@ -303,7 +303,7 @@ CompleteSsoLoginUseCase
 
 1. Begin login stores `state` + `nonce` + PKCE verifier.
 2. IdP redirects with `code`.
-3. Jobinn exchanges code at token endpoint; validates ID token (`iss`, `aud`, `nonce`, signature via JWKS).
+3. JobOrc exchanges code at token endpoint; validates ID token (`iss`, `aud`, `nonce`, signature via JWKS).
 4. Same JIT/session path as SAML.
 
 ### 8.3 Enforce SSO
@@ -319,7 +319,7 @@ When `enforce_sso` enabled: password/magic-link login attempts for users who are
 ```mermaid
 sequenceDiagram
   actor U as User
-  participant J as Jobinn SSO
+  participant J as JobOrc SSO
   participant IdP as Customer IdP
   participant Auth as P4 Auth
   participant Aud as audit_logs
@@ -339,7 +339,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   participant IdP
-  participant J as Jobinn SSO
+  participant J as JobOrc SSO
   participant Aud as audit_logs
   participant Admin as Org Admin UI
 
@@ -496,7 +496,7 @@ interface RoleMappingPort {
 | GET | `/v1/auth/sso/oidc/callback` | Public | Callback |
 | POST | `/v1/organizations/{org_id}/sso/break-glass` | Dual control policy | ENT-ID-08 |
 
-Errors: `JOBINN-SSO-ENTITLEMENT`, `JOBINN-SSO-INVALID_METADATA`, `JOBINN-SSO-CERT_EXPIRED`, `JOBINN-SSO-ASSERTION_INVALID`, `JOBINN-SSO-ENFORCED`, `JOBINN-SSO-NO_ROLE_MAPPING`.
+Errors: `JOBORC-SSO-ENTITLEMENT`, `JOBORC-SSO-INVALID_METADATA`, `JOBORC-SSO-CERT_EXPIRED`, `JOBORC-SSO-ASSERTION_INVALID`, `JOBORC-SSO-ENFORCED`, `JOBORC-SSO-NO_ROLE_MAPPING`.
 
 ACS/callback must be **org-bound via state**, not via attacker-controlled body `org_id`.
 
@@ -506,11 +506,11 @@ ACS/callback must be **org-bound via state**, not via attacker-controlled body `
 
 | event_type | When | Payload (safe) |
 |------------|------|----------------|
-| `jobinn.identity.sso.config_updated.v1` | Config save | org_id, protocol, enforce flag |
-| `jobinn.identity.sso.enforce_changed.v1` | Enforce toggle | org_id, enabled |
-| `jobinn.identity.sso.login.success.v1` | Session issued | org_id, user_id, provider |
-| `jobinn.identity.sso.login.failure.v1` | Validation fail | org_id, reason_code |
-| `jobinn.identity.sso.break_glass.activated.v1` | Break-glass | org_id, actor_id, expires_at |
+| `joborc.identity.sso.config_updated.v1` | Config save | org_id, protocol, enforce flag |
+| `joborc.identity.sso.enforce_changed.v1` | Enforce toggle | org_id, enabled |
+| `joborc.identity.sso.login.success.v1` | Session issued | org_id, user_id, provider |
+| `joborc.identity.sso.login.failure.v1` | Validation fail | org_id, reason_code |
+| `joborc.identity.sso.break_glass.activated.v1` | Break-glass | org_id, actor_id, expires_at |
 
 Audit actions (P3-08 catalog): `sso.config_updated`, `auth.login.success`, `auth.login.failure`.
 
@@ -521,7 +521,7 @@ Audit actions (P3-08 catalog): `sso.config_updated`, `auth.login.success`, `auth
 | Control | Detail |
 |---------|--------|
 | Signature validation | Mandatory for SAML; JWKS for OIDC |
-| Audience / recipient | Must match Jobinn SP |
+| Audience / recipient | Must match JobOrc SP |
 | Replay | InResponseTo / jti / one-time state |
 | Secrets | Encrypted at rest; redacted APIs |
 | XSS on ACS | Strict content-type; no reflection of assertion XML to UI |
@@ -539,7 +539,7 @@ Audit actions (P3-08 catalog): `sso.config_updated`, `auth.login.success`, `auth
 | Path | Budget / design |
 |------|-----------------|
 | Begin login | State insert + redirect &lt; 100 ms server |
-| Complete login | Validate + JIT + session ≤ 3 s Jobinn-side (P0) |
+| Complete login | Validate + JIT + session ≤ 3 s JobOrc-side (P0) |
 | Metadata fetch | Cache TTL; background refresh |
 | JWKS | Cache keyed by issuer |
 | Enqueue | **Unaffected** — no SSO on API key path |
@@ -623,15 +623,15 @@ Extends P10-09 (enterprise SSO packs):
 ### 21.1 Okta
 
 - App type: SAML 2.0 or OIDC Web.
-- ACS / redirect URIs: copy immutable values from Jobinn admin.
+- ACS / redirect URIs: copy immutable values from JobOrc admin.
 - Attribute statements: email, firstName, lastName; groups via group attribute or separate claim.
-- MFA: Okta policy — Jobinn does not re-implement.
+- MFA: Okta policy — JobOrc does not re-implement.
 - SCIM: separate base URL + token from `02` (after JIT).
 
 ### 21.2 Microsoft Entra ID (Azure AD)
 
 - Enterprise application gallery or non-gallery SAML.
-- Entity ID / Identifier = Jobinn `sp_entity_id`.
+- Entity ID / Identifier = JobOrc `sp_entity_id`.
 - Claims: `email`, `preferred_username`; group overage handling documented (limit graph calls).
 - OIDC: use issuer `https://login.microsoftonline.com/{tenant}/v2.0`.
 
@@ -644,7 +644,7 @@ Extends P10-09 (enterprise SSO packs):
 
 1. Alert when IdP cert `not_after` &lt; 30 days (admin banner + email).
 2. Support dual certificate acceptance window during rotation.
-3. If skew failures spike: verify NTP on Jobinn API nodes; temporary skew widen only with Security approval and audit.
+3. If skew failures spike: verify NTP on JobOrc API nodes; temporary skew widen only with Security approval and audit.
 4. Document customer steps to upload new metadata.
 
 ---
@@ -668,17 +668,17 @@ Deep STRIDE sheets also land under `docs/10-security/` consuming this doc.
 
 | Code | HTTP | When |
 |------|------|------|
-| `JOBINN-SSO-ENTITLEMENT` | 403 | `entitlements.sso` false |
-| `JOBINN-SSO-NOT_CONFIGURED` | 400/404 | Login start without config |
-| `JOBINN-SSO-INVALID_METADATA` | 400 | Metadata parse/HTTPS fail |
-| `JOBINN-SSO-CERT_EXPIRED` | 400 | Cert expired at save |
-| `JOBINN-SSO-CERT_EXPIRING` | 200 warn | &lt;30 days (save allowed) |
-| `JOBINN-SSO-ASSERTION_INVALID` | 401 | Signature/conditions fail |
-| `JOBINN-SSO-STATE_INVALID` | 401 | Replay or unknown state |
-| `JOBINN-SSO-NO_ROLE_MAPPING` | 403 | No role; deny policy |
-| `JOBINN-SSO-ENFORCED` | 403 | Password path blocked |
-| `JOBINN-SSO-BREAK_GLASS_REQUIRED` | 403 | Needs break-glass flow |
-| `JOBINN-SSO-IDP_TIMEOUT` | 504/503 | Upstream IdP |
+| `JOBORC-SSO-ENTITLEMENT` | 403 | `entitlements.sso` false |
+| `JOBORC-SSO-NOT_CONFIGURED` | 400/404 | Login start without config |
+| `JOBORC-SSO-INVALID_METADATA` | 400 | Metadata parse/HTTPS fail |
+| `JOBORC-SSO-CERT_EXPIRED` | 400 | Cert expired at save |
+| `JOBORC-SSO-CERT_EXPIRING` | 200 warn | &lt;30 days (save allowed) |
+| `JOBORC-SSO-ASSERTION_INVALID` | 401 | Signature/conditions fail |
+| `JOBORC-SSO-STATE_INVALID` | 401 | Replay or unknown state |
+| `JOBORC-SSO-NO_ROLE_MAPPING` | 403 | No role; deny policy |
+| `JOBORC-SSO-ENFORCED` | 403 | Password path blocked |
+| `JOBORC-SSO-BREAK_GLASS_REQUIRED` | 403 | Needs break-glass flow |
+| `JOBORC-SSO-IDP_TIMEOUT` | 504/503 | Upstream IdP |
 
 Problem+JSON `detail` never includes assertions or client secrets.
 
@@ -709,7 +709,7 @@ Problem+JSON `detail` never includes assertions or client secrets.
 | Metric | Alert |
 |--------|-------|
 | `sso_login_failure_ratio` | &gt; 5% for 15m per org or global |
-| `sso_complete_latency_ms` p99 | &gt; 3s Jobinn-side |
+| `sso_complete_latency_ms` p99 | &gt; 3s JobOrc-side |
 | `sso_cert_days_remaining` | &lt; 30 |
 | `sso_enforce_password_blocked_total` | Informational |
 

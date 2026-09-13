@@ -1,5 +1,5 @@
 # Root convenience pointer for local Docker Compose
-# Canonical configuration lives in infra/compose/docker-compose.yml per JOBINN-P1-03
+# Canonical configuration lives in infra/compose/docker-compose.yml per JOBORC-P1-03
 
 include:
   - path: infra/compose/docker-compose.yml

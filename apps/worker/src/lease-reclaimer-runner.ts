@@ -1,10 +1,10 @@
 /**
- * @jobinn/worker — Lease Reclaimer Background Runner
+ * @joborc/worker — Lease Reclaimer Background Runner
  * Periodically scans for stalled running jobs exceeding visibility timeout
  * Strictly per /docs/04-backend/worker-runtime/README.md §9.2
  */
 
-import { ReclaimStalledLeasesUseCase } from '@jobinn/application-workers';
+import { ReclaimStalledLeasesUseCase } from '@joborc/application-workers';
 
 export interface LeaseReclaimerOptions {
   intervalMs?: number;
@@ -22,7 +22,7 @@ export class LeaseReclaimerRunner {
     private organizationId: string,
     private projectId: string,
     private options: LeaseReclaimerOptions = {}
-  ) {}
+  ) { }
 
   start(): void {
     if (this.isRunning) return;

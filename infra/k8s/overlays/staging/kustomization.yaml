@@ -1,27 +1,27 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: jobinn-staging
+namespace: joborc-staging
 
 resources:
   - ../../base
 
 commonLabels:
-  jobinn.io/environment: staging
+  joborc.io/environment: staging
 
 images:
-  - name: jobinn/api
-    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-api
+  - name: joborc/api
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/joborc-api
     newTag: staging
-  - name: jobinn/worker
-    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-worker
+  - name: joborc/worker
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/joborc-worker
     newTag: staging
-  - name: jobinn/scheduler
-    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-scheduler
+  - name: joborc/scheduler
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/joborc-scheduler
     newTag: staging
-  - name: jobinn/outbox-relay
-    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-outbox-relay
+  - name: joborc/outbox-relay
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/joborc-outbox-relay
     newTag: staging
-  - name: jobinn/dashboard
-    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/jobinn-dashboard
+  - name: joborc/dashboard
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/joborc-dashboard
     newTag: staging

@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — Public API for Notifications Domain
+ * @joborc/domain-notifications — Public API for Notifications Domain
  */
 
 export * from './uuid.js';

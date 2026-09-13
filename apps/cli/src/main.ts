@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @jobinn/cli — Main Binary Entrypoint (`jobs` / `jobinn` per ADR-P8-BIN)
+ * @joborc/cli — Main Binary Entrypoint (`jobs` / `joborc` per ADR-P8-BIN)
  */
 import { extractGlobalFlags } from './argv/global-flags.js';
 import { getCommand, getAllCommands } from './commands/index.js';
@@ -19,7 +19,7 @@ export async function runCli(argv: string[]): Promise<number> {
 
   // 1. Version Flag
   if (flags.version) {
-    process.stdout.write(`@jobinn/cli/${CLI_VERSION} jobs\n`);
+    process.stdout.write(`@joborc/cli/${CLI_VERSION} jobs\n`);
     return ExitCode.SUCCESS;
   }
 
@@ -68,16 +68,16 @@ export async function runCli(argv: string[]): Promise<number> {
 function printRootHelp(noColor?: boolean): void {
   const c = !noColor;
   const lines = [
-    `${colors.bold('Jobinn CLI', c)} — Developer terminal interface for background jobs & workers`,
+    `${colors.bold('JobOrc CLI', c)} — Developer terminal interface for background jobs & workers`,
     '',
     `${colors.bold('USAGE:', c)}`,
     `  ${colors.cyan('jobs', c)} [global-flags] <command> [subcommand] [flags]`,
-    `  ${colors.cyan('jobinn', c)} [global-flags] <command> [subcommand] [flags]  ${colors.dim('(alias)', c)}`,
+    `  ${colors.cyan('joborc', c)} [global-flags] <command> [subcommand] [flags]  ${colors.dim('(alias)', c)}`,
     '',
     `${colors.bold('CORE COMMANDS:', c)}`,
     `  ${colors.cyan('auth', c)}        Manage login sessions and credentials (login, logout, whoami)`,
     `  ${colors.cyan('config', c)}      Get, set, and list project and user configuration`,
-    `  ${colors.cyan('init', c)}        Initialize local Jobinn project (.jobinn/config.json)`,
+    `  ${colors.cyan('init', c)}        Initialize local JobOrc project (.joborc/config.json)`,
     `  ${colors.cyan('dev', c)}         Run local worker loop against Cloud or in-process Mock`,
     `  ${colors.cyan('jobs', c)}        Enqueue, list, get, cancel, and replay jobs`,
     `  ${colors.cyan('queues', c)}      Create, list, inspect, and configure queues`,

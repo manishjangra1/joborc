@@ -1,6 +1,6 @@
 import { scrypt, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { PasswordHasher } from '@jobinn/application-identity';
+import { PasswordHasher } from '@joborc/application-identity';
 
 const scryptAsync = promisify(scrypt);
 

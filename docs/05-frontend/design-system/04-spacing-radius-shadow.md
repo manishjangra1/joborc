@@ -1,28 +1,28 @@
-# Spacing, Radius & Shadow — Jobinn
+# Spacing, Radius & Shadow — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P5-04` |
+| **Document ID** | `JOBORC-P5-04` |
 | **Phase** | 5 — Frontend Design System |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002**; [`01-design-tokens.md`](./01-design-tokens.md); [`03-colors.md`](./03-colors.md); Phase 1 naming; Phase 2 dashboard shell |
 | **Blocks** | Layout primitives; Phase 6 page grids |
-| **Package** | `@jobinn/tokens` → Tailwind / shadcn / `@jobinn/ui` |
+| **Package** | `@joborc/tokens` → Tailwind / shadcn / `@joborc/ui` |
 | **Supersedes** | Ink & Signal spacing/radius/shadow recipes (prior 4px index names, dual soft ink shadows, 240px nav defaults) |
 
 ---
 
 ## 1. Purpose
 
-This document freezes Jobinn’s **spatial rhythm**, **corner radius**, **elevation**, and **layout tokens** for **Ash & Lime** dashboards.
+This document freezes JobOrc’s **spatial rhythm**, **corner radius**, **elevation**, and **layout tokens** for **Ash & Lime** dashboards.
 
 Goals: Stripe / Vercel / Linear / GitHub / Notion / Supabase-like density and calm structure — **not** pill-everything controls, **not** multi-layer shadow stacks, **not** broadsheet hairline-column chrome, **not** consumer-style chrome.
 
 **MOST IMPORTANT RULE:** Never hardcode spacing, colors, icons, labels, sizes, routes, typography, or API URLs in components. Spacing, radius, shadow, and layout geometry come **only** from tokens (and Tailwind theme mapped to those tokens).
 
-**Documentation only.** Token names and scales are normative for `@jobinn/tokens` / `@jobinn/ui`.
+**Documentation only.** Token names and scales are normative for `@joborc/tokens` / `@joborc/ui`.
 
 ---
 
@@ -80,7 +80,7 @@ Spacing allowlist, semantic space roles, radius scale, shadow recipes, border wi
 | **Closed allowlist (13 values)** | Lintable; enterprise consistency | Less micro-flexibility | **Select** |
 | 8px-only scale | Simple | Too coarse | Incomplete |
 
-**Selected:** Only the values listed in SP-R01. Token names use the pixel value: `--jobinn-space-16` = `16px`.
+**Selected:** Only the values listed in SP-R01. Token names use the pixel value: `--joborc-space-16` = `16px`.
 
 ### 5.2 Decision: soft-rect radius, anti-pill-default (ADR-SP-002)
 
@@ -139,7 +139,7 @@ flowchart TB
   Box --> Shell
 ```
 
-**Cards:** Default **no cards** for content grouping in product UI unless the container is interactive or structurally required. Prefer section headings + spacing + borders. When a card surface is required, use `--jobinn-shadow-card` at most.
+**Cards:** Default **no cards** for content grouping in product UI unless the container is interactive or structurally required. Prefer section headings + spacing + borders. When a card surface is required, use `--joborc-shadow-card` at most.
 
 ---
 
@@ -195,7 +195,7 @@ export interface LayoutTokens {
 }
 
 export interface StackProps {
-  gap: SpaceToken; // maps to --jobinn-space-*
+  gap: SpaceToken; // maps to --joborc-space-*
   direction?: "row" | "column";
 }
 
@@ -216,19 +216,19 @@ export interface SurfaceProps {
 
 | Token | Px | Usage examples |
 |-------|-----|----------------|
-| `--jobinn-space-4` | 4 | Icon gaps, tight |
-| `--jobinn-space-8` | 8 | Chip padding-y, inline gaps |
-| `--jobinn-space-12` | 12 | Compact control pad |
-| `--jobinn-space-16` | 16 | Default control pad / mobile container pad / form gaps |
-| `--jobinn-space-20` | 20 | Comfortable control |
-| `--jobinn-space-24` | 24 | Card/section inner |
-| `--jobinn-space-32` | 32 | Section stack / desktop container pad |
-| `--jobinn-space-40` | 40 | Large section |
-| `--jobinn-space-48` | 48 | Pane padding |
-| `--jobinn-space-64` | 64 | Page section breaks |
-| `--jobinn-space-80` | 80 | Rare large marketing/dashboard hero spacing |
-| `--jobinn-space-96` | 96 | Rare |
-| `--jobinn-space-128` | 128 | Rare |
+| `--joborc-space-4` | 4 | Icon gaps, tight |
+| `--joborc-space-8` | 8 | Chip padding-y, inline gaps |
+| `--joborc-space-12` | 12 | Compact control pad |
+| `--joborc-space-16` | 16 | Default control pad / mobile container pad / form gaps |
+| `--joborc-space-20` | 20 | Comfortable control |
+| `--joborc-space-24` | 24 | Card/section inner |
+| `--joborc-space-32` | 32 | Section stack / desktop container pad |
+| `--joborc-space-40` | 40 | Large section |
+| `--joborc-space-48` | 48 | Pane padding |
+| `--joborc-space-64` | 64 | Page section breaks |
+| `--joborc-space-80` | 80 | Rare large marketing/dashboard hero spacing |
+| `--joborc-space-96` | 96 | Rare |
+| `--joborc-space-128` | 128 | Rare |
 
 **Forbidden:** any other px (e.g. 6, 10, 14, 18, 28, 36).
 
@@ -236,27 +236,27 @@ export interface SurfaceProps {
 
 | Alias | Maps | Purpose |
 |-------|------|---------|
-| `--jobinn-space-page-x` | container padding (32 desktop / 16 mobile) | Page horizontal pad |
-| `--jobinn-space-page-y` | 24 or 32 | Page top/bottom |
-| `--jobinn-space-section` | 32 | Between sections |
-| `--jobinn-space-stack` | 16 | Default vertical stack |
-| `--jobinn-space-inline` | 8 | Default inline gap |
-| `--jobinn-space-toolbar` | 8 | Toolbar control gaps |
-| `--jobinn-size-control-h` | 40px preferred | Control height |
-| `--jobinn-size-control-h-lg` | 44px | Primary CTA |
-| `--jobinn-size-row-h` | 48px | Table row default |
-| `--jobinn-size-row-h-compact` | 40px | Future density |
+| `--joborc-space-page-x` | container padding (32 desktop / 16 mobile) | Page horizontal pad |
+| `--joborc-space-page-y` | 24 or 32 | Page top/bottom |
+| `--joborc-space-section` | 32 | Between sections |
+| `--joborc-space-stack` | 16 | Default vertical stack |
+| `--joborc-space-inline` | 8 | Default inline gap |
+| `--joborc-space-toolbar` | 8 | Toolbar control gaps |
+| `--joborc-size-control-h` | 40px preferred | Control height |
+| `--joborc-size-control-h-lg` | 44px | Primary CTA |
+| `--joborc-size-row-h` | 48px | Table row default |
+| `--joborc-size-row-h-compact` | 40px | Future density |
 
 ### 12.2 Radius scale
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--jobinn-radius-none` | **0** | Default cards / bordered surfaces (border-first) |
-| `--jobinn-radius-sm` | **4px** | Cards (optional), badges, dense chips |
-| `--jobinn-radius-md` | **8px** | **Default buttons, inputs, menus** (with `sm`) |
-| `--jobinn-radius-lg` | **8px** | Panels aligned to control softness (no 16px shells) |
-| `--jobinn-radius-xl` | **12px** | Rare large dialogs only |
-| `--jobinn-radius-pill` | **999** | **Only** true circular/pill badges when needed — not primary buttons |
+| `--joborc-radius-none` | **0** | Default cards / bordered surfaces (border-first) |
+| `--joborc-radius-sm` | **4px** | Cards (optional), badges, dense chips |
+| `--joborc-radius-md` | **8px** | **Default buttons, inputs, menus** (with `sm`) |
+| `--joborc-radius-lg` | **8px** | Panels aligned to control softness (no 16px shells) |
+| `--joborc-radius-xl` | **12px** | Rare large dialogs only |
+| `--joborc-radius-pill` | **999** | **Only** true circular/pill badges when needed — not primary buttons |
 
 **Default control radius:** `sm` or `md` (**4–8px**). **Cards / surfaces:** `none` or `sm` (**0–4px**). **Forbidden:** 16px card radius; glassmorphism; `backdrop-blur`; translucent panels.
 
@@ -265,17 +265,17 @@ export interface SurfaceProps {
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--jobinn-border-width-hairline` | 1px | Default |
-| `--jobinn-border-width-strong` | 2px | HC / focus-adjacent |
-| `--jobinn-border-width-accent` | 2px | Active tab indicator |
+| `--joborc-border-width-hairline` | 1px | Default |
+| `--joborc-border-width-strong` | 2px | HC / focus-adjacent |
+| `--joborc-border-width-accent` | 2px | Active tab indicator |
 
 ### 12.4 Shadow elevation (exactly three recipes)
 
 | Token | Normative value | Usage |
 |-------|-----------------|-------|
-| `--jobinn-shadow-card` | `0 1px 2px rgba(0,0,0,.05)` | Optional card lift |
-| `--jobinn-shadow-dropdown` | `0 8px 24px rgba(0,0,0,.08)` | Dropdown, popover |
-| `--jobinn-shadow-modal` | `0 20px 60px rgba(0,0,0,.12)` | Modal |
+| `--joborc-shadow-card` | `0 1px 2px rgba(0,0,0,.05)` | Optional card lift |
+| `--joborc-shadow-dropdown` | `0 8px 24px rgba(0,0,0,.08)` | Dropdown, popover |
+| `--joborc-shadow-modal` | `0 20px 60px rgba(0,0,0,.12)` | Modal |
 
 Dark mode: keep the same token **names**; may slightly increase opacity in the dark sheet for edge separation — **no colored glow shadows**, no lime bloom.
 
@@ -285,13 +285,13 @@ Hairline border may accompany elevation recipes; that is part of the recipe, not
 
 | Token | Value | Purpose |
 |-------|-------|---------|
-| `--jobinn-layout-grid-columns` | `12` | Settings / form grids |
-| `--jobinn-layout-max-width` | `1440px` | App canvas max |
-| `--jobinn-layout-content-width` | `1280px` | Primary content column max |
-| `--jobinn-layout-container-padding-desktop` | `32px` | Desktop container pad |
-| `--jobinn-layout-container-padding-mobile` | `16px` | Mobile container pad |
-| `--jobinn-layout-sidebar-width` | `280px` | Expanded sidebar |
-| `--jobinn-layout-topbar-height` | `72px` | Top bar |
+| `--joborc-layout-grid-columns` | `12` | Settings / form grids |
+| `--joborc-layout-max-width` | `1440px` | App canvas max |
+| `--joborc-layout-content-width` | `1280px` | Primary content column max |
+| `--joborc-layout-container-padding-desktop` | `32px` | Desktop container pad |
+| `--joborc-layout-container-padding-mobile` | `16px` | Mobile container pad |
+| `--joborc-layout-sidebar-width` | `280px` | Expanded sidebar |
+| `--joborc-layout-topbar-height` | `72px` | Top bar |
 
 | Region | Rule |
 |--------|------|
@@ -306,58 +306,58 @@ These are **foundation tokens**, not Phase 6 layouts.
 
 | Token | Value | Layer |
 |-------|-------|-------|
-| `--jobinn-z-base` | 0 | |
-| `--jobinn-z-sticky` | 100 | Table headers, subnav |
-| `--jobinn-z-dropdown` | 200 | Menus |
-| `--jobinn-z-overlay` | 300 | Backdrop |
-| `--jobinn-z-modal` | 400 | Dialogs |
-| `--jobinn-z-toast` | 500 | Toasts |
-| `--jobinn-z-spotlight` | 600 | Command palette later |
+| `--joborc-z-base` | 0 | |
+| `--joborc-z-sticky` | 100 | Table headers, subnav |
+| `--joborc-z-dropdown` | 200 | Menus |
+| `--joborc-z-overlay` | 300 | Backdrop |
+| `--joborc-z-modal` | 400 | Dialogs |
+| `--joborc-z-toast` | 500 | Toasts |
+| `--joborc-z-spotlight` | 600 | Command palette later |
 
 ### 12.7 Tailwind mapping (conceptual)
 
 ```ts
 spacing: {
-  4: "var(--jobinn-space-4)",
-  8: "var(--jobinn-space-8)",
-  12: "var(--jobinn-space-12)",
-  16: "var(--jobinn-space-16)",
-  20: "var(--jobinn-space-20)",
-  24: "var(--jobinn-space-24)",
-  32: "var(--jobinn-space-32)",
-  40: "var(--jobinn-space-40)",
-  48: "var(--jobinn-space-48)",
-  64: "var(--jobinn-space-64)",
-  80: "var(--jobinn-space-80)",
-  96: "var(--jobinn-space-96)",
-  128: "var(--jobinn-space-128)",
+  4: "var(--joborc-space-4)",
+  8: "var(--joborc-space-8)",
+  12: "var(--joborc-space-12)",
+  16: "var(--joborc-space-16)",
+  20: "var(--joborc-space-20)",
+  24: "var(--joborc-space-24)",
+  32: "var(--joborc-space-32)",
+  40: "var(--joborc-space-40)",
+  48: "var(--joborc-space-48)",
+  64: "var(--joborc-space-64)",
+  80: "var(--joborc-space-80)",
+  96: "var(--joborc-space-96)",
+  128: "var(--joborc-space-128)",
 },
 borderRadius: {
-  none: "var(--jobinn-radius-none)",
-  sm: "var(--jobinn-radius-sm)",
-  md: "var(--jobinn-radius-md)",
-  lg: "var(--jobinn-radius-lg)",
-  xl: "var(--jobinn-radius-xl)",
-  pill: "var(--jobinn-radius-pill)",
+  none: "var(--joborc-radius-none)",
+  sm: "var(--joborc-radius-sm)",
+  md: "var(--joborc-radius-md)",
+  lg: "var(--joborc-radius-lg)",
+  xl: "var(--joborc-radius-xl)",
+  pill: "var(--joborc-radius-pill)",
 },
 boxShadow: {
-  card: "var(--jobinn-shadow-card)",
-  dropdown: "var(--jobinn-shadow-dropdown)",
-  modal: "var(--jobinn-shadow-modal)",
+  card: "var(--joborc-shadow-card)",
+  dropdown: "var(--joborc-shadow-dropdown)",
+  modal: "var(--joborc-shadow-modal)",
 },
 maxWidth: {
-  canvas: "var(--jobinn-layout-max-width)",
-  content: "var(--jobinn-layout-content-width)",
+  canvas: "var(--joborc-layout-max-width)",
+  content: "var(--joborc-layout-content-width)",
 },
 width: {
-  sidebar: "var(--jobinn-layout-sidebar-width)",
+  sidebar: "var(--joborc-layout-sidebar-width)",
 },
 height: {
-  topbar: "var(--jobinn-layout-topbar-height)",
+  topbar: "var(--joborc-layout-topbar-height)",
 },
 ```
 
-shadcn `--radius` aliases `--jobinn-radius-md` (**8px**).
+shadcn `--radius` aliases `--joborc-radius-md` (**8px**).
 
 ---
 
@@ -396,7 +396,7 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 
 ## 17. Future Expansion
 
-- Density modes remapping `--jobinn-size-row-h`  
+- Density modes remapping `--joborc-size-row-h`  
 - RTL spacing mirrors (logical properties `padding-inline`)  
 - Container query padding tokens  
 - Collapsed sidebar width token  
@@ -411,7 +411,7 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 4. Layout tokens (grid, widths, paddings, sidebar, topbar).  
 5. Semantic page/section aliases.  
 6. Tailwind theme extend + shadcn radius bridge.  
-7. Shell consumes tokens in `@jobinn/ui` Layout primitives.  
+7. Shell consumes tokens in `@joborc/ui` Layout primitives.  
 8. Lint magic numbers / off-scale spacing.
 
 ---
@@ -496,9 +496,9 @@ No direct security impact. Ensure modals/overlays trap focus (component a11y wav
 
 | Region | Token guidance |
 |--------|----------------|
-| Top bar height | `72px` (`--jobinn-layout-topbar-height`) |
-| Side nav width expanded | `280px` (`--jobinn-layout-sidebar-width`) |
-| Content max | `--jobinn-layout-content-width` (1280) within `--jobinn-layout-max-width` (1440) |
+| Top bar height | `72px` (`--joborc-layout-topbar-height`) |
+| Side nav width expanded | `280px` (`--joborc-layout-sidebar-width`) |
+| Content max | `--joborc-layout-content-width` (1280) within `--joborc-layout-max-width` (1440) |
 | Container pad | 32 desktop / 16 mobile |
 | Nav item pad | space-12 / space-16 |
 | Content pane pad | page-x / page-y |
@@ -513,7 +513,7 @@ These names freeze geometry for Wave B layout system; **not** a Phase 6 page wir
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | Physical only (`margin-left`) | Familiar | RTL pain | Reject long-term |
-| **CSS logical (`padding-inline`, `margin-block`)** | i18n-ready | Slight learning | **Select** for `@jobinn/ui` |
+| **CSS logical (`padding-inline`, `margin-block`)** | i18n-ready | Slight learning | **Select** for `@joborc/ui` |
 
 Tokens remain as sizes; components apply logically.
 
@@ -600,7 +600,7 @@ Radius xl (12) max; shadow-modal; border strong on dark; opaque surface — no g
 
 ### 30.4 Safe areas
 
-Respect mobile safe-area insets with `max(env(safe-area-inset-*), var(--jobinn-layout-container-padding-mobile))` when shell goes mobile — details in responsive wave.
+Respect mobile safe-area insets with `max(env(safe-area-inset-*), var(--joborc-layout-container-padding-mobile))` when shell goes mobile — details in responsive wave.
 
 ### 30.5 Spacing lint ideas
 
@@ -617,22 +617,22 @@ Pill badges consume horizontal space and feel consumer-social. Soft-rect `radius
 
 ```css
 .elev-card {
-  border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-default);
-  box-shadow: var(--jobinn-shadow-card);
-  border-radius: var(--jobinn-radius-none); /* or radius-sm — never 16px */
-  background: var(--jobinn-color-surface); /* opaque — no glass / blur */
+  border: var(--joborc-border-width-hairline) solid var(--joborc-color-border-default);
+  box-shadow: var(--joborc-shadow-card);
+  border-radius: var(--joborc-radius-none); /* or radius-sm — never 16px */
+  background: var(--joborc-color-surface); /* opaque — no glass / blur */
 }
 .elev-dropdown {
-  border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-default);
-  box-shadow: var(--jobinn-shadow-dropdown);
-  border-radius: var(--jobinn-radius-md);
-  background: var(--jobinn-color-surface-elevated);
+  border: var(--joborc-border-width-hairline) solid var(--joborc-color-border-default);
+  box-shadow: var(--joborc-shadow-dropdown);
+  border-radius: var(--joborc-radius-md);
+  background: var(--joborc-color-surface-elevated);
 }
 .elev-modal {
-  border: var(--jobinn-border-width-hairline) solid var(--jobinn-color-border-strong);
-  box-shadow: var(--jobinn-shadow-modal);
-  border-radius: var(--jobinn-radius-xl);
-  background: var(--jobinn-color-surface);
+  border: var(--joborc-border-width-hairline) solid var(--joborc-color-border-strong);
+  box-shadow: var(--joborc-shadow-modal);
+  border-radius: var(--joborc-radius-xl);
+  background: var(--joborc-color-surface);
 }
 ```
 
@@ -657,7 +657,7 @@ No fourth elevation class in MVP. **No** `backdrop-filter` / translucent overlay
 
 ### 31.1 Density philosophy
 
-Jobinn favors **information density with breath**, not maximal whitespace marketing layouts and not broadsheet cram. The closed spacing allowlist + soft-rect radius + three subtle shadows deliver enterprise infra scanability for enqueue→observe loops under Ash & Lime.
+JobOrc favors **information density with breath**, not maximal whitespace marketing layouts and not broadsheet cram. The closed spacing allowlist + soft-rect radius + three subtle shadows deliver enterprise infra scanability for enqueue→observe loops under Ash & Lime.
 
 ### 31.2 Shadow and dark mode paint cost
 
@@ -674,10 +674,10 @@ On dark dashboards, prefer border rings with the shadow recipe to preserve edge 
 | Primitive | Raw scale token (`space-16`, `radius-md`) |
 | Semantic | Intent token (`space-section`, `shadow-modal`) |
 | Component token | Slot for a primitive widget |
-| `@jobinn/tokens` | Token package |
-| `@jobinn/ui` | UI package consuming tokens only |
+| `@joborc/tokens` | Token package |
+| `@joborc/ui` | UI package consuming tokens only |
 
-**Citations:** Phase 0 personas `JOBINN-P0-03`; Phase 1 naming `JOBINN-P1-02`; Phase 2 dashboard `JOBINN-P2-09`; job states `JOBINN-P3-04`.
+**Citations:** Phase 0 personas `JOBORC-P0-03`; Phase 1 naming `JOBORC-P1-02`; Phase 2 dashboard `JOBORC-P2-09`; job states `JOBORC-P3-04`.
 
 **Phase 6 block:** Do not author `docs/05-frontend/pages/*` until Wave A exit criteria are green.
 

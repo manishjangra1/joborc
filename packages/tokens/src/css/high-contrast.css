@@ -1,73 +1,73 @@
 /**
- * @jobinn/tokens — High Contrast Mode (Ash & Lime)
+ * @joborc/tokens — High Contrast Mode (Ash & Lime)
  */
 
 [data-theme="hc"] {
   color-scheme: dark;
 
-  --jobinn-color-bg: #000000;
-  --jobinn-color-bg-subtle: #0A0A0A;
-  --jobinn-color-bg-muted: #1E1E1E;
-  --jobinn-color-bg-emphasis: #FFFFFF;
+  --joborc-color-bg: #000000;
+  --joborc-color-bg-subtle: #0A0A0A;
+  --joborc-color-bg-muted: #1E1E1E;
+  --joborc-color-bg-emphasis: #FFFFFF;
 
-  --jobinn-color-surface: #0A0A0A;
-  --jobinn-color-surface-elevated: #111111;
+  --joborc-color-surface: #0A0A0A;
+  --joborc-color-surface-elevated: #111111;
 
-  --jobinn-color-fg: #FFFFFF;
-  --jobinn-color-fg-secondary: #E5E7EB;
-  --jobinn-color-fg-muted: #D1D5DB;
-  --jobinn-color-fg-subtle: #D1D5DB;
-  --jobinn-color-fg-inverse: #000000;
+  --joborc-color-fg: #FFFFFF;
+  --joborc-color-fg-secondary: #E5E7EB;
+  --joborc-color-fg-muted: #D1D5DB;
+  --joborc-color-fg-subtle: #D1D5DB;
+  --joborc-color-fg-inverse: #000000;
 
-  --jobinn-color-border: #FFFFFF;
-  --jobinn-color-border-strong: #FFFFFF;
+  --joborc-color-border: #FFFFFF;
+  --joborc-color-border-strong: #FFFFFF;
 
-  --jobinn-color-brand: var(--jobinn-color-brand-400);
-  --jobinn-color-brand-hover: var(--jobinn-color-brand-300);
-  --jobinn-color-brand-active: var(--jobinn-color-brand-500);
-  --jobinn-color-brand-fg: #FFFFFF;
+  --joborc-color-brand: var(--joborc-color-brand-400);
+  --joborc-color-brand-hover: var(--joborc-color-brand-300);
+  --joborc-color-brand-active: var(--joborc-color-brand-500);
+  --joborc-color-brand-fg: #FFFFFF;
 
-  --jobinn-color-accent: var(--jobinn-color-brand);
-  --jobinn-color-accent-hover: var(--jobinn-color-brand-hover);
-  --jobinn-color-accent-fg: #FFFFFF;
-  --jobinn-color-accent-muted: #2A160E;
+  --joborc-color-accent: var(--joborc-color-brand);
+  --joborc-color-accent-hover: var(--joborc-color-brand-hover);
+  --joborc-color-accent-fg: #FFFFFF;
+  --joborc-color-accent-muted: #2A160E;
 
-  --jobinn-color-selection: rgba(255, 255, 255, 0.30);
-  --jobinn-color-selection-fg: inherit;
+  --joborc-color-selection: rgba(255, 255, 255, 0.30);
+  --joborc-color-selection-fg: inherit;
 
-  --jobinn-color-sidebar: #000000;
-  --jobinn-color-sidebar-fg: #FFFFFF;
-  --jobinn-color-sidebar-hover: #1E1E1E;
-  --jobinn-color-sidebar-active: var(--jobinn-color-brand);
+  --joborc-color-sidebar: #000000;
+  --joborc-color-sidebar-fg: #FFFFFF;
+  --joborc-color-sidebar-hover: #1E1E1E;
+  --joborc-color-sidebar-active: var(--joborc-color-brand);
 
-  --jobinn-color-success: #34D399;
-  --jobinn-color-success-fg: #000000;
-  --jobinn-color-warning: #FCD34D;
-  --jobinn-color-warning-fg: #000000;
-  --jobinn-color-danger: #F87171;
-  --jobinn-color-danger-fg: #000000;
-  --jobinn-color-info: #60A5FA;
-  --jobinn-color-info-fg: #000000;
+  --joborc-color-success: #34D399;
+  --joborc-color-success-fg: #000000;
+  --joborc-color-warning: #FCD34D;
+  --joborc-color-warning-fg: #000000;
+  --joborc-color-danger: #F87171;
+  --joborc-color-danger-fg: #000000;
+  --joborc-color-info: #60A5FA;
+  --joborc-color-info-fg: #000000;
 
-  --jobinn-color-focus: var(--jobinn-color-brand-200);
+  --joborc-color-focus: var(--joborc-color-brand-200);
 
-  --jobinn-color-job-queued: #1E1E1E;
-  --jobinn-color-job-queued-fg: #FFFFFF;
-  --jobinn-color-job-running: #0C2A4A;
-  --jobinn-color-job-running-fg: #93C5FD;
-  --jobinn-color-job-succeeded: #065F46;
-  --jobinn-color-job-succeeded-fg: #DCFCE7;
-  --jobinn-color-job-failed: #991B1B;
-  --jobinn-color-job-failed-fg: #FEE2E2;
-  --jobinn-color-job-retrying: #92400E;
-  --jobinn-color-job-retrying-fg: #FEF3C7;
-  --jobinn-color-job-cancelled: #1E1E1E;
-  --jobinn-color-job-cancelled-fg: #D1D5DB;
+  --joborc-color-job-queued: #1E1E1E;
+  --joborc-color-job-queued-fg: #FFFFFF;
+  --joborc-color-job-running: #0C2A4A;
+  --joborc-color-job-running-fg: #93C5FD;
+  --joborc-color-job-succeeded: #065F46;
+  --joborc-color-job-succeeded-fg: #DCFCE7;
+  --joborc-color-job-failed: #991B1B;
+  --joborc-color-job-failed-fg: #FEE2E2;
+  --joborc-color-job-retrying: #92400E;
+  --joborc-color-job-retrying-fg: #FEF3C7;
+  --joborc-color-job-cancelled: #1E1E1E;
+  --joborc-color-job-cancelled-fg: #D1D5DB;
 
-  --jobinn-control-bg: #0A0A0A;
-  --jobinn-control-bg-hover: #1E1E1E;
-  --jobinn-control-border: #FFFFFF;
-  --jobinn-control-border-focus: var(--jobinn-color-brand-200);
-  --jobinn-control-fg: #FFFFFF;
-  --jobinn-control-placeholder: #D1D5DB;
+  --joborc-control-bg: #0A0A0A;
+  --joborc-control-bg-hover: #1E1E1E;
+  --joborc-control-border: #FFFFFF;
+  --joborc-control-border-focus: var(--joborc-color-brand-200);
+  --joborc-control-fg: #FFFFFF;
+  --joborc-control-placeholder: #D1D5DB;
 }

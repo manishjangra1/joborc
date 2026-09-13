@@ -61,12 +61,12 @@ export interface ReliabilityRetryStep {
 export interface InfrastructureComparisonItem {
   primitive: string;
   legacyStitchedStack: string;
-  jobinnEngine: string;
+  joborcEngine: string;
 }
 
 export const LANDING_CONFIG = {
   brand: {
-    name: 'Jobinn',
+    name: 'JobOrc',
     tagline: 'Reliable infrastructure for asynchronous work',
     version: 'v2.4.2',
   },
@@ -88,7 +88,7 @@ export const LANDING_CONFIG = {
 
   hero: {
     eyebrow: 'BACKGROUND JOB INFRASTRUCTURE',
-    headline: 'Build background jobs. Jobinn runs the rest.',
+    headline: 'Build background jobs. JobOrc runs the rest.',
     subheading:
       'Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
     primaryCta: { label: 'Get started', href: '/signup' },
@@ -162,9 +162,9 @@ export const LANDING_CONFIG = {
           enqueue: {
             title: 'Enqueue Background Job',
             description: 'Enqueue durable work with idempotency, priority, and backoff policy.',
-            code: `import { JobinnClient } from '@jobinn/sdk';
+            code: `import { JobOrcClient } from '@joborc/sdk';
 
-const jobs = new JobinnClient({ apiKey: process.env.JOBINN_API_KEY });
+const jobs = new JobOrcClient({ apiKey: process.env.JOBORC_API_KEY });
 
 // Enqueue durable background job
 const job = await jobs.enqueue('process-invoice', {
@@ -184,7 +184,7 @@ console.log(\`Job \${job.id} enqueued to \${job.queue}\`);`,
           worker: {
             title: 'Define Worker Handler',
             description: 'Workers poll or listen for leases, execute handlers, and auto-report heartbeats.',
-            code: `import { createWorker } from '@jobinn/sdk';
+            code: `import { createWorker } from '@joborc/sdk';
 
 const worker = createWorker({
   queue: 'billing',
@@ -208,7 +208,7 @@ await worker.start();`,
           workflow: {
             title: 'DAG Workflow Orchestration',
             description: 'Chain multi-step pipelines with step-level checkpointing and error isolation.',
-            code: `import { defineWorkflow } from '@jobinn/sdk';
+            code: `import { defineWorkflow } from '@joborc/sdk';
 
 export const documentPipeline = defineWorkflow('document-processing', async ({ step, payload }) => {
   // Step 1: Download and parse document
@@ -229,9 +229,9 @@ export const documentPipeline = defineWorkflow('document-processing', async ({ s
           schedule: {
             title: 'Distributed Cron Schedules',
             description: 'Register recurring jobs with timezone awareness and consensus lease locking.',
-            code: `import { JobinnClient } from '@jobinn/sdk';
+            code: `import { JobOrcClient } from '@joborc/sdk';
 
-const jobs = new JobinnClient();
+const jobs = new JobOrcClient();
 
 // Register distributed cron schedule
 await jobs.schedule('daily-reconciliation', {
@@ -252,9 +252,9 @@ await jobs.schedule('daily-reconciliation', {
           enqueue: {
             title: 'Enqueue in Python',
             description: 'Async or synchronous client with native dataclass and typing support.',
-            code: `from jobinn import JobinnClient, BackoffPolicy
+            code: `from joborc import JobOrcClient, BackoffPolicy
 
-jobs = JobinnClient(api_key="jobinn_live_key")
+jobs = JobOrcClient(api_key="joborc_live_key")
 
 # Enqueue background task
 job = await jobs.enqueue(
@@ -271,7 +271,7 @@ print(f"Submitted job: {job.id}")`,
           worker: {
             title: 'Python Worker Fleet',
             description: 'Lightweight async worker loops with graceful shutdown signals.',
-            code: `from jobinn import Worker
+            code: `from joborc import Worker
 
 async def handle_invoice(job):
     data = job.payload
@@ -290,7 +290,7 @@ if __name__ == "__main__":
           workflow: {
             title: 'Python Workflow Pipeline',
             description: 'Decorate multi-step pipelines with automated step resumption.',
-            code: `from jobinn import workflow, StepContext
+            code: `from joborc import workflow, StepContext
 
 @workflow("document-processing")
 async def process_document(ctx: StepContext, payload: dict):
@@ -304,9 +304,9 @@ async def process_document(ctx: StepContext, payload: dict):
           schedule: {
             title: 'Python Cron Schedules',
             description: 'Distributed schedule registration.',
-            code: `from jobinn import JobinnClient
+            code: `from joborc import JobOrcClient
 
-jobs = JobinnClient()
+jobs = JobOrcClient()
 
 jobs.schedules.create(
     name="nightly-cleanup",
@@ -329,13 +329,13 @@ jobs.schedules.create(
 
 import (
 	"context"
-	"github.com/jobinn/jobinn-go"
+	"github.com/joborc/joborc-go"
 )
 
 func main() {
-	client := jobinn.NewClient(jobinn.WithAPIKey("jobinn_live_key"))
+	client := joborc.NewClient(joborc.WithAPIKey("joborc_live_key"))
 
-	job, err := client.Enqueue(context.Background(), jobinn.JobOptions{
+	job, err := client.Enqueue(context.Background(), joborc.JobOptions{
 		Queue:          "billing",
 		Name:           "process-invoice",
 		Payload:        map[string]any{"invoiceId": "inv_9981a", "amountUsd": 4900},
@@ -355,7 +355,7 @@ func main() {
 
 import (
 	"context"
-	"github.com/jobinn/jobinn-go/worker"
+	"github.com/joborc/joborc-go/worker"
 )
 
 func main() {
@@ -375,7 +375,7 @@ func main() {
             description: 'Type-safe sequential and parallel step execution.',
             code: `package main
 
-import "github.com/jobinn/jobinn-go/workflow"
+import "github.com/joborc/joborc-go/workflow"
 
 func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
 	var parsed ParsedDoc
@@ -393,7 +393,7 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
           schedule: {
             title: 'Go Schedules',
             description: 'Distributed cron specifications.',
-            code: `client.Schedules.Create(ctx, jobinn.ScheduleSpec{
+            code: `client.Schedules.Create(ctx, joborc.ScheduleSpec{
 	Name:     "daily-reconciliation",
 	CronExpr: "0 2 * * *",
 	Queue:    "maintenance",
@@ -409,8 +409,8 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
           enqueue: {
             title: 'Submit via HTTP REST API',
             description: 'Direct REST endpoints for any language or edge function.',
-            code: `curl -X POST "https://api.jobinn.dev/v1/jobs" \\
-  -H "Authorization: Bearer jobinn_live_key" \\
+            code: `curl -X POST "https://api.joborc.dev/v1/jobs" \\
+  -H "Authorization: Bearer joborc_live_key" \\
   -H "Content-Type: application/json" \\
   -d '{
     "queue": "billing",
@@ -426,24 +426,24 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
           worker: {
             title: 'Claim Lease via REST API',
             description: 'Lease polling for edge or serverless runtimes.',
-            code: `curl -X POST "https://api.jobinn.dev/v1/queues/billing/claim" \\
-  -H "Authorization: Bearer jobinn_live_key" \\
+            code: `curl -X POST "https://api.joborc.dev/v1/queues/billing/claim" \\
+  -H "Authorization: Bearer joborc_live_key" \\
   -H "Content-Type: application/json" \\
   -d '{ "workerId": "worker-edge-01", "leaseDurationMs": 30000 }'`,
           },
           workflow: {
             title: 'Trigger Workflow via REST API',
             description: 'Instantiate DAG workflows with initial input payload.',
-            code: `curl -X POST "https://api.jobinn.dev/v1/workflows/document-processing/run" \\
-  -H "Authorization: Bearer jobinn_live_key" \\
+            code: `curl -X POST "https://api.joborc.dev/v1/workflows/document-processing/run" \\
+  -H "Authorization: Bearer joborc_live_key" \\
   -H "Content-Type: application/json" \\
   -d '{ "payload": { "s3Key": "docs/2026/contract.pdf" } }'`,
           },
           schedule: {
             title: 'Create Cron Schedule via REST',
             description: 'Programmatic schedule definitions via HTTP.',
-            code: `curl -X POST "https://api.jobinn.dev/v1/schedules" \\
-  -H "Authorization: Bearer jobinn_live_key" \\
+            code: `curl -X POST "https://api.joborc.dev/v1/schedules" \\
+  -H "Authorization: Bearer joborc_live_key" \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "nightly-cleanup",
@@ -511,32 +511,32 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
     {
       primitive: 'Queue Storage & Buffer',
       legacyStitchedStack: 'Manual Redis memory config, maxclients limits, persistent disk sync',
-      jobinnEngine: 'Durable partitioned storage with sub-millisecond append & zero-drop guarantee',
+      joborcEngine: 'Durable partitioned storage with sub-millisecond append & zero-drop guarantee',
     },
     {
       primitive: 'Worker Lease Coordination',
       legacyStitchedStack: 'Custom Redis SETNX locks, split-brain race conditions, dangling locks',
-      jobinnEngine: 'Raft consensus lease manager with automatic heartbeat expiration & steal',
+      joborcEngine: 'Raft consensus lease manager with automatic heartbeat expiration & steal',
     },
     {
       primitive: 'Retries & Exponential Backoff',
       legacyStitchedStack: 'Ad-hoc setTimeout, unjittered retries that stampede downstream databases',
-      jobinnEngine: 'Deterministic exponential backoff with full jitter & isolated dead-letter triage',
+      joborcEngine: 'Deterministic exponential backoff with full jitter & isolated dead-letter triage',
     },
     {
       primitive: 'Distributed Cron Scheduling',
       legacyStitchedStack: 'Single-node cron daemons without high availability or duplicate prevention',
-      jobinnEngine: 'Consensus-backed distributed scheduler with timezone & overlap policies',
+      joborcEngine: 'Consensus-backed distributed scheduler with timezone & overlap policies',
     },
     {
       primitive: 'Operational Visibility',
       legacyStitchedStack: 'Scattered logs in Datadog/CloudWatch with no trace back to the job payload',
-      jobinnEngine: 'Unified per-job execution timeline with input payloads, attempts, and live logs',
+      joborcEngine: 'Unified per-job execution timeline with input payloads, attempts, and live logs',
     },
     {
       primitive: 'Concurrency & Rate Limiting',
       legacyStitchedStack: 'Complex token-bucket scripts in Redis prone to drift under worker scaling',
-      jobinnEngine: 'Strict tenant and queue partition concurrency throttles enforced at engine core',
+      joborcEngine: 'Strict tenant and queue partition concurrency throttles enforced at engine core',
     },
   ] as InfrastructureComparisonItem[],
 
@@ -546,7 +546,7 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
       'Eliminate queue boilerplate, flaky cron daemons, and invisible background failures. Start building on hardened infrastructure in minutes.',
     primaryCta: { label: 'Get started free', href: '/signup' },
     secondaryCta: { label: 'Explore live console', href: '/app' },
-    installCommand: 'pnpm add @jobinn/sdk',
+    installCommand: 'pnpm add @joborc/sdk',
   },
 
   footer: {
@@ -575,7 +575,7 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
         links: [
           { label: 'Documentation', href: '#sdk' },
           { label: 'Live Console', href: '/app' },
-          { label: 'GitHub Repository', href: 'https://github.com/jobinn/jobinn' },
+          { label: 'GitHub Repository', href: 'https://github.com/joborc/joborc' },
           { label: 'Changelog', href: '#lifecycle' },
         ],
       },

@@ -1,8 +1,8 @@
-# Architecture Rules — Jobinn
+# Architecture Rules — JobOrc
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P1-04` |
+| **Document ID** | `JOBORC-P1-04` |
 | **Phase** | 1 — Engineering Standards |
 | **Status** | Draft complete |
 | **Owner** | Principal Software Architect / Staff Engineer |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This document defines **binding architecture rules** for Jobinn: Clean Architecture layers, DDD bounded contexts, when to use CQRS, event-driven rules, transactional outbox, aggregate boundaries, domain vs integration events, anti-corruption layers, and domain model versioning.
+This document defines **binding architecture rules** for JobOrc: Clean Architecture layers, DDD bounded contexts, when to use CQRS, event-driven rules, transactional outbox, aggregate boundaries, domain vs integration events, anti-corruption layers, and domain model versioning.
 
 It translates Phase 0 product truth — especially **PC-01** `await jobs.enqueue(...)` and **PC-02** capability pillars — into engineering law so Phase 2 does not invent a competing ontology.
 
@@ -63,7 +63,7 @@ Clean Architecture; DDD contexts for Jobs, Queues, Workers, Schedules, Workflows
 
 ---
 
-## 5. Architecture (Clean Architecture for Jobinn)
+## 5. Architecture (Clean Architecture for JobOrc)
 
 ```mermaid
 flowchart TB
@@ -147,7 +147,7 @@ flowchart TB
   AppSvc --> Repo
 ```
 
-| Block | Jobinn example | Rule |
+| Block | JobOrc example | Rule |
 |-------|----------------|------|
 | Aggregate | `Job` | Commands mutate one aggregate per transaction preferred |
 | Entity | `Attempt` inside Job | Identity local to aggregate |
@@ -158,7 +158,7 @@ flowchart TB
 
 ---
 
-## 8. Bounded Contexts (Jobinn)
+## 8. Bounded Contexts (JobOrc)
 
 Aligned to PC-02 pillars and naming `02`:
 
@@ -213,7 +213,7 @@ flowchart LR
 
 ### 9.1 Relationship legend (DDD)
 
-| Pattern | Meaning in Jobinn |
+| Pattern | Meaning in JobOrc |
 |---------|-------------------|
 | Customer/Supplier | Upstream Identity supplies tenant principal; downstream must not invent users |
 | OHS (Open Host Service) | Jobs publishes well-documented integration events |
@@ -292,7 +292,7 @@ sequenceDiagram
 | Audience | Same context internals | Other contexts / external |
 | Shape | Ubiquitous language, rich | Stable, versioned, minimal |
 | Storage | Raised in aggregate; may not persist forever | Outbox / bus durable |
-| Naming | `JobEnqueued` class | `jobinn.jobs.job.enqueued.v1` |
+| Naming | `JobEnqueued` class | `joborc.jobs.job.enqueued.v1` |
 | Coupling | Can evolve with aggregate | Requires compatibility policy |
 
 **Mapping:** Application layer translates domain → integration inside the transaction+outbox write.
@@ -425,12 +425,12 @@ Ports listed in `03` replaceability catalog apply.
 
 | Integration type | Producer | Consumers |
 |------------------|----------|-----------|
-| `jobinn.jobs.job.enqueued.v1` | Jobs | Workers, Observability, Billing usage |
-| `jobinn.jobs.job.completed.v1` | Jobs | Observability, Billing, Workflows |
-| `jobinn.jobs.job.failed.v1` | Jobs | Observability, Alerts, Workflows |
-| `jobinn.schedules.schedule.fired.v1` | Schedules | Jobs (enqueue) |
-| `jobinn.identity.api_key.revoked.v1` | Identity | API gateway cache |
-| `jobinn.billing.entitlement.changed.v1` | Billing | Jobs/API gate |
+| `joborc.jobs.job.enqueued.v1` | Jobs | Workers, Observability, Billing usage |
+| `joborc.jobs.job.completed.v1` | Jobs | Observability, Billing, Workflows |
+| `joborc.jobs.job.failed.v1` | Jobs | Observability, Alerts, Workflows |
+| `joborc.schedules.schedule.fired.v1` | Schedules | Jobs (enqueue) |
+| `joborc.identity.api_key.revoked.v1` | Identity | API gateway cache |
+| `joborc.billing.entitlement.changed.v1` | Billing | Jobs/API gate |
 
 Full catalog expands in Phase 2/4.
 
@@ -624,7 +624,7 @@ flowchart LR
 2. ACL verifies signature (infra).  
 3. Maps to `RecordPaymentCommand` / `GrantEntitlementCommand`.  
 4. Billing domain updates subscription.  
-5. Outbox emits `jobinn.billing.entitlement.changed.v1`.  
+5. Outbox emits `joborc.billing.entitlement.changed.v1`.  
 6. Jobs API entitlement cache invalidates.
 
 No Stripe objects enter Jobs domain.

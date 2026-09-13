@@ -1,8 +1,8 @@
 import { InvitationRepository } from '../../ports/index.js';
-import { InvitationDto } from '@jobinn/contracts-identity';
+import { InvitationDto } from '@joborc/contracts-identity';
 
 export class ListInvitationsQuery {
-  constructor(private readonly invitationRepo: InvitationRepository) {}
+  constructor(private readonly invitationRepo: InvitationRepository) { }
 
   async execute(organizationId: string): Promise<InvitationDto[]> {
     const invitations = await this.invitationRepo.listPending(organizationId);

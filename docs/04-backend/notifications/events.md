@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-NOTIFICATIONS-EVENTS` |
+| **Document ID** | `JOBORC-P4-NOTIFICATIONS-EVENTS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../01-engineering/02-naming-conventions.md`](../../01-engineering/02-naming-conventions.md), [`../../03-database/08-audit-events-schema.md`](../../03-database/08-audit-events-schema.md), [`../billing/events.md`](../billing/events.md) |
@@ -41,10 +41,10 @@ Consumer subscriptions + notifications-owned outbox types. Does not redefine bil
 
 ```mermaid
 flowchart LR
-  SRC[jobinn.jobs.* / jobinn.billing.*] --> CONS[Notifications consumer]
+  SRC[joborc.jobs.* / joborc.billing.*] --> CONS[Notifications consumer]
   CONS --> DEL[Delivery records]
   CONS --> OUT[Customer HTTP]
-  MGT[Endpoint CRUD] --> OB[outbox jobinn.notifications.*]
+  MGT[Endpoint CRUD] --> OB[outbox joborc.notifications.*]
 ```
 
 ---
@@ -53,12 +53,12 @@ flowchart LR
 
 | event_type | Action |
 |------------|--------|
-| `jobinn.jobs.job.failed.v1` | Webhook (filter) + optional email |
-| `jobinn.jobs.attempt.failed.v1` | If distinct from job.failed — prefer one canonical |
-| `jobinn.billing.spend_limit.approaching.v1` | Email + webhook |
-| `jobinn.billing.spend_limit.hit.v1` | Email + webhook |
-| `jobinn.billing.usage.threshold.v1` | Email + webhook |
-| `jobinn.billing.invoice.finalized.v1` | Email + webhook |
+| `joborc.jobs.job.failed.v1` | Webhook (filter) + optional email |
+| `joborc.jobs.attempt.failed.v1` | If distinct from job.failed — prefer one canonical |
+| `joborc.billing.spend_limit.approaching.v1` | Email + webhook |
+| `joborc.billing.spend_limit.hit.v1` | Email + webhook |
+| `joborc.billing.usage.threshold.v1` | Email + webhook |
+| `joborc.billing.invoice.finalized.v1` | Email + webhook |
 
 **Decision:** Prefer a single job-failure canonical type from jobs context; notifications maps aliases if both exist during transition.
 
@@ -68,11 +68,11 @@ flowchart LR
 
 | event_type | When |
 |------------|------|
-| `jobinn.notifications.webhook_endpoint.created.v1` | Create |
-| `jobinn.notifications.webhook_endpoint.updated.v1` | Patch/rotate |
-| `jobinn.notifications.webhook_endpoint.deleted.v1` | Revoke |
-| `jobinn.notifications.delivery.failed_permanently.v1` | DLQ | Ops / dashboard |
-| `jobinn.notifications.email.sent.v1` | Optional ops | Low-volume; avoid PII |
+| `joborc.notifications.webhook_endpoint.created.v1` | Create |
+| `joborc.notifications.webhook_endpoint.updated.v1` | Patch/rotate |
+| `joborc.notifications.webhook_endpoint.deleted.v1` | Revoke |
+| `joborc.notifications.delivery.failed_permanently.v1` | DLQ | Ops / dashboard |
+| `joborc.notifications.email.sent.v1` | Optional ops | Low-volume; avoid PII |
 
 ---
 
@@ -81,14 +81,14 @@ flowchart LR
 ```json
 {
   "event_id": "evt_…",
-  "event_type": "jobinn.billing.spend_limit.hit.v1",
+  "event_type": "joborc.billing.spend_limit.hit.v1",
   "occurred_at": "2026-09-09T12:00:00.000Z",
   "organization_id": "org_…",
   "data": { "amount_cents": 5000, "spent_cents": 5000, "mode": "hard_stop" }
 }
 ```
 
-Headers: `Jobinn-Signature`, `Jobinn-Timestamp`, `Jobinn-Event-Id`, `Content-Type: application/json`.
+Headers: `JobOrc-Signature`, `JobOrc-Timestamp`, `JobOrc-Event-Id`, `Content-Type: application/json`.
 
 ---
 
@@ -108,8 +108,8 @@ Headers: `Jobinn-Signature`, `Jobinn-Timestamp`, `Jobinn-Event-Id`, `Content-Typ
 - [x] Signing headers documented
 - [x] Audit + outbox on endpoint lifecycle
 - [x] No secret material in emitted payloads
-- [x] Naming `jobinn.notifications.*.vN`
+- [x] Naming `joborc.notifications.*.vN`
 
 ---
 
-**End of JOBINN-P4-NOTIFICATIONS-EVENTS**
+**End of JOBORC-P4-NOTIFICATIONS-EVENTS**

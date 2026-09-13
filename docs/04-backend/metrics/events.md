@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-METRICS-EVENTS` |
+| **Document ID** | `JOBORC-P4-METRICS-EVENTS` |
 | **Phase** | 4 — Backend Services |
 | **Status** | **Draft** — authorized 2026-09-09 |
 | **Depends on** | [`README.md`](./README.md), [`../../01-engineering/02-naming-conventions.md`](../../01-engineering/02-naming-conventions.md), [`../../03-database/08-audit-events-schema.md`](../../03-database/08-audit-events-schema.md) |
@@ -23,7 +23,7 @@ Idempotent rollup triggers; export lifecycle events for notifications/dashboard.
 
 ## 3. Scope
 
-Outbox types `jobinn.metrics.*`. Does not redefine ops telemetry.
+Outbox types `joborc.metrics.*`. Does not redefine ops telemetry.
 
 ---
 
@@ -31,7 +31,7 @@ Outbox types `jobinn.metrics.*`. Does not redefine ops telemetry.
 
 | ID | Requirement |
 |----|-------------|
-| ME-R01 | Naming `jobinn.metrics.<entity>.<event>.vN` |
+| ME-R01 | Naming `joborc.metrics.<entity>.<event>.vN` |
 | ME-R02 | Export completion may notify via Notifications |
 | ME-R03 | No high-cardinality payloads as Prom labels |
 
@@ -55,14 +55,14 @@ sequenceDiagram
 
 | event_type | When | Consumers |
 |------------|------|-----------|
-| `jobinn.metrics.rollup.completed.v1` | Hour/day compact done | Ops dashboard internal |
-| `jobinn.metrics.export.requested.v1` | User starts export | Worker |
-| `jobinn.metrics.export.completed.v1` | File ready | Notifications, UI |
-| `jobinn.metrics.export.failed.v1` | Export fail | Notifications |
+| `joborc.metrics.rollup.completed.v1` | Hour/day compact done | Ops dashboard internal |
+| `joborc.metrics.export.requested.v1` | User starts export | Worker |
+| `joborc.metrics.export.completed.v1` | File ready | Notifications, UI |
+| `joborc.metrics.export.failed.v1` | Export fail | Notifications |
 
 ### Consumed (optional)
 
-Timeline/usage writes typically **direct DB** from producers; Metrics may consume `jobinn.jobs.*` only if building denormalized read models asynchronously (Growth). MVP: **direct write preferred** for timeline.
+Timeline/usage writes typically **direct DB** from producers; Metrics may consume `joborc.jobs.*` only if building denormalized read models asynchronously (Growth). MVP: **direct write preferred** for timeline.
 
 ---
 
@@ -85,4 +85,4 @@ Timeline/usage writes typically **direct DB** from producers; Metrics may consum
 
 ---
 
-**End of JOBINN-P4-METRICS-EVENTS**
+**End of JOBORC-P4-METRICS-EVENTS**

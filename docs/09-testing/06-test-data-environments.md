@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P10-06` |
+| **Document ID** | `JOBORC-P10-06` |
 | **Phase** | 10 — Testing |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | QA Architect / Staff Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`02-unit-testing.md`](./02-unit-testing.md), [`03-integration-testing.md`](./03-integration-testing.md), [`05-e2e-testing.md`](./05-e2e-testing.md), [`JOBINN-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 **PC-07**, [`JOBINN-P3-01`](../03-database/01-data-architecture-tenancy.md), [`JOBINN-P3-10`](../03-database/10-retention-deletion-policies.md), [`JOBINN-P9-01`](../08-devops/01-environments.md) |
+| **Depends on** | [`00-index.md`](./00-index.md), [`01-test-strategy-pyramid.md`](./01-test-strategy-pyramid.md), [`02-unit-testing.md`](./02-unit-testing.md), [`03-integration-testing.md`](./03-integration-testing.md), [`05-e2e-testing.md`](./05-e2e-testing.md), [`JOBORC-P1-11`](../01-engineering/11-testing-standards.md), Phase 0 **PC-07**, [`JOBORC-P3-01`](../03-database/01-data-architecture-tenancy.md), [`JOBORC-P3-10`](../03-database/10-retention-deletion-policies.md), [`JOBORC-P9-01`](../08-devops/01-environments.md) |
 | **Blocks** | Phase 12 factory kit + seed harness + ephemeral env recipes |
 | **Rule** | **Documentation only.** Fixture strategies and env contracts — no seed SQL dumps as SoT. |
 
@@ -15,7 +15,7 @@
 
 ## 1. Purpose
 
-This document freezes **test data strategy** and **test environment isolation** for Jobinn: how factories and seeds create tenant-safe data, how ephemeral environments are provisioned, how PR/CI/preview/staging differ for *verification* (not product tenant envs), and how PC-07 multi-tenancy is encoded into every fixture path.
+This document freezes **test data strategy** and **test environment isolation** for JobOrc: how factories and seeds create tenant-safe data, how ephemeral environments are provisioned, how PR/CI/preview/staging differ for *verification* (not product tenant envs), and how PC-07 multi-tenancy is encoded into every fixture path.
 
 Bad test data is a leading cause of flake, false greens, and security bugs (org A data leaking into org B asserts). P1-11 already bans shared mutable staging DBs and secrets in fixtures. This playbook makes those laws operable across unit, integration, and e2e — aligned with P9-01 environment ladder (**local / preview / staging / prod**) without conflating platform envs with customer `development`/`production` project environments.
 
@@ -527,15 +527,15 @@ Document exact table order in Phase 12 from P3 schemas.
 `.env.example` for tests must show:
 
 ```text
-DATABASE_URL=postgres://jobinn:jobinn@localhost:5432/jobinn_test
+DATABASE_URL=postgres://joborc:joborc@localhost:5432/joborc_test
 REDIS_URL=redis://localhost:6379/0
-JOBINN_ALLOW_TEST_SEED=true
+JOBORC_ALLOW_TEST_SEED=true
 ```
 
 Never:
 
 ```text
-DATABASE_URL=postgres://...@staging.../jobinn
+DATABASE_URL=postgres://...@staging.../joborc
 ```
 
 CI should fail if connection host matches denylist (`prod`, `rds.amazonaws.com` prod account patterns) when `NODE_ENV=test` — implement in Phase 12.
@@ -601,7 +601,7 @@ Security liaison reviews this appendix when seed APIs are implemented in Phase 1
 | `isolation` | orgA/orgB pair | Tenancy |
 | `bulk` | thousands of jobs | Nightly/Wave B only |
 
-Developers choose profile via env `JOBINN_SEED_PROFILE`.
+Developers choose profile via env `JOBORC_SEED_PROFILE`.
 
 ---
 

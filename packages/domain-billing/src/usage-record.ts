@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-billing — Usage Record Entity
+ * @joborc/domain-billing — Usage Record Entity
  */
 
 import { generateUuidV7 } from './uuid.js';

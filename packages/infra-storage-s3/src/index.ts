@@ -1,5 +1,5 @@
 /**
- * @jobinn/infra-storage-s3
+ * @joborc/infra-storage-s3
  */
 
 export * from './s3-blob-store.js';

@@ -1,9 +1,9 @@
 /**
- * @jobinn/application-schedules — Get Schedule Use Case
+ * @joborc/application-schedules — Get Schedule Use Case
  * Strictly per /docs/04-backend/scheduler/api.md §12
  */
 
-import { ScheduleNotFoundError } from '@jobinn/domain-schedules';
+import { ScheduleNotFoundError } from '@joborc/domain-schedules';
 import { ScheduleRepository, TenantRef } from '../ports/schedule-repository.port.js';
 import { ScheduleDto, toScheduleDto } from '../dto/schedule.dto.js';
 
@@ -14,7 +14,7 @@ export interface GetScheduleInput {
 }
 
 export class GetScheduleUseCase {
-  constructor(private scheduleRepo: ScheduleRepository) {}
+  constructor(private scheduleRepo: ScheduleRepository) { }
 
   async execute(input: GetScheduleInput): Promise<ScheduleDto> {
     const tenant: TenantRef = {

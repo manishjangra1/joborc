@@ -2,12 +2,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P8-00` |
+| **Document ID** | `JOBORC-P8-00` |
 | **Phase** | 8 — CLI |
 | **Status** | **Complete / Approved** — checklists green 2026-09-09 |
 | **Owner** | Staff Backend / DX Engineer |
 | **Last updated** | 2026-09-09 |
-| **Depends on** | [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBINN-P7-06`](../06-sdk/06-authentication.md), [`JOBINN-P7-04`](../06-sdk/04-error-handling.md), [`JOBINN-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBINN-P1-09`](../01-engineering/09-api-standards.md), [`JOBINN-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md), Phase 4 `/v1` APIs (auth, queue-service, worker-runtime, api-keys), Phase 0 **PC-01**, [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) |
+| **Depends on** | [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md), [`JOBORC-P7-06`](../06-sdk/06-authentication.md), [`JOBORC-P7-04`](../06-sdk/04-error-handling.md), [`JOBORC-P1-06`](../01-engineering/06-error-handling-standards.md), [`JOBORC-P1-09`](../01-engineering/09-api-standards.md), [`JOBORC-P1-02`](../01-engineering/02-naming-conventions.md), [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md), Phase 4 `/v1` APIs (auth, queue-service, worker-runtime, api-keys), Phase 0 **PC-01**, [`../00-product/10-mvp-scope.md`](../00-product/10-mvp-scope.md) |
 | **Blocks** | Phase 9 packaging notes that assume CLI install surface; Phase 12 CLI implementation prompts |
 | **Rule** | **Documentation only.** CLI usage examples in markdown are contracts — not binary source trees under `apps/cli/`. |
 
@@ -15,13 +15,13 @@
 
 ## 1. Purpose
 
-This index is the **catalog of truth** for Jobinn Phase 8 CLI documentation. It freezes how the terminal DX delivers the same mental model as the SDK:
+This index is the **catalog of truth** for JobOrc Phase 8 CLI documentation. It freezes how the terminal DX delivers the same mental model as the SDK:
 
 ```text
 await jobs.enqueue(...)
 ```
 
-…via a **thin client** binary whose primary name is **`jobs`**, with **`jobinn`** as an optional alias. The CLI never opens Postgres or Redis, never embeds control-plane business logic, and never invents a second API. It consumes versioned public HTTP `/v1` and `@jobinn/sdk` (Node) exactly as [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) requires.
+…via a **thin client** binary whose primary name is **`jobs`**, with **`joborc`** as an optional alias. The CLI never opens Postgres or Redis, never embeds control-plane business logic, and never invents a second API. It consumes versioned public HTTP `/v1` and `@joborc/sdk` (Node) exactly as [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) requires.
 
 Without this catalog, Phase 12 invents binary names, ships a fat CLI with broker drivers, invents exit codes ad hoc, or treats `jobs deploy` as MVP when the product scope says otherwise.
 
@@ -36,8 +36,8 @@ Parent gate: [`README.md`](./README.md). Authorization date: **2026-09-09**.
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | P8-G1 | Catalog every Phase 8 CLI doc with ownership and exit criteria | This index + linked docs |
-| P8-G2 | Freeze binary ADR: primary `jobs`, alias `jobinn` | ADR-P8-BIN + P2-11 ADR-CLI-001 |
-| P8-G3 | Freeze exit code taxonomy mapped to `JOBINN-*` | [`02-exit-codes.md`](./02-exit-codes.md) |
+| P8-G2 | Freeze binary ADR: primary `jobs`, alias `joborc` | ADR-P8-BIN + P2-11 ADR-CLI-001 |
+| P8-G3 | Freeze exit code taxonomy mapped to `JOBORC-*` | [`02-exit-codes.md`](./02-exit-codes.md) |
 | P8-G4 | Fully specify `jobs init` + `jobs dev` (cloud + mock) | [`05-init-and-dev.md`](./05-init-and-dev.md) |
 | P8-G5 | Auth/config/dashboard/deploy command groups with flags, examples, errors, exit codes | Docs 03–06 |
 | P8-G6 | Cite P2-11, P7 auth/errors, P4 APIs, P1 standards — no redefinition | Traceability § |
@@ -75,14 +75,14 @@ Those groups **must** reuse exit codes, output formats, and config precedence fr
 | Topic | Why |
 |-------|-----|
 | Publishable `apps/cli` source trees | Phase 12 only |
-| Direct DB/broker access from CLI | Forbidden ([`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-002) |
+| Direct DB/broker access from CLI | Forbidden ([`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-002) |
 | Plugin marketplace / TUI shell | Future Expansion |
 | Windows keychain as MVP gate | macOS/Linux P0; Windows P1 per P2-11 |
 | Replacing OpenAPI as SoT | CLI adds no new public product API (optional Growth `GET /v1/cli/version-check` only) |
 
 ### 3.4 Documentation-only constraint
 
-No npm publishes of `@jobinn/cli`. No binary builds. Markdown may show `jobs …` invocations and TypeScript **interface sketches** marked **DOCUMENTATION ONLY**.
+No npm publishes of `@joborc/cli`. No binary builds. Markdown may show `jobs …` invocations and TypeScript **interface sketches** marked **DOCUMENTATION ONLY**.
 
 ---
 
@@ -95,8 +95,8 @@ No npm publishes of `@jobinn/cli`. No binary builds. Markdown may show `jobs …
 | FR-P8-00-01 | Every major doc includes mandatory sections from [`../README.md`](../README.md) Document Template | P0 |
 | FR-P8-00-02 | Every decision includes alternatives + tradeoffs + selected rationale | P0 |
 | FR-P8-00-03 | Cite P2-11, P7-06/P7-04, P1-06/09/02/03, P4 auth + worker-runtime + queue-service as needed | P0 |
-| FR-P8-00-04 | Binary primary name is `jobs`; `jobinn` is alias only | P0 |
-| FR-P8-00-05 | Exit taxonomy frozen and mapped to `JOBINN-*` | P0 |
+| FR-P8-00-04 | Binary primary name is `jobs`; `joborc` is alias only | P0 |
+| FR-P8-00-05 | Exit taxonomy frozen and mapped to `JOBORC-*` | P0 |
 | FR-P8-00-06 | Per-command docs include Syntax, Flags, Examples, Errors, Exit codes, UX notes, Security (token), Testing | P0 |
 | FR-P8-00-07 | `jobs deploy` MVP vs Growth decision explicit (ADR) | P0 |
 | FR-P8-00-08 | PC-01 teaching preserved in help copy and enqueue-adjacent UX | P0 |
@@ -148,20 +148,20 @@ flowchart TB
   ARCH --> DEP
 ```
 
-**Decision ADR-P8-BIN — Primary binary name `jobs` (alias `jobinn`)**
+**Decision ADR-P8-BIN — Primary binary name `jobs` (alias `joborc`)**
 
-Reaffirms and operationalizes [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-001 for Phase 8 packaging and docs.
+Reaffirms and operationalizes [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) ADR-CLI-001 for Phase 8 packaging and docs.
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
-| A. Primary `jobinn` only | Clear brand; fewer PATH collisions | Breaks PC-01 noun; longer typing; diverges from P2-11 | Reject as primary |
-| B. **Primary `jobs`, alias `jobinn`** | Matches `jobs.enqueue` metaphor; brand recoverable via alias | Possible collision with other `jobs` tools on PATH | **Select** |
+| A. Primary `joborc` only | Clear brand; fewer PATH collisions | Breaks PC-01 noun; longer typing; diverges from P2-11 | Reject as primary |
+| B. **Primary `jobs`, alias `joborc`** | Matches `jobs.enqueue` metaphor; brand recoverable via alias | Possible collision with other `jobs` tools on PATH | **Select** |
 | C. Primary `jn` | Short | Cryptic; poor discoverability; fails teaching | Reject |
 | D. Dual equal primaries | Marketing flexibility | Docs/scripts bifurcate; support confusion | Reject |
 
-**Tradeoffs accepted:** document PATH collision remediation (`npm i -g @jobinn/cli` installs `jobs` + `jobinn`); help banner shows both; CI examples prefer `jobs`. Package name remains `@jobinn/cli` (npm), not `jobs` (too generic on registry).
+**Tradeoffs accepted:** document PATH collision remediation (`npm i -g @joborc/cli` installs `jobs` + `joborc`); help banner shows both; CI examples prefer `jobs`. Package name remains `@joborc/cli` (npm), not `jobs` (too generic on registry).
 
-**Decision ADR-P8-CLIENT — Thin client over `/v1` + `@jobinn/sdk`**
+**Decision ADR-P8-CLIENT — Thin client over `/v1` + `@joborc/sdk`**
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
@@ -189,11 +189,11 @@ docs/07-cli/
 
 ### 6.2 Intended package layout (Phase 12 — not created now)
 
-Cite [`JOBINN-P2-11`](../02-architecture/11-cli-boundary.md) §6 and [`JOBINN-P1-03`](../01-engineering/03-folder-structures.md) §9.7:
+Cite [`JOBORC-P2-11`](../02-architecture/11-cli-boundary.md) §6 and [`JOBORC-P1-03`](../01-engineering/03-folder-structures.md) §9.7:
 
 ```text
 apps/cli/
-├── package.json              # bin: { "jobs": "...", "jobinn": "..." }
+├── package.json              # bin: { "jobs": "...", "joborc": "..." }
 ├── src/
 │   ├── main.ts
 │   ├── composition-root.ts
@@ -204,7 +204,7 @@ apps/cli/
 └── tests/
 ```
 
-Depends on `@jobinn/sdk`. **No** `infra-*`, **no** `pg`, **no** Redis clients.
+Depends on `@joborc/sdk`. **No** `infra-*`, **no** `pg`, **no** Redis clients.
 
 ---
 
@@ -213,7 +213,7 @@ Depends on `@jobinn/sdk`. **No** `infra-*`, **no** `pg`, **no** Redis clients.
 ```mermaid
 flowchart TB
   User[Developer / CI]
-  User --> Bin[jobs | jobinn alias]
+  User --> Bin[jobs | joborc alias]
   Bin --> Router[Command Router]
   Router --> Global[Global flags + Printer]
   Router --> Auth[login/logout/whoami]
@@ -224,7 +224,7 @@ flowchart TB
   Config --> Resolve[ConfigResolver]
   InitDev --> WM[SDK WorkerManager]
   Meta --> Browser[OS open URL]
-  Resolve --> SDK[JobinnClient]
+  Resolve --> SDK[JobOrcClient]
   Cred --> SDK
   SDK --> HTTP["/v1 OpenAPI"]
 ```
@@ -251,11 +251,11 @@ Detailed flows live in architecture and per-command docs.
 sequenceDiagram
   participant Dev
   participant CLI as jobs
-  participant SDK as @jobinn/sdk
+  participant SDK as @joborc/sdk
   participant API as /v1
   Dev->>CLI: jobs whoami --json
   CLI->>CLI: resolve config + credentials
-  CLI->>SDK: createJobinn(...)
+  CLI->>SDK: createJobOrc(...)
   SDK->>API: GET /v1/me (or auth session)
   API-->>SDK: principal
   SDK-->>CLI: typed result
@@ -292,8 +292,8 @@ flowchart LR
 | Store | Purpose |
 |-------|---------|
 | OS keychain / secure credentials file | Tokens, API keys |
-| `~/.config/jobinn/config.json` | Profiles, defaults |
-| `./.jobinn/config.json` | Project-local non-secret context |
+| `~/.config/joborc/config.json` | Profiles, defaults |
+| `./.joborc/config.json` | Project-local non-secret context |
 | In-process mock memory | `jobs dev --mode=mock` only |
 
 No Postgres. No Redis. Cite P2-11 §11.
@@ -307,7 +307,7 @@ No Postgres. No Redis. Cite P2-11 §11.
 
 interface CliContext {
   config: ResolvedConfig;
-  client: JobinnClient; // @jobinn/sdk
+  client: JobOrcClient; // @joborc/sdk
   output: Printer;
   profile: string;
   offline: boolean;
@@ -353,7 +353,7 @@ HTTP calls remain Phase 4 `/v1` (+ optional Growth version-check). Device-code l
 | Control | Rule |
 |---------|------|
 | Tokens | Keychain preferred; file fallback `0600`; never commit |
-| Flags | `--api-key` warns; prefer env `JOBINN_API_KEY` in CI (P7-06) |
+| Flags | `--api-key` warns; prefer env `JOBORC_API_KEY` in CI (P7-06) |
 | Logging | Redact Bearer and `jk_`/`jw_` prefixes in stderr |
 | Mock | Banner: not production durable |
 | Supply chain | Signed npm; pinned CLI version in CI |
@@ -392,7 +392,7 @@ HTTP calls remain Phase 4 `/v1` (+ optional Growth version-check). Device-code l
 
 ## 19. Implementation Order (Phase 12 binding)
 
-1. Scaffold `@jobinn/cli` with `jobs` + `jobinn` bins, global flags, Printer  
+1. Scaffold `@joborc/cli` with `jobs` + `joborc` bins, global flags, Printer  
 2. ConfigResolver + CredentialsStore  
 3. Exit code mapper from SDK errors  
 4. `login` / `logout` / `whoami`  
@@ -416,7 +416,7 @@ HTTP calls remain Phase 4 `/v1` (+ optional Growth version-check). Device-code l
 - [x] Extensibility / replaceability called out  
 - [x] No implementation code unless Phase 12 explicitly requested  
 - [x] Cross-links to dependent docs are valid  
-- [x] ADR-P8-BIN: primary `jobs`, alias `jobinn`  
+- [x] ADR-P8-BIN: primary `jobs`, alias `joborc`  
 - [x] ADR-P8-CLIENT: thin `/v1` + SDK; no DB  
 - [x] Exit taxonomy frozen in `02-exit-codes.md`  
 - [x] `jobs dev` cloud + mock fully specified  
@@ -429,13 +429,13 @@ HTTP calls remain Phase 4 `/v1` (+ optional Growth version-check). Device-code l
 
 | Doc ID | File | Owner focus | Exit criteria slice |
 |--------|------|-------------|---------------------|
-| JOBINN-P8-00 | `00-index.md` | Catalog + binary ADR | Reading order + phase exit |
-| JOBINN-P8-01 | `01-cli-architecture.md` | Config, profiles, output, install | Precedence + formats frozen |
-| JOBINN-P8-02 | `02-exit-codes.md` | Exit ↔ `JOBINN-*` | Taxonomy immutable for MVP |
-| JOBINN-P8-03 | `03-auth-commands.md` | login/logout/whoami | Device + API-key paths |
-| JOBINN-P8-04 | `04-config-commands.md` | config + env precedence | Profiles documented |
-| JOBINN-P8-05 | `05-init-and-dev.md` | init + dev loop | TTFV local loop |
-| JOBINN-P8-06 | `06-deploy-dashboard.md` | deploy ADR + dashboard | Open URL + defer deploy |
+| JOBORC-P8-00 | `00-index.md` | Catalog + binary ADR | Reading order + phase exit |
+| JOBORC-P8-01 | `01-cli-architecture.md` | Config, profiles, output, install | Precedence + formats frozen |
+| JOBORC-P8-02 | `02-exit-codes.md` | Exit ↔ `JOBORC-*` | Taxonomy immutable for MVP |
+| JOBORC-P8-03 | `03-auth-commands.md` | login/logout/whoami | Device + API-key paths |
+| JOBORC-P8-04 | `04-config-commands.md` | config + env precedence | Profiles documented |
+| JOBORC-P8-05 | `05-init-and-dev.md` | init + dev loop | TTFV local loop |
+| JOBORC-P8-06 | `06-deploy-dashboard.md` | deploy ADR + dashboard | Open URL + defer deploy |
 
 ---
 
@@ -445,7 +445,7 @@ Phase 8 **this wave** is complete when:
 
 - [x] All docs 00–06 exist with required template sections  
 - [x] Binary ADR documented with tradeoffs  
-- [x] Exit codes frozen and mapped to P1 `JOBINN-*`  
+- [x] Exit codes frozen and mapped to P1 `JOBORC-*`  
 - [x] Auth, config, init, dev, dashboard specified at flag/example/error level  
 - [x] `jobs deploy` explicitly MVP-deferred with ADR  
 - [x] CI non-interactive patterns documented  
@@ -461,9 +461,9 @@ Phase 8 **this wave** is complete when:
 | Source | Citation |
 |--------|----------|
 | P2-11 | Boundary, binary, thin client, `jobs dev`, token storage |
-| P7-06 | `JOBINN_API_KEY` / base URL / project ID / redaction |
+| P7-06 | `JOBORC_API_KEY` / base URL / project ID / redaction |
 | P7-04 | Typed errors → exit mapping input |
-| P1-06 | `JOBINN-*` registry |
+| P1-06 | `JOBORC-*` registry |
 | P1-09 | Problem+JSON, `/v1` |
 | P1-02 / P1-03 | Naming, `apps/cli` |
 | PC-01 | Enqueue metaphor; CLI teaches same noun |
@@ -478,7 +478,7 @@ Any subsequent Phase 8 command doc (`07-jobs-commands`, queues, workers, logs, �
 1. Use exit codes from [`02-exit-codes.md`](./02-exit-codes.md) without remapping.  
 2. Inherit global flags from [`01-cli-architecture.md`](./01-cli-architecture.md).  
 3. Resolve config via the same precedence stack.  
-4. Call `/v1` only through `@jobinn/sdk` (or shared OpenAPI types) — no parallel HTTP client.  
+4. Call `/v1` only through `@joborc/sdk` (or shared OpenAPI types) — no parallel HTTP client.  
 5. Include per-command Syntax, Flags, Examples, Errors, Exit codes, UX notes, Security (token), Testing.  
 6. Preserve PC-01 teaching wherever enqueue appears.  
 7. Stay documentation-only until Phase 12.
@@ -489,7 +489,7 @@ If sibling files `07-*.md` … `11-*.md` exist in this folder from a concurrent 
 
 ### 24.2 Quality bar
 
-Comparable CLIs: GitHub `gh`, Vercel CLI, Stripe CLI — thin, scriptable, keychain-aware, JSON-friendly. Jobinn additionally teaches `jobs.enqueue` as the product noun.
+Comparable CLIs: GitHub `gh`, Vercel CLI, Stripe CLI — thin, scriptable, keychain-aware, JSON-friendly. JobOrc additionally teaches `jobs.enqueue` as the product noun.
 
 ### 24.3 Authorization record
 
@@ -517,8 +517,8 @@ Reading time for a Staff engineer should be enough to implement without inventin
 
 | ADR | Decision |
 |-----|----------|
-| ADR-P8-BIN | Primary binary `jobs`; alias `jobinn`; package `@jobinn/cli` |
-| ADR-P8-CLIENT | Thin client over `/v1` + `@jobinn/sdk`; no DB/broker |
+| ADR-P8-BIN | Primary binary `jobs`; alias `joborc`; package `@joborc/cli` |
+| ADR-P8-CLIENT | Thin client over `/v1` + `@joborc/sdk`; no DB/broker |
 | ADR-P8-DEPLOY | `jobs deploy` deferred to Growth (see doc 06) |
 
-**End of JOBINN-P8-00**
+**End of JOBORC-P8-00**

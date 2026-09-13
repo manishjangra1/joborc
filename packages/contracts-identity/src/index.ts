@@ -1,5 +1,5 @@
 /**
- * @jobinn/contracts-identity — wire DTOs, Principal interface, and event contracts for identity & auth
+ * @joborc/contracts-identity — wire DTOs, Principal interface, and event contracts for identity & auth
  * See /docs/04-backend/auth/, organizations/, and api-keys/
  */
 export * from './principal.js';

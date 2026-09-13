@@ -2,10 +2,10 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P4-AUTH-TESTS` |
+| **Document ID** | `JOBORC-P4-AUTH-TESTS` |
 | **Phase** | 4 — Backend Services |
 | **Parent** | [`README.md`](./README.md) |
-| **Depends on** | `JOBINN-P1-11` testing standards, P3-03, P1-10 |
+| **Depends on** | `JOBORC-P1-11` testing standards, P3-03, P1-10 |
 | **Last updated** | 2026-09-09 |
 
 ---
@@ -126,7 +126,7 @@ Test doubles: `FakeEmailSender` (captures links), `FakeClock`, `InMemoryOutbox`,
 | Login unknown email | 401 same code/message shape |
 | Logout | 204; subsequent /me 401 |
 | Magic redeem twice | second 401 |
-| OAuth start | 501 JOBINN-AUTH-OAUTH-DISABLED |
+| OAuth start | 501 JOBORC-AUTH-OAUTH-DISABLED |
 | /me without auth | 401 |
 | Change password wrong current | 401/403 per spec |
 | Rate limit burst login | 429 + headers |
@@ -207,7 +207,7 @@ Chaos: email provider timeout; property tests for token entropy; SSO assertion s
 
 ---
 
-**End of JOBINN-P4-AUTH-TESTS**
+**End of JOBORC-P4-AUTH-TESTS**
 
 
 ---
@@ -374,10 +374,10 @@ Automate in `auth.sessions.lifecycle.int.test.ts`.
 
 ### Note 1: session lifecycle
 
-Regarding **session lifecycle**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **session lifecycle**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Implementers must treat this as normative guidance when coding Phase 12 adapters, including configuration injection, failure mapping to Problem+JSON, and OpenTelemetry attribute allowlists aligned with Phase 1 logging standards. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 ### Note 2: magic link
 
-Regarding **magic link**, Jobinn’s control-plane specification requires careful adherence to prior phases (`JOBINN-P2-02`, `JOBINN-P3-03`, `JOBINN-P3-01`, `JOBINN-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
+Regarding **magic link**, JobOrc’s control-plane specification requires careful adherence to prior phases (`JOBORC-P2-02`, `JOBORC-P3-03`, `JOBORC-P3-01`, `JOBORC-P1-10`). Reviewers should verify that alternatives and tradeoffs remain visible in ADRs and that rejected options are not reintroduced casually during implementation spikes or temporary prototypes. Concrete checks include verifying folder structure alignment with Clean Architecture packages, confirming event payloads omit sensitive material, and ensuring review checklists remain actionable with `- [ ]` items until sign-off.
 
 

@@ -120,7 +120,7 @@ export function QueueDetailPanel({
   const isActing = pauseMutation.isPending || resumeMutation.isPending;
 
   return (
-    <div className="rounded-lg border border-border bg-surface text-fg flex flex-col overflow-hidden shadow-sm max-h-[calc(100vh-var(--jobinn-topbar-height,3.5rem)-2.5rem)]">
+    <div className="rounded-lg border border-border bg-surface text-fg flex flex-col overflow-hidden shadow-sm max-h-[calc(100vh-var(--joborc-topbar-height,3.5rem)-2.5rem)]">
       {/* Pinned Header Bar */}
       <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-2.5 bg-surface-elevated/30">
         <div className="flex items-center gap-2 min-w-0 pr-2">
@@ -218,11 +218,10 @@ export function QueueDetailPanel({
                       pauseMutation.mutate();
                     }
                   }}
-                  className={`h-7 gap-1 px-2.5 text-xs font-mono ${
-                    queue.isPaused
+                  className={`h-7 gap-1 px-2.5 text-xs font-mono ${queue.isPaused
                       ? 'text-brand hover:bg-brand/10'
                       : 'text-fg hover:bg-surface-elevated'
-                  }`}
+                    }`}
                 >
                   {isActing ? (
                     <Loader2 className="h-3 w-3 animate-spin text-brand" />

@@ -1,5 +1,5 @@
 /**
- * @jobinn/application-jobs — Queue Port
+ * @joborc/application-jobs — Queue Port
  * Strictly per /docs/02-architecture/06-queue-layer.md and /docs/04-backend/queue-service/README.md
  */
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Dialog } from '@jobinn/ui';
+import { Dialog } from '@joborc/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Building2, Loader2, AlertCircle } from 'lucide-react';
@@ -81,7 +81,7 @@ export function EditOrgDialog({
     >
       <form id="edit-org-form" onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center gap-3 pb-2 border-b border-border">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--jobinn-radius-sm)] border border-border bg-surface-elevated text-fg">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated text-fg">
             <Building2 className="h-4 w-4" />
           </div>
           <div className="text-xs text-fg-secondary">
@@ -90,7 +90,7 @@ export function EditOrgDialog({
         </div>
 
         {error ? (
-          <div className="flex items-center gap-2 rounded-[var(--jobinn-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-xs text-danger">
+          <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-xs text-danger">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>

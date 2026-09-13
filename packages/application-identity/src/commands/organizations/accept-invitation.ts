@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@jobinn/domain-identity';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   InvitationRepository,
   MembershipRepository,
@@ -6,7 +6,7 @@ import {
   OutboxPort,
   Clock,
 } from '../../ports/index.js';
-import { AcceptInvitationDto, MembershipDto, IDENTITY_EVENT_TYPES } from '@jobinn/contracts-identity';
+import { AcceptInvitationDto, MembershipDto, IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 import { createHash } from 'node:crypto';
 
 export class AcceptInvitationCommand {
@@ -16,13 +16,13 @@ export class AcceptInvitationCommand {
     private readonly userRepo: UserRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock
-  ) {}
+  ) { }
 
   async execute(dto: AcceptInvitationDto, currentUserId: string): Promise<MembershipDto> {
     const user = await this.userRepo.findActiveById(currentUserId);
     if (!user) {
       const err = new Error('User not authenticated');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
 
@@ -30,14 +30,14 @@ export class AcceptInvitationCommand {
     const invitation = await this.invitationRepo.findValidByTokenHash(tokenHash);
     if (!invitation) {
       const err = new Error('Invalid or expired invitation token');
-      (err as unknown as { code: string }).code = 'JOBINN-ORG-INVITATION-INVALID';
+      (err as unknown as { code: string }).code = 'JOBORC-ORG-INVITATION-INVALID';
       throw err;
     }
 
     // Per ADR-ORG-002: session email must match invitation email
     if (user.email.toLowerCase() !== invitation.email.toLowerCase()) {
       const err = new Error(`Invitation is intended for ${invitation.email}, not ${user.email}`);
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-FORBIDDEN';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
       throw err;
     }
 
@@ -57,7 +57,7 @@ export class AcceptInvitationCommand {
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.INVITATION_ACCEPTED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: invitation.id,
       datacontenttype: 'application/json',
@@ -67,14 +67,14 @@ export class AcceptInvitationCommand {
         userId: currentUserId,
         role: invitation.role,
       },
-      jobinn: { organizationId: invitation.organizationId },
+      joborc: { organizationId: invitation.organizationId },
     });
 
     await this.outbox.append({
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.MEMBERSHIP_CREATED,
       specversion: '1.0',
-      source: 'jobinn/identity',
+      source: 'joborc/identity',
       time: this.clock.now().toISOString(),
       subject: membershipId,
       datacontenttype: 'application/json',
@@ -84,7 +84,7 @@ export class AcceptInvitationCommand {
         userId: currentUserId,
         role: invitation.role,
       },
-      jobinn: { organizationId: invitation.organizationId },
+      joborc: { organizationId: invitation.organizationId },
     });
 
     return {

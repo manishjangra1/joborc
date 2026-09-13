@@ -1,4 +1,4 @@
-# Jobinn Commit Rules
+# JobOrc Commit Rules
 
 **Document ID:** `01-engineering/14-commit-rules`  
 **Phase:** 1 — Engineering Standards  
@@ -11,9 +11,9 @@
 
 ## 1. Purpose
 
-This document makes **Conventional Commits mandatory** for Jobinn and defines scopes, breaking-change rules, atomicity, secret hygiene, and co-author attribution.
+This document makes **Conventional Commits mandatory** for JobOrc and defines scopes, breaking-change rules, atomicity, secret hygiene, and co-author attribution.
 
-Jobinn’s changelog, SDK semver, and release automation will be derived from commit history. Ambiguous messages like `fix stuff` destroy release notes and hide risky changes to the enqueue→execute→observe path. Commits are an engineering **product artifact**, not personal scratch notes.
+JobOrc’s changelog, SDK semver, and release automation will be derived from commit history. Ambiguous messages like `fix stuff` destroy release notes and hide risky changes to the enqueue→execute→observe path. Commits are an engineering **product artifact**, not personal scratch notes.
 
 ---
 
@@ -22,7 +22,7 @@ Jobinn’s changelog, SDK semver, and release automation will be derived from co
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
 | G14-1 | Every commit on `main` is machine-parseable | commitlint fails non-conforming messages |
-| G14-2 | Scopes map to Jobinn packages / domains | Reviewers can filter history by `queue`, `worker`, `sdk`, etc. |
+| G14-2 | Scopes map to JobOrc packages / domains | Reviewers can filter history by `queue`, `worker`, `sdk`, etc. |
 | G14-3 | Breaking changes are explicit | `BREAKING CHANGE:` footer or `!` present whenever needed |
 | G14-4 | Commits are atomic and reviewable | Squash PR still yields one coherent conventional subject |
 | G14-5 | No secrets in history | Combined with gitleaks; commit rules reinforce |
@@ -44,7 +44,7 @@ Jobinn’s changelog, SDK semver, and release automation will be derived from co
 |------|--------|
 | Commit message grammar | Conventional Commits 1.0.0 |
 | Allowed types | Defined below |
-| Scopes | Jobinn package/domain scopes |
+| Scopes | JobOrc package/domain scopes |
 | Footers | Breaking changes, issues, co-authors |
 | Atomicity | One logical change per commit (pre-squash) |
 | Forbidden content | Secrets, credentials, huge dumps |
@@ -119,7 +119,7 @@ Jobinn’s changelog, SDK semver, and release automation will be derived from co
 
 **Avoid** overusing `chore` for real fixes — use `fix` / `feat`.
 
-### 5.4 Jobinn scopes (normative list)
+### 5.4 JobOrc scopes (normative list)
 
 Scopes mirror logical packages (names stabilize in P1-03):
 
@@ -388,7 +388,7 @@ fix(worker): renew lease before heartbeat timeout
 Workers under GC pause lost leases and double-ran handlers.
 Advance renewal to 30% of lease TTL.
 
-Co-authored-by: Ada Lovelace <ada@jobinn.dev>
+Co-authored-by: Ada Lovelace <ada@joborc.dev>
 ```
 
 ```text
@@ -400,7 +400,7 @@ Define domain coverage 90% and critical-path e2e requirements.
 ```text
 feat(sdk)!: require project id in client constructor
 
-BREAKING CHANGE: `new Jobinn({ apiKey })` now also requires
+BREAKING CHANGE: `new JobOrc({ apiKey })` now also requires
 `projectId`. See docs/06-sdk migration notes.
 ```
 
@@ -476,7 +476,7 @@ Why bad: non-conventional, non-atomic, secrets, useless subject, or kitchen-sink
 ## 19. Review Checklist
 
 - [x] Conventional Commits mandatory accepted
-- [x] Type list sufficient for Jobinn
+- [x] Type list sufficient for JobOrc
 - [x] Scope list covers queue/worker/api/dashboard/sdk/cli/docs/…
 - [x] Breaking change footer rules clear
 - [x] Good/bad examples reviewed
@@ -492,7 +492,7 @@ Why bad: non-conventional, non-atomic, secrets, useless subject, or kitchen-sink
 | Decision | Choice |
 |----------|--------|
 | Format | **Conventional Commits mandatory** |
-| Scopes | **Jobinn package/domain enum** |
+| Scopes | **JobOrc package/domain enum** |
 | Breaking | **`!` and/or `BREAKING CHANGE:`** |
 | Strictness on PR commits | **Lint all commits in range** |
 | Co-authors | **Trailer for human pairs only** |

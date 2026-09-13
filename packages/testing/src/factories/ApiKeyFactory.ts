@@ -3,7 +3,7 @@
  * Strictly per /docs/09-testing/02-unit-testing.md and PC-07
  */
 
-import { ApiKey, ApiKeyProps, ApiKeyScope } from '@jobinn/domain-identity';
+import { ApiKey, ApiKeyProps, ApiKeyScope } from '@joborc/domain-identity';
 import { DeterministicIdGenerator } from '../ids/DeterministicIdGenerator.js';
 import { createHash } from 'node:crypto';
 

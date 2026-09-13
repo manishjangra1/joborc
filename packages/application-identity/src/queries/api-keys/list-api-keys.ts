@@ -1,8 +1,8 @@
 import { ApiKeyRepository } from '../../ports/index.js';
-import { ApiKeyMetaDto } from '@jobinn/contracts-identity';
+import { ApiKeyMetaDto } from '@joborc/contracts-identity';
 
 export class ListApiKeysQuery {
-  constructor(private readonly apiKeyRepo: ApiKeyRepository) {}
+  constructor(private readonly apiKeyRepo: ApiKeyRepository) { }
 
   async execute(organizationId: string, projectId: string): Promise<ApiKeyMetaDto[]> {
     const keys = await this.apiKeyRepo.list(organizationId, projectId);

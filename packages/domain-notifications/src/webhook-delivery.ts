@@ -1,5 +1,5 @@
 /**
- * @jobinn/domain-notifications — Webhook Delivery Entity
+ * @joborc/domain-notifications — Webhook Delivery Entity
  */
 
 import { generateUuidV7 } from './uuid.js';

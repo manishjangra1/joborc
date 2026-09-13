@@ -4,14 +4,14 @@ import {
   RevokeInvitationCommand,
   ListInvitationsQuery,
   AuthorizePort,
-} from '@jobinn/application-identity';
+} from '@joborc/application-identity';
 import {
   InviteMemberDto,
   InvitationDto,
   AcceptInvitationDto,
   MembershipDto,
   Principal,
-} from '@jobinn/contracts-identity';
+} from '@joborc/contracts-identity';
 
 /**
  * InvitationsController — Thin controller for organization invitation management.
@@ -24,7 +24,7 @@ export class InvitationsController {
     private readonly revokeInvitationCmd: RevokeInvitationCommand,
     private readonly listInvitationsQuery: ListInvitationsQuery,
     private readonly authz: AuthorizePort
-  ) {}
+  ) { }
 
   async invite(
     orgId: string,
@@ -34,7 +34,7 @@ export class InvitationsController {
   ): Promise<{ invitation: InvitationDto; inviteUrl: string }> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required to invite members');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     await this.authz.requirePermission(principal, 'members:manage', { organizationId: orgId });
@@ -54,7 +54,7 @@ export class InvitationsController {
   async accept(body: AcceptInvitationDto, principal: Principal): Promise<MembershipDto> {
     if (principal.type !== 'user') {
       const err = new Error('Human session required to accept invitation');
-      (err as unknown as { code: string }).code = 'JOBINN-AUTH-UNAUTHORIZED';
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
     }
     return this.acceptInvitationCmd.execute(body, principal.userId);

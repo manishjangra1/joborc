@@ -25,14 +25,14 @@ export const metadata: Metadata = {
     'async jobs',
     'job retries',
     'distributed workers',
-    'Jobinn',
+    'JobOrc',
   ],
   openGraph: {
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
     description:
       'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
-    url: 'https://jobinn.dev',
-    siteName: 'Jobinn',
+    url: 'https://joborc.dev',
+    siteName: 'JobOrc',
     locale: 'en_US',
     type: 'website',
   },

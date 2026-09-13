@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P12-04` |
+| **Document ID** | `JOBORC-P12-04` |
 | **Phase** | 12 — AI Coding Prompts |
 | **Status** | **Authorized** — 2026-09-09 |
 | **Owner** | Principal Architect / Identity |
@@ -24,7 +24,7 @@
 
 ## 1. Purpose
 
-Combined control-plane pack covering Jobinn’s MVP **identity triangle**:
+Combined control-plane pack covering JobOrc’s MVP **identity triangle**:
 
 | Context | Folder | Owns |
 |---------|--------|------|
@@ -57,10 +57,10 @@ Implement **in sub-order inside this pack:** Auth → Organizations → API Keys
 
 | Topic | Path | Doc ID |
 |-------|------|--------|
-| Auth README + api/events/repos/tests | `/docs/04-backend/auth/README.md`, `api.md`, `events.md`, `repositories.md`, `tests.md` | JOBINN-P4-AUTH |
-| Organizations pack | `/docs/04-backend/organizations/*` | JOBINN-P4-ORGS |
-| API keys pack | `/docs/04-backend/api-keys/*` | JOBINN-P4-KEYS |
-| Control plane | `/docs/02-architecture/02-control-plane.md` | JOBINN-P2-02 |
+| Auth README + api/events/repos/tests | `/docs/04-backend/auth/README.md`, `api.md`, `events.md`, `repositories.md`, `tests.md` | JOBORC-P4-AUTH |
+| Organizations pack | `/docs/04-backend/organizations/*` | JOBORC-P4-ORGS |
+| API keys pack | `/docs/04-backend/api-keys/*` | JOBORC-P4-KEYS |
+| Control plane | `/docs/02-architecture/02-control-plane.md` | JOBORC-P2-02 |
 | API gateway auth | `/docs/02-architecture/05-api-gateway.md` | P2-05 |
 | Identity schema | `/docs/03-database/03-identity-organizations-schema.md` | P3-03 |
 | Tenancy | `/docs/03-database/01-data-architecture-tenancy.md` | PC-07 |
@@ -227,7 +227,7 @@ AUTH: Signup, Login, MagicLinkIssue/Redeem, SessionRefresh/Revoke, Me, Password 
 ORGS: CreateOrganization (default project + owner membership in one TX + outbox), project CRUD subset, memberships, invitations accept/revoke.
 KEYS: CreateApiKey (return plaintext DTO once), List/Get metadata, Revoke, Rotate, AuthenticateApiKey.
 
-Emit events named EXACTLY in each events.md (e.g. jobinn.identity.api_key.revoked.v1).
+Emit events named EXACTLY in each events.md (e.g. joborc.identity.api_key.revoked.v1).
 Rate-limit hooks on auth routes per AUTH docs — budgets from config, not hardcoded.
 ```
 
@@ -246,7 +246,7 @@ Thin controllers mapping OpenAPI from:
 
 Rules:
 - Zero business logic
-- Problem+JSON JOBINN-* errors
+- Problem+JSON JOBORC-* errors
 - Cookie/Bearer session mechanics per Auth ADR — if ADR picks cookie vs bearer, follow; if both allowed, config switch
 - Never log Authorization headers or plaintext keys/passwords
 - Cursor pagination on list endpoints (P1-09)
@@ -375,7 +375,7 @@ Deduplicate Principal mapping; ensure Authz checks live in application layer. Do
 **Worked RFC:** cookie vs bearer session ADR ambiguous.
 
 ```markdown
-# RFC-JOBINN-20260909-session-transport
+# RFC-JOBORC-20260909-session-transport
 ## Problem
 Auth ADR allows cookie and bearer; implementer needs one MVP default.
 ## Docs consulted

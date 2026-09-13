@@ -2,31 +2,31 @@
 
 | Field | Value |
 |-------|-------|
-| **Document ID** | `JOBINN-P6-00` |
+| **Document ID** | `JOBORC-P6-00` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Depends on** | Phase 5 complete ([`../design-system/`](../design-system/), [`../components/`](../components/)), [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 4 `/v1` ([`../../04-backend/queue-service/api.md`](../../04-backend/queue-service/api.md), [`../../04-backend/worker-runtime/api.md`](../../04-backend/worker-runtime/api.md), [`../../04-backend/metrics/api.md`](../../04-backend/metrics/api.md)), Phase 0 **PC-01** / MVP ([`../../00-product/10-mvp-scope.md`](../../00-product/10-mvp-scope.md), [`../../00-product/00-index.md`](../../00-product/00-index.md)) |
+| **Depends on** | Phase 5 complete ([`../design-system/`](../design-system/), [`../components/`](../components/)), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 4 `/v1` ([`../../04-backend/queue-service/api.md`](../../04-backend/queue-service/api.md), [`../../04-backend/worker-runtime/api.md`](../../04-backend/worker-runtime/api.md), [`../../04-backend/metrics/api.md`](../../04-backend/metrics/api.md)), Phase 0 **PC-01** / MVP ([`../../00-product/10-mvp-scope.md`](../../00-product/10-mvp-scope.md), [`../../00-product/00-index.md`](../../00-product/00-index.md)) |
 | **Blocks** | Phase 12 dashboard implementation prompts (hard); Phase 7 SDK only **loosely** (SDK does not consume these screens; shared OpenAPI + PC-01 mental model only) |
 | **App** | `apps/dashboard` — Next.js App Router |
 | **Visual direction** | **Ash & Lime** — monochrome ash/graphite + neon-lime `#D9FF3F`; dark SideNav + light content canvas; **border-first, low-radius** (cards `none`/`sm` 0–4px; controls `sm`/`md` 4–8px); **no glassmorphism**; enterprise density |
 | **Supersedes** | Ink & Signal (teal / Geist) page language from 2026-09-09 drafts |
-| **Rule** | **Documentation only.** No React page implementations in this phase. Component trees name Phase 5 `@jobinn/ui` + shadcn patterns only. **Never invent new visual primitives.** |
+| **Rule** | **Documentation only.** No React page implementations in this phase. Component trees name Phase 5 `@joborc/ui` + shadcn patterns only. **Never invent new visual primitives.** |
 
 ---
 
 ## 1. Purpose
 
-Phase 6 freezes **screen specifications** for the Jobinn dashboard and marketing/auth surfaces: information architecture, route map, per-page composition contracts, view-models, API/SSE consumption, states (loading / empty / error / offline / permission / no-results / realtime), keyboard maps, mobile/narrow layout, accessibility expectations, and **recommended build order**.
+Phase 6 freezes **screen specifications** for the JobOrc dashboard and marketing/auth surfaces: information architecture, route map, per-page composition contracts, view-models, API/SSE consumption, states (loading / empty / error / offline / permission / no-results / realtime), keyboard maps, mobile/narrow layout, accessibility expectations, and **recommended build order**.
 
-This index is the **catalog of truth** for which screens exist, how they nest under the Ash & Lime AppShell from [`JOBINN-P5-10`](../design-system/10-layout-system.md), and how authenticated pages close the **PC-01 trust loop**:
+This index is the **catalog of truth** for which screens exist, how they nest under the Ash & Lime AppShell from [`JOBORC-P5-10`](../design-system/10-layout-system.md), and how authenticated pages close the **PC-01 trust loop**:
 
 ```text
 await jobs.enqueue(...)  →  see job in dashboard  →  diagnose attempts  →  retry/replay
 ```
 
-Without Phase 6, Phase 12 invents page-local hex, rainbow charts, ad-hoc drawers, and privileged “admin” APIs that violate [`JOBINN-P2-09`](../../02-architecture/09-dashboard-architecture.md). Phase 5 already locked **Ash & Lime** tokens and `@jobinn/ui`; this phase **composes** them — it does not extend the design system with new atoms.
+Without Phase 6, Phase 12 invents page-local hex, rainbow charts, ad-hoc drawers, and privileged “admin” APIs that violate [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md). Phase 5 already locked **Ash & Lime** tokens and `@joborc/ui`; this phase **composes** them — it does not extend the design system with new atoms.
 
 **Documentation only.** Pseudocode TypeScript interfaces are contracts for Phase 12. Folder trees describe intended App Router paths. Mermaid diagrams are normative for IA and layout wireframes.
 
@@ -40,7 +40,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 |---------|------|----------------|
 | P6-G1 | Catalog every dashboard + marketing/auth screen with MVP vs deferred cut | This index + per-page docs `01`–`21` |
 | P6-G2 | Preserve PC-01 observation loop as first-class IA | Overview + Jobs + Job Detail + Queues + Workers (+ detail routes) |
-| P6-G3 | Compose only `@jobinn/ui` + shadcn patterns from revised Phase 5 | Every Component Hierarchy cites `01–03` + layout |
+| P6-G3 | Compose only `@joborc/ui` + shadcn patterns from revised Phase 5 | Every Component Hierarchy cites `01–03` + layout |
 | P6-G4 | Bind every data surface to public `/v1` (+ thin BFF/SSE proxy) | No invented shadow APIs; cite P4 |
 | P6-G5 | Ash & Lime continuity: MetricCards/queue cards allowed; **jobs stay tables** | Card policy from P5-10 §8 |
 | P6-G6 | Freeze recommended build order for Phase 12 | §19 order list |
@@ -73,7 +73,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | Topic | Why |
 |-------|-----|
 | React/TSX page code | Phase 12 |
-| New `@jobinn/ui` primitives | Phase 5 gate; RFC lite if gap found |
+| New `@joborc/ui` primitives | Phase 5 gate; RFC lite if gap found |
 | Mobile native apps | Non-goal (P2-09) |
 | Domain retry/backoff math in UI | Server authority (P2-09, P4 queue-service) |
 | Privileged admin / God-mode UI | Rejected (ADR-DASH-002) |
@@ -118,14 +118,14 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 ```mermaid
 flowchart TB
   subgraph App["apps/dashboard (app) layout"]
-    Shell[AppShell @jobinn/ui]
+    Shell[AppShell @joborc/ui]
     Shell --> Top[TopBar 72px light]
     Shell --> Nav["SideNav 280px dark ash + lime active"]
     Shell --> Main["main#main canvas F6F7F4"]
     Main --> Page[Phase 6 PageFrame template]
   end
   Page --> Feat[features/* hooks + view-models]
-  Page --> UI["@jobinn/ui + shadcn patterns"]
+  Page --> UI["@joborc/ui + shadcn patterns"]
   Feat --> BFF[Thin BFF / RSC]
   Feat --> SSE["/api/events SSE proxy"]
   BFF --> V1["Public /v1 OpenAPI"]
@@ -136,7 +136,7 @@ Binding rules from P2-09:
 
 1. Browser → session cookie → BFF → `/v1` with user JWT.  
 2. No business logic in UI beyond DTO→view-model, UX validation, optimistic reconcile.  
-3. Feature composites that fetch live in `apps/dashboard/features/*`; pure reuse ≥2 features without fetch → promote to `@jobinn/ui` via RFC.
+3. Feature composites that fetch live in `apps/dashboard/features/*`; pure reuse ≥2 features without fetch → promote to `@joborc/ui` via RFC.
 
 ### 5.2 Decision — Full catalog in redesign wave (ADR-P6-00-001-R)
 
@@ -220,7 +220,7 @@ Inherited from P5-10 §8 / ADR-P5-LAY-003:
 
 Grouped IA. **Do not** list cut screens or coming-soon theater.
 
-| Group | id | label | icon (Lucide via `@jobinn/ui`) | Visibility |
+| Group | id | label | icon (Lucide via `@joborc/ui`) | Visibility |
 |-------|----|-------|--------------------------------|------------|
 | Operate | overview | Overview | `LayoutDashboard` | Show |
 | Operate | jobs | Jobs | `ListTodo` | Show |
@@ -304,7 +304,7 @@ Every screen **must** include:
 | Requirements | FR / NFR tables |
 | Architecture | Page IA + PageFrame slots |
 | Folder Structure | Next.js route + feature folder |
-| Component Hierarchy | `@jobinn/ui` + `features/*` + shadcn |
+| Component Hierarchy | `@joborc/ui` + `features/*` + shadcn |
 | Data Flow | API `/v1` + SSE where relevant |
 | Sequence Diagrams | Mermaid |
 | Mermaid | Layout wire |
@@ -385,13 +385,13 @@ apps/dashboard/
 │   ├── lib/
 │   └── styles/
 packages/
-├── tokens/                       # @jobinn/tokens
-└── ui/                           # @jobinn/ui
+├── tokens/                       # @joborc/tokens
+└── ui/                           # @joborc/ui
 ```
 
 **Cut folders (do not ship):** `workflows/`, `logs/`, `alerts/`, `audit/`, `integrations/` (use `webhooks/`).
 
-**Dependency rule:** pages compose features + `@jobinn/ui` / `components/ui`; features must not invent hex or duplicate Button/Card.
+**Dependency rule:** pages compose features + `@joborc/ui` / `components/ui`; features must not invent hex or duplicate Button/Card.
 
 ---
 
@@ -468,7 +468,7 @@ export interface LiveConnectionVM {
 }
 
 export interface ProblemVM {
-  code: string; // JOBINN-*
+  code: string; // JOBORC-*
   title: string;
   detail?: string;
   upgradeHint?: string;
@@ -683,7 +683,7 @@ flowchart LR
 - [ ] Full screen catalog including Landing/Auth/select-workspace/dead-letter/webhooks; cut screens listed separately  
 - [ ] Build order §19 frozen (18 steps; no workflows/logs/alerts/audit)  
 - [ ] Page template Breadcrumb→…→Content  
-- [ ] Folder structure feature-first + `@jobinn/tokens` / `@jobinn/ui`  
+- [ ] Folder structure feature-first + `@joborc/tokens` / `@joborc/ui`  
 - [ ] Exit criteria Phase 7 loose vs Phase 12 hard  
 - [ ] No React implementations  
 - [ ] No invented primitives  
@@ -710,13 +710,13 @@ flowchart LR
 | Layer | Choice |
 |-------|--------|
 | Framework | **Next.js App Router** + TypeScript |
-| Styling | **Tailwind CSS** + `@jobinn/tokens` CSS variables |
-| Primitives | **shadcn/ui** + **`@jobinn/ui`** wrappers |
+| Styling | **Tailwind CSS** + `@joborc/tokens` CSS variables |
+| Primitives | **shadcn/ui** + **`@joborc/ui`** wrappers |
 | Tables | **TanStack Table** |
 | Server state | **TanStack Query** |
 | Forms | **React Hook Form** + **Zod** |
 | Charts | **Recharts** (gray + lime + success + danger) |
-| Icons | **Lucide** via `@jobinn/ui` registry |
+| Icons | **Lucide** via `@joborc/ui` registry |
 | Motion | **Framer Motion** (honor reduced-motion) |
 | Themes | **next-themes** |
 

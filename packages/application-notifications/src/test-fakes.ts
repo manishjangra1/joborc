@@ -1,12 +1,12 @@
 /**
- * @jobinn/application-notifications — Test Fakes
+ * @joborc/application-notifications — Test Fakes
  */
 
 import {
   WebhookEndpoint,
   WebhookDelivery,
   NotificationPreference,
-} from '@jobinn/domain-notifications';
+} from '@joborc/domain-notifications';
 import {
   WebhookEndpointRepository,
   WebhookDeliveryRepository,
