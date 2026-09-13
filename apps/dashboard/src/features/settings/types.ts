@@ -4,6 +4,7 @@ export interface UserProfileData {
   displayName: string;
   role?: string;
   createdAt?: string;
+  emailVerified?: boolean;
 }
 
 export interface SessionRow {

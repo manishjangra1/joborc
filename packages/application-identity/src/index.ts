@@ -8,6 +8,7 @@ export * from './commands/auth/signup-user.js';
 export * from './commands/auth/login-with-password.js';
 export * from './commands/auth/oauth-login.js';
 export * from './commands/auth/verify-email.js';
+export * from './commands/auth/resend-email-verification.js';
 export * from './commands/auth/request-magic-link.js';
 export * from './commands/auth/redeem-magic-link.js';
 export * from './commands/auth/revoke-session.js';

@@ -56,6 +56,7 @@ import {
   RevokeAllSessionsCommand,
   ChangePasswordCommand,
   VerifyEmailCommand,
+  ResendEmailVerificationCommand,
   BeginTotpEnrollCommand,
   ConfirmTotpEnrollCommand,
   DisableTotpCommand,
@@ -573,6 +574,15 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const authenticateApiKey = new AuthenticateApiKeyService(apiKeyRepo, apiKeyHasher, apiKeyCache, clock);
 
   // 3. Auth Use-Cases
+  const emailVerificationTtlSeconds = Number.parseInt(
+    env['JOBORC_EMAIL_VERIFICATION_TTL_SECONDS'] ?? `${24 * 60 * 60}`,
+    10,
+  );
+  const emailVerifyTtl =
+    Number.isFinite(emailVerificationTtlSeconds) && emailVerificationTtlSeconds > 0
+      ? emailVerificationTtlSeconds
+      : 24 * 60 * 60;
+
   const signupCmd = new SignupUserCommand(
     userRepo,
     sessionRepo,
@@ -582,6 +592,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     emailVerificationRepo,
     emailSender,
     appBaseUrl,
+    30 * 24 * 60 * 60,
+    emailVerifyTtl,
   );
   const loginCmd = new LoginWithPasswordCommand(
     userRepo,
@@ -602,6 +614,14 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     pendingTotpStore,
   );
   const verifyEmailCmd = new VerifyEmailCommand(userRepo, emailVerificationRepo, clock);
+  const resendEmailVerificationCmd = new ResendEmailVerificationCommand(
+    userRepo,
+    emailVerificationRepo,
+    emailSender,
+    clock,
+    appBaseUrl,
+    emailVerifyTtl,
+  );
   const requestMagicLinkCmd = new RequestMagicLinkCommand(
     userRepo,
     magicLinkRepo,
@@ -1272,6 +1292,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     listSessionsQuery,
     oauthLoginCmd,
     verifyEmailCmd,
+    resendEmailVerificationCmd,
     beginTotpEnrollCmd,
     confirmTotpEnrollCmd,
     disableTotpCmd,

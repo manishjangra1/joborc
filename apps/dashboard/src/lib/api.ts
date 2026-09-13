@@ -137,7 +137,15 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ token }),
     }),
-  me: () => apiFetch<{ id: string; email: string; name?: string; user?: unknown }>('/auth/me'),
+  me: () =>
+    apiFetch<{
+      id: string;
+      email: string;
+      name?: string;
+      emailVerified?: boolean;
+      totpEnabled?: boolean;
+      user?: unknown;
+    }>('/auth/me'),
   logout: () => apiFetch<void>('/auth/logout', { method: 'POST' }),
   listSessions: async () => {
     const res = await apiFetch<unknown>('/auth/sessions');
@@ -161,6 +169,10 @@ export const authApi = {
     apiFetch<{ success: boolean; email: string }>('/auth/verify-email', {
       method: 'POST',
       body: JSON.stringify({ token }),
+    }),
+  resendEmailVerification: () =>
+    apiFetch<{ success: boolean; sent: boolean }>('/auth/verify-email/resend', {
+      method: 'POST',
     }),
   forgotPassword: (email: string) =>
     apiFetch<{ success: boolean }>('/auth/password/forgot', {

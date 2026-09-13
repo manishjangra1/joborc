@@ -154,6 +154,7 @@ export class PaddleBillingAdapter implements PaddleBillingPort {
     successUrl: string,
     customerEmail?: string
   ): Promise<{ transactionId: string; checkoutUrl?: string }> {
+    void successUrl; // overlay success URL is set client-side via Paddle.js settings
     const priceKey = `${planCode}_${interval}`;
     const priceId =
       this.config.priceIds[priceKey] ??
@@ -174,18 +175,20 @@ export class PaddleBillingAdapter implements PaddleBillingPort {
 
     const { paddleCustomerId } = await this.ensureCustomer(organizationId, customerEmail);
 
-    const created = await this.apiRequest<{
-      id: string;
-      checkout?: { url?: string };
-    }>('POST', '/transactions', {
+    // Overlay checkout (Paddle.js) does not need checkout.url on the transaction.
+    // Passing an unapproved domain (e.g. http://localhost:3000) causes 400s.
+    // Default payment link in Paddle dashboard still required — use https://localhost/
+    const payload: Record<string, unknown> = {
       items: [{ price_id: priceId, quantity: 1 }],
       customer_id: paddleCustomerId,
       custom_data: { organization_id: organizationId, plan_code: planCode },
       collection_mode: 'automatic',
-      checkout: {
-        url: successUrl,
-      },
-    });
+    };
+
+    const created = await this.apiRequest<{
+      id: string;
+      checkout?: { url?: string };
+    }>('POST', '/transactions', payload);
 
     if (!created?.id) {
       throw new Error('Paddle createCheckoutSession failed: missing transaction id');

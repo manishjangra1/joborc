@@ -40,6 +40,15 @@ import {
   BILLING_EVENT_TYPES,
 } from '@joborc/contracts-billing';
 
+function toIso(value: Date | string): string {
+  if (value instanceof Date) return value.toISOString();
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new Error(`Invalid date value for ISO conversion: ${String(value)}`);
+  }
+  return d.toISOString();
+}
+
 export interface BillingUseCasesDependencies {
   planRepo: PlanRepository;
   subscriptionRepo: SubscriptionRepository;
@@ -658,8 +667,8 @@ export class BillingUseCases {
       features: s.features,
       spendLimitCents: s.spendLimitCents,
       spendLimitMode: s.spendLimitMode,
-      periodStart: s.periodStart.toISOString(),
-      periodEnd: s.periodEnd.toISOString(),
+      periodStart: toIso(s.periodStart),
+      periodEnd: toIso(s.periodEnd),
     };
   }
 

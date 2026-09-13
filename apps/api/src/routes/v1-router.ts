@@ -394,6 +394,21 @@ export class V1Router {
         };
       }
 
+      if (path === '/v1/auth/verify-email/resend' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        const res = await this.authController.resendEmailVerification(principal.userId);
+        return {
+          status: 202,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
       if (path === '/v1/auth/sessions' && req.method === 'GET') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');

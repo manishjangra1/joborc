@@ -17,6 +17,8 @@ export interface CreateEmailVerificationInput {
 }
 
 export interface EmailVerificationRepository {
+  /** Invalidate outstanding unused verification tokens for the user. */
+  invalidateActiveForUser(userId: string): Promise<void>;
   create(input: CreateEmailVerificationInput): Promise<void>;
   consumeValid(tokenHash: string): Promise<{ id: string; userId: string; email: string } | null>;
 }

@@ -8,6 +8,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   role?: string;
+  emailVerified?: boolean;
 }
 
 export interface Organization {
@@ -79,6 +80,11 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           String(rawUser.email || '').split('@')[0] ||
           'User',
         role: rawUser.role,
+        emailVerified: Boolean(
+          (rawUser as { emailVerified?: boolean | string }).emailVerified === true ||
+            (rawUser as { emailVerified?: boolean | string }).emailVerified === 'true' ||
+            (meRes as { emailVerified?: boolean }).emailVerified === true,
+        ),
       });
 
       const orgs = await orgsApi.list();

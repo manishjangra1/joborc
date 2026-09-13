@@ -44,23 +44,31 @@ export class RedeemMagicLinkCommand {
       throw err;
     }
 
+    // Inbox possession proven by redeeming the emailed link — mark verified.
+    let verifiedUser = user;
+    if (!user.emailVerifiedAt) {
+      const verifiedAt = this.clock.now();
+      await this.userRepo.markEmailVerified(user.id, verifiedAt);
+      verifiedUser = { ...user, emailVerifiedAt: verifiedAt };
+    }
+
     if (this.totpRepo && this.pendingTotpStore) {
-      const enabled = await this.totpRepo.isEnabled(user.id);
+      const enabled = await this.totpRepo.isEnabled(verifiedUser.id);
       if (enabled) {
         const pendingToken = `jtotp_${randomBytes(32).toString('base64url')}`;
         const pendingHash = createHash('sha256').update(pendingToken).digest('hex');
         const pendingExpiresAt = new Date(
           this.clock.now().getTime() + this.pendingTotpTtlSeconds * 1000,
         );
-        await this.pendingTotpStore.put(pendingHash, user.id, pendingExpiresAt);
+        await this.pendingTotpStore.put(pendingHash, verifiedUser.id, pendingExpiresAt);
         return {
           requiresTotp: true,
           pendingToken,
           user: {
-            id: user.id,
-            email: user.email,
-            name: user.name ?? undefined,
-            emailVerified: user.emailVerifiedAt != null,
+            id: verifiedUser.id,
+            email: verifiedUser.email,
+            name: verifiedUser.name ?? undefined,
+            emailVerified: true,
           },
         };
       }
@@ -73,7 +81,7 @@ export class RedeemMagicLinkCommand {
 
     await this.sessionRepo.create({
       id: sessionId,
-      userId: user.id,
+      userId: verifiedUser.id,
       tokenHash: sessionTokenHash,
       expiresAt,
       userAgent: meta?.userAgent ?? null,
@@ -86,18 +94,18 @@ export class RedeemMagicLinkCommand {
       specversion: '1.0',
       source: 'joborc/identity',
       time: this.clock.now().toISOString(),
-      subject: user.id,
+      subject: verifiedUser.id,
       datacontenttype: 'application/json',
-      data: { userId: user.id, sessionId, email: user.email, method: 'magic_link' },
+      data: { userId: verifiedUser.id, sessionId, email: verifiedUser.email, method: 'magic_link' },
       joborc: {},
     });
 
     return {
       user: {
-        id: user.id,
-        email: user.email,
-        name: user.name ?? undefined,
-        emailVerified: user.emailVerifiedAt != null,
+        id: verifiedUser.id,
+        email: verifiedUser.email,
+        name: verifiedUser.name ?? undefined,
+        emailVerified: true,
       },
       sessionToken: rawSecret,
       expiresAt: expiresAt.toISOString(),

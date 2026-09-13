@@ -30,8 +30,15 @@ export class RedisEntitlementCache implements EntitlementCachePort {
     const raw = await (await this.redis()).get(this.key(organizationId));
     if (!raw) return null;
     try {
-      const parsed = JSON.parse(raw) as EntitlementSnapshot;
-      return parsed;
+      const parsed = JSON.parse(raw) as EntitlementSnapshot & {
+        periodStart: string | Date;
+        periodEnd: string | Date;
+      };
+      return {
+        ...parsed,
+        periodStart: new Date(parsed.periodStart),
+        periodEnd: new Date(parsed.periodEnd),
+      };
     } catch {
       return null;
     }

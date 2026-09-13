@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { settingsCopy } from '@/config/settings';
+import { authApi, ApiError } from '@/lib/api';
 import {
   User,
   Copy,
@@ -18,6 +19,7 @@ import {
   Globe,
   Loader2,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import type { UserProfileData } from './types';
 
@@ -50,18 +52,58 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
   const [dateFormat, setDateFormat] = useState('iso');
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(Boolean(user?.emailVerified));
+  const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (user?.displayName) {
       setName(user.displayName);
     }
-  }, [user?.displayName]);
+    setEmailVerified(Boolean(user?.emailVerified));
+  }, [user?.displayName, user?.emailVerified]);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const me = await authApi.me();
+        if (cancelled) return;
+        setEmailVerified(Boolean(me.emailVerified));
+      } catch {
+        // keep tenant-provider value
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleCopyId = () => {
     if (user?.id) {
       void navigator.clipboard.writeText(user.id);
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 1500);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setResendStatus('sending');
+    setResendMessage(null);
+    try {
+      const res = await authApi.resendEmailVerification();
+      setResendStatus('sent');
+      setResendMessage(
+        res.sent
+          ? settingsCopy.profile.resendVerificationSent
+          : settingsCopy.profile.emailVerifiedBadge,
+      );
+      if (!res.sent) {
+        setEmailVerified(true);
+      }
+    } catch (err) {
+      setResendStatus('error');
+      setResendMessage(err instanceof ApiError ? err.userMessage : 'Unable to send verification email');
     }
   };
 
@@ -122,16 +164,29 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
               />
             </div>
 
-            {/* Email (Readonly with Verified Badge) */}
+            {/* Email (readonly + real verification status) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-medium text-fg">
                   {settingsCopy.profile.emailLabel}
                 </label>
-                <Badge variant="default" className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 font-mono text-[9px]">
-                  <Check className="mr-1 h-2.5 w-2.5" />
-                  Verified
-                </Badge>
+                {emailVerified ? (
+                  <Badge
+                    variant="default"
+                    className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 font-mono text-[9px]"
+                  >
+                    <Check className="mr-1 h-2.5 w-2.5" />
+                    {settingsCopy.profile.emailVerifiedBadge}
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="default"
+                    className="bg-warning/10 text-warning border-warning/20 font-mono text-[9px]"
+                  >
+                    <AlertCircle className="mr-1 h-2.5 w-2.5" />
+                    {settingsCopy.profile.emailUnverifiedBadge}
+                  </Badge>
+                )}
               </div>
               <div className="relative">
                 <Mail className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-fg-muted" />
@@ -143,8 +198,40 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
                 />
               </div>
               <p className="text-[11px] text-fg-muted">
-                {settingsCopy.profile.emailHint}
+                {emailVerified
+                  ? settingsCopy.profile.emailHint
+                  : settingsCopy.profile.emailUnverifiedHint}
               </p>
+              {!emailVerified ? (
+                <div className="flex flex-col gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 w-fit text-xs font-mono"
+                    disabled={resendStatus === 'sending'}
+                    onClick={() => void handleResendVerification()}
+                  >
+                    {resendStatus === 'sending' ? (
+                      <>
+                        <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                        {settingsCopy.profile.resendVerificationSending}
+                      </>
+                    ) : (
+                      settingsCopy.profile.resendVerification
+                    )}
+                  </Button>
+                  {resendMessage ? (
+                    <p
+                      className={`text-[11px] font-mono ${
+                        resendStatus === 'error' ? 'text-danger' : 'text-success'
+                      }`}
+                    >
+                      {resendMessage}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             {/* Account Meta Grid */}

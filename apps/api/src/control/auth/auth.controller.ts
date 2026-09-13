@@ -11,6 +11,7 @@ import {
   OAuthLoginCommand,
   OAuthLoginRequestDto,
   VerifyEmailCommand,
+  ResendEmailVerificationCommand,
   BeginTotpEnrollCommand,
   ConfirmTotpEnrollCommand,
   DisableTotpCommand,
@@ -58,6 +59,7 @@ export class AuthController {
     private readonly listSessionsQuery: ListSessionsQuery,
     private readonly oauthLoginCmd?: OAuthLoginCommand,
     private readonly verifyEmailCmd?: VerifyEmailCommand,
+    private readonly resendEmailVerificationCmd?: ResendEmailVerificationCommand,
     private readonly beginTotpEnrollCmd?: BeginTotpEnrollCommand,
     private readonly confirmTotpEnrollCmd?: ConfirmTotpEnrollCommand,
     private readonly disableTotpCmd?: DisableTotpCommand,
@@ -90,6 +92,15 @@ export class AuthController {
       throw err;
     }
     return this.verifyEmailCmd.execute(body);
+  }
+
+  async resendEmailVerification(userId: string): Promise<{ success: boolean; sent: boolean }> {
+    if (!this.resendEmailVerificationCmd) {
+      const err = new Error('Email verification is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.resendEmailVerificationCmd.execute(userId);
   }
 
   async requestMagicLink(body: MagicLinkRequestDto, _baseUrl?: string): Promise<{ success: boolean }> {

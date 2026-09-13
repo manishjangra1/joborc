@@ -12,6 +12,18 @@ import {
 export class PostgresEmailVerificationRepository implements EmailVerificationRepository {
   constructor(private readonly pool: Pool) {}
 
+  async invalidateActiveForUser(userId: string): Promise<void> {
+    await this.pool.query(
+      `
+      UPDATE identity.email_verification_tokens
+      SET consumed_at = NOW()
+      WHERE user_id = $1
+        AND consumed_at IS NULL
+      `,
+      [userId],
+    );
+  }
+
   async create(input: CreateEmailVerificationInput): Promise<void> {
     const query = `
       INSERT INTO identity.email_verification_tokens (
@@ -48,6 +60,15 @@ export class PostgresEmailVerificationRepository implements EmailVerificationRep
 
 export class InMemoryEmailVerificationRepository implements EmailVerificationRepository {
   private tokens: Map<string, EmailVerificationTokenRecord> = new Map();
+
+  async invalidateActiveForUser(userId: string): Promise<void> {
+    const now = new Date();
+    for (const record of this.tokens.values()) {
+      if (record.userId === userId && record.consumedAt === null) {
+        record.consumedAt = now;
+      }
+    }
+  }
 
   async create(input: CreateEmailVerificationInput): Promise<void> {
     const record: EmailVerificationTokenRecord = {
