@@ -157,6 +157,22 @@ export class FakeJobRepository implements JobRepository {
     }
     return matched.slice(0, batch);
   }
+
+  async listStalledForReconcile(batch: number, olderThan: Date): Promise<JobRecord[]> {
+    const matched: JobRecord[] = [];
+    for (const j of this.jobs.values()) {
+      if (
+        !j.deletedAt &&
+        j.status === 'running' &&
+        j.lockFencedAt != null &&
+        j.lockFencedAt.getTime() < olderThan.getTime()
+      ) {
+        matched.push({ ...j });
+      }
+    }
+    matched.sort((a, b) => a.lockFencedAt!.getTime() - b.lockFencedAt!.getTime());
+    return matched.slice(0, batch);
+  }
 }
 
 export class FakeQueueRepository implements QueueRepository {

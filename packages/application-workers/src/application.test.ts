@@ -481,8 +481,6 @@ describe('Worker Runtime — Domain and Application Tests', () => {
       clock.advanceMs(35000);
 
       const reclaimRes = await reclaimUseCase.execute({
-        organizationId: ORG_ID,
-        projectId: PROJECT_ID,
         visibilityTimeoutSeconds: 30,
       });
 
@@ -500,6 +498,84 @@ describe('Worker Runtime — Domain and Application Tests', () => {
       });
       assert.equal(claimAgain.jobs.length, 1);
       assert.equal(claimAgain.jobs[0]!.id, 'job-stalled');
+    });
+
+    it('reclaims stalled leases across all tenants in one platform tick', async () => {
+      const ORG_B = '018f0000-0000-7000-8000-0000000000b1';
+      const PROJECT_B = '018f0000-0000-7000-8000-0000000000b2';
+      const QUEUE_B = '018f0000-0000-7000-8000-0000000000b3';
+
+      await queueRepo.insert({
+        id: QUEUE_B,
+        organizationId: ORG_B,
+        projectId: PROJECT_B,
+        name: 'default',
+        concurrencyLimit: 10,
+        defaultPriority: 0,
+        visibilityTimeoutSeconds: 30,
+        rateLimitPerSecond: 100,
+        isPaused: false,
+        createdAt: clock.now(),
+        updatedAt: clock.now(),
+      });
+
+      await seedJob('job-tenant-a');
+      await jobRepo.insert({
+        id: 'job-tenant-b',
+        organizationId: ORG_B,
+        projectId: PROJECT_B,
+        queueId: QUEUE_B,
+        jobType: 'email.send',
+        status: 'queued',
+        priority: 0,
+        runAt: clock.now(),
+        attemptCount: 0,
+        maxAttempts: 3,
+        payloadStorage: 'inline',
+        payloadInline: { to: 'other@example.com' },
+        payloadRef: null,
+        payloadBytes: 25,
+        payloadSha256: 'abc',
+        timeoutSeconds: 60,
+        lockedByWorkerId: null,
+        lockFencedAt: null,
+        lastErrorCode: null,
+        lastErrorMessage: null,
+        scheduledJobId: null,
+        traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+        version: 1,
+        createdAt: clock.now(),
+        updatedAt: clock.now(),
+        startedAt: null,
+        finishedAt: null,
+      });
+      await queuePort.projectReady({
+        organizationId: ORG_B,
+        projectId: PROJECT_B,
+        queueId: QUEUE_B,
+        jobId: 'job-tenant-b',
+        priority: 0,
+        runAt: clock.now(),
+      });
+
+      await claimUseCase.execute({
+        organizationId: ORG_ID,
+        projectId: PROJECT_ID,
+        request: { workerId: 'worker-a', limit: 1 },
+        leaseSecret: LEASE_SECRET,
+      });
+      await claimUseCase.execute({
+        organizationId: ORG_B,
+        projectId: PROJECT_B,
+        request: { workerId: 'worker-b', limit: 1 },
+        leaseSecret: LEASE_SECRET,
+      });
+
+      clock.advanceMs(35000);
+
+      const reclaimRes = await reclaimUseCase.execute({ visibilityTimeoutSeconds: 30 });
+      assert.equal(reclaimRes.scanned, 2);
+      assert.equal(reclaimRes.reclaimed, 2);
     });
 
     it('lists active worker presence records', async () => {

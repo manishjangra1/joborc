@@ -167,6 +167,28 @@ export class InMemoryJobRepository implements JobRepository {
     return matched.slice(0, batch);
   }
 
+  async listStalledForReconcile(batch = 100, olderThan: Date): Promise<JobRecord[]> {
+    const matched: JobRecord[] = [];
+
+    for (const job of this.jobs.values()) {
+      if (
+        job.status === 'running' &&
+        job.lockFencedAt != null &&
+        job.deletedAt === null &&
+        job.lockFencedAt.getTime() < olderThan.getTime()
+      ) {
+        matched.push({ ...job });
+      }
+    }
+
+    matched.sort((a, b) => {
+      const aAt = a.lockFencedAt!.getTime();
+      const bAt = b.lockFencedAt!.getTime();
+      return aAt - bAt;
+    });
+    return matched.slice(0, batch);
+  }
+
   clear(): void {
     this.jobs.clear();
   }

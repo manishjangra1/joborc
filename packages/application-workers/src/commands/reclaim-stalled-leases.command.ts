@@ -1,6 +1,8 @@
 /**
  * @joborc/application-workers — ReclaimStalledLeases Use Case
  * Strictly per /docs/04-backend/worker-runtime/README.md §9.2 and /docs/04-backend/worker-runtime/events.md §13, §22
+ *
+ * Platform reclaim: scans stalled running jobs across all tenants (tenant bound from each job row).
  */
 
 import {
@@ -17,8 +19,6 @@ import {
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 
 export interface ReclaimStalledLeasesInput {
-  organizationId: string;
-  projectId: string;
   batchSize?: number;
   visibilityTimeoutSeconds?: number;
 }
@@ -38,27 +38,22 @@ export class ReclaimStalledLeasesUseCase {
     private clock: ClockPort
   ) { }
 
-  async execute(input: ReclaimStalledLeasesInput): Promise<ReclaimResult> {
-    const { organizationId, projectId, batchSize = 50 } = input;
-    const tenant: TenantRef = { organizationId, projectId };
+  async execute(input: ReclaimStalledLeasesInput = {}): Promise<ReclaimResult> {
+    const { batchSize = 50 } = input;
     const now = this.clock.now();
     const vtSec = input.visibilityTimeoutSeconds ?? 30;
+    const olderThan = new Date(now.getTime() - vtSec * 1000);
 
-    // List running jobs
-    const runningPage = await this.jobRepo.list(tenant, { status: 'running', limit: batchSize });
-    const runningJobs = runningPage.data;
+    const stalledJobs = await this.jobRepo.listStalledForReconcile(batchSize, olderThan);
     let reclaimed = 0;
 
-    for (const job of runningJobs) {
-      if (!job.lockFencedAt) continue;
+    for (const job of stalledJobs) {
+      const tenant: TenantRef = {
+        organizationId: job.organizationId,
+        projectId: job.projectId,
+      };
 
-      const lockFencedAtDate = job.lockFencedAt instanceof Date ? job.lockFencedAt : new Date(job.lockFencedAt);
-      const elapsedMs = now.getTime() - lockFencedAtDate.getTime();
-      if (elapsedMs < vtSec * 1000) {
-        continue; // Not expired yet
-      }
-
-      // Stalled job detected
+      // Stalled job detected (SQL already filtered by lock_fenced_at < olderThan)
       const policyResult = RetryPolicyService.evaluate(
         job.attemptCount,
         job.maxAttempts,
@@ -128,7 +123,7 @@ export class ReclaimStalledLeasesUseCase {
         }
 
         // Release concurrency slot
-        await this.concurrencyPort.release(projectId, job.queueId, 1);
+        await this.concurrencyPort.release(tenant.projectId, job.queueId, 1);
         reclaimed++;
       } catch (err) {
         await uow.rollback();
@@ -138,7 +133,7 @@ export class ReclaimStalledLeasesUseCase {
     }
 
     return {
-      scanned: runningJobs.length,
+      scanned: stalledJobs.length,
       reclaimed,
     };
   }

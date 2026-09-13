@@ -253,4 +253,21 @@ export class PgJobRepository implements JobRepository {
     );
     return result.rows.map(mapJobRow);
   }
+
+  async listStalledForReconcile(batch = 100, olderThan: Date): Promise<JobRecord[]> {
+    const result = await query<JobRow>(
+      this.pool,
+      `
+        SELECT * FROM jobs.jobs
+        WHERE status = 'running'
+          AND lock_fenced_at IS NOT NULL
+          AND lock_fenced_at < $1
+          AND deleted_at IS NULL
+        ORDER BY lock_fenced_at ASC
+        LIMIT $2
+      `,
+      [olderThan, batch],
+    );
+    return result.rows.map(mapJobRow);
+  }
 }

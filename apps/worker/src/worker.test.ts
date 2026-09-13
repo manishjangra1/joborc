@@ -11,8 +11,6 @@ describe('apps/worker — Worker Runtime Background Services', () => {
       WORKER_CONCURRENCY: '16',
       LEASE_RECLAIM_INTERVAL_MS: '500',
       VISIBILITY_TIMEOUT_SECONDS: '30',
-      JOBORC_ORG_ID: '018f0000-0000-7000-8000-000000000001',
-      JOBORC_PROJECT_ID: '018f0000-0000-7000-8000-000000000002',
     });
   });
 
@@ -31,5 +29,10 @@ describe('apps/worker — Worker Runtime Background Services', () => {
 
     runner.start();
     runner.stop();
+  });
+
+  it('boots without JOBORC_ORG_ID / JOBORC_PROJECT_ID (platform multi-tenant reclaim)', () => {
+    const c = createWorkerContainer({ NODE_ENV: 'test' });
+    assert.ok(c.runtime.leaseReclaimerRunner);
   });
 });

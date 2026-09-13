@@ -148,9 +148,7 @@ services:
       S3_REGION: us-east-1
       S3_FORCE_PATH_STYLE: "true"
       WORKER_CONCURRENCY: "10"
-      # Set after signup (your org/project). No hardcoded sample tenant.
-      JOBORC_ORG_ID: ${JOBORC_ORG_ID:-}
-      JOBORC_PROJECT_ID: ${JOBORC_PROJECT_ID:-}
+      # Platform worker is multi-tenant; do not bind to a customer org/project.
       JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-true}
       JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
       JOBORC_PEPPER_SECRET: ${JOBORC_PEPPER_SECRET:-dev_pepper_do_not_use_in_prod_32chars}

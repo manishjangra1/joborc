@@ -244,13 +244,6 @@ function assertWorkerProductionShipEnv(env: Record<string, string | undefined>):
 
 export function createWorkerContainer(env: Record<string, string | undefined>): WorkerContainer {
   const parsed = Number.parseInt(env['WORKER_CONCURRENCY'] ?? '10', 10);
-  const organizationId = env['JOBORC_ORG_ID'] ?? env['JOBORC_DEFAULT_ORG_ID'];
-  const projectId = env['JOBORC_PROJECT_ID'] ?? env['JOBORC_DEFAULT_PROJECT_ID'];
-  if (!organizationId?.trim() || !projectId?.trim()) {
-    throw new Error(
-      'Worker requires JOBORC_ORG_ID and JOBORC_PROJECT_ID (or JOBORC_DEFAULT_ORG_ID / JOBORC_DEFAULT_PROJECT_ID).',
-    );
-  }
 
   const isProduction = isProductionEnv(env);
   const isTest = env['NODE_ENV'] === 'test';
@@ -343,15 +336,10 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     clock
   );
 
-  const leaseReclaimerRunner = new LeaseReclaimerRunner(
-    reclaimStalledLeasesUseCase,
-    organizationId,
-    projectId,
-    {
-      intervalMs: Number.parseInt(env['LEASE_RECLAIM_INTERVAL_MS'] ?? '15000', 10),
-      visibilityTimeoutSeconds: Number.parseInt(env['VISIBILITY_TIMEOUT_SECONDS'] ?? '30', 10),
-    }
-  );
+  const leaseReclaimerRunner = new LeaseReclaimerRunner(reclaimStalledLeasesUseCase, {
+    intervalMs: Number.parseInt(env['LEASE_RECLAIM_INTERVAL_MS'] ?? '15000', 10),
+    visibilityTimeoutSeconds: Number.parseInt(env['VISIBILITY_TIMEOUT_SECONDS'] ?? '30', 10),
+  });
 
   // Scheduler wiring (Delayed MUST; Cron enabled unless explicitly disabled)
   const delayedPromoter = new DelayedPromoter(jobRepository, queuePort, clock);

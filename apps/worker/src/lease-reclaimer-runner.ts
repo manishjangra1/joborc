@@ -2,6 +2,8 @@
  * @joborc/worker — Lease Reclaimer Background Runner
  * Periodically scans for stalled running jobs exceeding visibility timeout
  * Strictly per /docs/04-backend/worker-runtime/README.md §9.2
+ *
+ * Platform-wide: reclaim is multi-tenant; tenants are taken from each job row.
  */
 
 import { ReclaimStalledLeasesUseCase } from '@joborc/application-workers';
@@ -19,8 +21,6 @@ export class LeaseReclaimerRunner {
 
   constructor(
     private reclaimUseCase: ReclaimStalledLeasesUseCase,
-    private organizationId: string,
-    private projectId: string,
     private options: LeaseReclaimerOptions = {}
   ) { }
 
@@ -47,8 +47,6 @@ export class LeaseReclaimerRunner {
     this.isProcessing = true;
     try {
       return await this.reclaimUseCase.execute({
-        organizationId: this.organizationId,
-        projectId: this.projectId,
         batchSize: this.options.batchSize ?? 50,
         visibilityTimeoutSeconds: this.options.visibilityTimeoutSeconds ?? 30,
       });

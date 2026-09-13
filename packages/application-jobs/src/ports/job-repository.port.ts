@@ -85,4 +85,6 @@ export interface JobRepository {
     uow?: UnitOfWork
   ): Promise<JobRecord>;
   listRunnableForReconcile(batch: number): Promise<JobRecord[]>;
+  /** Platform reclaim: running jobs whose lock fence is older than `olderThan` (all tenants). */
+  listStalledForReconcile(batch: number, olderThan: Date): Promise<JobRecord[]>;
 }
