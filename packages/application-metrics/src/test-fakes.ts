@@ -196,6 +196,12 @@ export class FakeExportRepository implements ExportRepository {
     return list.slice(0, limit);
   }
 
+  async listPending(limit = 20): Promise<MetricsExportJob[]> {
+    const list = Array.from(this.exports.values()).filter((e) => e.status === 'pending');
+    list.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    return list.slice(0, limit);
+  }
+
   async save(exportJob: MetricsExportJob): Promise<void> {
     this.exports.set(exportJob.id, exportJob);
   }

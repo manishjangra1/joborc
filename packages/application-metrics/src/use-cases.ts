@@ -247,7 +247,92 @@ export class MetricsUseCases {
     return list.map((e) => this.mapExportToDto(e));
   }
 
-  // 8. Compact Rollups Worker
+  // 8. Process a single export job (blob write + signed URL)
+  async processExport(organizationId: string, exportId: string): Promise<MetricsExportDto> {
+    const job = await this.deps.exportRepo.findById(organizationId, exportId);
+    if (!job) throw new MetricsExportNotFoundError(exportId);
+
+    if (job.status === 'completed') {
+      return this.mapExportToDto(job);
+    }
+
+    job.markProcessing();
+    await this.deps.exportRepo.save(job);
+
+    try {
+      if (!this.deps.blobStore) {
+        throw new MetricsValidationError('Blob store is not configured for metrics exports');
+      }
+
+      const summary = await this.getUsageSummary({
+        organizationId: job.organizationId,
+        projectId: job.projectId,
+        periodStart: job.periodStart,
+        periodEnd: job.periodEnd,
+        granularity: job.granularity,
+        groupBy: (job.groupBy as 'project' | 'queue' | undefined) ?? undefined,
+      });
+
+      const payload = JSON.stringify(
+        {
+          exportId: job.id,
+          generatedAt: this.deps.clock.now().toISOString(),
+          summary,
+        },
+        null,
+        2,
+      );
+
+      const blobKey = `org/${job.organizationId}/metrics-exports/${job.id}.json`;
+      const put = await this.deps.blobStore.putObject(blobKey, payload, 'application/json');
+      const downloadUrl = await this.deps.blobStore.getPresignedDownloadUrl(put.blobKey, 24 * 3600);
+
+      job.markCompleted(put.blobKey, downloadUrl, 24);
+      await this.deps.exportRepo.save(job);
+
+      await this.deps.outbox.publish({
+        eventType: METRICS_EVENT_TYPES.EXPORT_COMPLETED,
+        organizationId: job.organizationId,
+        projectId: job.projectId,
+        data: {
+          exportId: job.id,
+          downloadUrl: job.downloadUrl,
+          blobKey: job.blobKey,
+        },
+      });
+
+      return this.mapExportToDto(job);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      job.markFailed(message.slice(0, 1024));
+      await this.deps.exportRepo.save(job);
+
+      await this.deps.outbox.publish({
+        eventType: METRICS_EVENT_TYPES.EXPORT_FAILED,
+        organizationId: job.organizationId,
+        projectId: job.projectId,
+        data: {
+          exportId: job.id,
+          errorMessage: job.errorMessage,
+        },
+      });
+
+      return this.mapExportToDto(job);
+    }
+  }
+
+  // 9. Process pending exports batch
+  async processPendingExports(limit = 10): Promise<{ processed: number }> {
+    const pending = await this.deps.exportRepo.listPending(limit);
+    let processed = 0;
+    for (const job of pending) {
+      await this.processExport(job.organizationId, job.id);
+      processed++;
+    }
+    return { processed };
+  }
+
+  // 10. Compact Rollups Worker
   async compactRollups(grain: 'hour' | 'day' = 'hour'): Promise<{ windowsProcessed: number }> {
     const uncompacted = await this.deps.rollupRepo.listUncompactedWindows(
       grain,

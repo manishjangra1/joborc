@@ -8,6 +8,12 @@ import {
   InMemoryUserRepository,
   InMemorySessionRepository,
   InMemoryMagicLinkRepository,
+  InMemoryEmailVerificationRepository,
+  InMemoryOAuthIdentityRepository,
+  InMemoryTotpRepository,
+  InMemoryRecoveryCodeRepository,
+  InMemoryTotpPendingLoginStore,
+  RedisTotpPendingLoginStore,
   InMemoryOrganizationRepository,
   InMemoryProjectRepository,
   InMemoryMembershipRepository,
@@ -17,6 +23,8 @@ import {
   InMemoryEmailSender,
   SystemClock,
   InMemoryApiKeyCache,
+  RedisApiKeyCache,
+  SmtpIdentityEmailSender,
   PostgresUserRepository,
   PostgresSessionRepository,
   PostgresOrganizationRepository,
@@ -24,6 +32,14 @@ import {
   PostgresMembershipRepository,
   PostgresApiKeyRepository,
   PostgresOutboxRepository,
+  PostgresInvitationRepository,
+  PostgresMagicLinkRepository,
+  PostgresEmailVerificationRepository,
+  PostgresOAuthIdentityRepository,
+  PostgresTotpRepository,
+  PostgresRecoveryCodeRepository,
+  AesGcmSecretsEncryptor,
+  OtplibTotpEngine,
   createPgPool,
 } from '@joborc/infra-identity-auth';
 import {
@@ -35,6 +51,11 @@ import {
   RevokeSessionCommand,
   RevokeAllSessionsCommand,
   ChangePasswordCommand,
+  VerifyEmailCommand,
+  BeginTotpEnrollCommand,
+  ConfirmTotpEnrollCommand,
+  DisableTotpCommand,
+  VerifyTotpLoginCommand,
   GetCurrentUserQuery,
   ListSessionsQuery,
   CreateOrganizationCommand,
@@ -61,9 +82,13 @@ import {
   GetApiKeyQuery,
   AuthenticateApiKeyService,
   AuthzPolicyEngine,
+  type ApiKeyCache,
+  type EmailSender,
+  type TotpPendingLoginStore,
 } from '@joborc/application-identity';
 import {
   type BlobStorePort,
+  type OrphanLedgerPort,
   type StorageConfigPort,
   StandardKeyFactory,
 } from '@joborc/domain-storage';
@@ -76,7 +101,7 @@ import {
   InMemoryOrphanLedger,
   InMemoryStorageEventEmitter,
 } from '@joborc/application-storage';
-import { S3BlobStore, InMemoryBlobStore } from '@joborc/infra-storage-s3';
+import { S3BlobStore, InMemoryBlobStore, PgOrphanLedger } from '@joborc/infra-storage-s3';
 import { MinioBlobStore } from '@joborc/infra-storage-minio';
 import {
   EnqueueJobUseCase,
@@ -120,6 +145,7 @@ import {
   InMemoryRedisQueuePort,
   RedisQueuePort,
   RedisWorkerPresenceRepository,
+  RedisConcurrencyPort,
 } from '@joborc/infra-jobs-redis';
 import {
   CreateScheduleUseCase,
@@ -133,7 +159,10 @@ import {
 import {
   InMemoryScheduleRepository,
   InMemoryScheduleRunRepository,
+  PgScheduleRepository,
+  PgScheduleRunRepository,
 } from '@joborc/infra-schedules-postgres';
+import { AttemptBackedTimelineRepository } from './adapters/attempt-backed-timeline.repository.js';
 import { SchedulesController } from './control/schedules/index.js';
 import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
@@ -154,6 +183,7 @@ import {
   InMemoryWorkerPresenceRepository,
   InMemoryConcurrencyPort,
   type WorkerPresenceRepository,
+  type ConcurrencyPort,
 } from '@joborc/application-workers';
 import { SessionAuthenticator } from './middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from './middleware/authenticate-api-key.middleware.js';
@@ -168,7 +198,23 @@ import {
   FakeEntitlementCache,
   FakeOutbox as FakeBillingOutbox,
   FakeAudit as FakeBillingAudit,
+  type PlanRepository,
+  type SubscriptionRepository,
+  type SpendLimitRepository,
+  type UsageRecordRepository,
+  type InvoiceRepository,
+  type EntitlementCachePort,
+  type OutboxPort as BillingOutboxPort,
+  type AuditPort as BillingAuditPort,
 } from '@joborc/application-billing';
+import {
+  PgPlanRepository,
+  PgSubscriptionRepository,
+  PgSpendLimitRepository,
+  PgUsageRecordRepository,
+  PgInvoiceRepository,
+  RedisEntitlementCache,
+} from '@joborc/infra-billing-postgres';
 import { QuotaExceededError, SpendLimitHitError } from '@joborc/domain-billing';
 import {
   NotificationsUseCases,
@@ -178,24 +224,77 @@ import {
   FakeSecretResolver,
   FakeHttpClient,
   FakeEmailPort,
+  type WebhookEndpointRepository,
+  type WebhookDeliveryRepository,
+  type NotificationPreferenceRepository,
+  type SecretResolverPort,
+  type HttpClientPort,
+  type EmailPort,
 } from '@joborc/application-notifications';
 import {
+  PgWebhookEndpointRepository,
+  PgWebhookDeliveryRepository,
+  PgNotificationPreferenceRepository,
+  AesGcmSecretResolver,
+} from '@joborc/infra-notifications-postgres';
+import { OutboundWebhookHttpClient } from '@joborc/infra-notifications-http';
+import {
+  SmtpEmailAdapter,
+  smtpConfigFromEnv,
+} from '@joborc/infra-notifications-email';
+import {
   MetricsUseCases,
+  MetricsLifecycleWriter,
   FakeUsageReadRepository,
   FakeTimelineRepository,
   FakeLogRefRepository,
   FakeRollupRepository,
   FakeExportRepository,
   FakeBlobStore as FakeMetricsBlobStore,
+  type UsageReadRepository,
+  type TimelineRepository,
+  type LogRefRepository,
+  type RollupRepository,
+  type ExportRepository,
+  type BlobStorePort as MetricsBlobStorePort,
 } from '@joborc/application-metrics';
-import { StripeBillingAdapter } from '@joborc/infra-billing-stripe';
+import {
+  PgUsageReadRepository,
+  PgTimelineRepository,
+  PgLogRefRepository,
+  PgRollupRepository,
+  PgExportRepository,
+} from '@joborc/infra-metrics-postgres';
+import { PaddleBillingAdapter } from '@joborc/infra-billing-paddle';
 import { BillingController } from './control/billing/billing.controller.js';
 import { NotificationsController } from './control/notifications/notifications.controller.js';
 import { MetricsController } from './control/metrics/metrics.controller.js';
 
+/** Adapts domain BlobStorePort to metrics export BlobStorePort. */
+class MetricsBlobStoreAdapter implements MetricsBlobStorePort {
+  constructor(private readonly store: BlobStorePort) {}
+
+  async putObject(
+    key: string,
+    data: Buffer | string,
+    contentType?: string,
+  ): Promise<{ blobKey: string; byteSize: number }> {
+    const bytes = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
+    const result = await this.store.put(key, bytes, contentType ? { contentType } : undefined);
+    return { blobKey: key, byteSize: result.size };
+  }
+
+  async getPresignedDownloadUrl(key: string, ttlSeconds = 3600): Promise<string> {
+    if (this.store.presignGet) {
+      return this.store.presignGet(key, { expiresInSeconds: ttlSeconds });
+    }
+    return `https://storage.joborc.local/downloads/${key}`;
+  }
+}
+
 export interface StorageContainer {
   readonly blobStore: BlobStorePort;
-  readonly orphanLedger: InMemoryOrphanLedger;
+  readonly orphanLedger: OrphanLedgerPort;
   readonly payloadRouter: PayloadRouterService;
   readonly putExternalizedUseCase: PutExternalizedUseCase;
   readonly hydratePayloadUseCase: HydratePayloadUseCase;
@@ -233,7 +332,7 @@ export interface JobsContainer {
 
 export interface WorkerContainer {
   readonly presenceRepository: WorkerPresenceRepository;
-  readonly concurrencyPort: InMemoryConcurrencyPort;
+  readonly concurrencyPort: ConcurrencyPort;
   readonly claimJobsUseCase: ClaimJobsUseCase;
   readonly heartbeatUseCase: HeartbeatUseCase;
   readonly completeJobUseCase: CompleteJobWorkerUseCase;
@@ -244,37 +343,37 @@ export interface WorkerContainer {
 }
 
 export interface BillingContainer {
-  readonly planRepo: FakePlanRepository;
-  readonly subscriptionRepo: FakeSubscriptionRepository;
-  readonly spendLimitRepo: FakeSpendLimitRepository;
-  readonly usageRecordRepo: FakeUsageRecordRepository;
-  readonly invoiceRepo: FakeInvoiceRepository;
-  readonly entitlementCache: FakeEntitlementCache;
-  readonly outbox: FakeBillingOutbox;
-  readonly audit: FakeBillingAudit;
-  readonly stripePort: StripeBillingAdapter;
+  readonly planRepo: PlanRepository;
+  readonly subscriptionRepo: SubscriptionRepository;
+  readonly spendLimitRepo: SpendLimitRepository;
+  readonly usageRecordRepo: UsageRecordRepository;
+  readonly invoiceRepo: InvoiceRepository;
+  readonly entitlementCache: EntitlementCachePort;
+  readonly outbox: BillingOutboxPort;
+  readonly audit: BillingAuditPort;
+  readonly paddlePort: PaddleBillingAdapter;
   readonly useCases: BillingUseCases;
   readonly controller: BillingController;
 }
 
 export interface NotificationsContainer {
-  readonly endpointRepo: FakeWebhookEndpointRepository;
-  readonly deliveryRepo: FakeWebhookDeliveryRepository;
-  readonly preferenceRepo: FakeNotificationPreferenceRepository;
-  readonly secretResolver: FakeSecretResolver;
-  readonly httpClient: FakeHttpClient;
-  readonly emailPort: FakeEmailPort;
+  readonly endpointRepo: WebhookEndpointRepository;
+  readonly deliveryRepo: WebhookDeliveryRepository;
+  readonly preferenceRepo: NotificationPreferenceRepository;
+  readonly secretResolver: SecretResolverPort;
+  readonly httpClient: HttpClientPort;
+  readonly emailPort: EmailPort;
   readonly useCases: NotificationsUseCases;
   readonly controller: NotificationsController;
 }
 
 export interface MetricsContainer {
-  readonly usageRepo: FakeUsageReadRepository;
-  readonly timelineRepo: FakeTimelineRepository;
-  readonly logRefRepo: FakeLogRefRepository;
-  readonly rollupRepo: FakeRollupRepository;
-  readonly exportRepo: FakeExportRepository;
-  readonly blobStore: FakeMetricsBlobStore;
+  readonly usageRepo: UsageReadRepository;
+  readonly timelineRepo: TimelineRepository;
+  readonly logRefRepo: LogRefRepository;
+  readonly rollupRepo: RollupRepository;
+  readonly exportRepo: ExportRepository;
+  readonly blobStore: MetricsBlobStorePort;
   readonly useCases: MetricsUseCases;
   readonly controller: MetricsController;
 }
@@ -321,30 +420,144 @@ class UuidV7Generator {
   }
 }
 
+function isProductionEnv(env: Record<string, string | undefined>): boolean {
+  return env['NODE_ENV'] === 'production' || env['JOBORC_ENV'] === 'production';
+}
+
+function requireProductionSecret(
+  env: Record<string, string | undefined>,
+  key: string,
+  minLength = 32,
+  alternateKeys: string[] = [],
+): string {
+  const value = env[key] ?? alternateKeys.map((k) => env[k]).find((v) => !!v);
+  if (isProductionEnv(env)) {
+    if (!value || value.length < minLength || value.includes('dev_') || value.includes('default')) {
+      throw new Error(
+        `${key} must be set to a strong secret (>=${minLength} chars) in production`,
+      );
+    }
+  }
+  return value ?? `joborc-dev-${key.toLowerCase().replace(/_/g, '-')}-placeholder-32c`;
+}
+
+/**
+ * Fail-fast production ship checks for API.
+ * Triggered by NODE_ENV=production or JOBORC_ENV=production.
+ *
+ * Paddle note: outside production, empty / test_* API keys enable
+ * PaddleBillingAdapter fake-mode (local/sandbox without live credentials).
+ */
+function assertApiProductionShipEnv(env: Record<string, string | undefined>): void {
+  if (!isProductionEnv(env)) return;
+
+  if (!env['DATABASE_URL']?.trim()) {
+    throw new Error('DATABASE_URL is required in production');
+  }
+  if (!env['REDIS_URL']?.trim()) {
+    throw new Error('REDIS_URL is required in production');
+  }
+  if (!env['SMTP_HOST']?.trim() || !env['SMTP_FROM']?.trim()) {
+    throw new Error('SMTP_HOST and SMTP_FROM are required in production');
+  }
+  if (!env['JOBORC_OPERATOR_TOKEN']?.trim() || env['JOBORC_OPERATOR_TOKEN'].length < 16) {
+    throw new Error(
+      'JOBORC_OPERATOR_TOKEN is required in production (>=16 chars) for /v1/internal/* operator routes',
+    );
+  }
+
+  const paddleApiKey = env['PADDLE_API_KEY']?.trim() ?? '';
+  const paddleWebhookSecret = env['PADDLE_WEBHOOK_SECRET']?.trim() ?? '';
+  if (
+    !paddleApiKey ||
+    !paddleWebhookSecret ||
+    paddleApiKey.startsWith('test_') ||
+    paddleApiKey.includes('mock')
+  ) {
+    throw new Error(
+      'PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET are required in production (non-mock). ' +
+        'For local/sandbox without live Paddle, omit NODE_ENV/JOBORC_ENV=production and use ' +
+        'empty or test_* PADDLE_API_KEY to enable fake-mode checkout/webhooks.',
+    );
+  }
+}
+
 export function createApiContainer(env: Record<string, string | undefined>): ApiContainer {
   // 1. Adapters & Infrastructure
   const clock = new SystemClock();
   const passwordHasher = new Argon2PasswordHasher();
-  const apiKeyHasher = new HmacApiKeyHasher(env['JOBORC_PEPPER_SECRET'] ?? 'joborc-default-pepper-key');
-  const apiKeyCache = new InMemoryApiKeyCache();
-  const emailSender = new InMemoryEmailSender();
+  const isProduction = isProductionEnv(env);
+  const isTest = env['NODE_ENV'] === 'test';
+
+  assertApiProductionShipEnv(env);
+
+  const pepper = requireProductionSecret(env, 'JOBORC_PEPPER_SECRET', 32, ['API_KEY_PEPPER']);
+  const apiKeyHasher = new HmacApiKeyHasher(pepper);
   const idGenerator = new UuidV7Generator();
 
   const pool = env['DATABASE_URL'] ? createPgPool(env['DATABASE_URL']) : undefined;
 
-  if (env['NODE_ENV'] === 'production' && !env['DATABASE_URL']) {
-    throw new Error('DATABASE_URL is required in production');
+  let apiKeyCache: ApiKeyCache;
+  if (env['REDIS_URL']) {
+    const redisCache = new RedisApiKeyCache(env['REDIS_URL']);
+    void redisCache.connect();
+    apiKeyCache = redisCache;
+  } else {
+    apiKeyCache = new InMemoryApiKeyCache();
+  }
+
+  const smtpConfig = smtpConfigFromEnv(env);
+
+  const appBaseUrl =
+    env['APP_BASE_URL'] ||
+    env['DASHBOARD_BASE_URL'] ||
+    env['NEXT_PUBLIC_APP_URL'] ||
+    'http://localhost:3000';
+
+  let emailSender: EmailSender;
+  if (smtpConfig) {
+    emailSender = new SmtpIdentityEmailSender({
+      ...smtpConfig,
+      appBaseUrl,
+    });
+  } else {
+    emailSender = new InMemoryEmailSender();
   }
 
   const userRepo = pool ? new PostgresUserRepository(pool) : new InMemoryUserRepository();
   const sessionRepo = pool ? new PostgresSessionRepository(pool) : new InMemorySessionRepository();
-  const magicLinkRepo = new InMemoryMagicLinkRepository();
+  const magicLinkRepo = pool
+    ? new PostgresMagicLinkRepository(pool)
+    : new InMemoryMagicLinkRepository();
+  const emailVerificationRepo = pool
+    ? new PostgresEmailVerificationRepository(pool)
+    : new InMemoryEmailVerificationRepository();
+  const oauthIdentityRepo = pool
+    ? new PostgresOAuthIdentityRepository(pool)
+    : new InMemoryOAuthIdentityRepository();
+  const totpRepo = pool ? new PostgresTotpRepository(pool) : new InMemoryTotpRepository();
+  const recoveryCodeRepo = pool
+    ? new PostgresRecoveryCodeRepository(pool)
+    : new InMemoryRecoveryCodeRepository();
+  let pendingTotpStore: TotpPendingLoginStore;
+  if (env['REDIS_URL']) {
+    const redisPending = new RedisTotpPendingLoginStore(env['REDIS_URL']);
+    void redisPending.connect();
+    pendingTotpStore = redisPending;
+  } else {
+    pendingTotpStore = new InMemoryTotpPendingLoginStore();
+  }
+  const secretsKek = requireProductionSecret(env, 'JOBORC_SECRETS_KEK');
+  const secretsEncryptor = new AesGcmSecretsEncryptor(secretsKek);
+  const totpEngine = new OtplibTotpEngine();
   const membershipRepo = pool ? new PostgresMembershipRepository(pool) : new InMemoryMembershipRepository();
   const orgRepo = pool
     ? new PostgresOrganizationRepository(pool)
     : new InMemoryOrganizationRepository(membershipRepo);
   const projectRepo = pool ? new PostgresProjectRepository(pool) : new InMemoryProjectRepository();
-  const invitationRepo = new InMemoryInvitationRepository();
+  const invitationRepo = pool
+    ? new PostgresInvitationRepository(pool)
+    : new InMemoryInvitationRepository();
   const apiKeyRepo = pool ? new PostgresApiKeyRepository(pool) : new InMemoryApiKeyRepository();
   const outbox = pool ? new PostgresOutboxRepository(pool) : new InMemoryOutboxRepository();
 
@@ -359,15 +572,73 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     passwordHasher,
     outbox,
     clock,
+    emailVerificationRepo,
+    emailSender,
+    appBaseUrl,
   );
-  const loginCmd = new LoginWithPasswordCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
-  const oauthLoginCmd = new OAuthLoginCommand(userRepo, sessionRepo, outbox, clock);
+  const loginCmd = new LoginWithPasswordCommand(
+    userRepo,
+    sessionRepo,
+    passwordHasher,
+    outbox,
+    clock,
+    totpRepo,
+    pendingTotpStore,
+  );
+  const oauthLoginCmd = new OAuthLoginCommand(
+    userRepo,
+    sessionRepo,
+    outbox,
+    clock,
+    oauthIdentityRepo,
+    totpRepo,
+    pendingTotpStore,
+  );
+  const verifyEmailCmd = new VerifyEmailCommand(userRepo, emailVerificationRepo, clock);
   const requestMagicLinkCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
-  const redeemMagicLinkCmd = new RedeemMagicLinkCommand(userRepo, sessionRepo, magicLinkRepo, outbox, clock);
+  const redeemMagicLinkCmd = new RedeemMagicLinkCommand(
+    userRepo,
+    sessionRepo,
+    magicLinkRepo,
+    outbox,
+    clock,
+    totpRepo,
+    pendingTotpStore,
+  );
   const revokeSessionCmd = new RevokeSessionCommand(sessionRepo, outbox, clock);
   const revokeAllSessionsCmd = new RevokeAllSessionsCommand(sessionRepo, outbox, clock);
   const changePasswordCmd = new ChangePasswordCommand(userRepo, passwordHasher);
-  const meQuery = new GetCurrentUserQuery(userRepo);
+  const beginTotpEnrollCmd = new BeginTotpEnrollCommand(
+    userRepo,
+    totpRepo,
+    secretsEncryptor,
+    totpEngine,
+  );
+  const confirmTotpEnrollCmd = new ConfirmTotpEnrollCommand(
+    totpRepo,
+    recoveryCodeRepo,
+    secretsEncryptor,
+    totpEngine,
+    clock,
+  );
+  const disableTotpCmd = new DisableTotpCommand(
+    totpRepo,
+    recoveryCodeRepo,
+    secretsEncryptor,
+    totpEngine,
+  );
+  const verifyTotpLoginCmd = new VerifyTotpLoginCommand(
+    userRepo,
+    sessionRepo,
+    totpRepo,
+    recoveryCodeRepo,
+    pendingTotpStore,
+    secretsEncryptor,
+    totpEngine,
+    outbox,
+    clock,
+  );
+  const meQuery = new GetCurrentUserQuery(userRepo, totpRepo);
   const listSessionsQuery = new ListSessionsQuery(sessionRepo);
 
   // 4. Organizations Use-Cases
@@ -420,7 +691,9 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   };
 
   const keyFactory = new StandardKeyFactory();
-  const orphanLedger = new InMemoryOrphanLedger();
+  const orphanLedger: OrphanLedgerPort = pool
+    ? new PgOrphanLedger(pool)
+    : new InMemoryOrphanLedger();
   const storageEventEmitter = new InMemoryStorageEventEmitter();
 
   let blobStore: BlobStorePort;
@@ -432,14 +705,14 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
       endpoint: env['BLOB_ENDPOINT'],
       accessKeyId: env['AWS_ACCESS_KEY_ID'],
       secretAccessKey: env['AWS_SECRET_ACCESS_KEY'],
-    });
+    }) as unknown as BlobStorePort;
   } else if (blobBackend === 'minio') {
     blobStore = new MinioBlobStore({
       bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
       endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
       accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
       secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
-    });
+    }) as unknown as BlobStorePort;
   } else {
     blobStore = new InMemoryBlobStore();
   }
@@ -468,16 +741,55 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   };
 
   // 6.5 Billing Container Wiring
-  const billingPlanRepo = new FakePlanRepository();
-  const billingSubRepo = new FakeSubscriptionRepository();
-  const billingSpendLimitRepo = new FakeSpendLimitRepository();
-  const billingUsageRepo = new FakeUsageRecordRepository();
-  const billingInvoiceRepo = new FakeInvoiceRepository();
-  const billingEntitlementCache = new FakeEntitlementCache();
+  const billingPlanRepo: PlanRepository = pool
+    ? new PgPlanRepository(pool)
+    : new FakePlanRepository();
+  const billingSubRepo: SubscriptionRepository = pool
+    ? new PgSubscriptionRepository(pool)
+    : new FakeSubscriptionRepository();
+  const billingSpendLimitRepo: SpendLimitRepository = pool
+    ? new PgSpendLimitRepository(pool)
+    : new FakeSpendLimitRepository();
+  const billingUsageRepo: UsageRecordRepository = pool
+    ? new PgUsageRecordRepository(pool)
+    : new FakeUsageRecordRepository();
+  const billingInvoiceRepo: InvoiceRepository = pool
+    ? new PgInvoiceRepository(pool)
+    : new FakeInvoiceRepository();
+
+  let billingEntitlementCache: EntitlementCachePort;
+  if (env['REDIS_URL']) {
+    const redisEntitlement = new RedisEntitlementCache(env['REDIS_URL']);
+    void redisEntitlement.connect();
+    billingEntitlementCache = redisEntitlement;
+  } else {
+    billingEntitlementCache = new FakeEntitlementCache();
+  }
+
   const billingOutbox = new FakeBillingOutbox();
   const billingAudit = new FakeBillingAudit();
   const billingClock = { now: () => clock.now() };
-  const stripeBillingAdapter = new StripeBillingAdapter('whsec_test_mock', 'sk_test_mock');
+  const paddleEnv =
+    env['PADDLE_ENV'] === 'production' ? 'production' : 'sandbox';
+  // Fake-mode (sandbox/local only): empty or test_* key → no live Paddle HTTP calls.
+  const paddleApiKey =
+    env['PADDLE_API_KEY'] ?? (isProduction ? '' : 'test_mock');
+  const paddleWebhookSecret =
+    env['PADDLE_WEBHOOK_SECRET'] ??
+    (isProduction ? '' : 'whsec_test_mock');
+  const paddleBillingAdapter = new PaddleBillingAdapter({
+    apiKey: paddleApiKey,
+    webhookSecret: paddleWebhookSecret,
+    env: paddleEnv,
+    clientToken: env['PADDLE_CLIENT_TOKEN'],
+    customerPortalUrlTemplate: env['PADDLE_CUSTOMER_PORTAL_URL'],
+    priceIds: {
+      pro_month: env['PADDLE_PRICE_PRO_MONTH'] ?? '',
+      pro_year: env['PADDLE_PRICE_PRO_YEAR'] ?? '',
+      team_month: env['PADDLE_PRICE_TEAM_MONTH'] ?? '',
+      team_year: env['PADDLE_PRICE_TEAM_YEAR'] ?? '',
+    },
+  });
 
   const billingUseCases = new BillingUseCases({
     planRepo: billingPlanRepo,
@@ -486,12 +798,12 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     usageRecordRepo: billingUsageRepo,
     invoiceRepo: billingInvoiceRepo,
     entitlementCache: billingEntitlementCache,
-    stripePort: stripeBillingAdapter,
+    paddlePort: paddleBillingAdapter,
     outbox: billingOutbox,
     audit: billingAudit,
     clock: billingClock,
   });
-  const billingController = new BillingController(billingUseCases);
+  const billingController = new BillingController(billingUseCases, userRepo);
 
   const billing: BillingContainer = {
     planRepo: billingPlanRepo,
@@ -502,26 +814,60 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     entitlementCache: billingEntitlementCache,
     outbox: billingOutbox,
     audit: billingAudit,
-    stripePort: stripeBillingAdapter,
+    paddlePort: paddleBillingAdapter,
     useCases: billingUseCases,
     controller: billingController,
   };
 
   // 6.6 Notifications Container Wiring
-  const notifEndpointRepo = new FakeWebhookEndpointRepository();
-  const notifDeliveryRepo = new FakeWebhookDeliveryRepository();
-  const notifPrefRepo = new FakeNotificationPreferenceRepository();
-  const notifSecretResolver = new FakeSecretResolver();
-  const notifHttpClient = new FakeHttpClient();
-  const notifEmailPort = new FakeEmailPort();
+  const notifEndpointRepo: WebhookEndpointRepository = pool
+    ? new PgWebhookEndpointRepository(pool)
+    : new FakeWebhookEndpointRepository();
+  const notifDeliveryRepo: WebhookDeliveryRepository = pool
+    ? new PgWebhookDeliveryRepository(pool)
+    : new FakeWebhookDeliveryRepository();
+  const notifPrefRepo: NotificationPreferenceRepository = pool
+    ? new PgNotificationPreferenceRepository(pool)
+    : new FakeNotificationPreferenceRepository();
+
+  let notifSecretResolver: SecretResolverPort;
+  if (pool) {
+    // JOBORC_SECRETS_KEK already validated via requireProductionSecret in production.
+    if (env['JOBORC_SECRETS_KEK']) {
+      notifSecretResolver = new AesGcmSecretResolver(env['JOBORC_SECRETS_KEK']);
+    } else {
+      console.warn(
+        '[joborc-api] JOBORC_SECRETS_KEK unset with DATABASE_URL; using FakeSecretResolver (local only)',
+      );
+      notifSecretResolver = new FakeSecretResolver();
+    }
+  } else {
+    notifSecretResolver = new FakeSecretResolver();
+  }
+
+  // HTTP webhooks are a non-production escape hatch only (never in production).
+  const allowHttpWebhooks =
+    !isProduction && env['JOBORC_ALLOW_HTTP_WEBHOOKS'] === 'true';
+  const notifHttpClient: HttpClientPort =
+    isTest || env['JOBORC_WEBHOOK_HTTP_CLIENT'] === 'fake'
+      ? new FakeHttpClient()
+      : new OutboundWebhookHttpClient(allowHttpWebhooks);
+
+  let notifEmailPort: EmailPort;
+  if (smtpConfig) {
+    notifEmailPort = new SmtpEmailAdapter(smtpConfig);
+  } else {
+    notifEmailPort = new FakeEmailPort();
+  }
+
   const notifOutbox = {
     publish: async (ev: { eventType: string; organizationId: string; data: Record<string, unknown> }) => {
-      billingOutbox.published.push(ev);
+      await billingOutbox.publish(ev);
     },
   };
   const notifAudit = {
     record: async (aud: { action: string; organizationId: string; actorId?: string; details: Record<string, unknown> }) => {
-      billingAudit.recorded.push(aud);
+      await billingAudit.record(aud);
     },
   };
 
@@ -535,7 +881,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     outbox: notifOutbox,
     audit: notifAudit,
     clock: billingClock,
-    allowHttpForTesting: true,
+    allowHttpForTesting: allowHttpWebhooks,
   });
   const notificationsController = new NotificationsController(notificationsUseCases);
 
@@ -550,20 +896,34 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     controller: notificationsController,
   };
 
-  // 6.7 Metrics Container Wiring
-  const metricsUsageRepo = new FakeUsageReadRepository();
-  const metricsTimelineRepo = new FakeTimelineRepository();
-  const metricsLogRefRepo = new FakeLogRefRepository();
-  const metricsRollupRepo = new FakeRollupRepository();
-  const metricsExportRepo = new FakeExportRepository();
-  const metricsBlobStore = new FakeMetricsBlobStore();
+  // 6.7 Metrics Container Wiring (timeline bound after attempt repo below)
+  const metricsUsageRepo: UsageReadRepository = pool
+    ? new PgUsageReadRepository(pool)
+    : new FakeUsageReadRepository();
+  const durableTimelineRepo: TimelineRepository | undefined = pool
+    ? new PgTimelineRepository(pool)
+    : undefined;
+  let metricsTimelineRepo: TimelineRepository = durableTimelineRepo ?? new FakeTimelineRepository();
+  const metricsLogRefRepo: LogRefRepository = pool
+    ? new PgLogRefRepository(pool)
+    : new FakeLogRefRepository();
+  const metricsRollupRepo: RollupRepository = pool
+    ? new PgRollupRepository(pool)
+    : new FakeRollupRepository();
+  const metricsExportRepo: ExportRepository = pool
+    ? new PgExportRepository(pool)
+    : new FakeExportRepository();
+  const metricsBlobStore: MetricsBlobStorePort =
+    blobBackend === 's3' || blobBackend === 'minio'
+      ? new MetricsBlobStoreAdapter(blobStore)
+      : new FakeMetricsBlobStore();
   const metricsOutbox = {
     publish: async (ev: { eventType: string; organizationId: string; data: Record<string, unknown> }) => {
-      billingOutbox.published.push(ev);
+      await billingOutbox.publish(ev);
     },
   };
 
-  const metricsUseCases = new MetricsUseCases({
+  let metricsUseCases = new MetricsUseCases({
     usageRepo: metricsUsageRepo,
     timelineRepo: metricsTimelineRepo,
     logRefRepo: metricsLogRefRepo,
@@ -573,9 +933,9 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     outbox: metricsOutbox,
     clock: billingClock,
   });
-  const metricsController = new MetricsController(metricsUseCases);
+  let metricsController = new MetricsController(metricsUseCases);
 
-  const metrics: MetricsContainer = {
+  let metrics: MetricsContainer = {
     usageRepo: metricsUsageRepo,
     timelineRepo: metricsTimelineRepo,
     logRefRepo: metricsLogRefRepo,
@@ -593,6 +953,38 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     ? new PgIdempotencyRepository(pool)
     : new InMemoryIdempotencyRepository();
   const attemptRepository = pool ? new PgAttemptRepository(pool) : new InMemoryAttemptRepository();
+  metricsTimelineRepo = new AttemptBackedTimelineRepository(
+    attemptRepository,
+    durableTimelineRepo,
+  );
+  metricsUseCases = new MetricsUseCases({
+    usageRepo: metricsUsageRepo,
+    timelineRepo: metricsTimelineRepo,
+    logRefRepo: metricsLogRefRepo,
+    rollupRepo: metricsRollupRepo,
+    exportRepo: metricsExportRepo,
+    blobStore: metricsBlobStore,
+    outbox: metricsOutbox,
+    clock: billingClock,
+  });
+  metricsController = new MetricsController(metricsUseCases);
+  metrics = {
+    usageRepo: metricsUsageRepo,
+    timelineRepo: metricsTimelineRepo,
+    logRefRepo: metricsLogRefRepo,
+    rollupRepo: metricsRollupRepo,
+    exportRepo: metricsExportRepo,
+    blobStore: metricsBlobStore,
+    useCases: metricsUseCases,
+    controller: metricsController,
+  };
+
+  const metricsLifecycleWriter = new MetricsLifecycleWriter({
+    metrics: metricsUseCases,
+    usageRepo: metricsUsageRepo,
+    billing: billingUseCases,
+  });
+
   const deadLetterRepository = pool
     ? new PgDeadLetterRepository(pool)
     : new InMemoryDeadLetterRepository();
@@ -617,7 +1009,9 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuePort = new InMemoryRedisQueuePort();
   }
 
-  const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort);
+  const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort, async (event) => {
+    await notificationsUseCases.processIntegrationEvent(event);
+  });
 
   const enqueueJobUseCase = new EnqueueJobUseCase(
     jobRepository,
@@ -639,6 +1033,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
       }
     },
     queuePort,
+    metricsLifecycleWriter,
   );
   const cancelJobUseCase = new CancelJobUseCase(
     jobRepository,
@@ -646,7 +1041,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuePort,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
   const replayJobUseCase = new ReplayJobUseCase(
     jobRepository,
@@ -663,7 +1059,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuePort,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
   const failJobUseCase = new FailJobUseCase(
     jobRepository,
@@ -673,7 +1070,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuePort,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
   const extendLeaseUseCase = new ExtendLeaseUseCase(queuePort);
   const createQueueUseCase = new CreateQueueUseCase(queueRepository, jobsUowFactory, idGenerator, clock);
@@ -727,7 +1125,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   };
 
   // 8. Worker Runtime Use Cases & Controller
-  const leaseSecret = env['JOBORC_LEASE_SECRET'] ?? 'joborc-default-lease-secret-key-12345';
+  const leaseSecret = requireProductionSecret(env, 'JOBORC_LEASE_SECRET');
   let workerPresenceRepo: WorkerPresenceRepository;
   if (env['REDIS_URL']) {
     const redisPresence = new RedisWorkerPresenceRepository(env['REDIS_URL']);
@@ -736,7 +1134,15 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   } else {
     workerPresenceRepo = new InMemoryWorkerPresenceRepository();
   }
-  const workerConcurrencyPort = new InMemoryConcurrencyPort();
+
+  let workerConcurrencyPort: ConcurrencyPort;
+  if (env['REDIS_URL']) {
+    const redisConcurrency = new RedisConcurrencyPort(env['REDIS_URL']);
+    void redisConcurrency.connect();
+    workerConcurrencyPort = redisConcurrency;
+  } else {
+    workerConcurrencyPort = new InMemoryConcurrencyPort();
+  }
 
   const claimJobsUseCase = new ClaimJobsUseCase(
     jobRepository,
@@ -747,7 +1153,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     workerPresenceRepo,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
 
   const heartbeatUseCase = new HeartbeatUseCase(
@@ -767,7 +1174,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     workerPresenceRepo,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
 
   const failJobWorkerUseCase = new FailJobWorkerUseCase(
@@ -780,7 +1188,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     workerPresenceRepo,
     jobsUowFactory,
     idGenerator,
-    clock
+    clock,
+    metricsLifecycleWriter,
   );
 
   const reclaimStalledLeasesUseCase = new ReclaimStalledLeasesUseCase(
@@ -826,7 +1235,12 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     changePasswordCmd,
     meQuery,
     listSessionsQuery,
-    oauthLoginCmd
+    oauthLoginCmd,
+    verifyEmailCmd,
+    beginTotpEnrollCmd,
+    confirmTotpEnrollCmd,
+    disableTotpCmd,
+    verifyTotpLoginCmd,
   );
 
   const orgsController = new OrganizationsController(
@@ -872,10 +1286,12 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine
   );
 
-  // 8.5 Schedules Use Cases & Controller (Feature-Flagged)
-  const ffSchedulesEnabled = env['JOBORC_FF_SCHEDULES'] === 'true';
-  const scheduleRepo = new InMemoryScheduleRepository();
-  const scheduleRunRepo = new InMemoryScheduleRunRepository();
+  // 8.5 Schedules Use Cases & Controller (Feature-Flagged; Postgres when DATABASE_URL set)
+  const ffSchedulesEnabled = env['JOBORC_FF_SCHEDULES'] !== 'false';
+  const scheduleRepo = pool ? new PgScheduleRepository(pool) : new InMemoryScheduleRepository();
+  const scheduleRunRepo = pool
+    ? new PgScheduleRunRepository(pool)
+    : new InMemoryScheduleRunRepository();
 
   const createScheduleUseCase = new CreateScheduleUseCase(scheduleRepo, idGenerator, clock);
   const updateScheduleUseCase = new UpdateScheduleUseCase(scheduleRepo, clock);
@@ -916,7 +1332,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     schedulesController,
     billingController,
     notificationsController,
-    metricsController
+    metricsController,
+    { env },
   );
 
   return {

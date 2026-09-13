@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useState, useMemo } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,6 @@ import { settingsCopy } from '@/config/settings';
 import { authApi, ApiError } from '@/lib/api';
 import { TwoFactorDialog } from './two-factor-dialog';
 import {
-  Lock,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -19,23 +18,27 @@ import {
   KeyRound,
   ShieldAlert,
   Smartphone,
-  Check,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function SecurityPanel() {
+  const queryClient = useQueryClient();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [totpDialogOpen, setTotpDialogOpen] = useState(false);
+  const [disableCode, setDisableCode] = useState('');
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
 
-  // 2FA state
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [twoFactorDialogOpen, setTwoFactorDialogOpen] = useState(false);
-  const [twoFactorFeedback, setTwoFactorFeedback] = useState<string | null>(null);
+  const meQuery = useQuery({
+    queryKey: ['auth', 'me'],
+    queryFn: () => authApi.me(),
+  });
 
-  // Password strength calculation
+  const totpEnabled = Boolean((meQuery.data as { totpEnabled?: boolean } | undefined)?.totpEnabled);
+
   const strengthScore = useMemo(() => {
     if (!newPassword) return 0;
     let score = 0;
@@ -44,7 +47,7 @@ export function SecurityPanel() {
     if (/[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword)) score += 1;
     if (/[0-9]/.test(newPassword)) score += 1;
     if (/[^A-Za-z0-9]/.test(newPassword)) score += 1;
-    return score; // 0 to 5
+    return score;
   }, [newPassword]);
 
   const strengthLabel = useMemo(() => {
@@ -89,6 +92,20 @@ export function SecurityPanel() {
     },
   });
 
+  const disableTotpMutation = useMutation({
+    mutationFn: async () => authApi.disableTotp(disableCode),
+    onSuccess: async () => {
+      setDisableCode('');
+      setRecoveryCodes(null);
+      setSuccessMessage('Two-factor authentication disabled.');
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      setTimeout(() => setSuccessMessage(null), 5000);
+    },
+    onError: (err: unknown) => {
+      setErrorMessage(err instanceof ApiError ? err.userMessage : 'Failed to disable 2FA');
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSuccessMessage(null);
@@ -109,7 +126,6 @@ export function SecurityPanel() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Password Update Card */}
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -180,7 +196,6 @@ export function SecurityPanel() {
                 className="text-xs font-mono"
               />
 
-              {/* Password Strength Meter Bar */}
               {newPassword ? (
                 <div className="space-y-1 pt-1">
                   <div className="flex gap-1 h-1 w-full bg-surface-elevated rounded-full overflow-hidden">
@@ -245,7 +260,6 @@ export function SecurityPanel() {
         </CardContent>
       </Card>
 
-      {/* 2. Two-Factor Authentication Card */}
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -264,64 +278,67 @@ export function SecurityPanel() {
         </CardHeader>
 
         <CardContent className="p-4 sm:p-5 space-y-4">
-          {twoFactorFeedback ? (
-            <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-success/20 bg-success/10 p-2.5 text-xs text-success">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{twoFactorFeedback}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant={totpEnabled ? 'success' : 'neutral'}
+              className="font-mono text-[9px]"
+            >
+              {totpEnabled
+                ? settingsCopy.security.twoFactor.statusEnabled
+                : settingsCopy.security.twoFactor.statusDisabled}
+            </Badge>
+            {!totpEnabled ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => setTotpDialogOpen(true)}
+              >
+                {settingsCopy.security.twoFactor.enableButton}
+              </Button>
+            ) : null}
+          </div>
+
+          {totpEnabled ? (
+            <div className="flex flex-col sm:flex-row gap-2 max-w-md">
+              <Input
+                type="text"
+                value={disableCode}
+                onChange={(e) => setDisableCode(e.target.value.trim())}
+                placeholder="Authenticator or recovery code"
+                className="text-xs font-mono"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs shrink-0"
+                disabled={!disableCode || disableTotpMutation.isPending}
+                onClick={() => disableTotpMutation.mutate()}
+              >
+                {disableTotpMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  settingsCopy.security.twoFactor.disableButton
+                )}
+              </Button>
             </div>
           ) : null}
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border bg-surface-elevated/40 p-3.5">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-fg">Authenticator App (TOTP)</span>
-                {twoFactorEnabled ? (
-                  <Badge variant="default" className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 font-mono text-[9px]">
-                    <Check className="mr-1 h-2.5 w-2.5" />
-                    {settingsCopy.security.twoFactor.statusEnabled}
-                  </Badge>
-                ) : (
-                  <Badge variant="neutral" className="font-mono text-[9px] text-fg-muted">
-                    {settingsCopy.security.twoFactor.statusDisabled}
-                  </Badge>
-                )}
-              </div>
-              <p className="text-xs text-fg-muted">
-                Use Google Authenticator, 1Password, or Authy to generate one-time codes.
-              </p>
+          {recoveryCodes && recoveryCodes.length > 0 ? (
+            <div className="rounded border border-border bg-surface-elevated/40 p-3 space-y-2">
+              <p className="text-xs font-semibold text-fg">Save these recovery codes</p>
+              <ul className="grid grid-cols-2 gap-1 font-mono text-[11px] text-fg-secondary">
+                {recoveryCodes.map((code) => (
+                  <li key={code}>{code}</li>
+                ))}
+              </ul>
             </div>
-
-            <div>
-              {twoFactorEnabled ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setTwoFactorEnabled(false);
-                    setTwoFactorFeedback('Two-factor authentication has been disabled.');
-                    setTimeout(() => setTwoFactorFeedback(null), 4000);
-                  }}
-                  className="h-8 text-xs text-danger hover:bg-danger/10"
-                >
-                  {settingsCopy.security.twoFactor.disableButton}
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setTwoFactorDialogOpen(true)}
-                  className="h-8 text-xs font-mono"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 mr-1 text-brand" />
-                  {settingsCopy.security.twoFactor.enableButton}
-                </Button>
-              )}
-            </div>
-          </div>
+          ) : null}
         </CardContent>
       </Card>
 
-      {/* 3. Security Checklist Card */}
       <Card className="border-border bg-surface">
         <CardHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
@@ -366,7 +383,7 @@ export function SecurityPanel() {
             </div>
 
             <div className="flex items-start gap-2.5 text-xs">
-              {twoFactorEnabled ? (
+              {totpEnabled ? (
                 <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
               ) : (
                 <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
@@ -376,9 +393,9 @@ export function SecurityPanel() {
                   {settingsCopy.security.securityStatus.mfaStatus}
                 </span>
                 <span className="text-[11px] text-fg-muted">
-                  {twoFactorEnabled
-                    ? 'Two-factor TOTP verification is active on this account.'
-                    : 'Add 2FA to prevent unauthorized credential reuse.'}
+                  {totpEnabled
+                    ? 'Authenticator app (TOTP) is enabled for this account.'
+                    : 'Enable TOTP from the two-factor section above for production accounts.'}
                 </span>
               </div>
             </div>
@@ -386,14 +403,14 @@ export function SecurityPanel() {
         </CardContent>
       </Card>
 
-      {/* Two Factor Setup Dialog */}
       <TwoFactorDialog
-        open={twoFactorDialogOpen}
-        onClose={() => setTwoFactorDialogOpen(false)}
-        onSuccess={() => {
-          setTwoFactorEnabled(true);
-          setTwoFactorFeedback('Two-factor authentication successfully configured and enabled!');
-          setTimeout(() => setTwoFactorFeedback(null), 5000);
+        open={totpDialogOpen}
+        onClose={() => setTotpDialogOpen(false)}
+        onSuccess={(codes) => {
+          setRecoveryCodes(codes ?? null);
+          setSuccessMessage('Two-factor authentication enabled.');
+          void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+          setTimeout(() => setSuccessMessage(null), 5000);
         }}
       />
     </div>

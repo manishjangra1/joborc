@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Loader2, AlertCircle } from 'lucide-react';
@@ -14,7 +14,7 @@ import {
   type LoginFormData,
   type SignupFormData,
 } from '../schemas';
-import { loginAction, signupAction } from '../actions';
+import { loginAction, signupAction, verifyTotpLoginAction } from '../actions';
 import { FormField } from './form-field';
 import { PasswordField } from './password-field';
 import { cn } from '@/lib/utils';
@@ -26,11 +26,28 @@ export interface AuthFormProps {
 
 export function AuthForm({ mode, className }: AuthFormProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const [pendingTotpToken, setPendingTotpToken] = useState<string | null>(null);
+  const [totpCode, setTotpCode] = useState('');
 
   const isLogin = mode === 'login';
   const config = isLogin ? AUTH_CONFIG.login : AUTH_CONFIG.signup;
+
+  useEffect(() => {
+    if (!isLogin) return;
+    const fromOauth = searchParams.get('pendingTotp');
+    if (fromOauth) {
+      setPendingTotpToken(fromOauth);
+      router.replace('/login');
+    }
+    const oauthError = searchParams.get('error');
+    if (oauthError === 'oauth_authentication_failed') {
+      setGeneralError('OAuth sign-in failed. Please try again.');
+      router.replace('/login');
+    }
+  }, [isLogin, searchParams, router]);
 
   // React Hook Form for login
   const loginForm = useForm<LoginFormData>({
@@ -58,6 +75,11 @@ export function AuthForm({ mode, className }: AuthFormProps) {
     setFormStatus('loading');
     try {
       const res = await loginAction(data);
+      if (res.requiresTotp && res.pendingToken) {
+        setPendingTotpToken(res.pendingToken);
+        setFormStatus('idle');
+        return;
+      }
       if (res.success) {
         setFormStatus('success');
         setTimeout(() => {
@@ -66,6 +88,31 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       } else {
         setFormStatus('idle');
         setGeneralError(res.message || 'Authentication failed');
+      }
+    } catch {
+      setFormStatus('idle');
+      setGeneralError('An unexpected error occurred. Please try again.');
+    }
+  };
+
+  const onTotpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingTotpToken || totpCode.trim().length < 6) {
+      setGeneralError('Enter a valid authenticator or recovery code.');
+      return;
+    }
+    setGeneralError(null);
+    setFormStatus('loading');
+    try {
+      const res = await verifyTotpLoginAction(pendingTotpToken, totpCode.trim());
+      if (res.success) {
+        setFormStatus('success');
+        setTimeout(() => {
+          router.push('/select-workspace');
+        }, 500);
+      } else {
+        setFormStatus('idle');
+        setGeneralError(res.message || 'Invalid code');
       }
     } catch {
       setFormStatus('idle');
@@ -106,6 +153,59 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       )}
 
       {isLogin ? (
+        pendingTotpToken ? (
+          <form onSubmit={onTotpSubmit} className="space-y-3" noValidate>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
+              Enter the 6-digit code from your authenticator app, or a recovery code.
+            </p>
+            <FormField
+              id="totp-code"
+              label="Authentication code"
+              type="text"
+              inputMode="numeric"
+              placeholder="000000"
+              autoComplete="one-time-code"
+              required
+              disabled={formStatus !== 'idle'}
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value)}
+            />
+            <button
+              type="submit"
+              disabled={formStatus !== 'idle'}
+              className={cn(
+                'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
+                'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
+                'disabled:pointer-events-none disabled:opacity-60'
+              )}
+            >
+              {formStatus === 'loading' ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Verifying…</span>
+                </span>
+              ) : formStatus === 'success' ? (
+                <span className="flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5" />
+                  <span>{config.successMessage}</span>
+                </span>
+              ) : (
+                <span>Verify and sign in</span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingTotpToken(null);
+                setTotpCode('');
+                setGeneralError(null);
+              }}
+              className="w-full text-center text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white underline underline-offset-2"
+            >
+              ← Back to password
+            </button>
+          </form>
+        ) : (
         <form
           onSubmit={loginForm.handleSubmit(onLoginSubmit)}
           className="space-y-3"
@@ -182,6 +282,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             )}
           </button>
         </form>
+        )
       ) : (
         <form
           onSubmit={signupForm.handleSubmit(onSignupSubmit)}

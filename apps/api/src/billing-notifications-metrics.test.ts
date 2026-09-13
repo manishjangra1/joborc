@@ -9,6 +9,7 @@ import { buildApiContainer, ApiContainer } from './composition-root.js';
 import { HmacSigner, WebhookEndpoint } from '@joborc/domain-notifications';
 import { JobTimelineEvent, LogObjectRef } from '@joborc/domain-metrics';
 import { QuotaExceededError, SpendLimitHitError } from '@joborc/domain-billing';
+import { FakeHttpClient } from '@joborc/application-notifications';
 
 describe('Billing, Notifications & Metrics Integration Suite', () => {
   let container: ApiContainer;
@@ -71,16 +72,68 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
       assert.equal(sub.status, 'active');
     });
 
-    it('upgrades subscription plan via changePlan', async () => {
-      const sub = await container.billing.controller.changePlan(
+    it('requires Paddle checkout for paid plan upgrades', async () => {
+      await assert.rejects(
+        async () => {
+          await container.billing.controller.changePlan(
+            orgId,
+            { targetPlanCode: 'pro' },
+            'idem_plan_paid',
+            apiKeyPrincipalOrg1
+          );
+        },
+        (err: any) => {
+          assert.equal(err.code, 'JOBORC-BILLING-CHECKOUT_REQUIRED');
+          return true;
+        }
+      );
+    });
+
+    it('creates Paddle checkout session for paid plans', async () => {
+      const session = await container.billing.controller.createCheckout(
         orgId,
-        { targetPlanCode: 'pro' },
-        'idem_plan_1',
+        {
+          targetPlanCode: 'pro',
+          billingInterval: 'month',
+          successUrl: 'https://app.example.com/billing/success',
+        },
         apiKeyPrincipalOrg1
       );
+      assert.ok(session.transactionId);
+      assert.ok(session.checkoutUrl?.includes('checkout.paddle.com'));
+    });
 
-      assert.equal(sub.planCode, 'pro');
-      assert.equal(sub.status, 'active');
+    it('applies paid plan via Paddle webhook then downgrades to free via changePlan', async () => {
+      const payload = JSON.stringify({
+        event_id: 'evt_paddle_upgrade_1',
+        event_type: 'transaction.completed',
+        data: {
+          id: 'txn_upgrade_1',
+          custom_data: {
+            organization_id: orgId,
+            plan_code: 'pro',
+          },
+        },
+      });
+      const timestamp = Math.floor(Date.now() / 1000);
+      const { createHmac } = await import('node:crypto');
+      const signature = createHmac('sha256', 'whsec_test_mock')
+        .update(`${timestamp}:${payload}`, 'utf8')
+        .digest('hex');
+      const sigHeader = `ts=${timestamp};h1=${signature}`;
+
+      await container.billing.controller.handlePaddleWebhook(payload, sigHeader);
+      const upgraded = await container.billing.controller.getSubscription(orgId, apiKeyPrincipalOrg1);
+      assert.equal(upgraded.planCode, 'pro');
+
+      const downgraded = await container.billing.controller.changePlan(
+        orgId,
+        { targetPlanCode: 'free' },
+        'idem_plan_free',
+        apiKeyPrincipalOrg1
+      );
+      assert.equal(downgraded.planCode, 'free');
+      assert.equal(downgraded.status, 'active');
     });
 
     it('sets and retrieves spend limit', async () => {
@@ -180,42 +233,45 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
     });
   });
 
-  describe('3. Stripe Webhook Verification & Deduplication', () => {
-    it('verifies signature and idempotently applies invoice.payment_succeeded', async () => {
+  describe('3. Paddle Webhook Verification & Deduplication', () => {
+    it('verifies signature and idempotently applies transaction.completed', async () => {
       const payload = JSON.stringify({
-        id: 'evt_stripe_1',
-        type: 'invoice.payment_succeeded',
+        event_id: 'evt_paddle_1',
+        event_type: 'transaction.completed',
         data: {
-          object: {
-            id: 'in_123',
-            customer: 'cus_123',
-            amount_paid: 2900,
-            status: 'paid',
+          id: 'txn_123',
+          custom_data: {
+            organization_id: orgId,
           },
         },
       });
 
-      // Construct Stripe signature with whsec_test_mock
       const timestamp = Math.floor(Date.now() / 1000);
-      const signature = HmacSigner.sign('whsec_test_mock', timestamp, payload);
-      const sigHeader = `t=${timestamp},v1=${signature}`;
+      const { createHmac } = await import('node:crypto');
+      const signature = createHmac('sha256', 'whsec_test_mock')
+        .update(`${timestamp}:${payload}`, 'utf8')
+        .digest('hex');
+      const sigHeader = `ts=${timestamp};h1=${signature}`;
 
-      const res1 = await container.billing.controller.handleStripeWebhook(payload, sigHeader);
+      const res1 = await container.billing.controller.handlePaddleWebhook(payload, sigHeader);
       assert.equal(res1.received, true);
-      assert.equal(res1.eventId, 'evt_stripe_1');
+      assert.equal(res1.eventId, 'evt_paddle_1');
 
       // Replay identical webhook
-      const res2 = await container.billing.controller.handleStripeWebhook(payload, sigHeader);
+      const res2 = await container.billing.controller.handlePaddleWebhook(payload, sigHeader);
       assert.equal(res2.received, true);
       assert.equal(res2.status, 'duplicate');
     });
 
-    it('rejects invalid Stripe webhook signature', async () => {
-      const payload = JSON.stringify({ id: 'evt_stripe_fake', type: 'invoice.payment_succeeded' });
-      const badSigHeader = 't=12345,v1=invalid_hex_sig';
+    it('rejects invalid Paddle webhook signature', async () => {
+      const payload = JSON.stringify({
+        event_id: 'evt_paddle_fake',
+        event_type: 'transaction.completed',
+      });
+      const badSigHeader = 'ts=12345;h1=invalid_hex_sig';
 
       await assert.rejects(async () => {
-        await container.billing.controller.handleStripeWebhook(payload, badSigHeader);
+        await container.billing.controller.handlePaddleWebhook(payload, badSigHeader);
       });
     });
   });
@@ -265,7 +321,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
         {
           url: 'https://api.external-service.com/webhooks',
           description: 'Production alerts webhook',
-          eventFilters: ['job.*'],
+          eventFilters: ['joborc.jobs.*'],
         },
         apiKeyPrincipalOrg1
       );
@@ -320,8 +376,9 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
       });
 
       // Configure fake HTTP client to return 410 Gone
-      container.notifications.httpClient.mockResponseStatus = 410;
-      container.notifications.httpClient.mockResponseBody = 'Gone';
+      const fakeHttp = container.notifications.httpClient as FakeHttpClient;
+      fakeHttp.mockResponseStatus = 410;
+      fakeHttp.mockResponseBody = 'Gone';
 
       // Run delivery batch
       const result = await container.notifications.useCases.deliverDueWebhooks(10);
@@ -360,7 +417,7 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
 
       assert.ok(timeline.events.length <= JobTimelineEvent.MAX_EVENTS_PER_JOB);
       // Milestones preserved
-      assert.ok(timeline.events.some((e) => e.eventType === 'enqueued'));
+      assert.ok(timeline.events.some((e: { eventType: string }) => e.eventType === 'enqueued'));
     });
 
     it('stores and retrieves blobstore log pointers (0 raw bytes in PG)', async () => {
@@ -402,6 +459,75 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
       const list = await container.metrics.useCases.listExports(orgId, 10);
       assert.equal(list.length, 1);
       assert.equal(list[0]!.id, exp.id);
+
+      const processed = await container.metrics.useCases.processExport(orgId, exp.id);
+      assert.equal(processed.status, 'completed');
+      assert.ok(processed.downloadUrl);
+    });
+
+    it('writes timeline + usage on enqueue/claim/complete lifecycle', async () => {
+      const enq = await container.jobs.enqueueJobUseCase.execute({
+        organizationId: orgId,
+        projectId: projId,
+        jobType: 'metrics.lifecycle.test',
+        payload: { n: 1 },
+        idempotencyKey: `metrics-lifecycle-${Date.now()}`,
+      });
+
+      const timelineAfterEnqueue = await container.metrics.useCases.getJobTimeline({
+        organizationId: orgId,
+        projectId: projId,
+        jobId: enq.job.id,
+      });
+      assert.ok(
+        timelineAfterEnqueue.events.some((e) => e.eventType === 'job.enqueued'),
+        'expected job.enqueued timeline event',
+      );
+
+      const claimed = await container.worker.claimJobsUseCase.execute({
+        organizationId: orgId,
+        projectId: projId,
+        leaseSecret: process.env['JOBORC_LEASE_SECRET'] ?? 'joborc-default-lease-secret-key-12345',
+        request: { workerId: 'worker-metrics-1', limit: 1, queues: [enq.job.queue] },
+      });
+      assert.ok(claimed.jobs.length >= 1);
+      const leaseToken = claimed.jobs[0]!.leaseToken;
+
+      const timelineAfterClaim = await container.metrics.useCases.getJobTimeline({
+        organizationId: orgId,
+        projectId: projId,
+        jobId: enq.job.id,
+      });
+      assert.ok(
+        timelineAfterClaim.events.some((e) => e.eventType === 'attempt.started'),
+        'expected attempt.started timeline event',
+      );
+
+      await container.worker.completeJobUseCase.execute({
+        organizationId: orgId,
+        projectId: projId,
+        leaseSecret: process.env['JOBORC_LEASE_SECRET'] ?? 'joborc-default-lease-secret-key-12345',
+        request: { leaseToken },
+      });
+
+      const timelineAfterComplete = await container.metrics.useCases.getJobTimeline({
+        organizationId: orgId,
+        projectId: projId,
+        jobId: enq.job.id,
+      });
+      assert.ok(
+        timelineAfterComplete.events.some((e) => e.eventType === 'job.completed'),
+        'expected job.completed timeline event',
+      );
+
+      const usage = await container.metrics.useCases.getUsageSummary({
+        organizationId: orgId,
+        projectId: projId,
+        periodStart: new Date(Date.now() - 86400000),
+        periodEnd: new Date(Date.now() + 3600000),
+        granularity: 'hour',
+      });
+      assert.ok((usage.dimensions.executions ?? 0) >= 1);
     });
   });
 

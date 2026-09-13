@@ -26,6 +26,8 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
+  type JobLifecycleObserver,
+  notifyLifecycle,
 } from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
@@ -48,7 +50,8 @@ export class ClaimJobsUseCase {
     private presenceRepo: WorkerPresenceRepository,
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
-    private clock: ClockPort
+    private clock: ClockPort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: ClaimJobsInput): Promise<ClaimJobsResponse> {
@@ -205,6 +208,17 @@ export class ClaimJobsUseCase {
 
           await uow.outbox.append(event);
           await uow.commit();
+
+          await notifyLifecycle(this.lifecycleObserver, 'afterClaimed', {
+            organizationId: tenant.organizationId,
+            projectId: tenant.projectId,
+            jobId: updated.id,
+            queueId: updated.queueId,
+            attemptId,
+            attemptNumber: updated.attemptCount,
+            workerId: workerIdentity.value,
+            occurredAt: startedAt,
+          });
 
           // 5. Create signed LeaseToken
           const leaseToken = LeaseToken.create(

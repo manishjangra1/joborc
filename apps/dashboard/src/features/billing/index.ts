@@ -1,5 +1,6 @@
 export * from './types';
 export * from './use-account-billing';
+export * from './paddle-client';
 export * from './billing-header';
 export * from './subscription-summary';
 export * from './usage-quotas';

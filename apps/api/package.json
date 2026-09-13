@@ -40,7 +40,7 @@
     "@joborc/contracts-billing": "workspace:*",
     "@joborc/application-billing": "workspace:*",
     "@joborc/infra-billing-postgres": "workspace:*",
-    "@joborc/infra-billing-stripe": "workspace:*",
+    "@joborc/infra-billing-paddle": "workspace:*",
     "@joborc/domain-notifications": "workspace:*",
     "@joborc/contracts-notifications": "workspace:*",
     "@joborc/application-notifications": "workspace:*",

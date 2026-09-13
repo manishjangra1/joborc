@@ -10,8 +10,11 @@ export class PostgresOutboxRepository implements OutboxPort {
   constructor(private readonly pool: Pool) { }
 
   async append(event: IntegrationEventEnvelope): Promise<void> {
-    const orgId = event.joborc?.organizationId || '00000000-0000-0000-0000-000000000000';
-    const projId = event.joborc?.projectId ?? null;
+    const meta = (event as IntegrationEventEnvelope & {
+      joborc?: { organizationId?: string; projectId?: string | null };
+    }).joborc;
+    const orgId = meta?.organizationId || '00000000-0000-0000-0000-000000000000';
+    const projId = meta?.projectId ?? null;
     const aggregateType = event.type.split('.')[1] || 'identity';
     const aggregateId = event.subject || event.id;
     const occurredAt = event.time ? new Date(event.time) : new Date();
@@ -31,7 +34,7 @@ export class PostgresOutboxRepository implements OutboxPort {
       aggregateId,
       event.type,
       JSON.stringify(event.data ?? {}),
-      JSON.stringify(event.joborc ?? {}),
+      JSON.stringify(meta ?? {}),
       occurredAt,
     ]);
   }

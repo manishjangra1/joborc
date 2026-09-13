@@ -95,6 +95,8 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
         password: 'secure-long-password-123',
       });
 
+      assert.ok(loginRes.sessionToken);
+      assert.ok(loginRes.sessionToken);
       assert.ok(loginRes.sessionToken.startsWith('jsess_'));
 
       // Me query
@@ -131,6 +133,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
 
       const redeemCmd = new RedeemMagicLinkCommand(userRepo, sessionRepo, magicLinkRepo, outbox, clock);
       const session = await redeemCmd.execute({ token });
+      assert.ok(session.sessionToken);
       assert.ok(session.sessionToken.startsWith('jsess_'));
 
       // Re-using the same magic link fails (single-use)

@@ -25,6 +25,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
 
   let email = `${provider}-user@joborc.dev`;
   let name = `${provider.toUpperCase()} Developer`;
+  let providerSubject = `${provider}:demo`;
 
   if (code && !isDemo) {
     try {
@@ -55,6 +56,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
               },
             });
             const userData = await userRes.json();
+            if (userData.id != null) providerSubject = String(userData.id);
             if (userData.name || userData.login) name = userData.name || userData.login;
 
             if (userData.email) {
@@ -90,12 +92,10 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
     }
   }
 
-  // Authenticate / Register with backend service
   let sessionToken: string | null = null;
-  const fallbackPassword = `OAuth_${provider}_SecureKey_9910!`;
+  let pendingTotpToken: string | null = null;
 
   try {
-    // Primary: Call dedicated OAuth session endpoint
     const oauthRes = await fetch(`${API_BASE_URL}/v1/auth/oauth/session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -103,45 +103,26 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
         email,
         name,
         provider,
+        providerSubject,
       }),
     });
 
     if (oauthRes.ok) {
       const data = await oauthRes.json();
-      sessionToken = data.sessionToken || data.token;
-    } else {
-      // Secondary fallback: signup / login
-      const signupRes = await fetch(`${API_BASE_URL}/v1/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          password: fallbackPassword,
-          name,
-        }),
-      });
-
-      if (signupRes.ok) {
-        const data = await signupRes.json();
-        sessionToken = data.sessionToken || data.token;
+      if (data.requiresTotp && data.pendingToken) {
+        pendingTotpToken = data.pendingToken;
       } else {
-        const loginRes = await fetch(`${API_BASE_URL}/v1/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email,
-            password: fallbackPassword,
-          }),
-        });
-
-        if (loginRes.ok) {
-          const data = await loginRes.json();
-          sessionToken = data.sessionToken || data.token;
-        }
+        sessionToken = data.sessionToken || data.token;
       }
     }
   } catch {
-    // API connection fallback
+    // API connection failure
+  }
+
+  if (pendingTotpToken) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('pendingTotp', pendingTotpToken);
+    return NextResponse.redirect(loginUrl);
   }
 
   if (!sessionToken) {

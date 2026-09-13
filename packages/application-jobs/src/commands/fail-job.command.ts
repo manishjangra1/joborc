@@ -22,6 +22,10 @@ import { QueuePort } from '../ports/queue-port.js';
 import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
 import { IdGeneratorPort } from '../ports/id-generator.port.js';
 import { ClockPort } from '../ports/clock.port.js';
+import {
+  type JobLifecycleObserver,
+  notifyLifecycle,
+} from '../ports/job-lifecycle-observer.port.js';
 
 export interface FailJobInput {
   organizationId: string;
@@ -43,7 +47,8 @@ export class FailJobUseCase {
     private queuePort: QueuePort,
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
-    private clock: ClockPort
+    private clock: ClockPort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: FailJobInput): Promise<JobDto> {
@@ -142,6 +147,20 @@ export class FailJobUseCase {
 
         await uow.outbox.append(failEvent);
         await uow.commit();
+
+        await notifyLifecycle(this.lifecycleObserver, 'afterFailed', {
+          organizationId: tenant.organizationId,
+          projectId: tenant.projectId,
+          jobId: updated.id,
+          queueId: updated.queueId,
+          attemptId: input.attemptId ?? null,
+          attemptNumber: updated.attemptCount,
+          occurredAt: now,
+          terminal: false,
+          retrying: true,
+          errorCode: input.errorCode ?? null,
+          errorMessage: input.errorMessage ?? null,
+        });
 
         const queue = await this.queueRepo.getById(tenant, updated.queueId);
 
@@ -284,6 +303,31 @@ export class FailJobUseCase {
         await uow.outbox.append(failEvent);
         await uow.outbox.append(dlqEvent);
         await uow.commit();
+
+        await notifyLifecycle(this.lifecycleObserver, 'afterFailed', {
+          organizationId: tenant.organizationId,
+          projectId: tenant.projectId,
+          jobId: updated.id,
+          queueId: updated.queueId,
+          attemptId: input.attemptId ?? null,
+          attemptNumber: updated.attemptCount,
+          occurredAt: now,
+          terminal: true,
+          retrying: false,
+          errorCode: input.errorCode ?? null,
+          errorMessage: input.errorMessage ?? null,
+        });
+
+        await notifyLifecycle(this.lifecycleObserver, 'afterDeadLettered', {
+          organizationId: tenant.organizationId,
+          projectId: tenant.projectId,
+          jobId: updated.id,
+          queueId: updated.queueId,
+          attemptId: input.attemptId ?? null,
+          occurredAt: now,
+          reasonCode: retryEvaluation.reason,
+          errorCode: input.errorCode ?? null,
+        });
 
         const queue = await this.queueRepo.getById(tenant, updated.queueId);
 

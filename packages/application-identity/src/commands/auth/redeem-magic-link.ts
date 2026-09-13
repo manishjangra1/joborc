@@ -5,6 +5,8 @@ import {
   MagicLinkRepository,
   OutboxPort,
   Clock,
+  TotpRepository,
+  TotpPendingLoginStore,
 } from '../../ports/index.js';
 import {
   RedeemMagicLinkRequestDto,
@@ -20,7 +22,10 @@ export class RedeemMagicLinkCommand {
     private readonly magicLinkRepo: MagicLinkRepository,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
-    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60
+    private readonly totpRepo?: TotpRepository,
+    private readonly pendingTotpStore?: TotpPendingLoginStore,
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60,
+    private readonly pendingTotpTtlSeconds = 5 * 60,
   ) { }
 
   async execute(dto: RedeemMagicLinkRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
@@ -37,6 +42,28 @@ export class RedeemMagicLinkCommand {
       const err = new Error('User not found');
       (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
       throw err;
+    }
+
+    if (this.totpRepo && this.pendingTotpStore) {
+      const enabled = await this.totpRepo.isEnabled(user.id);
+      if (enabled) {
+        const pendingToken = `jtotp_${randomBytes(32).toString('base64url')}`;
+        const pendingHash = createHash('sha256').update(pendingToken).digest('hex');
+        const pendingExpiresAt = new Date(
+          this.clock.now().getTime() + this.pendingTotpTtlSeconds * 1000,
+        );
+        await this.pendingTotpStore.put(pendingHash, user.id, pendingExpiresAt);
+        return {
+          requiresTotp: true,
+          pendingToken,
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name ?? undefined,
+            emailVerified: user.emailVerifiedAt != null,
+          },
+        };
+      }
     }
 
     const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
@@ -70,6 +97,7 @@ export class RedeemMagicLinkCommand {
         id: user.id,
         email: user.email,
         name: user.name ?? undefined,
+        emailVerified: user.emailVerifiedAt != null,
       },
       sessionToken: rawSecret,
       expiresAt: expiresAt.toISOString(),

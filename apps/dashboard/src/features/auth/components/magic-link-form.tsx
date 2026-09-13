@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { FormField } from './form-field';
 import { authApi, ApiError } from '@/lib/api';
+import { verifyTotpLoginAction } from '../actions';
 import { cn } from '@/lib/utils';
 
 export function MagicLinkForm({ onBack }: { onBack: () => void }) {
@@ -14,6 +15,8 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pendingTotpToken, setPendingTotpToken] = useState<string | null>(null);
+  const [totpCode, setTotpCode] = useState('');
 
   const requestLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,11 +37,37 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
     setError(null);
     setLoading(true);
     try {
-      await authApi.redeemMagicLink(token);
+      const res = await authApi.redeemMagicLink(token);
+      if (res.requiresTotp && res.pendingToken) {
+        setPendingTotpToken(res.pendingToken);
+        setLoading(false);
+        return;
+      }
       router.push('/select-workspace');
     } catch (err) {
       setError(err instanceof ApiError ? err.userMessage : 'Invalid or expired token');
-    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyTotp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingTotpToken || totpCode.trim().length < 6) {
+      setError('Enter a valid authenticator or recovery code.');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await verifyTotpLoginAction(pendingTotpToken, totpCode.trim());
+      if (res.success) {
+        router.push('/select-workspace');
+      } else {
+        setError(res.message || 'Invalid code');
+        setLoading(false);
+      }
+    } catch {
+      setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
   };
@@ -55,7 +84,42 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      {!sent ? (
+      {pendingTotpToken ? (
+        <form onSubmit={verifyTotp} className="space-y-3" noValidate>
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
+            Enter the 6-digit code from your authenticator app, or a recovery code.
+          </p>
+          <FormField
+            id="magic-totp-code"
+            label="Authentication code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            value={totpCode}
+            onChange={(e) => setTotpCode(e.target.value)}
+            placeholder="123456"
+          />
+          <button
+            type="submit"
+            disabled={loading || totpCode.trim().length < 6}
+            className={cn(
+              'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
+              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
+              'disabled:pointer-events-none disabled:opacity-60'
+            )}
+          >
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Verifying…</span>
+              </span>
+            ) : (
+              'Verify and continue'
+            )}
+          </button>
+        </form>
+      ) : !sent ? (
         <form onSubmit={requestLink} className="space-y-3">
           <FormField
             id="magic-email"

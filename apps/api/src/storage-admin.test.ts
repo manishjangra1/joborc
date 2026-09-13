@@ -9,6 +9,8 @@ import {
 import { InMemoryBlobStore } from '@joborc/infra-storage-s3';
 import { V1Router, HttpRequest } from './routes/v1-router.js';
 
+const OPERATOR_TOKEN = 'test-operator-token';
+
 describe('Storage Admin API Routes', () => {
   let blobStore: InMemoryBlobStore;
   let orphanLedger: InMemoryOrphanLedger;
@@ -44,7 +46,27 @@ describe('Storage Admin API Routes', () => {
       mockCtrl,
       mockCtrl,
       adminController,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { env: { JOBORC_OPERATOR_TOKEN: OPERATOR_TOKEN } },
     );
+  });
+
+  it('rejects storage admin without operator token', async () => {
+    const req: HttpRequest = {
+      method: 'GET',
+      path: '/v1/internal/storage/orphans',
+      headers: {},
+      query: {},
+    };
+    const res = await router.handleRequest(req);
+    assert.equal(res.status, 401);
   });
 
   it('GET /v1/internal/storage/orphans lists orphan candidates', async () => {
@@ -62,7 +84,7 @@ describe('Storage Admin API Routes', () => {
     const req: HttpRequest = {
       method: 'GET',
       path: '/v1/internal/storage/orphans',
-      headers: {},
+      headers: { 'x-joborc-operator-token': OPERATOR_TOKEN },
       query: { older_than: new Date().toISOString() },
     };
 
@@ -90,7 +112,10 @@ describe('Storage Admin API Routes', () => {
     const req: HttpRequest = {
       method: 'POST',
       path: '/v1/internal/storage/orphans/sweep',
-      headers: { 'Idempotency-Key': 'sweep-batch-1' },
+      headers: {
+        'Idempotency-Key': 'sweep-batch-1',
+        'x-joborc-operator-token': OPERATOR_TOKEN,
+      },
       body: { limit: 10, dry_run: false },
     };
 
@@ -112,6 +137,7 @@ describe('Storage Admin API Routes', () => {
       headers: {
         'x-organization-id': 'org_10',
         'x-project-id': 'proj_20',
+        'x-joborc-operator-token': OPERATOR_TOKEN,
       },
     };
 
@@ -128,6 +154,7 @@ describe('Storage Admin API Routes', () => {
       headers: {
         'x-organization-id': 'org_10',
         'x-project-id': 'proj_20',
+        'x-joborc-operator-token': OPERATOR_TOKEN,
       },
     };
 

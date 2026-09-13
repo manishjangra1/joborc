@@ -4,6 +4,7 @@ import { useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { billingApi, orgsApi, ApiError } from '@/lib/api';
+import { openPaddleCheckout } from './paddle-client';
 import type {
   PlanCatalogItem,
   AccountSubscription,
@@ -14,6 +15,24 @@ import type {
   QuotaMetric,
   SpendLimitConfig,
 } from './types';
+
+function isPaidPlan(plan?: PlanCatalogItem | null): boolean {
+  if (!plan) return false;
+  if (plan.code.toLowerCase() === 'free') return false;
+  const amount = plan.prices?.[0]?.amountCents ?? 0;
+  return amount > 0 || plan.code.toLowerCase() !== 'free';
+}
+
+function defaultCheckoutSuccessUrl(): string {
+  if (typeof window === 'undefined') return '/app/billing?checkout=success';
+  const url = new URL(window.location.href);
+  url.searchParams.set('checkout', 'success');
+  // Prefer canonical billing path when on settings alias
+  if (!url.pathname.includes('/billing')) {
+    return `${window.location.origin}/app/billing?checkout=success`;
+  }
+  return url.toString();
+}
 
 export function useAccountBilling() {
   const { user, organizations: tenantOrgs, activeOrg, isLoading: tenantLoading, refresh: refreshTenant } = useTenant();
@@ -250,11 +269,24 @@ export function useAccountBilling() {
     };
   }, [user, organizations.length, totalProjects]);
 
-  // Mutations
+  const invalidateBilling = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['billing-account-subscription'] });
+    void queryClient.invalidateQueries({ queryKey: ['billing-account-usage'] });
+    void queryClient.invalidateQueries({ queryKey: ['billing-account-invoices'] });
+  }, [queryClient]);
+
+  // Free / local plan changes only (paid upgrades go through Paddle checkout)
   const planChangeMutation = useMutation({
     mutationFn: async (targetPlanCode: string) => {
       if (!primaryOrgId) throw new ApiError('Billing account context missing', 400);
       const plan = catalog.find((p) => p.code === targetPlanCode);
+      if (isPaidPlan(plan)) {
+        throw new ApiError('Paid plan changes require Paddle checkout', 400, {
+          title: 'Checkout required',
+          detail: 'Paid plan changes require Paddle checkout',
+          code: 'JOBORC-BILLING-CHECKOUT_REQUIRED',
+        });
+      }
       return billingApi.changePlan(
         primaryOrgId,
         {
@@ -267,11 +299,86 @@ export function useAccountBilling() {
       );
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['billing-account-subscription'] });
-      void queryClient.invalidateQueries({ queryKey: ['billing-account-usage'] });
-      void queryClient.invalidateQueries({ queryKey: ['billing-account-invoices'] });
+      invalidateBilling();
     },
   });
+
+  const checkoutMutation = useMutation({
+    mutationFn: async (input: {
+      targetPlanCode: string;
+      billingInterval?: 'month' | 'year';
+      successUrl?: string;
+    }) => {
+      if (!primaryOrgId) throw new ApiError('Billing account context missing', 400);
+      const plan = catalog.find((p) => p.code === input.targetPlanCode);
+      if (!isPaidPlan(plan)) {
+        throw new ApiError('Checkout is only available for paid plans', 400);
+      }
+
+      const interval =
+        input.billingInterval ??
+        ((plan?.prices?.[0]?.interval === 'year' ? 'year' : 'month') as 'month' | 'year');
+      const successUrl = input.successUrl ?? defaultCheckoutSuccessUrl();
+
+      const session = await billingApi.createCheckout(primaryOrgId, {
+        targetPlanCode: input.targetPlanCode,
+        billingInterval: interval,
+        successUrl,
+        target_plan_code: input.targetPlanCode,
+        billing_interval: interval,
+        success_url: successUrl,
+        customerEmail: user?.email,
+        customer_email: user?.email,
+      });
+
+      await openPaddleCheckout({
+        transactionId: session.transactionId,
+        checkoutUrl: session.checkoutUrl,
+        successUrl,
+      });
+
+      return session;
+    },
+  });
+
+  const portalMutation = useMutation({
+    mutationFn: async () => {
+      if (!primaryOrgId) throw new ApiError('Billing account context missing', 400);
+      const returnUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/app/billing`
+          : '/app/billing';
+      const { portalUrl } = await billingApi.createPortal(primaryOrgId, {
+        returnUrl,
+        return_url: returnUrl,
+      });
+      if (!portalUrl) {
+        throw new ApiError('Customer portal URL missing from API response', 500);
+      }
+      window.location.assign(portalUrl);
+      return portalUrl;
+    },
+  });
+
+  /**
+   * Upgrade to paid → Paddle checkout overlay.
+   * Downgrade / switch to free → local plan-change.
+   */
+  const confirmPlanChange = useCallback(
+    async (targetPlanCode: string) => {
+      const plan = catalog.find((p) => p.code === targetPlanCode);
+      if (isPaidPlan(plan)) {
+        await checkoutMutation.mutateAsync({ targetPlanCode });
+        return;
+      }
+      await planChangeMutation.mutateAsync(targetPlanCode);
+    },
+    [catalog, checkoutMutation, planChangeMutation],
+  );
+
+  const openCustomerPortal = useCallback(async () => {
+    await portalMutation.mutateAsync();
+  }, [portalMutation]);
 
   const spendLimitMutation = useMutation({
     mutationFn: async (config: SpendLimitConfig) => {
@@ -341,6 +448,10 @@ export function useAccountBilling() {
     errorMessage,
     refetchAll,
     planChangeMutation,
+    checkoutMutation,
+    portalMutation,
+    confirmPlanChange,
+    openCustomerPortal,
     spendLimitMutation,
     previewInvoice,
   };

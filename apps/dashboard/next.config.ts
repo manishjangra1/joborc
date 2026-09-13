@@ -37,6 +37,13 @@ const nextConfig: NextConfig = {
     MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID,
     API_URL: process.env.API_URL || 'http://localhost:8080',
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
+    // Paddle.js overlay — prefer NEXT_PUBLIC_*; fall back to server PADDLE_* from root .env
+    NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:
+      process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || process.env.PADDLE_CLIENT_TOKEN || '',
+    NEXT_PUBLIC_PADDLE_ENV:
+      process.env.NEXT_PUBLIC_PADDLE_ENV || process.env.PADDLE_ENV || 'sandbox',
+    PADDLE_CLIENT_TOKEN: process.env.PADDLE_CLIENT_TOKEN || '',
+    PADDLE_ENV: process.env.PADDLE_ENV || 'sandbox',
   },
 };
 

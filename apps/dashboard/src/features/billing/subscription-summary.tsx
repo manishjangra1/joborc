@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
-import { CreditCard, Calendar, Zap, DollarSign, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { CreditCard, Calendar, DollarSign, ArrowUpRight, CheckCircle2, ExternalLink } from 'lucide-react';
 import { billingCopy } from '@/config/observe-manage';
 import type { PlanCatalogItem, AccountSubscription, AccountUsageSummary } from './types';
 
@@ -14,6 +14,8 @@ interface SubscriptionSummaryProps {
   usageSummary: AccountUsageSummary;
   onOpenPlans: () => void;
   onOpenSpendLimit: () => void;
+  onManageBilling?: () => void;
+  manageBillingPending?: boolean;
 }
 
 function centsToDisplay(cents?: number | null, interval = 'month') {
@@ -28,6 +30,8 @@ export function SubscriptionSummary({
   usageSummary,
   onOpenPlans,
   onOpenSpendLimit,
+  onManageBilling,
+  manageBillingPending,
 }: SubscriptionSummaryProps) {
   const planName = activePlan?.displayName || subscription?.planCode?.toUpperCase() || 'Free';
   const price = activePlan?.prices?.[0];
@@ -92,15 +96,29 @@ export function SubscriptionSummary({
           </span>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={onOpenPlans}
-          className="h-8 gap-1 px-3 text-xs font-medium"
-        >
-          <span>{billingCopy.actions.changePlan}</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Button>
+        <div className="flex items-center gap-2">
+          {onManageBilling ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onManageBilling}
+              disabled={manageBillingPending}
+              className="h-8 gap-1 px-3 text-xs font-medium"
+            >
+              <span>{billingCopy.actions.manageBilling}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onOpenPlans}
+            className="h-8 gap-1 px-3 text-xs font-medium"
+          >
+            <span>{billingCopy.actions.changePlan}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -17,9 +17,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/**/*.test.js",
     "migrate:up": "node bin/run.js up",
-    "migrate:down": "node bin/run.js down",
-    "migrate:status": "node bin/run.js status",
-    "migrate:create": "node bin/run.js create"
+    "migrate:down": "node bin/run.js down"
   },
   "dependencies": {
     "node-pg-migrate": "^7.9.1",

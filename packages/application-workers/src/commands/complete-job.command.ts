@@ -27,6 +27,8 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
+  type JobLifecycleObserver,
+  notifyLifecycle,
 } from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
@@ -49,7 +51,8 @@ export class CompleteJobWorkerUseCase {
     private presenceRepo: WorkerPresenceRepository,
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
-    private clock: ClockPort
+    private clock: ClockPort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: CompleteJobWorkerInput): Promise<CompleteJobResponse> {
@@ -129,6 +132,9 @@ export class CompleteJobWorkerUseCase {
       }
 
       // 8. Append outbox event
+      const durationMs = existing.startedAt
+        ? finishedAt.getTime() - existing.startedAt.getTime()
+        : null;
       const event: JobSucceededEvent = {
         id: this.idGenerator.generate(),
         type: JOB_EVENT_TYPES.JOB_SUCCEEDED,
@@ -142,7 +148,7 @@ export class CompleteJobWorkerUseCase {
           queueId: updated.queueId,
           attemptNumber: updated.attemptCount,
           finishedAt: finishedAt.toISOString(),
-          durationMs: existing.startedAt ? finishedAt.getTime() - existing.startedAt.getTime() : null,
+          durationMs,
         },
         joborc: {
           organizationId: tenant.organizationId,
@@ -152,6 +158,17 @@ export class CompleteJobWorkerUseCase {
 
       await uow.outbox.append(event);
       await uow.commit();
+
+      await notifyLifecycle(this.lifecycleObserver, 'afterCompleted', {
+        organizationId: tenant.organizationId,
+        projectId: tenant.projectId,
+        jobId: updated.id,
+        queueId: updated.queueId,
+        attemptId: activeAttempt?.id ?? null,
+        attemptNumber: updated.attemptCount,
+        occurredAt: finishedAt,
+        durationMs,
+      });
 
       // 9. Release concurrency slot
       await this.concurrencyPort.release(projectId, updated.queueId, 1);

@@ -18,6 +18,7 @@ export interface SignupResponseDto {
     email: string;
     name?: string;
     createdAt: string;
+    emailVerified?: boolean;
   };
   organization?: {
     id: string;
@@ -38,13 +39,48 @@ export interface LoginRequestDto {
 }
 
 export interface LoginResponseDto {
-  user: {
+  user?: {
     id: string;
     email: string;
     name?: string;
+    emailVerified?: boolean;
   };
-  sessionToken: string;
-  expiresAt: string;
+  sessionToken?: string;
+  expiresAt?: string;
+  requiresTotp?: boolean;
+  pendingToken?: string;
+}
+
+export interface VerifyEmailRequestDto {
+  token: string;
+}
+
+export interface VerifyEmailResponseDto {
+  success: boolean;
+  email: string;
+}
+
+export interface TotpEnrollResponseDto {
+  secret: string;
+  otpauthUrl: string;
+}
+
+export interface TotpConfirmRequestDto {
+  code: string;
+}
+
+export interface TotpConfirmResponseDto {
+  enabled: boolean;
+  recoveryCodes: string[];
+}
+
+export interface TotpDisableRequestDto {
+  code: string;
+}
+
+export interface TotpVerifyLoginRequestDto {
+  pendingToken: string;
+  code: string;
 }
 
 export interface MagicLinkRequestDto {
@@ -69,6 +105,8 @@ export interface UserProfileDto {
   id: string;
   email: string;
   name?: string;
+  emailVerified?: boolean;
+  totpEnabled?: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:boundary": "node scripts/check-boundaries.js",
+    "test:smoke": "node scripts/e2e-north-star-smoke.mjs",
     "dev": "turbo run dev"
   },
   "devDependencies": {

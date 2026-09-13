@@ -58,11 +58,27 @@ export interface EntitlementCachePort {
   invalidate(organizationId: string): Promise<void>;
 }
 
-export interface StripeBillingPort {
-  ensureCustomer(organizationId: string, email?: string): Promise<{ stripeCustomerId: string }>;
-  verifyWebhookSignature(rawBody: string, signatureHeader: string): Promise<{ eventId: string; eventType: string; data: Record<string, unknown> }>;
-  createCheckoutSession?(organizationId: string, planCode: string, interval: 'month' | 'year'): Promise<{ checkoutUrl: string }>;
+export interface PaddleBillingPort {
+  ensureCustomer(
+    organizationId: string,
+    email?: string
+  ): Promise<{ paddleCustomerId: string }>;
+  verifyWebhookSignature(
+    rawBody: string,
+    signatureHeader: string
+  ): Promise<{ eventId: string; eventType: string; data: Record<string, unknown> }>;
+  createCheckoutSession?(
+    organizationId: string,
+    planCode: string,
+    interval: 'month' | 'year',
+    successUrl: string,
+    customerEmail?: string
+  ): Promise<{ transactionId: string; checkoutUrl?: string }>;
+  createCustomerPortalUrl?(paddleCustomerId: string): Promise<{ portalUrl: string }>;
 }
+
+/** @deprecated Use PaddleBillingPort */
+export type StripeBillingPort = PaddleBillingPort;
 
 export interface OutboxPort {
   publish(event: {

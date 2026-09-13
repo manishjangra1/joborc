@@ -19,6 +19,10 @@ import { QueuePort } from '../ports/queue-port.js';
 import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
 import { IdGeneratorPort } from '../ports/id-generator.port.js';
 import { ClockPort } from '../ports/clock.port.js';
+import {
+  type JobLifecycleObserver,
+  notifyLifecycle,
+} from '../ports/job-lifecycle-observer.port.js';
 
 export interface CompleteJobInput {
   organizationId: string;
@@ -37,7 +41,8 @@ export class CompleteJobUseCase {
     private queuePort: QueuePort,
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
-    private clock: ClockPort
+    private clock: ClockPort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: CompleteJobInput): Promise<JobDto> {
@@ -115,6 +120,21 @@ export class CompleteJobUseCase {
 
       await uow.outbox.append(event);
       await uow.commit();
+
+      const durationMs = existing.startedAt
+        ? finishedAt.getTime() - existing.startedAt.getTime()
+        : null;
+
+      await notifyLifecycle(this.lifecycleObserver, 'afterCompleted', {
+        organizationId: tenant.organizationId,
+        projectId: tenant.projectId,
+        jobId: updated.id,
+        queueId: updated.queueId,
+        attemptId: input.attemptId ?? null,
+        attemptNumber: updated.attemptCount,
+        occurredAt: finishedAt,
+        durationMs,
+      });
 
       const queue = await this.queueRepo.getById(tenant, updated.queueId);
 

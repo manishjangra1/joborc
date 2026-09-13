@@ -7,11 +7,16 @@ export * from './ports/index.js';
 export * from './commands/auth/signup-user.js';
 export * from './commands/auth/login-with-password.js';
 export * from './commands/auth/oauth-login.js';
+export * from './commands/auth/verify-email.js';
 export * from './commands/auth/request-magic-link.js';
 export * from './commands/auth/redeem-magic-link.js';
 export * from './commands/auth/revoke-session.js';
 export * from './commands/auth/revoke-all-sessions.js';
 export * from './commands/auth/change-password.js';
+export * from './commands/auth/begin-totp-enroll.js';
+export * from './commands/auth/confirm-totp-enroll.js';
+export * from './commands/auth/disable-totp.js';
+export * from './commands/auth/verify-totp-login.js';
 export * from './queries/auth/get-current-user.js';
 export * from './queries/auth/list-sessions.js';
 

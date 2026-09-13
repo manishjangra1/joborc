@@ -7,6 +7,8 @@ export interface PlanPriceDto {
   interval: 'month' | 'year';
   amountCents: number;
   currency: string;
+  paddlePriceId?: string | null;
+  /** @deprecated Use paddlePriceId */
   stripePriceId?: string | null;
 }
 

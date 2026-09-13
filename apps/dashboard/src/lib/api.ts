@@ -103,7 +103,12 @@ function projectPath(orgId: string, projectId: string, suffix: string) {
 
 export const authApi = {
   login: (data: { email: string; password: string }) =>
-    apiFetch<{ sessionToken: string; user: unknown }>('/auth/login', {
+    apiFetch<{
+      sessionToken?: string;
+      user?: unknown;
+      requiresTotp?: boolean;
+      pendingToken?: string;
+    }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -124,7 +129,11 @@ export const authApi = {
       body: JSON.stringify({ email }),
     }),
   redeemMagicLink: (token: string) =>
-    apiFetch<{ sessionToken: string }>('/auth/magic-link/redeem', {
+    apiFetch<{
+      sessionToken?: string;
+      requiresTotp?: boolean;
+      pendingToken?: string;
+    }>('/auth/magic-link/redeem', {
       method: 'POST',
       body: JSON.stringify({ token }),
     }),
@@ -147,6 +156,30 @@ export const authApi = {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       }),
+    }),
+  verifyEmail: (token: string) =>
+    apiFetch<{ success: boolean; email: string }>('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
+  beginTotpEnroll: () =>
+    apiFetch<{ secret: string; otpauthUrl: string }>('/auth/totp/enroll', {
+      method: 'POST',
+    }),
+  confirmTotpEnroll: (code: string) =>
+    apiFetch<{ enabled: boolean; recoveryCodes: string[] }>('/auth/totp/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  disableTotp: (code: string) =>
+    apiFetch<void>('/auth/totp/disable', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  verifyTotpLogin: (pendingToken: string, code: string) =>
+    apiFetch<{ sessionToken?: string; user?: unknown }>('/auth/totp/verify-login', {
+      method: 'POST',
+      body: JSON.stringify({ pendingToken, code }),
     }),
 };
 
@@ -450,6 +483,24 @@ export const metricsApi = {
     apiFetch<unknown>(`/organizations/${orgId}/metrics/exports/${exportId}`, { orgId }),
 };
 
+/**
+ * Billing API client.
+ *
+ * Checkout / portal (Paddle) — expected API contract if routes are missing:
+ *
+ * POST /v1/organizations/:orgId/billing/checkout
+ *   Body: { targetPlanCode: string; billingInterval?: 'month'|'year'; successUrl?: string }
+ *   → 200 { transactionId: string; checkoutUrl?: string }
+ *   Server should call BillingUseCases.createCheckout (ensure customer + Paddle transaction).
+ *
+ * POST /v1/organizations/:orgId/billing/portal
+ *   Body: {} (optional returnUrl)
+ *   → 200 { portalUrl: string }
+ *   Server should call BillingUseCases.createCustomerPortal.
+ *
+ * Paid upgrades must NOT use plan-change (returns JOBORC-BILLING-CHECKOUT_REQUIRED).
+ * Free downgrades still use POST .../billing/plan-change.
+ */
 export const billingApi = {
   getCatalog: () => apiFetch<unknown>('/pricing/catalog'),
   getSubscription: (orgId: string) =>
@@ -460,6 +511,41 @@ export const billingApi = {
       body: JSON.stringify(data),
       orgId,
       headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+  /**
+   * Create a Paddle checkout transaction for a paid plan upgrade.
+   * @see BillingUseCases.createCheckout
+   */
+  createCheckout: (
+    orgId: string,
+    data: {
+      targetPlanCode: string;
+      billingInterval?: 'month' | 'year';
+      successUrl?: string;
+      customerEmail?: string;
+      target_plan_code?: string;
+      billing_interval?: 'month' | 'year';
+      success_url?: string;
+      customer_email?: string;
+    },
+  ) =>
+    apiFetch<{ transactionId: string; checkoutUrl?: string }>(
+      `/organizations/${orgId}/billing/checkout`,
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+        orgId,
+      },
+    ),
+  /**
+   * Open Paddle customer portal (payment method / cancel).
+   * @see BillingUseCases.createCustomerPortal
+   */
+  createPortal: (orgId: string, data?: { returnUrl?: string; return_url?: string }) =>
+    apiFetch<{ portalUrl: string }>(`/organizations/${orgId}/billing/portal`, {
+      method: 'POST',
+      body: JSON.stringify(data ?? {}),
+      orgId,
     }),
   setSpendLimit: (orgId: string, data: Record<string, unknown>) =>
     apiFetch<unknown>(`/organizations/${orgId}/billing/spend-limit`, {

@@ -17,7 +17,6 @@ import {
   UsageRecordRepository,
   InvoiceRepository,
   EntitlementCachePort,
-  StripeBillingPort,
   OutboxPort,
   AuditPort,
   ClockPort,

@@ -56,6 +56,13 @@ export class SubscriptionStateInvalidError extends BillingDomainError {
   }
 }
 
+export class PaddleSignatureInvalidError extends BillingDomainError {
+  constructor(message = 'Invalid Paddle webhook signature') {
+    super(message, 'JOBORC-BILLING-PADDLE-SIGNATURE-INVALID', 401, false);
+  }
+}
+
+/** @deprecated Use PaddleSignatureInvalidError */
 export class StripeSignatureInvalidError extends BillingDomainError {
   constructor(message = 'Invalid Stripe webhook signature') {
     super(message, 'JOBORC-BILLING-STRIPE-SIGNATURE-INVALID', 401, false);

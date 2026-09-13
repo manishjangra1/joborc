@@ -9,6 +9,8 @@ export interface PlanPrice {
   currency: string;
   interval: 'month' | 'year';
   unitAmountCents: number;
+  paddlePriceId?: string | null;
+  /** @deprecated Use paddlePriceId */
   stripePriceId?: string | null;
 }
 

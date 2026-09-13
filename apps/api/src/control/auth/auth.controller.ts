@@ -10,6 +10,11 @@ import {
   ListSessionsQuery,
   OAuthLoginCommand,
   OAuthLoginRequestDto,
+  VerifyEmailCommand,
+  BeginTotpEnrollCommand,
+  ConfirmTotpEnrollCommand,
+  DisableTotpCommand,
+  VerifyTotpLoginCommand,
 } from '@joborc/application-identity';
 import {
   SignupRequestDto,
@@ -20,6 +25,13 @@ import {
   RedeemMagicLinkRequestDto,
   UserProfileDto,
   SessionMetaDto,
+  VerifyEmailRequestDto,
+  VerifyEmailResponseDto,
+  TotpEnrollResponseDto,
+  TotpConfirmRequestDto,
+  TotpConfirmResponseDto,
+  TotpDisableRequestDto,
+  TotpVerifyLoginRequestDto,
 } from '@joborc/contracts-identity';
 
 /**
@@ -38,7 +50,12 @@ export class AuthController {
     private readonly changePasswordCmd: ChangePasswordCommand,
     private readonly meQuery: GetCurrentUserQuery,
     private readonly listSessionsQuery: ListSessionsQuery,
-    private readonly oauthLoginCmd?: OAuthLoginCommand
+    private readonly oauthLoginCmd?: OAuthLoginCommand,
+    private readonly verifyEmailCmd?: VerifyEmailCommand,
+    private readonly beginTotpEnrollCmd?: BeginTotpEnrollCommand,
+    private readonly confirmTotpEnrollCmd?: ConfirmTotpEnrollCommand,
+    private readonly disableTotpCmd?: DisableTotpCommand,
+    private readonly verifyTotpLoginCmd?: VerifyTotpLoginCommand,
   ) { }
 
   async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
@@ -56,6 +73,15 @@ export class AuthController {
       throw err;
     }
     return this.oauthLoginCmd.execute(body, meta);
+  }
+
+  async verifyEmail(body: VerifyEmailRequestDto): Promise<VerifyEmailResponseDto> {
+    if (!this.verifyEmailCmd) {
+      const err = new Error('Email verification is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.verifyEmailCmd.execute(body);
   }
 
   async requestMagicLink(body: MagicLinkRequestDto, baseUrl?: string): Promise<{ success: boolean }> {
@@ -84,6 +110,45 @@ export class AuthController {
 
   async changePassword(userId: string, body: { currentPassword: string; newPassword: string }): Promise<void> {
     return this.changePasswordCmd.execute(userId, body.currentPassword, body.newPassword);
+  }
+
+  async beginTotpEnroll(userId: string): Promise<TotpEnrollResponseDto> {
+    if (!this.beginTotpEnrollCmd) {
+      const err = new Error('TOTP is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.beginTotpEnrollCmd.execute(userId);
+  }
+
+  async confirmTotpEnroll(userId: string, body: TotpConfirmRequestDto): Promise<TotpConfirmResponseDto> {
+    if (!this.confirmTotpEnrollCmd) {
+      const err = new Error('TOTP is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.confirmTotpEnrollCmd.execute(userId, body);
+  }
+
+  async disableTotp(userId: string, body: TotpDisableRequestDto): Promise<void> {
+    if (!this.disableTotpCmd) {
+      const err = new Error('TOTP is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.disableTotpCmd.execute(userId, body);
+  }
+
+  async verifyTotpLogin(
+    body: TotpVerifyLoginRequestDto,
+    meta?: { userAgent?: string; ipInet?: string },
+  ): Promise<LoginResponseDto> {
+    if (!this.verifyTotpLoginCmd) {
+      const err = new Error('TOTP is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.verifyTotpLoginCmd.execute(body, meta);
   }
 
   oauthStart(provider: string): void {

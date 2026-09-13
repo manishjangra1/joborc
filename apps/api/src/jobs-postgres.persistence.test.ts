@@ -145,9 +145,49 @@ describe('apps/api — Postgres jobs/queues persistence', { skip: !databaseUrl }
       () =>
         createApiContainer({
           NODE_ENV: 'production',
-          JOBORC_PEPPER_SECRET: 'x',
+          JOBORC_PEPPER_SECRET: 'prod_pepper_secret_at_least_32_chars_ok',
+          JOBORC_LEASE_SECRET: 'prod_lease_secret_at_least_32_chars_ok',
+          JOBORC_SECRETS_KEK: 'prod_secrets_kek_at_least_32_chars_okxx',
         }),
       /DATABASE_URL is required in production/,
+    );
+  });
+
+  it('refuses production boot without REDIS_URL', () => {
+    assert.throws(
+      () =>
+        createApiContainer({
+          NODE_ENV: 'production',
+          DATABASE_URL: 'postgresql://joborc:joborc@localhost:5432/joborc',
+          JOBORC_PEPPER_SECRET: 'prod_pepper_secret_at_least_32_chars_ok',
+          JOBORC_LEASE_SECRET: 'prod_lease_secret_at_least_32_chars_ok',
+          JOBORC_SECRETS_KEK: 'prod_secrets_kek_at_least_32_chars_okxx',
+          JOBORC_OPERATOR_TOKEN: 'prod_operator_token_16+',
+          SMTP_HOST: 'smtp.example.com',
+          SMTP_FROM: 'noreply@example.com',
+          PADDLE_API_KEY: 'pdl_live_prod_test_key_not_mock',
+          PADDLE_WEBHOOK_SECRET: 'pdl_ntfset_prod_test_secret',
+          PADDLE_ENV: 'production',
+        }),
+      /REDIS_URL is required in production/,
+    );
+  });
+
+  it('refuses JOBORC_ENV=production without SMTP', () => {
+    assert.throws(
+      () =>
+        createApiContainer({
+          JOBORC_ENV: 'production',
+          DATABASE_URL: 'postgresql://joborc:joborc@localhost:5432/joborc',
+          REDIS_URL: 'redis://localhost:6379',
+          JOBORC_PEPPER_SECRET: 'prod_pepper_secret_at_least_32_chars_ok',
+          JOBORC_LEASE_SECRET: 'prod_lease_secret_at_least_32_chars_ok',
+          JOBORC_SECRETS_KEK: 'prod_secrets_kek_at_least_32_chars_okxx',
+          JOBORC_OPERATOR_TOKEN: 'prod_operator_token_16+',
+          PADDLE_API_KEY: 'pdl_live_prod_test_key_not_mock',
+          PADDLE_WEBHOOK_SECRET: 'pdl_ntfset_prod_test_secret',
+        }),
+      /SMTP_HOST and SMTP_FROM are required in production/,
     );
   });
 });

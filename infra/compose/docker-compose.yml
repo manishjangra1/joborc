@@ -82,8 +82,35 @@ services:
       JOBORC_ENVIRONMENT: local
       # Prefer host/shell env; if unset, default false (fail-closed).
       # Note: an exported shell value overrides root .env during compose interpolation.
-      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-false}
+      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-true}
       JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
+      JOBORC_PEPPER_SECRET: ${JOBORC_PEPPER_SECRET:-dev_pepper_do_not_use_in_prod_32chars}
+      JOBORC_LEASE_SECRET: ${JOBORC_LEASE_SECRET:-joborc-default-lease-secret-key-12345}
+      JOBORC_SECRETS_KEK: ${JOBORC_SECRETS_KEK:-dev_secrets_kek_do_not_use_in_prod_32c}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      JOBORC_OPERATOR_TOKEN: ${JOBORC_OPERATOR_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@joborc.local}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      PADDLE_ENV: ${PADDLE_ENV:-sandbox}
+      PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
+      PADDLE_CUSTOMER_PORTAL_URL: ${PADDLE_CUSTOMER_PORTAL_URL:-}
+      PADDLE_PRICE_PRO_MONTH: ${PADDLE_PRICE_PRO_MONTH:-}
+      PADDLE_PRICE_PRO_YEAR: ${PADDLE_PRICE_PRO_YEAR:-}
+      PADDLE_PRICE_TEAM_MONTH: ${PADDLE_PRICE_TEAM_MONTH:-}
+      PADDLE_PRICE_TEAM_YEAR: ${PADDLE_PRICE_TEAM_YEAR:-}
+      BLOB_BACKEND: ${BLOB_BACKEND:-minio}
+      BLOB_ENDPOINT: http://minio:9000
+      BLOB_BUCKET: ${BLOB_BUCKET:-joborc-payloads}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      JOBORC_ALLOW_HTTP_WEBHOOKS: ${JOBORC_ALLOW_HTTP_WEBHOOKS:-true}
     ports:
       - "8080:8080"
     healthcheck:
@@ -123,8 +150,18 @@ services:
       WORKER_CONCURRENCY: "10"
       JOBORC_ORG_ID: ${JOBORC_ORG_ID:-018f0000-0000-7000-8000-000000000001}
       JOBORC_PROJECT_ID: ${JOBORC_PROJECT_ID:-018f0000-0000-7000-8000-000000000002}
-      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-false}
+      JOBORC_FF_SCHEDULES: ${JOBORC_FF_SCHEDULES:-true}
       JOBORC_FF_WORKFLOWS: ${JOBORC_FF_WORKFLOWS:-false}
+      JOBORC_PEPPER_SECRET: ${JOBORC_PEPPER_SECRET:-dev_pepper_do_not_use_in_prod_32chars}
+      JOBORC_LEASE_SECRET: ${JOBORC_LEASE_SECRET:-joborc-default-lease-secret-key-12345}
+      JOBORC_SECRETS_KEK: ${JOBORC_SECRETS_KEK:-dev_secrets_kek_do_not_use_in_prod_32c}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@joborc.local}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      JOBORC_ALLOW_HTTP_WEBHOOKS: ${JOBORC_ALLOW_HTTP_WEBHOOKS:-true}
       JOBORC_ENVIRONMENT: local
 
   dashboard:
@@ -139,7 +176,13 @@ services:
       NODE_ENV: development
       PORT: 3000
       API_BASE_URL: http://api:8080
+      API_URL: http://api:8080
+      NEXT_PUBLIC_API_URL: http://localhost:8080
       JOBORC_ENVIRONMENT: local
+      NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: ${NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:-}
+      NEXT_PUBLIC_PADDLE_ENV: ${NEXT_PUBLIC_PADDLE_ENV:-sandbox}
+      PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
+      PADDLE_ENV: ${PADDLE_ENV:-sandbox}
     ports:
       - "3000:3000"
 

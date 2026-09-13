@@ -5,6 +5,8 @@ import {
   PasswordHasher,
   OutboxPort,
   Clock,
+  TotpRepository,
+  TotpPendingLoginStore,
 } from '../../ports/index.js';
 import {
   LoginRequestDto,
@@ -20,7 +22,10 @@ export class LoginWithPasswordCommand {
     private readonly passwordHasher: PasswordHasher,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
-    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
+    private readonly totpRepo?: TotpRepository,
+    private readonly pendingTotpStore?: TotpPendingLoginStore,
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60, // 30 days
+    private readonly pendingTotpTtlSeconds = 5 * 60, // 5 minutes
   ) { }
 
   async execute(dto: LoginRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
@@ -38,6 +43,26 @@ export class LoginWithPasswordCommand {
       throw err;
     }
 
+    if (this.totpRepo && this.pendingTotpStore) {
+      const enabled = await this.totpRepo.isEnabled(user.id);
+      if (enabled) {
+        const pendingToken = `jtotp_${randomBytes(32).toString('base64url')}`;
+        const pendingHash = createHash('sha256').update(pendingToken).digest('hex');
+        const expiresAt = new Date(this.clock.now().getTime() + this.pendingTotpTtlSeconds * 1000);
+        await this.pendingTotpStore.put(pendingHash, user.id, expiresAt);
+        return {
+          requiresTotp: true,
+          pendingToken,
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name ?? undefined,
+            emailVerified: user.emailVerifiedAt != null,
+          },
+        };
+      }
+    }
+
     const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
     const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
     const sessionId = generateUuidV7();
@@ -52,7 +77,6 @@ export class LoginWithPasswordCommand {
       ipInet: meta?.ipInet ?? null,
     });
 
-    // Outbox event for login success & session created
     await this.outbox.append({
       id: generateUuidV7(),
       type: IDENTITY_EVENT_TYPES.USER_LOGIN_SUCCEEDED,
@@ -70,6 +94,7 @@ export class LoginWithPasswordCommand {
         id: user.id,
         email: user.email,
         name: user.name ?? undefined,
+        emailVerified: user.emailVerifiedAt != null,
       },
       sessionToken: rawSecret,
       expiresAt: expiresAt.toISOString(),

@@ -5,6 +5,8 @@ import {
   PasswordHasher,
   OutboxPort,
   Clock,
+  EmailVerificationRepository,
+  EmailSender,
 } from '../../ports/index.js';
 import {
   SignupRequestDto,
@@ -21,10 +23,14 @@ export class SignupUserCommand {
     private readonly passwordHasher: PasswordHasher,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
-    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60 // 30 days
+    private readonly emailVerificationRepo?: EmailVerificationRepository,
+    private readonly emailSender?: EmailSender,
+    private readonly appBaseUrl = 'http://localhost:3000',
+    private readonly sessionTtlSeconds = 30 * 24 * 60 * 60, // 30 days
+    private readonly emailVerificationTtlSeconds = 24 * 60 * 60, // 24 hours
   ) { }
 
-  async execute(dto: SignupRequestDto, options?: { createSession?: boolean }): Promise<SignupResponseDto> {
+  async execute(dto: SignupRequestDto, _options?: { createSession?: boolean }): Promise<SignupResponseDto> {
     const existing = await this.userRepo.findActiveByEmail(dto.email);
     if (existing) {
       const err = new Error(`User with email ${dto.email} already exists`);
@@ -57,6 +63,7 @@ export class SignupUserCommand {
       email: user.email,
       passwordHash: user.passwordHash,
       name: user.name,
+      emailVerifiedAt: null,
     });
 
     const userEvent: IntegrationEventEnvelope = {
@@ -76,7 +83,25 @@ export class SignupUserCommand {
     };
     await this.outbox.append(userEvent);
 
-    // No auto-created organization or project — operators create them explicitly.
+    if (this.emailVerificationRepo && this.emailSender?.sendEmailVerification) {
+      const rawVerifySecret = `jev_${randomBytes(32).toString('base64url')}`;
+      const verifyTokenHash = createHash('sha256').update(rawVerifySecret).digest('hex');
+      const expiresAt = new Date(
+        this.clock.now().getTime() + this.emailVerificationTtlSeconds * 1000,
+      );
+
+      await this.emailVerificationRepo.create({
+        id: generateUuidV7(),
+        userId: createdUser.id,
+        email: createdUser.email,
+        tokenHash: verifyTokenHash,
+        expiresAt,
+      });
+
+      const base = this.appBaseUrl.replace(/\/$/, '');
+      const verifyUrl = `${base}/verify-email?token=${encodeURIComponent(rawVerifySecret)}`;
+      await this.emailSender.sendEmailVerification(createdUser.email, verifyUrl);
+    }
 
     const rawSecret = `jsess_${randomBytes(32).toString('base64url')}`;
     const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
@@ -96,6 +121,7 @@ export class SignupUserCommand {
         email: createdUser.email,
         name: createdUser.name ?? undefined,
         createdAt: createdUser.createdAt.toISOString(),
+        emailVerified: false,
       },
       sessionToken: rawSecret,
     };

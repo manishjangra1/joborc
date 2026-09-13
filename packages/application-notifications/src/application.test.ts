@@ -79,4 +79,36 @@ describe('NotificationsUseCases — Webhook Management & Registry Validation', (
     assert.ok(rotated.graceExpiresAt);
     assert.equal(rotated.endpoint.graceSecretLast4, created.endpoint.secretLast4);
   });
+
+  it('enqueues idempotent webhook deliveries from integration events', async () => {
+    const { useCases, deliveryRepo } = createSut();
+    await useCases.createEndpoint('org_1', {
+      url: 'https://api.example.com/webhooks/jobs',
+      eventFilters: ['joborc.jobs.job.failed.v1'],
+    });
+
+    const first = await useCases.processIntegrationEvent({
+      eventId: 'evt_fail_1',
+      eventType: 'joborc.jobs.job.failed.v1',
+      organizationId: 'org_1',
+      projectId: 'proj_1',
+      data: { jobId: 'job_1' },
+      occurredAt: new Date('2026-09-12T12:00:00Z'),
+    });
+    assert.equal(first.scheduledDeliveries, 1);
+
+    const replay = await useCases.processIntegrationEvent({
+      eventId: 'evt_fail_1',
+      eventType: 'joborc.jobs.job.failed.v1',
+      organizationId: 'org_1',
+      projectId: 'proj_1',
+      data: { jobId: 'job_1' },
+    });
+    assert.equal(replay.scheduledDeliveries, 0);
+
+    const listed = await deliveryRepo.listByEndpoint('org_1', (await useCases.listEndpoints('org_1')).endpoints[0]!.id);
+    assert.equal(listed.deliveries.length, 1);
+    assert.equal(listed.deliveries[0]!.eventType, 'joborc.jobs.job.failed.v1');
+    assert.equal(listed.deliveries[0]!.status, 'pending');
+  });
 });

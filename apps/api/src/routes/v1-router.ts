@@ -15,6 +15,11 @@ import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
 import { Principal } from '@joborc/contracts-identity';
+import { buildSessionCookie } from '../middleware/session-cookie.js';
+import {
+  InMemoryRateLimiter,
+  clientKeyFromRequest,
+} from '../middleware/rate-limit.middleware.js';
 
 export interface HttpRequest {
   method: string;
@@ -32,6 +37,11 @@ export interface HttpResponse {
 }
 
 export class V1Router {
+  private readonly authRateLimiter = new InMemoryRateLimiter(20, 0.5); // 20 burst, ~30/min
+  private readonly enqueueRateLimiter = new InMemoryRateLimiter(100, 5); // 100 burst, 5/sec
+  private readonly cookieEnv: Record<string, string | undefined>;
+  private readonly operatorToken: string | undefined;
+
   constructor(
     public readonly authController: AuthController,
     public readonly orgsController: OrganizationsController,
@@ -49,8 +59,33 @@ export class V1Router {
     public readonly schedulesController?: SchedulesController,
     public readonly billingController?: BillingController,
     public readonly notificationsController?: NotificationsController,
-    public readonly metricsController?: MetricsController
-  ) { }
+    public readonly metricsController?: MetricsController,
+    options?: {
+      env?: Record<string, string | undefined>;
+    },
+  ) {
+    this.cookieEnv = options?.env ?? process.env;
+    this.operatorToken = this.cookieEnv['JOBORC_OPERATOR_TOKEN'];
+  }
+
+  private sessionCookie(token: string): string {
+    return buildSessionCookie(token, this.cookieEnv);
+  }
+
+  private rateLimitOrThrow(
+    limiter: InMemoryRateLimiter,
+    key: string,
+    path: string,
+  ): void {
+    const result = limiter.consume(key);
+    if (!result.allowed) {
+      const err = new Error('Rate limit exceeded');
+      (err as unknown as { code: string; retryAfter?: number }).code = 'JOBORC-RATE_LIMITED';
+      (err as unknown as { retryAfter?: number }).retryAfter = result.retryAfterSeconds;
+      (err as unknown as { instance?: string }).instance = path;
+      throw err;
+    }
+  }
 
   async resolvePrincipal(req: HttpRequest): Promise<Principal | null> {
     const authHeader = (req.headers['authorization'] as string) || '';
@@ -91,13 +126,14 @@ export class V1Router {
     try {
       // 1. Auth routes (public / session)
       if (path === '/v1/auth/signup' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.signup(req.body as any);
         return {
           status: 201,
           headers: {
             'Content-Type': 'application/json',
             ...(res.sessionToken
-              ? { 'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax` }
+              ? { 'Set-Cookie': this.sessionCookie(res.sessionToken) }
               : {}),
           },
           body: res,
@@ -105,18 +141,46 @@ export class V1Router {
       }
 
       if (path === '/v1/auth/login' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.login(req.body as any);
         return {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            ...(res.sessionToken ? { 'Set-Cookie': this.sessionCookie(res.sessionToken) } : {}),
+          },
+          body: res,
+        };
+      }
+
+      if (path === '/v1/auth/verify-email' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
+        const res = await this.authController.verifyEmail(req.body as any);
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
+      if (path === '/v1/auth/totp/verify-login' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
+        const res = await this.authController.verifyTotpLogin(req.body as any, {
+          userAgent: (req.headers['user-agent'] as string) || undefined,
+          ipInet: (req.headers['x-forwarded-for'] as string) || undefined,
+        });
+        return {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(res.sessionToken ? { 'Set-Cookie': this.sessionCookie(res.sessionToken) } : {}),
           },
           body: res,
         };
       }
 
       if (path === '/v1/auth/magic-link' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.requestMagicLink(req.body as any);
         return {
           status: 202,
@@ -126,18 +190,20 @@ export class V1Router {
       }
 
       if (path === '/v1/auth/magic-link/redeem' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.redeemMagicLink(req.body as any);
         return {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            ...(res.sessionToken ? { 'Set-Cookie': this.sessionCookie(res.sessionToken) } : {}),
           },
           body: res,
         };
       }
 
       if (path === '/v1/auth/oauth/session' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.oauthLogin(req.body as any, {
           userAgent: (req.headers['user-agent'] as string) || undefined,
           ipInet: (req.headers['x-forwarded-for'] as string) || undefined,
@@ -146,7 +212,7 @@ export class V1Router {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Set-Cookie': `joborc_session=${res.sessionToken}; HttpOnly; Secure; Path=/; SameSite=Lax`,
+            ...(res.sessionToken ? { 'Set-Cookie': this.sessionCookie(res.sessionToken) } : {}),
           },
           body: res,
         };
@@ -170,12 +236,21 @@ export class V1Router {
         }
       }
 
-      // 1.2 Stripe Webhooks (verified via stripe signature)
-      if ((path === '/v1/internal/billing/stripe/webhooks' || path === '/v1/webhooks/stripe') && req.method === 'POST') {
+      // 1.2 Paddle Webhooks (verified via Paddle-Signature); stripe paths kept as aliases
+      if (
+        (path === '/v1/webhooks/paddle' ||
+          path === '/v1/internal/billing/paddle/webhooks' ||
+          path === '/v1/internal/billing/stripe/webhooks' ||
+          path === '/v1/webhooks/stripe') &&
+        req.method === 'POST'
+      ) {
         if (this.billingController) {
           const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-          const sig = (req.headers['stripe-signature'] as string) || '';
-          const res = await this.billingController.handleStripeWebhook(rawBody, sig);
+          const sig =
+            (req.headers['paddle-signature'] as string) ||
+            (req.headers['stripe-signature'] as string) ||
+            '';
+          const res = await this.billingController.handlePaddleWebhook(rawBody, sig);
           return {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
@@ -184,7 +259,7 @@ export class V1Router {
         }
       }
 
-      // 2. Storage Admin / Internal routes (operator authz)
+      // 2. Storage Admin / Internal routes (operator token required)
       if (path.startsWith('/v1/internal/storage')) {
         if (!this.storageAdminController) {
           return {
@@ -192,6 +267,15 @@ export class V1Router {
             headers: { 'Content-Type': 'application/problem+json' },
             body: mapErrorToProblemDetails(new Error('Storage admin controller not configured'), path),
           };
+        }
+
+        const provided =
+          (req.headers['x-joborc-operator-token'] as string) ||
+          ((req.headers['authorization'] as string) || '').replace(/^Bearer\s+/i, '');
+        if (!this.operatorToken || !provided || provided !== this.operatorToken) {
+          const err = new Error('Operator credentials required');
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+          throw err;
         }
 
         // Orphans list
@@ -328,6 +412,44 @@ export class V1Router {
         return { status: 204, headers: {}, body: null };
       }
 
+      if (path === '/v1/auth/totp/enroll' && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        const res = await this.authController.beginTotpEnroll(principal.userId);
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
+      if (path === '/v1/auth/totp/confirm' && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        const res = await this.authController.confirmTotpEnroll(principal.userId, req.body as any);
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
+      if (path === '/v1/auth/totp/disable' && req.method === 'POST') {
+        if (principal.type !== 'user') {
+          const err = new Error('Human session required');
+          (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+          throw err;
+        }
+        await this.authController.disableTotp(principal.userId, req.body as any);
+        return { status: 204, headers: {}, body: null };
+      }
+
       if (path === '/v1/invitations/accept' && req.method === 'POST') {
         const res = await this.invitationsController.accept(req.body as any, principal);
         return {
@@ -386,6 +508,18 @@ export class V1Router {
           }
           if (orgSubPath === '/billing/invoices' && req.method === 'GET') {
             const res = await this.billingController.listInvoices(orgId, query, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/checkout' && req.method === 'POST') {
+            const res = await this.billingController.createCheckout(orgId, req.body as any, principal);
+            return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+          }
+          if (orgSubPath === '/billing/portal' && req.method === 'POST') {
+            const res = await this.billingController.createCustomerPortal(
+              orgId,
+              req.body as any,
+              principal,
+            );
             return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
           }
         }
@@ -677,6 +811,11 @@ export class V1Router {
         if (resource === 'jobs' && this.jobsController) {
           // POST /v1/projects/{projectId}/jobs (PC-01 Enqueue)
           if (subPath === '' && req.method === 'POST') {
+            this.rateLimitOrThrow(
+              this.enqueueRateLimiter,
+              `enqueue:${organizationId ?? 'na'}:${projectId}`,
+              path,
+            );
             const idempotencyKey = (req.headers['idempotency-key'] as string) || '';
             const traceparent = (req.headers['traceparent'] as string) || undefined;
             const res = await this.jobsController.enqueue(

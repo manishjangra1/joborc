@@ -1,6 +1,6 @@
 /**
  * Main boot entrypoint for apps/worker per JOBORC-P1-03 §9.5.
- * Bootstraps background worker runtime, reclaimer, and GC loops.
+ * Bootstraps background worker runtime, reclaimer, GC, delayed promoter, schedules, webhooks.
  */
 import { createWorkerContainer, type WorkerContainer } from './composition-root.js';
 import { OrphanGcRunner } from './orphan-gc-runner.js';
@@ -28,12 +28,54 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
       });
     }, Number.isNaN(outboxRelayIntervalMs) ? 1000 : outboxRelayIntervalMs);
 
+    const delayedIntervalMs = Number.parseInt(env['DELAYED_PROMOTER_INTERVAL_MS'] ?? '2000', 10);
+    const delayedTimer = setInterval(() => {
+      void container.scheduler.delayedPromoter.promoteDueJobs().catch((err) => {
+        console.error('[joborc-worker] DelayedPromoter error:', err);
+      });
+    }, Number.isNaN(delayedIntervalMs) ? 2000 : delayedIntervalMs);
+    console.log('[joborc-worker] DelayedPromoter active.');
+
+    let scheduleTimer: NodeJS.Timeout | undefined;
+    if (container.scheduler.tickLoop && container.scheduler.leaderManager) {
+      void container.scheduler.leaderManager.start().catch((err) => {
+        console.error('[joborc-worker] SchedulerLeaderManager start error:', err);
+      });
+      const scheduleIntervalMs = Number.parseInt(env['SCHEDULER_TICK_INTERVAL_MS'] ?? '5000', 10);
+      scheduleTimer = setInterval(() => {
+        void container.scheduler.tickLoop!.tick().catch((err) => {
+          console.error('[joborc-worker] SchedulerTickLoop error:', err);
+        });
+      }, Number.isNaN(scheduleIntervalMs) ? 5000 : scheduleIntervalMs);
+      console.log('[joborc-worker] SchedulerTickLoop active.');
+    }
+
+    container.notifications.deliveryRunner.start();
+    console.log('[joborc-worker] WebhookDeliveryRunner active.');
+
+    // Metrics rollup + export: on by default; set JOBORC_FF_METRICS_COMPACTOR=false to disable.
+    if (env['JOBORC_FF_METRICS_COMPACTOR'] !== 'false') {
+      container.metrics.compactorRunner.start();
+      console.log('[joborc-worker] MetricsCompactorRunner active.');
+    }
+    if (env['JOBORC_FF_METRICS_EXPORT'] !== 'false') {
+      container.metrics.exportRunner.start();
+      console.log('[joborc-worker] MetricsExportRunner active.');
+    }
+
     // Graceful shutdown handling
     const shutdown = () => {
       console.log('[joborc-worker] Shutting down worker runners...');
       clearInterval(outboxRelayTimer);
+      clearInterval(delayedTimer);
+      if (scheduleTimer) clearInterval(scheduleTimer);
       gcRunner.stop();
       container.runtime.leaseReclaimerRunner.stop();
+      container.notifications.deliveryRunner.stop();
+      container.metrics.compactorRunner.stop();
+      container.metrics.exportRunner.stop();
+      container.scheduler.tickLoop?.stop();
+      void container.scheduler.leaderManager?.stop();
       console.log('[joborc-worker] Shutdown complete.');
       process.exit(0);
     };

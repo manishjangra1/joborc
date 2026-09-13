@@ -30,6 +30,8 @@ import {
   IdGeneratorPort,
   ClockPort,
   TenantRef,
+  type JobLifecycleObserver,
+  notifyLifecycle,
 } from '@joborc/application-jobs';
 import { ConcurrencyPort } from '../ports/concurrency-port.js';
 import { WorkerPresenceRepository } from '../ports/worker-presence-repository.port.js';
@@ -53,7 +55,8 @@ export class FailJobWorkerUseCase {
     private presenceRepo: WorkerPresenceRepository,
     private uowFactory: UnitOfWorkFactory,
     private idGenerator: IdGeneratorPort,
-    private clock: ClockPort
+    private clock: ClockPort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: FailJobWorkerInput): Promise<FailJobResponse> {
@@ -215,6 +218,34 @@ export class FailJobWorkerUseCase {
       }
 
       await uow.commit();
+
+      const terminal = resultingStatus === 'failed';
+      await notifyLifecycle(this.lifecycleObserver, 'afterFailed', {
+        organizationId: tenant.organizationId,
+        projectId: tenant.projectId,
+        jobId: updated.id,
+        queueId: updated.queueId,
+        attemptId: activeAttempt?.id ?? null,
+        attemptNumber: updated.attemptCount,
+        occurredAt: now,
+        terminal,
+        retrying: !terminal,
+        errorCode: request.errorCode ?? null,
+        errorMessage: request.errorMessage ?? null,
+      });
+
+      if (terminal) {
+        await notifyLifecycle(this.lifecycleObserver, 'afterDeadLettered', {
+          organizationId: tenant.organizationId,
+          projectId: tenant.projectId,
+          jobId: updated.id,
+          queueId: updated.queueId,
+          attemptId: activeAttempt?.id ?? null,
+          occurredAt: now,
+          reasonCode: request.errorCode ?? policyResult.reason,
+          errorCode: request.errorCode ?? null,
+        });
+      }
 
       // 9. Release concurrency slot
       await this.concurrencyPort.release(projectId, updated.queueId, 1);

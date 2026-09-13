@@ -15,6 +15,7 @@ interface PlanChangeDialogProps {
   targetPlan?: PlanCatalogItem;
   currentPlan?: PlanCatalogItem;
   currentProjectsCount: number;
+  /** Paid upgrades open Paddle checkout; free downgrades use plan-change. */
   onConfirm: (targetPlanCode: string) => Promise<void>;
   previewFetcher: (targetPlanCode: string) => Promise<{
     estimatedTotalCents?: number;
@@ -26,6 +27,12 @@ interface PlanChangeDialogProps {
 function centsToDollars(cents?: number | null) {
   if (cents == null || Number.isNaN(cents)) return '—';
   return `$${(cents / 100).toFixed(2)}`;
+}
+
+function isPaidPlan(plan?: PlanCatalogItem): boolean {
+  if (!plan) return false;
+  if (plan.code.toLowerCase() === 'free') return false;
+  return (plan.prices?.[0]?.amountCents ?? 0) > 0 || plan.code.toLowerCase() !== 'free';
 }
 
 export function PlanChangeDialog({
@@ -77,7 +84,9 @@ export function PlanChangeDialog({
 
   if (!targetPlan) return null;
 
-  const isUpgrade = (targetPlan.prices?.[0]?.amountCents ?? 0) >= (currentPlan?.prices?.[0]?.amountCents ?? 0);
+  const requiresCheckout = isPaidPlan(targetPlan);
+  const isUpgrade =
+    (targetPlan.prices?.[0]?.amountCents ?? 0) >= (currentPlan?.prices?.[0]?.amountCents ?? 0);
   const targetProjectLimit =
     targetPlan.includedQuotas.find((q) => q.dimension === 'projects')?.quantity ?? 1;
   const exceedsProjectLimit =
@@ -103,7 +112,12 @@ export function PlanChangeDialog({
       await onConfirm(targetPlan.code);
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to change subscription plan';
+      const msg =
+        err instanceof Error
+          ? err.message
+          : requiresCheckout
+            ? 'Failed to start checkout'
+            : 'Failed to change subscription plan';
       setError(msg);
     } finally {
       setIsPending(false);
@@ -153,8 +167,10 @@ export function PlanChangeDialog({
             {isPending ? (
               <>
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                {billingCopy.dialog.applying}
+                {requiresCheckout ? billingCopy.dialog.openingCheckout : billingCopy.dialog.applying}
               </>
+            ) : requiresCheckout ? (
+              billingCopy.dialog.continueCheckout
             ) : isUpgrade ? (
               billingCopy.dialog.confirmUpgrade
             ) : (
@@ -165,7 +181,6 @@ export function PlanChangeDialog({
       }
     >
       <div className="space-y-4 text-xs">
-        {/* Error notification */}
         {error ? (
           <div className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-danger/20 bg-danger/10 p-2.5 text-danger font-mono text-[11px]">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -173,20 +188,20 @@ export function PlanChangeDialog({
           </div>
         ) : null}
 
-        {/* Downgrade Resource Limit Warning */}
         {exceedsProjectLimit ? (
           <div className="flex items-start gap-2.5 rounded-[var(--joborc-radius-sm)] border border-danger/30 bg-danger/10 p-3 text-danger">
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Resource limit exceeded for {targetPlan.displayName}</p>
               <p className="mt-1 text-[11px] leading-relaxed text-fg-secondary">
-                Your account currently has <strong>{currentProjectsCount} projects</strong>, but the {targetPlan.displayName} plan allows a maximum of <strong>{targetProjectLimit}</strong>. Please delete or archive excess projects before downgrading.
+                Your account currently has <strong>{currentProjectsCount} projects</strong>, but the{' '}
+                {targetPlan.displayName} plan allows a maximum of <strong>{targetProjectLimit}</strong>.
+                Please delete or archive excess projects before downgrading.
               </p>
             </div>
           </div>
         ) : null}
 
-        {/* Plan Highlights */}
         <div className="rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated p-3.5 space-y-2.5">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <span className="font-medium text-fg">New Plan Price</span>
@@ -197,7 +212,12 @@ export function PlanChangeDialog({
             <div className="flex items-center gap-2 text-fg">
               <Check className="h-3.5 w-3.5 text-brand shrink-0" />
               <span>
-                <strong className="font-mono">{targetExecutions === -1 ? billingCopy.quotas.unlimited : formatNumber(targetExecutions)}</strong> executions / month
+                <strong className="font-mono">
+                  {targetExecutions === -1
+                    ? billingCopy.quotas.unlimited
+                    : formatNumber(targetExecutions)}
+                </strong>{' '}
+                executions / month
                 {targetExecutions > currentExecutions ? (
                   <span className="ml-1 text-[10px] text-brand font-mono font-medium">
                     (+{formatNumber(targetExecutions - currentExecutions)})
@@ -209,7 +229,10 @@ export function PlanChangeDialog({
             <div className="flex items-center gap-2 text-fg">
               <Check className="h-3.5 w-3.5 text-brand shrink-0" />
               <span>
-                <strong className="font-mono">{targetProjectLimit === -1 ? billingCopy.quotas.unlimited : targetProjectLimit}</strong> {targetProjectLimit === 1 ? 'project' : 'projects'}
+                <strong className="font-mono">
+                  {targetProjectLimit === -1 ? billingCopy.quotas.unlimited : targetProjectLimit}
+                </strong>{' '}
+                {targetProjectLimit === 1 ? 'project' : 'projects'}
               </span>
             </div>
 
@@ -222,7 +245,6 @@ export function PlanChangeDialog({
           </div>
         </div>
 
-        {/* Invoice Preview */}
         {previewLoading ? (
           <div className="flex items-center justify-center p-3 text-fg-muted font-mono text-[11px]">
             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-brand" />
@@ -246,7 +268,9 @@ export function PlanChangeDialog({
         ) : null}
 
         <p className="text-[11px] text-fg-muted leading-relaxed">
-          Subscription changes apply immediately. Overage and metered charges are calculated and finalized at the end of the billing cycle.
+          {requiresCheckout
+            ? 'You will complete payment securely in Paddle checkout. Your plan activates after payment succeeds.'
+            : 'Subscription changes apply immediately. Overage and metered charges are calculated and finalized at the end of the billing cycle.'}
         </p>
       </div>
     </Dialog>

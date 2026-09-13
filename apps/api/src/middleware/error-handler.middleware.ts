@@ -83,6 +83,9 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     case IDENTITY_ERROR_CODES.AUTH_SESSION_EXPIRED:
     case IDENTITY_ERROR_CODES.AUTH_SESSION_REVOKED:
     case IDENTITY_ERROR_CODES.AUTH_INVALID_MAGIC_LINK:
+    case IDENTITY_ERROR_CODES.AUTH_EMAIL_VERIFY_INVALID:
+    case IDENTITY_ERROR_CODES.AUTH_TOTP_INVALID:
+    case IDENTITY_ERROR_CODES.AUTH_TOTP_PENDING_INVALID:
     case IDENTITY_ERROR_CODES.KEY_INVALID:
     case IDENTITY_ERROR_CODES.KEY_REVOKED:
     case IDENTITY_ERROR_CODES.KEY_EXPIRED:
@@ -95,9 +98,20 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
+    case 'JOBORC-RATE_LIMITED':
+      return {
+        type: 'https://joborc.dev/errors/rate-limited',
+        title: 'Too Many Requests',
+        status: 429,
+        detail: message,
+        code: rawCode,
+        instance,
+      };
+
     case 'JOBORC-AUTH-FORBIDDEN':
     case 'JOBORC-FORBIDDEN':
     case IDENTITY_ERROR_CODES.AUTH_FORBIDDEN:
+    case IDENTITY_ERROR_CODES.AUTH_EMAIL_NOT_VERIFIED:
     case IDENTITY_ERROR_CODES.KEY_FORBIDDEN_SCOPE:
       return {
         type: 'https://joborc.dev/errors/forbidden',
@@ -137,6 +151,9 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
       };
 
     case IDENTITY_ERROR_CODES.AUTH_PASSWORD_POLICY_VIOLATION:
+    case IDENTITY_ERROR_CODES.AUTH_TOTP_ALREADY_ENABLED:
+    case IDENTITY_ERROR_CODES.AUTH_TOTP_NOT_PENDING:
+    case IDENTITY_ERROR_CODES.AUTH_TOTP_NOT_ENABLED:
     case IDENTITY_ERROR_CODES.KEY_INVALID_SCOPE:
     case IDENTITY_ERROR_CODES.ORG_INVITATION_INVALID:
     case IDENTITY_ERROR_CODES.ORG_INVITATION_EXPIRED:

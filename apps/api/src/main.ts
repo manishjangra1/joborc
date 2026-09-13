@@ -4,18 +4,28 @@
  */
 import * as http from 'node:http';
 import { createApiContainer, type ApiContainer } from './composition-root.js';
-import { getHealthStatus } from './routes/health.js';
+import { getHealthStatus, getReadinessStatus } from './routes/health.js';
+import { mapErrorToProblemDetails } from './middleware/error-handler.middleware.js';
 
 export async function bootstrap(env = process.env): Promise<{ server: http.Server; container: ApiContainer }> {
   const container = createApiContainer(env);
   const port = Number.parseInt(env['PORT'] ?? '8080', 10);
 
   const server = http.createServer(async (req, res) => {
-    // 1. Healthcheck endpoint
+    // 1. Liveness
     if (req.url === '/healthz' || req.url === '/health') {
       const health = getHealthStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ status: 'ok', service: 'joborc-api', health }));
+      return;
+    }
+
+    // 1b. Readiness (dependency probes)
+    if (req.url === '/readyz') {
+      const ready = await getReadinessStatus(env);
+      const statusCode = ready.status === 'ok' ? 200 : 503;
+      res.writeHead(statusCode, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: ready.status, service: 'joborc-api', health: ready }));
       return;
     }
 
@@ -63,15 +73,13 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
           res.end();
         }
       } catch (err: any) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            type: 'https://errors.joborc.io/JOBORC-INTERNAL-SERVER-ERROR',
-            title: 'Internal Server Error',
-            status: 500,
-            detail: err?.message ?? 'An unexpected error occurred',
-          })
-        );
+        const problem = mapErrorToProblemDetails(err, pathname);
+        const headers: Record<string, string> = { 'Content-Type': 'application/problem+json' };
+        if (problem.status === 429 && typeof err?.retryAfter === 'number') {
+          headers['Retry-After'] = String(err.retryAfter);
+        }
+        res.writeHead(problem.status, headers);
+        res.end(JSON.stringify(problem));
       }
     });
   });

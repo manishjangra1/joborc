@@ -3,6 +3,7 @@ export interface UserRecord {
   email: string;
   passwordHash: string | null;
   name: string | null;
+  emailVerifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
@@ -13,6 +14,7 @@ export interface CreateUserInput {
   email: string;
   passwordHash: string | null;
   name?: string | null;
+  emailVerifiedAt?: Date | null;
 }
 
 export interface UserRepository {
@@ -20,5 +22,6 @@ export interface UserRepository {
   findActiveByEmail(email: string): Promise<UserRecord | null>;
   findActiveById(id: string): Promise<UserRecord | null>;
   updatePasswordHash(userId: string, passwordHash: string): Promise<void>;
+  markEmailVerified(userId: string, at: Date): Promise<void>;
   softDelete(userId: string): Promise<void>;
 }

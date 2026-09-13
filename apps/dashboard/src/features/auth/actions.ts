@@ -5,6 +5,8 @@ export interface AuthActionResult {
   success: boolean;
   message?: string;
   fieldErrors?: Record<string, string[]>;
+  requiresTotp?: boolean;
+  pendingToken?: string;
 }
 
 export async function loginAction(data: LoginFormData): Promise<AuthActionResult> {
@@ -18,16 +20,43 @@ export async function loginAction(data: LoginFormData): Promise<AuthActionResult
   }
 
   try {
-    await authApi.login({
+    const res = await authApi.login({
       email: data.email,
       password: data.password,
     });
+    if (res.requiresTotp && res.pendingToken) {
+      return {
+        success: false,
+        requiresTotp: true,
+        pendingToken: res.pendingToken,
+        message: 'Enter your authenticator code to continue.',
+      };
+    }
     return {
       success: true,
       message: 'Authenticated successfully.',
     };
   } catch (err: any) {
     const message = err instanceof ApiError ? err.userMessage : (err?.message || 'Authentication failed');
+    return {
+      success: false,
+      message,
+    };
+  }
+}
+
+export async function verifyTotpLoginAction(
+  pendingToken: string,
+  code: string,
+): Promise<AuthActionResult> {
+  try {
+    await authApi.verifyTotpLogin(pendingToken, code);
+    return {
+      success: true,
+      message: 'Authenticated successfully.',
+    };
+  } catch (err: any) {
+    const message = err instanceof ApiError ? err.userMessage : (err?.message || 'Invalid code');
     return {
       success: false,
       message,
@@ -63,4 +92,3 @@ export async function signupAction(data: SignupFormData): Promise<AuthActionResu
     };
   }
 }
-

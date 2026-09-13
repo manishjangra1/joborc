@@ -15,10 +15,14 @@ import {
   PlanChangeRequestDto,
   SetSpendLimitRequestDto,
 } from '@joborc/contracts-billing';
-import { Principal } from '@joborc/contracts-identity';
+import { IDENTITY_ERROR_CODES, Principal } from '@joborc/contracts-identity';
+import type { UserRepository } from '@joborc/application-identity';
 
 export class BillingController {
-  constructor(private readonly useCases: BillingUseCases) { }
+  constructor(
+    private readonly useCases: BillingUseCases,
+    private readonly userRepo?: UserRepository,
+  ) { }
 
   // GET /v1/pricing/catalog (Public)
   async getCatalog(): Promise<PricingCatalogResponseDto> {
@@ -39,6 +43,7 @@ export class BillingController {
     principal: Principal
   ): Promise<SubscriptionDto> {
     this.assertTenantAccess(organizationId, principal);
+    await this.assertEmailVerifiedForUserMutations(principal);
     const actorId = principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined;
     return this.useCases.changePlan(
       organizationId,
@@ -55,6 +60,7 @@ export class BillingController {
     principal: Principal
   ): Promise<SpendLimitDto> {
     this.assertTenantAccess(organizationId, principal);
+    await this.assertEmailVerifiedForUserMutations(principal);
     const actorId = principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined;
     return this.useCases.setSpendLimit(
       organizationId,
@@ -103,12 +109,63 @@ export class BillingController {
     };
   }
 
-  // POST /v1/internal/billing/stripe/webhooks
-  async handleStripeWebhook(
+  // POST /v1/organizations/{org_id}/billing/checkout
+  async createCheckout(
+    organizationId: string,
+    body: {
+      targetPlanCode?: string;
+      target_plan_code?: string;
+      billingInterval?: 'month' | 'year';
+      billing_interval?: 'month' | 'year';
+      successUrl?: string;
+      success_url?: string;
+      customerEmail?: string;
+      customer_email?: string;
+    },
+    principal: Principal
+  ): Promise<{ transactionId: string; checkoutUrl?: string }> {
+    this.assertTenantAccess(organizationId, principal);
+    await this.assertEmailVerifiedForUserMutations(principal);
+    const targetPlanCode = body.targetPlanCode ?? body.target_plan_code;
+    if (!targetPlanCode) {
+      throw new Error('targetPlanCode is required');
+    }
+    const interval = body.billingInterval ?? body.billing_interval ?? 'month';
+    const successUrl = body.successUrl ?? body.success_url ?? '';
+    if (!successUrl) {
+      throw new Error('successUrl is required');
+    }
+    let customerEmail = body.customerEmail ?? body.customer_email;
+    if (!customerEmail && principal.type === 'user' && this.userRepo) {
+      const user = await this.userRepo.findActiveById(principal.userId);
+      customerEmail = user?.email;
+    }
+    return this.useCases.createCheckout(
+      organizationId,
+      targetPlanCode,
+      interval,
+      successUrl,
+      customerEmail,
+    );
+  }
+
+  // POST /v1/organizations/{org_id}/billing/portal
+  async createCustomerPortal(
+    organizationId: string,
+    _body: { returnUrl?: string; return_url?: string } | undefined,
+    principal: Principal
+  ): Promise<{ portalUrl: string }> {
+    this.assertTenantAccess(organizationId, principal);
+    await this.assertEmailVerifiedForUserMutations(principal);
+    return this.useCases.createCustomerPortal(organizationId);
+  }
+
+  // POST /v1/webhooks/paddle (and legacy stripe aliases)
+  async handlePaddleWebhook(
     rawBody: string,
     signatureHeader: string
   ): Promise<{ received: boolean; eventId: string; status: string }> {
-    const res = await this.useCases.applyStripeWebhook(rawBody, signatureHeader);
+    const res = await this.useCases.applyPaddleWebhook(rawBody, signatureHeader);
     return {
       received: true,
       eventId: res.eventId,
@@ -116,10 +173,32 @@ export class BillingController {
     };
   }
 
+  /** @deprecated Use handlePaddleWebhook */
+  async handleStripeWebhook(
+    rawBody: string,
+    signatureHeader: string
+  ): Promise<{ received: boolean; eventId: string; status: string }> {
+    return this.handlePaddleWebhook(rawBody, signatureHeader);
+  }
+
   private assertTenantAccess(organizationId: string, principal: Principal): void {
     if (principal.type === 'api_key' && principal.organizationId !== organizationId) {
       const err = new Error('Cross-tenant access forbidden');
       (err as unknown as { code: string }).code = 'JOBORC-FORBIDDEN';
+      throw err;
+    }
+  }
+
+  /**
+   * Dashboard billing mutations require a verified email (docs/04-backend/auth/README.md).
+   * API-key principals are exempt (machine credentials created by a logged-in user).
+   */
+  private async assertEmailVerifiedForUserMutations(principal: Principal): Promise<void> {
+    if (principal.type !== 'user' || !this.userRepo) return;
+    const user = await this.userRepo.findActiveById(principal.userId);
+    if (!user?.emailVerifiedAt) {
+      const err = new Error('Verify your email before changing billing settings');
+      (err as unknown as { code: string }).code = IDENTITY_ERROR_CODES.AUTH_EMAIL_NOT_VERIFIED;
       throw err;
     }
   }

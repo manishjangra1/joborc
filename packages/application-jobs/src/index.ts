@@ -12,6 +12,7 @@ export * from './ports/queue-port.js';
 export * from './ports/unit-of-work.port.js';
 export * from './ports/clock.port.js';
 export * from './ports/id-generator.port.js';
+export * from './ports/job-lifecycle-observer.port.js';
 
 // Commands
 export * from './commands/enqueue-job.command.js';

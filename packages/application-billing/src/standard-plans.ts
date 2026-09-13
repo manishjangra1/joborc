@@ -72,7 +72,7 @@ export function createStandardPlanCatalog(): Plan[] {
       currency: 'usd',
       interval: 'month',
       unitAmountCents: 4900, // $49/mo
-      stripePriceId: 'price_stripe_pro_monthly',
+      paddlePriceId: 'pri_paddle_pro_monthly',
     },
   ];
   const proPlan = new Plan(
@@ -116,7 +116,7 @@ export function createStandardPlanCatalog(): Plan[] {
       currency: 'usd',
       interval: 'month',
       unitAmountCents: 29900, // $299/mo
-      stripePriceId: 'price_stripe_team_monthly',
+      paddlePriceId: 'pri_paddle_team_monthly',
     },
   ];
   const teamPlan = new Plan(

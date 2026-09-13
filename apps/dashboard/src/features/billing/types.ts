@@ -5,6 +5,8 @@ export interface PlanPriceItem {
   interval: string;
   amountCents: number;
   currency: string;
+  paddlePriceId?: string;
+  /** @deprecated Use paddlePriceId */
   stripePriceId?: string;
 }
 

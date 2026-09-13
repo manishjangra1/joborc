@@ -22,7 +22,7 @@ import {
   UsageRecordRepository,
   InvoiceRepository,
   EntitlementCachePort,
-  StripeBillingPort,
+  PaddleBillingPort,
   OutboxPort,
   AuditPort,
   ClockPort,
@@ -47,7 +47,9 @@ export interface BillingUseCasesDependencies {
   usageRecordRepo: UsageRecordRepository;
   invoiceRepo: InvoiceRepository;
   entitlementCache: EntitlementCachePort;
-  stripePort?: StripeBillingPort;
+  paddlePort?: PaddleBillingPort;
+  /** @deprecated Use paddlePort */
+  stripePort?: PaddleBillingPort;
   outbox: OutboxPort;
   audit: AuditPort;
   clock: ClockPort;
@@ -190,7 +192,8 @@ export class BillingUseCases {
           interval: pr.interval,
           amountCents: pr.unitAmountCents,
           currency: pr.currency,
-          stripePriceId: pr.stripePriceId,
+          paddlePriceId: pr.paddlePriceId ?? pr.stripePriceId,
+          stripePriceId: pr.stripePriceId ?? pr.paddlePriceId,
         })),
         includedQuotas: Array.from(p.includedQuotas.entries()).map(([dim, qty]) => ({
           dimension: dim,
@@ -253,7 +256,7 @@ export class BillingUseCases {
     };
   }
 
-  // 6. Change Plan
+  // 6. Change Plan (Free/local). Paid upgrades should use createCheckout.
   async changePlan(
     organizationId: string,
     targetPlanCode: string,
@@ -265,6 +268,14 @@ export class BillingUseCases {
       throw new Error(`Target plan '${targetPlanCode}' not found`);
     }
 
+    if (plan.code !== 'free' && this.deps.paddlePort?.createCheckoutSession) {
+      const err = new Error(
+        'Paid plan changes require Paddle checkout. Use POST .../billing/checkout',
+      );
+      (err as unknown as { code: string }).code = 'JOBORC-BILLING-CHECKOUT_REQUIRED';
+      throw err;
+    }
+
     let sub = await this.deps.subscriptionRepo.findByOrgId(organizationId);
     if (!sub) {
       sub = Subscription.createDefaultFree(organizationId);
@@ -274,10 +285,8 @@ export class BillingUseCases {
     sub.changePlan(plan.code, plan.version);
     await this.deps.subscriptionRepo.save(sub);
 
-    // Invalidate cache
     await this.deps.entitlementCache.invalidate(organizationId);
 
-    // Audit & Outbox
     await this.deps.audit.record({
       action: 'billing.plan_changed',
       organizationId,
@@ -294,12 +303,44 @@ export class BillingUseCases {
         fromPlanCode: fromPlan,
         toPlanCode: plan.code,
         planVersion: plan.version,
-        status: sub.status,
-        actorId,
       },
     });
 
     return this.getSubscription(organizationId);
+  }
+
+  async createCheckout(
+    organizationId: string,
+    targetPlanCode: string,
+    interval: 'month' | 'year',
+    successUrl: string,
+    customerEmail?: string,
+  ): Promise<{ transactionId: string; checkoutUrl?: string }> {
+    if (!this.deps.paddlePort?.createCheckoutSession) {
+      throw new Error('Paddle checkout is not configured');
+    }
+    const plan = await this.deps.planRepo.findPlan(targetPlanCode);
+    if (!plan || plan.code === 'free') {
+      throw new Error('Checkout is only available for paid plans');
+    }
+    await this.deps.paddlePort.ensureCustomer(organizationId, customerEmail);
+    return this.deps.paddlePort.createCheckoutSession(
+      organizationId,
+      targetPlanCode,
+      interval,
+      successUrl,
+      customerEmail,
+    );
+  }
+
+  async createCustomerPortal(
+    organizationId: string,
+  ): Promise<{ portalUrl: string }> {
+    if (!this.deps.paddlePort?.createCustomerPortalUrl) {
+      throw new Error('Paddle customer portal is not configured');
+    }
+    const ensured = await this.deps.paddlePort.ensureCustomer(organizationId);
+    return this.deps.paddlePort.createCustomerPortalUrl(ensured.paddleCustomerId);
   }
 
   // 7. Set Spend Limit
@@ -521,28 +562,43 @@ export class BillingUseCases {
     return this.mapInvoiceToDto(invoice);
   }
 
-  // 11. Apply Stripe Webhook
-  private readonly processedStripeEvents = new Set<string>();
+  // 11. Apply Paddle Webhook
+  private readonly processedPaddleEvents = new Set<string>();
 
-  async applyStripeWebhook(
+  private get billingPort(): PaddleBillingPort | undefined {
+    return this.deps.paddlePort ?? this.deps.stripePort;
+  }
+
+  async applyPaddleWebhook(
     rawBody: string,
     signatureHeader: string
   ): Promise<{ eventId: string; status: 'applied' | 'duplicate' | 'ignored' }> {
-    if (!this.deps.stripePort) {
+    const port = this.billingPort;
+    if (!port) {
       return { eventId: 'noop', status: 'ignored' };
     }
 
-    const verified = await this.deps.stripePort.verifyWebhookSignature(rawBody, signatureHeader);
+    const verified = await port.verifyWebhookSignature(rawBody, signatureHeader);
 
-    if (this.processedStripeEvents.has(verified.eventId)) {
+    if (this.processedPaddleEvents.has(verified.eventId)) {
       return { eventId: verified.eventId, status: 'duplicate' };
     }
-    this.processedStripeEvents.add(verified.eventId);
+    this.processedPaddleEvents.add(verified.eventId);
 
-    // Route event type
-    if (verified.eventType === 'invoice.paid' || verified.eventType === 'invoice.payment_succeeded') {
-      const invoiceId = (verified.data.metadata as { joborc_invoice_id?: string })?.joborc_invoice_id;
-      const orgId = (verified.data.metadata as { organization_id?: string })?.organization_id;
+    const paidEvents = new Set([
+      'invoice.paid',
+      'invoice.payment_succeeded',
+      'transaction.completed',
+      'transaction.paid',
+    ]);
+
+    if (paidEvents.has(verified.eventType)) {
+      const meta = (verified.data.metadata ??
+        verified.data.custom_data ??
+        {}) as { joborc_invoice_id?: string; organization_id?: string; plan_code?: string };
+      const invoiceId = meta.joborc_invoice_id;
+      const orgId = meta.organization_id;
+      const planCode = meta.plan_code;
       if (invoiceId && orgId) {
         const inv = await this.deps.invoiceRepo.findById(orgId, invoiceId);
         if (inv) {
@@ -550,9 +606,39 @@ export class BillingUseCases {
           await this.deps.invoiceRepo.save(inv);
         }
       }
+      // Checkout custom_data carries plan_code — apply subscription upgrade after payment.
+      if (orgId && planCode && planCode !== 'free') {
+        const plan = await this.deps.planRepo.findPlan(planCode);
+        if (plan) {
+          let sub = await this.deps.subscriptionRepo.findByOrgId(orgId);
+          if (!sub) {
+            sub = Subscription.createDefaultFree(orgId);
+          }
+          sub.changePlan(plan.code, plan.version);
+          await this.deps.subscriptionRepo.save(sub);
+          await this.deps.entitlementCache.invalidate(orgId);
+          await this.deps.audit.record({
+            action: 'billing.plan_changed_via_paddle',
+            organizationId: orgId,
+            details: {
+              toPlan: plan.code,
+              planVersion: plan.version,
+              paddleEventId: verified.eventId,
+            },
+          });
+        }
+      }
     }
 
     return { eventId: verified.eventId, status: 'applied' };
+  }
+
+  /** @deprecated Use applyPaddleWebhook */
+  async applyStripeWebhook(
+    rawBody: string,
+    signatureHeader: string
+  ): Promise<{ eventId: string; status: 'applied' | 'duplicate' | 'ignored' }> {
+    return this.applyPaddleWebhook(rawBody, signatureHeader);
   }
 
   private mapSnapshotToDto(s: EntitlementSnapshot): EntitlementSnapshotDto {

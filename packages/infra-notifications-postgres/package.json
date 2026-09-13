@@ -17,11 +17,13 @@
   "dependencies": {
     "@joborc/domain-notifications": "workspace:*",
     "@joborc/contracts-notifications": "workspace:*",
-    "@joborc/application-notifications": "workspace:*"
+    "@joborc/application-notifications": "workspace:*",
+    "pg": "^8.13.3"
   },
   "devDependencies": {
     "@joborc/config": "workspace:*",
     "@types/node": "^26.5.0",
+    "@types/pg": "^8.11.11",
     "typescript": "^5.7.3"
   }
 }

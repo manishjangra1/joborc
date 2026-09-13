@@ -20,18 +20,24 @@ export class PostgresUserRepository implements UserRepository {
     }
 
     const query = `
-      INSERT INTO identity.users (id, email, password_hash, name, created_at, updated_at, deleted_at)
-      VALUES ($1, $2, $3, $4, NOW(), NOW(), NULL)
-      RETURNING id, email, password_hash, name, created_at, updated_at, deleted_at;
+      INSERT INTO identity.users (id, email, password_hash, name, email_verified_at, created_at, updated_at, deleted_at)
+      VALUES ($1, $2, $3, $4, $5, NOW(), NOW(), NULL)
+      RETURNING id, email, password_hash, name, email_verified_at, created_at, updated_at, deleted_at;
     `;
-    const values = [input.id, input.email.trim().toLowerCase(), input.passwordHash, input.name ?? null];
+    const values = [
+      input.id,
+      input.email.trim().toLowerCase(),
+      input.passwordHash,
+      input.name ?? null,
+      input.emailVerifiedAt ?? null,
+    ];
     const { rows } = await this.pool.query(query, values);
     return this.mapRow(rows[0]);
   }
 
   async findActiveByEmail(email: string): Promise<UserRecord | null> {
     const query = `
-      SELECT id, email, password_hash, name, created_at, updated_at, deleted_at
+      SELECT id, email, password_hash, name, email_verified_at, created_at, updated_at, deleted_at
       FROM identity.users
       WHERE email = $1 AND deleted_at IS NULL
       LIMIT 1;
@@ -43,7 +49,7 @@ export class PostgresUserRepository implements UserRepository {
 
   async findActiveById(id: string): Promise<UserRecord | null> {
     const query = `
-      SELECT id, email, password_hash, name, created_at, updated_at, deleted_at
+      SELECT id, email, password_hash, name, email_verified_at, created_at, updated_at, deleted_at
       FROM identity.users
       WHERE id = $1 AND deleted_at IS NULL
       LIMIT 1;
@@ -65,6 +71,18 @@ export class PostgresUserRepository implements UserRepository {
     }
   }
 
+  async markEmailVerified(userId: string, at: Date): Promise<void> {
+    const query = `
+      UPDATE identity.users
+      SET email_verified_at = $1, updated_at = NOW()
+      WHERE id = $2 AND deleted_at IS NULL;
+    `;
+    const res = await this.pool.query(query, [at, userId]);
+    if (res.rowCount === 0) {
+      throw new Error(`Active user not found: ${userId}`);
+    }
+  }
+
   async softDelete(userId: string): Promise<void> {
     const query = `
       UPDATE identity.users
@@ -80,6 +98,7 @@ export class PostgresUserRepository implements UserRepository {
       email: row.email,
       passwordHash: row.password_hash,
       name: row.name,
+      emailVerifiedAt: row.email_verified_at ? new Date(row.email_verified_at) : null,
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
       deletedAt: row.deleted_at ? new Date(row.deleted_at) : null,
@@ -109,6 +128,7 @@ export class InMemoryUserRepository implements UserRepository {
       email: input.email.trim().toLowerCase(),
       passwordHash: input.passwordHash,
       name: input.name ?? null,
+      emailVerifiedAt: input.emailVerifiedAt ?? null,
       createdAt: now,
       updatedAt: now,
       deletedAt: null,
@@ -143,6 +163,15 @@ export class InMemoryUserRepository implements UserRepository {
     }
     u.passwordHash = passwordHash;
     u.updatedAt = new Date();
+  }
+
+  async markEmailVerified(userId: string, at: Date): Promise<void> {
+    const u = this.users.get(userId);
+    if (!u || u.deletedAt !== null) {
+      throw new Error(`Active user not found: ${userId}`);
+    }
+    u.emailVerifiedAt = at;
+    u.updatedAt = at;
   }
 
   async softDelete(userId: string): Promise<void> {

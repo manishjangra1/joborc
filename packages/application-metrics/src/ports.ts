@@ -57,6 +57,7 @@ export interface RollupRepository {
 export interface ExportRepository {
   findById(organizationId: string, id: string): Promise<MetricsExportJob | null>;
   listByOrg(organizationId: string, limit?: number): Promise<MetricsExportJob[]>;
+  listPending(limit?: number): Promise<MetricsExportJob[]>;
   save(exportJob: MetricsExportJob): Promise<void>;
 }
 

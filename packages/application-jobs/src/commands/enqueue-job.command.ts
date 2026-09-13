@@ -22,6 +22,10 @@ import { UnitOfWorkFactory } from '../ports/unit-of-work.port.js';
 import { IdGeneratorPort } from '../ports/id-generator.port.js';
 import { ClockPort } from '../ports/clock.port.js';
 import { QueuePort } from '../ports/queue-port.js';
+import {
+  type JobLifecycleObserver,
+  notifyLifecycle,
+} from '../ports/job-lifecycle-observer.port.js';
 
 export interface EnqueueJobInput {
   organizationId: string;
@@ -57,6 +61,7 @@ export class EnqueueJobUseCase {
     private maxPayloadBytes = 262144, // 256 KiB
     private entitlementAuthorizer?: (organizationId: string) => Promise<void>,
     private queuePort?: QueuePort,
+    private lifecycleObserver?: JobLifecycleObserver,
   ) { }
 
   async execute(input: EnqueueJobInput): Promise<EnqueueJobResult> {
@@ -444,6 +449,17 @@ export class EnqueueJobUseCase {
           // Durable job remains; relay will project.
         }
       }
+
+      await notifyLifecycle(this.lifecycleObserver, 'afterEnqueued', {
+        organizationId: tenant.organizationId,
+        projectId: tenant.projectId,
+        jobId: inserted.id,
+        queueId: queue.id,
+        queueName: queue.name,
+        jobType: inserted.jobType,
+        occurredAt: now,
+        traceId: input.traceparent ?? null,
+      });
 
       return result;
     } catch (err) {

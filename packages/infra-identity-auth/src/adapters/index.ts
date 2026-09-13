@@ -4,6 +4,7 @@ import { Principal } from '@joborc/contracts-identity';
 export class InMemoryEmailSender implements EmailSender {
   public sentMagicLinks: Array<{ email: string; magicLinkUrl: string }> = [];
   public sentInvitations: Array<{ email: string; orgName: string; inviteUrl: string }> = [];
+  public sentEmailVerifications: Array<{ email: string; verifyUrl: string }> = [];
 
   async sendMagicLink(email: string, magicLinkUrl: string): Promise<void> {
     this.sentMagicLinks.push({ email, magicLinkUrl });
@@ -13,9 +14,14 @@ export class InMemoryEmailSender implements EmailSender {
     this.sentInvitations.push({ email, orgName, inviteUrl });
   }
 
+  async sendEmailVerification(email: string, verifyUrl: string): Promise<void> {
+    this.sentEmailVerifications.push({ email, verifyUrl });
+  }
+
   clear(): void {
     this.sentMagicLinks = [];
     this.sentInvitations = [];
+    this.sentEmailVerifications = [];
   }
 }
 

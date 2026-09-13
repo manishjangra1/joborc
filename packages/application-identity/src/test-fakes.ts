@@ -68,11 +68,15 @@ export class FakeClock implements Clock {
 export class FakeEmailSender implements EmailSender {
   public sentMagicLinks: Array<{ email: string; magicLinkUrl: string }> = [];
   public sentInvitations: Array<{ email: string; orgName: string; inviteUrl: string }> = [];
+  public sentEmailVerifications: Array<{ email: string; verifyUrl: string }> = [];
   async sendMagicLink(email: string, magicLinkUrl: string): Promise<void> {
     this.sentMagicLinks.push({ email, magicLinkUrl });
   }
   async sendInvitation(email: string, orgName: string, inviteUrl: string): Promise<void> {
     this.sentInvitations.push({ email, orgName, inviteUrl });
+  }
+  async sendEmailVerification(email: string, verifyUrl: string): Promise<void> {
+    this.sentEmailVerifications.push({ email, verifyUrl });
   }
 }
 
@@ -113,6 +117,7 @@ export class FakeUserRepository implements UserRepository {
       email: emailLower,
       passwordHash: input.passwordHash,
       name: input.name ?? null,
+      emailVerifiedAt: input.emailVerifiedAt ?? null,
       createdAt: now,
       updatedAt: now,
       deletedAt: null,
@@ -136,6 +141,13 @@ export class FakeUserRepository implements UserRepository {
     if (u) {
       u.passwordHash = passwordHash;
       u.updatedAt = new Date();
+    }
+  }
+  async markEmailVerified(userId: string, at: Date): Promise<void> {
+    const u = this.users.get(userId);
+    if (u && u.deletedAt === null) {
+      u.emailVerifiedAt = at;
+      u.updatedAt = at;
     }
   }
   async softDelete(userId: string): Promise<void> {
