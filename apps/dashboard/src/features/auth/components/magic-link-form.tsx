@@ -1,22 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2, Mail } from 'lucide-react';
 import { FormField } from './form-field';
 import { authApi, ApiError } from '@/lib/api';
-import { verifyTotpLoginAction } from '../actions';
 import { cn } from '@/lib/utils';
 
+/**
+ * Request a magic-link email. Redemption happens on /magic-link?token=… (from the email URL).
+ */
 export function MagicLinkForm({ onBack }: { onBack: () => void }) {
-  const router = useRouter();
   const [email, setEmail] = useState('');
-  const [token, setToken] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [pendingTotpToken, setPendingTotpToken] = useState<string | null>(null);
-  const [totpCode, setTotpCode] = useState('');
 
   const requestLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,46 +25,6 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
     } catch (err) {
       setError(err instanceof ApiError ? err.userMessage : 'Failed to send magic link');
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const redeem = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await authApi.redeemMagicLink(token);
-      if (res.requiresTotp && res.pendingToken) {
-        setPendingTotpToken(res.pendingToken);
-        setLoading(false);
-        return;
-      }
-      router.push('/select-workspace');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.userMessage : 'Invalid or expired token');
-      setLoading(false);
-    }
-  };
-
-  const verifyTotp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pendingTotpToken || totpCode.trim().length < 6) {
-      setError('Enter a valid authenticator or recovery code.');
-      return;
-    }
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await verifyTotpLoginAction(pendingTotpToken, totpCode.trim());
-      if (res.success) {
-        router.push('/select-workspace');
-      } else {
-        setError(res.message || 'Invalid code');
-        setLoading(false);
-      }
-    } catch {
-      setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
   };
@@ -84,42 +41,7 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      {pendingTotpToken ? (
-        <form onSubmit={verifyTotp} className="space-y-3" noValidate>
-          <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
-            Enter the 6-digit code from your authenticator app, or a recovery code.
-          </p>
-          <FormField
-            id="magic-totp-code"
-            label="Authentication code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-            value={totpCode}
-            onChange={(e) => setTotpCode(e.target.value)}
-            placeholder="123456"
-          />
-          <button
-            type="submit"
-            disabled={loading || totpCode.trim().length < 6}
-            className={cn(
-              'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-              'disabled:pointer-events-none disabled:opacity-60'
-            )}
-          >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Verifying…</span>
-              </span>
-            ) : (
-              'Verify and continue'
-            )}
-          </button>
-        </form>
-      ) : !sent ? (
+      {!sent ? (
         <form onSubmit={requestLink} className="space-y-3">
           <FormField
             id="magic-email"
@@ -137,7 +59,7 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
             className={cn(
               'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
               'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-              'disabled:pointer-events-none disabled:opacity-60'
+              'disabled:pointer-events-none disabled:opacity-60',
             )}
           >
             {loading ? (
@@ -151,39 +73,25 @@ export function MagicLinkForm({ onBack }: { onBack: () => void }) {
           </button>
         </form>
       ) : (
-        <form onSubmit={redeem} className="space-y-3">
-          <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
-            If an account exists for <span className="text-neutral-900 dark:text-white font-medium font-mono">{email}</span>, a link was
-            sent. Paste the token from the email to continue.
-          </p>
-          <FormField
-            id="magic-token"
-            label="Magic link token"
-            required
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Paste token"
-            autoComplete="one-time-code"
-          />
+        <div className="space-y-3 rounded border border-border bg-surface-elevated/50 p-3">
+          <div className="flex items-start gap-2 text-xs text-fg-secondary">
+            <Mail className="h-4 w-4 shrink-0 mt-0.5 text-brand" />
+            <p className="leading-relaxed font-sans">
+              Check <span className="font-mono font-medium text-fg">{email}</span> for a sign-in
+              link. Open it in this browser to finish signing in — no token paste needed.
+            </p>
+          </div>
           <button
-            type="submit"
-            disabled={loading}
-            className={cn(
-              'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-              'disabled:pointer-events-none disabled:opacity-60'
-            )}
+            type="button"
+            onClick={() => {
+              setSent(false);
+              setError(null);
+            }}
+            className="text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white underline underline-offset-2"
           >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Signing in…</span>
-              </span>
-            ) : (
-              'Redeem token'
-            )}
+            Use a different email
           </button>
-        </form>
+        </div>
       )}
 
       <button

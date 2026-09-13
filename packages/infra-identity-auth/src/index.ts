@@ -12,6 +12,7 @@ export * from './postgres/user-repository.pg.js';
 export * from './postgres/session-repository.pg.js';
 export * from './postgres/magic-link-repository.pg.js';
 export * from './postgres/email-verification-repository.pg.js';
+export * from './postgres/password-reset-repository.pg.js';
 export * from './postgres/oauth-identity-repository.pg.js';
 export * from './postgres/totp-repository.pg.js';
 export * from './postgres/recovery-code-repository.pg.js';

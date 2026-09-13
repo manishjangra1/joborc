@@ -1,0 +1,105 @@
+import type { Pool } from 'pg';
+import {
+  PasswordResetRepository,
+  CreatePasswordResetInput,
+  PasswordResetTokenRecord,
+} from '@joborc/application-identity';
+
+/**
+ * PostgreSQL adapter for PasswordResetRepository
+ * Table: identity.password_reset_tokens
+ */
+export class PostgresPasswordResetRepository implements PasswordResetRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async invalidateActiveForUser(userId: string): Promise<void> {
+    await this.pool.query(
+      `
+      UPDATE identity.password_reset_tokens
+      SET consumed_at = NOW()
+      WHERE user_id = $1
+        AND consumed_at IS NULL
+      `,
+      [userId],
+    );
+  }
+
+  async create(input: CreatePasswordResetInput): Promise<void> {
+    await this.pool.query(
+      `
+      INSERT INTO identity.password_reset_tokens (
+        id, user_id, email, token_hash, expires_at, consumed_at, created_at, request_ip, user_agent
+      ) VALUES ($1, $2, $3, $4, $5, NULL, NOW(), $6, $7)
+      `,
+      [
+        input.id,
+        input.userId,
+        input.email.trim().toLowerCase(),
+        input.tokenHash,
+        input.expiresAt,
+        input.requestIp ?? null,
+        input.userAgent ?? null,
+      ],
+    );
+  }
+
+  async consumeValid(tokenHash: string): Promise<{ id: string; userId: string; email: string } | null> {
+    const { rows } = await this.pool.query(
+      `
+      UPDATE identity.password_reset_tokens
+      SET consumed_at = NOW()
+      WHERE token_hash = $1
+        AND consumed_at IS NULL
+        AND expires_at > NOW()
+      RETURNING id, user_id, email
+      `,
+      [tokenHash],
+    );
+    if (rows.length === 0) return null;
+    return {
+      id: String(rows[0].id),
+      userId: String(rows[0].user_id),
+      email: String(rows[0].email),
+    };
+  }
+}
+
+export class InMemoryPasswordResetRepository implements PasswordResetRepository {
+  private tokens: Map<string, PasswordResetTokenRecord> = new Map();
+
+  async invalidateActiveForUser(userId: string): Promise<void> {
+    const now = new Date();
+    for (const record of this.tokens.values()) {
+      if (record.userId === userId && record.consumedAt === null) {
+        record.consumedAt = now;
+      }
+    }
+  }
+
+  async create(input: CreatePasswordResetInput): Promise<void> {
+    this.tokens.set(input.tokenHash, {
+      id: input.id,
+      userId: input.userId,
+      email: input.email.trim().toLowerCase(),
+      tokenHash: input.tokenHash,
+      expiresAt: input.expiresAt,
+      consumedAt: null,
+      createdAt: new Date(),
+    });
+  }
+
+  async consumeValid(tokenHash: string): Promise<{ id: string; userId: string; email: string } | null> {
+    const record = this.tokens.get(tokenHash);
+    if (!record) return null;
+    const now = new Date();
+    if (record.consumedAt !== null || record.expiresAt.getTime() <= now.getTime()) {
+      return null;
+    }
+    record.consumedAt = now;
+    return { id: record.id, userId: record.userId, email: record.email };
+  }
+
+  clear(): void {
+    this.tokens.clear();
+  }
+}

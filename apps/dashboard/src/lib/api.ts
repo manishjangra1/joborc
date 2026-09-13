@@ -162,6 +162,20 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ token }),
     }),
+  forgotPassword: (email: string) =>
+    apiFetch<{ success: boolean }>('/auth/password/forgot', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (data: { token: string; newPassword: string }) =>
+    apiFetch<{ success: boolean }>('/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify({
+        token: data.token,
+        newPassword: data.newPassword,
+        new_password: data.newPassword,
+      }),
+    }),
   beginTotpEnroll: () =>
     apiFetch<{ secret: string; otpauthUrl: string }>('/auth/totp/enroll', {
       method: 'POST',

@@ -11,7 +11,12 @@ export function middleware(request: NextRequest) {
   const isSelectWorkspace = pathname === '/select-workspace' || pathname.startsWith('/select-workspace/');
   const isInviteAccept =
     pathname === '/invitations/accept' || pathname.startsWith('/invitations/accept/');
-  const isAuthPage = pathname === '/login' || pathname === '/signup';
+  const isAuthPage =
+    pathname === '/login' ||
+    pathname === '/signup' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
+    pathname === '/magic-link';
 
   if ((isApp || isSelectWorkspace || isInviteAccept) && !hasSession) {
     const login = new URL('/login', request.url);
@@ -35,5 +40,8 @@ export const config = {
     '/invitations/accept/:path*',
     '/login',
     '/signup',
+    '/forgot-password',
+    '/reset-password',
+    '/magic-link',
   ],
 };

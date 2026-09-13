@@ -2,6 +2,7 @@ export * from './user-repository.js';
 export * from './session-repository.js';
 export * from './magic-link-repository.js';
 export * from './email-verification-repository.js';
+export * from './password-reset-repository.js';
 export * from './oauth-identity-repository.js';
 export * from './totp-repository.js';
 export * from './recovery-code-repository.js';

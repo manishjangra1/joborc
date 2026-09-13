@@ -91,6 +91,23 @@ export interface RedeemMagicLinkRequestDto {
   token: string;
 }
 
+export interface PasswordForgotRequestDto {
+  email: string;
+}
+
+export interface PasswordForgotResponseDto {
+  success: boolean;
+}
+
+export interface PasswordResetRequestDto {
+  token: string;
+  newPassword: string;
+}
+
+export interface PasswordResetResponseDto {
+  success: boolean;
+}
+
 export interface SessionMetaDto {
   id: string;
   userId: string;

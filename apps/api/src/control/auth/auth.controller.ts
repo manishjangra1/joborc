@@ -15,6 +15,8 @@ import {
   ConfirmTotpEnrollCommand,
   DisableTotpCommand,
   VerifyTotpLoginCommand,
+  RequestPasswordResetCommand,
+  ResetPasswordCommand,
 } from '@joborc/application-identity';
 import {
   SignupRequestDto,
@@ -32,6 +34,10 @@ import {
   TotpConfirmResponseDto,
   TotpDisableRequestDto,
   TotpVerifyLoginRequestDto,
+  PasswordForgotRequestDto,
+  PasswordForgotResponseDto,
+  PasswordResetRequestDto,
+  PasswordResetResponseDto,
 } from '@joborc/contracts-identity';
 
 /**
@@ -56,6 +62,8 @@ export class AuthController {
     private readonly confirmTotpEnrollCmd?: ConfirmTotpEnrollCommand,
     private readonly disableTotpCmd?: DisableTotpCommand,
     private readonly verifyTotpLoginCmd?: VerifyTotpLoginCommand,
+    private readonly requestPasswordResetCmd?: RequestPasswordResetCommand,
+    private readonly resetPasswordCmd?: ResetPasswordCommand,
   ) { }
 
   async signup(body: SignupRequestDto): Promise<SignupResponseDto> {
@@ -84,8 +92,8 @@ export class AuthController {
     return this.verifyEmailCmd.execute(body);
   }
 
-  async requestMagicLink(body: MagicLinkRequestDto, baseUrl?: string): Promise<{ success: boolean }> {
-    return this.requestMagicLinkCmd.execute(body, baseUrl);
+  async requestMagicLink(body: MagicLinkRequestDto, _baseUrl?: string): Promise<{ success: boolean }> {
+    return this.requestMagicLinkCmd.execute(body);
   }
 
   async redeemMagicLink(body: RedeemMagicLinkRequestDto, meta?: { userAgent?: string; ipInet?: string }): Promise<LoginResponseDto> {
@@ -110,6 +118,28 @@ export class AuthController {
 
   async changePassword(userId: string, body: { currentPassword: string; newPassword: string }): Promise<void> {
     return this.changePasswordCmd.execute(userId, body.currentPassword, body.newPassword);
+  }
+
+  async requestPasswordReset(
+    body: PasswordForgotRequestDto,
+    meta?: { userAgent?: string; ipInet?: string },
+  ): Promise<PasswordForgotResponseDto> {
+    if (!this.requestPasswordResetCmd) {
+      const err = new Error('Password reset is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    return this.requestPasswordResetCmd.execute(body, meta);
+  }
+
+  async resetPassword(body: PasswordResetRequestDto): Promise<PasswordResetResponseDto> {
+    if (!this.resetPasswordCmd) {
+      const err = new Error('Password reset is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-NOT-IMPLEMENTED';
+      throw err;
+    }
+    const newPassword = body.newPassword ?? (body as { new_password?: string }).new_password ?? '';
+    return this.resetPasswordCmd.execute({ token: body.token, newPassword });
   }
 
   async beginTotpEnroll(userId: string): Promise<TotpEnrollResponseDto> {

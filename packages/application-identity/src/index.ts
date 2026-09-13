@@ -13,6 +13,8 @@ export * from './commands/auth/redeem-magic-link.js';
 export * from './commands/auth/revoke-session.js';
 export * from './commands/auth/revoke-all-sessions.js';
 export * from './commands/auth/change-password.js';
+export * from './commands/auth/request-password-reset.js';
+export * from './commands/auth/reset-password.js';
 export * from './commands/auth/begin-totp-enroll.js';
 export * from './commands/auth/confirm-totp-enroll.js';
 export * from './commands/auth/disable-totp.js';

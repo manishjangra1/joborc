@@ -69,6 +69,7 @@ export class FakeEmailSender implements EmailSender {
   public sentMagicLinks: Array<{ email: string; magicLinkUrl: string }> = [];
   public sentInvitations: Array<{ email: string; orgName: string; inviteUrl: string }> = [];
   public sentEmailVerifications: Array<{ email: string; verifyUrl: string }> = [];
+  public sentPasswordResets: Array<{ email: string; resetUrl: string }> = [];
   async sendMagicLink(email: string, magicLinkUrl: string): Promise<void> {
     this.sentMagicLinks.push({ email, magicLinkUrl });
   }
@@ -77,6 +78,9 @@ export class FakeEmailSender implements EmailSender {
   }
   async sendEmailVerification(email: string, verifyUrl: string): Promise<void> {
     this.sentEmailVerifications.push({ email, verifyUrl });
+  }
+  async sendPasswordReset(email: string, resetUrl: string): Promise<void> {
+    this.sentPasswordResets.push({ email, resetUrl });
   }
 }
 

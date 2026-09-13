@@ -189,6 +189,41 @@ export class V1Router {
         };
       }
 
+      if (path === '/v1/auth/password/forgot' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
+        const body = req.body as { email?: string };
+        const res = await this.authController.requestPasswordReset(
+          { email: body.email ?? '' },
+          {
+            userAgent: (req.headers['user-agent'] as string) || undefined,
+            ipInet: (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || undefined,
+          },
+        );
+        return {
+          status: 202,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
+      if (path === '/v1/auth/password/reset' && req.method === 'POST') {
+        this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
+        const body = req.body as {
+          token?: string;
+          newPassword?: string;
+          new_password?: string;
+        };
+        const res = await this.authController.resetPassword({
+          token: body.token ?? '',
+          newPassword: body.newPassword ?? body.new_password ?? '',
+        });
+        return {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: res,
+        };
+      }
+
       if (path === '/v1/auth/magic-link/redeem' && req.method === 'POST') {
         this.rateLimitOrThrow(this.authRateLimiter, `auth:${clientKeyFromRequest(req.headers)}`, path);
         const res = await this.authController.redeemMagicLink(req.body as any);

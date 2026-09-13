@@ -25,6 +25,7 @@ export interface IntegrationEventEnvelope<T = unknown> {
 export const IDENTITY_EVENT_TYPES = {
   USER_CREATED: 'joborc.identity.user.created.v1',
   USER_LOGIN_SUCCEEDED: 'joborc.identity.user.login_succeeded.v1',
+  PASSWORD_CHANGED: 'joborc.identity.user.password_changed.v1',
   SESSION_CREATED: 'joborc.identity.session.created.v1',
   SESSION_REVOKED: 'joborc.identity.session.revoked.v1',
   ORGANIZATION_CREATED: 'joborc.identity.organization.created.v1',

@@ -14,10 +14,11 @@ export class RequestMagicLinkCommand {
     private readonly magicLinkRepo: MagicLinkRepository,
     private readonly emailSender: EmailSender,
     private readonly clock: Clock,
-    private readonly magicLinkTtlSeconds = 15 * 60 // 15 minutes
-  ) { }
+    private readonly appBaseUrl = 'http://localhost:3000',
+    private readonly magicLinkTtlSeconds = 15 * 60, // 15 minutes
+  ) {}
 
-  async execute(dto: MagicLinkRequestDto, baseUrl = 'http://localhost:3000'): Promise<{ success: boolean }> {
+  async execute(dto: MagicLinkRequestDto): Promise<{ success: boolean }> {
     const email = dto.email.trim().toLowerCase();
     let user = await this.userRepo.findActiveByEmail(email);
     if (!user) {
@@ -41,7 +42,8 @@ export class RequestMagicLinkCommand {
       expiresAt,
     });
 
-    const magicLinkUrl = `${baseUrl}/auth/magic-link?token=${rawSecret}`;
+    const base = this.appBaseUrl.replace(/\/$/, '');
+    const magicLinkUrl = `${base}/magic-link?token=${encodeURIComponent(rawSecret)}`;
     await this.emailSender.sendMagicLink(email, magicLinkUrl);
 
     return { success: true };

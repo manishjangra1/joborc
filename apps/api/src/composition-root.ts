@@ -35,6 +35,8 @@ import {
   PostgresInvitationRepository,
   PostgresMagicLinkRepository,
   PostgresEmailVerificationRepository,
+  PostgresPasswordResetRepository,
+  InMemoryPasswordResetRepository,
   PostgresOAuthIdentityRepository,
   PostgresTotpRepository,
   PostgresRecoveryCodeRepository,
@@ -48,6 +50,8 @@ import {
   OAuthLoginCommand,
   RequestMagicLinkCommand,
   RedeemMagicLinkCommand,
+  RequestPasswordResetCommand,
+  ResetPasswordCommand,
   RevokeSessionCommand,
   RevokeAllSessionsCommand,
   ChangePasswordCommand,
@@ -532,6 +536,9 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const emailVerificationRepo = pool
     ? new PostgresEmailVerificationRepository(pool)
     : new InMemoryEmailVerificationRepository();
+  const passwordResetRepo = pool
+    ? new PostgresPasswordResetRepository(pool)
+    : new InMemoryPasswordResetRepository();
   const oauthIdentityRepo = pool
     ? new PostgresOAuthIdentityRepository(pool)
     : new InMemoryOAuthIdentityRepository();
@@ -595,7 +602,13 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     pendingTotpStore,
   );
   const verifyEmailCmd = new VerifyEmailCommand(userRepo, emailVerificationRepo, clock);
-  const requestMagicLinkCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
+  const requestMagicLinkCmd = new RequestMagicLinkCommand(
+    userRepo,
+    magicLinkRepo,
+    emailSender,
+    clock,
+    appBaseUrl,
+  );
   const redeemMagicLinkCmd = new RedeemMagicLinkCommand(
     userRepo,
     sessionRepo,
@@ -608,6 +621,28 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const revokeSessionCmd = new RevokeSessionCommand(sessionRepo, outbox, clock);
   const revokeAllSessionsCmd = new RevokeAllSessionsCommand(sessionRepo, outbox, clock);
   const changePasswordCmd = new ChangePasswordCommand(userRepo, passwordHasher);
+  const passwordResetTtlSeconds = Number.parseInt(
+    env['JOBORC_PASSWORD_RESET_TTL_SECONDS'] ?? `${30 * 60}`,
+    10,
+  );
+  const requestPasswordResetCmd = new RequestPasswordResetCommand(
+    userRepo,
+    passwordResetRepo,
+    emailSender,
+    clock,
+    appBaseUrl,
+    Number.isFinite(passwordResetTtlSeconds) && passwordResetTtlSeconds > 0
+      ? passwordResetTtlSeconds
+      : 30 * 60,
+  );
+  const resetPasswordCmd = new ResetPasswordCommand(
+    userRepo,
+    passwordResetRepo,
+    sessionRepo,
+    passwordHasher,
+    outbox,
+    clock,
+  );
   const beginTotpEnrollCmd = new BeginTotpEnrollCommand(
     userRepo,
     totpRepo,
@@ -1241,6 +1276,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     confirmTotpEnrollCmd,
     disableTotpCmd,
     verifyTotpLoginCmd,
+    requestPasswordResetCmd,
+    resetPasswordCmd,
   );
 
   const orgsController = new OrganizationsController(

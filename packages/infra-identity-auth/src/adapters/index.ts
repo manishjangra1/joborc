@@ -5,6 +5,7 @@ export class InMemoryEmailSender implements EmailSender {
   public sentMagicLinks: Array<{ email: string; magicLinkUrl: string }> = [];
   public sentInvitations: Array<{ email: string; orgName: string; inviteUrl: string }> = [];
   public sentEmailVerifications: Array<{ email: string; verifyUrl: string }> = [];
+  public sentPasswordResets: Array<{ email: string; resetUrl: string }> = [];
 
   async sendMagicLink(email: string, magicLinkUrl: string): Promise<void> {
     this.sentMagicLinks.push({ email, magicLinkUrl });
@@ -18,10 +19,15 @@ export class InMemoryEmailSender implements EmailSender {
     this.sentEmailVerifications.push({ email, verifyUrl });
   }
 
+  async sendPasswordReset(email: string, resetUrl: string): Promise<void> {
+    this.sentPasswordResets.push({ email, resetUrl });
+  }
+
   clear(): void {
     this.sentMagicLinks = [];
     this.sentInvitations = [];
     this.sentEmailVerifications = [];
+    this.sentPasswordResets = [];
   }
 }
 

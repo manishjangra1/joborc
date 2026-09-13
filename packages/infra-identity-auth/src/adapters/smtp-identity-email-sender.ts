@@ -68,4 +68,12 @@ export class SmtpIdentityEmailSender implements EmailSender {
       `Welcome to JobOrc.\n\nVerify your email address:\n${verifyUrl}\n\nIf you did not create an account, ignore this email.`,
     );
   }
+
+  async sendPasswordReset(email: string, resetUrl: string): Promise<void> {
+    await this.send(
+      email,
+      'Reset your JobOrc password',
+      `We received a request to reset your JobOrc password.\n\nReset your password:\n${resetUrl}\n\nThis link expires soon and can be used only once. If you did not request a reset, you can ignore this email — your password will stay the same.`,
+    );
+  }
 }

@@ -233,7 +233,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
             error={loginForm.formState.errors.password?.message}
             rightAction={
               <Link
-                href="#forgot"
+                href="/forgot-password"
                 className="text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:underline transition-colors select-none"
               >
                 Forgot password?
