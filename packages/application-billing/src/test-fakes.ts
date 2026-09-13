@@ -143,6 +143,15 @@ export class FakeInvoiceRepository implements InvoiceRepository {
     return null;
   }
 
+  async findByPaddleInvoiceId(paddleInvoiceId: string): Promise<Invoice | null> {
+    for (const inv of this.invoices.values()) {
+      if (inv.stripeInvoiceId === paddleInvoiceId) {
+        return inv;
+      }
+    }
+    return null;
+  }
+
   async listByOrg(
     organizationId: string,
     opts: { limit?: number; cursor?: string } = {}

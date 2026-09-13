@@ -709,6 +709,22 @@ export class PgInvoiceRepository implements InvoiceRepository {
     return mapInvoice(rows[0]!, lines);
   }
 
+  async findByPaddleInvoiceId(paddleInvoiceId: string): Promise<Invoice | null> {
+    const { rows } = await this.pool.query<InvoiceRow>(
+      `SELECT id, organization_id, status, currency, period_start, period_end,
+              subtotal_cents, total_cents, paddle_invoice_id, hosted_invoice_url,
+              pdf_blob_key, created_at, finalized_at, paid_at
+       FROM billing.invoices
+       WHERE paddle_invoice_id = $1
+       LIMIT 1`,
+      [paddleInvoiceId]
+    );
+    if (rows.length === 0) return null;
+    const row = rows[0]!;
+    const lines = await this.loadLines(this.pool, row.id);
+    return mapInvoice(row, lines);
+  }
+
   async listByOrg(
     organizationId: string,
     opts: { limit?: number; cursor?: string } = {}

@@ -102,11 +102,11 @@ export class BillingController {
     principal: Principal
   ): Promise<{ invoices: InvoiceDto[]; nextCursor?: string | null }> {
     this.assertTenantAccess(organizationId, principal);
-    // Return empty list or preview if no invoices yet
-    return {
-      invoices: [],
-      nextCursor: null,
-    };
+    const limit = query['limit'] ? Number.parseInt(query['limit'], 10) : undefined;
+    return this.useCases.listInvoices(organizationId, {
+      limit: Number.isFinite(limit) ? limit : undefined,
+      cursor: query['cursor'],
+    });
   }
 
   // POST /v1/organizations/{org_id}/billing/checkout
@@ -157,7 +157,12 @@ export class BillingController {
   ): Promise<{ portalUrl: string }> {
     this.assertTenantAccess(organizationId, principal);
     await this.assertEmailVerifiedForUserMutations(principal);
-    return this.useCases.createCustomerPortal(organizationId);
+    let customerEmail: string | undefined;
+    if (principal.type === 'user' && this.userRepo) {
+      const user = await this.userRepo.findActiveById(principal.userId);
+      customerEmail = user?.email;
+    }
+    return this.useCases.createCustomerPortal(organizationId, customerEmail);
   }
 
   // POST /v1/webhooks/paddle (and legacy stripe aliases)

@@ -55,31 +55,60 @@ export class PaddleBillingAdapter implements PaddleBillingPort {
       return { paddleCustomerId: this.fakeCustomerId(organizationId) };
     }
 
-    if (email) {
-      const listed = await this.apiRequest<{
-        id: string;
-        email?: string;
-        custom_data?: Record<string, unknown> | null;
-      }>('GET', `/customers?email=${encodeURIComponent(email)}`);
+    // Paddle requires email on POST /customers; portal/checkout must always supply it.
+    if (!email?.trim()) {
+      throw new Error('Customer email is required to create or look up a Paddle customer');
+    }
+    const normalizedEmail = email.trim().toLowerCase();
 
-      const customers = Array.isArray(listed) ? listed : listed ? [listed] : [];
-      const match = customers.find(
-        (c) => c.custom_data?.['organization_id'] === organizationId
-      );
-      if (match?.id) {
-        return { paddleCustomerId: match.id };
+    const existing = await this.findCustomerByEmail(organizationId, normalizedEmail);
+    if (existing) {
+      return { paddleCustomerId: existing };
+    }
+
+    try {
+      const created = await this.apiRequest<{ id: string }>('POST', '/customers', {
+        email: normalizedEmail,
+        custom_data: { organization_id: organizationId },
+      });
+      if (!created?.id) {
+        throw new Error('Paddle ensureCustomer failed: missing customer id');
       }
+      return { paddleCustomerId: created.id };
+    } catch (err) {
+      // Concurrent create or email already exists in this Paddle account.
+      const retry = await this.findCustomerByEmail(organizationId, normalizedEmail);
+      if (retry) {
+        return { paddleCustomerId: retry };
+      }
+      throw err;
     }
+  }
 
-    const created = await this.apiRequest<{ id: string }>('POST', '/customers', {
-      email: email ?? undefined,
-      custom_data: { organization_id: organizationId },
-    });
+  private async findCustomerByEmail(
+    organizationId: string,
+    email: string
+  ): Promise<string | null> {
+    const listed = await this.apiRequest<
+      | Array<{
+          id: string;
+          email?: string;
+          custom_data?: Record<string, unknown> | null;
+        }>
+      | {
+          id: string;
+          email?: string;
+          custom_data?: Record<string, unknown> | null;
+        }
+    >('GET', `/customers?email=${encodeURIComponent(email)}`);
 
-    if (!created?.id) {
-      throw new Error('Paddle ensureCustomer failed: missing customer id');
-    }
-    return { paddleCustomerId: created.id };
+    const customers = Array.isArray(listed) ? listed : listed ? [listed] : [];
+    const orgMatch = customers.find(
+      (c) => c.custom_data?.['organization_id'] === organizationId
+    );
+    if (orgMatch?.id) return orgMatch.id;
+    // Reuse the email's existing customer rather than failing on duplicate create.
+    return customers[0]?.id ?? null;
   }
 
   async verifyWebhookSignature(

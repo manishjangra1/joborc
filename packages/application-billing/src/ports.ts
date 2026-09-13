@@ -45,6 +45,7 @@ export interface UsageRecordRepository {
 
 export interface InvoiceRepository {
   findById(organizationId: string, invoiceId: string): Promise<Invoice | null>;
+  findByPaddleInvoiceId(paddleInvoiceId: string): Promise<Invoice | null>;
   listByOrg(
     organizationId: string,
     opts?: { limit?: number; cursor?: string }

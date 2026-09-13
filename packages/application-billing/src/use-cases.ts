@@ -49,6 +49,37 @@ function toIso(value: Date | string): string {
   return d.toISOString();
 }
 
+function extractPaddlePaymentTotals(data: Record<string, unknown>): {
+  totalCents: number;
+  currency: string;
+  hostedUrl: string | null;
+} {
+  const details =
+    data.details && typeof data.details === 'object'
+      ? (data.details as Record<string, unknown>)
+      : {};
+  const totals =
+    details.totals && typeof details.totals === 'object'
+      ? (details.totals as Record<string, unknown>)
+      : data.totals && typeof data.totals === 'object'
+        ? (data.totals as Record<string, unknown>)
+        : {};
+  const raw = totals.grand_total ?? totals.total ?? totals.subtotal ?? '0';
+  const totalCents = Number.parseInt(String(raw).replace(/[^\d-]/g, ''), 10) || 0;
+  const currency = String(
+    totals.currency_code ?? data.currency_code ?? 'USD'
+  ).toLowerCase();
+  const checkout =
+    data.checkout && typeof data.checkout === 'object'
+      ? (data.checkout as Record<string, unknown>)
+      : {};
+  const hostedUrl =
+    (typeof checkout.url === 'string' && checkout.url) ||
+    (typeof data.invoice_url === 'string' && data.invoice_url) ||
+    null;
+  return { totalCents, currency, hostedUrl };
+}
+
 export interface BillingUseCasesDependencies {
   planRepo: PlanRepository;
   subscriptionRepo: SubscriptionRepository;
@@ -344,11 +375,15 @@ export class BillingUseCases {
 
   async createCustomerPortal(
     organizationId: string,
+    customerEmail?: string,
   ): Promise<{ portalUrl: string }> {
     if (!this.deps.paddlePort?.createCustomerPortalUrl) {
       throw new Error('Paddle customer portal is not configured');
     }
-    const ensured = await this.deps.paddlePort.ensureCustomer(organizationId);
+    const ensured = await this.deps.paddlePort.ensureCustomer(
+      organizationId,
+      customerEmail,
+    );
     return this.deps.paddlePort.createCustomerPortalUrl(ensured.paddleCustomerId);
   }
 
@@ -517,6 +552,18 @@ export class BillingUseCases {
     };
   }
 
+  // 9b. List Invoices
+  async listInvoices(
+    organizationId: string,
+    opts: { limit?: number; cursor?: string } = {}
+  ): Promise<{ invoices: InvoiceDto[]; nextCursor?: string | null }> {
+    const page = await this.deps.invoiceRepo.listByOrg(organizationId, opts);
+    return {
+      invoices: page.invoices.map((inv) => this.mapInvoiceToDto(inv)),
+      nextCursor: page.nextCursor ?? null,
+    };
+  }
+
   // 10. Close Billing Period
   async closeBillingPeriod(organizationId: string): Promise<InvoiceDto | null> {
     const sub = await this.deps.subscriptionRepo.findByOrgId(organizationId);
@@ -611,7 +658,7 @@ export class BillingUseCases {
       if (invoiceId && orgId) {
         const inv = await this.deps.invoiceRepo.findById(orgId, invoiceId);
         if (inv) {
-          inv.markPaid(verified.eventId);
+          inv.markPaid(String(verified.data.id ?? verified.eventId));
           await this.deps.invoiceRepo.save(inv);
         }
       }
@@ -637,9 +684,85 @@ export class BillingUseCases {
           });
         }
       }
+      // Persist a paid invoice for checkout transactions so Invoice History is populated.
+      if (orgId) {
+        await this.recordPaidInvoiceFromPaddleEvent(orgId, planCode, verified.data);
+      }
     }
 
     return { eventId: verified.eventId, status: 'applied' };
+  }
+
+  private async recordPaidInvoiceFromPaddleEvent(
+    organizationId: string,
+    planCode: string | undefined,
+    data: Record<string, unknown>
+  ): Promise<void> {
+    const paddleTxnId = String(data.id ?? data.transaction_id ?? '').trim();
+    if (!paddleTxnId) return;
+
+    const existing = await this.deps.invoiceRepo.findByPaddleInvoiceId(paddleTxnId);
+    if (existing) return;
+
+    const sub = await this.deps.subscriptionRepo.findByOrgId(organizationId);
+    const periodStart = sub?.currentPeriodStart ?? this.deps.clock.now();
+    const periodEnd = sub?.currentPeriodEnd ?? (() => {
+      const end = new Date(periodStart);
+      end.setMonth(end.getMonth() + 1);
+      return end;
+    })();
+
+    const { totalCents, currency, hostedUrl } = extractPaddlePaymentTotals(data);
+
+    let amountCents = totalCents;
+    let description = planCode
+      ? `JobOrc ${planCode} plan`
+      : 'JobOrc subscription';
+
+    if (planCode) {
+      const plan = await this.deps.planRepo.findPlan(planCode);
+      if (plan) {
+        description = `${plan.name} plan`;
+        if (amountCents <= 0) {
+          const monthly = plan.prices.find((p) => p.interval === 'month');
+          amountCents = monthly?.unitAmountCents ?? 0;
+        }
+      }
+    }
+
+    if (amountCents <= 0) return;
+
+    const invoice = Invoice.createDraft(organizationId, periodStart, periodEnd, currency);
+    invoice.addLineItem({
+      lineType: 'subscription',
+      dimension: null,
+      description,
+      quantity: 1,
+      unitAmountCents: amountCents,
+      amountCents,
+      metadata: {
+        paddle_transaction_id: paddleTxnId,
+        ...(planCode ? { plan_code: planCode } : {}),
+      },
+    });
+    invoice.finalize();
+    invoice.markPaid(paddleTxnId);
+    invoice.hostedInvoiceUrl = hostedUrl;
+    await this.deps.invoiceRepo.save(invoice);
+
+    await this.deps.outbox.publish({
+      eventType: BILLING_EVENT_TYPES.INVOICE_FINALIZED,
+      organizationId,
+      data: {
+        organizationId,
+        invoiceId: invoice.id,
+        periodStart: toIso(invoice.periodStart),
+        periodEnd: toIso(invoice.periodEnd),
+        totalCents: invoice.totalCents,
+        currency: invoice.currency,
+        paddleTransactionId: paddleTxnId,
+      },
+    });
   }
 
   /** @deprecated Use applyPaddleWebhook */
@@ -678,8 +801,8 @@ export class BillingUseCases {
       organizationId: inv.organizationId,
       status: inv.status,
       currency: inv.currency,
-      periodStart: inv.periodStart.toISOString(),
-      periodEnd: inv.periodEnd.toISOString(),
+      periodStart: toIso(inv.periodStart),
+      periodEnd: toIso(inv.periodEnd),
       subtotalCents: inv.subtotalCents,
       totalCents: inv.totalCents,
       stripeInvoiceId: inv.stripeInvoiceId,
@@ -695,9 +818,9 @@ export class BillingUseCases {
         amountCents: li.amountCents,
         metadata: li.metadata,
       })),
-      createdAt: inv.createdAt.toISOString(),
-      finalizedAt: inv.finalizedAt?.toISOString(),
-      paidAt: inv.paidAt?.toISOString(),
+      createdAt: toIso(inv.createdAt),
+      finalizedAt: inv.finalizedAt ? toIso(inv.finalizedAt) : null,
+      paidAt: inv.paidAt ? toIso(inv.paidAt) : null,
     };
   }
 }
