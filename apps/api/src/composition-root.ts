@@ -521,9 +521,14 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
 
   let emailSender: EmailSender;
   if (smtpConfig) {
+    const emailTheme =
+      env['EMAIL_THEME'] === 'dark' || env['EMAIL_THEME'] === 'light'
+        ? env['EMAIL_THEME']
+        : undefined;
     emailSender = new SmtpIdentityEmailSender({
       ...smtpConfig,
       appBaseUrl,
+      emailTheme,
     });
   } else {
     emailSender = new InMemoryEmailSender();
@@ -937,6 +942,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     audit: notifAudit,
     clock: billingClock,
     allowHttpForTesting: allowHttpWebhooks,
+    appBaseUrl,
   });
   const notificationsController = new NotificationsController(notificationsUseCases);
 

@@ -1,34 +1,45 @@
 #!/usr/bin/env bash
-# Synthetic Enqueue Smoke & Canary Script for CI/CD Pipeline
-# Reference: JOBORC-P9-04 §13, JOBORC-P9-01 §13, JOBORC-P0-14 G-REL-1 / G-PERF-1
+# Synthetic smoke / canary for CI and staging soak.
+# Fail-closed: non-200 health OR north-star smoke failure exits non-zero.
+# Usage:
+#   ./infra/scripts/smoke-enqueue.sh https://api.example.com staging
+#   API_BASE_URL=https://api.example.com ./infra/scripts/smoke-enqueue.sh
 
 set -euo pipefail
 
-BASE_URL="${1:-http://localhost:8080}"
-ENVIRONMENT="${2:-local}"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+BASE_URL="${1:-${API_BASE_URL:-http://localhost:8080}}"
+ENVIRONMENT="${2:-${JOBORC_ENVIRONMENT:-local}}"
 
-echo "=== Running JobOrc Smoke & Synthetic Canary Enqueue [Env: ${ENVIRONMENT}] ==="
-echo "Target Base URL: ${BASE_URL}"
+# Trim trailing slash
+BASE_URL="${BASE_URL%/}"
 
-# 1. Check Liveness Probe (/healthz)
-echo "Checking /healthz endpoint..."
-HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${BASE_URL}/healthz" || true)
+# Staging public hosts usually block http:// customer webhooks — default extended off.
+if [ "${ENVIRONMENT}" = "staging" ] || [ "${ENVIRONMENT}" = "production" ]; then
+  export SMOKE_EXTENDED="${SMOKE_EXTENDED:-0}"
+fi
+
+echo "=== JobOrc smoke [env=${ENVIRONMENT}] ==="
+echo "Target: ${BASE_URL}"
+
+echo "Checking /healthz..."
+HTTP_STATUS="$(curl -fsS -o /dev/null -w "%{http_code}" "${BASE_URL}/healthz" || true)"
 if [ "${HTTP_STATUS}" != "200" ]; then
-  echo "❌ /healthz failed with status: ${HTTP_STATUS}"
-  # For local/mock verification without a live server:
-  echo "⚠️ Warning: Service may not be actively listening yet during CI dry-run."
-else
-  echo "✅ /healthz returned 200 OK"
+  echo "FAIL: /healthz returned ${HTTP_STATUS}"
+  exit 1
 fi
+echo "OK /healthz"
 
-# 2. Check Readiness Probe (/readyz)
-echo "Checking /readyz endpoint..."
-READY_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${BASE_URL}/readyz" || true)
+echo "Checking /readyz..."
+READY_STATUS="$(curl -fsS -o /dev/null -w "%{http_code}" "${BASE_URL}/readyz" || true)"
 if [ "${READY_STATUS}" != "200" ]; then
-  echo "⚠️ /readyz returned status: ${READY_STATUS}"
-else
-  echo "✅ /readyz returned 200 OK"
+  echo "FAIL: /readyz returned ${READY_STATUS}"
+  exit 1
 fi
+echo "OK /readyz"
 
-echo "=== Smoke and health checks completed successfully ==="
-exit 0
+echo "Running north-star e2e smoke..."
+export API_BASE_URL="${BASE_URL}"
+node "${ROOT_DIR}/scripts/e2e-north-star-smoke.mjs" "${BASE_URL}"
+
+echo "=== Smoke passed ==="

@@ -116,6 +116,15 @@ jobs:
           # kubectl rollout status deployment/worker -n joborc-staging --timeout=300s
 
       - name: Smoke Test & Synthetic Canary Enqueue
+        env:
+          STAGING_API_BASE_URL: ${{ secrets.STAGING_API_BASE_URL }}
+          PADDLE_WEBHOOK_SECRET: ${{ secrets.STAGING_PADDLE_WEBHOOK_SECRET }}
         run: |
-          echo "Executing synthetic enqueue smoke validation against staging..."
-          ./infra/scripts/smoke-enqueue.sh http://localhost:8080 staging
+          if [ -z "${STAGING_API_BASE_URL}" ]; then
+            echo "STAGING_API_BASE_URL secret unset — skipping remote staging smoke"
+            exit 0
+          fi
+          echo "Running fail-closed smoke against ${STAGING_API_BASE_URL}"
+          # Staging typically disables plain-HTTP customer webhooks; keep core path.
+          export SMOKE_EXTENDED="${SMOKE_EXTENDED:-0}"
+          ./infra/scripts/smoke-enqueue.sh "${STAGING_API_BASE_URL}" staging

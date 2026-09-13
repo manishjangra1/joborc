@@ -409,6 +409,11 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
 
   // Notifications Worker Wiring
   const smtpConfig = smtpConfigFromEnv(env);
+  const appBaseUrl =
+    env['APP_BASE_URL'] ||
+    env['DASHBOARD_BASE_URL'] ||
+    env['NEXT_PUBLIC_APP_URL'] ||
+    'http://localhost:3000';
 
   const notifEndpointRepo: WebhookEndpointRepository = pool
     ? new PgWebhookEndpointRepository(pool)
@@ -459,6 +464,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     audit: notifAudit,
     clock: { now: () => clock.now() },
     allowHttpForTesting: allowHttpWebhooks,
+    appBaseUrl,
   });
   const deliveryRunner = new WebhookDeliveryRunner(notificationsUseCases);
 

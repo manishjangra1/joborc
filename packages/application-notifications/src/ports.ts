@@ -58,6 +58,13 @@ export interface EmailPort {
     subject: string;
     textBody: string;
     htmlBody?: string;
+    attachments?: Array<{
+      filename: string;
+      content: Buffer | Uint8Array;
+      contentType: string;
+      cid?: string;
+      contentDisposition?: 'inline' | 'attachment';
+    }>;
     metadata?: Record<string, unknown>;
   }): Promise<{ messageId: string }>;
 }

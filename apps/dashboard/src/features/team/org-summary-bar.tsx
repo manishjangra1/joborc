@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ActionMenu, type ActionMenuItem } from '@/components/ui/action-menu';
 import {
   Building2,
   Pencil,
@@ -36,27 +37,44 @@ export function OrgSummaryBar({
 }: OrgSummaryBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<'id' | 'slug' | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    }
-    if (menuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [menuOpen]);
 
   const handleCopy = (text: string, field: 'id' | 'slug') => {
     void navigator.clipboard.writeText(text);
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 1500);
   };
+
+  const menuItems: ActionMenuItem[] = [
+    {
+      id: 'edit',
+      label: 'Edit organization',
+      icon: <Pencil className="h-3.5 w-3.5 text-fg-muted" />,
+      onSelect: onEdit,
+    },
+    {
+      id: 'copy-id',
+      label: 'Copy organization ID',
+      icon: <Copy className="h-3.5 w-3.5 text-fg-muted" />,
+      onSelect: () => handleCopy(organization.id, 'id'),
+    },
+    {
+      id: 'copy-slug',
+      label: 'Copy slug',
+      icon: <Copy className="h-3.5 w-3.5 text-fg-muted" />,
+      onSelect: () => handleCopy(organization.slug, 'slug'),
+    },
+  ];
+
+  if (isOwner) {
+    menuItems.push({
+      id: 'delete',
+      label: 'Delete organization',
+      icon: <Trash2 className="h-3.5 w-3.5" />,
+      danger: true,
+      separatorBefore: true,
+      onSelect: onDelete,
+    });
+  }
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
@@ -139,82 +157,23 @@ export function OrgSummaryBar({
             Edit
           </Button>
 
-          <div className="relative" ref={menuRef}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-fg-muted hover:text-fg hover:bg-surface-elevated"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Workspace actions"
-              aria-expanded={menuOpen}
-            >
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-
-            {menuOpen && (
-              <div
-                className="absolute right-0 z-50 mt-1 w-52 rounded-[var(--joborc-radius-sm)] border border-border bg-surface py-1 shadow-[var(--joborc-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
-                role="menu"
+          <ActionMenu
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            aria-label="Workspace actions"
+            width={208}
+            items={menuItems}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-fg-muted hover:text-fg hover:bg-surface-elevated"
+                aria-label="Workspace actions"
               >
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onEdit();
-                  }}
-                  role="menuitem"
-                >
-                  <Pencil className="h-3.5 w-3.5 text-fg-muted" />
-                  Edit organization
-                </button>
-
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleCopy(organization.id, 'id');
-                  }}
-                  role="menuitem"
-                >
-                  <Copy className="h-3.5 w-3.5 text-fg-muted" />
-                  Copy organization ID
-                </button>
-
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleCopy(organization.slug, 'slug');
-                  }}
-                  role="menuitem"
-                >
-                  <Copy className="h-3.5 w-3.5 text-fg-muted" />
-                  Copy slug
-                </button>
-
-                {isOwner && (
-                  <>
-                    <div className="my-1 border-t border-border" role="separator" />
-                    <button
-                      type="button"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-danger hover:bg-danger/10 transition-colors"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onDelete();
-                      }}
-                      role="menuitem"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete organization
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            }
+          />
         </div>
       </div>
     </div>

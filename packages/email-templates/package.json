@@ -1,0 +1,25 @@
+{
+  "name": "@joborc/email-templates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @joborc/email-templates ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@joborc/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@joborc/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
+  }
+}

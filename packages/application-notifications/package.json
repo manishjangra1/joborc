@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@joborc/domain-notifications": "workspace:*",
-    "@joborc/contracts-notifications": "workspace:*"
+    "@joborc/contracts-notifications": "workspace:*",
+    "@joborc/email-templates": "workspace:*"
   },
   "devDependencies": {
     "@joborc/config": "workspace:*",

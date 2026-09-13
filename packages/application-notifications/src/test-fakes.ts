@@ -170,14 +170,29 @@ export class FakeEmailPort implements EmailPort {
     to: string;
     subject: string;
     textBody: string;
+    htmlBody?: string;
   }> = [];
 
   async send(params: {
     to: string;
     subject: string;
     textBody: string;
+    htmlBody?: string;
+    attachments?: Array<{
+      filename: string;
+      content: Buffer | Uint8Array;
+      contentType: string;
+      cid?: string;
+      contentDisposition?: 'inline' | 'attachment';
+    }>;
+    metadata?: Record<string, unknown>;
   }): Promise<{ messageId: string }> {
-    this.sentEmails.push(params);
+    this.sentEmails.push({
+      to: params.to,
+      subject: params.subject,
+      textBody: params.textBody,
+      htmlBody: params.htmlBody,
+    });
     return { messageId: `msg_${Date.now()}` };
   }
 }

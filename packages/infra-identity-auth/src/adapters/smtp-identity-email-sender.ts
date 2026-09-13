@@ -1,9 +1,19 @@
 /**
  * Identity EmailSender backed by SMTP (shared with notifications transport).
+ * Renders branded HTML + text via @joborc/email-templates with CID app logos.
  */
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 import { EmailSender } from '@joborc/application-identity';
+import {
+  renderMagicLinkEmail,
+  renderInvitationEmail,
+  renderEmailVerificationEmail,
+  renderPasswordResetEmail,
+  type EmailLayoutContext,
+  type EmailThemeId,
+  type RenderedEmail,
+} from '@joborc/email-templates';
 
 export interface IdentitySmtpConfig {
   host: string;
@@ -13,12 +23,21 @@ export interface IdentitySmtpConfig {
   from: string;
   secure?: boolean;
   appBaseUrl: string;
+  /** Optional forced theme; default emits light + dark via prefers-color-scheme. */
+  emailTheme?: EmailThemeId;
 }
 
 export class SmtpIdentityEmailSender implements EmailSender {
   private transporter: Transporter | null = null;
 
   constructor(private readonly config: IdentitySmtpConfig) {}
+
+  private layoutCtx(): EmailLayoutContext {
+    return {
+      appBaseUrl: this.config.appBaseUrl,
+      theme: this.config.emailTheme,
+    };
+  }
 
   private getTransporter(): Transporter {
     if (!this.transporter) {
@@ -35,45 +54,48 @@ export class SmtpIdentityEmailSender implements EmailSender {
     return this.transporter;
   }
 
-  private async send(to: string, subject: string, textBody: string): Promise<void> {
+  private async sendRendered(to: string, rendered: RenderedEmail): Promise<void> {
     await this.getTransporter().sendMail({
       from: this.config.from,
       to,
-      subject,
-      text: textBody,
-      html: textBody.replace(/\n/g, '<br/>'),
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+      attachments: rendered.attachments.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        contentType: a.contentType,
+        cid: a.cid,
+        contentDisposition: a.contentDisposition ?? 'inline',
+      })),
     });
   }
 
   async sendMagicLink(email: string, magicLinkUrl: string): Promise<void> {
-    await this.send(
+    await this.sendRendered(
       email,
-      'Your JobOrc sign-in link',
-      `Sign in to JobOrc:\n\n${magicLinkUrl}\n\nThis link expires soon. If you did not request it, ignore this email.`,
+      renderMagicLinkEmail(this.layoutCtx(), { magicLinkUrl }),
     );
   }
 
   async sendInvitation(email: string, orgName: string, inviteUrl: string): Promise<void> {
-    await this.send(
+    await this.sendRendered(
       email,
-      `You're invited to ${orgName} on JobOrc`,
-      `You've been invited to join ${orgName} on JobOrc.\n\nAccept the invitation:\n${inviteUrl}\n`,
+      renderInvitationEmail(this.layoutCtx(), { orgName, inviteUrl }),
     );
   }
 
   async sendEmailVerification(email: string, verifyUrl: string): Promise<void> {
-    await this.send(
+    await this.sendRendered(
       email,
-      'Verify your JobOrc email',
-      `Welcome to JobOrc.\n\nVerify your email address:\n${verifyUrl}\n\nIf you did not create an account, ignore this email.`,
+      renderEmailVerificationEmail(this.layoutCtx(), { verifyUrl }),
     );
   }
 
   async sendPasswordReset(email: string, resetUrl: string): Promise<void> {
-    await this.send(
+    await this.sendRendered(
       email,
-      'Reset your JobOrc password',
-      `We received a request to reset your JobOrc password.\n\nReset your password:\n${resetUrl}\n\nThis link expires soon and can be used only once. If you did not request a reset, you can ignore this email — your password will stay the same.`,
+      renderPasswordResetEmail(this.layoutCtx(), { resetUrl }),
     );
   }
 }

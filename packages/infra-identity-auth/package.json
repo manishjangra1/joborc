@@ -18,6 +18,7 @@
     "@joborc/application-identity": "workspace:*",
     "@joborc/contracts-identity": "workspace:*",
     "@joborc/domain-identity": "workspace:*",
+    "@joborc/email-templates": "workspace:*",
     "nodemailer": "^6.10.0",
     "otplib": "^13.5.0",
     "pg": "^8.13.3",

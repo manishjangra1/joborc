@@ -1,7 +1,6 @@
 'use client';
 
-import * as React from 'react';
-import { useState, useRef, useEffect } from 'react';
+import { useState, type MouseEvent } from 'react';
 import {
   Table,
   TableBody,
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ActionMenu, type ActionMenuItem } from '@/components/ui/action-menu';
 import {
   Users,
   Shield,
@@ -54,6 +54,66 @@ function getMemberUserId(m: Member): string {
   return m.userId || m.id || '';
 }
 
+function buildMemberMenuItems(params: {
+  member: Member;
+  userId: string;
+  role: 'owner' | 'member';
+  isMutating: boolean;
+  onChangeRole: (userId: string, role: 'owner' | 'member') => void;
+  onTransferOwnership: (member: Member) => void;
+  onRemoveMember: (member: Member) => void;
+}): ActionMenuItem[] {
+  const {
+    member,
+    userId,
+    role,
+    isMutating,
+    onChangeRole,
+    onTransferOwnership,
+    onRemoveMember,
+  } = params;
+
+  const items: ActionMenuItem[] = [
+    role !== 'owner'
+      ? {
+          id: 'make-owner',
+          label: teamCopy.members.makeOwner,
+          icon: <ShieldCheck className="h-3.5 w-3.5 text-fg-muted" />,
+          disabled: isMutating,
+          onSelect: () => onChangeRole(userId, 'owner'),
+        }
+      : {
+          id: 'make-member',
+          label: teamCopy.members.makeMember,
+          icon: <Shield className="h-3.5 w-3.5 text-fg-muted" />,
+          disabled: isMutating,
+          onSelect: () => onChangeRole(userId, 'member'),
+        },
+  ];
+
+  if (role !== 'owner') {
+    items.push({
+      id: 'transfer',
+      label: teamCopy.members.transfer,
+      icon: <ArrowRightLeft className="h-3.5 w-3.5 text-fg-muted" />,
+      disabled: isMutating,
+      onSelect: () => onTransferOwnership(member),
+    });
+  }
+
+  items.push({
+    id: 'remove',
+    label: teamCopy.members.remove,
+    icon: <UserMinus className="h-3.5 w-3.5" />,
+    danger: true,
+    disabled: isMutating,
+    separatorBefore: true,
+    onSelect: () => onRemoveMember(member),
+  });
+
+  return items;
+}
+
 export function MembersTable({
   members,
   isOwner,
@@ -66,23 +126,8 @@ export function MembersTable({
 }: MembersTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setOpenMenuId(null);
-      }
-    }
-    if (openMenuId) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [openMenuId]);
-
-  const handleCopy = (e: React.MouseEvent, text: string, id: string) => {
+  const handleCopy = (e: MouseEvent, text: string, id: string) => {
     e.stopPropagation();
     void navigator.clipboard.writeText(text);
     setCopiedId(id);
@@ -205,86 +250,31 @@ export function MembersTable({
                   {/* Actions */}
                   <TableCell className="px-4 py-2 text-right">
                     {isOwner && !isSelf && userId ? (
-                      <div className="relative inline-block" ref={isMenuOpen ? menuRef : null}>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-fg-muted hover:text-fg hover:bg-surface-elevated"
-                          onClick={() => setOpenMenuId(isMenuOpen ? null : userId)}
-                          aria-label="Member actions"
-                        >
-                          <MoreVertical className="h-3.5 w-3.5" />
-                        </Button>
-
-                        {isMenuOpen && (
-                          <div
-                            className="absolute right-0 z-50 mt-1 w-48 rounded-[var(--joborc-radius-sm)] border border-border bg-surface py-1 shadow-[var(--joborc-shadow-dropdown)] text-xs animate-in fade-in-50 zoom-in-95 duration-100 text-left"
-                            role="menu"
+                      <ActionMenu
+                        open={isMenuOpen}
+                        onOpenChange={(next) => setOpenMenuId(next ? userId : null)}
+                        aria-label="Member actions"
+                        width={192}
+                        items={buildMemberMenuItems({
+                          member: m,
+                          userId,
+                          role,
+                          isMutating,
+                          onChangeRole,
+                          onTransferOwnership,
+                          onRemoveMember,
+                        })}
+                        trigger={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-fg-muted hover:text-fg hover:bg-surface-elevated"
+                            aria-label="Member actions"
                           >
-                            {role !== 'owner' ? (
-                              <button
-                                type="button"
-                                disabled={isMutating}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors disabled:opacity-50"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onChangeRole(userId, 'owner');
-                                }}
-                                role="menuitem"
-                              >
-                                <ShieldCheck className="h-3.5 w-3.5 text-fg-muted" />
-                                {teamCopy.members.makeOwner}
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={isMutating}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors disabled:opacity-50"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onChangeRole(userId, 'member');
-                                }}
-                                role="menuitem"
-                              >
-                                <Shield className="h-3.5 w-3.5 text-fg-muted" />
-                                {teamCopy.members.makeMember}
-                              </button>
-                            )}
-
-                            {role !== 'owner' && (
-                              <button
-                                type="button"
-                                disabled={isMutating}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-fg hover:bg-surface-elevated transition-colors disabled:opacity-50"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onTransferOwnership(m);
-                                }}
-                                role="menuitem"
-                              >
-                                <ArrowRightLeft className="h-3.5 w-3.5 text-fg-muted" />
-                                {teamCopy.members.transfer}
-                              </button>
-                            )}
-
-                            <div className="my-1 border-t border-border" role="separator" />
-
-                            <button
-                              type="button"
-                              disabled={isMutating}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                onRemoveMember(m);
-                              }}
-                              role="menuitem"
-                            >
-                              <UserMinus className="h-3.5 w-3.5" />
-                              {teamCopy.members.remove}
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                            <MoreVertical className="h-3.5 w-3.5" />
+                          </Button>
+                        }
+                      />
                     ) : (
                       <span className="text-xs text-fg-muted font-mono">—</span>
                     )}

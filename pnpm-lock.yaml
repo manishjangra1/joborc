@@ -431,6 +431,9 @@ importers:
       '@joborc/domain-notifications':
         specifier: workspace:*
         version: link:../domain-notifications
+      '@joborc/email-templates':
+        specifier: workspace:*
+        version: link:../email-templates
     devDependencies:
       '@joborc/config':
         specifier: workspace:*
@@ -735,6 +738,22 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/email-templates:
+    dependencies:
+      '@joborc/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+    devDependencies:
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/infra-billing-paddle:
     dependencies:
       '@joborc/application-billing':
@@ -821,6 +840,9 @@ importers:
       '@joborc/domain-identity':
         specifier: workspace:*
         version: link:../domain-identity
+      '@joborc/email-templates':
+        specifier: workspace:*
+        version: link:../email-templates
       nodemailer:
         specifier: ^6.10.0
         version: 6.10.1

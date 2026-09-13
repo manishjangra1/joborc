@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
@@ -10,9 +11,9 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { cn } from '@/lib/utils';
 
 export function LandingNavbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeHash, setActiveHash] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,16 +23,13 @@ export function LandingNavbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const handleHashChange = () => {
-      setActiveHash(window.location.hash);
-    };
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
   const { brand, nav } = LANDING_CONFIG;
+
+  function isActive(href: string): boolean {
+    if (href.startsWith('#')) return false;
+    if (href === '/') return pathname === '/';
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
     <header
@@ -58,15 +56,15 @@ export function LandingNavbar() {
           {/* Center: Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-1">
             {nav.links.map((link) => {
-              const isActive = activeHash === link.href;
+              const active = isActive(link.href);
               return (
                 <Link
                   key={link.label}
                   href={link.href}
                   className={cn(
                     'px-2.5 py-1 text-xs font-mono rounded transition-colors',
-                    isActive
-                      ? 'text-fg bg-surface-elevated font-medium'
+                    active
+                      ? 'text-fg bg-brand/15 font-medium border border-brand/25'
                       : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated'
                   )}
                 >

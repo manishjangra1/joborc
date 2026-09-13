@@ -73,12 +73,8 @@ export const LANDING_CONFIG = {
 
   nav: {
     links: [
-      { label: 'Lifecycle', href: '#lifecycle' },
-      { label: 'Capabilities', href: '#capabilities' },
-      { label: 'SDK', href: '#sdk' },
-      { label: 'Visibility', href: '#visibility' },
-      { label: 'Reliability', href: '#reliability' },
-      { label: 'Console', href: '/app' },
+      { label: 'Docs', href: '/docs' },
+      { label: 'Pricing', href: '/pricing' },
     ],
     cta: {
       signIn: { label: 'Sign in', href: '/login' },
@@ -92,7 +88,7 @@ export const LANDING_CONFIG = {
     subheading:
       'Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
     primaryCta: { label: 'Get started', href: '/signup' },
-    secondaryCta: { label: 'Read the docs', href: '#sdk' },
+    secondaryCta: { label: 'Read the docs', href: '/docs' },
     technicalReassurance: [
       { label: 'TypeScript SDK', desc: 'Type-safe contracts' },
       { label: 'Retries & Backoff', desc: 'With jitter' },
@@ -554,37 +550,38 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
       {
         title: 'Platform',
         links: [
-          { label: 'Job Queues', href: '#capabilities' },
-          { label: 'Worker Fleet', href: '#capabilities' },
-          { label: 'Cron Schedules', href: '#capabilities' },
-          { label: 'Observability', href: '#visibility' },
-          { label: 'Dead-Letter Queue', href: '/app/dead-letter' },
+          { label: 'How it works', href: '/#lifecycle' },
+          { label: 'Capabilities', href: '/#capabilities' },
+          { label: 'Pricing', href: '/pricing' },
+          { label: 'Status', href: '/status' },
+          { label: 'About', href: '/about' },
         ],
       },
       {
         title: 'Developers',
         links: [
-          { label: 'TypeScript SDK', href: '#sdk' },
-          { label: 'REST API Reference', href: '#sdk' },
-          { label: 'CLI Tooling', href: '#sdk' },
-          { label: 'Architecture Guide', href: '/app' },
+          { label: 'Documentation', href: '/docs' },
+          { label: 'Quickstart', href: '/docs/quickstart' },
+          { label: 'TypeScript SDK', href: '/docs/sdk' },
+          { label: 'CLI', href: '/docs/cli' },
         ],
       },
       {
         title: 'Resources',
         links: [
-          { label: 'Documentation', href: '#sdk' },
           { label: 'Live Console', href: '/app' },
-          { label: 'GitHub Repository', href: 'https://github.com/joborc/joborc' },
-          { label: 'Changelog', href: '#lifecycle' },
+          { label: 'Contact', href: '/contact' },
+          { label: 'Support', href: '/docs/support' },
+          { label: 'GitHub', href: 'https://github.com/joborc/joborc' },
         ],
       },
       {
-        title: 'Account',
+        title: 'Legal',
         links: [
+          { label: 'Terms of Service', href: '/terms' },
+          { label: 'Privacy Policy', href: '/privacy' },
           { label: 'Console Login', href: '/login' },
           { label: 'Create Account', href: '/signup' },
-          { label: 'Workspace Settings', href: '/app/settings' },
         ],
       },
     ],

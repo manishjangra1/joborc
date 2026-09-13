@@ -75,8 +75,8 @@ export const AUTH_CONFIG: AuthConfig = {
     switchHref: '/login',
   },
   legal: {
-    termsUrl: '#terms',
-    privacyUrl: '#privacy',
+    termsUrl: '/terms',
+    privacyUrl: '/privacy',
     termsLabel: 'Terms of Service',
     privacyLabel: 'Privacy Policy',
     disclaimer: 'By continuing, you agree to the Terms of Service and Privacy Policy.',

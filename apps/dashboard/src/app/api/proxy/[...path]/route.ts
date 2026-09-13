@@ -322,6 +322,16 @@ async function handler(
       responseHeaders.set('set-cookie', adjustedCookie);
     }
 
+    // 204/205/304 must not include a body — NextResponse("") still counts as a body
+    // and throws: "Response constructor: Invalid response status code 204".
+    if (upstreamRes.status === 204 || upstreamRes.status === 205 || upstreamRes.status === 304) {
+      responseHeaders.delete('content-type');
+      return new NextResponse(null, {
+        status: upstreamRes.status,
+        headers: responseHeaders,
+      });
+    }
+
     const responseContentType = upstreamRes.headers.get('content-type') || 'application/json';
     responseHeaders.set('content-type', responseContentType);
 

@@ -29,6 +29,13 @@ import {
   NOTIFICATION_EVENT_TYPES,
   isValidWebhookEventFilter,
 } from '@joborc/contracts-notifications';
+import {
+  renderSpendLimitEmail,
+  renderUsageThresholdEmail,
+  renderInvoiceFinalizedEmail,
+  renderJobFailedEmail,
+  type RenderedEmail,
+} from '@joborc/email-templates';
 
 export interface NotificationsUseCasesDependencies {
   endpointRepo: WebhookEndpointRepository;
@@ -41,6 +48,8 @@ export interface NotificationsUseCasesDependencies {
   audit: AuditPort;
   clock: ClockPort;
   allowHttpForTesting?: boolean;
+  /** Dashboard origin for email logos + CTAs (APP_BASE_URL). */
+  appBaseUrl?: string;
 }
 
 export class NotificationsUseCases {
@@ -325,35 +334,42 @@ export class NotificationsUseCases {
     // 2. Email alerts based on preferences
     if (this.deps.emailPort) {
       const prefs = await this.getPreferences(event.organizationId);
+      const appBaseUrl = (this.deps.appBaseUrl ?? 'http://localhost:3000').replace(/\/$/, '');
+      const layoutCtx = { appBaseUrl };
+      const dashboardUrl = `${appBaseUrl}/app`;
 
-      let shouldEmail = false;
-      let subject = `[JobOrc Alert] Notification for ${event.eventType}`;
-      let body = `Event ${event.eventType} occurred at ${event.occurredAt ?? this.deps.clock.now()}`;
+      let rendered: RenderedEmail | null = null;
 
       if (event.eventType.includes('spend_limit') && prefs.emailSpendLimit) {
-        shouldEmail = true;
-        subject = `[JobOrc Alert] Spend Limit Notification`;
-        body = `A spend limit event was triggered for your organization: ${JSON.stringify(event.data)}`;
+        rendered = renderSpendLimitEmail(layoutCtx, {
+          data: event.data,
+          dashboardUrl,
+        });
       } else if (event.eventType.includes('usage.threshold') && prefs.emailUsageThreshold) {
-        shouldEmail = true;
-        subject = `[JobOrc Alert] Usage Threshold Warning`;
-        body = `Your organization has reached 80% of included quota for a dimension: ${JSON.stringify(event.data)}`;
+        rendered = renderUsageThresholdEmail(layoutCtx, {
+          data: event.data,
+          dashboardUrl,
+        });
       } else if (event.eventType.includes('invoice.finalized') && prefs.emailInvoiceFinalized) {
-        shouldEmail = true;
-        subject = `[JobOrc Invoice] New Invoice Ready`;
-        body = `A new invoice has been finalized: ${JSON.stringify(event.data)}`;
+        rendered = renderInvoiceFinalizedEmail(layoutCtx, {
+          data: event.data,
+          dashboardUrl,
+        });
       } else if (event.eventType.includes('job.failed') && prefs.emailJobFailed) {
-        shouldEmail = true;
-        subject = `[JobOrc Alert] Job Failed`;
-        body = `A job execution failed: ${JSON.stringify(event.data)}`;
+        rendered = renderJobFailedEmail(layoutCtx, {
+          data: event.data,
+          dashboardUrl,
+        });
       }
 
-      if (shouldEmail) {
+      if (rendered) {
         // Send to org admin contact or simulated default email
         await this.deps.emailPort.send({
           to: `billing@org-${event.organizationId.slice(0, 8)}.com`,
-          subject,
-          textBody: body,
+          subject: rendered.subject,
+          textBody: rendered.text,
+          htmlBody: rendered.html,
+          attachments: rendered.attachments,
         });
         sentEmails++;
       }

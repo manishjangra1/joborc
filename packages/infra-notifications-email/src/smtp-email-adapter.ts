@@ -56,6 +56,13 @@ export class SmtpEmailAdapter implements EmailPort {
     subject: string;
     textBody: string;
     htmlBody?: string;
+    attachments?: Array<{
+      filename: string;
+      content: Buffer | Uint8Array;
+      contentType: string;
+      cid?: string;
+      contentDisposition?: 'inline' | 'attachment';
+    }>;
     metadata?: Record<string, unknown>;
   }): Promise<{ messageId: string }> {
     const info = await this.getTransporter().sendMail({
@@ -64,6 +71,13 @@ export class SmtpEmailAdapter implements EmailPort {
       subject: params.subject,
       text: params.textBody,
       html: params.htmlBody ?? params.textBody.replace(/\n/g, '<br/>'),
+      attachments: params.attachments?.map((a) => ({
+        filename: a.filename,
+        content: Buffer.from(a.content),
+        contentType: a.contentType,
+        cid: a.cid,
+        contentDisposition: a.contentDisposition ?? (a.cid ? 'inline' : 'attachment'),
+      })),
     });
     return { messageId: String(info.messageId ?? `smtp_${Date.now()}`) };
   }
