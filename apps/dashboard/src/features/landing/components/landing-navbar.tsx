@@ -38,11 +38,11 @@ export function LandingNavbar() {
       className={cn(
         'sticky top-0 z-50 w-full transition-all duration-200',
         scrolled
-          ? 'border-b border-border/80 bg-bg/95 backdrop-blur-sm shadow-sm'
-          : 'border-b border-border/40 bg-bg'
+          ? 'border-b border-border bg-bg/95 backdrop-blur-md shadow-xs'
+          : 'border-b border-border/60 bg-bg/90 backdrop-blur-md'
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-4 sm:px-6 lg:px-8 border-x border-neutral-300 dark:border-[#2A2A2A]">
         {/* Left: Brand Lockup */}
         <div className="flex items-center gap-8">
           <Link

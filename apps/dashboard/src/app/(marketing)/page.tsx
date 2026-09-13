@@ -46,7 +46,19 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="relative flex min-h-screen flex-col bg-bg text-fg">
+    <div className="relative flex min-h-screen flex-col bg-bg text-fg overflow-x-hidden">
+      {/* Background Vertical Framing Guide Lines (Top to Bottom) */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[60] mx-auto w-full max-w-[1240px]"
+        aria-hidden="true"
+      >
+        {/* Left Side Vertical Line */}
+        <div className="absolute inset-y-0 left-0 w-px bg-neutral-300 dark:bg-[#2A2A2A]" />
+
+        {/* Right Side Vertical Line */}
+        <div className="absolute inset-y-0 right-0 w-px bg-neutral-300 dark:bg-[#2A2A2A]" />
+      </div>
+
       {/* 1. Navigation */}
       <LandingNavbar />
 

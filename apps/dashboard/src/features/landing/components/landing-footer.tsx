@@ -12,16 +12,16 @@ export function LandingFooter() {
   return (
     <footer className="border-t border-border bg-bg text-fg pt-12 pb-10">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-10 border-b border-border">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 pb-10 border-b border-border">
           {/* Brand Col */}
-          <div className="col-span-2 md:col-span-1 space-y-3">
+          <div className="col-span-2 sm:col-span-3 md:col-span-1 space-y-3">
             <Link href="/" className="flex items-center gap-2.5 group">
               <LogoMark size={28} />
               <span className="text-base font-bold tracking-tight text-fg">
                 {LANDING_CONFIG.brand.name}
               </span>
             </Link>
-            <p className="text-xs text-fg-muted leading-relaxed font-sans">
+            <p className="text-xs text-fg-muted leading-relaxed font-sans max-w-xs">
               Reliable infrastructure for asynchronous work.
             </p>
           </div>
@@ -60,15 +60,12 @@ export function LandingFooter() {
           ))}
         </div>
 
-        {/* Bottom copyright & compliance badges */}
+        {/* Bottom copyright & operational status */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-muted">
-          <p>© {new Date().getFullYear()} Jobinn Inc. Developer Infrastructure.</p>
-          <div className="flex items-center gap-3">
-            <span>SOC 2 Type II Certified</span>
-            <span>•</span>
-            <span>HIPAA Ready</span>
-            <span>•</span>
-            <span>Raft v2.4</span>
+          <p>© {new Date().getFullYear()} Jobinn Inc. All rights reserved.</p>
+          <div className="flex items-center gap-2 text-xs font-mono">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-fg-muted">All Systems Operational</span>
           </div>
         </div>
       </div>
