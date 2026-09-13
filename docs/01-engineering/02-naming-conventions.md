@@ -106,7 +106,7 @@ Package slug = bounded context kebab slug (see §8).
 
 | Layer | Example | Rule |
 |-------|---------|------|
-| Product | JobOrc | Proper noun; never “JobOrg” / “job-inn” in prose |
+| Product | JobOrc | Proper noun; never “JobOrc” / “job-inn” in prose |
 | Bounded context | Jobs | Pascal glossary; package `jobs` |
 | Aggregate | Job | Singular noun |
 | Command | EnqueueJob | Verb + noun |
