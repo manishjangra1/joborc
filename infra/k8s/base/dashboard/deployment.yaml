@@ -45,6 +45,8 @@ spec:
               value: "production"
             - name: API_BASE_URL
               value: "http://api.joborc.svc:8080"
+            # Overlay this with the public dashboard origin (https://app.your-domain.com).
+            # If unset, OAuth uses X-Forwarded-Host / Host instead of the 0.0.0.0 bind.
           readinessProbe:
             httpGet:
               path: /

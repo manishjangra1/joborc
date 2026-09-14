@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { allowDemoOAuth, isPublicHttps, oauthClientId, oauthClientSecret, publicUrl } from '@/lib/public-origin';
 
 const API_BASE_URL =
   process.env.API_BASE_URL ||
@@ -21,7 +22,7 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get('code');
   const isDemo = searchParams.get('demo') === 'true';
-  const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  const isHttps = isPublicHttps(request);
 
   let email = `${provider}-user@joborc.dev`;
   let name = `${provider.toUpperCase()} Developer`;
@@ -30,8 +31,8 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   if (code && !isDemo) {
     try {
       if (provider === 'github') {
-        const clientId = process.env.GITHUB_CLIENT_ID || process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-        const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+        const clientId = oauthClientId('github');
+        const clientSecret = oauthClientSecret('github');
 
         if (clientId && clientSecret) {
           const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
@@ -120,16 +121,16 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   }
 
   if (pendingTotpToken) {
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = publicUrl('/login', request);
     loginUrl.searchParams.set('pendingTotp', pendingTotpToken);
     return NextResponse.redirect(loginUrl);
   }
 
   if (!sessionToken) {
-    return NextResponse.redirect(new URL('/login?error=oauth_authentication_failed', request.url));
+    return NextResponse.redirect(publicUrl('/login?error=oauth_authentication_failed', request));
   }
 
-  const response = NextResponse.redirect(new URL('/select-workspace', request.url));
+  const response = NextResponse.redirect(publicUrl('/select-workspace', request));
   response.cookies.set('joborc_session', sessionToken, {
     path: '/',
     httpOnly: true,
@@ -141,17 +142,24 @@ async function handleOAuthCallback(provider: string, request: NextRequest) {
   return response;
 }
 
+function missingOAuthClientRedirect(provider: string, request: NextRequest) {
+  if (!allowDemoOAuth()) {
+    return NextResponse.redirect(publicUrl('/login?error=oauth_not_configured', request));
+  }
+
+  const fallbackUrl = publicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request);
+  fallbackUrl.searchParams.set('demo', 'true');
+  return NextResponse.redirect(fallbackUrl);
+}
+
 function handleOAuthStart(provider: string, request: NextRequest) {
-  const origin = request.nextUrl.origin;
-  const redirectUri = `${origin}/api/proxy/auth/oauth/${provider}/callback`;
+  const redirectUri = publicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request).toString();
 
   if (provider === 'github') {
-    const clientId = process.env.GITHUB_CLIENT_ID || process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
+    const clientId = oauthClientId('github');
 
     if (!clientId) {
-      const fallbackUrl = new URL(`/api/proxy/auth/oauth/github/callback`, request.url);
-      fallbackUrl.searchParams.set('demo', 'true');
-      return NextResponse.redirect(fallbackUrl);
+      return missingOAuthClientRedirect('github', request);
     }
 
     const githubUrl = new URL('https://github.com/login/oauth/authorize');
@@ -164,12 +172,10 @@ function handleOAuthStart(provider: string, request: NextRequest) {
   }
 
   if (provider === 'google') {
-    const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    const clientId = oauthClientId('google');
 
     if (!clientId) {
-      const fallbackUrl = new URL(`/api/proxy/auth/oauth/google/callback`, request.url);
-      fallbackUrl.searchParams.set('demo', 'true');
-      return NextResponse.redirect(fallbackUrl);
+      return missingOAuthClientRedirect('google', request);
     }
 
     const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -183,12 +189,10 @@ function handleOAuthStart(provider: string, request: NextRequest) {
   }
 
   if (provider === 'microsoft') {
-    const clientId = process.env.MICROSOFT_CLIENT_ID || process.env.NEXT_PUBLIC_MICROSOFT_CLIENT_ID;
+    const clientId = oauthClientId('microsoft');
 
     if (!clientId) {
-      const fallbackUrl = new URL(`/api/proxy/auth/oauth/microsoft/callback`, request.url);
-      fallbackUrl.searchParams.set('demo', 'true');
-      return NextResponse.redirect(fallbackUrl);
+      return missingOAuthClientRedirect('microsoft', request);
     }
 
     const msUrl = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
@@ -201,7 +205,7 @@ function handleOAuthStart(provider: string, request: NextRequest) {
     return NextResponse.redirect(msUrl.toString());
   }
 
-  return NextResponse.redirect(new URL('/login?error=unknown_provider', request.url));
+  return NextResponse.redirect(publicUrl('/login?error=unknown_provider', request));
 }
 
 async function handler(
@@ -210,7 +214,7 @@ async function handler(
 ) {
   const { path } = await context.params;
   const subPath = path.join('/');
-  const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  const isHttps = isPublicHttps(request);
 
   // 1. Explicit logout handling to clear session cookie
   if (subPath === 'auth/logout') {

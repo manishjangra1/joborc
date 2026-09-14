@@ -106,7 +106,7 @@ Empty/test keys → local fake mode (no live Paddle HTTP).
 | Variable | Notes |
 |----------|-------|
 | `API_URL` / `NEXT_PUBLIC_API_URL` | API base for dashboard |
-| `APP_BASE_URL` | Public dashboard origin (emails, logos) |
+| `APP_BASE_URL` | Public dashboard origin (emails, logos, OAuth callback URLs). Never `0.0.0.0`. |
 | `JOBORC_PASSWORD_RESET_TTL_SECONDS` | Default `1800` |
 | `JOBORC_EMAIL_VERIFICATION_TTL_SECONDS` | Default `86400` |
 
@@ -119,6 +119,10 @@ Empty/test keys → local fake mode (no live Paddle HTTP).
 | `JOBORC_PROJECT_ID` / `JOBORC_ORG_ID` | Context (optional for platform worker) |
 
 ## 12. OAuth SSO
+
+Set these on the **dashboard** process (not only the API). Register this GitHub callback URL:
+
+`{APP_BASE_URL}/api/proxy/auth/oauth/github/callback`
 
 | Provider | Variables |
 |----------|-----------|

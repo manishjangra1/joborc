@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { publicUrl } from '@/lib/public-origin';
 
 const SESSION_COOKIE = 'joborc_session';
 
@@ -19,13 +20,13 @@ export function middleware(request: NextRequest) {
     pathname === '/magic-link';
 
   if ((isApp || isSelectWorkspace || isInviteAccept) && !hasSession) {
-    const login = new URL('/login', request.url);
+    const login = publicUrl('/login', request);
     login.searchParams.set('next', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(login);
   }
 
   if (isAuthPage && hasSession) {
-    return NextResponse.redirect(new URL('/select-workspace', request.url));
+    return NextResponse.redirect(publicUrl('/select-workspace', request));
   }
 
   return NextResponse.next();

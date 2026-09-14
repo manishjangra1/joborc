@@ -32,9 +32,8 @@ const nextConfig: NextConfig = {
   // Monorepo: trace files from workspace root for Docker standalone
   outputFileTracingRoot: projectRoot,
   env: {
-    GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-    MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID,
+    // Do not inline OAuth client IDs here — next.config `env` is build-time.
+    // Docker/live images would bake empty values and ignore GITHUB_CLIENT_ID at runtime.
     API_URL: process.env.API_URL || 'http://localhost:8080',
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
     // Paddle.js overlay — prefer NEXT_PUBLIC_*; fall back to server PADDLE_* from root .env

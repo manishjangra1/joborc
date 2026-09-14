@@ -47,6 +47,10 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       setGeneralError('OAuth sign-in failed. Please try again.');
       router.replace('/login');
     }
+    if (oauthError === 'oauth_not_configured') {
+      setGeneralError('Social sign-in is not configured on this server.');
+      router.replace('/login');
+    }
   }, [isLogin, searchParams, router]);
 
   // React Hook Form for login

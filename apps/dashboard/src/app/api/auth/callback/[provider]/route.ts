@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPublicHttps, oauthClientId, oauthClientSecret, publicUrl } from '@/lib/public-origin';
 
 const API_BASE_URL =
   process.env.API_BASE_URL ||
@@ -14,7 +15,7 @@ export async function GET(
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get('code');
   const isDemo = searchParams.get('demo') === 'true';
-  const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  const isHttps = isPublicHttps(request);
 
   let email = `${provider}-user@joborc.dev`;
   let name = `${provider.toUpperCase()} Developer`;
@@ -23,8 +24,8 @@ export async function GET(
   if (code && !isDemo) {
     try {
       if (provider === 'github') {
-        const clientId = process.env.GITHUB_CLIENT_ID || process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-        const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+        const clientId = oauthClientId('github');
+        const clientSecret = oauthClientSecret('github');
 
         if (clientId && clientSecret) {
           const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
@@ -113,16 +114,16 @@ export async function GET(
   }
 
   if (pendingTotpToken) {
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = publicUrl('/login', request);
     loginUrl.searchParams.set('pendingTotp', pendingTotpToken);
     return NextResponse.redirect(loginUrl);
   }
 
   if (!sessionToken) {
-    return NextResponse.redirect(new URL('/login?error=oauth_authentication_failed', request.url));
+    return NextResponse.redirect(publicUrl('/login?error=oauth_authentication_failed', request));
   }
 
-  const response = NextResponse.redirect(new URL('/select-workspace', request.url));
+  const response = NextResponse.redirect(publicUrl('/select-workspace', request));
   response.cookies.set('joborc_session', sessionToken, {
     path: '/',
     httpOnly: true,
