@@ -34,7 +34,7 @@ export function LandingNavbar() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-200',
+        'fixed top-0 left-0 right-0 z-50 w-full transition-all duration-200',
         scrolled
           ? 'border-b border-border bg-bg/95 backdrop-blur-md shadow-xs'
           : 'border-b border-border/60 bg-bg/90 backdrop-blur-md'
