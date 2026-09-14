@@ -17,7 +17,7 @@ export class CliHttpClient {
     const url = `${this.config.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'user-agent': 'JobOrc-CLI/0.1.0 (Node.js)',
+      'user-agent': 'JobOrc-CLI/0.1.1 (Node.js)',
     };
 
     if (this.config.apiKey) {

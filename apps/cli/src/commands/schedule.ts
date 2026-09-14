@@ -43,11 +43,11 @@ export const scheduleCommand: CommandModule = {
           items.forEach((s) => ctx.output.quiet(s.id));
         } else {
           const headers = ['ID', 'NAME', 'CRON', 'JOB TYPE', 'QUEUE', 'PAUSED', 'NEXT RUN AT'];
-          const rows = items.map((s) => [
+          const rows: string[][] = items.map((s) => [
             s.id,
             s.name,
-            s.cron,
-            s.jobType,
+            s.cron || s.cronExpression || '-',
+            s.jobType || '-',
             s.queue || 'default',
             s.isPaused ? 'YES' : 'NO',
             s.nextRunAt || '-',

@@ -43,12 +43,10 @@ export async function createCliContext(options: CreateContextOptions): Promise<C
   const isOffline = Boolean(flags.offline);
 
   if (isOffline) {
-    if (!config.projectId) {
-      throw new Error('Offline mode requires --project-id or JOBORC_PROJECT_ID.');
-    }
+    const projectId = config.projectId ?? 'proj_offline_mock';
     client = createJobOrc({
       apiKey: config.apiKey ?? 'jk_offline_mock',
-      projectId: config.projectId,
+      projectId,
       baseUrl: config.baseUrl,
       fetch: createMockFetch(),
     });

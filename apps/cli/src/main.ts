@@ -12,7 +12,7 @@ import { ExitCode } from './types/index.js';
 import { colors } from './ui/themes.js';
 import { getTeachingText } from './ui/teaching.js';
 
-export const CLI_VERSION = '0.1.0';
+export const CLI_VERSION = '0.1.1';
 
 export async function runCli(argv: string[]): Promise<number> {
   const { flags, remainingArgs } = extractGlobalFlags(argv);
