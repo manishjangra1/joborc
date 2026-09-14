@@ -13,7 +13,7 @@ function fakeRequest(init: { origin?: string; headers?: Record<string, string> }
   return {
     headers: headerMap,
     nextUrl: new URL('/api/proxy/auth/oauth/github', origin),
-  };
+  } as unknown as Parameters<typeof resolvePublicOrigin>[0];
 }
 
 describe('resolvePublicOrigin', () => {
@@ -35,6 +35,18 @@ describe('resolvePublicOrigin', () => {
       { APP_BASE_URL: 'https://0.0.0.0:3000' },
     );
     assert.equal(origin, 'https://app.example.com');
+  });
+
+  it('prefers remote host headers over default localhost APP_BASE_URL', () => {
+    const origin = resolvePublicOrigin(
+      fakeRequest({
+        headers: {
+          host: '13.232.45.67:3000',
+        },
+      }),
+      { APP_BASE_URL: 'http://localhost:3000' },
+    );
+    assert.equal(origin, 'http://13.232.45.67:3000');
   });
 
   it('uses forwarded host/proto when APP_BASE_URL is unset', () => {
@@ -63,13 +75,18 @@ describe('resolvePublicOrigin', () => {
 });
 
 describe('allowDemoOAuth', () => {
-  it('is disabled in production', () => {
+  it('is disabled in production by default', () => {
     assert.equal(allowDemoOAuth({ NODE_ENV: 'production' }), false);
     assert.equal(allowDemoOAuth({ JOBORC_ENVIRONMENT: 'staging' }), false);
   });
 
   it('is enabled for local development', () => {
     assert.equal(allowDemoOAuth({ NODE_ENV: 'development', JOBORC_ENVIRONMENT: 'local' }), true);
+  });
+
+  it('respects ALLOW_DEMO_OAUTH override', () => {
+    assert.equal(allowDemoOAuth({ NODE_ENV: 'production', ALLOW_DEMO_OAUTH: 'true' }), true);
+    assert.equal(allowDemoOAuth({ NODE_ENV: 'development', ALLOW_DEMO_OAUTH: 'false' }), false);
   });
 });
 

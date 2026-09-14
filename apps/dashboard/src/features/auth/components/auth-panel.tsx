@@ -16,12 +16,23 @@ export interface AuthPanelProps {
   className?: string;
 }
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  oauth_not_configured:
+    'GitHub / Social OAuth is not configured on this server. Please set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in your environment (or ALLOW_DEMO_OAUTH=true for demo mode), or sign in with your work email below.',
+  oauth_authentication_failed:
+    'OAuth sign-in could not be completed with the provider. Please try again or sign in with your work email.',
+  unknown_provider:
+    'The selected OAuth provider is not supported.',
+};
+
 export function AuthPanel({ mode, className }: AuthPanelProps) {
   const isLogin = mode === 'login';
   const config = isLogin ? AUTH_CONFIG.login : AUTH_CONFIG.signup;
   const searchParams = useSearchParams();
   const errorParam = searchParams.get('error');
   const [useMagicLink, setUseMagicLink] = React.useState(false);
+
+  const displayError = errorParam ? (OAUTH_ERROR_MESSAGES[errorParam] || `Authentication error: ${errorParam.replace(/_/g, ' ')}`) : null;
 
   return (
     <div
@@ -42,10 +53,10 @@ export function AuthPanel({ mode, className }: AuthPanelProps) {
 
       {/* Card Body - Dual Pane (Form on Left, Centered OAuth on Right) */}
       <div className="p-5 sm:p-6 bg-white dark:bg-[#0A0A0A]">
-        {errorParam && (
+        {displayError && (
           <div className="mb-4 flex items-start gap-1.5 rounded border border-danger/40 bg-danger/10 p-2.5 text-xs font-mono text-danger">
             <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-            <span>{errorParam}</span>
+            <span>{displayError}</span>
           </div>
         )}
 

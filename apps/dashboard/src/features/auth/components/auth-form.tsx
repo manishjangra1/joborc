@@ -40,18 +40,8 @@ export function AuthForm({ mode, className }: AuthFormProps) {
     const fromOauth = searchParams.get('pendingTotp');
     if (fromOauth) {
       setPendingTotpToken(fromOauth);
-      router.replace('/login');
     }
-    const oauthError = searchParams.get('error');
-    if (oauthError === 'oauth_authentication_failed') {
-      setGeneralError('OAuth sign-in failed. Please try again.');
-      router.replace('/login');
-    }
-    if (oauthError === 'oauth_not_configured') {
-      setGeneralError('Social sign-in is not configured on this server.');
-      router.replace('/login');
-    }
-  }, [isLogin, searchParams, router]);
+  }, [isLogin, searchParams]);
 
   // React Hook Form for login
   const loginForm = useForm<LoginFormData>({
