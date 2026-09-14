@@ -70,4 +70,13 @@ For step-by-step instructions on deploying the JobOrc platform to production clu
 
 👉 **[`docs/PRODUCTION_DEPLOYMENT_GUIDE.md`](./docs/PRODUCTION_DEPLOYMENT_GUIDE.md)**
 
+---
+
+## 💼 Pitch, Commercialization & Investment Memo
+
+For investor pitch decks, customer value propositions, competitive comparisons, and financial models, refer to:
+
+👉 **[`docs/PITCH_AND_COMMERCIALIZATION_GUIDE.md`](./docs/PITCH_AND_COMMERCIALIZATION_GUIDE.md)**
+
+
 
