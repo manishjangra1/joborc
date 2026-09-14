@@ -8,6 +8,25 @@ import { getHealthStatus, getReadinessStatus } from './routes/health.js';
 import { mapErrorToProblemDetails } from './middleware/error-handler.middleware.js';
 
 export async function bootstrap(env = process.env): Promise<{ server: http.Server; container: ApiContainer }> {
+  // Auto-apply PostgreSQL schema migrations on boot when DATABASE_URL is configured
+  if (env['DATABASE_URL'] && env['NODE_ENV'] !== 'test') {
+    try {
+      const { runMigrations } = await import('@joborc/db-migrations');
+      const migrationRes = await runMigrations('up');
+      if (migrationRes.success) {
+        if (migrationRes.appliedCount > 0) {
+          console.log(`[joborc-api] Database migrations applied successfully (${migrationRes.appliedCount} applied).`);
+        } else {
+          console.log('[joborc-api] Database schema is up to date.');
+        }
+      } else if (migrationRes.error) {
+        console.error('[joborc-api] Database migration failed:', migrationRes.error.message);
+      }
+    } catch (err: any) {
+      console.warn('[joborc-api] Database migration run skipped:', err?.message || err);
+    }
+  }
+
   const container = createApiContainer(env);
   const port = Number.parseInt(env['PORT'] ?? '8080', 10);
 

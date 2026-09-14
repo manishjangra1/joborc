@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@joborc/config": "workspace:*",
+    "@joborc/db-migrations": "workspace:*",
     "@joborc/domain-identity": "workspace:*",
     "@joborc/domain-jobs": "workspace:*",
     "@joborc/domain-storage": "workspace:*",

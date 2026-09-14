@@ -1,5 +1,5 @@
 {
   "project": "joborc",
   "environment": "staging",
-  "envFile": "./infra/compose/.env.staging"
+  "envFile": "./infra/.env.staging"
 }
