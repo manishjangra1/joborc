@@ -59,13 +59,13 @@ Content-Type: application/json
         />
         <ul>
           <li>
-            <code>GET .../jobs</code> · <code>GET .../jobs/{id}</code>
+            <code>GET .../jobs</code> · <code>{'GET .../jobs/{id}'}</code>
           </li>
           <li>
-            <code>POST .../jobs/{id}/cancel</code> · <code>POST .../jobs/{id}/replay</code>
+            <code>{'POST .../jobs/{id}/cancel'}</code> · <code>{'POST .../jobs/{id}/replay'}</code>
           </li>
           <li>
-            <code>GET .../jobs/{id}/timeline</code> · <code>GET .../jobs/{id}/logs</code>
+            <code>{'GET .../jobs/{id}/timeline'}</code> · <code>{'GET .../jobs/{id}/logs'}</code>
           </li>
           <li>
             <code>GET .../dead-letter-jobs</code>
@@ -74,7 +74,7 @@ Content-Type: application/json
 
         <h3>Queues</h3>
         <p>
-          <code>POST/GET/PATCH /v1/projects/{projectId}/queues</code> — concurrency, visibility,
+          <code>{'POST/GET/PATCH /v1/projects/{projectId}/queues'}</code> — concurrency, visibility,
           rate limit, pause.
         </p>
 
@@ -99,7 +99,7 @@ Content-Type: application/json
 
         <h3>Schedules</h3>
         <p>
-          <code>/v1/projects/{projectId}/schedules</code> (+ pause/resume/runs). Requires schedules
+          <code>{'/v1/projects/{projectId}/schedules'}</code> (+ pause/resume/runs). Requires schedules
           feature flag on the server.
         </p>
 
