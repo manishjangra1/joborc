@@ -6,7 +6,11 @@
 await joborc.jobs.enqueue('email.send', { to: 'user@example.com' });
 ```
 
-This folder is the **public user documentation** — setup, integration, and day-to-day usage.  
+This folder is the **public user documentation** (Markdown for GitHub / offline reading) — setup, integration, and day-to-day usage.
+
+**The live website** (`/docs` on the dashboard app) is a separate Next.js surface under  
+`apps/dashboard/src/app/(marketing)/docs/`. Pulling this repo alone does **not** update the site until you **rebuild/restart the `dashboard` container**.
+
 Internal engineering specifications live under [`/docs`](../docs/README.md) and are not required to integrate as a customer.
 
 ---

@@ -1,5 +1,7 @@
 /**
  * Public user documentation navigation and page metadata.
+ * Source of truth for website /docs nav (dashboard marketing pages).
+ * Longer markdown mirrors live in /user-docs for GitHub readers.
  */
 
 export interface DocsNavItem {
@@ -12,12 +14,17 @@ export const PUBLIC_DOCS_NAV: DocsNavItem[] = [
   {
     href: '/docs',
     title: 'Overview',
-    description: 'What JobOrc is and who it is for',
+    description: 'What JobOrc is and how pieces fit',
   },
   {
     href: '/docs/quickstart',
     title: 'Quickstart',
-    description: 'Signup → API key → enqueue → complete',
+    description: 'Enqueue and process your first job',
+  },
+  {
+    href: '/docs/local-setup',
+    title: 'Local setup',
+    description: 'Run the full stack with Docker Compose',
   },
   {
     href: '/docs/concepts',
@@ -27,17 +34,27 @@ export const PUBLIC_DOCS_NAV: DocsNavItem[] = [
   {
     href: '/docs/sdk',
     title: 'TypeScript SDK',
-    description: 'Install and minimal code samples',
+    description: 'createJobOrc, jobs, workers, errors',
+  },
+  {
+    href: '/docs/workers',
+    title: 'Workers',
+    description: 'Handlers, heartbeats, graceful shutdown',
   },
   {
     href: '/docs/cli',
     title: 'CLI',
-    description: 'Essential command-line workflows',
+    description: 'jobs / joborc command reference',
+  },
+  {
+    href: '/docs/api',
+    title: 'HTTP API',
+    description: 'Auth and /v1 resource map',
   },
   {
     href: '/docs/webhooks',
     title: 'Webhooks',
-    description: 'Customer webhooks and billing notes',
+    description: 'Signed callbacks and verification',
   },
   {
     href: '/docs/limits',

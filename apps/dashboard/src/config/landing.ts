@@ -562,7 +562,10 @@ func DocumentPipeline(ctx *workflow.Context, payload DocPayload) error {
         links: [
           { label: 'Documentation', href: '/docs' },
           { label: 'Quickstart', href: '/docs/quickstart' },
+          { label: 'Local setup', href: '/docs/local-setup' },
           { label: 'TypeScript SDK', href: '/docs/sdk' },
+          { label: 'Workers', href: '/docs/workers' },
+          { label: 'HTTP API', href: '/docs/api' },
           { label: 'CLI', href: '/docs/cli' },
         ],
       },
