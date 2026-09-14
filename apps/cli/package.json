@@ -1,13 +1,19 @@
 {
   "name": "@joborc/cli",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.1",
   "type": "module",
   "bin": {
     "jobs": "./dist/main.js",
     "joborc": "./dist/main.js"
   },
   "main": "./dist/main.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -18,7 +24,6 @@
     "test": "node --test dist/tests/**/*.test.js"
   },
   "dependencies": {
-    "@joborc/config": "workspace:*",
     "@joborc/sdk": "workspace:*"
   },
   "devDependencies": {
