@@ -2,6 +2,8 @@
 
 Official Node.js and TypeScript client SDK for [JobOrc](https://joborc.dev).
 
+**Full public docs:** [`user-docs/`](../../user-docs/README.md) — especially [SDK reference](../../user-docs/sdk/node-typescript.md), [Quickstart](../../user-docs/getting-started/quickstart.md), and [Writing workers](../../user-docs/guides/writing-workers.md).
+
 ## Highlights
 
 - **PC-01 North-Star Ergonomics**: `await jobs.enqueue(...)` as the primary hero verb.
@@ -84,16 +86,23 @@ process.on('SIGTERM', async () => {
 ## Error Handling
 
 ```ts
-import { RateLimitError, ConflictError, ValidationError } from '@joborc/sdk/errors';
+import {
+  JobOrcRateLimitError,
+  JobOrcConflictError,
+  JobOrcValidationError,
+} from '@joborc/sdk/errors';
 
 try {
   await joborc.jobs.enqueue('billing.charge', { orderId: '42' });
 } catch (err) {
-  if (err instanceof RateLimitError) {
+  if (err instanceof JobOrcRateLimitError) {
     console.warn(`Rate limited. Retry after ${err.retryAfterSeconds}s`);
-  } else if (err instanceof ConflictError && err.code === 'JOBORC-CONFLICT-IDEMPOTENCY_FINGERPRINT') {
+  } else if (
+    err instanceof JobOrcConflictError &&
+    err.code === 'JOBORC-CONFLICT-IDEMPOTENCY_FINGERPRINT'
+  ) {
     console.error('Idempotency key reused with mismatched payload');
-  } else if (err instanceof ValidationError) {
+  } else if (err instanceof JobOrcValidationError) {
     console.error('Validation failed:', err.fieldErrors);
   } else {
     throw err;

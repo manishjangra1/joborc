@@ -2,13 +2,16 @@
 
 **Product:** JobOrc — the easiest background job platform for developers  
 **North-star DX:** `await jobs.enqueue(...)` — everything else is automatic  
-**Status:** Documentation-first. Implementation is forbidden until documentation for the relevant phase is complete and reviewed.
+
+> **Integrating JobOrc as a user?** Use the public docs instead:  
+> **[`../user-docs/README.md`](../user-docs/README.md)** — setup, quickstart, SDK, API, self-hosting.  
+> This `/docs` tree is internal engineering specification (architecture, RFCs, phase packs).
 
 ---
 
 ## Purpose
 
-This repository’s primary artifact (until Phase 12) is **enterprise-grade engineering documentation**. Another senior engineer must be able to implement the platform from these documents **without inventing architecture**.
+This folder is **enterprise-grade engineering documentation** for building and extending the JobOrc platform. Another senior engineer must be able to implement from these documents **without inventing architecture**.
 
 Comparable engineering quality targets: Vercel, Stripe, Supabase, Trigger.dev, Inngest, GitHub, Cloudflare, Linear.
 
