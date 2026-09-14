@@ -57,5 +57,17 @@ It demonstrates:
 ```bash
 # Automated end-to-end integration test against local JobOrc API
 pnpm test:sample
+
+# Webhook signature verification and dispatch test
+pnpm test:webhook
 ```
+
+---
+
+## 📦 Production Deployment & Client Shipping Guide
+
+For step-by-step instructions on deploying the JobOrc platform to production clusters and shipping to clients (secrets, database migrations, reverse proxies, and SDK publishing), refer to:
+
+👉 **[`docs/PRODUCTION_DEPLOYMENT_GUIDE.md`](./docs/PRODUCTION_DEPLOYMENT_GUIDE.md)**
+
 
