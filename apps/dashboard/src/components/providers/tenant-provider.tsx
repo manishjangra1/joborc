@@ -68,7 +68,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const meRes = await authApi.me();
-      const rawUser = (meRes as { user?: Record<string, string> }).user || (meRes as Record<string, string>);
+      const rawUser = ((meRes as { user?: Record<string, unknown> }).user || (meRes as unknown as Record<string, unknown>)) as Record<string, unknown>;
       if (!rawUser?.id && !rawUser?.email) {
         throw new ApiError('Not authenticated', 401);
       }
@@ -79,7 +79,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           String(rawUser.name || rawUser.displayName || '').trim() ||
           String(rawUser.email || '').split('@')[0] ||
           'User',
-        role: rawUser.role,
+        role: rawUser.role ? String(rawUser.role) : undefined,
         emailVerified: Boolean(
           (rawUser as { emailVerified?: boolean | string }).emailVerified === true ||
             (rawUser as { emailVerified?: boolean | string }).emailVerified === 'true' ||

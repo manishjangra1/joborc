@@ -111,13 +111,16 @@ export class SchedulesController {
     this.authorizeProjectAccess(projectId, principal, 'schedules:write');
     const orgId = this.extractOrgId(principal, organizationId);
 
+    const cronExpr = body.cronExpression || (body as Record<string, any>).cron;
+    const kind = body.kind || (cronExpr ? 'cron' : body.runAt ? 'one_shot' : 'cron');
+
     return this.createScheduleUseCase.execute({
       organizationId: orgId,
       projectId,
       name: body.name,
       description: body.description,
-      kind: body.kind,
-      cronExpression: body.cronExpression,
+      kind,
+      cronExpression: cronExpr,
       timezone: body.timezone,
       runAt: body.runAt,
       queue: body.queue,

@@ -117,21 +117,25 @@ export interface Schedule {
   readonly id: string;
   readonly projectId: string;
   readonly name: string;
-  readonly cron: string;
+  readonly cron?: string;
+  readonly cronExpression?: string | null;
   readonly timezone?: string;
   readonly jobType: string;
   readonly payload?: unknown;
   readonly queue?: string;
-  readonly isPaused: boolean;
-  readonly nextRunAt?: string;
-  readonly lastRunAt?: string;
+  readonly status?: 'active' | 'paused' | 'archived';
+  readonly isPaused?: boolean;
+  readonly nextRunAt?: string | null;
+  readonly lastRunAt?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
 
 export interface CreateScheduleInput {
   name: string;
-  cron: string;
+  cron?: string;
+  cronExpression?: string;
+  kind?: 'cron' | 'one_shot';
   timezone?: string;
   jobType: string;
   payload?: unknown;

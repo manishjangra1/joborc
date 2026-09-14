@@ -26,7 +26,8 @@ export class SchedulesResource implements SchedulesClient {
       });
     }
 
-    if (!input?.cron || typeof input.cron !== 'string' || input.cron.trim().length === 0) {
+    const cronExpr = input.cronExpression || input.cron;
+    if (!cronExpr || typeof cronExpr !== 'string' || cronExpr.trim().length === 0) {
       throw new JobOrcValidationError('JOBORC: Schedule cron expression must be a non-empty string.', {
         code: 'JOBORC-VALIDATION-INVALID_CRON',
       });
@@ -38,10 +39,17 @@ export class SchedulesResource implements SchedulesClient {
       });
     }
 
+    const requestBody = {
+      ...input,
+      kind: input.kind || 'cron',
+      cron: cronExpr,
+      cronExpression: cronExpr,
+    };
+
     const response = await this.transport.request<Schedule>({
       method: 'POST',
       path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules`,
-      body: input,
+      body: requestBody,
       idempotencyKey: options?.idempotencyKey,
       idempotent: typeof options?.idempotencyKey === 'string',
     });

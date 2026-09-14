@@ -19,6 +19,9 @@ export * from './errors/index.js';
 // Re-export public types
 export * from './types/public.js';
 
+// Re-export webhook helpers
+export * from './webhooks/index.js';
+
 // Re-export HTTP transport interfaces for test mocks
 export type { HttpTransport, HttpRequest, HttpResponse } from './http/transport.js';
 export { DefaultHttpTransport } from './http/transport.js';

@@ -35,3 +35,27 @@ Session prompt: **[`docs/MASTER_PROMPT.md`](./docs/MASTER_PROMPT.md)**
 ### Next action
 
 Phase 12 prompt-pack generation in progress. Implementation still requires **per-module** authorization after packs exist.
+
+---
+
+## 🚀 Realistic Developer Sample & End-to-End Testing
+
+A realistic external developer reference integration representing an E-Commerce backend service (*ShopFlow Commerce*) is located in a dedicated sibling directory:
+
+👉 **[`joborc-sample-app`](../joborc-sample-app)**
+
+It demonstrates:
+- **PC-01 Hero Enqueue**: `await jobs.enqueue('order.confirmation', ...)`
+- **Business Idempotency**: Safe checkout payment deduplication with `Idempotency-Key`
+- **Delayed Execution**: Scheduled customer fulfillment reminders
+- **Heavy Task Heartbeats**: Long-running invoice PDF generation with atomic lease renewal (`ctx.heartbeat()`)
+- **Worker Execution**: Multi-queue worker polling across `orders-critical`, `notifications`, and `default` queues
+- **Retries & DLQ**: Transient ERP network backoffs and non-retryable Dead Letter Queue dispatch
+- **Cron Scheduling**: Programmatic recurring analytics schedule management
+
+### Run Sample End-to-End Tests:
+```bash
+# Automated end-to-end integration test against local JobOrc API
+pnpm test:sample
+```
+

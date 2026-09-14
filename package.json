@@ -11,6 +11,8 @@
     "test": "turbo run test",
     "test:boundary": "node scripts/check-boundaries.js",
     "test:smoke": "node scripts/e2e-north-star-smoke.mjs",
+    "test:sample": "pnpm --prefix ../joborc-sample-app test:e2e",
+    "test:webhook": "pnpm --prefix ../joborc-sample-app test:webhook",
     "dev": "turbo run dev"
   },
   "devDependencies": {
