@@ -1,8 +1,11 @@
+'use client';
+
 import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface SectionBackgroundProps {
-  noise?: boolean;
+  glow?: boolean;
+  grid?: boolean;
   borderBottom?: boolean;
   borderTop?: boolean;
   className?: string;
@@ -12,12 +15,13 @@ export interface SectionBackgroundProps {
 /**
  * SectionBackground
  * 
- * Clean, unified, understated infrastructure background surface.
- * Provides a quiet, ultra-subtle technical grid and micro-texture
- * with zero visual clutter, no floating symbols, and seamless light/dark rendering.
+ * GitHub.com-grade dark-first technical infrastructure canvas.
+ * Seamless dark gradient (#070B14 to #0A0F1D) with ambient radial lighting
+ * and fine precision grid lines.
  */
 export function SectionBackground({
-  noise = true,
+  glow = true,
+  grid = true,
   borderBottom = false,
   borderTop = false,
   className,
@@ -26,24 +30,29 @@ export function SectionBackground({
   return (
     <section
       className={cn(
-        'relative isolate bg-bg text-fg',
-        borderTop && 'border-t border-border/60',
-        borderBottom && 'border-b border-border/60',
+        'relative isolate bg-[#080C15] text-neutral-100 overflow-hidden',
+        borderTop && 'border-t border-neutral-800/60',
+        borderBottom && 'border-b border-neutral-800/60',
         className
       )}
     >
-      {/* Underlying Technical Texture Layer */}
+      {/* Background Ambient Glows & Grid */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"
         aria-hidden="true"
       >
-        {/* Subtle Micro-Noise */}
-        {noise && (
-          <div className="absolute inset-0 bg-infra-noise opacity-30 mix-blend-overlay" />
+        {/* Ambient Top Glow */}
+        {glow && (
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-brand/10 blur-[120px] rounded-full" />
         )}
 
-        {/* Faint Precision Grid with smooth perimeter fade */}
-        <div className="absolute inset-0 bg-infra-grid [mask-image:radial-gradient(ellipse_75%_60%_at_50%_50%,#000_60%,transparent_100%)] opacity-60" />
+        {/* Precision Technical Grid */}
+        {grid && (
+          <div className="absolute inset-0 bg-infra-grid opacity-[0.4] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_40%,#000_60%,transparent_100%)]" />
+        )}
+
+        {/* Micro-Noise Overlay */}
+        <div className="absolute inset-0 bg-infra-noise opacity-20 mix-blend-overlay" />
       </div>
 
       {/* Section Content */}
