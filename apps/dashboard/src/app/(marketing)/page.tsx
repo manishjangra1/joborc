@@ -1,34 +1,34 @@
 import type { Metadata } from 'next';
 import { LANDING_CONFIG } from '@/config/landing';
 import { HeroSection } from '@/features/landing/components/hero-section';
-import { WorkflowFlowSection } from '@/features/landing/components/workflow-flow-section';
-import { CapabilitiesSection } from '@/features/landing/components/capabilities-section';
+import { FollowTheJobSection } from '@/features/landing/components/follow-the-job-section';
+import { RealWorkloadsSection } from '@/features/landing/components/real-workloads-section';
 import { DeveloperExperienceSection } from '@/features/landing/components/developer-experience-section';
+import { FailureRecoverySection } from '@/features/landing/components/failure-recovery-section';
 import { OperationalVisibilitySection } from '@/features/landing/components/operational-visibility-section';
-import { ReliabilitySection } from '@/features/landing/components/reliability-section';
-import { InfrastructureScopeSection } from '@/features/landing/components/infrastructure-scope-section';
+import { InfrastructureCollapseSection } from '@/features/landing/components/infrastructure-collapse-section';
 import { FinalCtaSection } from '@/features/landing/components/final-cta-section';
 
 export const metadata: Metadata = {
   title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
   description:
-    'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
+    'Reliable execution infrastructure for asynchronous background work. Build, schedule, execute, retry, and observe background jobs without managing queues, workers, or cron infrastructure.',
   keywords: [
     'background jobs',
+    'job orchestration',
+    'distributed workers',
     'job queues',
+    'scheduled jobs',
+    'retry backoff',
     'background job infrastructure',
     'worker management',
-    'scheduled jobs',
-    'job processing',
     'async jobs',
-    'job retries',
-    'distributed workers',
     'JobOrc',
   ],
   openGraph: {
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
     description:
-      'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
+      'Reliable execution infrastructure for asynchronous background work. Build, schedule, execute, retry, and observe background jobs without managing queues, workers, or cron infrastructure.',
     url: 'https://joborc.dev',
     siteName: 'JobOrc',
     locale: 'en_US',
@@ -38,31 +38,33 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
     description:
-      'Reliable infrastructure for asynchronous work. Build, schedule, execute, retry, and monitor background jobs without building the infrastructure around them.',
+      'Reliable execution infrastructure for asynchronous background work. Build, schedule, execute, retry, and observe background jobs without managing queues, workers, or cron infrastructure.',
   },
 };
 
 export default function LandingPage() {
   return (
-    <>
+    <main className="flex min-h-screen flex-col bg-bg text-fg">
       <HeroSection />
       <div id="lifecycle">
-        <WorkflowFlowSection />
+        <FollowTheJobSection />
       </div>
-      <div id="capabilities">
-        <CapabilitiesSection />
+      <div id="workloads">
+        <RealWorkloadsSection />
       </div>
       <div id="sdk">
         <DeveloperExperienceSection />
       </div>
-      <div id="visibility">
+      <div id="reliability">
+        <FailureRecoverySection />
+      </div>
+      <div id="observability">
         <OperationalVisibilitySection />
       </div>
-      <div id="reliability">
-        <ReliabilitySection />
+      <div id="infrastructure">
+        <InfrastructureCollapseSection />
       </div>
-      <InfrastructureScopeSection />
       <FinalCtaSection />
-    </>
+    </main>
   );
 }
