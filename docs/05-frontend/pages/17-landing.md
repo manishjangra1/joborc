@@ -60,25 +60,40 @@ Landing introduces Ash & Lime (monochrome + `#D9FF3F`), drives **Sign in / Start
 
 ```text
 MarketingShell
-  TopNav (mark + Sign in + Start)
-  Hero (full-bleed visual plane)
-  Section: How it works (3 steps max)
-  Section: Code (enqueue)
-  Section: Observe in dashboard (product shot or restrained diagram)
-  Section: Reliability signals (not KPI card spam — short list)
-  Footer
+  LandingNavbar (brand lockup, navigation links, GitHub, ThemeToggle, Sign in, Get started)
+  HeroSection (eyebrow, title, subheading, primary & secondary CTAs, interactive 4-stage Execution Transit Model)
+  WorkflowFlowSection (deterministic 5-stage lifecycle flow: Enqueue → Schedule → Execute → Retry → Complete + Raft Consensus State Transitions explorer)
+  CapabilitiesSection (asymmetric bento grid: Distributed Execution with active partition switcher, Exponential Backoff & Jitter, Consensus Cron Schedulers, Worker Fleet Heartbeats, Concurrency Limits, Per-Job Tracing)
+  DeveloperExperienceSection (multi-language SDK code terminal for TypeScript, Python, Go, cURL with Enqueue, Worker, DAG Workflow, and Schedule actions)
+  OperationalVisibilitySection (real-world execution console inspector: duration, attempts, worker, payload viewer with copy, log level filters, instant execution replay)
+  ReliabilitySection (failure handling trace: 504 Timeout → Socket Hangup → 200 Success + core fault-tolerance guarantees)
+  InfrastructureScopeSection (comparative matrix: DIY plumbing vs JobOrc engine)
+  FinalCtaSection (high-contrast callout with copyable SDK install command, quick console and repo jump)
+  LandingFooter (structured links, legal, cluster status indicator)
 ```
 
-**ADR-P6-17-001** — Technical landing over lifestyle marketing.  
-**ADR-P6-17-002** — Accent Button for primary marketing CTA only; dashboard Primary remains black.
+**ADR-P6-17-001** — Technical developer infrastructure storytelling over generic lifestyle/SaaS marketing.  
+**ADR-P6-17-002** — Primary brand CTA uses restrained orange accent; dark-first technical surfaces with 1px borders.
 
 ---
 
 ## 6. Folder Structure
 
 ```text
-apps/marketing/src/app/page.tsx   # or dashboard (marketing)/page.tsx
-features/landing/components/*
+apps/dashboard/src/app/(marketing)/page.tsx
+apps/dashboard/src/features/landing/components/
+├── hero-section.tsx
+├── workflow-flow-section.tsx
+├── capabilities-section.tsx
+├── developer-experience-section.tsx
+├── operational-visibility-section.tsx
+├── reliability-section.tsx
+├── infrastructure-scope-section.tsx
+├── final-cta-section.tsx
+├── landing-navbar.tsx
+├── landing-footer.tsx
+├── section-background.tsx
+└── technical-card-frame.tsx
 ```
 
 ---
@@ -87,13 +102,26 @@ features/landing/components/*
 
 ```text
 LandingPage
-├── MarketingTopNav (Button ghost/secondary/accent)
-├── Hero (brand, headline, subcopy, CTA)
-├── Section HowItWorks
-├── Section CodeSample → CodeViewer
-├── Section Observe
-├── Section Reliability
-└── Footer
+├── LandingNavbar
+├── HeroSection
+│   ├── HeroCopy
+│   └── ExecutionTransitPreview
+├── WorkflowFlowSection
+│   ├── LifecycleSteps
+│   └── RaftStateMachineExplorer
+├── CapabilitiesSection
+│   └── CapabilityCards (Queue Buffer, Backoff, Scheduler, Fleet, Concurrency, Telemetry)
+├── DeveloperExperienceSection
+│   └── SdkCodeTerminal
+├── OperationalVisibilitySection
+│   └── ExecutionTraceInspector
+├── ReliabilitySection
+│   └── RetryRecoveryTimeline
+├── InfrastructureScopeSection
+│   └── ComparisonMatrixTable
+├── FinalCtaSection
+│   └── InstallCommandBar
+└── LandingFooter
 ```
 
 Compose `@joborc/ui` primitives where shared; marketing-only layout composites may live in `features/landing` without inventing new atoms (no GlowHero).

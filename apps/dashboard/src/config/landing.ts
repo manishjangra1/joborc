@@ -158,12 +158,12 @@ export const LANDING_CONFIG = {
           enqueue: {
             title: 'Enqueue Background Job',
             description: 'Enqueue durable work with idempotency, priority, and backoff policy.',
-            code: `import { JobOrcClient } from '@joborc/sdk';
+            code: `import { createJobOrc } from '@joborc/sdk';
 
-const jobs = new JobOrcClient({ apiKey: process.env.JOBORC_API_KEY });
+const joborc = createJobOrc({ apiKey: process.env.JOBORC_API_KEY });
 
-// Enqueue durable background job
-const job = await jobs.enqueue('process-invoice', {
+// Enqueue durable background job with idempotency
+const job = await joborc.jobs.enqueue('process-invoice', {
   invoiceId: 'inv_9981a',
   amountUsd: 4900,
   customerId: 'cus_3301',
@@ -175,20 +175,22 @@ const job = await jobs.enqueue('process-invoice', {
   idempotencyKey: 'inv_9981a:settle',
 });
 
-console.log(\`Job \${job.id} enqueued to \${job.queue}\`);`,
+console.log(\`Job \${job.id} enqueued to queue '\${job.queue}'\`);`,
           },
           worker: {
             title: 'Define Worker Handler',
             description: 'Workers poll or listen for leases, execute handlers, and auto-report heartbeats.',
-            code: `import { createWorker } from '@joborc/sdk';
+            code: `import { createJobOrc } from '@joborc/sdk';
 
-const worker = createWorker({
+const joborc = createJobOrc({ apiKey: process.env.JOBORC_API_KEY });
+
+const worker = joborc.worker({
   queue: 'billing',
   concurrency: 16,
   handler: async (job) => {
-    const { invoiceId, amountUsd, customerId } = job.data;
+    const { invoiceId, amountUsd, customerId } = job.payload;
     
-    // Process billing task
+    // Execute payment settlement
     const receipt = await stripe.charges.create({
       amount: amountUsd,
       customer: customerId,
@@ -204,38 +206,38 @@ await worker.start();`,
           workflow: {
             title: 'DAG Workflow Orchestration',
             description: 'Chain multi-step pipelines with step-level checkpointing and error isolation.',
-            code: `import { defineWorkflow } from '@joborc/sdk';
+            code: `import { createJobOrc } from '@joborc/sdk';
 
-export const documentPipeline = defineWorkflow('document-processing', async ({ step, payload }) => {
+const joborc = createJobOrc();
+
+export const documentPipeline = async (payload: { s3Key: string }) => {
   // Step 1: Download and parse document
-  const parsed = await step.run('parse-pdf', async () => {
-    return await parseDocument(payload.s3Key);
-  });
+  const parsed = await joborc.jobs.enqueue('parse-pdf', { s3Key: payload.s3Key });
 
   // Step 2 & 3: Run OCR and embeddings in parallel
   const [ocr, embeddings] = await Promise.all([
-    step.run('ocr-extract', () => extractText(parsed.buffer)),
-    step.run('generate-embeddings', () => embedVectors(parsed.text)),
+    joborc.jobs.enqueue('ocr-extract', { bufferKey: parsed.id }),
+    joborc.jobs.enqueue('generate-embeddings', { bufferKey: parsed.id }),
   ]);
 
   // Step 4: Persist indexed records
-  await step.run('index-search', () => saveIndex({ ocr, embeddings }));
-});`,
+  return await joborc.jobs.enqueue('index-search', { ocrId: ocr.id, embId: embeddings.id });
+};`,
           },
           schedule: {
             title: 'Distributed Cron Schedules',
             description: 'Register recurring jobs with timezone awareness and consensus lease locking.',
-            code: `import { JobOrcClient } from '@joborc/sdk';
+            code: `import { createJobOrc } from '@joborc/sdk';
 
-const jobs = new JobOrcClient();
+const joborc = createJobOrc();
 
 // Register distributed cron schedule
-await jobs.schedule('daily-reconciliation', {
-  cron: '0 2 * * *',
+await joborc.schedules.create({
+  name: 'daily-reconciliation',
+  cronExpr: '0 2 * * *',
   timezone: 'America/New_York',
   queue: 'maintenance',
   payload: { runType: 'automated-nightly' },
-  overlapPolicy: 'skip',
 });`,
           },
         },
