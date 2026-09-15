@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RefreshCw, Terminal, Activity } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -10,21 +10,54 @@ import { SectionBackground } from './section-background';
 
 type HeroState = 'queued' | 'running' | 'completed';
 
+const SAMPLE_JOBS = [
+  { name: 'send-welcome-email', queue: 'notifications', duration: '142ms', id: 'job_88a910' },
+  { name: 'process-settlement', queue: 'billing', duration: '842ms', id: 'job_44b201' },
+  { name: 'generate-embeddings', queue: 'ai-pipeline', duration: '1,280ms', id: 'job_71c508' },
+  { name: 'dispatch-webhook', queue: 'integrations', duration: '210ms', id: 'job_99d312' },
+];
+
 export function HeroSection() {
   const { hero } = LANDING_CONFIG;
-  const [jobState, setJobState] = useState<HeroState>('running');
+  const [jobIndex, setJobIndex] = useState(0);
+  const [jobState, setJobState] = useState<HeroState>('queued');
+  const [elapsedMs, setElapsedMs] = useState(0);
 
-  // Subtle automatic cycle if user doesn't interact
+  const currentJob = SAMPLE_JOBS[jobIndex];
+
+  // Lifecycle execution loop: queued -> running -> completed -> next job
   useEffect(() => {
-    const cycle = ['queued', 'running', 'completed'] as const;
-    const interval = setInterval(() => {
-      setJobState((curr) => {
-        const nextIdx = (cycle.indexOf(curr) + 1) % cycle.length;
-        return cycle[nextIdx];
-      });
-    }, 2800);
-    return () => clearInterval(interval);
-  }, []);
+    let timer: NodeJS.Timeout;
+
+    if (jobState === 'queued') {
+      setElapsedMs(0);
+      timer = setTimeout(() => {
+        setJobState('running');
+      }, 900);
+    } else if (jobState === 'running') {
+      const start = Date.now();
+      const interval = setInterval(() => {
+        setElapsedMs((prev) => prev + 35);
+      }, 40);
+
+      timer = setTimeout(() => {
+        clearInterval(interval);
+        setJobState('completed');
+      }, 1400);
+
+      return () => {
+        clearInterval(interval);
+        clearTimeout(timer);
+      };
+    } else if (jobState === 'completed') {
+      timer = setTimeout(() => {
+        setJobIndex((prev) => (prev + 1) % SAMPLE_JOBS.length);
+        setJobState('queued');
+      }, 2000);
+    }
+
+    return () => clearTimeout(timer);
+  }, [jobState, jobIndex]);
 
   return (
     <SectionBackground className="pt-24 pb-20 sm:pt-36 sm:pb-32 border-b border-border/80">
@@ -32,7 +65,7 @@ export function HeroSection() {
         {/* Typographic Hero Block */}
         <div className="mx-auto max-w-3xl text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded border border-border bg-surface px-3 py-1 text-[11px] font-mono tracking-widest uppercase text-fg-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+            <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
             <span>{hero.eyebrow}</span>
           </div>
 
@@ -69,50 +102,48 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* ELEGANT HERO VISUAL: ONE JOB MOVING THROUGH 3 STATES */}
+        {/* ELEGANT LIVING HERO PRODUCT VIGNETTE */}
         <div className="mt-16 sm:mt-24 max-w-xl mx-auto">
-          <div className="rounded border border-border bg-[#0C0C0C] p-5 sm:p-6 shadow-xl text-neutral-200 font-mono text-xs">
-            {/* Top Bar: Job Identity */}
+          <div className="rounded border border-border bg-[#0C0C0C] p-5 sm:p-6 shadow-2xl text-neutral-200 font-mono text-xs relative overflow-hidden">
+            {/* Top Bar: Job Identity & Live State */}
             <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-white tracking-wide">{hero.sampleJob.name}</span>
-                <span className="text-neutral-600">•</span>
-                <span className="text-neutral-500 text-[11px]">{hero.sampleJob.id}</span>
+              <div className="flex items-center gap-2.5">
+                <span className="h-2 w-2 rounded-full bg-brand animate-pulse" />
+                <span className="font-bold text-white tracking-wide">{currentJob.name}</span>
+                <span className="text-neutral-600 hidden sm:inline">•</span>
+                <span className="text-neutral-500 text-[11px] hidden sm:inline">{currentJob.id}</span>
               </div>
 
-              {/* State Pills */}
-              <div className="flex items-center gap-1">
-                {(['queued', 'running', 'completed'] as const).map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setJobState(st)}
-                    className={cn(
-                      'px-2 py-0.5 rounded text-[10px] uppercase font-bold transition-all cursor-pointer',
-                      jobState === st
-                        ? st === 'completed'
-                          ? 'bg-success/20 text-success border border-success/40'
-                          : st === 'running'
-                            ? 'bg-brand/20 text-brand border border-brand/40'
-                            : 'bg-neutral-800 text-neutral-200 border border-neutral-700'
-                        : 'text-neutral-500 hover:text-neutral-300'
-                    )}
-                  >
-                    {st}
-                  </button>
-                ))}
+              {/* Status Pill */}
+              <div className="flex items-center">
+                {jobState === 'queued' && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-neutral-800 text-neutral-300 border border-neutral-700">
+                    QUEUED
+                  </span>
+                )}
+                {jobState === 'running' && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-brand/20 text-brand border border-brand/40 flex items-center gap-1">
+                    <Activity className="h-3 w-3 animate-spin" />
+                    RUNNING ({elapsedMs}ms)
+                  </span>
+                )}
+                {jobState === 'completed' && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-success/20 text-success border border-success/40 flex items-center gap-1">
+                    <CheckCircle2 className="h-3 w-3" />
+                    COMPLETED ({currentJob.duration})
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Visual Lifecycle Transit */}
-            <div className="pt-6 pb-2 grid grid-cols-3 gap-2 text-center">
+            <div className="pt-6 pb-2 grid grid-cols-3 gap-2.5 text-center">
               {/* State 1: Queued */}
               <div
-                onClick={() => setJobState('queued')}
                 className={cn(
-                  'p-3 rounded border transition-all cursor-pointer',
+                  'p-3.5 rounded border transition-all duration-300',
                   jobState === 'queued'
-                    ? 'border-neutral-600 bg-[#161616] text-white'
+                    ? 'border-neutral-500 bg-[#1A1A1A] text-white shadow-md'
                     : 'border-neutral-800/80 bg-[#0E0E0E] text-neutral-500'
                 )}
               >
@@ -122,32 +153,46 @@ export function HeroSection() {
 
               {/* State 2: Running */}
               <div
-                onClick={() => setJobState('running')}
                 className={cn(
-                  'p-3 rounded border transition-all cursor-pointer',
+                  'p-3.5 rounded border transition-all duration-300',
                   jobState === 'running'
-                    ? 'border-brand bg-[#161616] text-white ring-1 ring-brand/30'
+                    ? 'border-brand bg-[#1A1A1A] text-white ring-1 ring-brand/40 shadow-md'
                     : 'border-neutral-800/80 bg-[#0E0E0E] text-neutral-500'
                 )}
               >
-                <div className="flex items-center justify-center gap-1">
-                  <span className="text-[10px] uppercase font-bold block text-brand">02. Running</span>
-                </div>
-                <span className="text-[11px] text-neutral-300 mt-1 block">Worker lease active</span>
+                <span
+                  className={cn(
+                    'text-[10px] uppercase font-bold block',
+                    jobState === 'running' ? 'text-brand' : 'text-neutral-500'
+                  )}
+                >
+                  02. Running
+                </span>
+                <span className="text-[11px] text-neutral-400 mt-1 block">
+                  {jobState === 'running' ? `Lease active (${elapsedMs}ms)` : 'Worker lease'}
+                </span>
               </div>
 
               {/* State 3: Completed */}
               <div
-                onClick={() => setJobState('completed')}
                 className={cn(
-                  'p-3 rounded border transition-all cursor-pointer',
+                  'p-3.5 rounded border transition-all duration-300',
                   jobState === 'completed'
-                    ? 'border-success bg-[#161616] text-white ring-1 ring-success/30'
+                    ? 'border-success bg-[#1A1A1A] text-white ring-1 ring-success/40 shadow-md'
                     : 'border-neutral-800/80 bg-[#0E0E0E] text-neutral-500'
                 )}
               >
-                <span className="text-[10px] uppercase font-bold block text-success">03. Completed</span>
-                <span className="text-[11px] text-neutral-400 mt-1 block">142ms • ACK</span>
+                <span
+                  className={cn(
+                    'text-[10px] uppercase font-bold block',
+                    jobState === 'completed' ? 'text-success' : 'text-neutral-500'
+                  )}
+                >
+                  03. Completed
+                </span>
+                <span className="text-[11px] text-neutral-400 mt-1 block">
+                  {jobState === 'completed' ? currentJob.duration : 'ACK & telemetry'}
+                </span>
               </div>
             </div>
           </div>
