@@ -19,12 +19,17 @@ import {
   type JobRepository,
   type QueuePort,
   type UnitOfWorkFactory,
+  EnqueueJobUseCase,
 } from '@joborc/application-jobs';
 import { createPgPool } from '@joborc/infra-identity-auth';
 import {
   InMemoryJobRepository,
+  InMemoryQueueRepository,
+  InMemoryIdempotencyRepository,
   InMemoryUnitOfWorkFactory,
   PgJobRepository,
+  PgQueueRepository,
+  PgIdempotencyRepository,
   PgUnitOfWorkFactory,
   PgJobsOutboxStore,
 } from '@joborc/infra-jobs-postgres';
@@ -295,6 +300,10 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   const clock = new SystemClock();
   const idGenerator = new UuidV7Generator();
   const jobRepository = pool ? new PgJobRepository(pool) : new InMemoryJobRepository();
+  const queueRepository = pool ? new PgQueueRepository(pool) : new InMemoryQueueRepository();
+  const idempotencyRepository = pool
+    ? new PgIdempotencyRepository(pool)
+    : new InMemoryIdempotencyRepository();
 
   let uowFactory: UnitOfWorkFactory;
   let outboxStore: PgJobsOutboxStore | InMemoryUnitOfWorkFactory['globalOutbox'];
@@ -315,6 +324,20 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   } else {
     queuePort = new InMemoryRedisQueuePort();
   }
+
+  const enqueueJobUseCase = new EnqueueJobUseCase(
+    jobRepository,
+    queueRepository,
+    idempotencyRepository,
+    uowFactory,
+    idGenerator,
+    clock,
+    blobStore,
+    storageConfig.payloadInlineThresholdBytes,
+    storageConfig.payloadMaxBytes,
+    undefined,
+    queuePort
+  );
 
   // JobsOutboxRelay is constructed after notifications so fan-out can enqueue deliveries.
   let outboxRelay!: JobsOutboxRelay;
@@ -359,41 +382,22 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
 
     const jobEnqueuePort: JobEnqueuePort = {
       enqueue: async (cmd: EnqueueJobSchedulePayload): Promise<EnqueueJobScheduleResult> => {
-        const jobId = idGenerator.generate();
-        // Resolve/create a default queue id via known placeholder only when no queue provided —
-        // prefer looking up by queue name from schedule payload in a follow-up.
-        const queueId = '018f0000-0000-7000-8000-000000000003';
-        await jobRepository.insert({
-          id: jobId,
+        const result = await enqueueJobUseCase.execute({
           organizationId: cmd.organizationId,
           projectId: cmd.projectId,
-          queueId,
+          queueName: cmd.queueName ?? 'default',
           jobType: cmd.jobType,
-          status: 'queued',
+          payload: cmd.payload,
           priority: cmd.priority ?? 0,
-          runAt: clock.now(),
-          version: 1,
-          attemptCount: 0,
-          maxAttempts: 5,
           idempotencyKey: cmd.idempotencyKey,
-          payloadStorage: 'inline',
-          payloadInline: cmd.payload,
-          payloadRef: null,
-          payloadSha256: null,
-          payloadBytes: 100,
-          scheduledJobId: cmd.scheduledJobId ?? null,
-          createdAt: clock.now(),
-          updatedAt: clock.now(),
+          scheduledJobId: cmd.scheduledJobId,
+          traceparent: cmd.traceparent,
         });
-        await queuePort.projectReady({
-          organizationId: cmd.organizationId,
-          projectId: cmd.projectId,
-          queueId,
-          jobId,
-          priority: cmd.priority ?? 0,
-          runAt: clock.now(),
-        });
-        return { jobId, isReplayed: false };
+
+        return {
+          jobId: result.job.id,
+          isReplayed: result.isReplayed,
+        };
       },
     };
 

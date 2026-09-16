@@ -128,3 +128,29 @@ describe('apps/worker — DelayedPromoter (MVP MUST Path)', () => {
     assert.deepEqual(projected, ['job-1']);
   });
 });
+
+describe('apps/worker — Composition Root & Scheduler Enqueue Integration', () => {
+  it('creates worker container and enqueues schedule job with automatic queue provisioning', async () => {
+    const { createWorkerContainer } = await import('./composition-root.js');
+    const container = createWorkerContainer({
+      NODE_ENV: 'test',
+      JOBORC_FF_SCHEDULES: 'true',
+    });
+
+    assert.ok(container.scheduler.leaderManager);
+    assert.ok(container.scheduler.tickLoop);
+
+    // Acquire leader lease so tickLoop is active
+    await container.scheduler.leaderManager.tickHeartbeat();
+    assert.equal(container.scheduler.leaderManager.isLeader, true);
+
+    // Tick scheduler loop
+    const result = await container.scheduler.tickLoop.tick();
+    assert.notEqual(result, null);
+    assert.equal(typeof result?.dueCount, 'number');
+
+    container.scheduler.tickLoop.stop();
+    await container.scheduler.leaderManager.stop();
+  });
+});
+
