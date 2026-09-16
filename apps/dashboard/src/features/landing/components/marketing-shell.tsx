@@ -13,7 +13,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <div className="landing-canvas relative flex min-h-screen flex-col text-fg">
       <div
-        className="pointer-events-none fixed inset-y-0 left-1/2 z-[60] w-[calc(100%-4rem)] max-w-[1240px] -translate-x-1/2 sm:w-[calc(100%-5rem)] lg:w-[calc(100%-6rem)]"
+        className="pointer-events-none fixed bottom-0 left-1/2 top-16 z-[60] hidden max-w-[1240px] -translate-x-1/2 sm:block sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]"
         aria-hidden="true"
       >
         <div className="absolute inset-y-0 left-0 w-px bg-border" />

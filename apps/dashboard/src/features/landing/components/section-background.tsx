@@ -15,7 +15,7 @@ export function SectionBackground({
   as: Tag = 'section',
 }: SectionBackgroundProps) {
   return (
-    <Tag id={id} className={cn('relative isolate text-fg', className)}>
+    <Tag id={id} className={cn('relative isolate scroll-mt-16 text-fg', className)}>
       {children}
     </Tag>
   );

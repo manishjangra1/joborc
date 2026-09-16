@@ -14,9 +14,9 @@ export function LandingFooter() {
   return (
     <footer className="bg-bg pb-10 pt-8 text-fg">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 pb-10 border-b border-border">
-          <div className="col-span-2 sm:col-span-3 md:col-span-1 space-y-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-border pb-10 sm:grid-cols-3 sm:gap-8 lg:grid-cols-4">
+          <div className="col-span-2 space-y-3 sm:col-span-3 lg:col-span-1">
+            <Link href="/" className="group flex min-h-11 items-center gap-2.5">
               <LogoMark size={28} />
               <span className="text-base font-bold tracking-tight text-fg">
                 {LANDING_CONFIG.brand.name}
@@ -32,7 +32,7 @@ export function LandingFooter() {
               <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-fg">
                 {col.title}
               </h4>
-              <ul className="space-y-1.5 text-xs font-mono">
+              <ul className="space-y-1 font-mono text-xs">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     {link.href.startsWith('http') ? (
@@ -40,7 +40,7 @@ export function LandingFooter() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-fg-secondary hover:text-fg transition-colors inline-flex items-center gap-0.5"
+                        className="inline-flex min-h-11 items-center gap-0.5 text-fg-secondary transition-colors hover:text-fg"
                       >
                         {link.label}
                         <ArrowUpRight className="h-3 w-3 opacity-60" />
@@ -48,7 +48,7 @@ export function LandingFooter() {
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-fg-secondary hover:text-fg transition-colors"
+                        className="inline-flex min-h-11 items-center text-fg-secondary transition-colors hover:text-fg"
                       >
                         {link.label}
                       </Link>
@@ -60,11 +60,11 @@ export function LandingFooter() {
           ))}
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-secondary">
+        <div className="flex flex-col items-center justify-between gap-3 pt-6 text-center font-mono text-xs text-fg-secondary sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} JobOrc Inc. All rights reserved.</p>
           <Link
             href="/status"
-            className="flex items-center gap-2 text-xs font-mono hover:text-fg transition-colors"
+            className="flex min-h-11 items-center gap-2 font-mono text-xs transition-colors hover:text-fg"
           >
             <span
               className={`inline-block h-2 w-2 rounded-full ${statusDotClass(overall)}`}

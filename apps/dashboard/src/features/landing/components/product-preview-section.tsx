@@ -33,15 +33,12 @@ export function ProductPreviewSection() {
   ];
 
   return (
-    <SectionBackground
-      id="product"
-      className="bg-bg-subtle py-12 sm:py-16"
-    >
+    <SectionBackground id="product" className="bg-bg-subtle py-12 sm:py-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
           {productPreview.eyebrow}
         </p>
-        <h2 className="mt-3 max-w-3xl text-balance font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl">
+        <h2 className="mt-3 max-w-3xl text-balance font-sans text-[1.75rem] font-bold leading-tight tracking-[-0.035em] text-fg min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
           {productPreview.headlineLine1}
           <br />
           <span className="text-fg-secondary">{productPreview.headlineLine2}</span>
@@ -49,8 +46,8 @@ export function ProductPreviewSection() {
 
         <div ref={ref} className="mt-8 sm:mt-10">
           <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-fg shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-5 py-4 sm:px-7 sm:py-5">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-4 sm:px-7 sm:py-5">
+              <div className="flex w-full min-w-0 items-center justify-between gap-3 sm:w-auto sm:justify-start">
                 <span className="truncate font-mono text-base font-semibold sm:text-lg">
                   {job.jobType}
                 </span>
@@ -59,14 +56,14 @@ export function ProductPreviewSection() {
               <span className="font-mono text-xs text-fg-muted sm:text-sm">{job.id}</span>
             </div>
 
-            <div className="grid grid-cols-2 divide-y border-b border-border bg-surface-elevated sm:grid-cols-4 sm:divide-x sm:divide-y-0 divide-border">
-              {metadata.map((item) => (
-                <MetaCell key={item.label} {...item} />
+            <div className="grid grid-cols-2 border-b border-border bg-surface-elevated sm:grid-cols-4">
+              {metadata.map((item, index) => (
+                <MetaCell key={item.label} {...item} index={index} />
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-              <div className="border-b border-border p-5 sm:p-7 md:border-b-0 md:border-r">
+            <div className="grid grid-cols-1 gap-0 lg:grid-cols-2">
+              <div className="border-b border-border p-4 sm:p-7 lg:border-b-0 lg:border-r">
                 <p className="text-xs font-mono uppercase tracking-wider text-fg-muted">
                   Timeline
                 </p>
@@ -104,16 +101,22 @@ export function ProductPreviewSection() {
                         />
                         <div
                           className={cn(
-                            'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-2 py-3',
+                            'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-border px-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]',
                             current ? 'bg-surface-elevated' : 'bg-transparent',
                           )}
                         >
-                          <JobStatusBadge status={event.status} inactive={!reached} />
+                          <JobStatusBadge
+                            status={event.status}
+                            inactive={!reached}
+                            className="row-span-2 sm:row-auto"
+                          />
                           <span className="min-w-0 font-mono text-xs text-fg sm:text-sm">
                             {event.label}
-                            <span className="ml-2 text-fg-muted">{event.occurredAt}</span>
+                            <span className="mt-1 block whitespace-nowrap text-fg-muted min-[400px]:ml-2 min-[400px]:mt-0 min-[400px]:inline">
+                              {event.occurredAt}
+                            </span>
                           </span>
-                          <span className="font-mono text-xs text-fg-muted">
+                          <span className="col-start-2 font-mono text-xs text-fg-muted sm:col-auto">
                             {event.duration}
                           </span>
                         </div>
@@ -123,7 +126,7 @@ export function ProductPreviewSection() {
                 </ol>
               </div>
 
-              <div className="p-5 sm:p-7">
+              <div className="min-w-0 p-4 sm:p-7">
                 <p className="text-xs font-mono uppercase tracking-wider text-fg-muted">
                   Payload
                 </p>
@@ -143,13 +146,22 @@ function MetaCell({
   label,
   value,
   emphasize = false,
+  index,
 }: {
   label: string;
   value: string;
   emphasize?: boolean;
+  index: number;
 }) {
   return (
-    <div className="flex flex-col justify-between p-4 sm:p-5">
+    <div
+      className={cn(
+        'flex min-w-0 flex-col justify-between p-4 sm:border-t-0 sm:p-5',
+        index % 2 === 1 && 'border-l border-border',
+        index >= 2 && 'border-t border-border',
+        index > 0 && 'sm:border-l',
+      )}
+    >
       <span className="text-xs font-mono uppercase tracking-wider text-fg-muted">{label}</span>
       <span
         className={cn(

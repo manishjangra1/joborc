@@ -45,7 +45,7 @@ export function LandingNavbar() {
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group"
+            className="group flex min-h-11 items-center gap-2.5 transition-opacity hover:opacity-90"
           >
             <LogoMark size={30} className="transition-transform group-hover:scale-105" />
             <span className="font-sans text-base font-bold tracking-tight text-fg">
@@ -54,7 +54,7 @@ export function LandingNavbar() {
           </Link>
 
           {/* Center: Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden items-center gap-1 lg:flex">
             {nav.links.map((link) => {
               const active = isActive(link.href);
               return (
@@ -62,7 +62,7 @@ export function LandingNavbar() {
                   key={link.label}
                   href={link.href}
                   className={cn(
-                    'rounded px-3 py-1.5 text-sm font-medium transition-colors',
+                    'flex min-h-11 items-center rounded px-3 py-1.5 text-sm font-medium transition-colors',
                     active
                       ? 'text-fg bg-surface-elevated font-medium border border-border'
                       : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated'
@@ -77,11 +77,11 @@ export function LandingNavbar() {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle className="h-8 w-8 border-border bg-surface" />
+          <ThemeToggle className="hidden h-11 w-11 border-border bg-surface sm:inline-flex" />
 
           <Link
             href={nav.cta.signIn.href}
-            className="hidden sm:inline-flex px-2.5 py-1 text-xs font-mono font-medium text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded transition-colors"
+            className="hidden min-h-11 items-center rounded px-2.5 py-1 font-mono text-xs font-medium text-fg-secondary transition-colors hover:bg-surface-elevated hover:text-fg sm:inline-flex"
           >
             {nav.cta.signIn.label}
           </Link>
@@ -90,7 +90,7 @@ export function LandingNavbar() {
             href={nav.cta.startBuilding.href}
             className={cn(
               buttonVariants({ variant: 'primary', size: 'sm' }),
-              'h-8 px-3 text-xs font-mono font-semibold group gap-1'
+              'hidden h-11 gap-1 px-3 font-mono text-xs font-semibold sm:inline-flex'
             )}
           >
             <span>{nav.cta.startBuilding.label}</span>
@@ -101,40 +101,45 @@ export function LandingNavbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-8 w-8 items-center justify-center rounded border border-border bg-surface text-fg-secondary hover:text-fg transition-colors md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded border border-border bg-surface text-fg-secondary transition-colors hover:text-fg lg:hidden"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="landing-mobile-navigation"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-surface px-4 py-4 md:hidden shadow-lg animate-in slide-in-from-top-1 duration-150">
+        <div
+          id="landing-mobile-navigation"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface px-4 py-4 shadow-lg animate-in slide-in-from-top-1 duration-150 lg:hidden"
+        >
           <nav className="flex flex-col gap-1">
             {nav.links.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 text-xs font-mono text-fg-secondary hover:text-fg hover:bg-surface-elevated rounded transition-colors"
+                className="flex min-h-11 items-center rounded px-3 py-2 font-mono text-sm text-fg-secondary transition-colors hover:bg-surface-elevated hover:text-fg"
               >
                 {link.label}
               </Link>
             ))}
-            <div className="my-2 border-t border-border" />
-            <div className="flex items-center justify-between px-3 py-1 text-xs font-mono text-fg-muted">
+            <div className="my-2 border-t border-border sm:hidden" />
+            <div className="flex items-center justify-between px-3 py-1 font-mono text-xs text-fg-muted sm:hidden">
               <span>Theme</span>
-              <ThemeToggle showLabel className="h-7 px-2 text-xs" />
+              <ThemeToggle showLabel className="h-10 px-3 text-xs" />
             </div>
-            <div className="flex flex-col gap-2 pt-2">
+            <div className="flex flex-col gap-2 pt-2 sm:hidden">
               <Link
                 href={nav.cta.signIn.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   buttonVariants({ variant: 'secondary', size: 'sm' }),
-                  'w-full justify-center h-8 text-xs font-mono'
+                  'h-11 w-full justify-center font-mono text-sm'
                 )}
               >
                 {nav.cta.signIn.label}
@@ -144,7 +149,7 @@ export function LandingNavbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   buttonVariants({ variant: 'primary', size: 'sm' }),
-                  'w-full justify-center h-8 text-xs font-mono font-semibold'
+                  'h-11 w-full justify-center font-mono text-sm font-semibold'
                 )}
               >
                 <span>{nav.cta.startBuilding.label}</span>

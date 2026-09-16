@@ -45,21 +45,21 @@ export function SimpleCodeSection() {
   return (
     <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
-          <div className="md:col-span-4 md:col-start-2">
-            <h2 className="text-balance font-sans text-3xl font-bold tracking-[-0.035em] text-fg sm:text-4xl">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-4 lg:col-start-2">
+            <h2 className="text-balance font-sans text-[1.75rem] font-bold tracking-[-0.035em] text-fg min-[380px]:text-3xl sm:text-4xl">
               {simpleCode.headline}
             </h2>
           </div>
 
-          <div ref={ref} className="md:col-span-6">
+          <div ref={ref} className="min-w-0 lg:col-span-6">
             <div className="overflow-hidden rounded-lg border border-execution-border bg-execution-surface text-left text-execution-surface-fg shadow-card">
-              <div className="flex items-center justify-between border-b border-execution-border px-5 py-3">
-                <span className="font-mono text-sm text-execution-surface-muted">{simpleCode.fileName}</span>
+              <div className="flex items-center justify-between gap-3 border-b border-execution-border px-4 py-2 sm:px-5 sm:py-3">
+                <span className="min-w-0 truncate font-mono text-xs text-execution-surface-muted sm:text-sm">{simpleCode.fileName}</span>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-sm text-execution-surface-muted transition-colors hover:text-execution-surface-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-execution-surface"
+                  className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 px-2 font-mono text-xs text-execution-surface-muted transition-colors hover:text-execution-surface-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-execution-surface sm:text-sm"
                   aria-label={
                     copyState === 'copied'
                       ? simpleCode.copiedLabel
@@ -87,18 +87,18 @@ export function SimpleCodeSection() {
                 </button>
               </div>
 
-              <pre className="overflow-x-auto p-5 font-mono text-[15px] leading-relaxed sm:p-6 sm:text-base">
+              <pre className="max-w-full overflow-x-auto p-4 font-mono text-[13px] leading-relaxed sm:p-6 sm:text-base">
                 <code>{simpleCode.snippet}</code>
               </pre>
 
               <div
-                className="flex items-center gap-3 border-t border-execution-border bg-execution-surface-elevated px-5 py-3 font-mono text-sm sm:px-6"
+                className="flex flex-wrap items-center gap-2 border-t border-execution-border bg-execution-surface-elevated px-4 py-3 font-mono text-xs sm:gap-3 sm:px-6 sm:text-sm"
               >
                 <JobStatusBadge status={execution.status} tone="execution" />
                 <span className="text-execution-surface-muted">{execution.result}</span>
               </div>
 
-              <div className="border-t border-execution-border px-5 py-4 sm:px-6">
+              <div className="border-t border-execution-border px-3 py-4 min-[380px]:px-4 sm:px-6">
                 <ol
                   className="relative grid [grid-template-columns:repeat(var(--stage-count),minmax(0,1fr))]"
                   style={timelineStyle}
@@ -119,7 +119,7 @@ export function SimpleCodeSection() {
                     <li
                       key={item.status}
                       className={cn(
-                        'relative pt-6 text-center font-mono text-[11px] uppercase tracking-wider transition-opacity duration-[var(--joborc-motion-duration-normal)]',
+                        'relative pt-6 text-center font-mono text-xs uppercase tracking-tight transition-opacity duration-[var(--joborc-motion-duration-normal)] min-[380px]:tracking-wide',
                         index <= executionStage
                           ? index === executionStage
                             ? item.status === 'succeeded'

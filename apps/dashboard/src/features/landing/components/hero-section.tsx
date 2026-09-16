@@ -26,47 +26,57 @@ export function HeroSection() {
   });
 
   return (
-    <SectionBackground id="overview" className="pb-12 pt-12 sm:pb-16 sm:pt-16">
+    <SectionBackground id="overview" className="pb-10 pt-10 sm:pb-16 sm:pt-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl text-center">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
             {brand.name} execution cloud
           </p>
-          <h1 className="mt-5 text-balance font-sans text-[2.75rem] font-bold leading-[1.04] tracking-[-0.04em] text-fg sm:text-6xl xl:text-[5rem]">
+          <h1 className="mt-4 text-balance font-sans text-[2.125rem] font-bold leading-[1.04] tracking-[-0.04em] text-fg min-[360px]:text-[2.5rem] min-[400px]:text-[2.75rem] sm:mt-5 sm:text-6xl xl:text-[5rem]">
             {hero.headlineLine1}
-            <br />
+            <br className="hidden sm:block" />
+            <span className="sm:hidden"> </span>
             {hero.headlineLine2}
           </h1>
 
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-7 text-fg-secondary sm:text-xl">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-fg-secondary sm:mt-6 sm:text-xl">
             {hero.subheading}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mx-auto mt-7 grid max-w-sm grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center">
             <Link
               href={hero.primaryCta.href}
-              className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'gap-2')}
+              className={cn(
+                buttonVariants({ variant: 'primary', size: 'lg' }),
+                'w-full gap-2 sm:w-auto',
+              )}
             >
               <span>{hero.primaryCta.label}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href={hero.secondaryCta.href}
-              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+              className={cn(
+                buttonVariants({ variant: 'secondary', size: 'lg' }),
+                'w-full sm:w-auto',
+              )}
             >
               {hero.secondaryCta.label}
             </Link>
           </div>
         </div>
 
-        <div ref={ref} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+        <div ref={ref} className="mx-auto mt-10 max-w-4xl sm:mt-14">
           <div className="overflow-hidden rounded-lg border border-execution-border bg-execution-surface text-execution-surface-fg shadow-card">
-            <div className="flex items-center justify-between gap-4 border-b border-execution-border px-5 py-4 sm:px-7 sm:py-5">
+            <div className="flex items-start justify-between gap-3 border-b border-execution-border px-4 py-4 sm:items-center sm:gap-4 sm:px-7 sm:py-5">
               <div className="min-w-0 text-left">
                 <p className="truncate font-mono text-base font-semibold sm:text-lg">
                   {job.jobType}
                 </p>
-                <p className="mt-1 font-mono text-xs text-execution-surface-muted sm:text-sm">
+                <p
+                  className="mt-1 truncate font-mono text-xs text-execution-surface-muted sm:text-sm"
+                  title={`${job.id} · ${job.queue}`}
+                >
                   {job.id}
                   <span className="mx-2 opacity-50">·</span>
                   {job.queue}
@@ -75,7 +85,7 @@ export function HeroSection() {
               <JobStatusBadge status={phase} tone="execution" />
             </div>
 
-            <div className="px-5 py-7 sm:px-8 sm:py-8">
+            <div className="px-4 py-7 sm:px-8 sm:py-8">
               <ol className="relative grid grid-cols-3" aria-label="Job execution lifecycle">
                 <span
                   aria-hidden="true"
@@ -137,10 +147,10 @@ export function HeroSection() {
               </ol>
             </div>
             <div className="grid grid-cols-2 border-t border-execution-border font-mono text-xs sm:grid-cols-4">
-              <div className="px-5 py-3 text-execution-surface-muted sm:px-6">attempt <span className="text-execution-surface-fg">1 / 3</span></div>
-              <div className="border-l border-execution-border px-5 py-3 text-execution-surface-muted sm:px-6">worker <span className="text-execution-surface-fg">wrk_04a1</span></div>
-              <div className="border-t border-execution-border px-5 py-3 text-execution-surface-muted sm:border-l sm:border-t-0 sm:px-6">duration <span className={phase === 'succeeded' ? 'text-success' : 'text-execution-surface-fg'}>{phase === 'queued' ? '—' : phase === 'running' ? '86ms' : job.duration}</span></div>
-              <div className="border-l border-t border-execution-border px-5 py-3 text-right text-execution-surface-muted sm:border-t-0 sm:px-6">region <span className="text-execution-surface-fg">iad</span></div>
+              <div className="px-3 py-3 text-execution-surface-muted sm:px-6">attempt <span className="text-execution-surface-fg">1 / 3</span></div>
+              <div className="border-l border-execution-border px-3 py-3 text-execution-surface-muted sm:px-6">worker <span className="text-execution-surface-fg">wrk_04a1</span></div>
+              <div className="border-t border-execution-border px-3 py-3 text-execution-surface-muted sm:border-l sm:border-t-0 sm:px-6">duration <span className={phase === 'succeeded' ? 'text-success' : 'text-execution-surface-fg'}>{phase === 'queued' ? '—' : phase === 'running' ? '86ms' : job.duration}</span></div>
+              <div className="border-l border-t border-execution-border px-3 py-3 text-right text-execution-surface-muted sm:border-t-0 sm:px-6">region <span className="text-execution-surface-fg">iad</span></div>
             </div>
           </div>
         </div>

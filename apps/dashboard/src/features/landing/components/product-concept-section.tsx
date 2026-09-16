@@ -20,13 +20,13 @@ export function ProductConceptSection() {
   });
 
   return (
-    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
+    <SectionBackground className="bg-bg-subtle py-10 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <h2 className="mx-auto max-w-3xl text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl text-balance">
+        <h2 className="mx-auto max-w-3xl text-balance text-center font-sans text-[1.75rem] font-bold leading-tight tracking-[-0.035em] text-fg min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
           {concept.headline}
         </h2>
 
-        <div ref={ref} className="mx-auto mt-10 max-w-5xl sm:mt-12">
+        <div ref={ref} className="mx-auto mt-8 max-w-5xl sm:mt-12">
           <div className="overflow-hidden rounded-lg bg-surface shadow-card">
           <ol className="grid md:grid-cols-3">
             {concept.steps.map((step, index) => {
@@ -34,7 +34,7 @@ export function ProductConceptSection() {
                 <li
                   key={step.id}
                   className={cn(
-                    'relative min-w-0 px-5 py-6 sm:px-6 md:min-h-40 md:py-7',
+                    'relative min-w-0 px-4 py-5 sm:px-6 sm:py-6 md:min-h-40 md:py-7',
                     index > 0 && 'border-t border-border md:border-l md:border-t-0',
                     step.id === 'joborc'
                       ? 'border-execution-border bg-execution-surface text-execution-surface-fg'
@@ -71,11 +71,12 @@ export function ProductConceptSection() {
               />
             ))}
             <div
-              className="absolute top-1/2 z-10 flex w-28 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded border border-border-strong bg-surface px-3 py-2 font-mono text-xs text-fg shadow-card transition-[left] duration-700 ease-out sm:w-48 sm:text-sm"
+              className="absolute top-1/2 z-10 flex w-[calc(33.333%_-_0.5rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded border border-border-strong bg-surface px-2 py-2 font-mono text-[10px] text-fg shadow-card transition-[left] duration-700 ease-out sm:w-48 sm:gap-2 sm:px-3 sm:text-sm"
               style={{ left: `${16.6667 + activeStep * 33.3333}%` }}
             >
               <span className="h-2 w-2 shrink-0 rounded-full bg-execution" />
-              <span className="truncate">send-welcome-email</span>
+              <span className="truncate sm:hidden">email-job</span>
+              <span className="hidden truncate sm:inline">send-welcome-email</span>
             </div>
           </div>
           </div>
