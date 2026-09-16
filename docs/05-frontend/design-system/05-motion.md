@@ -21,7 +21,7 @@ This document freezes JobOrc’s motion principles: **precise, mechanical, contr
 
 Allowed product vocabulary: **state transition**, **path progression**, **timeline arrival**, restrained **fade**, and short **slide**. Burnt orange marks active execution via semantic tokens—never as glow or bloom.
 
-Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**. The marketing homepage additionally uses an in-view staged lifecycle (`queued → running → succeeded`, with a failure/retry branch) and one slow transform-only background scan.
+Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**. The marketing homepage additionally uses in-view staged lifecycles and one measured SVG execution signal that follows the navbar bottom border and both page rails through the full document.
 
 **Documentation only.** Durations, easing token names, and behavioral rules are normative. No React implementation code in this file.
 
@@ -71,6 +71,8 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 | MO-R09 | Spinners allowed for indeterminate running; static icon when reduced-motion | P0 |
 | MO-R10 | Interruptible / cancellable transitions on navigation | P1 |
 | MO-R11 | Landing sequences pause offscreen and expose all information without motion | P0 |
+| MO-R12 | Global execution signal follows measured page geometry; no fixed desktop coordinates | P0 |
+| MO-R13 | Reduced motion preserves the static network and removes all signal loops/pulses | P0 |
 
 ---
 

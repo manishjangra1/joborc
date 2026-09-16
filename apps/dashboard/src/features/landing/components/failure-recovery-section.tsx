@@ -42,7 +42,7 @@ export function FailureRecoverySection() {
         : 'bg-execution';
 
   return (
-    <SectionBackground id="reliability" className="py-12 sm:py-16">
+    <SectionBackground id="reliability" executionNode="recovery" className="py-12 sm:py-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <h2 className="mx-auto max-w-3xl text-balance text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl">
           {failureRecovery.headlineLine1}
@@ -69,7 +69,6 @@ export function FailureRecoverySection() {
               <ol
                 className="relative grid grid-cols-1 sm:[grid-template-columns:repeat(var(--stage-count),minmax(0,1fr))]"
                 style={timelineStyle}
-                aria-live="polite"
               >
                 <span
                   className="absolute bottom-[var(--edge-position)] left-1.5 top-[var(--edge-position)] z-10 w-px bg-border sm:bottom-auto sm:left-[var(--edge-position)] sm:right-[var(--edge-position)] sm:top-1.5 sm:h-px sm:w-auto"

@@ -33,7 +33,11 @@ export function ProductPreviewSection() {
   ];
 
   return (
-    <SectionBackground id="product" className="bg-bg-subtle py-12 sm:py-16">
+    <SectionBackground
+      id="product"
+      executionNode="product"
+      className="bg-bg-subtle py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
           {productPreview.eyebrow}

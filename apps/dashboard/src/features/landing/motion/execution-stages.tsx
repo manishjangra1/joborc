@@ -33,7 +33,7 @@ export function ExecutionStages({
 
   if (orientation === 'vertical') {
     return (
-      <ol className={cn('flex flex-col', className)} aria-live="polite">
+      <ol className={cn('flex flex-col', className)}>
         {stages.map((stage, index) => {
           const reached = index <= activeIndex;
           const current = index === activeIndex;
@@ -92,7 +92,6 @@ export function ExecutionStages({
           : 'flex flex-wrap items-center justify-center gap-2 sm:gap-3',
         className,
       )}
-      aria-live="polite"
     >
       {stages.map((stage, index) => {
         const reached = index <= activeIndex;

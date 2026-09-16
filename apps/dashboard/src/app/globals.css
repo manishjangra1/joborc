@@ -49,20 +49,13 @@
     transition: background-color 99999s ease-out 0s;
   }
 
-  input:focus,
-  input:focus-visible,
-  textarea:focus,
-  textarea:focus-visible,
-  select:focus,
-  select:focus-visible,
-  button:focus,
-  button:focus-visible {
+  :focus:not(:focus-visible) {
     outline: none;
   }
 
-  /* Prevent Tailwind default blue ring when ring utilities are incomplete */
-  :focus {
-    --tw-ring-color: transparent;
+  :focus-visible {
+    outline: 2px solid var(--joborc-color-focus);
+    outline-offset: 2px;
   }
 }
 
@@ -90,6 +83,24 @@
         transparent 48px
       );
     background-position: center top;
+  }
+
+  .execution-origin {
+    position: fixed;
+    top: 4rem;
+    left: 50%;
+    z-index: 55;
+    width: 4px;
+    height: 4px;
+    pointer-events: none;
+    border-radius: 999px;
+    background: var(--joborc-color-execution);
+    opacity: 0.72;
+    transform: translate(-50%, -50%);
+  }
+
+  .execution-origin--active {
+    animation: joborc-execution-origin var(--joborc-execution-cycle) linear infinite;
   }
 
   /* Subtle SVG Noise Layer (zero external asset, GPU friendly) */
@@ -129,6 +140,22 @@
         transparent 1px);
   }
 
+}
+
+@keyframes joborc-execution-origin {
+  0%,
+  2%,
+  8%,
+  100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  3.5%,
+  5.5% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

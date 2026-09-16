@@ -92,6 +92,7 @@
 
   --joborc-infra-page-bg: #000000;
   --joborc-infra-grid-line: rgba(255, 255, 255, 0.04);
+  --joborc-infra-network-node: rgba(255, 255, 255, 0.28);
   --joborc-infra-grid-strong: rgba(255, 255, 255, 0.08);
   --joborc-infra-crosshair: rgba(255, 255, 255, 0.12);
   --joborc-infra-node: rgba(255, 255, 255, 0.18);

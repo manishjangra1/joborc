@@ -7,6 +7,7 @@ export interface SectionBackgroundProps {
   className?: string;
   children?: ReactNode;
   id?: string;
+  executionNode?: string;
   as?: 'section' | 'div';
 }
 
@@ -19,10 +20,15 @@ export function SectionBackground({
   className,
   children,
   id,
+  executionNode,
   as: Tag = 'section',
 }: SectionBackgroundProps) {
   return (
-    <Tag id={id} className={cn('relative isolate text-fg', className)}>
+    <Tag
+      id={id}
+      data-execution-node={executionNode}
+      className={cn('relative isolate text-fg', className)}
+    >
       {grid ? (
         <div
           className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"

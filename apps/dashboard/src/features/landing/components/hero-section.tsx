@@ -59,7 +59,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div ref={ref} className="mx-auto mt-12 max-w-4xl sm:mt-14" aria-live="polite">
+        <div ref={ref} className="mx-auto mt-12 max-w-4xl sm:mt-14">
           <div className="overflow-hidden rounded-lg border border-execution-border bg-execution-surface text-execution-surface-fg shadow-card">
             <div className="flex items-center justify-between gap-4 border-b border-execution-border px-5 py-4 sm:px-7 sm:py-5">
               <div className="min-w-0 text-left">

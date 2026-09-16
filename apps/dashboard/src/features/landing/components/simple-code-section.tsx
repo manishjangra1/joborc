@@ -43,7 +43,7 @@ export function SimpleCodeSection() {
   };
 
   return (
-    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
+    <SectionBackground executionNode="code" className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4 md:col-start-2">
@@ -93,7 +93,6 @@ export function SimpleCodeSection() {
 
               <div
                 className="flex items-center gap-3 border-t border-execution-border bg-execution-surface-elevated px-5 py-3 font-mono text-sm sm:px-6"
-                aria-live="polite"
               >
                 <JobStatusBadge status={execution.status} tone="execution" />
                 <span className="text-execution-surface-muted">{execution.result}</span>

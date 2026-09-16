@@ -94,6 +94,7 @@
   /* Infrastructure Background & Visual Texture Tokens */
   --joborc-infra-page-bg: #F7F7F5;
   --joborc-infra-grid-line: rgba(0, 0, 0, 0.018);
+  --joborc-infra-network-node: rgba(0, 0, 0, 0.09);
   --joborc-infra-grid-strong: rgba(0, 0, 0, 0.05);
   --joborc-infra-crosshair: rgba(0, 0, 0, 0.08);
   --joborc-infra-node: rgba(0, 0, 0, 0.12);

@@ -43,7 +43,7 @@ function ReliableVisual() {
           <JobStatusBadge status={currentStatus} tone="execution" />
         </div>
 
-        <ol className="relative pl-7" aria-live="polite">
+        <ol className="relative pl-7">
           <span className="absolute bottom-5 left-1.5 top-5 w-px bg-execution-border" aria-hidden="true" />
           <span
             className={cn(
@@ -169,7 +169,7 @@ function ObservableVisual() {
         <JobStatusBadge status={events[visibleStage].status} />
       </div>
 
-      <ol className="relative pl-6" aria-live="polite">
+      <ol className="relative pl-6">
         <span className="absolute bottom-2 left-1.5 top-2 w-px bg-border" aria-hidden="true" />
         <span
           className={cn(
@@ -226,7 +226,10 @@ export function CoreBenefitsSection() {
 
   return (
     <SectionBackground>
-      <div className="bg-execution-surface py-12 text-execution-surface-fg sm:py-16">
+      <div
+        data-execution-node="reliable"
+        className="bg-execution-surface py-12 text-execution-surface-fg sm:py-16"
+      >
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
@@ -241,7 +244,10 @@ export function CoreBenefitsSection() {
       </div>
 
       <div className="mx-auto max-w-[1240px] space-y-14 px-4 py-12 sm:space-y-16 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-10">
+        <div
+          data-execution-node="flexible"
+          className="grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-10"
+        >
           <div className="md:col-span-4 md:col-start-1">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] text-fg sm:text-4xl">
               {pillars[1].title}
@@ -253,7 +259,7 @@ export function CoreBenefitsSection() {
           </div>
         </div>
 
-        <div>
+        <div data-execution-node="observable">
           <div className="mx-auto max-w-2xl text-center">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] text-fg sm:text-4xl">
               {pillars[2].title}

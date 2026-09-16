@@ -10,7 +10,7 @@ export function FinalCtaSection() {
   const { finalCta } = LANDING_CONFIG;
 
   return (
-    <SectionBackground className="py-10 sm:py-12">
+    <SectionBackground executionNode="cta" className="py-10 sm:py-12">
       <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
         <div className="rounded-lg bg-surface-inverse px-6 py-12 text-surface-inverse-fg sm:px-10 sm:py-14">
         <div className="mb-5 flex items-center justify-center gap-3">
