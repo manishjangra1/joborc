@@ -28,11 +28,11 @@ export function HeroSection() {
   return (
     <SectionBackground id="overview" className="pb-12 pt-12 sm:pb-16 sm:pt-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
+        <div className="mx-auto max-w-6xl text-center">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
             {brand.name} execution cloud
           </p>
-          <h1 className="mt-5 text-balance font-sans text-[2.75rem] font-bold leading-[0.98] tracking-[-0.045em] text-fg sm:text-6xl lg:text-[5rem]">
+          <h1 className="mt-5 text-balance font-sans text-[2.75rem] font-bold leading-[1.04] tracking-[-0.04em] text-fg sm:text-6xl xl:text-[5rem]">
             {hero.headlineLine1}
             <br />
             {hero.headlineLine2}
