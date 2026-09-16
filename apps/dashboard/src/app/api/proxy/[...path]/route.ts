@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { allowDemoOAuth, isPublicHttps, oauthClientId, oauthClientSecret, publicUrl } from '@/lib/public-origin';
+import {
+  allowDemoOAuth,
+  attachOAuthOriginCookie,
+  isPublicHttps,
+  oauthClientId,
+  oauthPublicUrl,
+} from '@/lib/public-origin';
 import { processOAuthCallback } from '@/lib/oauth-handler';
 
 const API_BASE_URL =
@@ -21,16 +27,22 @@ function isBlockedProxyPath(subPath: string): boolean {
 
 function missingOAuthClientRedirect(provider: string, request: NextRequest) {
   if (!allowDemoOAuth()) {
-    return NextResponse.redirect(publicUrl('/login?error=oauth_not_configured', request));
+    return NextResponse.redirect(oauthPublicUrl('/login?error=oauth_not_configured', request));
   }
 
-  const fallbackUrl = publicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request);
+  const fallbackUrl = oauthPublicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request);
   fallbackUrl.searchParams.set('demo', 'true');
   return NextResponse.redirect(fallbackUrl);
 }
 
+function oauthAuthorizeRedirect(authorizeUrl: URL, request: NextRequest) {
+  const response = NextResponse.redirect(authorizeUrl.toString());
+  attachOAuthOriginCookie(response, oauthPublicUrl('/', request).origin);
+  return response;
+}
+
 function handleOAuthStart(provider: string, request: NextRequest) {
-  const redirectUri = publicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request).toString();
+  const redirectUri = oauthPublicUrl(`/api/proxy/auth/oauth/${provider}/callback`, request).toString();
 
   if (provider === 'github') {
     const clientId = oauthClientId('github');
@@ -45,7 +57,7 @@ function handleOAuthStart(provider: string, request: NextRequest) {
     githubUrl.searchParams.set('scope', 'read:user user:email');
     githubUrl.searchParams.set('state', crypto.randomUUID());
 
-    return NextResponse.redirect(githubUrl.toString());
+    return oauthAuthorizeRedirect(githubUrl, request);
   }
 
   if (provider === 'google') {
@@ -62,7 +74,7 @@ function handleOAuthStart(provider: string, request: NextRequest) {
     googleUrl.searchParams.set('scope', 'openid email profile');
     googleUrl.searchParams.set('state', crypto.randomUUID());
 
-    return NextResponse.redirect(googleUrl.toString());
+    return oauthAuthorizeRedirect(googleUrl, request);
   }
 
   if (provider === 'microsoft') {
@@ -79,10 +91,10 @@ function handleOAuthStart(provider: string, request: NextRequest) {
     msUrl.searchParams.set('scope', 'openid email profile User.Read');
     msUrl.searchParams.set('state', crypto.randomUUID());
 
-    return NextResponse.redirect(msUrl.toString());
+    return oauthAuthorizeRedirect(msUrl, request);
   }
 
-  return NextResponse.redirect(publicUrl('/login?error=unknown_provider', request));
+  return NextResponse.redirect(oauthPublicUrl('/login?error=unknown_provider', request));
 }
 
 async function handler(

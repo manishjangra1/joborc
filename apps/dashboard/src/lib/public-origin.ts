@@ -1,9 +1,14 @@
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextResponse } from 'next/server';
 
 const BIND_HOSTS = new Set(['0.0.0.0', '::', '[::]', '::0']);
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+export const OAUTH_ORIGIN_COOKIE = 'joborc_oauth_origin';
 
 type EnvMap = Record<string, string | undefined>;
+
+type OriginRequest = Pick<NextRequest, 'headers' | 'nextUrl'> & {
+  cookies?: Pick<NextRequest['cookies'], 'get'>;
+};
 
 function readEnv(env: EnvMap, name: string): string | undefined {
   const value = env[name];
@@ -14,6 +19,13 @@ function readEnv(env: EnvMap, name: string): string | undefined {
 function firstHeaderValue(value: string | null): string | null {
   if (!value) return null;
   return value.split(',')[0]?.trim() || null;
+}
+
+function forwardedDirective(value: string | null, name: string): string | null {
+  if (!value) return null;
+  const first = value.split(',')[0] ?? '';
+  const match = first.match(new RegExp(`(?:^|;)\\s*${name}\\s*=\\s*"?([^;";]+)"?`, 'i'));
+  return match?.[1]?.trim() || null;
 }
 
 function originFromAbsoluteUrl(raw: string | undefined | null): string | null {
@@ -36,6 +48,18 @@ function hostnameFromHostHeader(host: string): string {
   return host.split(':')[0]?.toLowerCase() ?? '';
 }
 
+function isLoopbackHostname(hostname: string): boolean {
+  return BIND_HOSTS.has(hostname) || LOCAL_HOSTNAMES.has(hostname);
+}
+
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    return isLoopbackHostname(new URL(origin).hostname.toLowerCase());
+  } catch {
+    return true;
+  }
+}
+
 function originFromHost(protocol: string, host: string | null): string | null {
   if (!host) return null;
   const hostname = hostnameFromHostHeader(host);
@@ -48,81 +72,152 @@ function originFromHost(protocol: string, host: string | null): string | null {
   }
 }
 
+function configuredOrigin(env: EnvMap): string | null {
+  return (
+    originFromAbsoluteUrl(readEnv(env, 'APP_BASE_URL')) ||
+    originFromAbsoluteUrl(readEnv(env, 'NEXT_PUBLIC_APP_URL')) ||
+    originFromAbsoluteUrl(readEnv(env, 'DASHBOARD_BASE_URL'))
+  );
+}
+
+function requestOriginCandidates(
+  request: OriginRequest,
+): { publicOrigins: string[]; localOrigins: string[] } {
+  const forwarded = request.headers.get('forwarded');
+  const protocol =
+    firstHeaderValue(request.headers.get('x-forwarded-proto'))?.split(':')[0] ||
+    forwardedDirective(forwarded, 'proto') ||
+    request.nextUrl.protocol.replace(/:$/, '') ||
+    'http';
+
+  const headerHosts = [
+    firstHeaderValue(request.headers.get('x-forwarded-host')),
+    forwardedDirective(forwarded, 'host'),
+    firstHeaderValue(request.headers.get('x-original-host')),
+    firstHeaderValue(request.headers.get('x-real-host')),
+    firstHeaderValue(request.headers.get('host')),
+  ];
+
+  const publicOrigins: string[] = [];
+  const localOrigins: string[] = [];
+  const seen = new Set<string>();
+
+  const pushOrigin = (origin: string | null) => {
+    if (!origin || seen.has(origin)) return;
+    seen.add(origin);
+    if (isLoopbackOrigin(origin)) localOrigins.push(origin);
+    else publicOrigins.push(origin);
+  };
+
+  for (const host of headerHosts) {
+    pushOrigin(originFromHost(protocol, host));
+  }
+
+  pushOrigin(originFromAbsoluteUrl(request.headers.get('origin')));
+  pushOrigin(originFromAbsoluteUrl(request.headers.get('referer')));
+  pushOrigin(originFromAbsoluteUrl(request.nextUrl.origin));
+
+  return { publicOrigins, localOrigins };
+}
+
 /**
  * Public dashboard origin for redirects (OAuth callback, login, cookies).
  *
  * Next.js standalone binds with HOSTNAME=0.0.0.0, which leaks into
- * `request.url` / `request.nextUrl.origin`.
+ * `request.url` / `request.nextUrl.origin` and sometimes `x-forwarded-host`.
  *
  * Resolution priority:
  * 1. An explicit non-localhost APP_BASE_URL / NEXT_PUBLIC_APP_URL / DASHBOARD_BASE_URL.
- * 2. Forwarded headers (x-forwarded-host / host + x-forwarded-proto). If APP_BASE_URL is
- *    set to default localhost, external incoming host headers take precedence so remote/EC2
- *    deployments don't break.
+ * 2. The first non-loopback request signal (forwarded host, Host, Origin, Referer).
+ *    Bind/loopback forwarded hosts are skipped so they cannot hide the real public Host.
  * 3. Configured localhost APP_BASE_URL.
- * 4. NextRequest origin (if not 0.0.0.0).
+ * 4. Loopback request origin (local development).
  * 5. Fallback: http://localhost:3000
  */
 export function resolvePublicOrigin(
-  request: Pick<NextRequest, 'headers' | 'nextUrl'>,
+  request: OriginRequest,
   env: EnvMap = process.env,
 ): string {
-  const protocol =
-    firstHeaderValue(request.headers.get('x-forwarded-proto'))?.split(':')[0] ||
-    request.nextUrl.protocol.replace(/:$/, '') ||
-    'http';
+  const configured = configuredOrigin(env);
+  const { publicOrigins, localOrigins } = requestOriginCandidates(request);
 
-  const host =
-    firstHeaderValue(request.headers.get('x-forwarded-host')) ||
-    firstHeaderValue(request.headers.get('host'));
-
-  const fromHeaders = originFromHost(protocol, host);
-
-  const configured =
-    originFromAbsoluteUrl(readEnv(env, 'APP_BASE_URL')) ||
-    originFromAbsoluteUrl(readEnv(env, 'NEXT_PUBLIC_APP_URL')) ||
-    originFromAbsoluteUrl(readEnv(env, 'DASHBOARD_BASE_URL'));
-
-  if (configured) {
-    try {
-      const configuredHost = new URL(configured).hostname.toLowerCase();
-      // If configured is a loopback address (localhost/127.0.0.1) but the request has a real remote host,
-      // prefer the request headers so remote deployments/EC2 instances don't break.
-      if (!LOCAL_HOSTNAMES.has(configuredHost)) {
-        return configured;
-      }
-      if (fromHeaders && !LOCAL_HOSTNAMES.has(hostnameFromHostHeader(host!))) {
-        return fromHeaders;
-      }
-      return configured;
-    } catch {
-      return configured;
-    }
+  if (configured && !isLoopbackOrigin(configured)) {
+    return configured;
   }
 
-  if (fromHeaders) return fromHeaders;
+  const publicFromRequest = publicOrigins[0];
+  if (publicFromRequest) return publicFromRequest;
 
-  const fromNext = originFromAbsoluteUrl(request.nextUrl.origin);
-  if (fromNext) return fromNext;
+  if (configured) return configured;
 
-  return 'http://localhost:3000';
+  return localOrigins[0] || 'http://localhost:3000';
+}
+
+/**
+ * Origin used for OAuth authorize/token redirect_uri.
+ * When the server only knows localhost (Docker/EC2 with default APP_BASE_URL),
+ * fall back to the browser-provided origin or a short-lived cookie from OAuth start.
+ */
+export function resolveOAuthPublicOrigin(
+  request: OriginRequest,
+  env: EnvMap = process.env,
+): string {
+  const resolved = resolvePublicOrigin(request, env);
+  if (!isLoopbackOrigin(resolved)) return resolved;
+
+  const hinted = originFromAbsoluteUrl(request.nextUrl.searchParams.get('origin'));
+  if (hinted && !isLoopbackOrigin(hinted)) return hinted;
+
+  const fromCookie = originFromAbsoluteUrl(request.cookies?.get(OAUTH_ORIGIN_COOKIE)?.value);
+  if (fromCookie && !isLoopbackOrigin(fromCookie)) return fromCookie;
+
+  return resolved;
 }
 
 export function publicUrl(
   path: string,
-  request: Pick<NextRequest, 'headers' | 'nextUrl'>,
+  request: OriginRequest,
   env: EnvMap = process.env,
 ): URL {
   return new URL(path, `${resolvePublicOrigin(request, env)}/`);
 }
 
+export function oauthPublicUrl(
+  path: string,
+  request: OriginRequest,
+  env: EnvMap = process.env,
+): URL {
+  return new URL(path, `${resolveOAuthPublicOrigin(request, env)}/`);
+}
+
+export function attachOAuthOriginCookie(response: NextResponse, origin: string): void {
+  if (isLoopbackOrigin(origin)) return;
+  response.cookies.set(OAUTH_ORIGIN_COOKIE, origin, {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: origin.startsWith('https:'),
+    maxAge: 60 * 10,
+  });
+}
+
+export function clearOAuthOriginCookie(response: NextResponse): void {
+  response.cookies.set(OAUTH_ORIGIN_COOKIE, '', {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: false,
+    expires: new Date(0),
+  });
+}
+
 export function isPublicHttps(
-  request: Pick<NextRequest, 'headers' | 'nextUrl'>,
+  request: OriginRequest,
   env: EnvMap = process.env,
 ): boolean {
   const forwardedProto = firstHeaderValue(request.headers.get('x-forwarded-proto'));
   if (forwardedProto) return forwardedProto.toLowerCase().startsWith('https');
-  return resolvePublicOrigin(request, env).startsWith('https:');
+  return resolveOAuthPublicOrigin(request, env).startsWith('https:');
 }
 
 /** Demo OAuth is local-only by default. Staging/production must use real provider credentials or set ALLOW_DEMO_OAUTH=true. */

@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { allowDemoOAuth, isPublicHttps, oauthClientId, oauthClientSecret, publicUrl } from '@/lib/public-origin';
+import {
+  allowDemoOAuth,
+  clearOAuthOriginCookie,
+  isPublicHttps,
+  oauthClientId,
+  oauthClientSecret,
+  oauthPublicUrl,
+} from '@/lib/public-origin';
 
 const API_BASE_URL =
   process.env.API_BASE_URL ||
@@ -35,6 +42,7 @@ export async function processOAuthCallback(provider: string, request: NextReques
               client_id: clientId,
               client_secret: clientSecret,
               code,
+              redirect_uri: oauthPublicUrl(`/api/proxy/auth/oauth/github/callback`, request).toString(),
             }),
           });
 
@@ -84,7 +92,7 @@ export async function processOAuthCallback(provider: string, request: NextReques
         const clientId = oauthClientId('google');
         const clientSecret = oauthClientSecret('google');
         if (clientId && clientSecret) {
-          const redirectUri = publicUrl(`/api/proxy/auth/oauth/google/callback`, request).toString();
+          const redirectUri = oauthPublicUrl(`/api/proxy/auth/oauth/google/callback`, request).toString();
           const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -114,7 +122,7 @@ export async function processOAuthCallback(provider: string, request: NextReques
         const clientId = oauthClientId('microsoft');
         const clientSecret = oauthClientSecret('microsoft');
         if (clientId && clientSecret) {
-          const redirectUri = publicUrl(`/api/proxy/auth/oauth/microsoft/callback`, request).toString();
+          const redirectUri = oauthPublicUrl(`/api/proxy/auth/oauth/microsoft/callback`, request).toString();
           const tokenRes = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -149,7 +157,9 @@ export async function processOAuthCallback(provider: string, request: NextReques
   // If real OAuth exchange was attempted but failed, do not create a fake session unless demo OAuth is permitted
   if (!isDemo && !oauthSuccess) {
     if (!allowDemoOAuth()) {
-      return NextResponse.redirect(publicUrl('/login?error=oauth_authentication_failed', request));
+      const failed = NextResponse.redirect(oauthPublicUrl('/login?error=oauth_authentication_failed', request));
+      clearOAuthOriginCookie(failed);
+      return failed;
     }
   }
 
@@ -181,16 +191,21 @@ export async function processOAuthCallback(provider: string, request: NextReques
   }
 
   if (pendingTotpToken) {
-    const loginUrl = publicUrl('/login', request);
+    const loginUrl = oauthPublicUrl('/login', request);
     loginUrl.searchParams.set('pendingTotp', pendingTotpToken);
-    return NextResponse.redirect(loginUrl);
+    const totpResponse = NextResponse.redirect(loginUrl);
+    clearOAuthOriginCookie(totpResponse);
+    return totpResponse;
   }
 
   if (!sessionToken) {
-    return NextResponse.redirect(publicUrl('/login?error=oauth_authentication_failed', request));
+    const failed = NextResponse.redirect(oauthPublicUrl('/login?error=oauth_authentication_failed', request));
+    clearOAuthOriginCookie(failed);
+    return failed;
   }
 
-  const response = NextResponse.redirect(publicUrl('/select-workspace', request));
+  const response = NextResponse.redirect(oauthPublicUrl('/select-workspace', request));
+  clearOAuthOriginCookie(response);
   response.cookies.set('joborc_session', sessionToken, {
     path: '/',
     httpOnly: true,

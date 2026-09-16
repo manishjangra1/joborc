@@ -75,8 +75,10 @@ export function SocialLogin({
     if (onProviderSelect) {
       onProviderSelect(providerId);
     } else {
-      // Direct redirect to proxy OAuth entrypoint
-      window.location.href = `/api/proxy/auth/oauth/${providerId}`;
+      // Include the browser origin so live/EC2 hosts are not rewritten to localhost.
+      const start = new URL(`/api/proxy/auth/oauth/${providerId}`, window.location.origin);
+      start.searchParams.set('origin', window.location.origin);
+      window.location.href = `${start.pathname}${start.search}`;
     }
   };
 
