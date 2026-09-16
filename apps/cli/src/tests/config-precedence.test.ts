@@ -23,12 +23,12 @@ describe('Config Precedence (ADR-P8-CFG)', () => {
 
   it('flags override env and default baseUrl', async () => {
     const config = await resolveConfig({
-      flags: { baseUrl: 'https://flag.joborc.dev' },
-      env: { JOBORC_BASE_URL: 'https://env.joborc.dev' },
+      flags: { baseUrl: 'https://flag.example.com' },
+      env: { JOBORC_BASE_URL: 'https://env.example.com' },
       cwd: '/tmp/nonexistent-joborc-dir-' + Date.now(),
     });
 
-    assert.equal(config.baseUrl, 'https://flag.joborc.dev');
+    assert.equal(config.baseUrl, 'https://flag.example.com');
     assert.equal(config.sources.baseUrl, 'flag');
   });
 

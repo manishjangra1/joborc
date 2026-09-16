@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
-import { resolveConfig } from '../../config.js';
+import { resolveConfig, DEFAULT_PRODUCTION_BASE_URL } from '../../config.js';
 import { JobOrcAuthenticationError, JobOrcValidationError } from '../../errors/types.js';
 
 describe('Configuration Resolution (P7-06)', () => {
@@ -52,18 +52,26 @@ describe('Configuration Resolution (P7-06)', () => {
 
   it('throws JobOrcValidationError when projectId is missing', () => {
     assert.throws(
-      () => resolveConfig({ apiKey: 'jk_test_key' }),
+      () => resolveConfig({ apiKey: 'jk_test_key', baseUrl: 'http://localhost:8080' }),
       (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-VALIDATION-MISSING_PROJECT_ID'
     );
+  });
+
+  it('defaults baseUrl to production URL when baseUrl is omitted', () => {
+    const config = resolveConfig({
+      apiKey: 'jk_test_key',
+      projectId: 'proj_1',
+    });
+    assert.strictEqual(config.baseUrl, DEFAULT_PRODUCTION_BASE_URL);
   });
 
   it('normalizes baseUrl by stripping trailing slashes and /v1 suffix', () => {
     const config = resolveConfig({
       apiKey: 'jk_key',
       projectId: 'proj_1',
-      baseUrl: 'https://api.joborc.dev/v1/',
+      baseUrl: 'https://api.example.com/v1/',
     });
-    assert.strictEqual(config.baseUrl, 'https://api.joborc.dev');
+    assert.strictEqual(config.baseUrl, 'https://api.example.com');
   });
 
   it('rejects unencrypted HTTP for non-localhost without allowInsecureHttp', () => {
@@ -103,7 +111,7 @@ describe('Configuration Resolution (P7-06)', () => {
         resolveConfig({
           apiKey: 'jk_key',
           projectId: 'proj_1',
-          baseUrl: 'https://user:pass@api.joborc.dev',
+          baseUrl: 'https://user:pass@example.com',
         }),
       (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-SECURITY-USERINFO_IN_URL'
     );

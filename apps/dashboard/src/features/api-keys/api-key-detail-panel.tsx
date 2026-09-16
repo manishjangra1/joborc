@@ -249,10 +249,18 @@ export function ApiKeyDetailPanel({
             Authenticate HTTP API or Worker SDK requests by passing your key in the Bearer token header:
           </p>
 
-          <pre className="rounded bg-surface-elevated p-2.5 font-mono text-[11px] text-fg-secondary overflow-x-auto leading-relaxed border border-border">
-            {`curl -X GET "https://api.joborc.dev/v1/projects/${apiKey.projectId || '{projectId}'}/jobs" \\
+          {(() => {
+            const apiBaseUrl =
+              (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
+              (typeof window !== 'undefined' && window.location.origin ? window.location.origin : 'http://localhost:8080');
+            const cleanBase = apiBaseUrl.replace(/\/+$/, '');
+            return (
+              <pre className="rounded bg-surface-elevated p-2.5 font-mono text-[11px] text-fg-secondary overflow-x-auto leading-relaxed border border-border">
+                {`curl -X GET "${cleanBase}/v1/projects/${apiKey.projectId || '{projectId}'}/jobs" \\
   -H "Authorization: Bearer <YOUR_API_KEY>"`}
-          </pre>
+              </pre>
+            );
+          })()}
         </div>
       </div>
 

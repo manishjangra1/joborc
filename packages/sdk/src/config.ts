@@ -4,6 +4,8 @@
 import { isLoopbackHostname } from '@joborc/config';
 import { JobOrcAuthenticationError, JobOrcValidationError } from './errors/types.js';
 
+export const DEFAULT_PRODUCTION_BASE_URL = 'https://joborc.eanvi.com';
+
 export interface JobOrcClientOptions {
   /**
    * JobOrc API Key (`jk_...` for project/enqueue operations, `jw_...` for workers).
@@ -18,8 +20,9 @@ export interface JobOrcClientOptions {
   projectId?: string;
 
   /**
-   * Base URL of the JobOrc API (e.g. `https://api.joborc.dev` or `http://localhost:8787`).
-   * Falls back to `process.env.JOBORC_BASE_URL`.
+   * Base URL of the JobOrc API.
+   * Optional — defaults to production `https://joborc.eanvi.com`.
+   * Overridden by `process.env.JOBORC_BASE_URL` or explicit option.
    */
   baseUrl?: string;
 
@@ -122,13 +125,13 @@ export function resolveConfig(options?: JobOrcClientOptions): ResolvedJobOrcConf
   }
   const projectId = rawProjectId.trim();
 
-  // 3. Resolve Base URL
+  // 3. Resolve Base URL — defaults to production endpoint
   const rawBaseUrl =
     opts.baseUrl ??
     (typeof process !== 'undefined' ? process.env?.JOBORC_BASE_URL : undefined) ??
-    'https://api.joborc.dev';
+    DEFAULT_PRODUCTION_BASE_URL;
 
-  if (typeof rawBaseUrl !== 'string' || rawBaseUrl.trim().length === 0) {
+  if (!rawBaseUrl || typeof rawBaseUrl !== 'string' || rawBaseUrl.trim().length === 0) {
     throw new JobOrcValidationError(
       'JOBORC: Missing baseUrl. Pass `baseUrl` in createJobOrc() or set the `JOBORC_BASE_URL` environment variable.',
       { code: 'JOBORC-VALIDATION-MISSING_BASE_URL' }

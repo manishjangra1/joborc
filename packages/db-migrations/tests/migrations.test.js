@@ -18,6 +18,10 @@ describe('Database Migrations Contract Test', () => {
       '1736450003000_jobs_indexes.js',
       '1736450004000_schedules_tables.js',
       '1736450005000_billing_notifications_metrics_tables.js',
+      '1736450006000_identity_magic_links_and_invitation_cols.js',
+      '1736450007000_paddle_auth_storage_foundations.js',
+      '1736450008000_align_launch_plan_catalog.js',
+      '1736450009000_password_reset_tokens.js',
     ]);
   });
 

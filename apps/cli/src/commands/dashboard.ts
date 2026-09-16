@@ -9,7 +9,7 @@ export const dashboardCommand: CommandModule = {
   usage: 'jobs dashboard',
   examples: ['jobs dashboard'],
   async run(argv: string[], ctx: CliContext): Promise<void> {
-    const baseUrl = ctx.config.dashboardUrl || 'https://dashboard.joborc.dev';
+    const baseUrl = ctx.config.dashboardUrl || 'https://joborc.eanvi.com';
     const projectId = ctx.config.projectId;
     const targetUrl = projectId ? `${baseUrl}/projects/${projectId}` : baseUrl;
 

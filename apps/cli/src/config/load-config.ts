@@ -7,8 +7,8 @@ import { readProjectConfig, readUserConfig } from './profiles.js';
 import { shouldUseColor } from '../ui/themes.js';
 import { isLoopbackUrl } from '@joborc/config';
 
-export const DEFAULT_BASE_URL = 'https://api.joborc.dev';
-export const DEFAULT_DASHBOARD_URL = 'https://dashboard.joborc.dev';
+export const DEFAULT_BASE_URL = 'https://joborc.eanvi.com';
+export const DEFAULT_DASHBOARD_URL = 'https://joborc.eanvi.com';
 
 export interface ResolveConfigOptions {
   flags?: GlobalFlags;
