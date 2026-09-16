@@ -48,7 +48,7 @@ export function ThemeToggle({
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       className={cn(
         'inline-flex h-8 items-center justify-center rounded border border-border bg-surface text-fg-secondary hover:text-fg hover:bg-surface-elevated hover:border-border-strong transition-colors cursor-pointer select-none',
-        size === 'icon' ? 'w-8' : 'px-2.5 text-xs',
+        size === 'icon' && !showLabel ? 'w-8' : 'px-2.5 text-xs',
         className,
       )}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}

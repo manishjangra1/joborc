@@ -131,7 +131,7 @@ export function LandingNavbar() {
             <div className="my-2 border-t border-border sm:hidden" />
             <div className="flex items-center justify-between px-3 py-1 font-mono text-xs text-fg-muted sm:hidden">
               <span>Theme</span>
-              <ThemeToggle showLabel className="h-10 px-3 text-xs" />
+              <ThemeToggle showLabel className="h-11 px-3 text-xs" />
             </div>
             <div className="flex flex-col gap-2 pt-2 sm:hidden">
               <Link
