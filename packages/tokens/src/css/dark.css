@@ -90,15 +90,6 @@
   --joborc-control-fg: var(--joborc-color-ash-50);
   --joborc-control-placeholder: var(--joborc-color-ash-400);
 
-  /* Infrastructure Background & Visual Texture Tokens */
-  --joborc-infra-page-bg: #0B0B0B;
+  /* Landing background texture */
   --joborc-infra-grid-line: rgba(255, 255, 255, 0.018);
-  --joborc-infra-network-node: rgba(255, 255, 255, 0.07);
-  --joborc-infra-grid-strong: rgba(255, 255, 255, 0.05);
-  --joborc-infra-crosshair: rgba(255, 255, 255, 0.08);
-  --joborc-infra-node: rgba(255, 255, 255, 0.12);
-  --joborc-infra-line-subtle: rgba(255, 255, 255, 0.04);
-  --joborc-infra-radial-glow: rgba(255, 255, 255, 0.015);
-  --joborc-infra-scanline: rgba(255, 255, 255, 0.015);
-  --joborc-infra-noise-opacity: 0.02;
 }

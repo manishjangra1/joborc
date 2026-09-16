@@ -43,7 +43,7 @@ export function SimpleCodeSection() {
   };
 
   return (
-    <SectionBackground executionNode="code" className="bg-bg-subtle py-12 sm:py-14">
+    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4 md:col-start-2">

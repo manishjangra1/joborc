@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { LandingNavbar } from '@/features/landing/components/landing-navbar';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
-import { GlobalExecutionSignal } from '@/features/landing/components/global-execution-signal';
 
 /**
  * Shared public chrome: fixed nav + framed column + footer.
@@ -20,7 +19,6 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         <div className="absolute inset-y-0 left-0 w-px bg-border" />
         <div className="absolute inset-y-0 right-0 w-px bg-border" />
       </div>
-      <GlobalExecutionSignal />
       <LandingNavbar />
       {/* Spacer matches LandingNavbar h-16 so content clears the fixed bar */}
       <div className="h-16 shrink-0" aria-hidden="true" />

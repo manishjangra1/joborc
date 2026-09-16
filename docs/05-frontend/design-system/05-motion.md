@@ -21,7 +21,7 @@ This document freezes JobOrc’s motion principles: **precise, mechanical, contr
 
 Allowed product vocabulary: **state transition**, **path progression**, **timeline arrival**, restrained **fade**, and short **slide**. Burnt orange marks active execution via semantic tokens—never as glow or bloom.
 
-Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**. The marketing homepage additionally uses in-view staged lifecycles and one measured SVG execution signal that follows the navbar bottom border and both page rails through the full document.
+Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**. The marketing homepage additionally uses in-view staged lifecycles while its shell grid and side rails remain static.
 
 **Documentation only.** Durations, easing token names, and behavioral rules are normative. No React implementation code in this file.
 
@@ -71,8 +71,6 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 | MO-R09 | Spinners allowed for indeterminate running; static icon when reduced-motion | P0 |
 | MO-R10 | Interruptible / cancellable transitions on navigation | P1 |
 | MO-R11 | Landing sequences pause offscreen and expose all information without motion | P0 |
-| MO-R12 | Global execution signal follows measured page geometry; no fixed desktop coordinates | P0 |
-| MO-R13 | Reduced motion preserves the static network and removes all signal loops/pulses | P0 |
 
 ---
 
@@ -593,7 +591,7 @@ JobOrc differentiator: **SSE live subtlety** for job queues—not realtime theat
 
 If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend this document first. Pages do not invent animation languages.
 
-**Marketing homepage:** product-led job-lifecycle motion is specified in [`../pages/17-landing.md`](../pages/17-landing.md) and implemented under `apps/dashboard/src/features/landing/motion/` (`useJobLifecycle`, `useStagedSequence`, `ExecutionStages`). Brand live accents use burnt orange via `--joborc-color-brand`—not glow pulses.
+**Marketing homepage:** product-led job-lifecycle motion is specified in [`../pages/17-landing.md`](../pages/17-landing.md) and implemented under `apps/dashboard/src/features/landing/motion/` (`useJobLifecycle`, `useStagedSequence`). Brand live accents use burnt orange via `--joborc-color-brand`—not glow pulses.
 
 ---
 

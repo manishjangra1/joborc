@@ -76,7 +76,7 @@ Orange (`#C65D2E`) marks CTA, running/retrying execution, active paths, and smal
 
 Light mode deliberately combines off-white canvas, black inverse product objects, white interiors, dark text, and orange state. Dark mode remaps the same tokens to a near-black canvas with intentional off-white inverse objects and dark interiors.
 
-The shell owns one quiet, static diagonal diamond grid built from two theme-aware repeating linear gradients. A single SVG execution signal splits from the center along the existing navbar bottom border, turns onto the existing left/right rails, and follows both rails to the page bottom. Chapters flow without repeated horizontal divider borders; the reliable chapter supplies the deliberate light → black → light rhythm.
+The shell owns one quiet, static diagonal diamond grid built from two theme-aware repeating linear gradients and two static side rails that connect the navbar to the footer. Chapters flow without repeated horizontal divider borders; the reliable chapter supplies the deliberate light → black → light rhythm.
 
 ---
 
@@ -86,16 +86,14 @@ The shell owns one quiet, static diagonal diamond grid built from two theme-awar
 
 | Primitive | Role |
 |-----------|------|
-| `ExecutionStages` | Shared readable job-state sequence |
 | `useJobLifecycle` | Hero queued → running → succeeded |
 | `useStagedSequence` | Multi-step demos |
 | `useInViewport` | Start/pause when visible |
-| `usePrefersReducedMotion` | Gate continuous motion |
-| `GlobalExecutionSignal` | Measured navbar → rails → section network |
+| `usePrefersReducedMotion` | Gate staged motion |
 
 Primary motion language: **job state transitions**.
 
-Reduced motion: lifecycle hooks expose complete static information; the global network remains visible as neutral infrastructure while signal movement and node activation stop.
+Reduced motion: lifecycle hooks expose complete static information; the navbar border and page rails remain static.
 
 Normal motion is state-driven rather than a page-wide fade recipe:
 
@@ -106,7 +104,6 @@ Normal motion is state-driven rather than a page-wide fade recipe:
 - Observable/product: an orange event marker and product values update in order
 - Code: enqueue resolves to “Job queued”, then executes queued → running → succeeded
 - CTA: succeeded provides the final lifecycle punctuation
-- Global signal: a 14-second navbar-origin cycle splits along the navbar border, travels both measured page rails, activates section-aligned nodes, and resolves to success at the bottom
 
 ---
 
@@ -131,7 +128,6 @@ apps/dashboard/src/features/landing/
 │   ├── failure-recovery-section.tsx
 │   ├── simple-code-section.tsx
 │   ├── final-cta-section.tsx
-│   ├── global-execution-signal.tsx
 │   ├── landing-navbar.tsx
 │   ├── landing-footer.tsx
 │   ├── marketing-shell.tsx
@@ -139,7 +135,6 @@ apps/dashboard/src/features/landing/
 │   ├── public-pricing-catalog.tsx
 │   └── section-background.tsx
 └── motion/
-    ├── execution-stages.tsx
     ├── use-in-viewport.ts
     ├── use-job-lifecycle.ts
     ├── use-prefers-reduced-motion.ts

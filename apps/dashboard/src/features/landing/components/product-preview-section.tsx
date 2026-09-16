@@ -35,7 +35,6 @@ export function ProductPreviewSection() {
   return (
     <SectionBackground
       id="product"
-      executionNode="product"
       className="bg-bg-subtle py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">

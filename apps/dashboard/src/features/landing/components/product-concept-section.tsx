@@ -20,7 +20,7 @@ export function ProductConceptSection() {
   });
 
   return (
-    <SectionBackground executionNode="concept" className="bg-bg-subtle py-12 sm:py-14">
+    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <h2 className="mx-auto max-w-3xl text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl text-balance">
           {concept.headline}

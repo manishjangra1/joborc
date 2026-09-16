@@ -42,7 +42,7 @@ export function FailureRecoverySection() {
         : 'bg-execution';
 
   return (
-    <SectionBackground id="reliability" executionNode="recovery" className="py-12 sm:py-16">
+    <SectionBackground id="reliability" className="py-12 sm:py-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <h2 className="mx-auto max-w-3xl text-balance text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl">
           {failureRecovery.headlineLine1}

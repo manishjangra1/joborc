@@ -226,10 +226,7 @@ export function CoreBenefitsSection() {
 
   return (
     <SectionBackground>
-      <div
-        data-execution-node="reliable"
-        className="bg-execution-surface py-12 text-execution-surface-fg sm:py-16"
-      >
+      <div className="bg-execution-surface py-12 text-execution-surface-fg sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
@@ -244,10 +241,7 @@ export function CoreBenefitsSection() {
       </div>
 
       <div className="mx-auto max-w-[1240px] space-y-14 px-4 py-12 sm:space-y-16 sm:px-6 sm:py-16 lg:px-8">
-        <div
-          data-execution-node="flexible"
-          className="grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-10"
-        >
+        <div className="grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-10">
           <div className="md:col-span-4 md:col-start-1">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] text-fg sm:text-4xl">
               {pillars[1].title}
@@ -259,7 +253,7 @@ export function CoreBenefitsSection() {
           </div>
         </div>
 
-        <div data-execution-node="observable">
+        <div>
           <div className="mx-auto max-w-2xl text-center">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] text-fg sm:text-4xl">
               {pillars[2].title}
