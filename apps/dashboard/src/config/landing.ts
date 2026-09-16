@@ -1,23 +1,19 @@
 export interface PillarItem {
   id: string;
-  number: string;
   title: string;
   tagline: string;
-  description: string;
 }
 
 export const LANDING_CONFIG = {
   brand: {
     name: 'JobOrc',
     tagline: 'Background jobs, without the infrastructure',
-    version: 'v2.4.2',
   },
 
   nav: {
     links: [
       { label: 'Overview', href: '#overview' },
       { label: 'Product', href: '#product' },
-      { label: 'Reliability', href: '#reliability' },
       { label: 'Docs', href: '/docs' },
       { label: 'Pricing', href: '/pricing' },
     ],
@@ -28,110 +24,170 @@ export const LANDING_CONFIG = {
   },
 
   hero: {
-    eyebrow: 'DEVELOPER INFRASTRUCTURE',
-    headline: 'Background jobs, without the infrastructure.',
+    headlineLine1: 'Background jobs,',
+    headlineLine2: 'without the infrastructure.',
     subheading: 'JobOrc runs your asynchronous work reliably.',
     primaryCta: { label: 'Start building', href: '/signup' },
     secondaryCta: { label: 'Read docs', href: '/docs' },
-    sampleJob: {
-      name: 'send-welcome-email',
-      id: 'job_88a910',
-    },
+    sampleJobs: [
+      {
+        jobType: 'send-welcome-email',
+        id: 'job_88a910',
+        queue: 'notifications',
+        duration: '142ms',
+      },
+      {
+        jobType: 'process-settlement',
+        id: 'job_44b201',
+        queue: 'billing',
+        duration: '842ms',
+      },
+      {
+        jobType: 'dispatch-webhook',
+        id: 'job_99d312',
+        queue: 'integrations',
+        duration: '210ms',
+      },
+    ],
   },
 
   concept: {
-    eyebrow: 'HOW IT WORKS',
     headline: 'You write the job. JobOrc executes it.',
     steps: [
-      {
-        step: '01',
-        title: 'Your Application',
-        detail: 'Dispatches durable background work via simple API call.',
-      },
-      {
-        step: '02',
-        title: 'JobOrc',
-        detail: 'Handles queueing, worker leasing, retries, and scheduling.',
-      },
-      {
-        step: '03',
-        title: 'Background Work',
-        detail: 'Executes reliably to completion with full observability.',
-      },
+      { id: 'app', title: 'Your Application', action: 'enqueue' },
+      { id: 'joborc', title: 'JobOrc', action: 'execute' },
+      { id: 'work', title: 'Background Work', action: null },
     ],
   },
 
   pillars: [
     {
       id: 'reliable',
-      number: '01',
       title: 'RELIABLE',
       tagline: 'Jobs keep running.',
-      description:
-        'Automatic exponential backoff, jittered retries, and atomic worker leases guarantee zero lost tasks even when downstream services fail.',
     },
     {
       id: 'flexible',
-      number: '02',
       title: 'FLEXIBLE',
       tagline: 'Now, later, or on a schedule.',
-      description:
-        'Run immediate async jobs, delay execution by seconds or days, or schedule recurring cron tasks without managing cron daemons.',
     },
     {
       id: 'observable',
-      number: '03',
       title: 'OBSERVABLE',
       tagline: 'Know what happened when it matters.',
-      description:
-        'Every execution records attempts, duration, payload snapshots, and live logs for instant, single-click debugging.',
     },
   ] as PillarItem[],
 
   productPreview: {
-    eyebrow: 'THE PRODUCT',
-    headline: 'Everything you need to see. Nothing you don’t.',
+    eyebrow: 'Live execution',
+    headlineLine1: 'Everything you need to see.',
+    headlineLine2: "Nothing you don't.",
+    stageTimings: [1400, 1600, 2200],
+    lifecycle: [
+      {
+        status: 'queued' as const,
+        label: 'Queued',
+        occurredAt: '14:29:01.004',
+        duration: '—',
+      },
+      {
+        status: 'running' as const,
+        label: 'Started',
+        occurredAt: '14:29:01.018',
+        duration: '86ms',
+      },
+      {
+        status: 'succeeded' as const,
+        label: 'Completed',
+        occurredAt: '14:29:01.186',
+        duration: '168ms',
+      },
+    ],
     job: {
       id: 'job_88a910',
-      name: 'send-welcome-email',
+      jobType: 'send-welcome-email',
       queue: 'notifications',
-      worker: 'wrk-04',
-      duration: '142ms',
-      status: 'SUCCEEDED',
-      attempt: '1 of 1',
-      startedAt: 'Just now',
+      workerId: 'wrk_04a1c2',
+      attempts: 1,
+      maxAttempts: 3,
       payload: {
         userId: 'usr_99182',
         template: 'welcome_onboarding',
-        recipient: 'alex@company.com',
       },
     },
   },
 
   failureRecovery: {
-    eyebrow: 'RESILIENCE',
-    headline: 'When things fail, JobOrc keeps going.',
-    subheading: 'Transient network errors and timeouts are handled automatically.',
-    steps: [
-      { state: 'RUNNING', label: 'Running', time: '09:41:02', desc: 'Attempt 1 executing' },
-      { state: 'FAILED', label: 'Failed', time: '09:41:04', desc: 'Gateway timeout (504)' },
-      { state: 'RETRYING', label: 'Backoff & Retry', time: '09:41:06', desc: 'Delay 2.0s (+jitter)' },
-      { state: 'SUCCEEDED', label: 'Completed', time: '09:41:08', desc: 'Execution ACK (842ms)' },
+    headlineLine1: 'When things fail,',
+    headlineLine2: 'JobOrc keeps going.',
+    job: {
+      id: 'delivery_8f21',
+      jobType: 'dispatch-webhook',
+      attempt: 2,
+      maxAttempts: 3,
+      recoveryMode: 'Automatic recovery',
+    },
+    stageTimings: [1400, 1200, 1600, 2200],
+    pauseAfterStage: { stage: 1, durationMs: 800 },
+    stages: [
+      {
+        status: 'running' as const,
+        label: 'Attempt started',
+        occurredAt: '14:29:02.104',
+      },
+      {
+        status: 'failed' as const,
+        label: 'Worker returned 503',
+        occurredAt: '+96ms',
+      },
+      {
+        status: 'retrying' as const,
+        label: 'Retry scheduled',
+        occurredAt: '+1.0s',
+      },
+      {
+        status: 'succeeded' as const,
+        label: 'Delivery recovered',
+        occurredAt: '+1.2s',
+      },
     ],
   },
 
   simpleCode: {
-    eyebrow: 'DEVELOPER EXPERIENCE',
     headline: 'Three lines of code.',
-    snippet: `await joborc.enqueue('send-email', {
-  userId: 'usr_9918',
-});`,
-    punchline: "That's it.",
+    fileName: 'enqueue.ts',
+    copyLabel: 'Copy',
+    copiedLabel: 'Copied',
+    copyErrorLabel: 'Copy failed',
+    copyFeedbackDurationMs: 2000,
+    lifecycleAriaLabel: 'Enqueued job lifecycle',
+    snippet: `await joborc.enqueue(
+  "send-email",
+  { userId }
+)`,
+    stageTimings: [900, 1200, 1800],
+    lifecycle: [
+      {
+        status: 'queued' as const,
+        label: 'Queued',
+        result: 'Job accepted',
+      },
+      {
+        status: 'running' as const,
+        label: 'Running',
+        result: 'Worker executing',
+      },
+      {
+        status: 'succeeded' as const,
+        label: 'Succeeded',
+        result: 'Completed in 168ms',
+      },
+    ],
   },
 
   finalCta: {
-    headline: 'You build the application. JobOrc runs the work.',
-    subheading: 'Get started in minutes with our lightweight TypeScript, Python, or Go SDKs.',
+    headlineLine1: 'You build the application.',
+    headlineLine2: 'JobOrc runs the work.',
     primaryCta: { label: 'Start building', href: '/signup' },
     secondaryCta: { label: 'Read the docs', href: '/docs' },
   },
@@ -142,7 +198,7 @@ export const LANDING_CONFIG = {
         title: 'Product',
         links: [
           { label: 'Overview', href: '#overview' },
-          { label: 'Product Console', href: '#product' },
+          { label: 'Product', href: '#product' },
           { label: 'Reliability', href: '#reliability' },
           { label: 'Pricing', href: '/pricing' },
           { label: 'Status', href: '/status' },

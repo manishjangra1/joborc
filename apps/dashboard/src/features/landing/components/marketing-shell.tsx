@@ -4,20 +4,20 @@ import { LandingFooter } from '@/features/landing/components/landing-footer';
 
 /**
  * Shared public chrome: fixed nav + framed column + footer.
- * Uses app Ash & Lime tokens (bg/fg/brand).
+ * Uses app semantic tokens (bg/fg/brand).
  *
  * Do not put overflow-x-hidden on this root — CSS computes overflow-y to auto
  * when overflow-x is clipped, which breaks sticky/fixed marketing chrome.
  */
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-bg text-fg">
+    <div className="landing-canvas relative flex min-h-screen flex-col text-fg">
       <div
-        className="pointer-events-none fixed inset-0 z-[40] mx-auto w-full max-w-[1240px]"
+        className="pointer-events-none fixed inset-y-0 left-1/2 z-[60] w-[calc(100%-4rem)] max-w-[1240px] -translate-x-1/2 sm:w-[calc(100%-5rem)] lg:w-[calc(100%-6rem)]"
         aria-hidden="true"
       >
-        <div className="absolute inset-y-0 left-0 w-px bg-neutral-300 dark:bg-[#2A2A2A]" />
-        <div className="absolute inset-y-0 right-0 w-px bg-neutral-300 dark:bg-[#2A2A2A]" />
+        <div className="absolute inset-y-0 left-0 w-px bg-border-strong" />
+        <div className="absolute inset-y-0 right-0 w-px bg-border-strong" />
       </div>
       <LandingNavbar />
       {/* Spacer matches LandingNavbar h-16 so content clears the fixed bar */}

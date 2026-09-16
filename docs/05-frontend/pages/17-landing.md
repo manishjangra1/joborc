@@ -1,85 +1,167 @@
-# JOBORC-P6-17 — Simplified Homepage & Landing Page Specification
+# JOBORC-P6-17 — Homepage & Landing Page Specification
 
 | Field | Value |
 |---|---|
 | **Document ID** | `JOBORC-P6-17` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
-| **Status** | **Approved — Simplified & Re-Art-Directed (2026-09-15)** |
+| **Status** | **Approved — Product-led scale revamp (2026-09-16)** |
 | **Owner** | Principal Frontend / UI/UX Lead |
-| **Last updated** | 2026-09-15 |
+| **Last updated** | 2026-09-16 |
 | **Route** | Marketing `/` (`apps/dashboard/src/app/(marketing)/page.tsx`) |
 | **Shell** | `MarketingShell` (`LandingNavbar` + `LandingFooter`) |
-| **Core Philosophy** | **Homepage = product introduction. Documentation = technical depth.** |
-| **Visual System** | Ash & Lime / Dark-first minimalist technical aesthetic with restrained orange accent |
+| **Core Philosophy** | **SHOW THE PRODUCT. DO NOT EXPLAIN THE PRODUCT.** |
+| **Visual System** | Theme tokens · burnt-orange accent `#C65D2E` · large authentic product visuals · job-state motion |
 | **Build order** | **#1** |
 
 ---
 
-## 1. Core Principle & Art Direction
+## 1. Design philosophy
 
-The JobOrc homepage is **not** documentation or a technical manual. It has one focused purpose: **make a developer understand JobOrc within a few seconds, become interested in the product, and want to try it.**
+JobOrc’s homepage is a polished developer-infrastructure product story.
 
-- **Aesthetic**: Quiet, precise, confident, minimal, spacious.
-- **Visual Restraint**: Generous whitespace, large confident typography, subtle 1px borders, restrained orange punctuation.
-- **Headings-Only Scannability**: A developer reading only the hero, section headlines, and CTA immediately understands the product.
+**Signature identity:** a job moving through a precise black/white interface, with burnt orange marking active execution.
+
+| Do | Don’t |
+|----|-------|
+| Large readable product moments | Tiny diagrams / microscopic UI |
+| Content-driven spacing | Huge empty viewport padding |
+| Job lifecycle as primary motion | Generic fade-in everywhere |
+| Real statuses via `JobStatusBadge` | Fake dashboards / invented features |
+| Short copy | Architecture essays |
+| Black/white inverse surfaces + orange state | White cards with faint gray borders everywhere |
+| Structured section variation | Random asymmetry for its own sake |
+
+Avoid both failure modes:
+
+1. Generic AI SaaS template (cards, glows, gradients, pills)
+2. Over-minimal sparse page (tiny elements + dead space)
 
 ---
 
-## 2. The 6 Simplified Visual Moments
+## 2. Visual scale rules
+
+| Role | Scale |
+|------|--------|
+| Primary visual (hero job, failure flow, product UI) | Large — readable without zooming |
+| Secondary visual | Medium |
+| Decorative detail | Small |
+
+Whitespace creates breathing room — never artificial page length.
+
+Section padding varies from `py-12` to `sm:py-20` by chapter. Composition—not uniform spacing—sets the rhythm.
+
+---
+
+## 3. Section rhythm
+
+| # | Section | Composition |
+|---|---------|-------------|
+| 1 | Hero | Centered type + dense inverse-surface horizontal lifecycle |
+| 2 | Core concept | Connected App → JobOrc → Work flow with JobOrc as the inverse anchor |
+| 3 | Benefits | Full-width dark reliable chapter, split schedule, centered event stream |
+| 4 | Product | Strong heading + framed job-detail execution surface |
+| 5 | Failure | Centered heading + connected 4-state recovery sequence |
+| 6 | Code | Split composition + compact inverse-surface enqueue block |
+| 7 | CTA | Compact inverse-surface close |
+
+Copy/data: `apps/dashboard/src/config/landing.ts`.
+
+---
+
+## 4. Tokens & color
+
+Use `@joborc/tokens` via Tailwind (`bg-bg`, `text-fg`, `bg-surface`, `bg-surface-inverse`, `text-surface-inverse-fg`, `border-border`, `text-brand`, …).
+
+Orange (`#C65D2E`) marks CTA, running/retrying execution, active paths, and small emphasis.
+
+Light mode deliberately combines off-white canvas, black inverse product objects, white interiors, dark text, and orange state. Dark mode remaps the same tokens to a near-black canvas with intentional off-white inverse objects and dark interiors.
+
+The shell owns one quiet, static diagonal diamond grid built from two theme-aware repeating linear gradients. Background texture never animates; motion is reserved for product execution behavior. Chapters flow without repeated horizontal divider borders; the reliable chapter supplies the deliberate light → black → light rhythm.
+
+---
+
+## 5. Animation system
+
+`apps/dashboard/src/features/landing/motion/`
+
+| Primitive | Role |
+|-----------|------|
+| `ExecutionStages` | Shared readable job-state sequence |
+| `useJobLifecycle` | Hero queued → running → succeeded |
+| `useStagedSequence` | Multi-step demos |
+| `useInViewport` | Start/pause when visible |
+| `usePrefersReducedMotion` | Gate continuous motion |
+
+Primary motion language: **job state transitions**.
+
+Reduced motion: lifecycle hooks expose complete static information and the global motion override stops the scan line and transitions.
+
+Normal motion is state-driven rather than a page-wide fade recipe:
+
+- Hero: a moving orange marker advances queued → running → succeeded
+- Core concept: application → JobOrc → background work
+- Reliable/failure: an orange recovery marker advances running → failed → retrying → succeeded
+- Flexible: an orange job marker traverses now → today → tomorrow → Friday
+- Observable/product: an orange event marker and product values update in order
+- Code: enqueue resolves to “Job queued”, then executes queued → running → succeeded
+- CTA: succeeded provides the final lifecycle punctuation
+
+---
+
+## 6. Product authenticity
+
+- Statuses: `queued` · `running` · `succeeded` · `failed` · `retrying` · `cancelled`
+- Prefer `JobStatusBadge`
+- Terminology: `jobType`, queue, attempts, workerId, payload, timeline
+- Mirror job detail panel patterns (header, meta strip, timeline, payload)
+
+---
+
+## 7. Component tree
 
 ```text
-1. HERO & LIVING JOB STREAM
-   "Background jobs, without the infrastructure."
-   Single job moving elegantly through: queued → running → completed
-        ↓
-2. SIMPLE PRODUCT CONCEPT
-   "You write the job. JobOrc executes it."
-   Your Application → JobOrc → Background Work
-        ↓
-3. THREE CORE PILLARS
-   01. RELIABLE — Jobs keep running.
-   02. FLEXIBLE — Now, later, or on a schedule.
-   03. OBSERVABLE — Know what happened when it matters.
-        ↓
-4. ONE BEAUTIFUL PRODUCT PREVIEW
-   "Everything you need to see. Nothing you don’t."
-   Focused, quiet single-job execution console view
-        ↓
-5. FAILURE & AUTOMATIC RECOVERY
-   "When things fail, JobOrc keeps going."
-   4-stage resilience strip: Running → Failed → Backoff & Retry → Completed
-        ↓
-6. THREE LINES OF CODE & FINAL CTA
-   await joborc.enqueue('send-email', { userId });
-   "You build the application. JobOrc runs the work."
+apps/dashboard/src/features/landing/
+├── components/
+│   ├── hero-section.tsx
+│   ├── product-concept-section.tsx
+│   ├── core-benefits-section.tsx
+│   ├── product-preview-section.tsx
+│   ├── failure-recovery-section.tsx
+│   ├── simple-code-section.tsx
+│   ├── final-cta-section.tsx
+│   ├── landing-navbar.tsx
+│   ├── landing-footer.tsx
+│   ├── marketing-shell.tsx
+│   ├── public-page.tsx
+│   ├── public-pricing-catalog.tsx
+│   └── section-background.tsx
+└── motion/
+    ├── execution-stages.tsx
+    ├── use-in-viewport.ts
+    ├── use-job-lifecycle.ts
+    ├── use-prefers-reduced-motion.ts
+    ├── use-staged-sequence.ts
+    └── index.ts
 ```
 
 ---
 
-## 3. Component Architecture & Folder Structure
+## 8. QA checklist (abbreviated)
 
-```text
-apps/dashboard/src/app/(marketing)/page.tsx
-apps/dashboard/src/config/landing.ts
-apps/dashboard/src/features/landing/components/
-├── hero-section.tsx
-├── product-concept-section.tsx
-├── core-benefits-section.tsx
-├── product-preview-section.tsx
-├── failure-recovery-section.tsx
-├── simple-code-section.tsx
-├── final-cta-section.tsx
-├── landing-navbar.tsx
-├── landing-footer.tsx
-├── section-background.tsx
-└── technical-card-frame.tsx
+- [ ] 10-second test: “JobOrc runs background jobs”
+- [ ] Primary visuals large enough to read
+- [ ] No microscopic UI + huge empty space
+- [ ] No AI SaaS decoration
+- [ ] Design holds with motion disabled
+- [ ] Responsive 1440 / 1024 / 768 / 390
+- [ ] Typecheck / lint / tests / build pass
+
+Run from the repository root:
+
+```bash
+pnpm --filter @joborc/dashboard typecheck
+pnpm --filter @joborc/dashboard lint
+pnpm --filter @joborc/dashboard test
+pnpm --filter @joborc/dashboard build
+pnpm test:boundary
 ```
-
----
-
-## 4. Design System Tokens & Motion Rules
-
-- **Brand Accent**: Restrained brand orange (`--joborc-color-brand` / `#C65D2E`) used as punctuation for primary CTAs and system status highlights.
-- **Surfaces**: Dark-first near-black backgrounds (`#050505` to `#0C0C0C`) with quiet 1px borders (`#2C2C2C`).
-- **Typography**: Large Inter headlines with JetBrains Mono for metadata and code.
-- **Motion**: Minimal product motion focused solely on the single-job lifecycle transition. Full `@media (prefers-reduced-motion: reduce)` support.

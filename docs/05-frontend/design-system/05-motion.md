@@ -1,10 +1,10 @@
-# Motion — JobOrc (Ash & Lime)
+# Motion — JobOrc (Monochrome + Orange)
 
 | Field | Value |
 |-------|-------|
 | **Document ID** | `JOBORC-P5-05` |
 | **Phase** | 5 — Frontend Design System |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Revised — lifecycle motion 2026-09-16** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Supersedes** | Ink & Signal / teal / Geist motion guidance (2026-09-09 drafts) |
@@ -17,11 +17,11 @@
 
 ## 1. Purpose
 
-This document freezes JobOrc’s **Ash & Lime** motion principles: **subtle, fast, professional** animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
+This document freezes JobOrc’s motion principles: **precise, mechanical, controlled** animation that creates **presence**, **hierarchy**, and **feedback** — never noise.
 
-Allowed motion vocabulary: **hover elevation**, **fade**, **scale**, **slide**. Brand accent `#D9FF3F` may tint live highlights via semantic tokens — **never** as glow pulses or neon bloom as primary feedback.
+Allowed product vocabulary: **state transition**, **path progression**, **timeline arrival**, restrained **fade**, and short **slide**. Burnt orange marks active execution via semantic tokens—never as glow or bloom.
 
-Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**.
+Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../../02-architecture/09-dashboard-architecture.md)). Motion must make those updates **noticeable yet calm**. The marketing homepage additionally uses an in-view staged lifecycle (`queued → running → succeeded`, with a failure/retry branch) and one slow transform-only background scan.
 
 **Documentation only.** Durations, easing token names, and behavioral rules are normative. No React implementation code in this file.
 
@@ -38,6 +38,7 @@ Phase 2 selected **SSE** for live job updates ([`JOBORC-P2-09` ADR-DASH-003](../
 | MO-G5 | Performance-safe | Prefer `transform` / `opacity` |
 | MO-G6 | Framer Motion for intentional presence/hierarchy only | Not decorative noise |
 | MO-G7 | Persona-safe | SRE HC + reduced motion respected |
+| MO-G8 | Product-specific landing motion | Lifecycle state is recognizable without decorative animation |
 
 ---
 
@@ -69,6 +70,7 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 | MO-R08 | Live regions announce critical status independently of motion | P0 |
 | MO-R09 | Spinners allowed for indeterminate running; static icon when reduced-motion | P0 |
 | MO-R10 | Interruptible / cancellable transitions on navigation | P1 |
+| MO-R11 | Landing sequences pause offscreen and expose all information without motion | P0 |
 
 ---
 
@@ -94,7 +96,7 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 |-------------|------|------|----------|
 | Framer Motion everywhere | Rich API | Bundle; RSC friction; easy overuse | Reject default |
 | CSS only | Fast; token-friendly | Complex sequences harder | Incomplete |
-| **CSS for micro feedback + Framer for intentional presence/hierarchy** | Best of both; matches Ash & Lime craft | Discipline required | **Select** |
+| **CSS for micro feedback + Framer for intentional presence/hierarchy** | Best of both; matches JobOrc craft | Discipline required | **Select** |
 | React Spring / GSAP | Physics / timeline | Overkill | Reject |
 
 **Framer Motion allowlist (normative):**
@@ -115,9 +117,9 @@ Motion roles, duration scale, easing, reduced-motion matrix, SSE live-update pat
 |-------------|------|------|----------|
 | Flash entire row every event | Impossible to miss | Exhausting under churn | Reject |
 | No visual change | Calm | Users doubt liveness | Reject |
-| **One-shot muted lime/ash tint + status icon/text change** | Trust without flash | Needs debounce | **Select** |
+| **One-shot muted orange/ash tint + status icon/text change** | Trust without flash | Needs debounce | **Select** |
 
-Highlight uses semantic `--joborc-color-accent-muted` (derived from `#D9FF3F`), not raw neon flash.
+Highlight uses semantic `--joborc-color-accent-muted`, not a raw brand-color flash.
 
 ---
 
@@ -313,7 +315,7 @@ Framer Motion components **must** read `useReducedMotion()` (or equivalent) and 
 5. Debounce: coalesce to ≤ one highlight per 1s per row.  
 6. Never auto-scroll the page on every event.  
 7. Detail page: optional subtle status crossfade; payload JSON must **not** animate character-by-character.  
-8. **No** lime glow pulse, infinite opacity blink, or full-row flash loops.
+8. **No** orange glow pulse, infinite opacity blink, or full-row flash loops.
 
 ### 12.6 Loading
 
@@ -325,16 +327,16 @@ Framer Motion components **must** read `useReducedMotion()` (or equivalent) and 
 
 ### 12.7 Focus
 
-Focus rings appear instantly (`duration-instant` / ≤80ms). Do not animate focus ring color through neon lime rainbow. Use `--joborc-color-focus` tokens.
+Focus rings appear instantly (`duration-instant` / ≤80ms). Do not animate focus ring color. Use `--joborc-color-focus` tokens.
 
-### 12.8 Hover elevation (Ash & Lime)
+### 12.8 Hover elevation
 
 | Surface | Allowed hover motion |
 |---------|----------------------|
 | Metric / queue / integration / docs CTA **cards** | Soft shadow lift + optional 1px translateY |
 | Primary / secondary buttons | Color token swap; optional scale 0.98 on press |
 | Table rows | Background tint only — no lift |
-| Nav items (dark sidebar) | Background swap; active = lime block (theme doc) — no pulse |
+| Nav items (dark sidebar) | Background swap; active = orange block (theme doc) — no pulse |
 
 ---
 
@@ -346,7 +348,7 @@ Design-system motion **reacts** to product SSE events; it does not define bus co
 |--------------------------|-----------------|
 | `joborc.jobs.job.enqueued.v1` | Optional list insert presence; badge queued |
 | `joborc.jobs.job.started.v1` / running | Badge → running; optional spinner |
-| `joborc.jobs.job.completed.v1` / succeeded | Feedback highlight + succeeded badge |
+| `joborc.jobs.job.succeeded.v1` | Feedback highlight + succeeded badge |
 | `joborc.jobs.job.failed.v1` | Feedback highlight + danger badge; assertive live region on detail |
 | retrying / cancelled | Badge remap + one-shot highlight |
 
@@ -421,7 +423,7 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 
 ## 20. Anti-patterns (review reject)
 
-- Lime/teal glow pulse on running jobs  
+- Orange/teal glow pulse on running jobs
 - Confetti/emoji on success  
 - Bounce/spring on every hover  
 - Parallax backgrounds in app shell  
@@ -441,7 +443,7 @@ Exact event type strings owned by Phase 4; UI maps by status field primarily.
 - [ ] Framer allowlist documented  
 - [ ] Hover elevation / fade / scale / slide covered  
 - [ ] No glow/emoji/confetti as primary feedback  
-- [ ] Ash & Lime accent used only via semantic muted highlight  
+- [ ] Orange accent used only via semantic muted highlight
 - [ ] Interfaces / LiveUpdateHighlight contract  
 - [ ] Events section maps job.* → reaction  
 - [ ] Security / performance / testing / order  
@@ -532,7 +534,7 @@ Focus rings do not animate around the screen. Skip links appear instantly. Comma
 | Vercel | Snappy presence without glow |
 | Raycast | Hierarchy snap for palette |
 
-JobOrc differentiator: **SSE live subtlety** for job queues — not realtime theater. Accent `#D9FF3F` signals brand on dark chrome; motion must not weaponize it as neon flash.
+JobOrc differentiator: **SSE live subtlety** for job queues—not realtime theater. Burnt orange signals active execution; motion must not weaponize it as a glow or flash.
 
 ---
 
@@ -589,6 +591,8 @@ JobOrc differentiator: **SSE live subtlety** for job queues — not realtime the
 
 If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend this document first. Pages do not invent animation languages.
 
+**Marketing homepage:** product-led job-lifecycle motion is specified in [`../pages/17-landing.md`](../pages/17-landing.md) and implemented under `apps/dashboard/src/features/landing/motion/` (`useJobLifecycle`, `useStagedSequence`, `ExecutionStages`). Brand live accents use burnt orange via `--joborc-color-brand`—not glow pulses.
+
 ---
 
 ## 32. Document control
@@ -597,6 +601,7 @@ If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend t
 |---------|------|-------|
 | 0.1 | 2026-09-09 | Ink & Signal motion roles + SSE subtlety |
 | 1.0 | 2026-09-10 | **Ash & Lime redesign** — Framer allowlist; hover elevation; lime muted highlight; supersedes teal/Geist motion |
+| 1.1 | 2026-09-16 | Landing motion primitives + brand accent `#C65D2E`; see `17-landing.md` |
 
 ---
 
@@ -604,7 +609,7 @@ If a Phase 6 screen requires motion outside presence/hierarchy/feedback, amend t
 
 | Term | Meaning |
 |------|---------|
-| Ash & Lime | Visual direction: monochrome ash + neon-lime `#D9FF3F` |
+| Ash foundation + brand orange | Visual direction: monochrome ash + burnt-orange `#C65D2E` (tokens); older “Ash & Lime” draft language superseded in implementation |
 | Presence / Hierarchy / Feedback | Motion roles |
 | SSE highlight | One-shot live update affordance |
 | HC | High-contrast theme `data-theme="hc"` |

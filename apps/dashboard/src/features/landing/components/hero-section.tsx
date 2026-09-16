@@ -1,242 +1,130 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, RefreshCw, Terminal, Activity, Zap, Cpu, Layers } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
+import { JobStatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
 import { SectionBackground } from './section-background';
-import { NarrativeSpineNode, NarrativeSpineLine } from './narrative-spine';
+import {
+  useInViewport,
+  useJobLifecycle,
+  usePrefersReducedMotion,
+} from '@/features/landing/motion';
 
-type HeroState = 'queued' | 'running' | 'completed';
-
-const SAMPLE_JOBS = [
-  { name: 'send-welcome-email', queue: 'notifications', duration: '142ms', id: 'job_88a910', payload: '{ userId: "usr_9918", template: "welcome" }' },
-  { name: 'process-settlement', queue: 'billing-critical', duration: '842ms', id: 'job_44b201', payload: '{ invoiceId: "inv_4920", amount: 4900 }' },
-  { name: 'generate-embeddings', queue: 'ai-pipeline', duration: '1,280ms', id: 'job_71c508', payload: '{ fileId: "doc_3301", model: "text-emb-3" }' },
-  { name: 'dispatch-webhook', queue: 'integrations', duration: '210ms', id: 'job_99d312', payload: '{ url: "https://api.partner.io/v1", event: "paid" }' },
-];
+const PHASE_INDEX = { queued: 0, running: 1, succeeded: 2 } as const;
+const PHASES = ['queued', 'running', 'succeeded'] as const;
 
 export function HeroSection() {
-  const { hero } = LANDING_CONFIG;
-  const [jobIndex, setJobIndex] = useState(0);
-  const [jobState, setJobState] = useState<HeroState>('queued');
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [activeWorker, setActiveWorker] = useState(1); // 0: wrk-01, 1: wrk-02, 2: wrk-03
-
-  const currentJob = SAMPLE_JOBS[jobIndex];
-
-  // Lifecycle execution loop: queued -> running -> completed -> next job
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    if (jobState === 'queued') {
-      setElapsedMs(0);
-      timer = setTimeout(() => {
-        setJobState('running');
-        setActiveWorker((prev) => (prev + 1) % 3);
-      }, 900);
-    } else if (jobState === 'running') {
-      const interval = setInterval(() => {
-        setElapsedMs((prev) => prev + 35);
-      }, 40);
-
-      timer = setTimeout(() => {
-        clearInterval(interval);
-        setJobState('completed');
-      }, 1400);
-
-      return () => {
-        clearInterval(interval);
-        clearTimeout(timer);
-      };
-    } else if (jobState === 'completed') {
-      timer = setTimeout(() => {
-        setJobIndex((prev) => (prev + 1) % SAMPLE_JOBS.length);
-        setJobState('queued');
-      }, 2200);
-    }
-
-    return () => clearTimeout(timer);
-  }, [jobState, jobIndex]);
+  const { brand, hero } = LANDING_CONFIG;
+  const [ref, inView] = useInViewport<HTMLDivElement>({ once: false, threshold: 0.15 });
+  const reduced = usePrefersReducedMotion();
+  const { job, phase } = useJobLifecycle({
+    jobs: hero.sampleJobs,
+    active: inView && !reduced,
+  });
 
   return (
-    <SectionBackground className="pt-24 pb-20 sm:pt-36 sm:pb-32 border-b border-neutral-800/80">
+    <SectionBackground id="overview" className="pb-12 pt-12 sm:pb-16 sm:pt-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        {/* Narrative Milestone Node */}
-        <div className="flex justify-center mb-8">
-          <NarrativeSpineNode
-            icon={Terminal}
-            label="01 / INGESTION"
-            sublabel="Durable background job submission"
-            active={jobState === 'queued'}
-            completed={jobState === 'completed'}
-          />
-        </div>
-
-        {/* Typographic Hero Block */}
-        <div className="mx-auto max-w-4xl text-center space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-[#0E131F]/90 px-3.5 py-1 text-[11px] font-mono tracking-widest uppercase text-neutral-300 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-            <span className="text-white font-semibold">JOBORC ENGINE v2.4</span>
-            <span className="text-neutral-600">|</span>
-            <span className="text-neutral-400">DISTRIBUTED ASYNC ORCHESTRATION</span>
-          </div>
-
-          <h1 className="font-sans text-4xl sm:text-7xl font-extrabold tracking-tight text-white leading-[1.05] text-balance">
-            Background jobs, <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-[#E07A4A] to-amber-300">
-              without the infrastructure.
-            </span>
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+            {brand.name} execution cloud
+          </p>
+          <h1 className="mt-5 text-balance font-sans text-[2.75rem] font-bold leading-[0.98] tracking-[-0.045em] text-fg sm:text-6xl lg:text-[5rem]">
+            {hero.headlineLine1}
+            <br />
+            {hero.headlineLine2}
           </h1>
 
-          <p className="text-base sm:text-xl text-neutral-400 leading-relaxed font-sans max-w-2xl mx-auto">
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-7 text-fg-secondary sm:text-xl">
             {hero.subheading}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={hero.primaryCta.href}
-              className={cn(
-                buttonVariants({ variant: 'primary', size: 'lg' }),
-                'h-11 px-6 text-xs font-mono font-semibold gap-2 group shadow-[0_0_20px_rgba(198,93,46,0.3)]'
-              )}
+              className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'gap-2')}
             >
               <span>{hero.primaryCta.label}</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-
             <Link
               href={hero.secondaryCta.href}
-              className={cn(
-                buttonVariants({ variant: 'secondary', size: 'lg' }),
-                'h-11 px-5 text-xs font-mono font-medium border-neutral-700 bg-neutral-900/80 text-neutral-200 hover:text-white hover:bg-neutral-800'
-              )}
+              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
             >
-              <span>{hero.secondaryCta.label}</span>
+              {hero.secondaryCta.label}
             </Link>
           </div>
         </div>
 
-        {/* GITHUB-STYLE LIVING INTERACTIVE EXECUTION PIPELINE WITH SVG DATA BEAMS */}
-        <div className="mt-16 sm:mt-24 max-w-3xl mx-auto">
-          <div className="rounded-xl border border-neutral-800 bg-[#0B0F19]/90 p-5 sm:p-7 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md text-neutral-200 font-mono text-xs relative overflow-hidden">
-            {/* Ambient Background Grid Glow */}
-            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
-
-            {/* Pipeline Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-800">
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-brand animate-pulse" />
-                <span className="font-bold text-white tracking-wide">{currentJob.name}</span>
-                <span className="text-neutral-600">•</span>
-                <span className="text-neutral-500 text-[11px]">{currentJob.id}</span>
+        <div ref={ref} className="mx-auto mt-12 max-w-4xl sm:mt-14" aria-live="polite">
+          <div className="overflow-hidden rounded-lg border border-current/20 bg-surface-inverse text-surface-inverse-fg shadow-card">
+            <div className="flex items-center justify-between gap-4 border-b border-current/15 px-5 py-4 sm:px-7 sm:py-5">
+              <div className="min-w-0 text-left">
+                <p className="truncate font-mono text-base font-semibold sm:text-lg">
+                  {job.jobType}
+                </p>
+                <p className="mt-1 font-mono text-xs text-surface-inverse-muted sm:text-sm">
+                  {job.id}
+                  <span className="mx-2 opacity-50">·</span>
+                  {job.queue}
+                </p>
               </div>
-
-              {/* Status Pill */}
-              <div className="flex items-center">
-                {jobState === 'queued' && (
-                  <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-neutral-800 text-neutral-300 border border-neutral-700">
-                    QUEUED
-                  </span>
-                )}
-                {jobState === 'running' && (
-                  <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-brand/20 text-brand border border-brand/40 flex items-center gap-1">
-                    <Activity className="h-3 w-3 animate-spin" />
-                    RUNNING ({elapsedMs}ms)
-                  </span>
-                )}
-                {jobState === 'completed' && (
-                  <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-success/20 text-success border border-success/40 flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3" />
-                    COMPLETED ({currentJob.duration})
-                  </span>
-                )}
-              </div>
+              <JobStatusBadge status={phase} />
             </div>
 
-            {/* Visual Node Transit Graph (Producer -> Queue -> Worker Fleet) */}
-            <div className="py-6 grid grid-cols-1 md:grid-cols-3 gap-4 relative">
-              {/* NODE 1: PRODUCER INGESTION */}
-              <div
-                className={cn(
-                  'p-4 rounded-lg border transition-all duration-300 text-left relative overflow-hidden',
-                  jobState === 'queued'
-                    ? 'border-brand bg-[#141A28] text-white ring-1 ring-brand/30 shadow-lg'
-                    : 'border-neutral-800 bg-[#0E1320] text-neutral-400'
-                )}
-              >
-                <div className="flex items-center justify-between text-[10px] mb-2">
-                  <span className="font-bold text-brand">PRODUCER</span>
-                  <Terminal className="h-3 w-3" />
-                </div>
-                <div className="font-bold text-white text-xs">POST /v1/jobs</div>
-                <div className="text-[10px] text-neutral-500 mt-1 truncate">
-                  queue: {currentJob.queue}
-                </div>
-              </div>
-
-              {/* NODE 2: DURABLE PARTITION BUFFER */}
-              <div
-                className={cn(
-                  'p-4 rounded-lg border transition-all duration-300 text-left relative overflow-hidden',
-                  jobState === 'running'
-                    ? 'border-brand bg-[#141A28] text-white ring-1 ring-brand/30 shadow-lg'
-                    : 'border-neutral-800 bg-[#0E1320] text-neutral-400'
-                )}
-              >
-                <div className="flex items-center justify-between text-[10px] mb-2">
-                  <span className="font-bold text-brand">PARTITION BUFFER</span>
-                  <Layers className="h-3 w-3" />
-                </div>
-                <div className="font-bold text-white text-xs">Raft Log #49102</div>
-                <div className="text-[10px] text-neutral-500 mt-1">
-                  0 consumer lag
-                </div>
-              </div>
-
-              {/* NODE 3: ACTIVE WORKER LEASE */}
-              <div
-                className={cn(
-                  'p-4 rounded-lg border transition-all duration-300 text-left relative overflow-hidden',
-                  jobState === 'completed'
-                    ? 'border-success bg-[#141A28] text-white ring-1 ring-success/30 shadow-lg'
-                    : 'border-neutral-800 bg-[#0E1320] text-neutral-400'
-                )}
-              >
-                <div className="flex items-center justify-between text-[10px] mb-2">
-                  <span className={jobState === 'completed' ? 'font-bold text-success' : 'font-bold text-neutral-400'}>
-                    WORKER POD
-                  </span>
-                  <Cpu className="h-3 w-3" />
-                </div>
-                <div className="font-bold text-white text-xs">
-                  {jobState === 'completed' ? `wrk-0${activeWorker + 1} (ACK)` : `wrk-0${activeWorker + 1} (Lease)`}
-                </div>
-                <div className="text-[10px] text-neutral-500 mt-1">
-                  {jobState === 'completed' ? currentJob.duration : 'heartbeat: 200ms'}
-                </div>
-              </div>
+            <div className="px-5 py-7 sm:px-8 sm:py-8">
+              <ol className="relative grid grid-cols-3" aria-label="Job execution lifecycle">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 z-20 h-4 w-4 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_0_4px_color-mix(in_srgb,var(--joborc-color-brand)_18%,transparent)] transition-[left] duration-700 ease-out"
+                  style={{ left: `${16.6667 + PHASE_INDEX[phase] * 33.3333}%` }}
+                />
+                {PHASES.map((state, index) => {
+                  const reached = index <= PHASE_INDEX[phase];
+                  const current = index === PHASE_INDEX[phase];
+                  return (
+                    <li key={state} className="relative min-w-0 text-center">
+                      {index > 0 ? (
+                        <span className="absolute right-1/2 top-2 h-px w-full bg-current/20">
+                          <span
+                            className={cn(
+                              'block h-px origin-left bg-brand transition-transform duration-700',
+                              reached ? 'scale-x-100' : 'scale-x-0',
+                            )}
+                          />
+                        </span>
+                      ) : null}
+                      <span
+                        className={cn(
+                          'relative z-10 mx-auto block h-4 w-4 rounded-full border-2 transition-colors duration-300',
+                          current
+                            ? 'border-brand bg-surface-inverse'
+                            : reached
+                              ? 'border-current bg-current'
+                              : 'border-current/30 bg-surface-inverse',
+                        )}
+                      />
+                      <p className={cn('mt-4 font-mono text-xs font-semibold uppercase tracking-wider sm:text-sm', reached ? 'opacity-100' : 'opacity-35')}>
+                        {state}
+                      </p>
+                      <p className="mt-1 hidden font-mono text-xs text-surface-inverse-muted sm:block">
+                        {index === 0 ? '14:29:01.004' : index === 1 ? '14:29:01.018' : phase === 'succeeded' ? `+${job.duration}` : '—'}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
-
-            {/* Mini Payload & Telemetry Footer Bar */}
-            <div className="pt-3 border-t border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-neutral-400">
-              <div className="truncate">
-                <span className="text-neutral-500">Payload: </span>
-                <code className="text-neutral-300">{currentJob.payload}</code>
-              </div>
-              <div className="flex items-center gap-1 text-success text-[10px] font-semibold shrink-0">
-                <CheckCircle2 className="h-3 w-3" />
-                <span>Zero Payload Drop Guarantee</span>
-              </div>
+            <div className="grid grid-cols-2 border-t border-current/15 font-mono text-xs sm:grid-cols-4">
+              <div className="px-5 py-3 text-surface-inverse-muted sm:px-6">attempt <span className="text-surface-inverse-fg">1 / 3</span></div>
+              <div className="border-l border-current/15 px-5 py-3 text-surface-inverse-muted sm:px-6">worker <span className="text-surface-inverse-fg">wrk_04a1</span></div>
+              <div className="border-t border-current/15 px-5 py-3 text-surface-inverse-muted sm:border-l sm:border-t-0 sm:px-6">duration <span className="text-surface-inverse-fg">{phase === 'queued' ? '—' : phase === 'running' ? '86ms' : job.duration}</span></div>
+              <div className="border-l border-t border-current/15 px-5 py-3 text-right text-surface-inverse-muted sm:border-t-0 sm:px-6">region <span className="text-surface-inverse-fg">iad</span></div>
             </div>
           </div>
-        </div>
-
-        {/* Narrative Spine Down-Connector */}
-        <div className="flex justify-center mt-12">
-          <NarrativeSpineLine height="h-16" pulse={true} />
         </div>
       </div>
     </SectionBackground>

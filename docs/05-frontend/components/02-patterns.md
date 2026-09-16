@@ -7,7 +7,7 @@
 | **Status** | **Revised — Redesign 2026-09-10** |
 | **Owner** | Principal Frontend Engineer |
 | **Last updated** | 2026-09-10 |
-| **Visual system** | **Ash & Lime** — monochrome + neon-lime brand via tokens |
+| **Visual system** | Monochrome ash + burnt-orange brand via semantic tokens |
 | **Package** | `@joborc/ui` (+ dashboard `components/charts` wrappers) |
 | **Depends on** | [`01-primitives.md`](./01-primitives.md), [`00-index.md`](./00-index.md), design-system 06–10, job schema, [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), WCAG 2.2 AA+ |
 | **Stack notes** | TanStack Table · Recharts · RHF + Zod (features) · Framer Motion |
@@ -17,7 +17,7 @@
 
 ## 1. Purpose
 
-Specify **patterns**: reusable composites built from primitives for the JobOrc dashboard under **Ash & Lime**.
+Specify **patterns**: reusable composites built from primitives for the JobOrc dashboard under the monochrome + orange system.
 
 Patterns may encode **thin domain presentation** (`StatusBadge`, `PriorityBadge`, `QueueBadge`) but **must not** fetch APIs, own SSE clients, or run TanStack Query inside `@joborc/ui`.
 
@@ -58,10 +58,10 @@ AppShell / SideNav / TopBar / PageHeader / Banner / Progress (nav doc), feature 
 ## 4. Shared rules
 
 - Tokens only for color / spacing / radius / shadow / z-index.  
-- Card radius `--radius-card` (**16px**). Subtle border + shadow tokens.  
+- Card radius is low and restrained: square to `--joborc-radius-sm`/`lg` depending on semantic role; avoid oversized soft cards.
 - Density via CSS variables from DensityProvider.  
 - Live announcements per a11y rules.  
-- Visual: ash monochrome + lime brand; no glow modals; no purple; no rainbow charts.  
+- Visual: ash monochrome + orange brand; no glow modals, purple, or rainbow charts.
 - No page-local Card / Button / Badge duplicates.
 
 ---
@@ -103,7 +103,7 @@ Card
 
 ### Tokens
 
-`--bg-elevated`, `--border`, `--radius-card` (16px), `--shadow-card`.
+`--bg-elevated`, `--border`, low-radius semantic tokens, `--shadow-card`.
 
 ### Anti-patterns
 
@@ -557,7 +557,7 @@ export interface ChartProps {
 | Tone | Use |
 |------|-----|
 | `neutral` | Gray series, baselines, comparison |
-| `brand` | Lime highlight series (one primary series max by default) |
+| `brand` | Orange highlight series (one primary series max by default) |
 | `success` | Healthy / succeeded metrics |
 | `danger` | Failures / errors / breaches |
 
@@ -859,7 +859,7 @@ A: Prefer IconButton / CodeViewer `copyable` — no separate catalog primitive r
 - [ ] Search + Filters + Pagination (cursor)  
 - [ ] CommandPalette + ConfirmDialog ADRs  
 - [ ] Overlay focus / Esc cited  
-- [ ] Tokens only; Ash & Lime respected  
+- [ ] Tokens only; monochrome + orange respected
 - [ ] No page compositions; no fetching in `@joborc/ui`  
 - [ ] `@joborc/ui`, P2-09, WCAG 2.2 AA+ cited  
 

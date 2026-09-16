@@ -1,5 +1,5 @@
 /**
- * @joborc/tokens — Dark Mode Semantic Tokens (Ash & Lime)
+ * @joborc/tokens — Dark Mode Semantic Tokens
  */
 
 [data-theme="dark"] {
@@ -12,6 +12,10 @@
 
   --joborc-color-surface: var(--joborc-color-ash-800);
   --joborc-color-surface-elevated: var(--joborc-color-ash-700);
+  --joborc-color-surface-inverse: #F2F1ED;
+  --joborc-color-surface-inverse-elevated: #FFFFFF;
+  --joborc-color-surface-inverse-fg: #111111;
+  --joborc-color-surface-inverse-muted: #5F5F5B;
 
   --joborc-color-fg: var(--joborc-color-ash-50);
   --joborc-color-fg-secondary: var(--joborc-color-ash-300);
@@ -53,8 +57,8 @@
 
   --joborc-color-job-queued: var(--joborc-color-ash-700);
   --joborc-color-job-queued-fg: var(--joborc-color-ash-300);
-  --joborc-color-job-running: #0C2A4A;
-  --joborc-color-job-running-fg: var(--joborc-color-info-300);
+  --joborc-color-job-running: #2A160E;
+  --joborc-color-job-running-fg: var(--joborc-color-brand-400);
   --joborc-color-job-succeeded: #064E3B;
   --joborc-color-job-succeeded-fg: var(--joborc-color-success-300);
   --joborc-color-job-failed: #7F1D1D;

@@ -1,158 +1,113 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import { LANDING_CONFIG } from '@/config/landing';
+import { JobStatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
-import { Activity, AlertTriangle, RotateCcw, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { SectionBackground } from './section-background';
-import { NarrativeSpineNode, NarrativeSpineLine } from './narrative-spine';
-
-type RecoveryStage = 0 | 1 | 2 | 3;
+import {
+  useInViewport,
+  usePrefersReducedMotion,
+  useStagedSequence,
+} from '@/features/landing/motion';
 
 export function FailureRecoverySection() {
   const { failureRecovery } = LANDING_CONFIG;
-  const [activeStage, setActiveStage] = useState<RecoveryStage>(0);
-  const [countdown, setCountdown] = useState(2.0);
-
-  // Automatic realistic incident recovery loop
-  useEffect(() => {
-    const timings = [2000, 1600, 2400, 2800];
-    const timer = setTimeout(() => {
-      setActiveStage((curr) => ((curr + 1) % 4) as RecoveryStage);
-    }, timings[activeStage]);
-
-    return () => clearTimeout(timer);
-  }, [activeStage]);
-
-  // Countdown timer effect during backoff stage
-  useEffect(() => {
-    if (activeStage === 2) {
-      setCountdown(2.0);
-      const interval = setInterval(() => {
-        setCountdown((prev) => (prev > 0.1 ? Number((prev - 0.2).toFixed(1)) : 0));
-      }, 200);
-      return () => clearInterval(interval);
-    }
-  }, [activeStage]);
-
-  const steps = [
-    {
-      state: 'RUNNING',
-      label: '01. Running',
-      time: '09:41:02',
-      desc: 'Attempt 1 executing via worker wrk-04',
-      icon: Activity,
+  const [ref, inView] = useInViewport<HTMLDivElement>({ once: false, threshold: 0.2 });
+  const reduced = usePrefersReducedMotion();
+  const stage = useStagedSequence({
+    stageCount: failureRecovery.stages.length,
+    timings: failureRecovery.stageTimings,
+    pauseExtraMs: {
+      [failureRecovery.pauseAfterStage.stage]: failureRecovery.pauseAfterStage.durationMs,
     },
-    {
-      state: 'FAILED',
-      label: '02. Failed (504)',
-      time: '09:41:04',
-      desc: 'Payment provider timed out after 2000ms',
-      icon: AlertTriangle,
-    },
-    {
-      state: 'RETRYING',
-      label: '03. Backoff & Retry',
-      time: '09:41:06',
-      desc: `Backoff delay: ${countdown}s remaining (+jitter)`,
-      icon: RotateCcw,
-    },
-    {
-      state: 'SUCCEEDED',
-      label: '04. Completed ✓',
-      time: '09:41:08',
-      desc: 'Attempt 2 succeeded in 842ms — state committed',
-      icon: CheckCircle2,
-    },
-  ];
+    active: inView && !reduced,
+  });
+  const visibleStage = reduced ? failureRecovery.stages.length - 1 : stage;
+  const stageCount = failureRecovery.stages.length;
+  const edgePosition = 100 / (stageCount * 2);
+  const markerPosition = ((visibleStage + 0.5) / stageCount) * 100;
+  const timelineStyle = {
+    '--edge-position': `${edgePosition}%`,
+    '--marker-position': `${markerPosition}%`,
+    '--stage-count': stageCount,
+  } as CSSProperties;
+  const { job } = failureRecovery;
 
   return (
-    <section id="reliability" className="py-20 sm:py-28 border-b border-neutral-800/80 bg-[#080C15] text-neutral-100 overflow-hidden">
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 text-center">
-        {/* Narrative Milestone Node */}
-        <div className="flex justify-center mb-8">
-          <NarrativeSpineNode
-            icon={RotateCcw}
-            label="05 / SELF-HEALING RECOVERY"
-            sublabel="Automatic transient error resolution"
-            active={activeStage === 1 || activeStage === 2}
-            completed={activeStage === 3}
-          />
-        </div>
+    <SectionBackground id="reliability" className="py-12 sm:py-16">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <h2 className="mx-auto max-w-3xl text-balance text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl">
+          {failureRecovery.headlineLine1}
+          <br />
+          {failureRecovery.headlineLine2}
+        </h2>
 
-        <div className="max-w-3xl mx-auto space-y-4 mb-16 sm:mb-20">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-brand font-bold">
-            {failureRecovery.eyebrow}
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-sans text-balance">
-            {failureRecovery.headline}
-          </h2>
-          <p className="text-base text-neutral-400 font-sans max-w-xl mx-auto">
-            {failureRecovery.subheading}
-          </p>
-        </div>
-
-        {/* ELEGANT LIVING 4-STAGE RECOVERY STRIP */}
-        <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left font-mono text-xs">
-          {steps.map((step, idx) => {
-            const isCurrent = activeStage === idx;
-            const Icon = step.icon;
-
-            return (
-              <div
-                key={step.state}
-                onClick={() => setActiveStage(idx as RecoveryStage)}
-                className={cn(
-                  'p-5 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-4',
-                  isCurrent
-                    ? step.state === 'FAILED'
-                      ? 'border-danger bg-danger/10 text-white ring-1 ring-danger/40 shadow-lg'
-                      : step.state === 'RETRYING'
-                        ? 'border-warning bg-warning/10 text-white ring-1 ring-warning/40 shadow-lg'
-                        : step.state === 'SUCCEEDED'
-                          ? 'border-success bg-success/10 text-white ring-1 ring-success/40 shadow-lg'
-                          : 'border-brand bg-brand/10 text-white ring-1 ring-brand/40 shadow-lg'
-                    : 'border-neutral-800 bg-[#0B0F19]/80 text-neutral-500 hover:border-neutral-700 hover:text-neutral-300'
-                )}
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className={cn('font-bold', isCurrent ? 'text-white' : 'text-neutral-400')}>
-                    {step.label}
-                  </span>
-                  <Icon
-                    className={cn(
-                      'h-3.5 w-3.5',
-                      isCurrent
-                        ? step.state === 'FAILED'
-                          ? 'text-danger'
-                          : step.state === 'RETRYING'
-                            ? 'text-warning animate-spin'
-                            : step.state === 'SUCCEEDED'
-                              ? 'text-success'
-                              : 'text-brand animate-pulse'
-                        : 'text-neutral-600'
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <div className="text-[10px] text-neutral-500 font-mono">
-                    {step.time}
-                  </div>
-                  <p className="text-[11px] text-neutral-400 leading-relaxed font-sans">
-                    {step.desc}
-                  </p>
-                </div>
+        <div ref={ref} className="mx-auto mt-8 max-w-5xl sm:mt-10">
+          <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-fg shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-7">
+              <div>
+                <p className="font-mono text-sm font-semibold sm:text-base">{job.jobType}</p>
+                <p className="mt-1 font-mono text-xs text-fg-muted">
+                  {job.id} · attempt {job.attempt} / {job.maxAttempts}
+                </p>
               </div>
-            );
-          })}
-        </div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs text-fg-muted">{job.recoveryMode}</span>
+                <JobStatusBadge status={failureRecovery.stages[visibleStage].status} />
+              </div>
+            </div>
 
-        {/* Narrative Spine Down-Connector */}
-        <div className="flex justify-center mt-12">
-          <NarrativeSpineLine height="h-16" pulse={true} />
+            <div className="px-5 py-5 sm:px-7 sm:py-7">
+              <ol
+                className="relative grid grid-cols-1 sm:[grid-template-columns:repeat(var(--stage-count),minmax(0,1fr))]"
+                style={timelineStyle}
+                aria-live="polite"
+              >
+                <span
+                  className="absolute bottom-[var(--edge-position)] left-1.5 top-[var(--edge-position)] z-10 w-px bg-border-strong sm:bottom-auto sm:left-[var(--edge-position)] sm:right-[var(--edge-position)] sm:top-1.5 sm:h-px sm:w-auto"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute left-1.5 top-[var(--marker-position)] z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand transition-[left,top] duration-700 ease-out sm:left-[var(--marker-position)] sm:top-1.5"
+                  aria-hidden="true"
+                />
+                {failureRecovery.stages.map((item, index) => {
+                  const reached = index <= visibleStage;
+                  const current = index === visibleStage;
+                  return (
+                    <li
+                      key={item.status}
+                      className={cn(
+                        'relative grid min-h-20 grid-cols-[0.75rem_minmax(0,1fr)] items-stretch gap-3 transition-opacity duration-[var(--joborc-motion-duration-normal)] sm:block sm:min-h-0',
+                        current ? 'opacity-100' : reached ? 'opacity-85' : 'opacity-65',
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'z-20 h-2 w-2 place-self-center rounded-full border bg-surface sm:absolute sm:left-1/2 sm:top-1.5 sm:-translate-x-1/2 sm:-translate-y-1/2',
+                          reached ? 'border-brand' : 'border-border-strong',
+                        )}
+                      />
+                      <div
+                        className={cn(
+                          'border-b border-border bg-transparent px-3 py-4 sm:mt-6 sm:border-b-0 sm:border-l sm:px-5 sm:pb-4 sm:pt-2',
+                          index === 0 && 'sm:border-l-0',
+                        )}
+                      >
+                        <JobStatusBadge status={item.status} />
+                        <p className="mt-3 font-mono text-xs font-medium text-fg">{item.label}</p>
+                        <p className="mt-1 font-mono text-xs text-fg-muted">{item.occurredAt}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

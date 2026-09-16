@@ -71,6 +71,30 @@
 /* -------------------------------------------------------------------------- */
 
 @layer utilities {
+  .landing-canvas {
+    --joborc-landing-grid-line: color-mix(
+      in srgb,
+      var(--joborc-color-fg) 4%,
+      transparent
+    );
+    background-color: var(--joborc-color-bg);
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        var(--joborc-landing-grid-line) 0,
+        var(--joborc-landing-grid-line) 1px,
+        transparent 1px,
+        transparent 48px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        var(--joborc-landing-grid-line) 0,
+        var(--joborc-landing-grid-line) 1px,
+        transparent 1px,
+        transparent 48px
+      );
+    background-position: center top;
+  }
 
   /* Subtle SVG Noise Layer (zero external asset, GPU friendly) */
   .bg-infra-noise {
@@ -108,6 +132,7 @@
         var(--joborc-infra-line-subtle, rgba(0, 0, 0, 0.04)) 1px,
         transparent 1px);
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

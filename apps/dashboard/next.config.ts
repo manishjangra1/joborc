@@ -28,6 +28,7 @@ if (fs.existsSync(rootEnvPath)) {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  devIndicators: false,
   transpilePackages: ['@joborc/tokens', '@joborc/ui'],
   // Monorepo: trace files from workspace root for Docker standalone
   outputFileTracingRoot: projectRoot,

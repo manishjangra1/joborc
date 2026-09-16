@@ -1,107 +1,46 @@
-'use client';
-
-import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Copy, Check, Terminal, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
 import { buttonVariants } from '@/components/ui/button';
+import { JobStatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
-import { NarrativeSpineNode } from './narrative-spine';
+import { SectionBackground } from './section-background';
 
 export function FinalCtaSection() {
   const { finalCta } = LANDING_CONFIG;
-  const [copied, setCopied] = useState(false);
-
-  const installCommand = 'pnpm add @joborc/sdk';
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(installCommand);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
 
   return (
-    <section className="py-28 sm:py-36 bg-[#080C15] text-neutral-100 text-center relative overflow-hidden">
-      {/* Ambient background glow */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-brand/10 blur-[140px] rounded-full" />
-
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Narrative Milestone Node */}
-        <div className="flex justify-center mb-8">
-          <NarrativeSpineNode
-            icon={Sparkles}
-            label="07 / PRODUCTION DEPLOYMENT"
-            sublabel="Scale asynchronous jobs reliably"
-            active={true}
-          />
+    <SectionBackground className="py-10 sm:py-12">
+      <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
+        <div className="rounded-lg bg-surface-inverse px-6 py-12 text-surface-inverse-fg sm:px-10 sm:py-14">
+        <div className="mb-5 flex items-center justify-center gap-3">
+          <span className="h-px w-10 bg-brand" aria-hidden="true" />
+          <JobStatusBadge status="succeeded" />
+          <span className="h-px w-10 bg-brand" aria-hidden="true" />
         </div>
+        <h2 className="mx-auto max-w-3xl text-balance font-sans text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-5xl">
+          {finalCta.headlineLine1}
+          <br />
+          {finalCta.headlineLine2}
+        </h2>
 
-        <div className="max-w-3xl mx-auto space-y-8">
-          <h2 className="text-4xl sm:text-7xl font-extrabold tracking-tight text-white font-sans leading-[1.05] text-balance">
-            You build the application. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-[#E07A4A] to-amber-300">
-              JobOrc runs the work.
-            </span>
-          </h2>
-
-          <p className="text-base sm:text-xl text-neutral-400 font-sans max-w-xl mx-auto leading-relaxed">
-            {finalCta.subheading}
-          </p>
-
-          {/* Copyable Install Bar */}
-          <div className="flex justify-center pt-2">
-            <div className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-[#0B0F19] text-neutral-200 px-4 py-2 font-mono text-xs shadow-md">
-              <Terminal className="h-4 w-4 text-brand" />
-              <span className="text-neutral-200 font-semibold">{installCommand}</span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="ml-2 flex items-center gap-1 rounded bg-neutral-800 border border-neutral-700 text-neutral-200 hover:text-white hover:bg-neutral-700 px-2.5 py-1 text-[11px] transition-colors cursor-pointer"
-                aria-label="Copy SDK install command"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3 w-3 text-success" />
-                    <span className="text-success font-bold">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3 text-neutral-400" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-            <Link
-              href={finalCta.primaryCta.href}
-              className={cn(
-                buttonVariants({ variant: 'primary', size: 'lg' }),
-                'h-11 px-6 text-xs font-mono font-semibold gap-2 group shadow-[0_0_20px_rgba(198,93,46,0.3)]'
-              )}
-            >
-              <span>{finalCta.primaryCta.label}</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-
-            <Link
-              href={finalCta.secondaryCta.href}
-              className={cn(
-                buttonVariants({ variant: 'secondary', size: 'lg' }),
-                'h-11 px-5 text-xs font-mono font-medium border-neutral-700 bg-neutral-900/80 text-neutral-200 hover:text-white hover:bg-neutral-800'
-              )}
-            >
-              <span>{finalCta.secondaryCta.label}</span>
-            </Link>
-          </div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href={finalCta.primaryCta.href}
+            className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'gap-2')}
+          >
+            <span>{finalCta.primaryCta.label}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href={finalCta.secondaryCta.href}
+            className="inline-flex h-11 items-center justify-center rounded border border-current/25 px-5 text-sm font-semibold transition-colors hover:bg-current/10"
+          >
+            {finalCta.secondaryCta.label}
+          </Link>
+        </div>
         </div>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

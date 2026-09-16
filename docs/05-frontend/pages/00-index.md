@@ -4,13 +4,13 @@
 |-------|-------|
 | **Document ID** | `JOBORC-P6-00` |
 | **Phase** | 6 — Frontend UI/UX Screen Specs |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Revised — monochrome + orange 2026-09-16** |
 | **Owner** | Principal Frontend / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
 | **Depends on** | Phase 5 complete ([`../design-system/`](../design-system/), [`../components/`](../components/)), [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md), Phase 4 `/v1` ([`../../04-backend/queue-service/api.md`](../../04-backend/queue-service/api.md), [`../../04-backend/worker-runtime/api.md`](../../04-backend/worker-runtime/api.md), [`../../04-backend/metrics/api.md`](../../04-backend/metrics/api.md)), Phase 0 **PC-01** / MVP ([`../../00-product/10-mvp-scope.md`](../../00-product/10-mvp-scope.md), [`../../00-product/00-index.md`](../../00-product/00-index.md)) |
 | **Blocks** | Phase 12 dashboard implementation prompts (hard); Phase 7 SDK only **loosely** (SDK does not consume these screens; shared OpenAPI + PC-01 mental model only) |
 | **App** | `apps/dashboard` — Next.js App Router |
-| **Visual direction** | **Ash & Lime** — monochrome ash/graphite + neon-lime `#D9FF3F`; dark SideNav + light content canvas; **border-first, low-radius** (cards `none`/`sm` 0–4px; controls `sm`/`md` 4–8px); **no glassmorphism**; enterprise density |
+| **Visual direction** | **Ash foundation + burnt-orange brand** `#C65D2E` (see `@joborc/tokens`; landing SoT [`17-landing.md`](./17-landing.md)); dark SideNav + light content canvas; **border-first, low-radius**; **no glassmorphism**; enterprise density |
 | **Supersedes** | Ink & Signal (teal / Geist) page language from 2026-09-09 drafts |
 | **Rule** | **Documentation only.** No React page implementations in this phase. Component trees name Phase 5 `@joborc/ui` + shadcn patterns only. **Never invent new visual primitives.** |
 
@@ -20,13 +20,13 @@
 
 Phase 6 freezes **screen specifications** for the JobOrc dashboard and marketing/auth surfaces: information architecture, route map, per-page composition contracts, view-models, API/SSE consumption, states (loading / empty / error / offline / permission / no-results / realtime), keyboard maps, mobile/narrow layout, accessibility expectations, and **recommended build order**.
 
-This index is the **catalog of truth** for which screens exist, how they nest under the Ash & Lime AppShell from [`JOBORC-P5-10`](../design-system/10-layout-system.md), and how authenticated pages close the **PC-01 trust loop**:
+This index is the **catalog of truth** for which screens exist, how they nest under the monochrome ash + burnt-orange AppShell from [`JOBORC-P5-10`](../design-system/10-layout-system.md), and how authenticated pages close the **PC-01 trust loop**:
 
 ```text
 await jobs.enqueue(...)  →  see job in dashboard  →  diagnose attempts  →  retry/replay
 ```
 
-Without Phase 6, Phase 12 invents page-local hex, rainbow charts, ad-hoc drawers, and privileged “admin” APIs that violate [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md). Phase 5 already locked **Ash & Lime** tokens and `@joborc/ui`; this phase **composes** them — it does not extend the design system with new atoms.
+Without Phase 6, Phase 12 invents page-local hex, rainbow charts, ad-hoc drawers, and privileged “admin” APIs that violate [`JOBORC-P2-09`](../../02-architecture/09-dashboard-architecture.md). Phase 5 already locked monochrome + orange tokens and `@joborc/ui`; this phase **composes** them—it does not extend the design system with new atoms.
 
 **Documentation only.** Pseudocode TypeScript interfaces are contracts for Phase 12. Folder trees describe intended App Router paths. Mermaid diagrams are normative for IA and layout wireframes.
 
@@ -42,7 +42,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | P6-G2 | Preserve PC-01 observation loop as first-class IA | Overview + Jobs + Job Detail + Queues + Workers (+ detail routes) |
 | P6-G3 | Compose only `@joborc/ui` + shadcn patterns from revised Phase 5 | Every Component Hierarchy cites `01–03` + layout |
 | P6-G4 | Bind every data surface to public `/v1` (+ thin BFF/SSE proxy) | No invented shadow APIs; cite P4 |
-| P6-G5 | Ash & Lime continuity: MetricCards/queue cards allowed; **jobs stay tables** | Card policy from P5-10 §8 |
+| P6-G5 | Monochrome + orange continuity: MetricCards/queue cards allowed; **jobs stay tables** | Card policy from P5-10 §8 |
 | P6-G6 | Freeze recommended build order for Phase 12 | §19 order list |
 | P6-G7 | Keyboard + WCAG 2.2 AA path per [`P5-09`](../design-system/09-accessibility-rules.md) | Shortcuts + review checklists on every page |
 | P6-G8 | TTFV empty states + Landing/Auth/select-workspace onboarding path | Landing → Auth → select-workspace → Overview empty |
@@ -89,7 +89,7 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 |----|-------------|----------|
 | FR-P6-00-01 | Every screen doc includes mandatory sections listed in §8 | P0 |
 | FR-P6-00-02 | Every decision includes alternatives + tradeoffs + selected rationale | P0 |
-| FR-P6-00-03 | Cite P2-09, P5 Ash & Lime layout/a11y/components, P4 APIs, PC-01 | P0 |
+| FR-P6-00-03 | Cite P2-09, P5 monochrome + orange layout/a11y/components, P4 APIs, PC-01 | P0 |
 | FR-P6-00-04 | Authenticated routes under `apps/dashboard` App Router `(app)` group | P0 |
 | FR-P6-00-05 | Component trees name only Phase 5 catalog + feature composites | P0 |
 | FR-P6-00-06 | Job collections use `Table` / `DataList` — **not** card grids | P0 |
@@ -104,9 +104,9 @@ Parent gate: [`../README.md`](../README.md). Redesign revision date: **2026-09-1
 | NFR-P6-00-01 | Session cookie auth; no API keys in JS storage | P2-09 ADR-DASH-004 |
 | NFR-P6-00-02 | SSE via BFF proxy for live job surfaces | ADR-DASH-003 |
 | NFR-P6-00-03 | Cursor pagination only for lists | P4 API-QS |
-| NFR-P6-00-04 | Token-only styling (no hardcoded hex/spacing in implementation) | P5 tokens; docs may cite `#D9FF3F` as brand SoT |
+| NFR-P6-00-04 | Token-only styling (no hardcoded hex/spacing in implementation) | P5 tokens; brand SoT `#C65D2E` via `--joborc-color-brand` |
 | NFR-P6-00-05 | Density comfortable/compact; dark SideNav 280 / TopBar 72 / content ≤1280 @ 1440 | P5-08/P5-10 |
-| NFR-P6-00-06 | Charts: gray + lime + success + danger only (Recharts) | P5-C02 |
+| NFR-P6-00-06 | Charts: gray + orange + success + danger only (Recharts) | P5-C02 |
 | NFR-P6-00-07 | Cards radius **none or sm** (0–4px); MetricCard / queue / webhook / settings surfaces allowed; **no glassmorphism / backdrop-blur** | P5-10 §8 · P5-04 |
 
 ---
@@ -120,7 +120,7 @@ flowchart TB
   subgraph App["apps/dashboard (app) layout"]
     Shell[AppShell @joborc/ui]
     Shell --> Top[TopBar 72px light]
-    Shell --> Nav["SideNav 280px dark ash + lime active"]
+    Shell --> Nav["SideNav 280px dark ash + orange active"]
     Shell --> Main["main#main canvas F6F7F4"]
     Main --> Page[Phase 6 PageFrame template]
   end
@@ -182,7 +182,7 @@ Inherited from P5-10 §8 / ADR-P5-LAY-003:
 
 **Locked IA (MVP alignment).** Authenticated product routes live under `/app`. Only screens with a `/v1` backend ship in SideNav and §19 build order. Cut screens keep docs with a CUT banner — do not invent product features.
 
-### 6.1 Primary screens (Ash & Lime — locked)
+### 6.1 Primary screens (monochrome + orange — locked)
 
 | Doc | Route | Nav id | Group | Purpose | Status |
 |-----|-------|--------|-------|---------|--------|
@@ -216,7 +216,7 @@ Inherited from P5-10 §8 / ADR-P5-LAY-003:
 | [`16-audit.md`](./16-audit.md) | `/app/audit` | No audit-logs API in MVP | **Cut / deferred** |
 | Integrations catalog | `/app/integrations` | **Renamed → Webhooks** (`/app/webhooks`) | **Superseded** |
 
-### 6.2 SideNav binding (Ash & Lime — dark ash, lime active)
+### 6.2 SideNav binding (dark ash, orange active)
 
 Grouped IA. **Do not** list cut screens or coming-soon theater.
 
@@ -237,7 +237,7 @@ Grouped IA. **Do not** list cut screens or coming-soon theater.
 
 **Removed from SideNav:** workflows, logs explorer, alerts, audit, integrations (use webhooks).
 
-Active item: **lime `#D9FF3F` block** + dark text/icon on dark SideNav (~`#111`).
+Active item: **brand accent block** (`#C65D2E`) + contrasting text/icon on dark SideNav (~`#111`).
 
 ---
 
@@ -317,7 +317,7 @@ Every screen **must** include:
 | Testing | |
 | Future Expansion | |
 | Implementation Order | Align with §19 where applicable |
-| **Layout** | Ash & Lime page template |
+| **Layout** | Monochrome + orange page template |
 | **States** | loading, empty, error, offline, permission, no-results, realtime |
 | **Loading / Errors / Empty** | Skeleton, ErrorState, EmptyState |
 | **Keyboard Shortcuts** | |
@@ -484,7 +484,7 @@ export interface MetricCardVM {
 }
 ```
 
-Status → `StatusBadge` / `JobStatusBadge` tone mapping uses P5-03 Ash & Lime tokens. Never invent a seventh status color.
+Status → `StatusBadge` / `JobStatusBadge` tone mapping uses P5-03 semantic tokens. Never invent a seventh status color.
 
 ---
 
@@ -598,7 +598,7 @@ Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) ships 
 
 ### 20.1 Phase 6 redesign exit
 
-- [ ] Docs `00`–`21` present with Ash & Lime language; cut screens marked **Cut / deferred**  
+- [ ] Docs `00`–`21` use current monochrome + orange language; cut screens marked **Cut / deferred**
 - [ ] Build order frozen in §19 (locked IA only)  
 - [ ] Page template mandatory on authenticated pages  
 - [ ] Card policy: MetricCards/queues/webhooks OK at **none/sm** radius; jobs = tables; **no glass**  
@@ -612,7 +612,7 @@ Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) ships 
 |-------|----------------|
 | **Phase 7 SDK** | **Loose.** Screen specs do not block SDK verbs. |
 | **Phase 12 prompts** | **Hard gate** for `apps/dashboard` page implementation. |
-| Phase 5 | Hard prerequisite — Ash & Lime green. |
+| Phase 5 | Hard prerequisite—current design-system tokens validated. |
 | Phase 4 | API SoT — screens cite; do not redefine DTO fields. |
 
 ---
@@ -622,7 +622,7 @@ Shell (AppShell, SideNav, TopBar, PageFrame, BFF session, OpenAPI client) ships 
 ```text
 AppShell
 ├── TopBar (72px light — project switcher, CommandPalette, user menu)
-├── SideNav (280px dark — lime active item)
+├── SideNav (280px dark — orange active item)
 ├── Banner? (SSE disconnect / entitlement)
 └── main#main
     └── PageFrame
@@ -646,7 +646,7 @@ All names from [`../components/01-primitives.md`](../components/01-primitives.md
 
 ```mermaid
 flowchart LR
-  P5[Phase 5 Ash and Lime] --> IDX[P6-00 index]
+  P5[Phase 5 monochrome and orange] --> IDX[P6-00 index]
   P209[P2-09 dashboard] --> IDX
   P4[P4 /v1 APIs] --> IDX
   PC01[PC-01 trust loop] --> IDX
@@ -667,18 +667,18 @@ flowchart LR
 
 | ADR | Decision |
 |-----|----------|
-| ADR-P6-00-001-R | Full catalog + build order for Ash & Lime redesign |
+| ADR-P6-00-001-R | Full catalog + build order for monochrome + orange redesign |
 | ADR-P6-00-002 | Project in session context; short routes |
 | ADR-P6-00-003 | UI “Retry” → `POST .../replay` |
 | ADR-P6-00-004 | Card policy per P5-10 (MetricCards OK; jobs = tables) |
 | (inherited) ADR-DASH-001…005 | Next.js, BFF, SSE, session, presentation-only |
-| (inherited) ADR-VIS-002 | Ash & Lime supersedes Ink & Signal |
+| (inherited) ADR-VIS-002 | Monochrome + orange supersedes Ink & Signal |
 
 ---
 
 ## 24. Review Checklist
 
-- [ ] Purpose cites PC-01 + P2-09 + Ash & Lime Phase 5  
+- [ ] Purpose cites PC-01 + P2-09 + current Phase 5 design system
 - [ ] Status **Revised — Redesign 2026-09-10**  
 - [ ] Full screen catalog including Landing/Auth/select-workspace/dead-letter/webhooks; cut screens listed separately  
 - [ ] Build order §19 frozen (18 steps; no workflows/logs/alerts/audit)  
@@ -698,10 +698,10 @@ flowchart LR
 | PC-01 | Enqueue trust loop observed in dashboard |
 | MVP scope | List/detail/retry/queues/workers |
 | P2-09 | Next, BFF, SSE, session, folders |
-| P5-C00–C03 | Component names (Ash & Lime) |
+| P5-C00–C03 | Component names and semantic color roles |
 | P5-07–10 | Theme, responsive, a11y, layout + card policy |
 | P4 QS/WR/Metrics | `/v1` contracts |
-| ADR-VIS-002 | Ash & Lime brand |
+| ADR-VIS-002 | Monochrome + orange brand |
 
 ---
 
@@ -715,7 +715,7 @@ flowchart LR
 | Tables | **TanStack Table** |
 | Server state | **TanStack Query** |
 | Forms | **React Hook Form** + **Zod** |
-| Charts | **Recharts** (gray + lime + success + danger) |
+| Charts | **Recharts** (gray + orange + success + danger) |
 | Icons | **Lucide** via `@joborc/ui` registry |
 | Motion | **Framer Motion** (honor reduced-motion) |
 | Themes | **next-themes** |
@@ -726,7 +726,7 @@ flowchart LR
 
 | Persona | Primary screens | Emphasis |
 |---------|-----------------|----------|
-| Indie hacker / solo | Landing → Auth → select-workspace → Overview empty → API key | TTFV; calm lime accents |
+| Indie hacker / solo | Landing → Auth → select-workspace → Overview empty → API key | TTFV; calm orange accents |
 | Full-stack product eng | Jobs filters, Job Detail SSE, Retry | Diagnose failed jobs fast |
 | Backend / platform | Queues + Queue Details, Workers, Dead letter | Concurrency, VT, stall, DLQ |
 | SRE on-call | Job Detail timeline + job logs, Workers, Dead letter | Incident calm; Banner for SSE loss |
@@ -741,8 +741,8 @@ Phase 6 does **not** ship persona themes. Density + clarity serve all.
 | Anti-pattern | Why rejected |
 |--------------|--------------|
 | Job card grid / masonry | Violates P5-10 card policy |
-| Purple/indigo SaaS gradients in shell | Violates Ash & Lime |
-| Warm cream + terracotta marketing cliché | Violates Ash & Lime |
+| Purple/indigo SaaS gradients in shell | Violates monochrome + orange |
+| Warm cream + terracotta marketing cliché | Violates monochrome + orange |
 | Rainbow Recharts series | Charts constrained palette |
 | Embedding API keys in localStorage | Violates ADR-DASH-004 |
 | Direct Postgres from RSC | Violates API-first |
@@ -758,7 +758,7 @@ Phase 6 does **not** ship persona themes. Density + clarity serve all.
 
 ## 29. Quality bar & feel targets
 
-Feel targets (discipline only — no IP copy): **Stripe Dashboard** data honesty, **Linear** realtime calm, **GitHub** table density, **Vercel** restraint, **Raycast** command reachability — expressed as **enterprise infrastructure SaaS** under Ash & Lime (dark nav, light canvas, scarce lime accent).
+Feel targets (discipline only—no IP copy): **Stripe Dashboard** data honesty, **Linear** realtime calm, **GitHub** table density, **Vercel** restraint, **Raycast** command reachability—expressed as enterprise infrastructure software under monochrome ash with scarce burnt-orange execution accents.
 
 Motion: cite [`../design-system/05-motion.md`](../design-system/05-motion.md) — presence for SSE updates, hierarchy for Drawer open, feedback for Toast after replay. Honor `prefers-reduced-motion`.
 

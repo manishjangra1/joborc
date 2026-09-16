@@ -4,10 +4,10 @@
 |-------|-------|
 | **Document ID** | `JOBORC-P5-03` |
 | **Phase** | 5 — Frontend Design System |
-| **Status** | **Revised — Redesign 2026-09-10** |
+| **Status** | **Revised — monochrome + orange 2026-09-16** |
 | **Owner** | Principal Frontend Engineer / UI/UX Lead |
 | **Last updated** | 2026-09-10 |
-| **Depends on** | [`00-index.md`](./00-index.md) **ADR-VIS-002 Ash & Lime**; [`01-design-tokens.md`](./01-design-tokens.md); [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md); Phase 0 personas; Phase 2 dashboard |
+| **Depends on** | [`00-index.md`](./00-index.md); [`01-design-tokens.md`](./01-design-tokens.md); [`../../03-database/04-queues-jobs-attempts-schema.md`](../../03-database/04-queues-jobs-attempts-schema.md); Phase 0 personas; Phase 2 dashboard |
 | **Blocks** | Component color slots; Phase 6 screens |
 | **Package** | `@joborc/tokens` → Tailwind / shadcn / `@joborc/ui` |
 | **Supersedes** | Ink & Signal (`ink-*` slate + `signal-*` teal) color system |
@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This document freezes JobOrc’s **color system** for **Ash & Lime**: monochrome ash foundation, neon-lime brand accent, semantic status colors, sidebar shell colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`).
+This document freezes JobOrc’s shipped color system: monochrome ash foundation, **burnt-orange brand accent `#C65D2E`**, inverse black/white product surfaces, semantic status colors, sidebar shell colors, and **job state** colors aligned to the domain enum (`queued`, `running`, `succeeded`, `failed`, `retrying`, `cancelled`). Earlier Ash & Lime drafts are superseded wherever they conflict.
 
 It also records **ADR-COL-001 Anti-Cliché** (anti-purple, anti-cream, anti-glow, anti-teal-regression) and contrast requirements (WCAG 2.2 AA path; HC amplified).
 
@@ -30,13 +30,13 @@ It also records **ADR-COL-001 Anti-Cliché** (anti-purple, anti-cream, anti-glow
 
 | Goal ID | Goal | Success signal |
 |---------|------|----------------|
-| COL-G1 | Distinctive non-cliché palette | Ash & Lime locked; purple/cream/glow/teal-default rejected |
+| COL-G1 | Distinctive non-cliché palette | Monochrome + burnt orange locked; purple/lime/glow/teal-default rejected |
 | COL-G2 | Light default + dark + hc mappings | Full semantic tables; dark token-derived |
 | COL-G3 | Job states unambiguous with non-color cues | Icon + label + color |
-| COL-G4 | AA contrast for text/UI components | Documented pairs ≥ 4.5:1 / 3:1 UI (esp. brand-fg on lime) |
-| COL-G5 | Accent used sparingly as “lime signal” | Not full-bleed lime washes |
+| COL-G4 | AA contrast for text/UI components | Documented pairs ≥ 4.5:1 / 3:1 UI, including brand-fg on orange |
+| COL-G5 | Orange used as execution signal | Not full-bleed orange washes |
 | COL-G6 | Same semantic keys across modes | Token architecture compliance |
-| COL-G7 | Sidebar shell coherent | Dark sidebar + lime active |
+| COL-G7 | Sidebar shell coherent | Dark sidebar + orange active |
 
 ---
 
@@ -68,13 +68,17 @@ Primitive normative hex, semantic roles, job states, focus rings, chart starter 
 | COL-R08 | Dark mode is first-class token remap, not inverted CSS hack; no dark hex in components | P0 |
 | COL-R09 | Never hardcode colors in components — semantic tokens only | P0 |
 | COL-R10 | Do not reintroduce Ink & Signal teal (`signal-*`) as brand accent | P0 |
-| COL-R11 | Brand primary buttons use dark text on lime (`brand-fg`) after contrast verification | P0 |
+| COL-R11 | Brand primary buttons use `brand-fg` with contrast verified against burnt orange | P0 |
+
+### 4.1 Inverse surface roles
+
+The landing page and other high-emphasis product objects may use `surface-inverse`, `surface-inverse-elevated`, `surface-inverse-fg`, and `surface-inverse-muted`. Light mode maps these to black surfaces with off-white content; dark mode maps them to off-white surfaces with black content. Components consume the same semantic roles in both themes.
 
 ---
 
 ## 5. Architecture
 
-### 5.1 Decision: Ash neutrals + Lime accent (ADR-COL-000 / aligns VIS-002)
+### 5.1 Decision: Ash neutrals + burnt-orange accent (ADR-COL-000)
 
 Documented in [`00-index.md`](./00-index.md). Color specifics below.
 
@@ -88,9 +92,9 @@ Documented in [`00-index.md`](./00-index.md). Color specifics below.
 | Terracotta on cream | Warm “premium” | Cliché #2; editorial not ops | **Reject** |
 | Neon multi-hue dark glow | Flashy demos | Glow primary forbidden; a11y poor | **Reject** |
 | Electric teal (Ink & Signal) | Previously locked | Superseded; teal SaaS overlap | **Supersede** |
-| **Neon-lime on ash monochrome** | Infra clarity; memorable; light-first; enterprise console feel | Must prevent lime spam; verify text-on-lime contrast | **Select** |
+| **Burnt orange on ash monochrome** | Infra clarity; memorable; light-first; enterprise console feel | Must prevent accent spam; verify text-on-orange contrast | **Select** |
 
-**Accent discipline:** Lime is for primary buttons, focus/selected moments, sidebar active, and **running/live** job signal — not for every badge, chart series, and surface fill.
+**Accent discipline:** Orange is for primary buttons, focus/selected moments, sidebar active, and **running/live** job signal—not for every badge, chart series, and surface fill.
 
 ### 5.3 Decision: Separate `info` from `brand` (ADR-COL-002)
 
@@ -99,14 +103,14 @@ Documented in [`00-index.md`](./00-index.md). Color specifics below.
 | Brand doubles as info | Fewer tokens | Info banners steal brand color | Reject |
 | **Independent info (`#3B82F6`)** | Clear hierarchy | Extra token | **Select** |
 
-Info is calm blue; brand remains neon-lime.
+Info is calm blue; brand remains burnt orange.
 
 ### 5.4 Decision: Job colors derived from semantic status family (ADR-COL-003)
 
 | Alternative | Pros | Cons | Decision |
 |-------------|------|------|----------|
 | Arbitrary unique hues per state | Maximum differentiation | Rainbow UI; chart collisions | Reject |
-| **Map to Success / Warning / Danger / Info / Muted + Brand for running** | Coherent with Ash & Lime | Need care for queued vs cancelled | **Select** |
+| **Map to Success / Warning / Danger / Info / Muted + Brand for running** | Coherent with monochrome + orange | Need care for queued vs cancelled | **Select** |
 
 ---
 
@@ -128,10 +132,10 @@ packages/tokens/src/css/shadcn-bridge.css
 ```mermaid
 flowchart TB
   Ash[ash / surface / text primitives]
-  Lime[brand lime steps]
+  Orange[brand orange steps]
   Status[success warn danger info]
   Ash --> Sem[semantic bg/fg/border/sidebar]
-  Lime --> SemBrand[semantic brand]
+  Orange --> SemBrand[semantic brand]
   Status --> SemStatus[semantic status + job.*]
   Sem --> Badge[Badge]
   SemBrand --> Button[Button primary]
@@ -164,7 +168,7 @@ Colors never invent status — API/domain enum is source of truth. Labels from i
 ```mermaid
 flowchart LR
   P[Primitives ash/brand/status] --> L[light semantic]
-  P --> D[dark semantic — charcoal + lime]
+  P --> D[dark semantic — charcoal + orange]
   P --> H[hc semantic]
   L --> UI[same component bindings]
   D --> UI
@@ -232,7 +236,7 @@ export type ComponentColorRole =
 
 ## 12. API Design (color tokens)
 
-### 12.1 Normative primitives — Ash & Lime (light)
+### 12.1 Normative primitives — monochrome + orange (light)
 
 | Primitive role | Hex | Typical use |
 |----------------|-----|-------------|
@@ -244,9 +248,9 @@ export type ComponentColorRole =
 | Muted Text | `#9AA0A6` | Placeholders, meta |
 | Border | `#E5E7EB` | Default hairline |
 | Border Strong | `#D1D5DB` | Inputs, emphasis borders |
-| Brand Accent | `#D9FF3F` | Primary CTA, live signal |
-| Brand Hover | `#C6F238` | Hover |
-| Brand Active | `#B4E42C` | Active / pressed |
+| Brand Accent | `#C65D2E` | Primary CTA, live signal |
+| Brand Hover | `#B04D22` | Hover |
+| Brand Active | `#8E3C18` | Active / pressed |
 | Success | `#22C55E` | Positive |
 | Warning | `#F59E0B` | Caution |
 | Danger | `#EF4444` | Negative / failed |
@@ -254,19 +258,19 @@ export type ComponentColorRole =
 | Sidebar | `#111111` | Shell background |
 | Sidebar Text | `#F8F8F8` | Nav labels |
 | Sidebar Hover | `#1E1E1E` | Nav hover |
-| Sidebar Active | Brand Accent `#D9FF3F` | Active nav item |
+| Sidebar Active | Brand Accent `#C65D2E` | Active nav item |
 
 CSS: map to `--joborc-color-*` primitives/semantics per [`01-design-tokens.md`](./01-design-tokens.md).
 
 **Do not** introduce `purple-*` or `signal-*` (teal) primitives in `@joborc/tokens`.
 
-### 12.2 Brand foreground (text on lime)
+### 12.2 Brand foreground (text on orange)
 
 | Token | Intent | Normative MVP |
 |-------|--------|---------------|
-| `--joborc-color-brand-fg` | Text/icons on Brand Accent / Hover / Active | `#111111` (verify ≥4.5:1 on `#D9FF3F`, `#C6F238`, `#B4E42C`) |
+| `--joborc-color-brand-fg` | Text/icons on Brand Accent / Hover / Active | `#FFFFFF` |
 
-Primary buttons are **lime fill + dark text**, not white-on-lime (white typically fails contrast on neon lime).
+Primary buttons are **orange fill + white text**, matching the canonical semantic theme.
 
 ### 12.3 Status muted tints (badge backgrounds)
 
@@ -278,7 +282,7 @@ Derive soft badge backgrounds from status families (implementation may generate 
 | warning | `#F59E0B` | soft amber tint |
 | danger | `#EF4444` | soft red tint |
 | info | `#3B82F6` | soft blue tint |
-| brand | `#D9FF3F` | soft lime tint for selected/live wash |
+| brand | `#C65D2E` | soft orange tint for selected/live wash |
 | muted | ash borders / `#9AA0A6` | neutral chip |
 
 ### 12.4 Semantic — Light (`data-theme="light"`)
@@ -294,10 +298,10 @@ Derive soft badge backgrounds from status families (implementation may generate 
 | `--joborc-color-text-primary` | `#111111` | |
 | `--joborc-color-text-secondary` | `#5F6368` | |
 | `--joborc-color-text-muted` | `#9AA0A6` | |
-| `--joborc-color-brand` | `#D9FF3F` | |
-| `--joborc-color-brand-hover` | `#C6F238` | |
-| `--joborc-color-brand-active` | `#B4E42C` | |
-| `--joborc-color-brand-fg` | `#111111` | On brand |
+| `--joborc-color-brand` | `#C65D2E` | |
+| `--joborc-color-brand-hover` | `#B04D22` | |
+| `--joborc-color-brand-active` | `#8E3C18` | |
+| `--joborc-color-brand-fg` | `#FFFFFF` | On brand |
 | `--joborc-color-success` | `#22C55E` | |
 | `--joborc-color-warning` | `#F59E0B` | |
 | `--joborc-color-danger` | `#EF4444` | |
@@ -326,8 +330,8 @@ Components **never** hardcode these hex values; they consume the same semantic k
 | text-primary | `#F8F8F8` | |
 | text-secondary | `#A8A8A8` | |
 | text-muted | `#6B6B6B` | |
-| brand / hover / active | `#D9FF3F` / `#C6F238` / `#B4E42C` | **Lime preserved** |
-| brand-fg | `#111111` | Still dark text on lime |
+| brand / hover / active | `#C65D2E` / `#D87E50` / `#B04D22` | Orange remapped for dark mode |
+| brand-fg | `#FFFFFF` | White text on orange |
 | success / warning / danger / info | slightly lifted mid-tones if needed for AA | Avoid neon glow |
 | sidebar | `#111111` | **May stay dark** |
 | sidebar-text | `#F8F8F8` | |
@@ -343,7 +347,7 @@ Exact dark hex may micro-tune in contrast CI without renaming keys.
 |------|-------------|
 | bg / fg | Near-max separation; stronger borders |
 | borders | ≥ 2px effective; `border-strong` near max contrast |
-| brand | Lime that still contrasts; brand-fg verified |
+| brand | Orange that still contrasts; brand-fg verified |
 | disabled | Opacity alone insufficient — explicit muted + icon |
 | focus | 3px ring; offset preserved |
 
@@ -358,7 +362,7 @@ Aligned to [`JOBORC-P3-04`](../../03-database/04-queues-jobs-attempts-schema.md)
 | Status | Semantic family | Non-color cue |
 |--------|-----------------|---------------|
 | queued | Muted / Info-neutral (ash chip) | clock / queue icon + label |
-| running | **Brand** (lime family, muted tint for badges) | spinner/stroke (motion doc; reduced-motion → static) + label |
+| running | **Brand** (orange family, muted tint for badges) | spinner/stroke (motion doc; reduced-motion → static) + label |
 | succeeded | Success | check icon + label |
 | failed | Danger | alert / x icon + label |
 | retrying | Warning | retry arrows icon + label |
@@ -387,7 +391,7 @@ Tokens:
 | brand-fg on brand-hover / brand-active | 4.5:1 must | |
 | job-*-fg on job-* tint | 4.5:1 must | Badges |
 | sidebar-text on sidebar | 4.5:1 must | |
-| text on sidebar-active (if lime fill) | brand-fg rules | Active nav |
+| text on sidebar-active (if orange fill) | brand-fg rules | Active nav |
 | border on bg | 3:1 for UI separation where required | Inputs |
 | focus ring vs adjacent | 3:1 | |
 
@@ -459,7 +463,7 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 
 1. Author primitive CSS for ash/brand/status/sidebar.  
 2. Wire light semantic.  
-3. Wire dark semantic (charcoal + lime preserved); verify brand-fg contrast.  
+3. Wire dark semantic (charcoal + orange preserved); verify brand-fg contrast.
 4. Wire hc.  
 5. Job state tokens + badge component slots.  
 6. Tailwind + shadcn color bridge.  
@@ -485,20 +489,20 @@ Prefer CSS variables over JS color recalculation. Avoid large backdrop blurs / g
 
 | Persona | Color implication |
 |---------|-------------------|
-| P1–P3 | Light default; clear failed red; running lime signal |
+| P1–P3 | Light default; clear failed red; running orange signal |
 | P5 SRE | HC mode; strong danger; no color-only |
-| P6 CTO | Polished light demo; lime CTA on ash |
+| P6 CTO | Polished light demo; orange CTA on ash |
 | P7 | Documented contrast + HC |
 
 ---
 
 ## 21. Review Checklist
 
-- [ ] Full Ash & Lime primitive table  
+- [ ] Full monochrome + orange primitive table
 - [ ] Light/dark/hc semantic mappings; dark not hardcoded in components  
 - [ ] Job state tokens map via Success/Warning/Danger/Info/Muted/Brand  
 - [ ] ADR-COL-001 anti-cliché with alternatives; Ink & Signal superseded  
-- [ ] Contrast targets documented (incl. brand-fg on lime)  
+- [ ] Contrast targets documented (including brand-fg on orange)
 - [ ] Non-color cues required (icon + label)  
 - [ ] No cream/terracotta/purple/glow/teal-default  
 - [ ] MOST IMPORTANT RULE stated  
@@ -540,7 +544,7 @@ CSS names: `--joborc-color-success-muted`, `--joborc-color-success-fg`, etc.
 |------|---------------|------|
 | `#111111` on `#F6F7F4` | Body | ≥7:1 aim |
 | `#5F6368` on `#F6F7F4` | Secondary | ≥4.5:1 |
-| `#111111` on `#D9FF3F` | Button label | ≥4.5:1 |
+| `#111111` on `#C65D2E` | Button label | ≥4.5:1 |
 | success-fg on success-muted | Badge text | ≥4.5:1 |
 | danger-fg on danger-muted | Badge text | ≥4.5:1 |
 | `#F8F8F8` on `#111111` | Sidebar text | ≥4.5:1 |
@@ -558,7 +562,7 @@ Prefer:
 2. `border-default` / `border-strong` hairlines  
 3. Only then card / dropdown / modal shadows ([`04-spacing-radius-shadow.md`](./04-spacing-radius-shadow.md))
 
-Do not simulate elevation with heavy lime washes.
+Do not simulate elevation with heavy orange washes.
 
 ---
 
@@ -582,7 +586,7 @@ Do not simulate elevation with heavy lime washes.
 | Dark | light text + underline; brand for key actions | brand |
 | HC | underline always on |
 
-Never use purple for links. Prefer not to paint every link solid lime.
+Never use purple for links. Prefer not to paint every link solid orange.
 
 ---
 
@@ -599,7 +603,7 @@ Token: reuse `job-failed` with additional text label; optional `info` for meta, 
 
 ## 29. Marketing vs product
 
-Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing may use Ash & Lime subset; campaigns that require purple/cream need separate ADR and must not leak into `@joborc/tokens` semantic defaults.
+Product dashboard **must not** adopt marketing campaign seasonal palettes. Marketing uses the monochrome + orange subset; alternate campaign palettes require a separate ADR and must not leak into semantic defaults.
 
 ---
 
@@ -623,7 +627,7 @@ assert components contain zero hardcoded hex
 | Status | Family | Light treatment | Dark treatment | HC |
 |--------|--------|-----------------|----------------|----|
 | queued | Muted | ash chip + muted fg | charcoal chip + muted | strong border + label |
-| running | Brand | soft lime tint + dark/brand fg | soft lime on charcoal | brand + spinner/static |
+| running | Brand | soft orange tint + dark/brand fg | soft orange on charcoal | brand + spinner/static |
 | succeeded | Success | success muted + fg | success on dark | success + check |
 | failed | Danger | danger muted + fg | danger on dark | danger + alert |
 | retrying | Warning | warning muted + fg | warning on dark | warning + retry |
@@ -646,13 +650,13 @@ Focus ring uses `--joborc-color-focus`. On primary button, ring offset against b
 | `#C2410C` terracotta brand | Cliché pairing |
 | `#0D9488` / signal teal as brand | Ink & Signal regression |
 | Glow + blur as state | Glow primary |
-| Hardcoded `#D9FF3F` in a feature file | Violates token rule |
+| Hardcoded brand hex in a feature file | Violates token rule |
 
 ### 31.4 Color + personas scenarios
 
 - **P1** first enqueue success: succeeded green badge + calm toast; no confetti.  
 - **P5** incident: failed danger + assertive live region; HC optional.  
-- **P6** demo: light mode, lime CTA “Create API key” (i18n), ash neutrals.
+- **P6** demo: light mode, orange CTA “Create API key” (i18n), ash neutrals.
 
 ---
 
@@ -670,9 +674,9 @@ Focus ring uses `--joborc-color-focus`. On primary button, ring offset against b
 | COL-AT-08 | No hardcoded hex in `packages/ui` / `apps/dashboard` features |
 | COL-AT-09 | Dark mode via `data-theme` only |
 
-### 32.1 Narrative — why lime on ash
+### 32.1 Narrative — why orange on ash
 
-Queues and workers are about **signals in time**: enqueued, claimed, completed, failed. Neon-lime on monochrome ash reads as instrumented clarity — live ops without teal cliché or purple AI template noise. It remains distinguishable from success green and danger red, which is mandatory for P5 incident response.
+Queues and workers are about **signals in time**: enqueued, claimed, succeeded, failed. Burnt orange on monochrome ash reads as controlled execution without teal cliché or purple AI-template noise. It remains distinguishable from success green and danger red.
 
 ---
 
@@ -680,7 +684,7 @@ Queues and workers are about **signals in time**: enqueued, claimed, completed, 
 
 | Term | Meaning |
 |------|---------|
-| Ash & Lime | Locked visual direction (ADR-VIS-002) |
+| Monochrome + Orange | Locked visual direction |
 | Ink & Signal | **Superseded** direction (ADR-VIS-001) |
 | Primitive | Raw value token |
 | Semantic | Intent token (color-surface, color-brand) |

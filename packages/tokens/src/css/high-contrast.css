@@ -1,5 +1,5 @@
 /**
- * @joborc/tokens — High Contrast Mode (Ash & Lime)
+ * @joborc/tokens — High Contrast Mode
  */
 
 [data-theme="hc"] {
@@ -12,6 +12,10 @@
 
   --joborc-color-surface: #0A0A0A;
   --joborc-color-surface-elevated: #111111;
+  --joborc-color-surface-inverse: #FFFFFF;
+  --joborc-color-surface-inverse-elevated: #F5F5F5;
+  --joborc-color-surface-inverse-fg: #000000;
+  --joborc-color-surface-inverse-muted: #333333;
 
   --joborc-color-fg: #FFFFFF;
   --joborc-color-fg-secondary: #E5E7EB;
@@ -53,8 +57,8 @@
 
   --joborc-color-job-queued: #1E1E1E;
   --joborc-color-job-queued-fg: #FFFFFF;
-  --joborc-color-job-running: #0C2A4A;
-  --joborc-color-job-running-fg: #93C5FD;
+  --joborc-color-job-running: #2A160E;
+  --joborc-color-job-running-fg: var(--joborc-color-brand-300);
   --joborc-color-job-succeeded: #065F46;
   --joborc-color-job-succeeded-fg: #DCFCE7;
   --joborc-color-job-failed: #991B1B;

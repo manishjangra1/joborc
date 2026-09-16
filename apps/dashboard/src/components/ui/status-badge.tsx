@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import type { JobStatus } from '@/types/models';
 
 const jobVariant: Record<
@@ -13,9 +14,22 @@ const jobVariant: Record<
   cancelled: 'muted',
 };
 
-export function JobStatusBadge({ status }: { status: JobStatus }) {
+export function JobStatusBadge({
+  status,
+  className,
+}: {
+  status: JobStatus;
+  className?: string;
+}) {
   return (
-    <Badge variant={jobVariant[status]}>
+    <Badge
+      variant={jobVariant[status]}
+      className={cn(
+        status === 'running' && 'border-brand/50 bg-brand/10 text-brand',
+        status === 'retrying' && 'border-brand/50 bg-brand/10 text-brand',
+        className,
+      )}
+    >
       <span className="opacity-80">
         {status === 'succeeded' && '✓'}
         {status === 'failed' && '✕'}

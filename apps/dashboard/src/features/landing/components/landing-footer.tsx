@@ -12,7 +12,7 @@ export function LandingFooter() {
   const overall = PUBLIC_STATUS.overall;
 
   return (
-    <footer className="border-t border-border bg-bg text-fg pt-12 pb-10">
+    <footer className="bg-bg pb-10 pt-8 text-fg">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-8 pb-10 border-b border-border">
           <div className="col-span-2 sm:col-span-3 md:col-span-1 space-y-3">
@@ -67,7 +67,7 @@ export function LandingFooter() {
             className="flex items-center gap-2 text-xs font-mono hover:text-fg transition-colors"
           >
             <span
-              className={`inline-block h-2 w-2 rounded-full ${statusDotClass(overall)} animate-pulse`}
+              className={`inline-block h-2 w-2 rounded-full ${statusDotClass(overall)}`}
             />
             <span>{statusLabel(overall)}</span>
           </Link>

@@ -10,12 +10,10 @@ import { FinalCtaSection } from '@/features/landing/components/final-cta-section
 
 export const metadata: Metadata = {
   title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
-  description:
-    'Reliable background jobs without the infrastructure. JobOrc runs your asynchronous work reliably.',
+  description: 'Background jobs, without the infrastructure. JobOrc runs your asynchronous work.',
   keywords: [
     'background jobs',
     'job orchestration',
-    'distributed workers',
     'async jobs',
     'job queues',
     'scheduled jobs',
@@ -23,8 +21,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
-    description:
-      'Reliable background jobs without the infrastructure. JobOrc runs your asynchronous work reliably.',
+    description: 'Background jobs, without the infrastructure. JobOrc runs your asynchronous work.',
     url: 'https://joborc.dev',
     siteName: 'JobOrc',
     locale: 'en_US',
@@ -33,14 +30,13 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: `${LANDING_CONFIG.brand.name} — ${LANDING_CONFIG.brand.tagline}`,
-    description:
-      'Reliable background jobs without the infrastructure. JobOrc runs your asynchronous work reliably.',
+    description: 'Background jobs, without the infrastructure. JobOrc runs your asynchronous work.',
   },
 };
 
 export default function LandingPage() {
   return (
-    <main className="flex min-h-screen flex-col bg-bg text-fg">
+    <main className="flex min-h-screen flex-col text-fg">
       <HeroSection />
       <ProductConceptSection />
       <CoreBenefitsSection />

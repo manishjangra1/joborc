@@ -1,5 +1,5 @@
 /**
- * @joborc/tokens — Light Mode Semantic Tokens (Ash & Lime default)
+ * @joborc/tokens — Light Mode Semantic Tokens
  */
 
 :root,
@@ -13,6 +13,10 @@
 
   --joborc-color-surface: var(--joborc-color-ash-0);
   --joborc-color-surface-elevated: var(--joborc-color-ash-50);
+  --joborc-color-surface-inverse: #111111;
+  --joborc-color-surface-inverse-elevated: #1C1C1C;
+  --joborc-color-surface-inverse-fg: #FAFAF8;
+  --joborc-color-surface-inverse-muted: #A3A3A0;
 
   --joborc-color-fg: var(--joborc-color-ash-800);
   --joborc-color-fg-secondary: var(--joborc-color-ash-500);
@@ -20,8 +24,8 @@
   --joborc-color-fg-subtle: var(--joborc-color-ash-400);
   --joborc-color-fg-inverse: var(--joborc-color-ash-0);
 
-  --joborc-color-border: var(--joborc-color-ash-200);
-  --joborc-color-border-strong: var(--joborc-color-ash-300);
+  --joborc-color-border: #D8D8D3;
+  --joborc-color-border-strong: #767672;
 
   --joborc-color-brand: var(--joborc-color-brand-500);
   --joborc-color-brand-hover: var(--joborc-color-brand-600);
@@ -54,8 +58,8 @@
 
   --joborc-color-job-queued: var(--joborc-color-ash-100);
   --joborc-color-job-queued-fg: var(--joborc-color-ash-600);
-  --joborc-color-job-running: var(--joborc-color-info-50);
-  --joborc-color-job-running-fg: var(--joborc-color-info-700);
+  --joborc-color-job-running: var(--joborc-color-brand-50);
+  --joborc-color-job-running-fg: var(--joborc-color-brand-700);
   --joborc-color-job-succeeded: var(--joborc-color-success-100);
   --joborc-color-job-succeeded-fg: var(--joborc-color-success-700);
   --joborc-color-job-failed: var(--joborc-color-danger-100);
