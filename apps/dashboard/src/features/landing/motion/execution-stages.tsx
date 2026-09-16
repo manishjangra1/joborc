@@ -53,6 +53,7 @@ export function ExecutionStages({
               >
                 <JobStatusBadge
                   status={stage.status}
+                  inactive={!reached}
                   className={large ? 'px-3 py-1.5 text-sm sm:text-base' : undefined}
                 />
                 {stage.label ? (
@@ -70,7 +71,7 @@ export function ExecutionStages({
                     className={cn(
                       'w-px transition-colors duration-[var(--joborc-motion-duration-normal)]',
                       large ? 'h-5' : 'h-3',
-                      index < activeIndex ? 'bg-brand' : 'bg-border',
+                      index < activeIndex ? 'bg-execution' : 'bg-border',
                     )}
                   />
                 </div>
@@ -113,6 +114,7 @@ export function ExecutionStages({
               <div className="flex items-center gap-3">
                 <JobStatusBadge
                   status={stage.status}
+                  inactive={!reached}
                   className={large ? 'px-3 py-1.5 text-sm sm:text-base' : undefined}
                 />
                 {index < stages.length - 1 && large ? (
@@ -120,7 +122,7 @@ export function ExecutionStages({
                     aria-hidden="true"
                     className={cn(
                       'ml-auto hidden text-sm font-mono lg:inline',
-                      index < activeIndex ? 'text-brand' : 'text-fg-muted',
+                      index < activeIndex ? 'text-execution' : 'text-fg-muted',
                     )}
                   >
                     →

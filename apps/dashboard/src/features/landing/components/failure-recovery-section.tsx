@@ -33,6 +33,13 @@ export function FailureRecoverySection() {
     '--stage-count': stageCount,
   } as CSSProperties;
   const { job } = failureRecovery;
+  const currentStatus = failureRecovery.stages[visibleStage].status;
+  const markerClass =
+    currentStatus === 'failed'
+      ? 'bg-error'
+      : currentStatus === 'succeeded'
+        ? 'bg-success'
+        : 'bg-execution';
 
   return (
     <SectionBackground id="reliability" className="py-12 sm:py-16">
@@ -54,7 +61,7 @@ export function FailureRecoverySection() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs text-fg-muted">{job.recoveryMode}</span>
-                <JobStatusBadge status={failureRecovery.stages[visibleStage].status} />
+                <JobStatusBadge status={currentStatus} />
               </div>
             </div>
 
@@ -65,11 +72,14 @@ export function FailureRecoverySection() {
                 aria-live="polite"
               >
                 <span
-                  className="absolute bottom-[var(--edge-position)] left-1.5 top-[var(--edge-position)] z-10 w-px bg-border-strong sm:bottom-auto sm:left-[var(--edge-position)] sm:right-[var(--edge-position)] sm:top-1.5 sm:h-px sm:w-auto"
+                  className="absolute bottom-[var(--edge-position)] left-1.5 top-[var(--edge-position)] z-10 w-px bg-border sm:bottom-auto sm:left-[var(--edge-position)] sm:right-[var(--edge-position)] sm:top-1.5 sm:h-px sm:w-auto"
                   aria-hidden="true"
                 />
                 <span
-                  className="absolute left-1.5 top-[var(--marker-position)] z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand transition-[left,top] duration-700 ease-out sm:left-[var(--marker-position)] sm:top-1.5"
+                  className={cn(
+                    'absolute left-1.5 top-[var(--marker-position)] z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top,background-color] duration-700 ease-out sm:left-[var(--marker-position)] sm:top-1.5',
+                    markerClass,
+                  )}
                   aria-hidden="true"
                 />
                 {failureRecovery.stages.map((item, index) => {
@@ -87,7 +97,13 @@ export function FailureRecoverySection() {
                         aria-hidden="true"
                         className={cn(
                           'z-20 h-2 w-2 place-self-center rounded-full border bg-surface sm:absolute sm:left-1/2 sm:top-1.5 sm:-translate-x-1/2 sm:-translate-y-1/2',
-                          reached ? 'border-brand' : 'border-border-strong',
+                          current
+                            ? item.status === 'failed'
+                              ? 'border-error'
+                              : item.status === 'succeeded'
+                                ? 'border-success'
+                                : 'border-execution'
+                            : 'border-border-strong',
                         )}
                       />
                       <div
@@ -96,7 +112,7 @@ export function FailureRecoverySection() {
                           index === 0 && 'sm:border-l-0',
                         )}
                       >
-                        <JobStatusBadge status={item.status} />
+                        <JobStatusBadge status={item.status} inactive={!reached} />
                         <p className="mt-3 font-mono text-xs font-medium text-fg">{item.label}</p>
                         <p className="mt-1 font-mono text-xs text-fg-muted">{item.occurredAt}</p>
                       </div>

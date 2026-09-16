@@ -22,7 +22,7 @@ export function LandingFooter() {
                 {LANDING_CONFIG.brand.name}
               </span>
             </Link>
-            <p className="text-xs text-fg-muted leading-relaxed font-sans max-w-xs">
+            <p className="text-xs text-fg-secondary leading-relaxed font-sans max-w-xs">
               Reliable infrastructure for asynchronous work.
             </p>
           </div>
@@ -40,7 +40,7 @@ export function LandingFooter() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-fg-muted hover:text-fg transition-colors inline-flex items-center gap-0.5"
+                        className="text-fg-secondary hover:text-fg transition-colors inline-flex items-center gap-0.5"
                       >
                         {link.label}
                         <ArrowUpRight className="h-3 w-3 opacity-60" />
@@ -48,7 +48,7 @@ export function LandingFooter() {
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-fg-muted hover:text-fg transition-colors"
+                        className="text-fg-secondary hover:text-fg transition-colors"
                       >
                         {link.label}
                       </Link>
@@ -60,7 +60,7 @@ export function LandingFooter() {
           ))}
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-muted">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-fg-secondary">
           <p>© {new Date().getFullYear()} JobOrc Inc. All rights reserved.</p>
           <Link
             href="/status"

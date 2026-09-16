@@ -20,7 +20,7 @@ export function ProductConceptSection() {
   });
 
   return (
-    <SectionBackground className="bg-surface/55 py-12 sm:py-14">
+    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <h2 className="mx-auto max-w-3xl text-center font-sans text-3xl font-bold leading-tight tracking-[-0.035em] text-fg sm:text-4xl lg:text-5xl text-balance">
           {concept.headline}
@@ -37,11 +37,11 @@ export function ProductConceptSection() {
                     'relative min-w-0 px-5 py-6 sm:px-6 md:min-h-40 md:py-7',
                     index > 0 && 'border-t border-border md:border-l md:border-t-0',
                     step.id === 'joborc'
-                      ? 'border-surface-inverse bg-surface-inverse text-surface-inverse-fg'
+                      ? 'border-execution-border bg-execution-surface text-execution-surface-fg'
                       : 'bg-surface text-fg',
                   )}
                 >
-                    <p className={cn('font-mono text-[11px] font-semibold uppercase tracking-[0.16em]', step.id === 'joborc' ? 'text-brand' : 'text-fg-muted')}>
+                    <p className={cn('font-mono text-[11px] font-semibold uppercase tracking-[0.16em]', step.id === 'joborc' ? 'text-execution' : 'text-fg-muted')}>
                       {step.action ?? 'work'}
                     </p>
                     <p className="mt-3 font-sans text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
@@ -52,10 +52,10 @@ export function ProductConceptSection() {
             })}
           </ol>
 
-          <div className="relative h-24 border-t border-border bg-bg" aria-live="polite">
-            <span className="absolute left-[16.666%] right-[16.666%] top-1/2 h-px bg-border-strong" aria-hidden="true" />
+          <div className="relative h-24 border-t border-border bg-surface-elevated" aria-live="polite">
+            <span className="absolute left-[16.666%] right-[16.666%] top-1/2 h-px bg-border" aria-hidden="true" />
             <span
-              className="absolute left-[16.666%] top-1/2 h-px origin-left bg-brand transition-[width] duration-700 ease-out"
+              className="absolute left-[16.666%] top-1/2 h-px origin-left bg-execution transition-[width] duration-700 ease-out"
               style={{ width: `${activeStep * 33.3333}%` }}
               aria-hidden="true"
             />
@@ -64,8 +64,8 @@ export function ProductConceptSection() {
                 key={`${step.id}-node`}
                 aria-hidden="true"
                 className={cn(
-                  'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-bg transition-colors duration-300',
-                  index <= activeStep ? 'border-brand' : 'border-border-strong',
+                  'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-surface-elevated transition-colors duration-300',
+                  index === activeStep ? 'border-execution' : 'border-border-strong',
                 )}
                 style={{ left: `${16.6667 + index * 33.3333}%` }}
               />
@@ -74,7 +74,7 @@ export function ProductConceptSection() {
               className="absolute top-1/2 z-10 flex w-28 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded border border-border-strong bg-surface px-3 py-2 font-mono text-xs text-fg shadow-card transition-[left] duration-700 ease-out sm:w-48 sm:text-sm"
               style={{ left: `${16.6667 + activeStep * 33.3333}%` }}
             >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-execution" />
               <span className="truncate">send-welcome-email</span>
             </div>
           </div>

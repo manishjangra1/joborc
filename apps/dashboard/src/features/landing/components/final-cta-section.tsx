@@ -14,9 +14,9 @@ export function FinalCtaSection() {
       <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
         <div className="rounded-lg bg-surface-inverse px-6 py-12 text-surface-inverse-fg sm:px-10 sm:py-14">
         <div className="mb-5 flex items-center justify-center gap-3">
-          <span className="h-px w-10 bg-brand" aria-hidden="true" />
+          <span className="h-px w-10 bg-execution" aria-hidden="true" />
           <JobStatusBadge status="succeeded" />
-          <span className="h-px w-10 bg-brand" aria-hidden="true" />
+          <span className="h-px w-10 bg-execution" aria-hidden="true" />
         </div>
         <h2 className="mx-auto max-w-3xl text-balance font-sans text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-5xl">
           {finalCta.headlineLine1}
@@ -34,7 +34,7 @@ export function FinalCtaSection() {
           </Link>
           <Link
             href={finalCta.secondaryCta.href}
-            className="inline-flex h-11 items-center justify-center rounded border border-current/25 px-5 text-sm font-semibold transition-colors hover:bg-current/10"
+            className={buttonVariants({ variant: 'inverse', size: 'lg' })}
           >
             {finalCta.secondaryCta.label}
           </Link>

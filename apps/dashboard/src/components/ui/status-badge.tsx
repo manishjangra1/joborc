@@ -2,6 +2,33 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { JobStatus } from '@/types/models';
 
+const jobStatusClass: Record<JobStatus, string> = {
+  queued: 'border-border bg-job-queued text-job-queued-fg',
+  running: 'border-execution/40 bg-job-running text-job-running-fg',
+  succeeded: 'border-success/30 bg-job-succeeded text-job-succeeded-fg',
+  failed: 'border-error/30 bg-job-failed text-job-failed-fg',
+  retrying: 'border-execution/40 bg-job-retrying text-job-retrying-fg',
+  cancelled: 'border-border bg-job-cancelled text-job-cancelled-fg',
+};
+
+const jobStatusIcon: Record<JobStatus, string> = {
+  queued: '⋯',
+  running: '⟳',
+  succeeded: '✓',
+  failed: '✕',
+  retrying: '⟲',
+  cancelled: '⊘',
+};
+
+const executionSurfaceStatusClass: Record<JobStatus, string> = {
+  queued: 'border-execution-border bg-execution-surface-elevated text-execution-surface-muted',
+  running: 'border-execution/40 bg-execution-muted text-execution',
+  succeeded: 'border-success/30 bg-success/10 text-success',
+  failed: 'border-error/30 bg-error/10 text-error',
+  retrying: 'border-execution/40 bg-execution-muted text-execution',
+  cancelled: 'border-execution-border bg-execution-surface-elevated text-execution-surface-muted',
+};
+
 const jobVariant: Record<
   JobStatus,
   'default' | 'success' | 'warning' | 'danger' | 'muted' | 'neutral'
@@ -16,28 +43,30 @@ const jobVariant: Record<
 
 export function JobStatusBadge({
   status,
+  inactive = false,
+  tone = 'default',
   className,
 }: {
   status: JobStatus;
+  inactive?: boolean;
+  tone?: 'default' | 'execution';
   className?: string;
 }) {
   return (
     <Badge
       variant={jobVariant[status]}
       className={cn(
-        status === 'running' && 'border-brand/50 bg-brand/10 text-brand',
-        status === 'retrying' && 'border-brand/50 bg-brand/10 text-brand',
+        inactive
+          ? tone === 'execution'
+            ? 'border-execution-border bg-execution-surface-elevated text-execution-surface-muted'
+            : 'border-border bg-surface-elevated text-fg-muted'
+          : tone === 'execution'
+            ? executionSurfaceStatusClass[status]
+            : jobStatusClass[status],
         className,
       )}
     >
-      <span className="opacity-80">
-        {status === 'succeeded' && '✓'}
-        {status === 'failed' && '✕'}
-        {status === 'running' && '⟳'}
-        {status === 'queued' && '⋯'}
-        {status === 'retrying' && '⟲'}
-        {status === 'cancelled' && '⊘'}
-      </span>
+      <span className="opacity-80">{jobStatusIcon[status]}</span>
       <span>{status}</span>
     </Badge>
   );

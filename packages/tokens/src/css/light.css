@@ -37,6 +37,15 @@
   --joborc-color-accent-fg: #FFFFFF;
   --joborc-color-accent-muted: var(--joborc-color-brand-50);
 
+  --joborc-color-execution: var(--joborc-color-accent);
+  --joborc-color-execution-muted: var(--joborc-color-accent-muted);
+  --joborc-color-execution-fg: var(--joborc-color-accent-fg);
+  --joborc-color-execution-surface: #111111;
+  --joborc-color-execution-surface-elevated: #1C1C1C;
+  --joborc-color-execution-surface-fg: #FAFAF8;
+  --joborc-color-execution-surface-muted: #A3A3A0;
+  --joborc-color-execution-border: #383838;
+
   --joborc-color-selection: color-mix(in srgb, var(--joborc-color-brand) 22%, transparent);
   --joborc-color-selection-fg: inherit;
 
@@ -47,10 +56,16 @@
 
   --joborc-color-success: var(--joborc-color-success-500);
   --joborc-color-success-fg: var(--joborc-color-success-700);
+  --joborc-color-success-muted: var(--joborc-color-success-50);
   --joborc-color-warning: var(--joborc-color-warning-500);
   --joborc-color-warning-fg: var(--joborc-color-warning-700);
+  --joborc-color-warning-muted: var(--joborc-color-warning-50);
   --joborc-color-danger: var(--joborc-color-danger-500);
   --joborc-color-danger-fg: var(--joborc-color-danger-700);
+  --joborc-color-danger-muted: var(--joborc-color-danger-50);
+  --joborc-color-error: var(--joborc-color-danger);
+  --joborc-color-error-fg: var(--joborc-color-danger-fg);
+  --joborc-color-error-muted: var(--joborc-color-danger-muted);
   --joborc-color-info: var(--joborc-color-info-500);
   --joborc-color-info-fg: var(--joborc-color-info-700);
 
@@ -64,8 +79,8 @@
   --joborc-color-job-succeeded-fg: var(--joborc-color-success-700);
   --joborc-color-job-failed: var(--joborc-color-danger-100);
   --joborc-color-job-failed-fg: var(--joborc-color-danger-700);
-  --joborc-color-job-retrying: var(--joborc-color-warning-100);
-  --joborc-color-job-retrying-fg: var(--joborc-color-warning-700);
+  --joborc-color-job-retrying: var(--joborc-color-brand-50);
+  --joborc-color-job-retrying-fg: var(--joborc-color-brand-700);
   --joborc-color-job-cancelled: var(--joborc-color-ash-100);
   --joborc-color-job-cancelled-fg: var(--joborc-color-ash-500);
 
@@ -78,7 +93,7 @@
 
   /* Infrastructure Background & Visual Texture Tokens */
   --joborc-infra-page-bg: #F7F7F5;
-  --joborc-infra-grid-line: rgba(0, 0, 0, 0.028);
+  --joborc-infra-grid-line: rgba(0, 0, 0, 0.018);
   --joborc-infra-grid-strong: rgba(0, 0, 0, 0.05);
   --joborc-infra-crosshair: rgba(0, 0, 0, 0.08);
   --joborc-infra-node: rgba(0, 0, 0, 0.12);

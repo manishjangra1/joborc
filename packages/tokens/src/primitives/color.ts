@@ -1,8 +1,8 @@
 /**
- * @joborc/tokens — Primitive Color Scales (ADR-VIS-002 Ash & Lime)
+ * @joborc/tokens — Primitive Color Scales (Monochrome + Orange)
  *
  * Neutrals: ash / graphite monochrome.
- * Brand: neon-lime accent.
+ * Brand: JobOrc burnt-orange accent.
  * Status: Success, Warning, Danger, Info.
  *
  * Anti-pattern: no purple/indigo brand; no Ink & Signal teal revival.

@@ -1,5 +1,5 @@
 /**
- * @joborc/tokens — Semantic Color Tokens (Ash & Lime)
+ * @joborc/tokens — Semantic Color Tokens (Monochrome + Orange)
  *
  * Exact semantic key parity across Light, Dark, and High-Contrast modes.
  */
@@ -20,6 +20,10 @@ export interface SemanticColorTokens {
   'bg-emphasis': string;
   surface: string;
   'surface-elevated': string;
+  'surface-inverse': string;
+  'surface-inverse-elevated': string;
+  'surface-inverse-fg': string;
+  'surface-inverse-muted': string;
   fg: string;
   'fg-secondary': string;
   'fg-muted': string;
@@ -35,16 +39,30 @@ export interface SemanticColorTokens {
   'accent-hover': string;
   'accent-fg': string;
   'accent-muted': string;
+  execution: string;
+  'execution-muted': string;
+  'execution-fg': string;
+  'execution-surface': string;
+  'execution-surface-elevated': string;
+  'execution-surface-fg': string;
+  'execution-surface-muted': string;
+  'execution-border': string;
   sidebar: string;
   'sidebar-fg': string;
   'sidebar-hover': string;
   'sidebar-active': string;
   success: string;
   'success-fg': string;
+  'success-muted': string;
   warning: string;
   'warning-fg': string;
+  'warning-muted': string;
   danger: string;
   'danger-fg': string;
+  'danger-muted': string;
+  error: string;
+  'error-fg': string;
+  'error-muted': string;
   info: string;
   'info-fg': string;
   focus: string;
@@ -69,13 +87,17 @@ export const lightSemanticColors: SemanticColorTokens = {
   'bg-emphasis': primitiveAsh[800],
   surface: primitiveAsh[0],
   'surface-elevated': primitiveAsh[50],
+  'surface-inverse': '#111111',
+  'surface-inverse-elevated': '#1C1C1C',
+  'surface-inverse-fg': '#FAFAF8',
+  'surface-inverse-muted': '#A3A3A0',
   fg: primitiveAsh[800],
   'fg-secondary': primitiveAsh[500],
   'fg-muted': primitiveAsh[400],
   'fg-subtle': primitiveAsh[400],
   'fg-inverse': primitiveAsh[0],
-  border: primitiveAsh[200],
-  'border-strong': primitiveAsh[300],
+  border: '#D8D8D3',
+  'border-strong': '#767672',
   brand: primitiveBrand[500],
   'brand-hover': primitiveBrand[600],
   'brand-active': primitiveBrand[700],
@@ -84,47 +106,65 @@ export const lightSemanticColors: SemanticColorTokens = {
   'accent-hover': primitiveBrand[600],
   'accent-fg': '#FFFFFF',
   'accent-muted': primitiveBrand[50],
+  execution: primitiveBrand[500],
+  'execution-muted': primitiveBrand[50],
+  'execution-fg': '#FFFFFF',
+  'execution-surface': '#111111',
+  'execution-surface-elevated': '#1C1C1C',
+  'execution-surface-fg': '#FAFAF8',
+  'execution-surface-muted': '#A3A3A0',
+  'execution-border': '#383838',
   sidebar: primitiveAsh[800],
   'sidebar-fg': '#F8F8F8',
   'sidebar-hover': primitiveAsh[700],
   'sidebar-active': primitiveAsh[700],
   success: primitiveSuccess[500],
   'success-fg': primitiveSuccess[700],
+  'success-muted': primitiveSuccess[50],
   warning: primitiveWarning[500],
   'warning-fg': primitiveWarning[700],
+  'warning-muted': primitiveWarning[50],
   danger: primitiveDanger[500],
   'danger-fg': primitiveDanger[700],
+  'danger-muted': primitiveDanger[50],
+  error: primitiveDanger[500],
+  'error-fg': primitiveDanger[700],
+  'error-muted': primitiveDanger[50],
   info: primitiveInfo[500],
   'info-fg': primitiveInfo[700],
   focus: primitiveBrand[500],
   'job-queued': primitiveAsh[100],
   'job-queued-fg': primitiveAsh[600],
-  'job-running': primitiveInfo[50],
-  'job-running-fg': primitiveInfo[700],
+  'job-running': primitiveBrand[50],
+  'job-running-fg': primitiveBrand[700],
   'job-succeeded': primitiveSuccess[100],
   'job-succeeded-fg': primitiveSuccess[700],
   'job-failed': primitiveDanger[100],
   'job-failed-fg': primitiveDanger[700],
-  'job-retrying': primitiveWarning[100],
-  'job-retrying-fg': primitiveWarning[700],
+  'job-retrying': primitiveBrand[50],
+  'job-retrying-fg': primitiveBrand[700],
   'job-cancelled': primitiveAsh[100],
   'job-cancelled-fg': primitiveAsh[500],
 };
 
 export const darkSemanticColors: SemanticColorTokens = {
   bg: primitiveAsh[900],
-  'bg-subtle': primitiveAsh[800],
+  'bg-subtle': '#0E0E0E',
   'bg-muted': primitiveAsh[700],
   'bg-emphasis': primitiveAsh[100],
   surface: primitiveAsh[800],
   'surface-elevated': primitiveAsh[700],
+  'surface-inverse': '#F2F1ED',
+  'surface-inverse-elevated': '#FFFFFF',
+  'surface-inverse-fg': '#111111',
+  'surface-inverse-muted': '#5F5F5B',
   fg: primitiveAsh[50],
   'fg-secondary': primitiveAsh[300],
   'fg-muted': primitiveAsh[400],
   'fg-subtle': primitiveAsh[400],
   'fg-inverse': primitiveAsh[800],
-  border: primitiveAsh[700],
-  'border-strong': primitiveAsh[600],
+  border: '#2C2C2C',
+  'border-strong': '#444444',
   brand: primitiveBrand[500],
   'brand-hover': primitiveBrand[400],
   'brand-active': primitiveBrand[600],
@@ -133,29 +173,43 @@ export const darkSemanticColors: SemanticColorTokens = {
   'accent-hover': primitiveBrand[400],
   'accent-fg': '#FFFFFF',
   'accent-muted': '#2A160E',
+  execution: primitiveBrand[500],
+  'execution-muted': '#2A160E',
+  'execution-fg': '#FFFFFF',
+  'execution-surface': '#111111',
+  'execution-surface-elevated': '#1E1E1E',
+  'execution-surface-fg': '#FAFAF8',
+  'execution-surface-muted': '#A3A3A0',
+  'execution-border': '#383838',
   sidebar: primitiveAsh[900],
   'sidebar-fg': '#F8F8F8',
   'sidebar-hover': primitiveAsh[700],
   'sidebar-active': primitiveAsh[700],
   success: primitiveSuccess[400],
   'success-fg': primitiveSuccess[100],
+  'success-muted': '#062E22',
   warning: primitiveWarning[400],
   'warning-fg': primitiveWarning[100],
+  'warning-muted': '#3A2108',
   danger: primitiveDanger[400],
   'danger-fg': primitiveDanger[100],
+  'danger-muted': '#3F1212',
+  error: primitiveDanger[400],
+  'error-fg': primitiveDanger[100],
+  'error-muted': '#3F1212',
   info: primitiveInfo[400],
   'info-fg': primitiveInfo[100],
   focus: primitiveBrand[500],
   'job-queued': primitiveAsh[700],
   'job-queued-fg': primitiveAsh[300],
-  'job-running': '#0C2A4A',
-  'job-running-fg': primitiveInfo[300],
+  'job-running': '#2A160E',
+  'job-running-fg': primitiveBrand[400],
   'job-succeeded': '#064E3B',
   'job-succeeded-fg': primitiveSuccess[300],
   'job-failed': '#7F1D1D',
   'job-failed-fg': primitiveDanger[300],
-  'job-retrying': '#78350F',
-  'job-retrying-fg': primitiveWarning[300],
+  'job-retrying': '#2A160E',
+  'job-retrying-fg': primitiveBrand[400],
   'job-cancelled': primitiveAsh[700],
   'job-cancelled-fg': primitiveAsh[400],
 };
@@ -167,6 +221,10 @@ export const hcSemanticColors: SemanticColorTokens = {
   'bg-emphasis': '#FFFFFF',
   surface: '#0A0A0A',
   'surface-elevated': '#111111',
+  'surface-inverse': '#FFFFFF',
+  'surface-inverse-elevated': '#F5F5F5',
+  'surface-inverse-fg': '#000000',
+  'surface-inverse-muted': '#333333',
   fg: '#FFFFFF',
   'fg-secondary': '#E5E7EB',
   'fg-muted': '#D1D5DB',
@@ -182,29 +240,43 @@ export const hcSemanticColors: SemanticColorTokens = {
   'accent-hover': primitiveBrand[300],
   'accent-fg': '#FFFFFF',
   'accent-muted': '#2A160E',
+  execution: primitiveBrand[400],
+  'execution-muted': '#2A160E',
+  'execution-fg': '#FFFFFF',
+  'execution-surface': '#000000',
+  'execution-surface-elevated': '#111111',
+  'execution-surface-fg': '#FFFFFF',
+  'execution-surface-muted': '#D1D5DB',
+  'execution-border': '#FFFFFF',
   sidebar: '#000000',
   'sidebar-fg': '#FFFFFF',
   'sidebar-hover': '#1E1E1E',
-  'sidebar-active': '#1E1E1E',
+  'sidebar-active': primitiveBrand[400],
   success: '#34D399',
   'success-fg': '#000000',
+  'success-muted': '#065F46',
   warning: '#FCD34D',
   'warning-fg': '#000000',
+  'warning-muted': '#92400E',
   danger: '#F87171',
   'danger-fg': '#000000',
+  'danger-muted': '#991B1B',
+  error: '#F87171',
+  'error-fg': '#000000',
+  'error-muted': '#991B1B',
   info: '#60A5FA',
   'info-fg': '#000000',
-  focus: primitiveBrand[300],
+  focus: primitiveBrand[200],
   'job-queued': '#1E1E1E',
   'job-queued-fg': '#FFFFFF',
-  'job-running': '#0C2A4A',
-  'job-running-fg': '#93C5FD',
+  'job-running': '#2A160E',
+  'job-running-fg': primitiveBrand[300],
   'job-succeeded': '#065F46',
   'job-succeeded-fg': '#DCFCE7',
   'job-failed': '#991B1B',
   'job-failed-fg': '#FEE2E2',
-  'job-retrying': '#92400E',
-  'job-retrying-fg': '#FEF3C7',
+  'job-retrying': '#2A160E',
+  'job-retrying-fg': primitiveBrand[300],
   'job-cancelled': '#1E1E1E',
   'job-cancelled-fg': '#D1D5DB',
 };

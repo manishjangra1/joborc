@@ -38,11 +38,11 @@ describe('@joborc/tokens', () => {
     for (const [key, val] of Object.entries(primitiveSpace)) {
       const px = parseInt(val, 10);
       assert.equal(px % 4, 0, `Space step ${key} (${val}) must be multiple of 4px`);
-      assert.ok(allowed.has(px), `Space ${val} not in Ash & Lime allowlist`);
+      assert.ok(allowed.has(px), `Space ${val} not in JobOrc allowlist`);
     }
   });
 
-  test('radius scale matches Ash & Lime low-radius', () => {
+  test('radius scale matches JobOrc low-radius system', () => {
     assert.equal(primitiveRadius.none, '0px');
     assert.equal(primitiveRadius.sm, '4px');
     assert.equal(primitiveRadius.md, '8px');
@@ -63,6 +63,16 @@ describe('@joborc/tokens', () => {
     assert.equal(lightSemanticColors.brand, '#C65D2E');
     assert.equal(lightSemanticColors.bg, '#F6F7F4');
     assert.equal(lightSemanticColors.sidebar, '#111111');
+  });
+
+  test('execution semantics derive from the canonical JobOrc accent', () => {
+    for (const theme of [lightSemanticColors, darkSemanticColors, hcSemanticColors]) {
+      assert.equal(theme.execution, theme.brand);
+      assert.equal(theme['job-running-fg'], theme['job-retrying-fg']);
+    }
+
+    assert.equal(lightSemanticColors['execution-surface'], '#111111');
+    assert.equal(darkSemanticColors['execution-surface'], '#111111');
   });
 
   test('anti-purple rule: no purple/violet in primitive color sets', () => {

@@ -33,7 +33,7 @@ export function ProductPreviewSection() {
   ];
 
   return (
-    <SectionBackground id="product" className="bg-surface/55 py-12 sm:py-16">
+    <SectionBackground id="product" className="bg-bg-subtle py-12 sm:py-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand">
           {productPreview.eyebrow}
@@ -46,7 +46,7 @@ export function ProductPreviewSection() {
 
         <div ref={ref} className="mt-8 sm:mt-10">
           <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-fg shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-strong bg-surface px-5 py-4 sm:px-7 sm:py-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-5 py-4 sm:px-7 sm:py-5">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="truncate font-mono text-base font-semibold sm:text-lg">
                   {job.jobType}
@@ -56,21 +56,24 @@ export function ProductPreviewSection() {
               <span className="font-mono text-xs text-fg-muted sm:text-sm">{job.id}</span>
             </div>
 
-            <div className="grid grid-cols-2 divide-y border-b border-border-strong bg-surface-elevated sm:grid-cols-4 sm:divide-x sm:divide-y-0 divide-border">
+            <div className="grid grid-cols-2 divide-y border-b border-border bg-surface-elevated sm:grid-cols-4 sm:divide-x sm:divide-y-0 divide-border">
               {metadata.map((item) => (
                 <MetaCell key={item.label} {...item} />
               ))}
             </div>
 
             <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-              <div className="border-b border-border-strong p-5 sm:p-7 md:border-b-0 md:border-r">
+              <div className="border-b border-border p-5 sm:p-7 md:border-b-0 md:border-r">
                 <p className="text-xs font-mono uppercase tracking-wider text-fg-muted">
                   Timeline
                 </p>
                 <ol className="relative mt-4">
                   <span className="absolute bottom-3 left-1.5 top-3 z-10 w-px bg-border" aria-hidden="true" />
                   <span
-                    className="absolute left-1.5 z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand transition-[top] duration-500 ease-out"
+                    className={cn(
+                      'absolute left-1.5 z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[top,background-color] duration-500 ease-out',
+                      execution.status === 'succeeded' ? 'bg-success' : 'bg-execution',
+                    )}
                     style={{ top: `${((visibleStage + 0.5) / lifecycle.length) * 100}%` }}
                     aria-hidden="true"
                   />
@@ -89,7 +92,11 @@ export function ProductPreviewSection() {
                           aria-hidden="true"
                           className={cn(
                             'z-20 h-2 w-2 place-self-center rounded-full border bg-surface',
-                            reached ? 'border-brand' : 'border-border-strong',
+                            current
+                              ? event.status === 'succeeded'
+                                ? 'border-success'
+                                : 'border-execution'
+                              : 'border-border-strong',
                           )}
                         />
                         <div
@@ -98,7 +105,7 @@ export function ProductPreviewSection() {
                             current ? 'bg-surface-elevated' : 'bg-transparent',
                           )}
                         >
-                          <JobStatusBadge status={event.status} />
+                          <JobStatusBadge status={event.status} inactive={!reached} />
                           <span className="min-w-0 font-mono text-xs text-fg sm:text-sm">
                             {event.label}
                             <span className="ml-2 text-fg-muted">{event.occurredAt}</span>
@@ -144,7 +151,7 @@ function MetaCell({
       <span
         className={cn(
           'mt-1.5 truncate font-mono text-sm font-semibold sm:text-base',
-          emphasize ? 'text-success' : 'text-fg',
+          emphasize ? 'text-success-fg' : 'text-fg',
         )}
       >
         {value}

@@ -72,7 +72,9 @@ Primitive normative hex, semantic roles, job states, focus rings, chart starter 
 
 ### 4.1 Inverse surface roles
 
-The landing page and other high-emphasis product objects may use `surface-inverse`, `surface-inverse-elevated`, `surface-inverse-fg`, and `surface-inverse-muted`. Light mode maps these to black surfaces with off-white content; dark mode maps them to off-white surfaces with black content. Components consume the same semantic roles in both themes.
+The landing page and other high-emphasis product objects may use `surface-inverse`, `surface-inverse-elevated`, `surface-inverse-fg`, and `surface-inverse-muted`. Light mode maps these to black surfaces with off-white content; dark mode maps them to off-white surfaces with black content.
+
+Execution consoles use the separate `execution-surface` family. Those surfaces remain near-black in every theme so live job UI has a stable infrastructure context; `execution`, `execution-muted`, and `execution-fg` carry the JobOrc orange interaction language without coupling console surfaces to theme inversion.
 
 ---
 
@@ -293,8 +295,8 @@ Derive soft badge backgrounds from status families (implementation may generate 
 | `--joborc-color-background-secondary` | `#FAFAF8` or elevated | Secondary wells |
 | `--joborc-color-surface` | `#FFFFFF` | Panels |
 | `--joborc-color-surface-elevated` | `#FAFAF8` | Nested elevation |
-| `--joborc-color-border-default` | `#E5E7EB` | |
-| `--joborc-color-border-strong` | `#D1D5DB` | |
+| `--joborc-color-border-default` | `#D8D8D3` | |
+| `--joborc-color-border-strong` | `#767672` | |
 | `--joborc-color-text-primary` | `#111111` | |
 | `--joborc-color-text-secondary` | `#5F6368` | |
 | `--joborc-color-text-muted` | `#9AA0A6` | |
@@ -302,6 +304,10 @@ Derive soft badge backgrounds from status families (implementation may generate 
 | `--joborc-color-brand-hover` | `#B04D22` | |
 | `--joborc-color-brand-active` | `#8E3C18` | |
 | `--joborc-color-brand-fg` | `#FFFFFF` | On brand |
+| `--joborc-color-execution` | `#C65D2E` | Active work and moving markers |
+| `--joborc-color-execution-muted` | soft orange | Running/retrying tint |
+| `--joborc-color-execution-surface` | `#111111` | Stable terminal/product surface |
+| `--joborc-color-execution-surface-elevated` | `#1C1C1C` | Nested execution surface |
 | `--joborc-color-success` | `#22C55E` | |
 | `--joborc-color-warning` | `#F59E0B` | |
 | `--joborc-color-danger` | `#EF4444` | |
@@ -315,21 +321,21 @@ Derive soft badge backgrounds from status families (implementation may generate 
 | `--joborc-color-sidebar-hover` | `#1E1E1E` | |
 | `--joborc-color-sidebar-active` | Brand Accent | Active item bg or indicator |
 
-### 12.5 Semantic — Dark (`data-theme="dark"`) — auto-derived remap
+### 12.5 Semantic — Dark (`data-theme="dark"`) — independently art-directed
 
 Components **never** hardcode these hex values; they consume the same semantic keys.
 
 | Semantic token | Dark remap (normative MVP) | Notes |
 |----------------|----------------------------|-------|
-| background-primary | `#0C0C0C` | Charcoal canvas |
-| background-secondary | `#121212` | |
-| surface | `#161616` | Content panels |
-| surface-elevated | `#1C1C1C` | |
-| border-default | `#2A2A2A` | |
-| border-strong | `#3F3F3F` | |
-| text-primary | `#F8F8F8` | |
-| text-secondary | `#A8A8A8` | |
-| text-muted | `#6B6B6B` | |
+| background-primary | `#0A0A0A` | Charcoal canvas |
+| background-secondary | `#0E0E0E` | Alternate chapter |
+| surface | `#111111` | Content panels |
+| surface-elevated | `#1E1E1E` | Nested product surface |
+| border-default | `#2C2C2C` | |
+| border-strong | `#444444` | |
+| text-primary | `#FAFAF8` | |
+| text-secondary | `#D1D5DB` | |
+| text-muted | `#9AA0A6` | |
 | brand / hover / active | `#C65D2E` / `#D87E50` / `#B04D22` | Orange remapped for dark mode |
 | brand-fg | `#FFFFFF` | White text on orange |
 | success / warning / danger / info | slightly lifted mid-tones if needed for AA | Avoid neon glow |
@@ -630,7 +636,7 @@ assert components contain zero hardcoded hex
 | running | Brand | soft orange tint + dark/brand fg | soft orange on charcoal | brand + spinner/static |
 | succeeded | Success | success muted + fg | success on dark | success + check |
 | failed | Danger | danger muted + fg | danger on dark | danger + alert |
-| retrying | Warning | warning muted + fg | warning on dark | warning + retry |
+| retrying | Brand execution | soft orange tint + brand fg | soft orange on charcoal | brand + retry |
 | cancelled | Muted | muted chip | muted on dark | muted + ban |
 
 ### 31.1 Running vs brand CTA

@@ -76,12 +76,12 @@ export function statusLabel(level: StatusLevel): string {
 export function statusDotClass(level: StatusLevel): string {
   switch (level) {
     case 'operational':
-      return 'bg-emerald-500';
+      return 'bg-success';
     case 'degraded':
-      return 'bg-amber-500';
+      return 'bg-warning';
     case 'outage':
-      return 'bg-red-500';
+      return 'bg-error';
     case 'maintenance':
-      return 'bg-sky-500';
+      return 'bg-info';
   }
 }

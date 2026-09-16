@@ -36,6 +36,15 @@
   --joborc-color-accent-fg: #FFFFFF;
   --joborc-color-accent-muted: #2A160E;
 
+  --joborc-color-execution: var(--joborc-color-accent);
+  --joborc-color-execution-muted: var(--joborc-color-accent-muted);
+  --joborc-color-execution-fg: var(--joborc-color-accent-fg);
+  --joborc-color-execution-surface: #000000;
+  --joborc-color-execution-surface-elevated: #111111;
+  --joborc-color-execution-surface-fg: #FFFFFF;
+  --joborc-color-execution-surface-muted: #D1D5DB;
+  --joborc-color-execution-border: #FFFFFF;
+
   --joborc-color-selection: rgba(255, 255, 255, 0.30);
   --joborc-color-selection-fg: inherit;
 
@@ -46,10 +55,16 @@
 
   --joborc-color-success: #34D399;
   --joborc-color-success-fg: #000000;
+  --joborc-color-success-muted: #065F46;
   --joborc-color-warning: #FCD34D;
   --joborc-color-warning-fg: #000000;
+  --joborc-color-warning-muted: #92400E;
   --joborc-color-danger: #F87171;
   --joborc-color-danger-fg: #000000;
+  --joborc-color-danger-muted: #991B1B;
+  --joborc-color-error: var(--joborc-color-danger);
+  --joborc-color-error-fg: var(--joborc-color-danger-fg);
+  --joborc-color-error-muted: var(--joborc-color-danger-muted);
   --joborc-color-info: #60A5FA;
   --joborc-color-info-fg: #000000;
 
@@ -63,8 +78,8 @@
   --joborc-color-job-succeeded-fg: #DCFCE7;
   --joborc-color-job-failed: #991B1B;
   --joborc-color-job-failed-fg: #FEE2E2;
-  --joborc-color-job-retrying: #92400E;
-  --joborc-color-job-retrying-fg: #FEF3C7;
+  --joborc-color-job-retrying: #2A160E;
+  --joborc-color-job-retrying-fg: var(--joborc-color-brand-300);
   --joborc-color-job-cancelled: #1E1E1E;
   --joborc-color-job-cancelled-fg: #D1D5DB;
 
@@ -74,4 +89,14 @@
   --joborc-control-border-focus: var(--joborc-color-brand-200);
   --joborc-control-fg: #FFFFFF;
   --joborc-control-placeholder: #D1D5DB;
+
+  --joborc-infra-page-bg: #000000;
+  --joborc-infra-grid-line: rgba(255, 255, 255, 0.04);
+  --joborc-infra-grid-strong: rgba(255, 255, 255, 0.08);
+  --joborc-infra-crosshair: rgba(255, 255, 255, 0.12);
+  --joborc-infra-node: rgba(255, 255, 255, 0.18);
+  --joborc-infra-line-subtle: rgba(255, 255, 255, 0.06);
+  --joborc-infra-radial-glow: rgba(255, 255, 255, 0.02);
+  --joborc-infra-scanline: rgba(255, 255, 255, 0.02);
+  --joborc-infra-noise-opacity: 0.02;
 }

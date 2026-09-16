@@ -28,7 +28,7 @@ export function SectionBackground({
           className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"
           aria-hidden="true"
         >
-          <div className="absolute inset-0 bg-infra-grid opacity-70 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,#000_35%,transparent_100%)]" />
+          <div className="absolute inset-0 bg-infra-grid opacity-70 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,var(--joborc-color-fg)_35%,transparent_100%)]" />
         </div>
       ) : null}
       {children}

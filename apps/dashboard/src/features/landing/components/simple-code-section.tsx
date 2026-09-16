@@ -43,7 +43,7 @@ export function SimpleCodeSection() {
   };
 
   return (
-    <SectionBackground className="bg-surface/55 py-12 sm:py-14">
+    <SectionBackground className="bg-bg-subtle py-12 sm:py-14">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4 md:col-start-2">
@@ -53,13 +53,13 @@ export function SimpleCodeSection() {
           </div>
 
           <div ref={ref} className="md:col-span-6">
-            <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-left text-fg shadow-card">
-              <div className="flex items-center justify-between border-b border-border px-5 py-3">
-                <span className="font-mono text-sm text-fg-muted">{simpleCode.fileName}</span>
+            <div className="overflow-hidden rounded-lg border border-execution-border bg-execution-surface text-left text-execution-surface-fg shadow-card">
+              <div className="flex items-center justify-between border-b border-execution-border px-5 py-3">
+                <span className="font-mono text-sm text-execution-surface-muted">{simpleCode.fileName}</span>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-sm text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-sm text-execution-surface-muted transition-colors hover:text-execution-surface-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-execution-surface"
                   aria-label={
                     copyState === 'copied'
                       ? simpleCode.copiedLabel
@@ -75,8 +75,8 @@ export function SimpleCodeSection() {
                     </>
                   ) : copyState === 'error' ? (
                     <>
-                      <CircleAlert className="h-3.5 w-3.5 text-danger" />
-                      <span className="text-danger">{simpleCode.copyErrorLabel}</span>
+                      <CircleAlert className="h-3.5 w-3.5 text-error" />
+                      <span className="text-error">{simpleCode.copyErrorLabel}</span>
                     </>
                   ) : (
                     <>
@@ -92,25 +92,28 @@ export function SimpleCodeSection() {
               </pre>
 
               <div
-                className="flex items-center gap-3 border-t border-border bg-surface-elevated px-5 py-3 font-mono text-sm sm:px-6"
+                className="flex items-center gap-3 border-t border-execution-border bg-execution-surface-elevated px-5 py-3 font-mono text-sm sm:px-6"
                 aria-live="polite"
               >
-                <JobStatusBadge status={execution.status} />
-                <span className="text-fg-secondary">{execution.result}</span>
+                <JobStatusBadge status={execution.status} tone="execution" />
+                <span className="text-execution-surface-muted">{execution.result}</span>
               </div>
 
-              <div className="border-t border-border px-5 py-4 sm:px-6">
+              <div className="border-t border-execution-border px-5 py-4 sm:px-6">
                 <ol
                   className="relative grid [grid-template-columns:repeat(var(--stage-count),minmax(0,1fr))]"
                   style={timelineStyle}
                   aria-label={simpleCode.lifecycleAriaLabel}
                 >
                   <span
-                    className="absolute left-[var(--edge-position)] right-[var(--edge-position)] top-1.5 h-px bg-border-strong"
+                    className="absolute left-[var(--edge-position)] right-[var(--edge-position)] top-1.5 h-px bg-execution-border"
                     aria-hidden="true"
                   />
                   <span
-                    className="absolute left-[var(--marker-position)] top-1.5 z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand transition-[left] duration-700 ease-out"
+                    className={cn(
+                      'absolute left-[var(--marker-position)] top-1.5 z-30 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,background-color] duration-700 ease-out',
+                      execution.status === 'succeeded' ? 'bg-success' : 'bg-execution',
+                    )}
                     aria-hidden="true"
                   />
                   {simpleCode.lifecycle.map((item, index) => (
@@ -119,14 +122,22 @@ export function SimpleCodeSection() {
                       className={cn(
                         'relative pt-6 text-center font-mono text-[11px] uppercase tracking-wider transition-opacity duration-[var(--joborc-motion-duration-normal)]',
                         index <= executionStage
-                          ? 'text-fg opacity-100'
-                          : 'text-fg-muted opacity-65',
+                          ? index === executionStage
+                            ? item.status === 'succeeded'
+                              ? 'text-success opacity-100'
+                              : 'text-execution opacity-100'
+                            : 'text-execution-surface-fg opacity-85'
+                          : 'text-execution-surface-muted opacity-100',
                       )}
                     >
                       <span
                         className={cn(
-                          'absolute left-1/2 top-1.5 z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-surface',
-                          index <= executionStage ? 'border-brand' : 'border-border-strong',
+                          'absolute left-1/2 top-1.5 z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-execution-surface',
+                          index === executionStage
+                            ? item.status === 'succeeded'
+                              ? 'border-success'
+                              : 'border-execution'
+                            : 'border-execution-border',
                         )}
                         aria-hidden="true"
                       />

@@ -16,8 +16,8 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-y-0 left-1/2 z-[60] w-[calc(100%-4rem)] max-w-[1240px] -translate-x-1/2 sm:w-[calc(100%-5rem)] lg:w-[calc(100%-6rem)]"
         aria-hidden="true"
       >
-        <div className="absolute inset-y-0 left-0 w-px bg-border-strong" />
-        <div className="absolute inset-y-0 right-0 w-px bg-border-strong" />
+        <div className="absolute inset-y-0 left-0 w-px bg-border" />
+        <div className="absolute inset-y-0 right-0 w-px bg-border" />
       </div>
       <LandingNavbar />
       {/* Spacer matches LandingNavbar h-16 so content clears the fixed bar */}

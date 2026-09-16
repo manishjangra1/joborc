@@ -72,11 +72,7 @@
 
 @layer utilities {
   .landing-canvas {
-    --joborc-landing-grid-line: color-mix(
-      in srgb,
-      var(--joborc-color-fg) 4%,
-      transparent
-    );
+    --joborc-landing-grid-line: var(--joborc-infra-grid-line);
     background-color: var(--joborc-color-bg);
     background-image:
       repeating-linear-gradient(

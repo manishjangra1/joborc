@@ -3,24 +3,26 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--joborc-radius-sm)] text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--joborc-radius-sm)] text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer',
   {
     variants: {
       variant: {
         primary:
-          'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99] focus-visible:ring-brand',
+          'bg-accent text-accent-fg font-semibold hover:bg-accent-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
         secondary:
           'bg-surface text-fg border border-border hover:bg-surface-elevated hover:border-border-strong active:scale-[0.99]',
         accent:
-          'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active active:scale-[0.99]',
+          'bg-accent text-accent-fg font-semibold hover:bg-accent-hover active:bg-brand-active active:scale-[0.99]',
         mono:
           'bg-fg text-surface hover:opacity-90 active:scale-[0.99] shadow-sm',
         ghost:
           'text-fg-secondary hover:text-fg hover:bg-surface-elevated',
         outline:
           'border border-border text-fg hover:bg-surface-elevated',
+        inverse:
+          'border border-surface-inverse-muted bg-surface-inverse text-surface-inverse-fg hover:bg-surface-inverse-elevated',
         danger:
-          'bg-danger text-surface hover:opacity-90 active:scale-[0.99]',
+          'bg-error text-error-fg hover:brightness-90 active:scale-[0.99]',
       },
       size: {
         sm: 'h-8 px-3 text-xs',

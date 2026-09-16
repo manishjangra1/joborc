@@ -25,21 +25,31 @@ function ReliableVisual() {
     { status: 'retrying' as const, detail: 'Backoff complete · retry 2', time: '+1.0s' },
     { status: 'succeeded' as const, detail: 'Completed in 142ms', time: '+1.2s' },
   ];
+  const currentStatus = states[stage].status;
+  const markerClass =
+    currentStatus === 'failed'
+      ? 'bg-error'
+      : currentStatus === 'succeeded'
+        ? 'bg-success'
+        : 'bg-execution';
 
   return (
-    <div ref={ref} className="rounded-lg bg-sidebar-hover p-5 text-sidebar-fg shadow-card sm:p-6">
-        <div className="mb-2 flex items-center justify-between border-b border-current/15 pb-5">
+    <div ref={ref} className="rounded-lg border border-execution-border bg-execution-surface-elevated p-5 text-execution-surface-fg shadow-card sm:p-6">
+        <div className="mb-2 flex items-center justify-between border-b border-execution-border pb-5">
           <div>
             <p className="font-mono text-sm font-semibold sm:text-base">send-welcome-email</p>
-            <p className="mt-1 font-mono text-xs text-sidebar-fg/55">attempt 2 of 3 · notifications</p>
+            <p className="mt-1 font-mono text-xs text-execution-surface-muted">attempt 2 of 3 · notifications</p>
           </div>
-          <JobStatusBadge status={['running', 'failed', 'retrying', 'succeeded'][stage] as 'running' | 'failed' | 'retrying' | 'succeeded'} />
+          <JobStatusBadge status={currentStatus} tone="execution" />
         </div>
 
         <ol className="relative pl-7" aria-live="polite">
-          <span className="absolute bottom-5 left-1.5 top-5 w-px bg-current/20" aria-hidden="true" />
+          <span className="absolute bottom-5 left-1.5 top-5 w-px bg-execution-border" aria-hidden="true" />
           <span
-            className="absolute left-1.5 h-3 w-3 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_0_4px_color-mix(in_srgb,var(--joborc-color-brand)_16%,transparent)] transition-[top] duration-700 ease-out"
+            className={cn(
+              'absolute left-1.5 h-3 w-3 -translate-x-1/2 rounded-full transition-[top,background-color] duration-700 ease-out',
+              markerClass,
+            )}
             style={{ top: `${10 + stage * 25.5}%` }}
             aria-hidden="true"
           />
@@ -47,13 +57,13 @@ function ReliableVisual() {
             <li
               key={item.status}
               className={cn(
-                'grid min-h-16 grid-cols-1 items-center gap-2 border-b border-current/10 py-3 transition-opacity duration-[var(--joborc-motion-duration-normal)] last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-4',
+                'grid min-h-16 grid-cols-1 items-center gap-2 border-b border-execution-border py-3 transition-opacity duration-[var(--joborc-motion-duration-normal)] last:border-b-0 sm:grid-cols-[auto_1fr_auto] sm:gap-4',
                 index === stage ? 'opacity-100' : index < stage ? 'opacity-85' : 'opacity-70',
               )}
             >
-              <JobStatusBadge status={item.status} />
-              <span className="font-mono text-xs text-sidebar-fg/70 sm:text-sm">{item.detail}</span>
-              <span className="font-mono text-[11px] text-sidebar-fg/45 sm:text-xs">{item.time}</span>
+              <JobStatusBadge status={item.status} inactive={index > stage} tone="execution" />
+              <span className="font-mono text-xs text-execution-surface-fg sm:text-sm">{item.detail}</span>
+              <span className="font-mono text-[11px] text-execution-surface-muted sm:text-xs">{item.time}</span>
             </li>
           ))}
         </ol>
@@ -88,20 +98,20 @@ function FlexibleVisual() {
 
       <div className="relative px-5 pb-7 pt-8 sm:px-6">
         <div className="relative">
-          <div className="absolute left-[12.5%] right-[12.5%] top-[6px] h-px bg-border-strong" />
+          <div className="absolute left-[12.5%] right-[12.5%] top-[6px] h-px bg-border" />
           <div
-            className="absolute left-[12.5%] top-[6px] h-px bg-brand transition-[width] duration-700 ease-out"
+            className="absolute left-[12.5%] top-[6px] h-px bg-execution transition-[width] duration-700 ease-out"
             style={{ width: `${stage * 25}%` }}
           />
           <span
             aria-hidden="true"
-            className="absolute top-[-2px] z-20 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-surface bg-brand transition-[left] duration-700 ease-out"
+            className="absolute top-[-2px] z-20 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-surface bg-execution transition-[left] duration-700 ease-out"
             style={{ left: `${12.5 + stage * 25}%` }}
           />
           <div className="relative grid grid-cols-4">
             {points.map((point) => (
               <div key={point.id} className="flex flex-col items-center text-center">
-                <span className="relative z-10 h-3 w-3 rounded-full border-2 border-border-strong bg-surface" />
+                <span className={cn('relative z-10 h-3 w-3 rounded-full border-2 bg-surface', points[stage].id === point.id ? 'border-execution' : 'border-border-strong')} />
                 <p className={cn('mt-4 font-sans text-sm font-semibold sm:text-base', points[stage].id === point.id ? 'text-fg' : 'text-fg-muted')}>
                   {point.label}
                 </p>
@@ -162,7 +172,10 @@ function ObservableVisual() {
       <ol className="relative pl-6" aria-live="polite">
         <span className="absolute bottom-2 left-1.5 top-2 w-px bg-border" aria-hidden="true" />
         <span
-          className="absolute left-1.5 z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand transition-[top] duration-500 ease-out"
+          className={cn(
+            'absolute left-1.5 z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[top,background-color] duration-500 ease-out',
+            events[visibleStage].status === 'succeeded' ? 'bg-success' : 'bg-execution',
+          )}
           style={{ top: `${12.5 + visibleStage * 25}%` }}
           aria-hidden="true"
         />
@@ -182,7 +195,11 @@ function ObservableVisual() {
                 aria-hidden="true"
                 className={cn(
                   'absolute -left-[22px] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border bg-surface',
-                  reached ? 'border-brand' : 'border-border-strong',
+                  current
+                    ? event.status === 'succeeded'
+                      ? 'border-success'
+                      : 'border-execution'
+                    : 'border-border-strong',
                 )}
               />
               <span className="w-16 shrink-0 font-mono text-xs text-fg-muted sm:text-sm">
@@ -209,13 +226,13 @@ export function CoreBenefitsSection() {
 
   return (
     <SectionBackground>
-      <div className="bg-sidebar py-12 text-sidebar-fg sm:py-16">
+      <div className="bg-execution-surface py-12 text-execution-surface-fg sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h3 className="font-sans text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
               {pillars[0].title}
             </h3>
-            <p className="mt-2 text-lg text-sidebar-fg/65">{pillars[0].tagline}</p>
+            <p className="mt-2 text-lg text-execution-surface-muted">{pillars[0].tagline}</p>
           </div>
           <div className="mx-auto mt-8 max-w-4xl">
             <ReliableVisual />
