@@ -1,8 +1,13 @@
-/**
- * @joborc/sdk — Client configuration resolution and validation (P7-06 / P7-10)
- */
-import { isLoopbackHostname } from '@joborc/config';
 import { JobOrcAuthenticationError, JobOrcValidationError } from './errors/types.js';
+
+const BIND_HOSTNAMES = new Set(['0.0.0.0', '::', '::0']);
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1']);
+
+function isLoopbackHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (LOOPBACK_HOSTNAMES.has(host) || BIND_HOSTNAMES.has(host)) return true;
+  return /^127(?:\.\d{1,3}){3}$/.test(host);
+}
 
 export const DEFAULT_PRODUCTION_BASE_URL = 'https://joborc.eanvi.com';
 
