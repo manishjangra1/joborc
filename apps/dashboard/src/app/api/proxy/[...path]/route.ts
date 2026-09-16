@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveApiBaseUrl } from '@joborc/config';
 import {
   allowDemoOAuth,
   attachOAuthOriginCookie,
@@ -7,12 +8,6 @@ import {
   oauthPublicUrl,
 } from '@/lib/public-origin';
 import { processOAuthCallback } from '@/lib/oauth-handler';
-
-const API_BASE_URL =
-  process.env.API_BASE_URL ||
-  process.env.API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:8080';
 
 // Block Stripe/operator webhook ingress (`webhooks/...`). Org webhook endpoints
 // live under `organizations/*/webhook-endpoints` and are intentionally allowed.
@@ -146,9 +141,22 @@ async function handler(
   }
 
   // 5. Default API Proxy Forwarding
+  const apiBase = resolveApiBaseUrl();
+  if (!apiBase) {
+    return NextResponse.json(
+      {
+        type: 'https://errors.joborc.io/JOBORC-PROXY-ERROR',
+        title: 'Proxy Error',
+        status: 502,
+        detail: 'Missing API base URL. Set API_BASE_URL, API_URL, or NEXT_PUBLIC_API_URL.',
+      },
+      { status: 502 }
+    );
+  }
+
   const targetPath = `/v1/${subPath}`;
   const search = request.nextUrl.search;
-  const targetUrl = `${API_BASE_URL}${targetPath}${search}`;
+  const targetUrl = `${apiBase}${targetPath}${search}`;
 
   const headers = new Headers();
 

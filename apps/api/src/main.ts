@@ -3,6 +3,7 @@
  * Bootstraps HTTP listener and composition root.
  */
 import * as http from 'node:http';
+import { RELATIVE_URL_BASE, resolveListenHost, resolveListenPort } from '@joborc/config';
 import { createApiContainer, type ApiContainer } from './composition-root.js';
 import { getHealthStatus, getReadinessStatus } from './routes/health.js';
 import { mapErrorToProblemDetails } from './middleware/error-handler.middleware.js';
@@ -28,7 +29,8 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
   }
 
   const container = createApiContainer(env);
-  const port = Number.parseInt(env['PORT'] ?? '8080', 10);
+  const port = resolveListenPort(env, 8080);
+  const listenHost = resolveListenHost(env);
 
   const server = http.createServer(async (req, res) => {
     // 1. Liveness
@@ -49,7 +51,7 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
     }
 
     // 2. Parse request URL and path
-    const parsedUrl = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+    const parsedUrl = new URL(req.url ?? '/', req.headers.host ? `http://${req.headers.host}` : RELATIVE_URL_BASE);
     const pathname = parsedUrl.pathname;
     const query: Record<string, string> = {};
     parsedUrl.searchParams.forEach((val, key) => {
@@ -104,9 +106,21 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
   });
 
   if (env['NODE_ENV'] !== 'test') {
-    server.listen(port, '0.0.0.0', () => {
-      console.log(`[joborc-api] HTTP Server listening on http://0.0.0.0:${port}`);
-    });
+    const onListening = () => {
+      const address = server.address();
+      const bound =
+        typeof address === 'string'
+          ? address
+          : address
+            ? `${address.address}:${address.port}`
+            : `:${port}`;
+      console.log(`[joborc-api] HTTP Server listening on ${bound}`);
+    };
+    if (listenHost) {
+      server.listen(port, listenHost, onListening);
+    } else {
+      server.listen(port, onListening);
+    }
 
     const outboxRelayIntervalMs = Number.parseInt(env['OUTBOX_RELAY_INTERVAL_MS'] ?? '1000', 10);
     const outboxRelayTimer = setInterval(() => {

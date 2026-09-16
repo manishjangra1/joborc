@@ -9,7 +9,7 @@ export const config = {
   retries: process.env.CI ? 1 : 0, // Bounded retry: <= 1 in CI per FQ-R03
   workers: process.env.CI ? 2 : undefined,
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.BASE_URL || process.env.APP_BASE_URL,
     trace: 'on-first-retry',
     video: 'on-first-retry',
   },

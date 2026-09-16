@@ -108,18 +108,19 @@ describe('resolvePublicOrigin', () => {
     assert.equal(origin, 'https://joborc.eanvi.com');
   });
 
-  it('uses the browser Referer when Host is the bind address', () => {
+  it('does not treat GitHub Referer as the public origin', () => {
     const origin = resolvePublicOrigin(
       fakeRequest({
-        origin: 'http://0.0.0.0:3000',
+        origin: 'http://localhost:3000',
+        path: '/api/proxy/auth/oauth/github/callback',
         headers: {
-          host: '0.0.0.0:3000',
-          referer: 'http://13.232.45.67:3000/login',
+          host: 'localhost:3000',
+          referer: 'https://github.com/login/oauth/authorize',
         },
       }),
       { APP_BASE_URL: 'http://localhost:3000' },
     );
-    assert.equal(origin, 'http://13.232.45.67:3000');
+    assert.equal(origin, 'http://localhost:3000');
   });
 
   it('builds OAuth callback URLs on the public origin', () => {
@@ -167,6 +168,21 @@ describe('resolveOAuthPublicOrigin', () => {
       { APP_BASE_URL: 'https://app.joborc.dev' },
     );
     assert.equal(origin, 'https://app.joborc.dev');
+  });
+
+  it('keeps staging APP_BASE_URL on the GitHub callback', () => {
+    const origin = resolveOAuthPublicOrigin(
+      fakeRequest({
+        origin: 'http://0.0.0.0:3000',
+        path: '/api/proxy/auth/oauth/github/callback',
+        headers: {
+          host: '0.0.0.0:3000',
+          referer: 'https://github.com/login/oauth/authorize',
+        },
+      }),
+      { APP_BASE_URL: 'https://joborc.eanvi.com' },
+    );
+    assert.equal(origin, 'https://joborc.eanvi.com');
   });
 
   it('builds GitHub callback URLs from the browser origin', () => {

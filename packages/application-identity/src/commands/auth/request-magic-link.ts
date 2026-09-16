@@ -14,7 +14,7 @@ export class RequestMagicLinkCommand {
     private readonly magicLinkRepo: MagicLinkRepository,
     private readonly emailSender: EmailSender,
     private readonly clock: Clock,
-    private readonly appBaseUrl = 'http://localhost:3000',
+    private readonly appBaseUrl = '',
     private readonly magicLinkTtlSeconds = 15 * 60, // 15 minutes
   ) {}
 

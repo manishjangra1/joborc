@@ -5,6 +5,7 @@
 import { CredentialsStore, GlobalFlags, OutputMode, ResolvedConfig } from '../types/index.js';
 import { readProjectConfig, readUserConfig } from './profiles.js';
 import { shouldUseColor } from '../ui/themes.js';
+import { isLoopbackUrl } from '@joborc/config';
 
 export const DEFAULT_BASE_URL = 'https://api.joborc.dev';
 export const DEFAULT_DASHBOARD_URL = 'https://dashboard.joborc.dev';
@@ -137,7 +138,7 @@ export async function resolveConfig(options: ResolveConfigOptions = {}): Promise
     output,
     color,
     timeoutMs: 30000,
-    insecureHttp: baseUrl.startsWith('http://localhost') || baseUrl.startsWith('http://127.0.0.1'),
+    insecureHttp: isLoopbackUrl(baseUrl),
     sources: {
       baseUrl: baseUrlSource,
       projectId: projectIdSource,

@@ -1,20 +1,19 @@
 import type { NextRequest, NextResponse } from 'next/server';
+import {
+  isBindHostname,
+  isLoopbackHostname,
+  isLoopbackOrigin,
+  parseAbsoluteHttpUrl,
+  readEnv,
+  resolveAppBaseUrl,
+  type EnvMap,
+} from '@joborc/config';
 
-const BIND_HOSTS = new Set(['0.0.0.0', '::', '[::]', '::0']);
-const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 export const OAUTH_ORIGIN_COOKIE = 'joborc_oauth_origin';
-
-type EnvMap = Record<string, string | undefined>;
 
 type OriginRequest = Pick<NextRequest, 'headers' | 'nextUrl'> & {
   cookies?: Pick<NextRequest['cookies'], 'get'>;
 };
-
-function readEnv(env: EnvMap, name: string): string | undefined {
-  const value = env[name];
-  if (!value?.trim()) return undefined;
-  return value.trim();
-}
 
 function firstHeaderValue(value: string | null): string | null {
   if (!value) return null;
@@ -28,18 +27,6 @@ function forwardedDirective(value: string | null, name: string): string | null {
   return match?.[1]?.trim() || null;
 }
 
-function originFromAbsoluteUrl(raw: string | undefined | null): string | null {
-  if (!raw?.trim()) return null;
-  try {
-    const url = new URL(raw.trim());
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-    if (BIND_HOSTS.has(url.hostname.toLowerCase())) return null;
-    return url.origin;
-  } catch {
-    return null;
-  }
-}
-
 function hostnameFromHostHeader(host: string): string {
   if (host.startsWith('[')) {
     const end = host.indexOf(']');
@@ -48,36 +35,16 @@ function hostnameFromHostHeader(host: string): string {
   return host.split(':')[0]?.toLowerCase() ?? '';
 }
 
-function isLoopbackHostname(hostname: string): boolean {
-  return BIND_HOSTS.has(hostname) || LOCAL_HOSTNAMES.has(hostname);
-}
-
-function isLoopbackOrigin(origin: string): boolean {
-  try {
-    return isLoopbackHostname(new URL(origin).hostname.toLowerCase());
-  } catch {
-    return true;
-  }
-}
-
 function originFromHost(protocol: string, host: string | null): string | null {
   if (!host) return null;
   const hostname = hostnameFromHostHeader(host);
-  if (!hostname || BIND_HOSTS.has(hostname)) return null;
+  if (!hostname || isBindHostname(hostname)) return null;
   const scheme = protocol === 'https' ? 'https' : 'http';
   try {
     return new URL(`${scheme}://${host}`).origin;
   } catch {
     return null;
   }
-}
-
-function configuredOrigin(env: EnvMap): string | null {
-  return (
-    originFromAbsoluteUrl(readEnv(env, 'APP_BASE_URL')) ||
-    originFromAbsoluteUrl(readEnv(env, 'NEXT_PUBLIC_APP_URL')) ||
-    originFromAbsoluteUrl(readEnv(env, 'DASHBOARD_BASE_URL'))
-  );
 }
 
 function requestOriginCandidates(
@@ -102,7 +69,7 @@ function requestOriginCandidates(
   const localOrigins: string[] = [];
   const seen = new Set<string>();
 
-  const pushOrigin = (origin: string | null) => {
+  const pushOrigin = (origin: string | null | undefined) => {
     if (!origin || seen.has(origin)) return;
     seen.add(origin);
     if (isLoopbackOrigin(origin)) localOrigins.push(origin);
@@ -113,9 +80,9 @@ function requestOriginCandidates(
     pushOrigin(originFromHost(protocol, host));
   }
 
-  pushOrigin(originFromAbsoluteUrl(request.headers.get('origin')));
-  pushOrigin(originFromAbsoluteUrl(request.headers.get('referer')));
-  pushOrigin(originFromAbsoluteUrl(request.nextUrl.origin));
+  // Do not use Origin/Referer: OAuth callbacks send Referer: https://github.com
+  // (or Google/Microsoft), which would steal post-login redirects.
+  pushOrigin(parseAbsoluteHttpUrl(request.nextUrl.origin)?.origin);
 
   return { publicOrigins, localOrigins };
 }
@@ -123,22 +90,15 @@ function requestOriginCandidates(
 /**
  * Public dashboard origin for redirects (OAuth callback, login, cookies).
  *
- * Next.js standalone binds with HOSTNAME=0.0.0.0, which leaks into
- * `request.url` / `request.nextUrl.origin` and sometimes `x-forwarded-host`.
- *
- * Resolution priority:
- * 1. An explicit non-localhost APP_BASE_URL / NEXT_PUBLIC_APP_URL / DASHBOARD_BASE_URL.
- * 2. The first non-loopback request signal (forwarded host, Host, Origin, Referer).
- *    Bind/loopback forwarded hosts are skipped so they cannot hide the real public Host.
- * 3. Configured localhost APP_BASE_URL.
- * 4. Loopback request origin (local development).
- * 5. Fallback: http://localhost:3000
+ * Same resolver in development and production: configured APP_BASE_URL wins when
+ * it is a public origin; otherwise the incoming request host is used. Bind
+ * addresses from Next.js standalone are skipped rather than rewritten.
  */
 export function resolvePublicOrigin(
   request: OriginRequest,
   env: EnvMap = process.env,
 ): string {
-  const configured = configuredOrigin(env);
+  const configured = resolveAppBaseUrl(env);
   const { publicOrigins, localOrigins } = requestOriginCandidates(request);
 
   if (configured && !isLoopbackOrigin(configured)) {
@@ -150,25 +110,29 @@ export function resolvePublicOrigin(
 
   if (configured) return configured;
 
-  return localOrigins[0] || 'http://localhost:3000';
+  return localOrigins[0] || request.nextUrl.origin;
 }
 
 /**
  * Origin used for OAuth authorize/token redirect_uri.
- * When the server only knows localhost (Docker/EC2 with default APP_BASE_URL),
- * fall back to the browser-provided origin or a short-lived cookie from OAuth start.
+ * When the process only has a loopback APP_BASE_URL, fall back to the browser
+ * origin query param or a short-lived cookie from OAuth start.
  */
 export function resolveOAuthPublicOrigin(
   request: OriginRequest,
   env: EnvMap = process.env,
 ): string {
   const resolved = resolvePublicOrigin(request, env);
-  if (!isLoopbackOrigin(resolved)) return resolved;
+  try {
+    if (!isLoopbackHostname(new URL(resolved).hostname)) return resolved;
+  } catch {
+    // Fall through to browser origin / cookie.
+  }
 
-  const hinted = originFromAbsoluteUrl(request.nextUrl.searchParams.get('origin'));
+  const hinted = parseAbsoluteHttpUrl(request.nextUrl.searchParams.get('origin'))?.origin;
   if (hinted && !isLoopbackOrigin(hinted)) return hinted;
 
-  const fromCookie = originFromAbsoluteUrl(request.cookies?.get(OAUTH_ORIGIN_COOKIE)?.value);
+  const fromCookie = parseAbsoluteHttpUrl(request.cookies?.get(OAUTH_ORIGIN_COOKIE)?.value)?.origin;
   if (fromCookie && !isLoopbackOrigin(fromCookie)) return fromCookie;
 
   return resolved;

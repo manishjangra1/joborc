@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireApiBaseUrl } from '@joborc/config';
 import {
   allowDemoOAuth,
   clearOAuthOriginCookie,
@@ -7,12 +8,6 @@ import {
   oauthClientSecret,
   oauthPublicUrl,
 } from '@/lib/public-origin';
-
-const API_BASE_URL =
-  process.env.API_BASE_URL ||
-  process.env.API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:8080';
 
 export async function processOAuthCallback(provider: string, request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -167,7 +162,7 @@ export async function processOAuthCallback(provider: string, request: NextReques
   let pendingTotpToken: string | null = null;
 
   try {
-    const oauthRes = await fetch(`${API_BASE_URL}/v1/auth/oauth/session`, {
+    const oauthRes = await fetch(`${requireApiBaseUrl()}/v1/auth/oauth/session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

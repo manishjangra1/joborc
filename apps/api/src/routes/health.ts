@@ -40,21 +40,25 @@ export async function getReadinessStatus(
   if (env['REDIS_URL']) {
     try {
       const url = new URL(env['REDIS_URL']);
-      const host = url.hostname || '127.0.0.1';
-      const port = Number(url.port || 6379);
-      const net = await import('node:net');
-      await new Promise<void>((resolve, reject) => {
-        const socket = net.createConnection({ host, port }, () => {
-          socket.end();
-          resolve();
+      const host = url.hostname;
+      if (!host) {
+        checks.redis = 'fail';
+      } else {
+        const port = Number(url.port || 6379);
+        const net = await import('node:net');
+        await new Promise<void>((resolve, reject) => {
+          const socket = net.createConnection({ host, port }, () => {
+            socket.end();
+            resolve();
+          });
+          socket.on('error', reject);
+          socket.setTimeout(1500, () => {
+            socket.destroy();
+            reject(new Error('redis timeout'));
+          });
         });
-        socket.on('error', reject);
-        socket.setTimeout(1500, () => {
-          socket.destroy();
-          reject(new Error('redis timeout'));
-        });
-      });
-      checks.redis = 'ok';
+        checks.redis = 'ok';
+      }
     } catch {
       checks.redis = 'fail';
     }

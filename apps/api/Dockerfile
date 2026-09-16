@@ -18,6 +18,7 @@ RUN pnpm --filter @joborc/api... build
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
 
 # Security: Non-root user (UID 10001) per JOBORC-P9-02 IMG-R02 / P1-10
 RUN groupadd -g 10001 joborc && \

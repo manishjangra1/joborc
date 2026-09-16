@@ -191,7 +191,7 @@ export function SessionsPanel() {
                     </TableCell>
 
                     <TableCell className="font-mono text-[11px] text-fg-secondary">
-                      {session.ipInet || '127.0.0.1'}
+                      {session.ipInet || '—'}
                     </TableCell>
 
                     <TableCell className="text-fg-secondary text-xs">

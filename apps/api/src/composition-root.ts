@@ -2,6 +2,7 @@
  * DI Composition Root for apps/api per JOBORC-P1-03 §9.4 and ADR-P4-001.
  * Wires concrete adapters to application ports.
  */
+import { resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
 import {
   Argon2PasswordHasher,
   HmacApiKeyHasher,
@@ -513,11 +514,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
 
   const smtpConfig = smtpConfigFromEnv(env);
 
-  const appBaseUrl =
-    env['APP_BASE_URL'] ||
-    env['DASHBOARD_BASE_URL'] ||
-    env['NEXT_PUBLIC_APP_URL'] ||
-    'http://localhost:3000';
+  const appBaseUrl = resolveAppBaseUrl(env) ?? '';
 
   let emailSender: EmailSender;
   if (smtpConfig) {
@@ -722,7 +719,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     orgRepo,
     emailSender,
     outbox,
-    clock
+    clock,
+    appBaseUrl,
   );
   const acceptInvitationCmd = new AcceptInvitationCommand(invitationRepo, membershipRepo, userRepo, outbox, clock);
   const revokeInvitationCmd = new RevokeInvitationCommand(invitationRepo, outbox, clock);
@@ -767,9 +765,13 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
       secretAccessKey: env['AWS_SECRET_ACCESS_KEY'],
     }) as unknown as BlobStorePort;
   } else if (blobBackend === 'minio') {
+    const minioEndpoint = resolveBlobEndpoint(env);
+    if (!minioEndpoint) {
+      throw new Error('BLOB_ENDPOINT is required when BLOB_BACKEND=minio');
+    }
     blobStore = new MinioBlobStore({
       bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
-      endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
+      endpoint: minioEndpoint,
       accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
       secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
     }) as unknown as BlobStorePort;

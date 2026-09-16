@@ -1,16 +1,13 @@
 /**
  * @joborc/domain-notifications — SSRF Guard
- * Blocks RFC1918, link-local, AWS metadata (169.254.169.254), and localhost
+ * Blocks RFC1918, link-local, cloud metadata, and loopback hosts.
  */
 
 import { WebhookUrlInvalidError } from './errors.js';
+import { isLoopbackHostname } from '@joborc/config';
 
 export class SsrfGuard {
   private static readonly BLOCKED_HOSTNAMES = new Set([
-    'localhost',
-    '127.0.0.1',
-    '0.0.0.0',
-    '::1',
     '169.254.169.254',
     'metadata.google.internal',
   ]);
@@ -30,7 +27,7 @@ export class SsrfGuard {
     const hostname = parsed.hostname.toLowerCase();
 
     // Check direct hostname blocklist
-    if (this.BLOCKED_HOSTNAMES.has(hostname)) {
+    if (isLoopbackHostname(hostname) || this.BLOCKED_HOSTNAMES.has(hostname)) {
       throw new WebhookUrlInvalidError(`Target host '${hostname}' is prohibited.`);
     }
 

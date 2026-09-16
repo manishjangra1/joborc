@@ -37,6 +37,8 @@ import {
   AuthzPolicyEngine,
 } from './index.js';
 
+const TEST_APP_URL = 'https://app.test';
+
 describe('Application Identity Flow & Tenant Isolation Tests', () => {
   let clock: FakeClock;
   let passwordHasher: FakePasswordHasher;
@@ -120,7 +122,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
     });
 
     it('Magic link request, email delivery, and redemption yields valid session', async () => {
-      const reqCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock);
+      const reqCmd = new RequestMagicLinkCommand(userRepo, magicLinkRepo, emailSender, clock, TEST_APP_URL);
       await reqCmd.execute({ email: 'magic@joborc.io' });
 
       assert.equal(emailSender.sentMagicLinks.length, 1);
@@ -196,7 +198,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
       const org = await createOrgCmd.execute({ name: 'Acme Corp', slug: 'acme-corp' }, owner.user.id);
 
-      const inviteCmd = new InviteMemberCommand(invitationRepo, membershipRepo, orgRepo, emailSender, outbox, clock);
+      const inviteCmd = new InviteMemberCommand(invitationRepo, membershipRepo, orgRepo, emailSender, outbox, clock, TEST_APP_URL);
       const { inviteUrl } = await inviteCmd.execute(org.id, { email: 'newdev@acme.com', role: 'member' }, owner.user.id);
 
       const token = new URL(inviteUrl).searchParams.get('token')!;

@@ -147,6 +147,9 @@ importers:
 
   apps/cli:
     dependencies:
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@joborc/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -163,6 +166,9 @@ importers:
       '@hookform/resolvers':
         specifier: ^5.9.1
         version: 5.9.1(react-hook-form@7.87.0(react@19.3.0))(zod@4.6.1)
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../../packages/contracts-notifications
@@ -507,6 +513,9 @@ importers:
       '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../config
       '@joborc/contracts-jobs':
         specifier: workspace:*
         version: link:../contracts-jobs
@@ -517,9 +526,6 @@ importers:
         specifier: workspace:*
         version: link:../domain-workers
     devDependencies:
-      '@joborc/config':
-        specifier: workspace:*
-        version: link:../config
       '@joborc/infra-jobs-redis':
         specifier: workspace:*
         version: link:../infra-jobs-redis
@@ -682,10 +688,11 @@ importers:
         version: 5.9.3
 
   packages/domain-notifications:
-    devDependencies:
+    dependencies:
       '@joborc/config':
         specifier: workspace:*
         version: link:../config
+    devDependencies:
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
@@ -1107,10 +1114,11 @@ importers:
         version: 5.9.3
 
   packages/sdk:
-    devDependencies:
+    dependencies:
       '@joborc/config':
         specifier: workspace:*
         version: link:../config
+    devDependencies:
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0

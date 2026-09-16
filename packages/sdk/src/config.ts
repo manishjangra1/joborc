@@ -1,6 +1,7 @@
 /**
  * @joborc/sdk — Client configuration resolution and validation (P7-06 / P7-10)
  */
+import { isLoopbackHostname } from '@joborc/config';
 import { JobOrcAuthenticationError, JobOrcValidationError } from './errors/types.js';
 
 export interface JobOrcClientOptions {
@@ -95,19 +96,6 @@ export interface ResolvedJobOrcConfig {
 }
 
 /**
- * Checks if a hostname is a local loopback address.
- */
-function isLocalhost(hostname: string): boolean {
-  return (
-    hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname === '::1' ||
-    hostname === '[::1]' ||
-    hostname === '0.0.0.0'
-  );
-}
-
-/**
  * Resolves options against environment variables and performs fail-fast validation.
  */
 export function resolveConfig(options?: JobOrcClientOptions): ResolvedJobOrcConfig {
@@ -166,7 +154,7 @@ export function resolveConfig(options?: JobOrcClientOptions): ResolvedJobOrcConf
   const allowInsecure = opts.allowInsecureHttp ?? false;
 
   // TLS Check (ADR-P7-AUTH-007)
-  if (parsedUrl.protocol === 'http:' && !isLocalhost(parsedUrl.hostname) && !allowInsecure) {
+  if (parsedUrl.protocol === 'http:' && !isLoopbackHostname(parsedUrl.hostname) && !allowInsecure) {
     throw new JobOrcValidationError(
       `JOBORC: Insecure HTTP protocol rejected for non-localhost host "${parsedUrl.hostname}". Use HTTPS or set allowInsecureHttp: true.`,
       { code: 'JOBORC-SECURITY-INSECURE_HTTP' }

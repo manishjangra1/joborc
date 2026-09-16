@@ -75,7 +75,7 @@ export function SocialLogin({
     if (onProviderSelect) {
       onProviderSelect(providerId);
     } else {
-      // Include the browser origin so live/EC2 hosts are not rewritten to localhost.
+      // Browser origin is the public URL of this page (local or live).
       const start = new URL(`/api/proxy/auth/oauth/${providerId}`, window.location.origin);
       start.searchParams.set('origin', window.location.origin);
       window.location.href = `${start.pathname}${start.search}`;

@@ -4,6 +4,7 @@
  */
 
 import { WorkerSsrfBlockedError } from '@joborc/domain-workers';
+import { isLoopbackHostname } from '@joborc/config';
 import { HttpDeliveryClient, HttpDeliveryRequest, HttpDeliveryResponse } from '../ports/http-delivery-client.port.js';
 
 export class FakeHttpDeliveryClient implements HttpDeliveryClient {
@@ -49,9 +50,7 @@ export class FakeHttpDeliveryClient implements HttpDeliveryClient {
 
     // Block private/link-local/metadata IPs & localhost
     if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
+      isLoopbackHostname(host) ||
       host === '169.254.169.254' ||
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||

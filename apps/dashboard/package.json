@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
+    "@joborc/config": "workspace:*",
     "@joborc/tokens": "workspace:*",
     "@joborc/ui": "workspace:*",
     "@joborc/contracts-notifications": "workspace:*",

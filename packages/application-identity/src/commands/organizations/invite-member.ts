@@ -18,6 +18,7 @@ export class InviteMemberCommand {
     private readonly emailSender: EmailSender,
     private readonly outbox: OutboxPort,
     private readonly clock: Clock,
+    private readonly appBaseUrl = '',
     private readonly inviteTtlSeconds = 7 * 24 * 60 * 60 // 7 days
   ) { }
 
@@ -25,7 +26,7 @@ export class InviteMemberCommand {
     organizationId: string,
     dto: InviteMemberDto,
     invitedByUserId: string,
-    baseUrl = 'http://localhost:3000'
+    baseUrl?: string
   ): Promise<{ invitation: InvitationDto; inviteUrl: string }> {
     const org = await this.orgRepo.getActive(organizationId);
     if (!org) {
@@ -50,7 +51,7 @@ export class InviteMemberCommand {
       expiresAt,
     });
 
-    const inviteUrl = `${baseUrl}/invitations/accept?token=${rawSecret}`;
+    const inviteUrl = `${(baseUrl ?? this.appBaseUrl).replace(/\/$/, '')}/invitations/accept?token=${rawSecret}`;
     await this.emailSender.sendInvitation(emailLower, org.name, inviteUrl);
 
     await this.outbox.append({

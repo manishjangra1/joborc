@@ -2,6 +2,7 @@
  * @joborc/cli — In-Memory Mock API for Offline / Mock Dev Mode (ADR-CLI-005)
  */
 import { randomUUID } from 'node:crypto';
+import { RELATIVE_URL_BASE } from '@joborc/config';
 
 export interface MockJob {
   id: string;
@@ -36,7 +37,7 @@ export function createMockFetch(): typeof globalThis.fetch {
 
   return (async (input: any, init?: any): Promise<Response> => {
     const urlStr = typeof input === 'string' ? input : (input instanceof URL ? input.toString() : (input?.url || ''));
-    const url = new URL(urlStr, 'http://localhost');
+    const url = new URL(urlStr, RELATIVE_URL_BASE);
     const path = url.pathname;
     const method = init?.method ?? 'GET';
     const bodyText = typeof init?.body === 'string' ? init.body : undefined;

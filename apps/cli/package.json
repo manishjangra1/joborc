@@ -24,6 +24,7 @@
     "test": "node --test dist/tests/**/*.test.js"
   },
   "dependencies": {
+    "@joborc/config": "workspace:*",
     "@joborc/sdk": "workspace:*"
   },
   "devDependencies": {

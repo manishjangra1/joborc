@@ -1,7 +1,4 @@
-/**
- * DI Composition Root for apps/worker per JOBORC-P1-03 §9.5, ADR-P4-001, and JOBORC-P4-STORAGE §5.1.
- * Connects runner orchestration to application use-cases, GC workers, and persistence adapters.
- */
+import { resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
 import {
   type BlobStorePort,
   type OrphanLedgerPort,
@@ -278,9 +275,13 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
       secretAccessKey: env['AWS_SECRET_ACCESS_KEY'],
     }) as unknown as BlobStorePort;
   } else if (blobBackend === 'minio') {
+    const minioEndpoint = resolveBlobEndpoint(env);
+    if (!minioEndpoint) {
+      throw new Error('BLOB_ENDPOINT is required when BLOB_BACKEND=minio');
+    }
     blobStore = new MinioBlobStore({
       bucket: env['BLOB_BUCKET'] ?? 'joborc-payloads',
-      endpoint: env['BLOB_ENDPOINT'] ?? 'http://localhost:9000',
+      endpoint: minioEndpoint,
       accessKeyId: env['MINIO_ACCESS_KEY'] ?? 'minioadmin',
       secretAccessKey: env['MINIO_SECRET_KEY'] ?? 'minioadmin',
     }) as unknown as BlobStorePort;
@@ -409,11 +410,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
 
   // Notifications Worker Wiring
   const smtpConfig = smtpConfigFromEnv(env);
-  const appBaseUrl =
-    env['APP_BASE_URL'] ||
-    env['DASHBOARD_BASE_URL'] ||
-    env['NEXT_PUBLIC_APP_URL'] ||
-    'http://localhost:3000';
+  const appBaseUrl = resolveAppBaseUrl(env) ?? '';
 
   const notifEndpointRepo: WebhookEndpointRepository = pool
     ? new PgWebhookEndpointRepository(pool)

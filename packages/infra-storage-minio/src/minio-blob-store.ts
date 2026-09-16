@@ -2,10 +2,10 @@ import { S3BlobStore, type S3BlobStoreConfig } from '@joborc/infra-storage-s3';
 
 export interface MinioBlobStoreConfig {
   readonly bucket: string;
-  readonly endpoint?: string; // default: http://localhost:9000
-  readonly accessKeyId?: string; // default: minioadmin
-  readonly secretAccessKey?: string; // default: minioadmin
-  readonly region?: string; // default: us-east-1
+  readonly endpoint: string;
+  readonly accessKeyId?: string;
+  readonly secretAccessKey?: string;
+  readonly region?: string;
 }
 
 /**
@@ -15,7 +15,7 @@ export class MinioBlobStore extends S3BlobStore {
   constructor(config: MinioBlobStoreConfig) {
     const s3Config: S3BlobStoreConfig = {
       bucket: config.bucket,
-      endpoint: config.endpoint ?? 'http://localhost:9000',
+      endpoint: config.endpoint,
       accessKeyId: config.accessKeyId ?? 'minioadmin',
       secretAccessKey: config.secretAccessKey ?? 'minioadmin',
       region: config.region ?? 'us-east-1',

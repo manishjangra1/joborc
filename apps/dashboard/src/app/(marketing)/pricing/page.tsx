@@ -1,3 +1,4 @@
+import { resolveApiBaseUrl } from '@joborc/config';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicPage } from '@/features/landing/components/public-page';
@@ -12,11 +13,8 @@ export const metadata: Metadata = {
 };
 
 async function loadPublicCatalog(): Promise<PlanCatalogItem[]> {
-  const base =
-    process.env.API_BASE_URL ||
-    process.env.API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:8080';
+  const base = resolveApiBaseUrl();
+  if (!base) return PUBLIC_PRICING_FALLBACK;
 
   try {
     const res = await fetch(`${base.replace(/\/$/, '')}/v1/pricing/catalog`, {

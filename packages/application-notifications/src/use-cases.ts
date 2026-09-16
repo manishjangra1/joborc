@@ -334,7 +334,7 @@ export class NotificationsUseCases {
     // 2. Email alerts based on preferences
     if (this.deps.emailPort) {
       const prefs = await this.getPreferences(event.organizationId);
-      const appBaseUrl = (this.deps.appBaseUrl ?? 'http://localhost:3000').replace(/\/$/, '');
+      const appBaseUrl = (this.deps.appBaseUrl ?? '').replace(/\/$/, '');
       const layoutCtx = { appBaseUrl };
       const dashboardUrl = `${appBaseUrl}/app`;
 

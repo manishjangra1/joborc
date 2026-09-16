@@ -29,15 +29,12 @@ if (fs.existsSync(rootEnvPath)) {
 const nextConfig: NextConfig = {
   output: 'standalone',
   devIndicators: false,
-  transpilePackages: ['@joborc/tokens', '@joborc/ui'],
+  transpilePackages: ['@joborc/tokens', '@joborc/ui', '@joborc/config'],
   // Monorepo: trace files from workspace root for Docker standalone
   outputFileTracingRoot: projectRoot,
   env: {
-    // Do not inline OAuth client IDs here — next.config `env` is build-time.
-    // Docker/live images would bake empty values and ignore GITHUB_CLIENT_ID at runtime.
-    API_URL: process.env.API_URL || 'http://localhost:8080',
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
-    // Paddle.js overlay — prefer NEXT_PUBLIC_*; fall back to server PADDLE_* from root .env
+    // Do not inline service URLs or OAuth client IDs — next.config `env` is build-time.
+    // Docker/live images would bake local values and ignore runtime APP_BASE_URL / API_URL.
     NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:
       process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || process.env.PADDLE_CLIENT_TOKEN || '',
     NEXT_PUBLIC_PADDLE_ENV:

@@ -25,7 +25,7 @@ export class SignupUserCommand {
     private readonly clock: Clock,
     private readonly emailVerificationRepo?: EmailVerificationRepository,
     private readonly emailSender?: EmailSender,
-    private readonly appBaseUrl = 'http://localhost:3000',
+    private readonly appBaseUrl = '',
     private readonly sessionTtlSeconds = 30 * 24 * 60 * 60, // 30 days
     private readonly emailVerificationTtlSeconds = 24 * 60 * 60, // 24 hours
   ) { }

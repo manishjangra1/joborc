@@ -3,7 +3,10 @@ import pg from 'pg';
 const { Pool } = pg;
 
 export function createPgPool(connectionString?: string): pg.Pool {
-  const dsn = connectionString || process.env.DATABASE_URL || 'postgresql://joborc:joborc_dev_password@localhost:5432/joborc';
+  const dsn = connectionString || process.env.DATABASE_URL;
+  if (!dsn) {
+    throw new Error('DATABASE_URL is required to create a PostgreSQL pool');
+  }
   return new Pool({
     connectionString: dsn,
     max: 20,
