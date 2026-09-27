@@ -64,6 +64,16 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
       console.log('[joborc-worker] MetricsExportRunner active.');
     }
 
+    if (parseFeatureFlag(env['JOBORC_FF_ALERTS'], false)) {
+      container.platform.alertEvaluatorRunner.start();
+      console.log('[joborc-worker] AlertEvaluatorRunner active.');
+    }
+
+    if (env['DATABASE_URL']?.trim() && parseFeatureFlag(env['JOBORC_FF_AUDIT_RETENTION'], true)) {
+      container.platform.auditRetentionRunner.start();
+      console.log('[joborc-worker] AuditRetentionRunner active.');
+    }
+
     // Graceful shutdown handling
     const shutdown = () => {
       console.log('[joborc-worker] Shutting down worker runners...');
@@ -75,6 +85,8 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
       container.notifications.deliveryRunner.stop();
       container.metrics.compactorRunner.stop();
       container.metrics.exportRunner.stop();
+      container.platform.alertEvaluatorRunner.stop();
+      container.platform.auditRetentionRunner.stop();
       container.scheduler.tickLoop?.stop();
       void container.scheduler.leaderManager?.stop();
       console.log('[joborc-worker] Shutdown complete.');

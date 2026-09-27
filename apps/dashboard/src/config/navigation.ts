@@ -19,7 +19,7 @@ import {
   Webhook,
 } from 'lucide-react';
 import { ROUTES } from './routes';
-import { FEATURE_FLAGS, type FeatureFlagId } from './feature-flags';
+import { FEATURE_FLAGS, type FeatureFlags, type FeatureFlagId } from './feature-flags';
 import { PERMISSIONS } from './permissions';
 import { includeNavItem } from './nav-filter';
 
@@ -113,7 +113,7 @@ export const NAV_SECTIONS: { id: NavItem['section']; label: string }[] = [
  * until the actor's permissions are known.
  */
 export function getAppNav(
-  flags: typeof FEATURE_FLAGS = FEATURE_FLAGS,
+  flags: FeatureFlags = FEATURE_FLAGS,
   permissions?: ReadonlySet<string> | null,
 ): NavItem[] {
   return APP_NAV.filter((item) => includeNavItem(item, flags, permissions));

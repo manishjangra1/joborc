@@ -194,6 +194,54 @@ export class MetricsUseCases {
     };
   }
 
+  /**
+   * Returns a short-lived download URL for one job log blob when the blob store
+   * supports presigned GET. Never returns bucket credentials.
+   */
+  async getJobLogAccess(params: {
+    organizationId: string;
+    projectId: string;
+    jobId: string;
+    logRefId: string;
+    ttlSeconds?: number;
+  }): Promise<{
+    object: 'job_log_access';
+    logRefId: string;
+    jobId: string;
+    contentType: string;
+    byteSize: number;
+    downloadUrl: string;
+    expiresInSeconds: number;
+  }> {
+    const refs = await this.deps.logRefRepo.listByJob(
+      params.organizationId,
+      params.projectId,
+      params.jobId,
+    );
+    const ref = refs.find((r) => r.id === params.logRefId);
+    if (!ref) {
+      const err = new Error('Log reference not found');
+      (err as unknown as { code: string }).code = 'JOBORC-LOGS-NOT-FOUND';
+      throw err;
+    }
+    if (!this.deps.blobStore) {
+      const err = new Error('Log body access is not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-LOGS-UNAVAILABLE';
+      throw err;
+    }
+    const ttlSeconds = Math.min(Math.max(params.ttlSeconds ?? 300, 60), 900);
+    const downloadUrl = await this.deps.blobStore.getPresignedDownloadUrl(ref.blobKey, ttlSeconds);
+    return {
+      object: 'job_log_access',
+      logRefId: ref.id,
+      jobId: ref.jobId,
+      contentType: ref.contentType,
+      byteSize: ref.byteSize,
+      downloadUrl,
+      expiresInSeconds: ttlSeconds,
+    };
+  }
+
   // 5. Start Export
   async startExport(params: {
     organizationId: string;

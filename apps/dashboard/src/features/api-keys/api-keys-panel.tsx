@@ -392,7 +392,7 @@ export function ApiKeysPanel() {
               <div className="p-4 text-center">
                 <EmptyState
                   embedded
-                  icon={<KeyRound className="h-8 w-8 text-brand" />}
+                  icon={<KeyRound className="h-8 w-8" />}
                   title={apiKeysCopy.empty.title}
                   description={apiKeysCopy.empty.description}
                   action={

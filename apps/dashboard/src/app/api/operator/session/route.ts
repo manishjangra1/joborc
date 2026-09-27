@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { loadPlatformRuntimeConfig } from '@joborc/config';
 import { operatorTokensMatch } from '@joborc/config/operator-token';
 
 const OPERATOR_COOKIE = 'joborc_operator';
@@ -14,19 +15,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: 'Operator credentials required' }, { status: 401 });
   }
 
+  const maxAge = loadPlatformRuntimeConfig(process.env).operator.sessionMaxAgeSeconds;
   const res = NextResponse.json({ ok: true });
   res.cookies.set(OPERATOR_COOKIE, token, {
     httpOnly: true,
     sameSite: 'strict',
     secure: request.nextUrl.protocol === 'https:',
     path: '/',
-    maxAge: 60 * 60 * 12,
+    maxAge,
   });
   return res;
 }
 
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(OPERATOR_COOKIE, '', { path: '/', expires: new Date(0) });
+  res.cookies.set(OPERATOR_COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'strict',
+    path: '/',
+    expires: new Date(0),
+  });
   return res;
 }

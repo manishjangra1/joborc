@@ -899,10 +899,10 @@ export class V1Router {
 
       // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...)
       const orgProjectRouteMatch = path.match(
-        /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|alerts)(.*)$/,
+        /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|workflow-executions|alerts)(.*)$/,
       );
       const projectOnlyRouteMatch = path.match(
-        /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|alerts)(.*)$/,
+        /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|workflow-executions|alerts)(.*)$/,
       );
       const projectRouteMatch = orgProjectRouteMatch || projectOnlyRouteMatch;
       if (projectRouteMatch) {
@@ -991,6 +991,25 @@ export class V1Router {
               projectId,
               jobId,
               query,
+              principal,
+              organizationId,
+            );
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          // GET /v1/projects/{projectId}/jobs/{jobId}/logs/{logRefId}/access
+          const logAccessMatch = subPath.match(/^\/([^/]+)\/logs\/([^/]+)\/access$/);
+          if (logAccessMatch && req.method === 'GET' && this.metricsController) {
+            const jobId = logAccessMatch[1]!;
+            const logRefId = logAccessMatch[2]!;
+            const res = await this.metricsController.getJobLogAccess(
+              projectId,
+              jobId,
+              logRefId,
               principal,
               organizationId,
             );
@@ -1326,15 +1345,44 @@ export class V1Router {
           }
         }
 
-        // 3.8 Workflows list
-        if (resource === 'workflows' && this.workflowsController) {
-          if (subPath === '' && req.method === 'GET') {
+        // 3.8 Workflow executions (project-scoped, feature-flagged)
+        if (resource === 'workflow-executions' && this.workflowsController) {
+          const requireOrgId = (): string => {
             if (!organizationId) {
               const err = new Error('x-organization-id is required');
               (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-ORGANIZATION-ID';
               throw err;
             }
-            const res = await this.workflowsController.list(projectId, organizationId, principal);
+            return organizationId;
+          };
+
+          const workflowExecCancelMatch = subPath.match(/^\/([^/]+)\/cancel$/);
+          if (workflowExecCancelMatch && req.method === 'POST') {
+            const orgId = requireOrgId();
+            const executionId = workflowExecCancelMatch[1]!;
+            const res = await this.workflowsController.cancelExecution(
+              projectId,
+              orgId,
+              executionId,
+              principal,
+            );
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          const workflowExecMatch = subPath.match(/^\/([^/]+)$/);
+          if (workflowExecMatch && req.method === 'GET') {
+            const orgId = requireOrgId();
+            const executionId = workflowExecMatch[1]!;
+            const res = await this.workflowsController.getExecution(
+              projectId,
+              orgId,
+              executionId,
+              principal,
+            );
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
@@ -1343,20 +1391,290 @@ export class V1Router {
           }
         }
 
-        // 3.9 Alerts list
-        if (resource === 'alerts' && this.alertsController) {
-          if (subPath === '' && req.method === 'GET') {
+        // 3.8b Workflows routes (feature-flagged)
+        if (resource === 'workflows' && this.workflowsController) {
+          const requireOrgId = (): string => {
             if (!organizationId) {
               const err = new Error('x-organization-id is required');
               (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-ORGANIZATION-ID';
               throw err;
             }
-            const res = await this.alertsController.list(projectId, organizationId, principal);
+            return organizationId;
+          };
+
+          if (subPath === '' && req.method === 'GET') {
+            const orgId = requireOrgId();
+            const res = await this.workflowsController.list(projectId, orgId, principal);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },
               body: res,
             };
+          }
+
+          if (subPath === '' && req.method === 'POST') {
+            const orgId = requireOrgId();
+            const res = await this.workflowsController.create(
+              projectId,
+              orgId,
+              (req.body ?? {}) as Record<string, unknown>,
+              principal,
+            );
+            return {
+              status: 201,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          const workflowExecCancelMatch = subPath.match(/^\/executions\/([^/]+)\/cancel$/);
+          if (workflowExecCancelMatch && req.method === 'POST') {
+            const orgId = requireOrgId();
+            const executionId = workflowExecCancelMatch[1]!;
+            const res = await this.workflowsController.cancelExecution(
+              projectId,
+              orgId,
+              executionId,
+              principal,
+            );
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          const workflowExecMatch = subPath.match(/^\/executions\/([^/]+)$/);
+          if (workflowExecMatch && req.method === 'GET') {
+            const orgId = requireOrgId();
+            const executionId = workflowExecMatch[1]!;
+            const res = await this.workflowsController.getExecution(
+              projectId,
+              orgId,
+              executionId,
+              principal,
+            );
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          const workflowMatch = subPath.match(/^\/([^/]+)(.*)$/);
+          if (workflowMatch) {
+            const workflowId = workflowMatch[1]!;
+            const action = workflowMatch[2]!;
+
+            if (action === '' && req.method === 'GET') {
+              const orgId = requireOrgId();
+              const res = await this.workflowsController.get(
+                projectId,
+                orgId,
+                workflowId,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '' && req.method === 'PATCH') {
+              const orgId = requireOrgId();
+              const res = await this.workflowsController.update(
+                projectId,
+                orgId,
+                workflowId,
+                (req.body ?? {}) as Record<string, unknown>,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/publish' && req.method === 'POST') {
+              const orgId = requireOrgId();
+              const res = await this.workflowsController.publish(
+                projectId,
+                orgId,
+                workflowId,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/pause' && req.method === 'POST') {
+              const orgId = requireOrgId();
+              const res = await this.workflowsController.pause(
+                projectId,
+                orgId,
+                workflowId,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/trigger' && req.method === 'POST') {
+              const orgId = requireOrgId();
+              const idempotencyKey = (req.headers['idempotency-key'] as string) || '';
+              if (!idempotencyKey.trim()) {
+                const err = new Error('Idempotency-Key header is required');
+                (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-IDEMPOTENCY_KEY';
+                throw err;
+              }
+              const res = await this.workflowsController.trigger(
+                projectId,
+                orgId,
+                workflowId,
+                idempotencyKey,
+                principal,
+              );
+              return {
+                status: 202,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/executions' && req.method === 'GET') {
+              const orgId = requireOrgId();
+              const res = await this.workflowsController.listExecutions(
+                projectId,
+                orgId,
+                workflowId,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+          }
+        }
+
+        // 3.9 Alerts routes (feature-flagged)
+        if (resource === 'alerts' && this.alertsController) {
+          const requireOrgId = (): string => {
+            if (!organizationId) {
+              const err = new Error('x-organization-id is required');
+              (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-ORGANIZATION-ID';
+              throw err;
+            }
+            return organizationId;
+          };
+
+          if (subPath === '' && req.method === 'GET') {
+            const orgId = requireOrgId();
+            const res = await this.alertsController.list(projectId, orgId, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          if (subPath === '' && req.method === 'POST') {
+            const orgId = requireOrgId();
+            const res = await this.alertsController.create(
+              projectId,
+              orgId,
+              (req.body ?? {}) as Record<string, unknown>,
+              principal,
+            );
+            return {
+              status: 201,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+
+          const alertMatch = subPath.match(/^\/([^/]+)(.*)$/);
+          if (alertMatch) {
+            const ruleId = alertMatch[1]!;
+            const action = alertMatch[2]!;
+
+            if (action === '' && req.method === 'DELETE') {
+              const orgId = requireOrgId();
+              await this.alertsController.remove(projectId, orgId, ruleId, principal);
+              return {
+                status: 204,
+                headers: {},
+                body: undefined,
+              };
+            }
+
+            if (action === '' && req.method === 'GET') {
+              const orgId = requireOrgId();
+              const res = await this.alertsController.get(projectId, orgId, ruleId, principal);
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '' && req.method === 'PATCH') {
+              const orgId = requireOrgId();
+              const res = await this.alertsController.update(
+                projectId,
+                orgId,
+                ruleId,
+                (req.body ?? {}) as Record<string, unknown>,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/enable' && req.method === 'POST') {
+              const orgId = requireOrgId();
+              const res = await this.alertsController.setEnabled(
+                projectId,
+                orgId,
+                ruleId,
+                true,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
+            if (action === '/disable' && req.method === 'POST') {
+              const orgId = requireOrgId();
+              const res = await this.alertsController.setEnabled(
+                projectId,
+                orgId,
+                ruleId,
+                false,
+                principal,
+              );
+              return {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+                body: res,
+              };
+            }
+
           }
         }
       }

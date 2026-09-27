@@ -136,7 +136,7 @@ export default function DeadLetterPage() {
       {
         label: 'DLQ Status',
         value: total === 0 ? 'Clean' : 'Poison Buffer',
-        tone: total === 0 ? 'success' : 'danger',
+        tone: total === 0 ? 'default' : 'danger',
       },
     ];
   }, [jobs, uniqueQueues]);
@@ -276,7 +276,7 @@ export default function DeadLetterPage() {
         <ErrorState error={dlqQuery.error} onRetry={() => void dlqQuery.refetch()} />
       ) : jobs.length === 0 ? (
         <EmptyState
-          icon={<CheckCircle2 className="h-8 w-8 text-success" />}
+          icon={<CheckCircle2 className="h-8 w-8" />}
           title={operateCopy.deadLetter.emptyTitle}
           description={operateCopy.deadLetter.emptyDescription}
         />

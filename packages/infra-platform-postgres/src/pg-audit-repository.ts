@@ -92,6 +92,22 @@ export class PgAuditRepository implements AuditRepositoryPort {
       clauses.push(`action = $${paramIdx++}`);
       params.push(filters.action);
     }
+    if (filters.actorId) {
+      clauses.push(`actor_id = $${paramIdx++}`);
+      params.push(filters.actorId);
+    }
+    if (filters.resourceType) {
+      clauses.push(`resource_type = $${paramIdx++}`);
+      params.push(filters.resourceType);
+    }
+    if (filters.resourceId) {
+      clauses.push(`resource_id = $${paramIdx++}`);
+      params.push(filters.resourceId);
+    }
+    if (filters.projectId) {
+      clauses.push(`project_id = $${paramIdx++}`);
+      params.push(filters.projectId);
+    }
     if (filters.from) {
       clauses.push(`occurred_at >= $${paramIdx++}`);
       params.push(filters.from);
@@ -131,5 +147,22 @@ export class PgAuditRepository implements AuditRepositoryPort {
       events,
       nextCursor: hasMore && last ? encodeCursor(last.occurredAt, last.id) : null,
     };
+  }
+
+  async deleteOlderThan(before: Date, limit: number): Promise<number> {
+    const batch = Math.min(Math.max(limit, 1), 5000);
+    const result = await this.pool.query(
+      `
+      DELETE FROM audit.audit_events
+      WHERE id IN (
+        SELECT id FROM audit.audit_events
+        WHERE occurred_at < $1
+        ORDER BY occurred_at ASC
+        LIMIT $2
+      )
+      `,
+      [before, batch],
+    );
+    return result.rowCount ?? 0;
   }
 }

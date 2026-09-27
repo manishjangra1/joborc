@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { getAppNav, NAV_SECTIONS, isNavActive } from '@/config/navigation';
-import { FEATURE_FLAGS } from '@/config/feature-flags';
 import { ROUTES } from '@/config/routes';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { useActorPermissions } from '@/features/navigation/use-actor-permissions';
 import { cn } from '@/lib/utils';
 import { LogoMark } from '@/components/ui/logo';
@@ -19,8 +19,12 @@ interface SideNavProps {
 
 export function SideNav({ open, onClose }: SideNavProps) {
   const pathname = usePathname();
+  const featureFlags = useFeatureFlags();
   const permissions = useActorPermissions();
-  const appNav = React.useMemo(() => getAppNav(FEATURE_FLAGS, permissions), [permissions]);
+  const appNav = React.useMemo(
+    () => getAppNav(featureFlags, permissions),
+    [featureFlags, permissions],
+  );
 
   return (
     <>

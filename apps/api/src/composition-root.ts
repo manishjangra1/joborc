@@ -159,13 +159,20 @@ import {
   RealtimePublishUseCase,
   FakeAuditRepository,
   InMemoryRealtimeHub,
+  InMemoryWorkflowRepository,
+  InMemoryAlertRepository,
+  WorkflowUseCases,
+  AlertUseCases,
   integrationEventToPlatformEnvelope,
   auditActionForIntegrationEvent,
   safeAuditMetadata,
   auditActorFromMetadata,
   auditResourceFromEvent,
   type RealtimeHubPort,
+  type AlertMetricsProbe,
 } from '@joborc/application-platform';
+import { loadPlatformRuntimeConfig } from '@joborc/config';
+import { JOB_EVENT_TYPES } from '@joborc/contracts-jobs';
 import { AuditingOutbox } from './control/platform/auditing-outbox.js';
 import { PgAuditRepository, PgWorkflowRepository, PgAlertRepository } from '@joborc/infra-platform-postgres';
 import {
@@ -505,6 +512,14 @@ function assertApiProductionShipEnv(env: Record<string, string | undefined>): vo
     );
   }
 
+  const realtimeEnabled = parseFeatureFlag(env['JOBORC_FF_REALTIME'], false);
+  if (realtimeEnabled && !env['REDIS_URL']?.trim()) {
+    throw new Error(
+      'REDIS_URL is required in production when JOBORC_FF_REALTIME=true. ' +
+        'Process-local realtime is not multi-instance production support.',
+    );
+  }
+
   const paddleApiKey = env['PADDLE_API_KEY']?.trim() ?? '';
   const paddleWebhookSecret = env['PADDLE_WEBHOOK_SECRET']?.trim() ?? '';
   if (
@@ -607,6 +622,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const ffRealtimeEnabled = parseFeatureFlag(env['JOBORC_FF_REALTIME'], false);
   const ffWorkflowsEnabled = parseFeatureFlag(env['JOBORC_FF_WORKFLOWS'], false);
   const ffAlertsEnabled = parseFeatureFlag(env['JOBORC_FF_ALERTS'], false);
+  const platformRuntime = loadPlatformRuntimeConfig(env);
   const auditRepository = pool ? new PgAuditRepository(pool) : new FakeAuditRepository();
   const auditUseCases = new AuditUseCases(auditRepository);
   const outbox = new AuditingOutbox(identityOutboxStore, auditUseCases);
@@ -1139,9 +1155,16 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     queuePort = new InMemoryRedisQueuePort();
   }
 
+  let workflowUseCasesForOutbox: WorkflowUseCases | undefined;
+  const jobTerminalEventTypes = new Set<string>([
+    JOB_EVENT_TYPES.JOB_SUCCEEDED,
+    JOB_EVENT_TYPES.JOB_FAILED,
+    JOB_EVENT_TYPES.JOB_CANCELLED,
+  ]);
+
   const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort, async (event) => {
     await notificationsUseCases.processIntegrationEvent(event);
-    const data = event.data;
+    const data = event.data as Record<string, unknown>;
     const action = auditActionForIntegrationEvent(event.eventType, data);
     if (action) {
       await auditUseCases.record({
@@ -1161,6 +1184,28 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
         event.organizationId,
         integrationEventToPlatformEnvelope(event),
       );
+    }
+    if (
+      workflowUseCasesForOutbox &&
+      jobTerminalEventTypes.has(event.eventType) &&
+      event.projectId
+    ) {
+      const jobId = data.jobId != null ? String(data.jobId) : undefined;
+      if (jobId) {
+        const status =
+          event.eventType === JOB_EVENT_TYPES.JOB_SUCCEEDED
+            ? 'succeeded'
+            : event.eventType === JOB_EVENT_TYPES.JOB_CANCELLED
+              ? 'cancelled'
+              : 'failed';
+        await workflowUseCasesForOutbox.onJobTerminal({
+          organizationId: event.organizationId,
+          projectId: event.projectId,
+          jobId,
+          status,
+          error: data.error != null ? String(data.error) : undefined,
+        });
+      }
     }
   });
 
@@ -1232,6 +1277,108 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const getQueueQuery = new GetQueueQuery(queueRepository);
   const listQueuesQuery = new ListQueuesQuery(queueRepository);
   const listDeadLettersQuery = new ListDeadLettersQuery(deadLetterRepository, jobRepository);
+
+  const workflowRepository = pool
+    ? new PgWorkflowRepository(pool, platformRuntime.workflows.maxSteps)
+    : new InMemoryWorkflowRepository();
+  const alertRepository = pool ? new PgAlertRepository(pool) : new InMemoryAlertRepository();
+
+  const workflowUseCases = new WorkflowUseCases(
+    workflowRepository,
+    {
+      enqueue: async (input) => {
+        const result = await enqueueJobUseCase.execute({
+          organizationId: input.organizationId,
+          projectId: input.projectId,
+          queueName: input.queueName,
+          jobType: input.jobType,
+          payload: input.payload,
+          maxAttempts: input.maxAttempts,
+          timeoutSeconds: input.timeoutSeconds,
+          idempotencyKey: input.idempotencyKey,
+        });
+        return { jobId: result.job.id };
+      },
+    },
+    {
+      maxSteps: platformRuntime.workflows.maxSteps,
+      maxConcurrent: platformRuntime.workflows.maxConcurrentExecutionsPerProject,
+    },
+    async (input) => {
+      await auditUseCases.record({
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        action: input.action,
+        resource: input.resource,
+        metadata: input.metadata,
+        actor: { type: 'system', id: 'workflows' },
+      });
+    },
+    ffRealtimeEnabled
+      ? async (organizationId, envelope) => {
+          await realtimePublishUseCase.publishToOrg(organizationId, envelope);
+        }
+      : undefined,
+  );
+  workflowUseCasesForOutbox = workflowUseCases;
+
+  const alertMetricsProbe: AlertMetricsProbe = {
+    countFailures: async (organizationId, projectId, windowSeconds) => {
+      const periodEnd = new Date();
+      const periodStart = new Date(periodEnd.getTime() - windowSeconds * 1000);
+      const summary = await metricsUseCases.getUsageSummary({
+        organizationId,
+        projectId: projectId ?? undefined,
+        periodStart,
+        periodEnd,
+        granularity: 'hour',
+      });
+      const dims = summary.dimensions as Record<string, number | undefined>;
+      return Number(dims.failures ?? 0);
+    },
+    countExecutions: async (organizationId, projectId, windowSeconds) => {
+      const periodEnd = new Date();
+      const periodStart = new Date(periodEnd.getTime() - windowSeconds * 1000);
+      const summary = await metricsUseCases.getUsageSummary({
+        organizationId,
+        projectId: projectId ?? undefined,
+        periodStart,
+        periodEnd,
+        granularity: 'hour',
+      });
+      return Number(summary.dimensions.executions ?? 0);
+    },
+    countDeadLetters: async (organizationId, projectId) => {
+      if (!projectId) return 0;
+      const listed = await listDeadLettersQuery.execute({
+        organizationId,
+        projectId,
+        limit: 200,
+      });
+      return listed.data.length;
+    },
+  };
+
+  const alertUseCases = new AlertUseCases(
+    alertRepository,
+    alertMetricsProbe,
+    undefined,
+    async (input) => {
+      await auditUseCases.record({
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        action: input.action,
+        resource: input.resource,
+        metadata: input.metadata,
+        actor: { type: 'system', id: 'alerts' },
+      });
+    },
+    ffRealtimeEnabled
+      ? async (organizationId, envelope) => {
+          await realtimePublishUseCase.publishToOrg(organizationId, envelope);
+        }
+      : undefined,
+  );
 
   const jobsController = new JobsController(
     enqueueJobUseCase,
@@ -1488,15 +1635,13 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
   const auditController = new AuditController(auditUseCases, ffAuditEnabled, authzPolicyEngine);
-  const workflowRepository = new PgWorkflowRepository(pool ?? null);
-  const alertRepository = new PgAlertRepository(pool ?? null);
   const workflowsController = new WorkflowsController(
-    workflowRepository,
+    workflowUseCases,
     ffWorkflowsEnabled,
     authzPolicyEngine,
   );
   const alertsController = new AlertsController(
-    alertRepository,
+    alertUseCases,
     ffAlertsEnabled,
     authzPolicyEngine,
   );
@@ -1506,6 +1651,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     authzPolicyEngine,
     sessionAuth,
     apiKeyAuth,
+    platformRuntime.realtime,
   );
   const platform: PlatformContainer = {
     auditUseCases,

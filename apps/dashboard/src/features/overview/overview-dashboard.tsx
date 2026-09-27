@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Layers, ListTodo, Plus, RefreshCw, Server, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { JobStatusBadge, StatusBadge } from '@/components/ui/status-badge';
@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { operateCopy } from '@/config/operate';
 import { ROUTES } from '@/config/routes';
 import type { Job, MetricsUsage, Queue, Schedule, Worker } from '@/types/models';
@@ -119,7 +120,7 @@ export function OverviewDashboard({
           ) : null}
           <Link
             href={ROUTES.jobs}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-fg px-3 text-xs font-medium text-surface transition-opacity hover:opacity-90"
+            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'h-8 gap-1.5 px-3 text-xs font-medium')}
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{operateCopy.jobs.enqueue}</span>
@@ -161,7 +162,7 @@ export function OverviewDashboard({
                 action={
                   <Link
                     href={ROUTES.jobs}
-                    className="inline-flex h-7 items-center justify-center rounded bg-fg px-2.5 text-xs font-medium text-surface hover:opacity-90"
+                    className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'h-7 px-2.5 text-xs')}
                   >
                     {operateCopy.jobs.enqueue}
                   </Link>
@@ -262,7 +263,7 @@ export function OverviewDashboard({
                   action={
                     <Link
                       href={ROUTES.queues}
-                      className="inline-flex h-7 items-center justify-center rounded bg-fg px-2.5 text-xs font-medium text-surface hover:opacity-90"
+                      className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'h-7 px-2.5 text-xs')}
                     >
                       {operateCopy.queues.create}
                     </Link>

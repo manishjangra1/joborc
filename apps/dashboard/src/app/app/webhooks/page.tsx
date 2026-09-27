@@ -519,7 +519,7 @@ export default function WebhooksPage() {
               <div className="p-4 text-center">
                 <EmptyState
                   embedded
-                  icon={<Webhook className="h-8 w-8 text-brand" />}
+                  icon={<Webhook className="h-8 w-8" />}
                   title={webhooksCopy.endpoints.emptyTitle}
                   description={webhooksCopy.endpoints.emptyDescription}
                   action={

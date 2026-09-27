@@ -1,4 +1,4 @@
-import { AuthorizePort, listRoleCatalog } from '@joborc/application-identity';
+import { AuthorizePort, listPermissionCatalog, listRoleCatalog } from '@joborc/application-identity';
 import { Principal } from '@joborc/contracts-identity';
 
 /**
@@ -13,6 +13,9 @@ export class RolesController {
     if (!canManage && !canRead) {
       await this.authz.requirePermission(principal, 'jobs:read', { organizationId: orgId });
     }
-    return listRoleCatalog();
+    return {
+      roles: listRoleCatalog(),
+      permissions: listPermissionCatalog(),
+    };
   }
 }

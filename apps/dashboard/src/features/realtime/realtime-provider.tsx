@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { invalidationsForRealtimeEvent, type RealtimeInvalidation } from './realtime-events';
@@ -13,12 +13,13 @@ import { invalidationsForRealtimeEvent, type RealtimeInvalidation } from './real
  */
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
+  const featureFlags = useFeatureFlags();
   const { activeOrg, activeProject } = useTenant();
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
 
   React.useEffect(() => {
-    if (!FEATURE_FLAGS.sseRealtime || !orgId || !projectId) return;
+    if (!featureFlags.sseRealtime || !orgId || !projectId) return;
 
     const url = `/api/proxy/realtime/events?organizationId=${encodeURIComponent(orgId)}&projectId=${encodeURIComponent(projectId)}`;
     const source = new EventSource(url);
@@ -37,6 +38,10 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
           void queryClient.invalidateQueries({ queryKey: ['audit-log', orgId] });
         } else if (target === 'team') {
           void queryClient.invalidateQueries({ queryKey: queryKeys.team.members(orgId) });
+        } else if (target === 'workflows') {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.workflows.all(orgId, projectId) });
+        } else if (target === 'alerts') {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.alerts.all(orgId, projectId) });
         }
       }
     };
@@ -52,7 +57,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     return () => {
       source.close();
     };
-  }, [orgId, projectId, queryClient]);
+  }, [featureFlags.sseRealtime, orgId, projectId, queryClient]);
 
   return <>{children}</>;
 }

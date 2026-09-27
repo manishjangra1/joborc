@@ -50,6 +50,28 @@ export class AuditUseCases {
   async list(organizationId: string, filters: AuditListFilters): Promise<AuditListResult> {
     return this.repository.list(organizationId, filters);
   }
+
+  /**
+   * Batch-delete audit rows older than retention. Safe for large tables:
+   * each call deletes at most `batchSize` rows. Returns total deleted.
+   */
+  async purgeOlderThan(input: {
+    retentionDays: number;
+    batchSize: number;
+    maxBatches?: number;
+  }): Promise<{ deleted: number; batches: number }> {
+    const before = new Date(Date.now() - input.retentionDays * 24 * 60 * 60 * 1000);
+    const maxBatches = input.maxBatches ?? 20;
+    let deleted = 0;
+    let batches = 0;
+    for (let i = 0; i < maxBatches; i += 1) {
+      const n = await this.repository.deleteOlderThan(before, input.batchSize);
+      batches += 1;
+      deleted += n;
+      if (n === 0) break;
+    }
+    return { deleted, batches };
+  }
 }
 
 export class RealtimePublishUseCase {

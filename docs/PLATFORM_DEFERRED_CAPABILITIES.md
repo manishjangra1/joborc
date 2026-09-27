@@ -1,9 +1,9 @@
 # Platform Deferred Capabilities — Architecture Notes
 
 **Date:** 2026-09-27  
-**Status:** MVP foundations plus 2026-09-27 audit remediation. Not a full workflow engine, alert evaluator, global logs product, or SRE console.  
+**Status:** Production foundation for realtime, RBAC, audit, workflows, alerts, job logs, and operator isolation. Not a visual workflow editor, global log search product, or full SRE console.
 
-This document describes the deferred Admin Panel capability expansion built on top of the completed P0 audit work. It does **not** replace [`ADMIN_PANEL_MASTER_PLAN.md`](./ADMIN_PANEL_MASTER_PLAN.md).
+Related: [`ADMIN_PANEL_PROGRESS.md`](./ADMIN_PANEL_PROGRESS.md), [`ADMIN_PANEL_MASTER_PLAN.md`](./ADMIN_PANEL_MASTER_PLAN.md)
 
 ---
 
@@ -11,142 +11,151 @@ This document describes the deferred Admin Panel capability expansion built on t
 
 ```text
 Dashboard (/app/*)
-    ↓ BFF /api/proxy  (blocks internal/)
+    ↓ BFF /api/proxy  (blocks internal/ and webhooks/)
 Public /v1 API
     ↓
 application-* / application-platform
     ↓
-infra-platform-postgres / infra-jobs-redis / existing adapters
+infra-platform-postgres / infra-jobs-redis / existing jobs + metrics adapters
     ↓
-Postgres (audit, workflows, alerts) + Redis (realtime fanout)
+Postgres + Redis
 ```
 
-Operator console is **separate**: `/operator` + `/api/operator/*` with `joborc_operator` cookie. Tenant BFF blocklist for `internal/` remains intact.
+Operator console remains separate: `/operator` + `/api/operator/*` with `joborc_operator` cookie.
+
+No second AuthZ engine, event bus, or job engine.
 
 ---
 
-## Event / realtime foundation
+## Realtime / SSE
 
-| Piece | Location |
+| Piece | Behavior |
 |-------|----------|
-| Envelope + event types | `@joborc/contracts-platform` |
-| Publish / subscribe ports + audit use cases | `@joborc/application-platform` |
-| Audit PG repository | `@joborc/infra-platform-postgres` |
-| Redis realtime hub | `@joborc/infra-jobs-redis` `RedisRealtimeHub` |
-| Jobs outbox → platform fan-out | `apps/api` composition-root (when `JOBORC_FF_REALTIME=true`) |
-| SSE | `GET /v1/realtime/events` + BFF streaming proxy |
+| Envelope | `@joborc/contracts-platform` `PlatformEventEnvelope` |
+| Hub | Redis when `REDIS_URL` set; in-memory otherwise |
+| SSE | Unnamed `message` events; JSON `eventType` discriminator |
+| Replay | Bounded Last-Event-ID backlog (`JOBORC_REALTIME_REPLAY_BUFFER`, default 64) |
+| Gap | `joborc.platform.realtime.gap.v1` → dashboard refetch |
+| Limits | `JOBORC_REALTIME_MAX_CONNECTIONS`, `…_PER_ORG`, heartbeat, pending buffer |
+| Production | `NODE_ENV/JOBORC_ENV=production` + `JOBORC_FF_REALTIME=true` **requires** `REDIS_URL` (fail startup) |
 
-SSE auth: session cookie via BFF; org/project from headers **or** query (EventSource cannot set headers). Authorization is always server-side (`jobs:read`).
+**Semantics:** best-effort / at-least-once notifications. Not exactly-once.
 
-The dashboard stream writes unnamed SSE `message` events (`id` + `data`). Browsers deliver those to `EventSource.onmessage`. `eventType` stays on the JSON envelope.
+**Coverage:** jobs/queues outbox lifecycle, workflow lifecycle, alert lifecycle. Membership/billing/webhook/schedule changes are audited but not all are realtime today.
 
-Reconnect sends `Last-Event-ID`. Each hub keeps a backlog of 64 events. If the id is gone, the server emits `joborc.platform.realtime.gap.v1` and the dashboard refetches queries. A full pending-buffer overflow does the same instead of silently dropping events. This is not an unbounded replay log.
-
-**Multi-instance realtime requires `REDIS_URL`.** Production ship checks already require `REDIS_URL`. If the realtime flag is on without Redis outside production, the API logs that delivery is process-local and is not multi-instance support.
-
-Realtime payloads are an allowlist of operational scalars (ids, status, names). Job payload bodies and credential fields are not broadcast.
-
-### What is realtime today
-
-Jobs outbox fan-out: job cancel, replay, fail, dead-letter, start, and queue create/update/pause, after the same allowlist.
-
-### What is not realtime
-
-Membership and role changes, billing, webhooks, schedules, workflow execution, and alert state. Those are documented here so the UI does not imply a live stream for them. Audit rows for several of those mutations exist separately.
+**Payloads:** allowlisted scalars only (ids, status, names, severity, state). No job bodies or secrets.
 
 ---
 
 ## Enterprise RBAC
 
-Roles: `owner` | `admin` | `developer` | `member` | `viewer` | `billing`  
-Source of truth: `packages/domain-identity/src/role.ts`  
-Assignment uses one policy, `assertRoleAssignmentAllowed` in `@joborc/domain-identity`: valid role, owner only via transfer-ownership, and the actor must hold every permission of the target role. Invite creation and invite acceptance both call it. Change-role uses the same function. Catalog: `GET /v1/organizations/:orgId/roles`. API keys cannot invite.
+Canonical catalog: `packages/domain-identity/src/role.ts`  
+- Roles: owner | admin | developer | member | viewer | billing  
+- `PERMISSION_CATALOG` + `listPermissionCatalog()`  
+- Assignment: `assertRoleAssignmentAllowed` for invite, accept, and change-role  
+- Owner only via ownership-transfer  
+- Navigation/command palette hide by permission; **API AuthZ remains authoritative**  
+- Members list still uses `jobs:read` (any project collaborator can see the roster). Mutations require `members:manage`.  
+- `logs:read` remains a catalog permission; job log APIs authorize with `jobs:read`.
 
 ---
 
 ## Audit
 
-Table: `audit.audit_events` (append-oriented)  
-API: `GET /v1/organizations/:orgId/audit` (requires `audit:read`, `JOBORC_FF_AUDIT=true`)  
-Billing and webhook notification audits persist through `AuditUseCases`. Identity outbox events and selected jobs-outbox events record through the same use case (invite, accept, revoke invite, role change, ownership transfer, member removal, API key create/revoke, job cancel/replay/fail/dead-letter, worker job start, queue create/update/pause). Schedule create/update/pause/resume record from the schedules controller without storing the job payload. Passwords, API secrets, session tokens, and webhook secrets are not stored. Login/logout are omitted because those events have no organization id. The list API is flag-gated; writes are not, so a later enable still has history.
+| Concern | Behavior |
+|---------|----------|
+| Storage | `audit.audit_events` |
+| Writes | Always on for mapped mutations (not gated by list flag) |
+| List API | `JOBORC_FF_AUDIT` + `audit:read` |
+| Filters | action, actorId, resourceType, resourceId, projectId, from, to, cursor |
+| Retention | Worker batch delete: `JOBORC_AUDIT_RETENTION_DAYS` (default 90), batch size/interval via `loadPlatformRuntimeConfig` |
+| Secrets | `safeAuditMetadata` allowlist — never passwords/tokens/API secrets |
 
 ---
 
-## Workflows / Alerts
+## Workflows
 
-Schemas: `workflows.*`, `alerts.*` (migration `1736450011000_…`)  
-List APIs gated by `JOBORC_FF_WORKFLOWS` / `JOBORC_FF_ALERTS`.  
-MVP is list + durable storage; full orchestration/evaluation engines are intentionally limited (see Known Limitations).
+Durable foundation on existing jobs:
+
+- Definitions: draft → publish (active) → pause  
+- Validated step graph (jobType + dependsOn). No executable expressions.  
+- Trigger (manual, idempotent) creates `workflows.executions` and enqueues ready steps as jobs with `__workflow` metadata  
+- `onJobTerminal` advances the DAG from the jobs outbox fan-out  
+- Cancel execution; concurrency policy `forbid` | `allow`  
+- Realtime + audit on lifecycle  
+
+**Not included:** visual DAG editor, arbitrary DSLs, AI generation, schedule auto-trigger wiring beyond `trigger_kind` storage.
+
+---
+
+## Alerts
+
+- Conditions: `job_failures`, `job_executions`, `dlq_depth` only  
+- States: normal/pending/firing/resolved/silenced (`ok` normalized to normal)  
+- Cooldown prevents duplicate firing notifications  
+- Worker `AlertEvaluatorRunner` ticks on `JOBORC_ALERT_EVAL_INTERVAL_MS` when `JOBORC_FF_ALERTS=true`  
+- Realtime + audit on transitions  
+
+**Not included:** arbitrary SQL/expressions, multi-channel marketplace, full notification UX beyond channel IDs.
+
+---
+
+## Logs
+
+- Job-scoped `logRefs` via existing metrics API (`jobs:read`)  
+- Optional short-lived signed download URL: `GET …/jobs/{jobId}/logs/{logRefId}/access`  
+- Not a global full-text index or log analytics product  
+
+---
+
+## Operator
+
+- Timing-safe `operatorTokensMatch` before session cookie  
+- Cookie: HttpOnly, SameSite=strict, configurable max-age  
+- Tenant BFF cannot reach `/v1/internal/*`  
+- Minimal tools (storage orphans). Not a raw SQL console  
 
 ---
 
 ## Feature flags
 
-### Parsing
-
-Shared helper: `parseFeatureFlag` in `@joborc/config`.
-
-- unset or blank → the flag's default
-- `true` → enabled
-- `false` → disabled
-- any other value (`1`, `yes`, `TRUE`) → disabled
-
-Schedules and metrics compact/export default **on**. Platform audit, realtime, workflows, and alerts default **off**. Dashboard flags use the same parser. Flags are not authorization.
-
-### Server (`JOBORC_FF_*`)
-
-| Flag | Capability |
-|------|------------|
-| `JOBORC_FF_AUDIT` | Audit list API |
-| `JOBORC_FF_REALTIME` | SSE + outbox fan-out to hub |
-| `JOBORC_FF_WORKFLOWS` | Workflows list API |
-| `JOBORC_FF_ALERTS` | Alerts list API |
-
-### Dashboard (`NEXT_PUBLIC_FEATURE_*`)
+`parseFeatureFlag`: only exact `true` / `false`; unset → default; other values → disabled.
 
 | Flag | Default |
 |------|---------|
-| `COMMAND_PALETTE` | true |
-| `SSE`, `ENTERPRISE_RBAC`, `AUDIT`, `WORKFLOWS`, `ALERTS`, `LOGS_EXPLORER`, `OPERATOR_CONSOLE` | false |
+| `JOBORC_FF_AUDIT` / `NEXT_PUBLIC_FEATURE_AUDIT` | false |
+| `JOBORC_FF_REALTIME` / `NEXT_PUBLIC_FEATURE_SSE` | false |
+| `JOBORC_FF_WORKFLOWS` / `NEXT_PUBLIC_FEATURE_WORKFLOWS` | false |
+| `JOBORC_FF_ALERTS` / `NEXT_PUBLIC_FEATURE_ALERTS` | false |
+| Schedules / metrics compact/export | true |
+
+Flags are not authorization.
 
 ---
 
-## Deployment requirements
+## Configuration
 
-1. Apply migration `1736450011000_platform_audit_realtime_rbac_workflows_alerts` via normal `migrate:up`.
-2. Ensure production has `DATABASE_URL` (already required) so audit/workflows/alerts use Postgres.
-3. For realtime fan-out across instances, set `REDIS_URL` and `JOBORC_FF_REALTIME=true`. Without Redis, realtime is process-local only.
-4. Enable only the dashboard/server flags for surfaces you intend to expose. Use `true` or `false`, not `1` or `yes`.
-5. Do not run `down` for `1736450011000`. That migration is forward-only; `down()` throws. Roll forward with a new migration.
+Centralized in `loadPlatformRuntimeConfig` (`@joborc/config`): realtime limits, audit retention, workflow max steps/concurrency, alert eval interval, operator session age, log body max bytes.
+
+---
+
+## Migrations
+
+| Migration | Notes |
+|-----------|-------|
+| `1736450011000_…` | Initial audit/workflows/alerts/RBAC — `down()` refused |
+| `1736450012000_platform_runtime_foundation` | Expand columns + indexes — `down()` refused |
+
+Local applied 2026-09-27. Staging/production still need `migrate:up`.
 
 ---
 
 ## Known limitations
 
-### Complete (implemented and covered by tests)
-
-- Invite and change-role share `assertRoleAssignmentAllowed`. Owner invites are rejected on create and on accept.
-- Audit UI reads `{ events, nextCursor }`.
-- Job log reference page reads `logRefs` via `mapLogRefs`.
-- SSE `onmessage` receives events; gap/refetch on backlog miss or buffer overflow.
-- One feature-flag parser for server and dashboard.
-- Operator session cookie is set only after `operatorTokensMatch` (`@joborc/config/operator-token`). That module is not on the client config barrel, so the dashboard bundle does not import `node:crypto`.
-
-### MVP (foundation / list / storage only)
-
-- Workflows: definition list and schema. No DAG executor, triggers, retries, cancellation, or execution API. `workflows.executions` is unused.
-- Alerts: rule list and schema. No evaluator, state transitions, or notifications. `alerts.states` is unused.
-- Logs: one job's object references. Not a global search index and not a log body viewer.
-- Audit: append-only list. No retention job. Coverage is the mutation set above, not every HTTP request.
-- Operator console: token session and storage orphan tools. Not an SRE console.
-- SSE: query invalidation for jobs-outbox events. Not a second state store.
-
-### Deferred
-
-- Full workflow engine
-- Full alert evaluator
-- Global logs explorer and log body viewer
-- Rich operator / SRE console
-- Playwright
-- Login/logout rows in the organization audit log
-- Realtime for membership, billing, schedules, workflows, and alerts
+- Playwright intentionally not implemented  
+- No visual workflow editor  
+- No global log search index  
+- Operator is minimal, not an SRE console  
+- Login/logout not in org audit table (no organization id)  
+- Not every domain mutation is realtime  
+- Alert notifications reuse channel IDs; full multi-provider UX is deferred  

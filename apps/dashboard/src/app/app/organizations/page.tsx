@@ -31,7 +31,7 @@ import {
 } from '@/features/team';
 import { Plus, RefreshCw, Settings2, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { RolesCatalogPanel } from '@/features/team/roles-catalog-panel';
 import { assignableInviteRoles } from '@/features/team/assignable-roles';
 import { permissionsForRole } from '@/features/navigation/use-actor-permissions';
@@ -50,6 +50,7 @@ export default function OrganizationsPage() {
     isLoading: tenantLoading,
     refresh,
   } = useTenant();
+  const featureFlags = useFeatureFlags();
   const queryClient = useQueryClient();
   const orgId = activeOrg?.id;
 
@@ -371,7 +372,7 @@ export default function OrganizationsPage() {
           />
         </div>
 
-        {FEATURE_FLAGS.enterpriseRbac ? (
+        {featureFlags.enterpriseRbac ? (
           <div className="pt-2">
             <RolesCatalogPanel orgId={orgId} />
           </div>

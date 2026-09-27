@@ -136,9 +136,13 @@ describe('Enterprise RBAC', () => {
       headers: { authorization: `Bearer ${ownerA.sessionToken}` },
     });
     assert.equal(res.status, 200);
-    const body = res.body as Array<{ name: string; permissions: string[] }>;
-    assert.ok(body.some((r) => r.name === 'admin'));
-    assert.ok(body.find((r) => r.name === 'owner')?.permissions.includes('roles:manage'));
+    const body = res.body as {
+      roles: Array<{ name: string; permissions: string[] }>;
+      permissions: Array<{ id: string }>;
+    };
+    assert.ok(body.roles.some((r) => r.name === 'admin'));
+    assert.ok(body.roles.find((r) => r.name === 'owner')?.permissions.includes('roles:manage'));
+    assert.ok(body.permissions.some((p) => p.id === 'workflows:read'));
   });
 
   it('admin can invite a member and cannot invite owner or billing', async () => {

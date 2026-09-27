@@ -1,6 +1,6 @@
 import { getAppNav, type NavItem } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
-import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 
 export interface CommandEntry {
   id: string;
@@ -21,8 +21,11 @@ function navToCommand(item: NavItem): CommandEntry {
 }
 
 /** Commands derived from ROUTES + filtered nav — no duplicate path literals. */
-export function buildCommandRegistry(permissions?: ReadonlySet<string> | null): CommandEntry[] {
-  const fromNav = getAppNav(FEATURE_FLAGS, permissions).map(navToCommand);
+export function buildCommandRegistry(
+  permissions?: ReadonlySet<string> | null,
+  flags: FeatureFlags = FEATURE_FLAGS,
+): CommandEntry[] {
+  const fromNav = getAppNav(flags, permissions).map(navToCommand);
   const seen = new Set(fromNav.map((c) => c.href));
 
   const extras: CommandEntry[] = [];

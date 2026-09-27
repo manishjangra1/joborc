@@ -3,11 +3,12 @@
 import * as React from 'react';
 import { SideNav } from '@/components/layout/side-nav';
 import { TopBar } from '@/components/layout/top-bar';
-import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { CommandPalette } from '@/features/command-palette/command-palette';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [navOpen, setNavOpen] = React.useState(false);
+  const featureFlags = useFeatureFlags();
 
   return (
     <div className="flex min-h-screen bg-bg">
@@ -18,7 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto w-full max-w-7xl 2xl:max-w-[1500px]">{children}</div>
         </main>
       </div>
-      {FEATURE_FLAGS.commandPalette ? <CommandPalette /> : null}
+      {featureFlags.commandPalette ? <CommandPalette /> : null}
     </div>
   );
 }

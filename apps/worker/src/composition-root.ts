@@ -1,4 +1,19 @@
-import { parseFeatureFlag, resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
+import { parseFeatureFlag, loadPlatformRuntimeConfig, resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
+import {
+  AuditUseCases,
+  AlertUseCases,
+  FakeAuditRepository,
+  InMemoryAlertRepository,
+  type AlertMetricsProbe,
+} from '@joborc/application-platform';
+import { PgAuditRepository, PgAlertRepository } from '@joborc/infra-platform-postgres';
+import { ListDeadLettersQuery } from '@joborc/application-jobs';
+import {
+  InMemoryDeadLetterRepository,
+  PgDeadLetterRepository,
+} from '@joborc/infra-jobs-postgres';
+import { AlertEvaluatorRunner } from './alert-evaluator-runner.js';
+import { AuditRetentionRunner } from './audit-retention-runner.js';
 import {
   type BlobStorePort,
   type OrphanLedgerPort,
@@ -165,6 +180,13 @@ export interface MetricsWorkerContainer {
   readonly exportRunner: MetricsExportRunner;
 }
 
+export interface PlatformWorkerContainer {
+  readonly auditUseCases: AuditUseCases;
+  readonly alertUseCases: AlertUseCases;
+  readonly alertEvaluatorRunner: AlertEvaluatorRunner;
+  readonly auditRetentionRunner: AuditRetentionRunner;
+}
+
 export interface WorkerContainer {
   readonly concurrency: number;
   readonly storage: StorageWorkerContainer;
@@ -172,6 +194,7 @@ export interface WorkerContainer {
   readonly scheduler: SchedulerWorkerContainer;
   readonly notifications: NotificationsWorkerContainer;
   readonly metrics: MetricsWorkerContainer;
+  readonly platform: PlatformWorkerContainer;
 }
 
 class SystemClock {
@@ -514,6 +537,63 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
     intervalMs: Number.isNaN(exportIntervalMs) ? 15000 : exportIntervalMs,
   });
 
+  const platformRuntime = loadPlatformRuntimeConfig(env);
+  const auditRepository = pool ? new PgAuditRepository(pool) : new FakeAuditRepository();
+  const auditUseCases = new AuditUseCases(auditRepository);
+  const alertRepository = pool ? new PgAlertRepository(pool) : new InMemoryAlertRepository();
+  const deadLetterRepository = pool
+    ? new PgDeadLetterRepository(pool)
+    : new InMemoryDeadLetterRepository();
+  const listDeadLettersQuery = new ListDeadLettersQuery(deadLetterRepository, jobRepository);
+
+  const alertMetricsProbe: AlertMetricsProbe = {
+    countFailures: async (organizationId, projectId, windowSeconds) => {
+      const periodEnd = new Date();
+      const periodStart = new Date(periodEnd.getTime() - windowSeconds * 1000);
+      const summary = await metricsUseCases.getUsageSummary({
+        organizationId,
+        projectId: projectId ?? undefined,
+        periodStart,
+        periodEnd,
+        granularity: 'hour',
+      });
+      const dims = summary.dimensions as Record<string, number | undefined>;
+      return Number(dims.failures ?? 0);
+    },
+    countExecutions: async (organizationId, projectId, windowSeconds) => {
+      const periodEnd = new Date();
+      const periodStart = new Date(periodEnd.getTime() - windowSeconds * 1000);
+      const summary = await metricsUseCases.getUsageSummary({
+        organizationId,
+        projectId: projectId ?? undefined,
+        periodStart,
+        periodEnd,
+        granularity: 'hour',
+      });
+      return Number(summary.dimensions.executions ?? 0);
+    },
+    countDeadLetters: async (organizationId, projectId) => {
+      if (!projectId) return 0;
+      const listed = await listDeadLettersQuery.execute({
+        organizationId,
+        projectId,
+        limit: 200,
+      });
+      return listed.data.length;
+    },
+  };
+
+  const alertUseCases = new AlertUseCases(alertRepository, alertMetricsProbe);
+  const alertEvaluatorRunner = new AlertEvaluatorRunner(alertUseCases, {
+    intervalMs: platformRuntime.alerts.evaluationIntervalMs,
+    maxRulesPerTick: platformRuntime.alerts.maxRulesPerTick,
+  });
+  const auditRetentionRunner = new AuditRetentionRunner(auditUseCases, {
+    intervalMs: platformRuntime.audit.retentionIntervalMs,
+    retentionDays: platformRuntime.audit.retentionDays,
+    batchSize: platformRuntime.audit.retentionBatchSize,
+  });
+
   return {
     concurrency: Number.isNaN(parsed) ? 10 : parsed,
     storage: {
@@ -543,6 +623,12 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
       useCases: metricsUseCases,
       compactorRunner,
       exportRunner,
+    },
+    platform: {
+      auditUseCases,
+      alertUseCases,
+      alertEvaluatorRunner,
+      auditRetentionRunner,
     },
   };
 }

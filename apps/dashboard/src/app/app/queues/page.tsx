@@ -167,7 +167,6 @@ function QueuesPageInner() {
       {
         label: 'Active Queues',
         value: active,
-        tone: 'success',
       },
       {
         label: 'Paused Queues',

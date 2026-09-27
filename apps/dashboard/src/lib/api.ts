@@ -385,6 +385,13 @@ export const jobsApi = {
     const t = requireTenant(tenant);
     return apiFetch<unknown>(projectPath(t.orgId, t.projectId, `/jobs/${jobId}/logs`), t);
   },
+  logAccess: (jobId: string, logRefId: string, tenant: { orgId: string; projectId: string }) => {
+    const t = requireTenant(tenant);
+    return apiFetch<{ downloadUrl?: string }>(
+      projectPath(t.orgId, t.projectId, `/jobs/${jobId}/logs/${logRefId}/access`),
+      t,
+    );
+  },
 };
 
 export const deadLetterApi = {
@@ -713,6 +720,54 @@ export const workflowsApi = {
     );
     return asList(res);
   },
+  create: async (
+    tenant: { orgId: string; projectId: string },
+    body: { name: string; definition: unknown; triggerKind?: string },
+  ) =>
+    apiFetch<Record<string, unknown>>(projectPath(tenant.orgId, tenant.projectId, '/workflows'), {
+      ...tenant,
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  publish: async (tenant: { orgId: string; projectId: string }, workflowId: string) =>
+    apiFetch<Record<string, unknown>>(
+      projectPath(tenant.orgId, tenant.projectId, `/workflows/${workflowId}/publish`),
+      { ...tenant, method: 'POST', body: '{}' },
+    ),
+  pause: async (tenant: { orgId: string; projectId: string }, workflowId: string) =>
+    apiFetch<Record<string, unknown>>(
+      projectPath(tenant.orgId, tenant.projectId, `/workflows/${workflowId}/pause`),
+      { ...tenant, method: 'POST', body: '{}' },
+    ),
+  trigger: async (
+    tenant: { orgId: string; projectId: string },
+    workflowId: string,
+    idempotencyKey: string,
+  ) =>
+    apiFetch<Record<string, unknown>>(
+      projectPath(tenant.orgId, tenant.projectId, `/workflows/${workflowId}/trigger`),
+      {
+        ...tenant,
+        method: 'POST',
+        body: '{}',
+        headers: { 'Idempotency-Key': idempotencyKey },
+      },
+    ),
+  listExecutions: async (tenant: { orgId: string; projectId: string }, workflowId: string) => {
+    const res = await apiFetch<unknown>(
+      projectPath(tenant.orgId, tenant.projectId, `/workflows/${workflowId}/executions`),
+      tenant,
+    );
+    return asList(res);
+  },
+  cancelExecution: async (
+    tenant: { orgId: string; projectId: string },
+    executionId: string,
+  ) =>
+    apiFetch<Record<string, unknown>>(
+      projectPath(tenant.orgId, tenant.projectId, `/workflow-executions/${executionId}/cancel`),
+      { ...tenant, method: 'POST', body: '{}' },
+    ),
 };
 
 export const alertsApi = {
@@ -723,4 +778,39 @@ export const alertsApi = {
     );
     return asList(res);
   },
+  create: async (
+    tenant: { orgId: string; projectId: string },
+    body: {
+      name: string;
+      conditionType: string;
+      threshold: number;
+      windowSeconds?: number;
+      cooldownSeconds?: number;
+      severity?: string;
+      description?: string;
+    },
+  ) =>
+    apiFetch<Record<string, unknown>>(projectPath(tenant.orgId, tenant.projectId, '/alerts'), {
+      ...tenant,
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  setEnabled: async (
+    tenant: { orgId: string; projectId: string },
+    alertId: string,
+    enabled: boolean,
+  ) =>
+    apiFetch<Record<string, unknown>>(
+      projectPath(
+        tenant.orgId,
+        tenant.projectId,
+        `/alerts/${alertId}/${enabled ? 'enable' : 'disable'}`,
+      ),
+      { ...tenant, method: 'POST', body: '{}' },
+    ),
+  remove: async (tenant: { orgId: string; projectId: string }, alertId: string) =>
+    apiFetch<unknown>(projectPath(tenant.orgId, tenant.projectId, `/alerts/${alertId}`), {
+      ...tenant,
+      method: 'DELETE',
+    }),
 };

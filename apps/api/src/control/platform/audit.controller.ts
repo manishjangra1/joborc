@@ -72,6 +72,10 @@ export class AuditController {
       limit,
       cursor: query.cursor,
       action: query.action,
+      actorId: query.actorId,
+      resourceType: query.resourceType,
+      resourceId: query.resourceId,
+      projectId: query.projectId,
       from,
       to,
     });

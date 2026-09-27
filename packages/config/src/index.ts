@@ -6,6 +6,8 @@ export const CONFIG_VERSION = '0.1.0';
 
 export type { EnvMap } from './env.js';
 export { firstEnv, parseFeatureFlag, readEnv } from './env.js';
+export { loadPlatformRuntimeConfig } from './platform-runtime.js';
+export type { PlatformRuntimeConfig } from './platform-runtime.js';
 export {
   RELATIVE_URL_BASE,
   isBindHostname,

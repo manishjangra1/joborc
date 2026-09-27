@@ -7,8 +7,13 @@ import {
   replayRealtimeBacklog,
   rememberRealtimeEvent,
   safeAuditMetadata,
+  parseWorkflowDefinitionBody,
+  assertAlertTransition,
+  normalizeAlertState,
+  FakeAuditRepository,
 } from './index.js';
 import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
+import type { AuditEventRecord } from './ports.js';
 
 describe('operational audit mapping', () => {
   it('maps identity and job mutations and skips login', () => {
@@ -99,5 +104,163 @@ describe('realtime payload and backlog', () => {
     rememberRealtimeEvent(backlog, channel, first, 1);
     rememberRealtimeEvent(backlog, channel, second, 1);
     assert.equal(replayRealtimeBacklog(backlog, channel, 'a').gap, true);
+  });
+});
+
+describe('workflow definition parse', () => {
+  it('accepts valid steps and rejects secrets in payload', () => {
+    const body = parseWorkflowDefinitionBody(
+      {
+        steps: [
+          { id: 'a', jobType: 'demo.echo', payload: { msg: 'hi' } },
+          { id: 'b', jobType: 'demo.echo', dependsOn: ['a'] },
+        ],
+        concurrencyPolicy: 'forbid',
+      },
+      10,
+    );
+    assert.equal(body.steps.length, 2);
+    assert.equal(body.concurrencyPolicy, 'forbid');
+    assert.throws(
+      () =>
+        parseWorkflowDefinitionBody(
+          { steps: [{ id: 'x', jobType: 't', payload: { apiKey: 'nope' } }] },
+          10,
+        ),
+      /secret field/,
+    );
+  });
+
+  it('enforces max step count', () => {
+    assert.throws(
+      () =>
+        parseWorkflowDefinitionBody(
+          {
+            steps: [
+              { id: 'a', jobType: 'demo.echo' },
+              { id: 'b', jobType: 'demo.echo' },
+            ],
+          },
+          1,
+        ),
+      /at most 1 steps/,
+    );
+  });
+});
+
+describe('alert transitions', () => {
+  it('normalizes ok to normal and allows firing', () => {
+    assert.equal(normalizeAlertState('ok'), 'normal');
+    assert.doesNotThrow(() => assertAlertTransition('normal', 'firing'));
+  });
+
+  it('rejects invalid transitions', () => {
+    assert.throws(() => assertAlertTransition('silenced', 'resolved'), /Invalid alert state/);
+  });
+});
+
+describe('audit retention deleteOlderThan', () => {
+  it('deletes oldest events before cutoff on fake repository', async () => {
+    const repo = new FakeAuditRepository();
+    const old: AuditEventRecord = {
+      id: '1',
+      eventType: 't',
+      occurredAt: new Date('2020-01-01'),
+      organizationId: 'org',
+      actorType: 'system',
+      actorId: 's',
+      action: 'a',
+    };
+    const keep: AuditEventRecord = {
+      ...old,
+      id: '2',
+      occurredAt: new Date('2030-01-01'),
+    };
+    await repo.record(old);
+    await repo.record(keep);
+    const deleted = await repo.deleteOlderThan(new Date('2025-01-01'), 10);
+    assert.equal(deleted, 1);
+    const listed = await repo.list('org', {});
+    assert.equal(listed.events.length, 1);
+    assert.equal(listed.events[0]?.id, '2');
+  });
+});
+
+describe('workflow definition parse', () => {
+  it('accepts valid steps and rejects secrets in payload', () => {
+    const body = parseWorkflowDefinitionBody(
+      {
+        steps: [
+          { id: 'a', jobType: 'demo.echo', payload: { msg: 'hi' } },
+          { id: 'b', jobType: 'demo.echo', dependsOn: ['a'] },
+        ],
+        concurrencyPolicy: 'forbid',
+      },
+      10,
+    );
+    assert.equal(body.steps.length, 2);
+    assert.equal(body.concurrencyPolicy, 'forbid');
+    assert.throws(
+      () =>
+        parseWorkflowDefinitionBody(
+          { steps: [{ id: 'x', jobType: 't', payload: { apiKey: 'nope' } }] },
+          10,
+        ),
+      /secret field/,
+    );
+  });
+
+  it('enforces max step count', () => {
+    assert.throws(
+      () =>
+        parseWorkflowDefinitionBody(
+          {
+            steps: [
+              { id: 'a', jobType: 'demo.echo' },
+              { id: 'b', jobType: 'demo.echo' },
+            ],
+          },
+          1,
+        ),
+      /at most 1 steps/,
+    );
+  });
+});
+
+describe('alert transitions', () => {
+  it('normalizes ok to normal and allows firing', () => {
+    assert.equal(normalizeAlertState('ok'), 'normal');
+    assert.doesNotThrow(() => assertAlertTransition('normal', 'firing'));
+  });
+
+  it('rejects invalid transitions', () => {
+    assert.throws(() => assertAlertTransition('silenced', 'resolved'), /Invalid alert state/);
+  });
+});
+
+describe('audit retention deleteOlderThan', () => {
+  it('deletes oldest events before cutoff on fake repository', async () => {
+    const repo = new FakeAuditRepository();
+    const old: AuditEventRecord = {
+      id: '1',
+      eventType: 't',
+      occurredAt: new Date('2020-01-01'),
+      organizationId: 'org',
+      actorType: 'system',
+      actorId: 's',
+      action: 'a',
+    };
+    const keep: AuditEventRecord = {
+      ...old,
+      id: '2',
+      occurredAt: new Date('2030-01-01'),
+    };
+    await repo.record(old);
+    await repo.record(keep);
+    const deleted = await repo.deleteOlderThan(new Date('2025-01-01'), 10);
+    assert.equal(deleted, 1);
+    const listed = await repo.list('org', {});
+    assert.equal(listed.events.length, 1);
+    assert.equal(listed.events[0]?.id, '2');
   });
 });

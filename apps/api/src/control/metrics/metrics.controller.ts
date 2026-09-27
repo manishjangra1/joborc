@@ -98,6 +98,28 @@ export class MetricsController {
     });
   }
 
+  async getJobLogAccess(
+    projectId: string,
+    jobId: string,
+    logRefId: string,
+    principal: Principal,
+    organizationId?: string,
+  ) {
+    const orgId = await requireProjectPermission(
+      this.ensureAuthz(),
+      principal,
+      'jobs:read',
+      projectId,
+      organizationId,
+    );
+    return this.useCases.getJobLogAccess({
+      organizationId: orgId,
+      projectId,
+      jobId,
+      logRefId,
+    });
+  }
+
   async getJobLogs(
     projectId: string,
     jobId: string,

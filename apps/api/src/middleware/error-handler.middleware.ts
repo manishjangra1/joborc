@@ -124,6 +124,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
       };
 
     case 'JOBORC-STORAGE-BLOB-MISSING':
+    case 'JOBORC-LOGS-NOT-FOUND':
     case IDENTITY_ERROR_CODES.ORG_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_PROJECT_NOT_FOUND:
     case IDENTITY_ERROR_CODES.ORG_MEMBERSHIP_NOT_FOUND:

@@ -14,6 +14,14 @@ const REALTIME_PAYLOAD_KEYS = [
   'action',
   'resourceType',
   'resourceId',
+  'workflowId',
+  'executionId',
+  'stepId',
+  'ruleId',
+  'severity',
+  'state',
+  'conditionType',
+  'reason',
 ] as const;
 
 export function sanitizePlatformPayload(data: Record<string, unknown>): Record<string, unknown> {

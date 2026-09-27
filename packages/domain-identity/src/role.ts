@@ -126,9 +126,53 @@ export function hasRolePermission(role: Role, permission: string): boolean {
   return permissions.includes(permission);
 }
 
+/** Canonical permission identifiers with scope and description for API/UI. */
+export const PERMISSION_CATALOG = [
+  { id: 'org:admin', scope: 'organization', description: 'Administer organization settings' },
+  { id: 'org:delete', scope: 'organization', description: 'Delete the organization' },
+  { id: 'members:manage', scope: 'organization', description: 'Invite, remove, and change member roles' },
+  { id: 'roles:manage', scope: 'organization', description: 'Manage role assignments' },
+  { id: 'projects:manage', scope: 'organization', description: 'Create and manage projects' },
+  { id: 'keys:manage', scope: 'project', description: 'Create and revoke API keys' },
+  { id: 'jobs:enqueue', scope: 'project', description: 'Enqueue jobs' },
+  { id: 'jobs:read', scope: 'project', description: 'Read jobs, workers, queues, and job log references' },
+  { id: 'jobs:cancel', scope: 'project', description: 'Cancel jobs' },
+  { id: 'jobs:retry', scope: 'project', description: 'Replay / retry jobs' },
+  { id: 'queues:read', scope: 'project', description: 'Read queues' },
+  { id: 'queues:write', scope: 'project', description: 'Create and update queues' },
+  { id: 'workers:run', scope: 'project', description: 'Run worker claim/heartbeat/complete' },
+  { id: 'schedules:read', scope: 'project', description: 'Read schedules' },
+  { id: 'schedules:write', scope: 'project', description: 'Create and update schedules' },
+  { id: 'billing:read', scope: 'organization', description: 'Read billing and subscription' },
+  { id: 'billing:manage', scope: 'organization', description: 'Change plans and spend limits' },
+  { id: 'notifications:read', scope: 'organization', description: 'Read webhook endpoints' },
+  { id: 'notifications:manage', scope: 'organization', description: 'Manage webhook endpoints' },
+  { id: 'metrics:read', scope: 'organization', description: 'Read usage metrics and timelines' },
+  { id: 'audit:read', scope: 'organization', description: 'Read organization audit events' },
+  { id: 'workflows:read', scope: 'project', description: 'Read workflow definitions and executions' },
+  { id: 'workflows:write', scope: 'project', description: 'Create, update, trigger, and cancel workflows' },
+  { id: 'alerts:read', scope: 'project', description: 'Read alert rules and states' },
+  { id: 'alerts:write', scope: 'project', description: 'Create and manage alert rules' },
+  {
+    id: 'logs:read',
+    scope: 'project',
+    description:
+      'Catalog permission for log surfaces. Job log reference APIs authorize with jobs:read today.',
+  },
+] as const;
+
+export type PermissionId = (typeof PERMISSION_CATALOG)[number]['id'];
+
 /** Role catalog entry for API and UI. */
-export function listRoleCatalog(): ReadonlyArray<{ name: Role; permissions: readonly string[] }> {
+export function listRoleCatalog(): ReadonlyArray<{
+  name: Role;
+  permissions: readonly string[];
+}> {
   return ROLES.map((name) => ({ name, permissions: ROLE_PERMISSIONS[name] }));
+}
+
+export function listPermissionCatalog(): ReadonlyArray<(typeof PERMISSION_CATALOG)[number]> {
+  return [...PERMISSION_CATALOG];
 }
 
 /**

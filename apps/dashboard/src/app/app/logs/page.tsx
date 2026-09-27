@@ -46,7 +46,7 @@ export default function LogsExplorerPage() {
     <div className="space-y-6">
       <PageHeader
         title="Job log references"
-        description="Object references for a single job. This page does not search every log or show log file contents."
+        description="Object references for a single job, plus short-lived signed download URLs when blob storage is configured. Not a global log search index."
       />
 
       <FilterBar>
@@ -94,6 +94,7 @@ export default function LogsExplorerPage() {
                 <th className="px-4 py-2 text-left font-medium text-fg-muted">Type</th>
                 <th className="px-4 py-2 text-left font-medium text-fg-muted">Bytes</th>
                 <th className="px-4 py-2 text-left font-medium text-fg-muted">Created</th>
+                <th className="px-4 py-2 text-left font-medium text-fg-muted">Access</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border bg-bg">
@@ -103,6 +104,26 @@ export default function LogsExplorerPage() {
                   <td className="px-4 py-2">{ref.contentType || '—'}</td>
                   <td className="px-4 py-2">{ref.byteSize}</td>
                   <td className="px-4 py-2 text-fg-muted">{ref.createdAt || '—'}</td>
+                  <td className="px-4 py-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        void jobsApi
+                          .logAccess(submittedJobId, ref.id, tenant!)
+                          .then((access) => {
+                            if (access.downloadUrl) {
+                              window.open(access.downloadUrl, '_blank', 'noopener,noreferrer');
+                            }
+                          })
+                          .catch(() => {
+                            /* access may be unavailable without blob store */
+                          });
+                      }}
+                    >
+                      Signed URL
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>

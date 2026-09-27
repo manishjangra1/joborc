@@ -3,22 +3,26 @@ import type { ServerResponse } from 'node:http';
 import { PLATFORM_EVENT_TYPES, type PlatformEventEnvelope } from '@joborc/contracts-platform';
 import {
   orgRealtimeChannel,
+  RealtimeConnectionRegistry,
+  defaultRealtimeMetrics,
   type RealtimeHubPort,
+  type RealtimeMetrics,
 } from '@joborc/application-platform';
 import type { AuthorizePort } from '@joborc/application-identity';
 import { Principal } from '@joborc/contracts-identity';
+import type { PlatformRuntimeConfig } from '@joborc/config';
 import { requireOrgPermission, requireProjectPermission } from '../require-permission.js';
 import type { HttpRequest } from '../../routes/v1-router.js';
 import type { SessionAuthenticator } from '../../middleware/session.middleware.js';
 import type { ApiKeyAuthenticator } from '../../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../../middleware/error-handler.middleware.js';
 
-const HEARTBEAT_MS = 15_000;
-const MAX_PENDING_EVENTS = 64;
-
 /**
  * Dashboard EventSource only delivers unnamed events to `onmessage`.
  * The typed discriminator stays on the JSON envelope (`eventType`).
+ *
+ * Delivery semantics: best-effort / at-least-once notifications with a bounded
+ * Last-Event-ID backlog. Not exactly-once. Gap events tell clients to refetch.
  */
 export function formatDashboardSseMessage(event: PlatformEventEnvelope): string {
   return `id: ${event.eventId}\ndata: ${JSON.stringify(event)}\n\n`;
@@ -41,13 +45,31 @@ export function realtimeGapEvent(
 }
 
 export class RealtimeSseHandler {
+  private readonly registry: RealtimeConnectionRegistry;
+  private readonly heartbeatMs: number;
+  private readonly maxPending: number;
+  private readonly metrics: RealtimeMetrics;
+
   constructor(
     public readonly featureFlagEnabled: boolean,
     private readonly hub: RealtimeHubPort,
     private readonly authz: AuthorizePort,
     private readonly sessionAuth: SessionAuthenticator,
     private readonly apiKeyAuth: ApiKeyAuthenticator,
-  ) {}
+    runtime?: PlatformRuntimeConfig['realtime'],
+    metrics: RealtimeMetrics = defaultRealtimeMetrics,
+  ) {
+    this.metrics = metrics;
+    this.heartbeatMs = runtime?.heartbeatIntervalMs ?? 15_000;
+    this.maxPending = runtime?.maxPendingEvents ?? 64;
+    this.registry = new RealtimeConnectionRegistry(
+      {
+        maxConnections: runtime?.maxConnections ?? 1000,
+        maxConnectionsPerOrg: runtime?.maxConnectionsPerOrg ?? 50,
+      },
+      metrics,
+    );
+  }
 
   private featureDisabledError(): Error {
     const err = new Error('Feature disabled');
@@ -60,6 +82,10 @@ export class RealtimeSseHandler {
     if (!this.featureFlagEnabled) {
       throw this.featureDisabledError();
     }
+  }
+
+  metricsSnapshot() {
+    return this.metrics.snapshot();
   }
 
   async handleHttpRequest(req: HttpRequest): Promise<{ status: number; body: unknown } | 'sse'> {
@@ -133,9 +159,18 @@ export class RealtimeSseHandler {
   }
 
   private async runStream(req: HttpRequest, res: ServerResponse): Promise<void> {
+    let acquiredOrg: string | null = null;
+    let cleaned = false;
     try {
       this.assertFeatureEnabled();
       const { organizationId, projectId } = await this.authorize(req);
+      if (!this.registry.tryAcquire(organizationId)) {
+        const err = new Error('Too many realtime connections');
+        (err as unknown as { code: string }).code = 'JOBORC-REALTIME-CONNECTION-LIMIT';
+        (err as unknown as { statusCode: number }).statusCode = 429;
+        throw err;
+      }
+      acquiredOrg = organizationId;
       const channel = orgRealtimeChannel(organizationId);
 
       res.writeHead(200, {
@@ -145,15 +180,19 @@ export class RealtimeSseHandler {
       });
       res.write(': connected\n\n');
 
-      const lastEventId = headerValue(req.headers['last-event-id']) || (req.query?.lastEventId ?? '').trim();
+      const lastEventId =
+        headerValue(req.headers['last-event-id']) || (req.query?.lastEventId ?? '').trim();
       if (lastEventId) {
         const replay = await this.hub.replaySince(channel, lastEventId);
+        this.metrics.replayAttempt(replay.gap);
         if (replay.gap) {
+          this.metrics.gapEvent();
           res.write(formatDashboardSseMessage(realtimeGapEvent(organizationId, projectId, 'replay_gap')));
         } else {
           for (const event of replay.events) {
             if (projectId && event.projectId && event.projectId !== projectId) continue;
             res.write(formatDashboardSseMessage(event));
+            this.metrics.eventDelivered();
           }
         }
       }
@@ -168,6 +207,8 @@ export class RealtimeSseHandler {
         if (dropped) {
           dropped = false;
           pending.length = 0;
+          this.metrics.slowClient();
+          this.metrics.gapEvent();
           res.write(formatDashboardSseMessage(realtimeGapEvent(organizationId, projectId, 'overflow')));
           flushing = false;
           return;
@@ -175,6 +216,7 @@ export class RealtimeSseHandler {
         while (pending.length > 0) {
           const event = pending.shift()!;
           const ok = res.write(formatDashboardSseMessage(event));
+          this.metrics.eventDelivered();
           if (!ok) {
             pending.unshift(event);
             break;
@@ -184,10 +226,11 @@ export class RealtimeSseHandler {
       };
 
       const onEvent = (event: PlatformEventEnvelope): void => {
+        // Project-scoped streams only receive matching project events or org-wide (no projectId).
         if (projectId && event.projectId && event.projectId !== projectId) {
           return;
         }
-        if (pending.length >= MAX_PENDING_EVENTS) {
+        if (pending.length >= this.maxPending) {
           pending.shift();
           dropped = true;
         }
@@ -197,19 +240,34 @@ export class RealtimeSseHandler {
 
       const unsubscribe = this.hub.subscribe(channel, onEvent);
       const heartbeat = setInterval(() => {
-        res.write(': heartbeat\n\n');
-      }, HEARTBEAT_MS);
+        if (!res.writableEnded) {
+          res.write(': heartbeat\n\n');
+        }
+      }, this.heartbeatMs);
       heartbeat.unref();
 
-      res.on('drain', flush);
-      req as unknown as { on?: (event: string, cb: () => void) => void };
       const cleanup = (): void => {
+        if (cleaned) return;
+        cleaned = true;
         clearInterval(heartbeat);
         unsubscribe();
-        res.end();
+        if (acquiredOrg) {
+          this.registry.release(acquiredOrg);
+          acquiredOrg = null;
+        }
+        if (!res.writableEnded) {
+          res.end();
+        }
       };
+
+      res.on('drain', flush);
       res.on('close', cleanup);
+      res.on('error', cleanup);
     } catch (err) {
+      if (acquiredOrg) {
+        this.registry.release(acquiredOrg);
+        acquiredOrg = null;
+      }
       if (!res.headersSent) {
         const problem = mapErrorToProblemDetails(err, req.path);
         res.writeHead(problem.status, { 'Content-Type': 'application/problem+json' });

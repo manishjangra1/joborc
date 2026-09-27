@@ -6,6 +6,7 @@ import { Dialog } from '@joborc/ui';
 import { Search } from 'lucide-react';
 import { buildCommandRegistry, type CommandEntry } from './command-registry';
 import { useActorPermissions } from '@/features/navigation/use-actor-permissions';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { cn } from '@/lib/utils';
 
 export function CommandPalette() {
@@ -15,7 +16,11 @@ export function CommandPalette() {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const permissions = useActorPermissions();
-  const commands = React.useMemo(() => buildCommandRegistry(permissions), [permissions]);
+  const featureFlags = useFeatureFlags();
+  const commands = React.useMemo(
+    () => buildCommandRegistry(permissions, featureFlags),
+    [permissions, featureFlags],
+  );
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();

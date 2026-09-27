@@ -6,7 +6,9 @@ export type RealtimeInvalidation =
   | 'workers'
   | 'deadLetter'
   | 'audit'
-  | 'team';
+  | 'team'
+  | 'workflows'
+  | 'alerts';
 
 /**
  * Decides which queries to refetch from a dashboard SSE message.
@@ -25,8 +27,10 @@ export function invalidationsForRealtimeEvent(raw: string): RealtimeInvalidation
   }
   if (!eventType) return [];
   if (eventType === REALTIME_GAP_EVENT) {
-    return ['jobs', 'queues', 'workers', 'deadLetter', 'audit', 'team'];
+    return ['jobs', 'queues', 'workers', 'deadLetter', 'audit', 'team', 'workflows', 'alerts'];
   }
+  if (eventType.includes('workflow')) return ['workflows'];
+  if (eventType.includes('alert')) return ['alerts'];
   if (eventType.includes('queue')) return ['queues'];
   if (eventType.includes('membership') || eventType.includes('invitation') || eventType.includes('audit')) {
     return ['audit', 'team'];

@@ -24,6 +24,7 @@ describe('Database Migrations Contract Test', () => {
       '1736450009000_password_reset_tokens.js',
       '1736450010000_billing_plan_change_idempotency.js',
       '1736450011000_platform_audit_realtime_rbac_workflows_alerts.js',
+      '1736450012000_platform_runtime_foundation.js',
     ]);
   });
 
@@ -189,6 +190,29 @@ describe('Database Migrations Contract Test', () => {
       'expanded memberships role constraint missing',
     );
     assert.ok(fullSql.includes('memberships_role_chk'), 'memberships_role_chk constraint missing');
+
+    await assert.rejects(
+      () => mod.down(mockPgm),
+      /forward-only/,
+    );
+  });
+
+  it('validates platform runtime foundation migration DDL', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(
+      path.join(migrationsDir, '1736450012000_platform_runtime_foundation.js')
+    );
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+    assert.ok(fullSql.includes('ADD COLUMN IF NOT EXISTS status text'), 'workflow status column missing');
+    assert.ok(fullSql.includes('step_results jsonb'), 'workflow step_results column missing');
+    assert.ok(fullSql.includes('cooldown_seconds integer'), 'alert cooldown column missing');
+    assert.ok(fullSql.includes('audit_events_org_project_idx'), 'audit project index missing');
 
     await assert.rejects(
       () => mod.down(mockPgm),

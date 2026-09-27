@@ -19,6 +19,8 @@ describe('apps/worker — Worker Runtime Background Services', () => {
     assert.ok(container.storage.orphanGcUseCase);
     assert.ok(container.runtime.reclaimStalledLeasesUseCase);
     assert.ok(container.runtime.leaseReclaimerRunner);
+    assert.ok(container.platform.auditUseCases);
+    assert.ok(container.platform.alertUseCases);
   });
 
   it('starts and stops lease reclaimer runner cleanly', async () => {

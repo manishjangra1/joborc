@@ -1,4 +1,12 @@
 import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
+import type {
+  WorkflowDefinitionBody,
+  WorkflowExecutionStatus,
+  WorkflowStatus,
+  WorkflowStepResult,
+  WorkflowTriggerKind,
+} from './workflow-definition.js';
+import type { AlertConditionType, AlertSeverity, AlertState } from './alert-definition.js';
 
 export interface AuditEventRecord {
   id: string;
@@ -21,6 +29,10 @@ export interface AuditListFilters {
   limit?: number;
   cursor?: string;
   action?: string;
+  actorId?: string;
+  resourceType?: string;
+  resourceId?: string;
+  projectId?: string;
   from?: Date;
   to?: Date;
 }
@@ -33,6 +45,8 @@ export interface AuditListResult {
 export interface AuditRepositoryPort {
   record(entry: AuditEventRecord): Promise<void>;
   list(organizationId: string, filters: AuditListFilters): Promise<AuditListResult>;
+  /** Deletes up to `limit` rows older than `before`. Returns deleted count. */
+  deleteOlderThan(before: Date, limit: number): Promise<number>;
 }
 
 export type RealtimeSubscription = () => void;
@@ -83,4 +97,148 @@ export function replayRealtimeBacklog(
 
 export function orgRealtimeChannel(organizationId: string): string {
   return `joborc:rt:org:${organizationId}`;
+}
+
+export interface WorkflowDefinitionRecord {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  name: string;
+  version: number;
+  definition: WorkflowDefinitionBody;
+  status: WorkflowStatus;
+  triggerKind: WorkflowTriggerKind;
+  enabled: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface WorkflowExecutionRecord {
+  id: string;
+  organizationId: string;
+  projectId: string;
+  definitionId: string;
+  status: WorkflowExecutionStatus;
+  correlationId?: string | null;
+  idempotencyKey?: string | null;
+  triggerKind: WorkflowTriggerKind;
+  currentStep: number;
+  attempt: number;
+  stepResults: WorkflowStepResult[];
+  startedAt: Date;
+  finishedAt?: Date | null;
+  errorSummary?: string | null;
+}
+
+export interface WorkflowRepositoryPort {
+  listDefinitions(organizationId: string, projectId: string): Promise<WorkflowDefinitionRecord[]>;
+  getDefinition(
+    organizationId: string,
+    projectId: string,
+    definitionId: string,
+  ): Promise<WorkflowDefinitionRecord | null>;
+  createDefinition(
+    input: Omit<WorkflowDefinitionRecord, 'createdAt' | 'updatedAt'> & {
+      createdAt?: Date;
+      updatedAt?: Date;
+    },
+  ): Promise<WorkflowDefinitionRecord>;
+  updateDefinition(input: {
+    organizationId: string;
+    projectId: string;
+    definitionId: string;
+    name?: string;
+    definition?: WorkflowDefinitionBody;
+    status?: WorkflowStatus;
+    triggerKind?: WorkflowTriggerKind;
+    enabled?: boolean;
+    version?: number;
+  }): Promise<WorkflowDefinitionRecord | null>;
+  listExecutions(
+    organizationId: string,
+    projectId: string,
+    opts?: { definitionId?: string; limit?: number },
+  ): Promise<WorkflowExecutionRecord[]>;
+  getExecution(
+    organizationId: string,
+    projectId: string,
+    executionId: string,
+  ): Promise<WorkflowExecutionRecord | null>;
+  createExecution(
+    input: Omit<WorkflowExecutionRecord, 'startedAt' | 'finishedAt'> & {
+      startedAt?: Date;
+      finishedAt?: Date | null;
+    },
+  ): Promise<WorkflowExecutionRecord>;
+  updateExecution(input: {
+    organizationId: string;
+    projectId: string;
+    executionId: string;
+    status?: WorkflowExecutionStatus;
+    currentStep?: number;
+    attempt?: number;
+    stepResults?: WorkflowStepResult[];
+    finishedAt?: Date | null;
+    errorSummary?: string | null;
+  }): Promise<WorkflowExecutionRecord | null>;
+  countActiveExecutions(organizationId: string, projectId: string): Promise<number>;
+  findExecutionByJobId(
+    organizationId: string,
+    projectId: string,
+    jobId: string,
+  ): Promise<WorkflowExecutionRecord | null>;
+}
+
+export interface AlertRuleRecord {
+  id: string;
+  organizationId: string;
+  projectId: string | null;
+  name: string;
+  description?: string | null;
+  conditionType: AlertConditionType;
+  threshold: number;
+  windowSeconds: number;
+  cooldownSeconds: number;
+  severity: AlertSeverity;
+  enabled: boolean;
+  notificationChannels: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface AlertStateRecord {
+  ruleId: string;
+  state: AlertState;
+  lastEvaluatedAt?: Date | null;
+  lastTransitionAt?: Date | null;
+  firingCount: number;
+}
+
+export interface AlertRepositoryPort {
+  listRules(organizationId: string, projectId?: string | null): Promise<AlertRuleRecord[]>;
+  listEnabledRules(limit: number): Promise<AlertRuleRecord[]>;
+  getRule(organizationId: string, ruleId: string): Promise<AlertRuleRecord | null>;
+  createRule(
+    input: Omit<AlertRuleRecord, 'createdAt' | 'updatedAt'> & {
+      createdAt?: Date;
+      updatedAt?: Date;
+    },
+  ): Promise<AlertRuleRecord>;
+  updateRule(input: {
+    organizationId: string;
+    ruleId: string;
+    name?: string;
+    description?: string | null;
+    conditionType?: AlertConditionType;
+    threshold?: number;
+    windowSeconds?: number;
+    cooldownSeconds?: number;
+    severity?: AlertSeverity;
+    enabled?: boolean;
+    notificationChannels?: string[];
+    projectId?: string | null;
+  }): Promise<AlertRuleRecord | null>;
+  deleteRule(organizationId: string, ruleId: string): Promise<boolean>;
+  getState(ruleId: string): Promise<AlertStateRecord | null>;
+  upsertState(state: AlertStateRecord): Promise<AlertStateRecord>;
 }
