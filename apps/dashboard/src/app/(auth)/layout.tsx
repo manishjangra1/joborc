@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Authentication | JobOrc',
-  description: 'Enterprise asynchronous background job orchestration platform.',
+  title: {
+    template: '%s · JobOrc',
+    default: 'Authentication · JobOrc',
+  },
+  description: 'Sign in to JobOrc to manage background jobs and workers.',
   robots: {
     index: false,
     follow: false,
   },
 };
 
-export default function RootAuthLayout({
+export default function AuthRootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="h-screen w-full bg-bg text-fg overflow-hidden flex flex-col antialiased">
-      {children}
-    </div>
-  );
+  return children;
 }

@@ -29,6 +29,7 @@ export const ROUTES = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   magicLink: '/magic-link',
+  verifyEmail: '/verify-email',
   invitationsAccept: '/invitations/accept',
   pricing: '/pricing',
   product: '/product',

@@ -13,6 +13,9 @@ export interface FormFieldProps extends React.InputHTMLAttributes<HTMLInputEleme
   containerClassName?: string;
 }
 
+const inputClasses =
+  'h-10 w-full rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-3 text-sm text-fg placeholder:text-fg-muted transition-colors hover:border-border-strong focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-60';
+
 export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
   (
     {
@@ -28,22 +31,26 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
       type = 'text',
       ...props
     },
-    ref
+    ref,
   ) => {
     const errorId = error ? `${id}-error` : undefined;
     const helperId = helperText ? `${id}-helper` : undefined;
 
     return (
-      <div className={cn('space-y-1.5 text-left w-full', containerClassName)}>
-        <div className="flex items-center justify-between">
+      <div className={cn('w-full space-y-1.5 text-left', containerClassName)}>
+        <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={id}
-            className="text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200 block select-none"
+            className="block select-none font-mono text-xs font-medium text-fg"
           >
             {label}
-            {required && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
+            {required ? (
+              <span className="ml-0.5 text-danger" aria-hidden="true">
+                *
+              </span>
+            ) : null}
           </label>
-          {rightAction && <div className="text-xs">{rightAction}</div>}
+          {rightAction ? <div className="text-xs">{rightAction}</div> : null}
         </div>
 
         <input
@@ -56,14 +63,10 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           aria-invalid={!!error}
           aria-describedby={errorId || helperId}
           className={cn(
-            'h-9 w-full rounded border px-3 text-xs sm:text-sm font-sans transition-all',
-            'border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-[#141414]',
-            'text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500',
-            'hover:border-neutral-400 dark:hover:border-neutral-500',
-            'focus:outline-none focus:border-brand dark:focus:border-brand focus:bg-white dark:focus:bg-[#181818] focus:ring-1 focus:ring-brand',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-            error && 'border-danger dark:border-danger focus:border-danger dark:focus:border-danger focus:ring-danger',
-            className
+            inputClasses,
+            error &&
+              'border-danger focus:border-danger focus:ring-danger',
+            className,
           )}
           {...props}
         />
@@ -72,22 +75,24 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1 text-[11px] font-mono font-medium text-danger pt-0.5"
+            className="flex items-center gap-1 pt-0.5 font-mono text-[11px] font-medium text-danger"
           >
-            <AlertCircle className="h-3 w-3 shrink-0" />
+            <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </p>
         ) : helperText ? (
           <p
             id={helperId}
-            className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 leading-tight pt-0.5"
+            className="pt-0.5 font-mono text-[11px] leading-tight text-fg-muted"
           >
             {helperText}
           </p>
         ) : null}
       </div>
     );
-  }
+  },
 );
 
 FormField.displayName = 'FormField';
+
+export { inputClasses as authInputClasses };

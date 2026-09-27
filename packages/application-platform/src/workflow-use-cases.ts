@@ -355,23 +355,31 @@ export class WorkflowUseCases {
     }
 
     if (event.status === 'failed' || event.status === 'cancelled') {
-      assertWorkflowTransition(execution.status, 'failed');
+      const terminalStatus = event.status === 'cancelled' ? 'cancelled' : 'failed';
+      assertWorkflowTransition(execution.status, terminalStatus);
       await this.repository.updateExecution({
         organizationId: event.organizationId,
         projectId: event.projectId,
         executionId: execution.id,
-        status: 'failed',
+        status: terminalStatus,
         stepResults,
         finishedAt: new Date(),
         errorSummary: event.error ?? `Step ${prior.stepId} ${event.status}`,
       });
-      await this.emitLifecycle(event.organizationId, event.projectId, 'workflow.execution.failed', {
-        workflowId: execution.definitionId,
-        executionId: execution.id,
-        stepId: prior.stepId,
-        status: 'failed',
-        reason: event.error,
-      });
+      await this.emitLifecycle(
+        event.organizationId,
+        event.projectId,
+        terminalStatus === 'cancelled'
+          ? 'workflow.execution.cancelled'
+          : 'workflow.execution.failed',
+        {
+          workflowId: execution.definitionId,
+          executionId: execution.id,
+          stepId: prior.stepId,
+          status: terminalStatus,
+          reason: event.error,
+        },
+      );
       return;
     }
 

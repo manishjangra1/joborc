@@ -9,7 +9,6 @@ import {
   isAlertSeverity,
   normalizeAlertState,
   parseNotificationChannels,
-  type AlertState,
 } from '@joborc/application-platform';
 
 /** @deprecated Use AlertRuleRecord from application-platform. */
@@ -286,7 +285,7 @@ export class PgAlertRepository implements AlertRepositoryPort {
     if (!this.pool) {
       throw new Error('Database unavailable');
     }
-    const normalized = normalizeAlertState(state.state) as AlertState;
+    const normalized = normalizeAlertState(state.state);
     const { rows } = await this.pool.query(
       `
       INSERT INTO alerts.states (

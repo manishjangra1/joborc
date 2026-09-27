@@ -4,10 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
-import { AUTH_CONFIG } from '@/config/auth';
+import { AUTH_CONFIG, AUTH_PASSWORD_POLICY } from '@/config/auth';
 import {
   loginSchema,
   signupSchema,
@@ -17,11 +16,24 @@ import {
 import { loginAction, signupAction, verifyTotpLoginAction } from '../actions';
 import { FormField } from './form-field';
 import { PasswordField } from './password-field';
+import { AuthAlert } from './auth-alert';
+import { AuthSubmitButton } from './auth-submit-button';
 import { cn } from '@/lib/utils';
+import { ApiError } from '@/lib/api';
 
 export interface AuthFormProps {
   mode: 'login' | 'signup';
   className?: string;
+}
+
+function mapAuthError(message: string | undefined, status?: number): string {
+  if (status === 429) {
+    return 'Too many attempts. Wait a moment and try again.';
+  }
+  if (status === 401 || status === 403) {
+    return 'Incorrect email or password.';
+  }
+  return message || 'Something went wrong. Please try again.';
 }
 
 export function AuthForm({ mode, className }: AuthFormProps) {
@@ -34,6 +46,7 @@ export function AuthForm({ mode, className }: AuthFormProps) {
 
   const isLogin = mode === 'login';
   const config = isLogin ? AUTH_CONFIG.login : AUTH_CONFIG.signup;
+  const nextPath = searchParams.get('next');
 
   useEffect(() => {
     if (!isLogin) return;
@@ -43,17 +56,11 @@ export function AuthForm({ mode, className }: AuthFormProps) {
     }
   }, [isLogin, searchParams]);
 
-  // React Hook Form for login
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-      rememberMe: false,
-    },
+    defaultValues: { email: '', password: '' },
   });
 
-  // React Hook Form for signup
   const signupForm = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
@@ -63,6 +70,14 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       agreeToTerms: true,
     },
   });
+
+  const redirectAfterAuth = () => {
+    const target =
+      nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')
+        ? nextPath
+        : AUTH_CONFIG.routes.selectWorkspace;
+    router.push(target);
+  };
 
   const onLoginSubmit = async (data: LoginFormData) => {
     setGeneralError(null);
@@ -76,16 +91,16 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       }
       if (res.success) {
         setFormStatus('success');
-        setTimeout(() => {
-          router.push('/select-workspace');
-        }, 500);
+        setTimeout(redirectAfterAuth, 400);
       } else {
         setFormStatus('idle');
-        setGeneralError(res.message || 'Authentication failed');
+        setGeneralError(mapAuthError(res.message));
       }
-    } catch {
+    } catch (err) {
       setFormStatus('idle');
-      setGeneralError('An unexpected error occurred. Please try again.');
+      const status = err instanceof ApiError ? err.status : undefined;
+      const message = err instanceof ApiError ? err.userMessage : undefined;
+      setGeneralError(mapAuthError(message, status));
     }
   };
 
@@ -101,16 +116,14 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       const res = await verifyTotpLoginAction(pendingTotpToken, totpCode.trim());
       if (res.success) {
         setFormStatus('success');
-        setTimeout(() => {
-          router.push('/select-workspace');
-        }, 500);
+        setTimeout(redirectAfterAuth, 400);
       } else {
         setFormStatus('idle');
         setGeneralError(res.message || 'Invalid code');
       }
     } catch {
       setFormStatus('idle');
-      setGeneralError('An unexpected error occurred. Please try again.');
+      setGeneralError('Verification failed. Please try again.');
     }
   };
 
@@ -121,36 +134,33 @@ export function AuthForm({ mode, className }: AuthFormProps) {
       const res = await signupAction(data);
       if (res.success) {
         setFormStatus('success');
-        setTimeout(() => {
-          router.push('/select-workspace');
-        }, 500);
+        setTimeout(redirectAfterAuth, 400);
       } else {
         setFormStatus('idle');
         setGeneralError(res.message || 'Signup failed');
       }
-    } catch {
+    } catch (err) {
       setFormStatus('idle');
-      setGeneralError('An unexpected error occurred. Please try again.');
+      const status = err instanceof ApiError ? err.status : undefined;
+      const message = err instanceof ApiError ? err.userMessage : undefined;
+      setGeneralError(mapAuthError(message, status));
     }
   };
 
   return (
     <div className={cn('w-full', className)}>
-      {generalError && (
-        <div
-          role="alert"
-          className="mb-3 flex items-start gap-1.5 rounded border border-danger/40 bg-danger/10 p-2.5 text-xs font-mono text-danger animate-in fade-in duration-150"
-        >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span>{generalError}</span>
-        </div>
-      )}
+      {generalError ? (
+        <AuthAlert tone="danger" className="mb-3">
+          {generalError}
+        </AuthAlert>
+      ) : null}
 
       {isLogin ? (
         pendingTotpToken ? (
-          <form onSubmit={onTotpSubmit} className="space-y-3" noValidate>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
-              Enter the 6-digit code from your authenticator app, or a recovery code.
+          <form onSubmit={onTotpSubmit} className="space-y-3.5" noValidate>
+            <p className="text-sm leading-relaxed text-fg-secondary">
+              Two-step verification. Enter the 6-digit code from your authenticator, or a recovery
+              code.
             </p>
             <FormField
               id="totp-code"
@@ -164,29 +174,12 @@ export function AuthForm({ mode, className }: AuthFormProps) {
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value)}
             />
-            <button
-              type="submit"
-              disabled={formStatus !== 'idle'}
-              className={cn(
-                'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-                'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-                'disabled:pointer-events-none disabled:opacity-60'
-              )}
-            >
-              {formStatus === 'loading' ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Verifying…</span>
-                </span>
-              ) : formStatus === 'success' ? (
-                <span className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>{config.successMessage}</span>
-                </span>
-              ) : (
-                <span>Verify and sign in</span>
-              )}
-            </button>
+            <AuthSubmitButton
+              state={formStatus}
+              idleLabel="Verify and sign in"
+              loadingLabel="Verifying…"
+              successLabel={config.successMessage}
+            />
             <button
               type="button"
               onClick={() => {
@@ -194,100 +187,67 @@ export function AuthForm({ mode, className }: AuthFormProps) {
                 setTotpCode('');
                 setGeneralError(null);
               }}
-              className="w-full text-center text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white underline underline-offset-2"
+              className="w-full cursor-pointer text-center font-mono text-xs text-fg-muted underline underline-offset-2 transition-colors hover:text-fg"
             >
               ← Back to password
             </button>
           </form>
         ) : (
-        <form
-          onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-          className="space-y-3"
-          noValidate
-        >
-          <FormField
-            id="login-email"
-            label="Work email"
-            type="email"
-            placeholder="name@company.com"
-            autoComplete="email"
-            required
-            disabled={formStatus !== 'idle'}
-            error={loginForm.formState.errors.email?.message}
-            {...loginForm.register('email')}
-          />
-
-          <PasswordField
-            id="login-password"
-            label="Password"
-            placeholder="••••••••••••"
-            autoComplete="current-password"
-            required
-            disabled={formStatus !== 'idle'}
-            error={loginForm.formState.errors.password?.message}
-            rightAction={
-              <Link
-                href="/forgot-password"
-                className="text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:underline transition-colors select-none"
-              >
-                Forgot password?
-              </Link>
-            }
-            {...loginForm.register('password')}
-          />
-
-          <div className="flex items-center justify-between pt-0.5">
-            <label
-              htmlFor="rememberMe"
-              className="flex items-center gap-2 text-xs font-mono text-neutral-600 dark:text-neutral-400 cursor-pointer select-none"
-            >
-              <input
-                id="rememberMe"
-                type="checkbox"
-                disabled={formStatus !== 'idle'}
-                className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-brand cursor-pointer"
-                {...loginForm.register('rememberMe')}
-              />
-              <span>Remember for 30 days</span>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={formStatus !== 'idle'}
-            className={cn(
-              'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-              'disabled:pointer-events-none disabled:opacity-60'
-            )}
+          <form
+            onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+            className="space-y-3.5"
+            noValidate
           >
-            {formStatus === 'loading' ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>{config.submittingButton}</span>
-              </span>
-            ) : formStatus === 'success' ? (
-              <span className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5" />
-                <span>{config.successMessage}</span>
-              </span>
-            ) : (
-              <span>{config.submitButton}</span>
-            )}
-          </button>
-        </form>
+            <FormField
+              id="login-email"
+              label={AUTH_CONFIG.login.emailLabel}
+              type="email"
+              placeholder={AUTH_CONFIG.login.emailPlaceholder}
+              autoComplete="email"
+              required
+              disabled={formStatus !== 'idle'}
+              error={loginForm.formState.errors.email?.message}
+              {...loginForm.register('email')}
+            />
+
+            <PasswordField
+              id="login-password"
+              label="Password"
+              placeholder="••••••••••••"
+              autoComplete="current-password"
+              required
+              disabled={formStatus !== 'idle'}
+              error={loginForm.formState.errors.password?.message}
+              rightAction={
+                <Link
+                  href={AUTH_CONFIG.routes.forgotPassword}
+                  className="font-mono text-[11px] text-fg-muted transition-colors hover:text-fg hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              }
+              {...loginForm.register('password')}
+            />
+
+            <AuthSubmitButton
+              state={formStatus}
+              idleLabel={config.submitButton}
+              loadingLabel={config.submittingButton}
+              successLabel={config.successMessage}
+            />
+          </form>
         )
       ) : (
         <form
           onSubmit={signupForm.handleSubmit(onSignupSubmit)}
-          className="space-y-2.5"
+          className="space-y-3.5"
           noValidate
         >
           <FormField
             id="signup-name"
-            label="Full name"
+            label={AUTH_CONFIG.signup.nameLabel}
             type="text"
-            placeholder="Alex Rivera"
+            placeholder={AUTH_CONFIG.signup.namePlaceholder}
             autoComplete="name"
             required
             disabled={formStatus !== 'idle'}
@@ -297,9 +257,9 @@ export function AuthForm({ mode, className }: AuthFormProps) {
 
           <FormField
             id="signup-email"
-            label="Work email"
+            label={AUTH_CONFIG.signup.emailLabel}
             type="email"
-            placeholder="alex@company.com"
+            placeholder={AUTH_CONFIG.signup.emailPlaceholder}
             autoComplete="email"
             required
             disabled={formStatus !== 'idle'}
@@ -310,10 +270,11 @@ export function AuthForm({ mode, className }: AuthFormProps) {
           <PasswordField
             id="signup-password"
             label="Password"
-            placeholder="Min 8 characters (1 upper, 1 number)"
+            placeholder={`At least ${AUTH_PASSWORD_POLICY.minLength} characters`}
             autoComplete="new-password"
             required
             disabled={formStatus !== 'idle'}
+            helperText={`Must be ${AUTH_PASSWORD_POLICY.minLength}–${AUTH_PASSWORD_POLICY.maxLength} characters.`}
             error={signupForm.formState.errors.password?.message}
             {...signupForm.register('password')}
           />
@@ -321,63 +282,46 @@ export function AuthForm({ mode, className }: AuthFormProps) {
           <div className="pt-0.5">
             <label
               htmlFor="agreeToTerms"
-              className="flex items-start gap-2 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 cursor-pointer select-none leading-tight"
+              className="flex cursor-pointer select-none items-start gap-2 font-mono text-[11px] leading-snug text-fg-secondary"
             >
               <input
                 id="agreeToTerms"
                 type="checkbox"
                 disabled={formStatus !== 'idle'}
-                className="mt-0.5 h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#141414] accent-brand cursor-pointer"
+                className="mt-0.5 h-3.5 w-3.5 cursor-pointer accent-[var(--joborc-color-brand)]"
                 {...signupForm.register('agreeToTerms')}
               />
               <span>
                 I agree to the{' '}
                 <Link
                   href={AUTH_CONFIG.legal.termsUrl}
-                  className="font-medium text-neutral-900 dark:text-white underline underline-offset-2"
+                  className="font-medium text-fg underline underline-offset-2"
                 >
                   {AUTH_CONFIG.legal.termsLabel}
                 </Link>{' '}
                 and{' '}
                 <Link
                   href={AUTH_CONFIG.legal.privacyUrl}
-                  className="font-medium text-neutral-900 dark:text-white underline underline-offset-2"
+                  className="font-medium text-fg underline underline-offset-2"
                 >
                   {AUTH_CONFIG.legal.privacyLabel}
                 </Link>
                 .
               </span>
             </label>
-            {signupForm.formState.errors.agreeToTerms && (
-              <p className="mt-0.5 text-[11px] font-mono text-danger">
+            {signupForm.formState.errors.agreeToTerms ? (
+              <p className="mt-1 font-mono text-[11px] text-danger">
                 {signupForm.formState.errors.agreeToTerms.message}
               </p>
-            )}
+            ) : null}
           </div>
 
-          <button
-            type="submit"
-            disabled={formStatus !== 'idle'}
-            className={cn(
-              'w-full h-9 mt-1 rounded font-mono font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs select-none',
-              'bg-brand text-brand-fg font-semibold hover:bg-brand-hover active:bg-brand-active shadow-sm active:scale-[0.99]',
-              'disabled:pointer-events-none disabled:opacity-60'
-            )}
-          >
-            {formStatus === 'loading' ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>{config.submittingButton}</span>
-              </span>
-            ) : formStatus === 'success' ? (
-              <span className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5" />
-                <span>{config.successMessage}</span>
-              </span>
-            ) : (
-              <span>{config.submitButton}</span>
-            )}
-          </button>
+          <AuthSubmitButton
+            state={formStatus}
+            idleLabel={config.submitButton}
+            loadingLabel={config.submittingButton}
+            successLabel={config.successMessage}
+          />
         </form>
       )}
     </div>

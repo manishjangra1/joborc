@@ -27,6 +27,12 @@ export const PUBLIC_ROUTES = {
   terms: '/terms',
   login: '/login',
   signup: '/signup',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+  magicLink: '/magic-link',
+  verifyEmail: '/verify-email',
+  invitationsAccept: '/invitations/accept',
+  selectWorkspace: '/select-workspace',
 } as const;
 
 export type PublicRouteKey = keyof typeof PUBLIC_ROUTES;

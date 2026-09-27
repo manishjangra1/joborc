@@ -1,6 +1,3 @@
-'use client';
-
-import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface AuthHeaderProps {
@@ -9,20 +6,13 @@ export interface AuthHeaderProps {
   className?: string;
 }
 
-export function AuthHeader({
-  title,
-  subtitle,
-  className,
-}: AuthHeaderProps) {
+export function AuthHeader({ title, subtitle, className }: AuthHeaderProps) {
   return (
-    <header className={cn('space-y-1 text-left', className)}>
-      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white font-sans">
+    <header className={cn('space-y-1.5 text-left', className)}>
+      <h1 className="font-sans text-xl font-bold tracking-tight text-fg sm:text-[1.375rem]">
         {title}
       </h1>
-
-      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
-        {subtitle}
-      </p>
+      <p className="text-sm leading-relaxed text-fg-secondary">{subtitle}</p>
     </header>
   );
 }

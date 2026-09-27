@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { AUTH_CONFIG, type AuthProviderConfig } from '@/config/auth';
 import { cn } from '@/lib/utils';
 
@@ -14,11 +14,7 @@ export interface SocialLoginProps {
 export function ProviderIcon({ id }: { id: string }) {
   if (id === 'github') {
     return (
-      <svg
-        className="h-4 w-4 shrink-0 fill-current"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
+      <svg className="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fillRule="evenodd"
           clipRule="evenodd"
@@ -32,20 +28,24 @@ export function ProviderIcon({ id }: { id: string }) {
     return (
       <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
-          fill="#4285F4"
-          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+          fill="currentColor"
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+          opacity="0.9"
         />
         <path
-          fill="#34A853"
-          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
+          fill="currentColor"
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+          opacity="0.75"
         />
         <path
-          fill="#FBBC05"
-          d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+          fill="currentColor"
+          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+          opacity="0.6"
         />
         <path
-          fill="#EA4335"
-          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+          fill="currentColor"
+          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+          opacity="0.85"
         />
       </svg>
     );
@@ -54,10 +54,10 @@ export function ProviderIcon({ id }: { id: string }) {
   if (id === 'microsoft') {
     return (
       <svg className="h-4 w-4 shrink-0" viewBox="0 0 23 23" aria-hidden="true">
-        <path fill="#f35325" d="M1 1h10v10H1z" />
-        <path fill="#81bc06" d="M12 1h10v10H12z" />
-        <path fill="#05a6f0" d="M1 12h10v10H1z" />
-        <path fill="#ffba08" d="M12 12h10v10H12z" />
+        <path fill="currentColor" d="M1 1h10v10H1z" opacity="0.95" />
+        <path fill="currentColor" d="M12 1h10v10H12z" opacity="0.7" />
+        <path fill="currentColor" d="M1 12h10v10H1z" opacity="0.55" />
+        <path fill="currentColor" d="M12 12h10v10H12z" opacity="0.8" />
       </svg>
     );
   }
@@ -71,42 +71,47 @@ export function SocialLogin({
   disabled = false,
   className,
 }: SocialLoginProps) {
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
   const handleSelect = (providerId: string) => {
     if (onProviderSelect) {
       onProviderSelect(providerId);
-    } else {
-      // Browser origin is the public URL of this page (local or live).
-      const start = new URL(`/api/proxy/auth/oauth/${providerId}`, window.location.origin);
-      start.searchParams.set('origin', window.location.origin);
-      window.location.href = `${start.pathname}${start.search}`;
+      return;
     }
+    setPendingId(providerId);
+    const start = new URL(`/api/proxy/auth/oauth/${providerId}`, window.location.origin);
+    start.searchParams.set('origin', window.location.origin);
+    window.location.href = `${start.pathname}${start.search}`;
   };
 
   return (
-    <div className={cn('flex flex-col gap-2 w-full', className)}>
-      {providers.map((provider) => (
-        <button
-          key={provider.id}
-          type="button"
-          disabled={disabled}
-          onClick={() => handleSelect(provider.id)}
-          className={cn(
-            'group relative flex h-9 w-full items-center justify-center rounded border px-3 text-xs font-mono font-medium transition-all shadow-2xs cursor-pointer select-none',
-            'border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-[#141414]',
-            'text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-[#1C1C1C]',
-            'hover:border-neutral-400 dark:hover:border-neutral-500 active:scale-[0.99]',
-            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-900 dark:focus-visible:ring-white',
-            'disabled:pointer-events-none disabled:opacity-50'
-          )}
-        >
-          <span className="absolute left-3 flex items-center">
-            <ProviderIcon id={provider.id} />
-          </span>
-          <span className="truncate">
-            {provider.name}
-          </span>
-        </button>
-      ))}
+    <div className={cn('flex w-full flex-col gap-2', className)}>
+      {providers.map((provider) => {
+        const redirecting = pendingId === provider.id;
+        return (
+          <button
+            key={provider.id}
+            type="button"
+            disabled={disabled || pendingId !== null}
+            onClick={() => handleSelect(provider.id)}
+            aria-label={provider.name}
+            aria-busy={redirecting}
+            className={cn(
+              'group relative flex h-10 w-full cursor-pointer select-none items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 font-mono text-xs font-medium text-fg transition-colors',
+              'hover:border-border-strong hover:bg-surface-elevated',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+              'disabled:pointer-events-none disabled:opacity-50',
+            )}
+          >
+            <span className="absolute left-3 flex items-center text-fg">
+              <ProviderIcon id={provider.id} />
+            </span>
+            <span className="truncate">
+              {redirecting ? 'Redirecting…' : provider.name}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
