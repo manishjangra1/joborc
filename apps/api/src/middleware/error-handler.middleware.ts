@@ -167,6 +167,16 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
         instance,
       };
 
+    case 'JOBORC-FEATURE-DISABLED':
+      return {
+        type: 'https://joborc.dev/errors/not-found',
+        title: 'Not Found',
+        status: 404,
+        detail: message,
+        code: rawCode,
+        instance,
+      };
+
     case 'JOBORC-UNAVAILABLE':
       return {
         type: 'https://joborc.dev/errors/service-unavailable',

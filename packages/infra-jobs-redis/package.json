@@ -20,6 +20,8 @@
     "@joborc/domain-workers": "workspace:*",
     "@joborc/application-jobs": "workspace:*",
     "@joborc/application-queues": "workspace:*",
+    "@joborc/application-platform": "workspace:*",
+    "@joborc/contracts-platform": "workspace:*",
     "redis": "^4.7.0"
   },
   "devDependencies": {

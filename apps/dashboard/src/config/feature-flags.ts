@@ -15,6 +15,14 @@ export const FEATURE_FLAGS = {
   schedules: envFlag('NEXT_PUBLIC_FEATURE_SCHEDULES', true),
   /** Metrics export controls */
   metricsExports: envFlag('NEXT_PUBLIC_FEATURE_METRICS_EXPORTS', true),
-  /** SSE realtime (deferred P1 — polling remains default). */
   sseRealtime: envFlag('NEXT_PUBLIC_FEATURE_SSE', false),
+  enterpriseRbac: envFlag('NEXT_PUBLIC_FEATURE_ENTERPRISE_RBAC', false),
+  audit: envFlag('NEXT_PUBLIC_FEATURE_AUDIT', false),
+  commandPalette: envFlag('NEXT_PUBLIC_FEATURE_COMMAND_PALETTE', true),
+  workflows: envFlag('NEXT_PUBLIC_FEATURE_WORKFLOWS', false),
+  alerts: envFlag('NEXT_PUBLIC_FEATURE_ALERTS', false),
+  logsExplorer: envFlag('NEXT_PUBLIC_FEATURE_LOGS_EXPLORER', false),
+  operatorConsole: envFlag('NEXT_PUBLIC_FEATURE_OPERATOR_CONSOLE', false),
 } as const;
+
+export type FeatureFlagId = keyof typeof FEATURE_FLAGS;

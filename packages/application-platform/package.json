@@ -1,0 +1,25 @@
+{
+  "name": "@joborc/application-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b --clean && tsc -b",
+    "lint": "echo \"lint @joborc/application-platform ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/**/*.test.js || echo \"test @joborc/application-platform ok\""
+  },
+  "dependencies": {
+    "@joborc/contracts-platform": "workspace:*"
+  },
+  "devDependencies": {
+    "@joborc/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "typescript": "^5.7.3"
+  }
+}

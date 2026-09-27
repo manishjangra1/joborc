@@ -152,7 +152,17 @@ import {
   RedisQueuePort,
   RedisWorkerPresenceRepository,
   RedisConcurrencyPort,
+  RedisRealtimeHub,
 } from '@joborc/infra-jobs-redis';
+import {
+  AuditUseCases,
+  RealtimePublishUseCase,
+  FakeAuditRepository,
+  InMemoryRealtimeHub,
+  integrationEventToPlatformEnvelope,
+  type RealtimeHubPort,
+} from '@joborc/application-platform';
+import { PgAuditRepository, PgWorkflowRepository, PgAlertRepository } from '@joborc/infra-platform-postgres';
 import {
   CreateScheduleUseCase,
   UpdateScheduleUseCase,
@@ -174,6 +184,7 @@ import { AuthController } from './control/auth/auth.controller.js';
 import { OrganizationsController } from './control/organizations/organizations.controller.js';
 import { ProjectsController } from './control/organizations/projects.controller.js';
 import { MembersController } from './control/organizations/members.controller.js';
+import { RolesController } from './control/organizations/roles.controller.js';
 import { InvitationsController } from './control/organizations/invitations.controller.js';
 import { ApiKeysController } from './control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from './control/storage/storage-admin.controller.js';
@@ -203,7 +214,6 @@ import {
   FakeInvoiceRepository,
   FakeEntitlementCache,
   FakeOutbox as FakeBillingOutbox,
-  FakeAudit as FakeBillingAudit,
   InMemoryPlanChangeIdempotencyStore,
   type PlanRepository,
   type SubscriptionRepository,
@@ -278,6 +288,7 @@ import { PaddleBillingAdapter } from '@joborc/infra-billing-paddle';
 import { BillingController } from './control/billing/billing.controller.js';
 import { NotificationsController } from './control/notifications/notifications.controller.js';
 import { MetricsController } from './control/metrics/metrics.controller.js';
+import { AuditController, RealtimeSseHandler, WorkflowsController, AlertsController } from './control/platform/index.js';
 
 /** Adapts domain BlobStorePort to metrics export BlobStorePort. */
 class MetricsBlobStoreAdapter implements MetricsBlobStorePort {
@@ -387,6 +398,19 @@ export interface MetricsContainer {
   readonly controller: MetricsController;
 }
 
+export interface PlatformContainer {
+  readonly auditUseCases: AuditUseCases;
+  readonly realtimeHub: RealtimeHubPort;
+  readonly auditController: AuditController;
+  readonly realtimeSseHandler: RealtimeSseHandler;
+  readonly ffAuditEnabled: boolean;
+  readonly ffRealtimeEnabled: boolean;
+  readonly ffWorkflowsEnabled: boolean;
+  readonly ffAlertsEnabled: boolean;
+  readonly workflowsController: WorkflowsController;
+  readonly alertsController: AlertsController;
+}
+
 export interface ApiContainer {
   readonly environment: string;
   readonly router: V1Router;
@@ -404,6 +428,7 @@ export interface ApiContainer {
   readonly billing: BillingContainer;
   readonly notifications: NotificationsContainer;
   readonly metrics: MetricsContainer;
+  readonly platform: PlatformContainer;
 }
 
 import { randomBytes } from 'node:crypto';
@@ -805,6 +830,33 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     adminController: storageAdminController,
   };
 
+  // 6.45 Platform foundations (audit + realtime hub)
+  const ffAuditEnabled = env['JOBORC_FF_AUDIT'] === 'true';
+  const ffRealtimeEnabled = env['JOBORC_FF_REALTIME'] === 'true';
+  const ffWorkflowsEnabled = env['JOBORC_FF_WORKFLOWS'] === 'true';
+  const ffAlertsEnabled = env['JOBORC_FF_ALERTS'] === 'true';
+  const auditRepository = pool ? new PgAuditRepository(pool) : new FakeAuditRepository();
+  const auditUseCases = new AuditUseCases(auditRepository);
+  let realtimeHub: RealtimeHubPort = new InMemoryRealtimeHub();
+  if (env['REDIS_URL']) {
+    const redisRealtimeHub = new RedisRealtimeHub(env['REDIS_URL']);
+    void redisRealtimeHub.connect();
+    realtimeHub = redisRealtimeHub;
+  }
+  const realtimePublishUseCase = new RealtimePublishUseCase(realtimeHub);
+  const billingAudit: BillingAuditPort = {
+    record: async (audit) => {
+      await auditUseCases.record({
+        organizationId: audit.organizationId,
+        action: audit.action,
+        actor: audit.actorId
+          ? { type: 'user', id: audit.actorId }
+          : { type: 'system', id: 'billing' },
+        metadata: audit.details,
+      });
+    },
+  };
+
   // 6.5 Billing Container Wiring
   const billingPlanRepo: PlanRepository = pool
     ? new PgPlanRepository(pool)
@@ -832,7 +884,6 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   }
 
   const billingOutbox = new FakeBillingOutbox();
-  const billingAudit = new FakeBillingAudit();
   const billingClock = { now: () => clock.now() };
   const paddleEnv =
     env['PADDLE_ENV'] === 'production' ? 'production' : 'sandbox';
@@ -1080,6 +1131,12 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
 
   const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort, async (event) => {
     await notificationsUseCases.processIntegrationEvent(event);
+    if (ffRealtimeEnabled) {
+      await realtimePublishUseCase.publishToOrg(
+        event.organizationId,
+        integrationEventToPlatformEnvelope(event),
+      );
+    }
   });
 
   const enqueueJobUseCase = new EnqueueJobUseCase(
@@ -1341,8 +1398,10 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     changeRoleCmd,
     removeMemberCmd,
     transferOwnershipCmd,
-    authzPolicyEngine
+    authzPolicyEngine,
   );
+
+  const rolesController = new RolesController(authzPolicyEngine);
 
   const invitationsController = new InvitationsController(
     inviteMemberCmd,
@@ -1391,6 +1450,38 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   // 10. Middlewares & Router
   const sessionAuth = new SessionAuthenticator(sessionRepo, clock);
   const apiKeyAuth = new ApiKeyAuthenticator(authenticateApiKey);
+  const auditController = new AuditController(auditUseCases, ffAuditEnabled, authzPolicyEngine);
+  const workflowRepository = new PgWorkflowRepository(pool ?? null);
+  const alertRepository = new PgAlertRepository(pool ?? null);
+  const workflowsController = new WorkflowsController(
+    workflowRepository,
+    ffWorkflowsEnabled,
+    authzPolicyEngine,
+  );
+  const alertsController = new AlertsController(
+    alertRepository,
+    ffAlertsEnabled,
+    authzPolicyEngine,
+  );
+  const realtimeSseHandler = new RealtimeSseHandler(
+    ffRealtimeEnabled,
+    realtimeHub,
+    authzPolicyEngine,
+    sessionAuth,
+    apiKeyAuth,
+  );
+  const platform: PlatformContainer = {
+    auditUseCases,
+    realtimeHub,
+    auditController,
+    realtimeSseHandler,
+    ffAuditEnabled,
+    ffRealtimeEnabled,
+    ffWorkflowsEnabled,
+    ffAlertsEnabled,
+    workflowsController,
+    alertsController,
+  };
   const router = new V1Router(
     authController,
     orgsController,
@@ -1409,6 +1500,11 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     billingController,
     notificationsController,
     metricsController,
+    rolesController,
+    auditController,
+    realtimeSseHandler,
+    workflowsController,
+    alertsController,
     { env },
   );
 
@@ -1429,6 +1525,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     billing,
     notifications,
     metrics,
+    platform,
   };
 }
 

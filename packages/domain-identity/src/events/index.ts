@@ -55,14 +55,14 @@ export interface MembershipCreatedEventData {
   membershipId: string;
   organizationId: string;
   userId: string;
-  role: 'owner' | 'member';
+  role: import('../role.js').Role;
 }
 
 export interface MembershipUpdatedEventData {
   membershipId: string;
   organizationId: string;
   userId: string;
-  newRole: 'owner' | 'member';
+  newRole: import('../role.js').Role;
 }
 
 export interface MembershipDeletedEventData {
@@ -75,7 +75,7 @@ export interface InvitationCreatedEventData {
   invitationId: string;
   organizationId: string;
   email: string;
-  role: 'owner' | 'member';
+  role: import('../role.js').Role;
 }
 
 export interface InvitationAcceptedEventData {

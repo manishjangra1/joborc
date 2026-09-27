@@ -75,6 +75,21 @@ export const queryKeys = {
     members: (orgId: string) => ['org-members', orgId] as const,
     invitations: (orgId: string) => ['org-invitations', orgId] as const,
     projects: (orgId: string) => ['org-projects', orgId] as const,
+    roles: (orgId: string) => ['org-roles', orgId] as const,
+  },
+  audit: {
+    list: (orgId: string, filters?: Record<string, unknown>) =>
+      ['audit-log', orgId, filters ?? {}] as const,
+  },
+  workflows: {
+    all: (orgId: string, projectId: string) => ['workflows', orgId, projectId] as const,
+  },
+  alerts: {
+    all: (orgId: string, projectId: string) => ['alerts', orgId, projectId] as const,
+  },
+  logs: {
+    explorer: (orgId: string, projectId: string, jobId: string) =>
+      ['logs-explorer', orgId, projectId, jobId] as const,
   },
   billing: {
     catalog: () => ['billing-pricing-catalog'] as const,

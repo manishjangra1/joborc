@@ -1,4 +1,6 @@
-export type OrganizationRole = 'owner' | 'member';
+import type { Role } from '@joborc/domain-identity';
+
+export type OrganizationRole = Role;
 
 export interface MembershipRecord {
   id: string;

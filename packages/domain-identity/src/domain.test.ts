@@ -96,7 +96,11 @@ describe('Domain Identity Aggregate Invariants', () => {
   it('Role permissions strictly follow P1-10 matrix', () => {
     assert.equal(hasRolePermission('owner', 'org:delete'), true);
     assert.equal(hasRolePermission('owner', 'keys:manage'), true);
+    assert.equal(hasRolePermission('owner', 'roles:manage'), true);
     assert.equal(hasRolePermission('member', 'org:delete'), false);
     assert.equal(hasRolePermission('member', 'jobs:enqueue'), true);
+    assert.equal(hasRolePermission('admin', 'billing:manage'), false);
+    assert.equal(hasRolePermission('viewer', 'members:manage'), false);
+    assert.equal(hasRolePermission('billing', 'billing:manage'), true);
   });
 });

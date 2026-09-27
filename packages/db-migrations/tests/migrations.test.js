@@ -23,6 +23,7 @@ describe('Database Migrations Contract Test', () => {
       '1736450008000_align_launch_plan_catalog.js',
       '1736450009000_password_reset_tokens.js',
       '1736450010000_billing_plan_change_idempotency.js',
+      '1736450011000_platform_audit_realtime_rbac_workflows_alerts.js',
     ]);
   });
 
@@ -161,6 +162,33 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('CREATE TABLE metrics.usage_counters'), 'metrics.usage_counters table missing');
     assert.ok(fullSql.includes('CREATE TABLE metrics.usage_rollups'), 'metrics.usage_rollups table missing');
     assert.ok(fullSql.includes('CREATE TABLE metrics.metrics_exports'), 'metrics.metrics_exports table missing');
+  });
+
+  it('validates platform audit, workflows, alerts, and RBAC migration DDL', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(
+      path.join(migrationsDir, '1736450011000_platform_audit_realtime_rbac_workflows_alerts.js')
+    );
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+    assert.ok(fullSql.includes('CREATE SCHEMA IF NOT EXISTS audit'), 'audit schema missing');
+    assert.ok(fullSql.includes('CREATE TABLE IF NOT EXISTS audit.audit_events'), 'audit_events table missing');
+    assert.ok(fullSql.includes('CREATE SCHEMA IF NOT EXISTS workflows'), 'workflows schema missing');
+    assert.ok(fullSql.includes('CREATE TABLE IF NOT EXISTS workflows.definitions'), 'workflows.definitions missing');
+    assert.ok(fullSql.includes('CREATE TABLE IF NOT EXISTS workflows.executions'), 'workflows.executions missing');
+    assert.ok(fullSql.includes('CREATE SCHEMA IF NOT EXISTS alerts'), 'alerts schema missing');
+    assert.ok(fullSql.includes('CREATE TABLE IF NOT EXISTS alerts.rules'), 'alerts.rules missing');
+    assert.ok(fullSql.includes('CREATE TABLE IF NOT EXISTS alerts.states'), 'alerts.states missing');
+    assert.ok(
+      fullSql.includes("role IN ('owner', 'admin', 'developer', 'member', 'viewer', 'billing')"),
+      'expanded memberships role constraint missing',
+    );
+    assert.ok(fullSql.includes('memberships_role_chk'), 'memberships_role_chk constraint missing');
   });
 
   it('billing plan-change idempotency migration is additive and safe', async () => {

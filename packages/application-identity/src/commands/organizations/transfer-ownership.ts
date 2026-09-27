@@ -7,8 +7,8 @@ import { ChangeMemberRoleCommand } from './change-member-role.js';
 export class TransferOwnershipCommand {
   constructor(
     private readonly membershipRepo: MembershipRepository,
-    private readonly changeRoleCmd: ChangeMemberRoleCommand
-  ) { }
+    private readonly changeRoleCmd: ChangeMemberRoleCommand,
+  ) {}
 
   async execute(organizationId: string, currentOwnerUserId: string, newOwnerUserId: string): Promise<void> {
     const targetMember = await this.membershipRepo.getActive(organizationId, newOwnerUserId);
@@ -18,10 +18,10 @@ export class TransferOwnershipCommand {
       throw err;
     }
 
-    // 1. Promote target to owner
-    await this.changeRoleCmd.execute(organizationId, newOwnerUserId, 'owner');
+    await this.changeRoleCmd.execute(organizationId, newOwnerUserId, 'owner', currentOwnerUserId, {
+      ownershipTransfer: true,
+    });
 
-    // 2. Demote current owner to member
-    await this.changeRoleCmd.execute(organizationId, currentOwnerUserId, 'member');
+    await this.changeRoleCmd.execute(organizationId, currentOwnerUserId, 'member', currentOwnerUserId);
   }
 }

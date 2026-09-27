@@ -2,6 +2,7 @@ import { AuthController } from '../control/auth/auth.controller.js';
 import { OrganizationsController } from '../control/organizations/organizations.controller.js';
 import { ProjectsController } from '../control/organizations/projects.controller.js';
 import { MembersController } from '../control/organizations/members.controller.js';
+import { RolesController } from '../control/organizations/roles.controller.js';
 import { InvitationsController } from '../control/organizations/invitations.controller.js';
 import { ApiKeysController } from '../control/api-keys/api-keys.controller.js';
 import { StorageAdminController } from '../control/storage/storage-admin.controller.js';
@@ -11,6 +12,10 @@ import { SchedulesController } from '../control/schedules/index.js';
 import { BillingController } from '../control/billing/billing.controller.js';
 import { NotificationsController } from '../control/notifications/notifications.controller.js';
 import { MetricsController } from '../control/metrics/metrics.controller.js';
+import { AuditController } from '../control/platform/audit.controller.js';
+import { RealtimeSseHandler } from '../control/platform/realtime-sse.handler.js';
+import { WorkflowsController } from '../control/platform/workflows.controller.js';
+import { AlertsController } from '../control/platform/alerts.controller.js';
 import { SessionAuthenticator } from '../middleware/session.middleware.js';
 import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middleware.js';
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
@@ -61,6 +66,11 @@ export class V1Router {
     public readonly billingController?: BillingController,
     public readonly notificationsController?: NotificationsController,
     public readonly metricsController?: MetricsController,
+    public readonly rolesController?: RolesController,
+    public readonly auditController?: AuditController,
+    public readonly realtimeSseHandler?: RealtimeSseHandler,
+    public readonly workflowsController?: WorkflowsController,
+    public readonly alertsController?: AlertsController,
     options?: {
       env?: Record<string, string | undefined>;
     },
@@ -394,6 +404,24 @@ export class V1Router {
       }
 
       // Require authentication for all protected routes below
+      if (path === '/v1/realtime/events' && req.method === 'GET') {
+        if (!this.realtimeSseHandler) {
+          const err = new Error('Not Found');
+          (err as unknown as { code: string }).code = 'JOBORC-NOT_FOUND';
+          (err as unknown as { statusCode: number }).statusCode = 404;
+          throw err;
+        }
+        this.realtimeSseHandler.assertFeatureEnabled();
+        return {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/event-stream',
+            'X-JobOrc-Sse': '1',
+          },
+          body: null,
+        };
+      }
+
       const principal = await this.resolvePrincipal(req);
       if (!principal) {
         const err = new Error('Authentication credentials required');
@@ -652,6 +680,12 @@ export class V1Router {
           }
         }
 
+        // Audit subroutes
+        if (orgSubPath === '/audit' && req.method === 'GET' && this.auditController) {
+          const res = await this.auditController.list(orgId, query, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+
         // Metrics subroutes
         if (orgSubPath.startsWith('/metrics') && this.metricsController) {
           if (orgSubPath === '/metrics/usage' && req.method === 'GET') {
@@ -690,6 +724,12 @@ export class V1Router {
           }
         }
 
+        // Role catalog (enterprise RBAC)
+        if (orgSubPath === '/roles' && req.method === 'GET' && this.rolesController) {
+          const res = await this.rolesController.catalog(orgId, principal);
+          return { status: 200, headers: { 'Content-Type': 'application/json' }, body: res };
+        }
+
         // Members
         if (orgSubPath === '/members' && req.method === 'GET') {
           const res = await this.membersController.list(orgId, principal);
@@ -699,7 +739,7 @@ export class V1Router {
         if (memberMatch) {
           const userId = memberMatch[1]!;
           if (req.method === 'PATCH') {
-            const body = req.body as { role?: 'owner' | 'member' };
+            const body = req.body as { role?: string };
             await this.membersController.changeRole(orgId, userId, body.role ?? 'member', principal);
             return { status: 204, headers: {}, body: null };
           }
@@ -864,10 +904,10 @@ export class V1Router {
 
       // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...)
       const orgProjectRouteMatch = path.match(
-        /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/,
+        /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|alerts)(.*)$/,
       );
       const projectOnlyRouteMatch = path.match(
-        /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics)(.*)$/,
+        /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|alerts)(.*)$/,
       );
       const projectRouteMatch = orgProjectRouteMatch || projectOnlyRouteMatch;
       if (projectRouteMatch) {
@@ -1283,6 +1323,40 @@ export class V1Router {
               principal,
               organizationId,
             );
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+        }
+
+        // 3.8 Workflows list
+        if (resource === 'workflows' && this.workflowsController) {
+          if (subPath === '' && req.method === 'GET') {
+            if (!organizationId) {
+              const err = new Error('x-organization-id is required');
+              (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-ORGANIZATION-ID';
+              throw err;
+            }
+            const res = await this.workflowsController.list(projectId, organizationId, principal);
+            return {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              body: res,
+            };
+          }
+        }
+
+        // 3.9 Alerts list
+        if (resource === 'alerts' && this.alertsController) {
+          if (subPath === '' && req.method === 'GET') {
+            if (!organizationId) {
+              const err = new Error('x-organization-id is required');
+              (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-ORGANIZATION-ID';
+              throw err;
+            }
+            const res = await this.alertsController.list(projectId, organizationId, principal);
             return {
               status: 200,
               headers: { 'Content-Type': 'application/json' },

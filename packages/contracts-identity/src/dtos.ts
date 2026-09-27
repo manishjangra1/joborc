@@ -166,11 +166,19 @@ export interface UpdateProjectDto {
   slug?: string;
 }
 
+export type OrganizationRoleName =
+  | 'owner'
+  | 'admin'
+  | 'developer'
+  | 'member'
+  | 'viewer'
+  | 'billing';
+
 export interface MembershipDto {
   id: string;
   organizationId: string;
   userId: string;
-  role: 'owner' | 'member';
+  role: OrganizationRoleName;
   createdAt: string;
   updatedAt: string;
   user?: {
@@ -181,14 +189,14 @@ export interface MembershipDto {
 
 export interface InviteMemberDto {
   email: string;
-  role: 'owner' | 'member';
+  role: OrganizationRoleName;
 }
 
 export interface InvitationDto {
   id: string;
   organizationId: string;
   email: string;
-  role: 'owner' | 'member';
+  role: OrganizationRoleName;
   invitedByUserId: string;
   expiresAt: string;
   createdAt: string;

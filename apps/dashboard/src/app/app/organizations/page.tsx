@@ -31,6 +31,8 @@ import {
 } from '@/features/team';
 import { Plus, RefreshCw, Settings2, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { RolesCatalogPanel } from '@/features/team/roles-catalog-panel';
 
 function getMemberUserId(m: Member): string {
   return m.userId || m.id || '';
@@ -350,6 +352,12 @@ export default function OrganizationsPage() {
             }
           />
         </div>
+
+        {FEATURE_FLAGS.enterpriseRbac ? (
+          <div className="pt-2">
+            <RolesCatalogPanel orgId={orgId} />
+          </div>
+        ) : null}
 
         {/* Pending Invitations Subsection */}
         <div className="space-y-2 pt-2">

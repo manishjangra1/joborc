@@ -176,6 +176,20 @@ async function handler(
     headers.set('x-project-id', projId);
   }
 
+  const queryOrgId = request.nextUrl.searchParams.get('organizationId');
+  if (queryOrgId && !headers.has('x-organization-id')) {
+    headers.set('x-organization-id', queryOrgId);
+  }
+
+  const queryProjectId = request.nextUrl.searchParams.get('projectId');
+  if (queryProjectId && !headers.has('x-project-id')) {
+    headers.set('x-project-id', queryProjectId);
+  }
+
+  const acceptHeader = request.headers.get('accept') ?? '';
+  const isSsePath = subPath === 'realtime/events';
+  const isSseRequest = isSsePath || acceptHeader.includes('text/event-stream');
+
   const idempotencyKey = request.headers.get('idempotency-key');
   if (idempotencyKey) {
     headers.set('idempotency-key', idempotencyKey);
@@ -211,6 +225,17 @@ async function handler(
         ? setCookie
         : setCookie.replace(/;\s*Secure/gi, '');
       responseHeaders.set('set-cookie', adjustedCookie);
+    }
+
+    if (isSseRequest && upstreamRes.ok && upstreamRes.body) {
+      const sseContentType = upstreamRes.headers.get('content-type') || 'text/event-stream';
+      responseHeaders.set('content-type', sseContentType);
+      responseHeaders.set('cache-control', 'no-cache, no-transform');
+      responseHeaders.set('connection', 'keep-alive');
+      return new NextResponse(upstreamRes.body, {
+        status: upstreamRes.status,
+        headers: responseHeaders,
+      });
     }
 
     // 204/205/304 must not include a body — NextResponse("") still counts as a body

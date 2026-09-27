@@ -178,7 +178,7 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       // Attempt to demote sole owner -> fails
       const changeRoleCmd = new ChangeMemberRoleCommand(membershipRepo, outbox, clock);
       await assert.rejects(
-        () => changeRoleCmd.execute(org.id, owner.user.id, 'member'),
+        () => changeRoleCmd.execute(org.id, owner.user.id, 'member', owner.user.id),
         /Cannot demote the last remaining owner/
       );
 

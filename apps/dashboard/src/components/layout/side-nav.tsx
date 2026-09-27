@@ -1,9 +1,11 @@
 'use client';
 
+import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
-import { APP_NAV, NAV_SECTIONS, isNavActive } from '@/config/navigation';
+import { getAppNav, NAV_SECTIONS, isNavActive } from '@/config/navigation';
+import { FEATURE_FLAGS } from '@/config/feature-flags';
 import { cn } from '@/lib/utils';
 import { LogoMark } from '@/components/ui/logo';
 import { Button } from '@/components/ui/button';
@@ -15,6 +17,7 @@ interface SideNavProps {
 
 export function SideNav({ open, onClose }: SideNavProps) {
   const pathname = usePathname();
+  const appNav = React.useMemo(() => getAppNav(FEATURE_FLAGS), []);
 
   return (
     <>
@@ -54,7 +57,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
 
         <nav className="flex-1 overflow-y-auto px-2.5 pb-6">
           {NAV_SECTIONS.map((section) => {
-            const items = APP_NAV.filter((n) => n.section === section.id);
+            const items = appNav.filter((n) => n.section === section.id);
             return (
               <div key={section.id} className="mb-4">
                 <p className="mb-1.5 px-2.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">

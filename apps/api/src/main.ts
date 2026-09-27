@@ -72,7 +72,28 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
         }
       }
 
-      // 4. Dispatch to API router
+      // 4. Realtime SSE (streaming; not JSON)
+      if (pathname === '/v1/realtime/events' && (req.method ?? 'GET') === 'GET') {
+        try {
+          container.platform.realtimeSseHandler.stream(
+            {
+              method: req.method ?? 'GET',
+              path: pathname,
+              headers: req.headers as Record<string, string | undefined>,
+              query,
+            },
+            res,
+          );
+          return;
+        } catch (err: any) {
+          const problem = mapErrorToProblemDetails(err, pathname);
+          res.writeHead(problem.status, { 'Content-Type': 'application/problem+json' });
+          res.end(JSON.stringify(problem));
+          return;
+        }
+      }
+
+      // 5. Dispatch to API router
       try {
         const response = await container.router.handleRequest({
           method: req.method ?? 'GET',
@@ -82,7 +103,20 @@ export async function bootstrap(env = process.env): Promise<{ server: http.Serve
           body,
         });
 
-        // 5. Send response
+        if (response.headers?.['X-JobOrc-Sse'] === '1') {
+          container.platform.realtimeSseHandler.stream(
+            {
+              method: req.method ?? 'GET',
+              path: pathname,
+              headers: req.headers as Record<string, string | undefined>,
+              query,
+            },
+            res,
+          );
+          return;
+        }
+
+        // 6. Send response
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
           ...(response.headers as Record<string, string> | undefined),

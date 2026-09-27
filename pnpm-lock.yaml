@@ -38,6 +38,9 @@ importers:
       '@joborc/application-notifications':
         specifier: workspace:*
         version: link:../../packages/application-notifications
+      '@joborc/application-platform':
+        specifier: workspace:*
+        version: link:../../packages/application-platform
       '@joborc/application-schedules':
         specifier: workspace:*
         version: link:../../packages/application-schedules
@@ -65,6 +68,9 @@ importers:
       '@joborc/contracts-notifications':
         specifier: workspace:*
         version: link:../../packages/contracts-notifications
+      '@joborc/contracts-platform':
+        specifier: workspace:*
+        version: link:../../packages/contracts-platform
       '@joborc/contracts-storage':
         specifier: workspace:*
         version: link:../../packages/contracts-storage
@@ -122,6 +128,9 @@ importers:
       '@joborc/infra-notifications-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-notifications-postgres
+      '@joborc/infra-platform-postgres':
+        specifier: workspace:*
+        version: link:../../packages/infra-platform-postgres
       '@joborc/infra-schedules-postgres':
         specifier: workspace:*
         version: link:../../packages/infra-schedules-postgres
@@ -451,6 +460,22 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/application-platform:
+    dependencies:
+      '@joborc/contracts-platform':
+        specifier: workspace:*
+        version: link:../contracts-platform
+    devDependencies:
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/application-queues:
     dependencies:
       '@joborc/contracts-jobs':
@@ -594,6 +619,18 @@ importers:
         version: 5.9.3
 
   packages/contracts-notifications:
+    devDependencies:
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
+  packages/contracts-platform:
     devDependencies:
       '@joborc/config':
         specifier: workspace:*
@@ -912,9 +949,15 @@ importers:
       '@joborc/application-jobs':
         specifier: workspace:*
         version: link:../application-jobs
+      '@joborc/application-platform':
+        specifier: workspace:*
+        version: link:../application-platform
       '@joborc/application-queues':
         specifier: workspace:*
         version: link:../application-queues
+      '@joborc/contracts-platform':
+        specifier: workspace:*
+        version: link:../contracts-platform
       '@joborc/domain-jobs':
         specifier: workspace:*
         version: link:../domain-jobs
@@ -1044,6 +1087,28 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/infra-platform-postgres:
+    dependencies:
+      '@joborc/application-platform':
+        specifier: workspace:*
+        version: link:../application-platform
+      pg:
+        specifier: ^8.13.3
+        version: 8.23.0
+    devDependencies:
+      '@joborc/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      '@types/pg':
+        specifier: ^8.11.11
+        version: 8.23.1
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/infra-schedules-postgres:
     dependencies:
       '@joborc/application-schedules':
@@ -1114,10 +1179,6 @@ importers:
         version: 5.9.3
 
   packages/sdk:
-    dependencies:
-      '@joborc/config':
-        specifier: workspace:*
-        version: link:../config
     devDependencies:
       '@types/node':
         specifier: ^26.5.0

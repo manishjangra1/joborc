@@ -1,0 +1,27 @@
+{
+  "name": "@joborc/infra-platform-postgres",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "echo \"lint @joborc/infra-platform-postgres ok\"",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"test @joborc/infra-platform-postgres ok\""
+  },
+  "dependencies": {
+    "@joborc/application-platform": "workspace:*",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@joborc/config": "workspace:*",
+    "@types/node": "^26.5.0",
+    "@types/pg": "^8.11.11",
+    "typescript": "^5.7.3"
+  }
+}

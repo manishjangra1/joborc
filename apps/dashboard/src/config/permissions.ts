@@ -7,6 +7,7 @@ export const PERMISSIONS = {
   orgAdmin: 'org:admin',
   orgDelete: 'org:delete',
   membersManage: 'members:manage',
+  rolesManage: 'roles:manage',
   projectsManage: 'projects:manage',
   keysManage: 'keys:manage',
   jobsEnqueue: 'jobs:enqueue',
@@ -23,6 +24,12 @@ export const PERMISSIONS = {
   notificationsRead: 'notifications:read',
   notificationsManage: 'notifications:manage',
   metricsRead: 'metrics:read',
+  auditRead: 'audit:read',
+  workflowsRead: 'workflows:read',
+  workflowsWrite: 'workflows:write',
+  alertsRead: 'alerts:read',
+  alertsWrite: 'alerts:write',
+  logsRead: 'logs:read',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -32,6 +39,7 @@ export const OWNER_ONLY_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.orgAdmin,
   PERMISSIONS.orgDelete,
   PERMISSIONS.membersManage,
+  PERMISSIONS.rolesManage,
   PERMISSIONS.projectsManage,
   PERMISSIONS.keysManage,
   PERMISSIONS.queuesWrite,

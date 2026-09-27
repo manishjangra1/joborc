@@ -1,1 +1,1 @@
-{"root":["./src/index.ts","./src/adapters/in-memory-redis-queue-port.adapter.ts","./src/adapters/redis-concurrency-port.adapter.ts","./src/adapters/redis-queue-port.adapter.ts","./src/adapters/redis-worker-presence.repository.ts"],"version":"5.9.3"}
+{"root":["./src/index.ts","./src/adapters/in-memory-redis-queue-port.adapter.ts","./src/adapters/redis-concurrency-port.adapter.ts","./src/adapters/redis-queue-port.adapter.ts","./src/adapters/redis-realtime-hub.ts","./src/adapters/redis-worker-presence.repository.ts"],"version":"5.9.3"}

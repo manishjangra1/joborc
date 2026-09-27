@@ -54,6 +54,11 @@ describe('Storage Admin API Routes', () => {
       undefined,
       undefined,
       undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
       { env: { JOBORC_OPERATOR_TOKEN: OPERATOR_TOKEN } },
     );
   });

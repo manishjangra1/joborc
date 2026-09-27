@@ -250,12 +250,16 @@ export const orgsApi = {
     const res = await apiFetch<unknown>(`/organizations/${orgId}/members`, { orgId });
     return asList(res);
   },
-  changeMemberRole: (orgId: string, userId: string, role: 'owner' | 'member') =>
+  changeMemberRole: (orgId: string, userId: string, role: string) =>
     apiFetch<void>(`/organizations/${orgId}/members/${userId}`, {
       method: 'PATCH',
       body: JSON.stringify({ role }),
       orgId,
     }),
+  listRoles: async (orgId: string) => {
+    const res = await apiFetch<unknown>(`/organizations/${orgId}/roles`, { orgId });
+    return asList<{ name: string; permissions: string[] }>(res);
+  },
   removeMember: (orgId: string, userId: string) =>
     apiFetch<void>(`/organizations/${orgId}/members/${userId}`, { method: 'DELETE', orgId }),
   transferOwnership: (orgId: string, userId: string) =>
@@ -268,7 +272,7 @@ export const orgsApi = {
     const res = await apiFetch<unknown>(`/organizations/${orgId}/invitations`, { orgId });
     return asList(res);
   },
-  invite: (orgId: string, data: { email: string; role?: 'owner' | 'member' }) =>
+  invite: (orgId: string, data: { email: string; role?: string }) =>
     apiFetch<unknown>(`/organizations/${orgId}/invitations`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -684,4 +688,32 @@ export const apiKeysApi = {
         ...tenant,
       },
     ),
+};
+
+export const auditApi = {
+  list: async (orgId: string, query?: Record<string, string>) => {
+    const qs = query ? `?${new URLSearchParams(query)}` : '';
+    const res = await apiFetch<unknown>(`/organizations/${orgId}/audit${qs}`, { orgId });
+    return asList(res);
+  },
+};
+
+export const workflowsApi = {
+  list: async (tenant: { orgId: string; projectId: string }) => {
+    const res = await apiFetch<unknown>(
+      projectPath(tenant.orgId, tenant.projectId, '/workflows'),
+      tenant,
+    );
+    return asList(res);
+  },
+};
+
+export const alertsApi = {
+  list: async (tenant: { orgId: string; projectId: string }) => {
+    const res = await apiFetch<unknown>(
+      projectPath(tenant.orgId, tenant.projectId, '/alerts'),
+      tenant,
+    );
+    return asList(res);
+  },
 };
