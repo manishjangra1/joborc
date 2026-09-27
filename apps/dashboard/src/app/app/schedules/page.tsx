@@ -16,8 +16,12 @@ import { Button } from '@/components/ui/button';
 import { schedulesCopy } from '@/config/observe-manage';
 import { operateCopy } from '@/config/operate';
 import { ApiError, schedulesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { errorMessage, mapSchedule } from '@/lib/mappers';
+import { mapSchedule } from '@/lib/mappers';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 import { controlSurfaceClass } from '@/components/ui/control-styles';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -38,7 +42,7 @@ export default function SchedulesPage() {
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
 
   const schedulesQuery = useQuery({
-    queryKey: ['schedules', orgId, projectId],
+    queryKey: queryKeys.schedules.all(orgId!, projectId!),
     enabled,
     queryFn: async () => {
       const rows = await schedulesApi.list(tenant!);
@@ -79,7 +83,7 @@ export default function SchedulesPage() {
       }
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schedules.all(orgId!, projectId!) });
       setDialogOpen(false);
       setEditingSchedule(null);
     },
@@ -92,7 +96,7 @@ export default function SchedulesPage() {
       return schedulesApi.toggle(schedule.id, nextActive, tenant);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schedules.all(orgId!, projectId!) });
     },
   });
 
@@ -177,45 +181,39 @@ export default function SchedulesPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {schedulesCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {schedulesCopy.page.description}
-          </p>
-        </div>
+      <PageHeader
+        title={schedulesCopy.page.title}
+        description={schedulesCopy.page.description}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void schedulesQuery.refetch()}
+              disabled={schedulesQuery.isFetching}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={cn('h-3 w-3', schedulesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted')}
+              />
+              <span>{schedulesQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+            </Button>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void schedulesQuery.refetch()}
-            disabled={schedulesQuery.isFetching}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={cn('h-3 w-3', schedulesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted')}
-            />
-            <span>{schedulesQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setEditingSchedule(null);
-              setDialogOpen(true);
-            }}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{schedulesCopy.actions.create}</span>
-          </Button>
-        </div>
-      </header>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setEditingSchedule(null);
+                setDialogOpen(true);
+              }}
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{schedulesCopy.actions.create}</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary Metric Strip */}
       {schedulesQuery.isLoading ? (
@@ -224,10 +222,7 @@ export default function SchedulesPage() {
         <MetricStrip metrics={metricItems} />
       )}
 
-      {/* Unified Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search */}
+      <FilterBar>
           <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
             <input
@@ -290,24 +285,13 @@ export default function SchedulesPage() {
               Paused
             </button>
           </div>
-        </div>
-      </div>
+      </FilterBar>
 
       {/* Content Layout */}
       {schedulesQuery.isLoading ? (
         <Skeleton className="h-64 w-full rounded-lg" />
       ) : schedulesQuery.isError ? (
-        <div className="rounded-lg border border-danger/40 bg-danger/10 p-6 text-center text-xs">
-          <p className="font-mono text-danger">{errorMessage(schedulesQuery.error)}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void schedulesQuery.refetch()}
-            className="mt-3 font-mono"
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState error={schedulesQuery.error} onRetry={() => void schedulesQuery.refetch()} />
       ) : schedules.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-8 w-8" />}

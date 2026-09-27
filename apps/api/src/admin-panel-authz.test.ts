@@ -135,6 +135,75 @@ describe('Admin Panel AuthZ — user-session IDOR & API-key isolation', () => {
     assert.ok(res.status === 400 || res.status === 403);
   });
 
+  it('API key with jobs:read cannot list project API keys (requires keys:manage)', async () => {
+    const readOnlyKey = await container.apiKeysController.create(
+      ownerA.orgId,
+      ownerA.projectId,
+      { name: 'Read Only', scopes: ['jobs:read'] },
+      { type: 'user', userId: ownerA.userId, sessionId: ownerA.sessionToken },
+    );
+
+    const res = await container.router.handleRequest({
+      method: 'GET',
+      path: `/v1/organizations/${ownerA.orgId}/projects/${ownerA.projectId}/api-keys`,
+      headers: {
+        authorization: `Bearer ${readOnlyKey.plaintextKey}`,
+        'x-organization-id': ownerA.orgId,
+      },
+    });
+    assert.equal(res.status, 403);
+  });
+
+  it('plan-change idempotency: same key replays; conflicting body returns 409', async () => {
+    const billingKey = await container.apiKeysController.create(
+      ownerA.orgId,
+      ownerA.projectId,
+      {
+        name: 'Billing Key',
+        scopes: ['billing:read', 'billing:manage'],
+      },
+      { type: 'user', userId: ownerA.userId, sessionId: ownerA.sessionToken },
+    );
+
+    const idemKey = `plan-idem-${Date.now()}`;
+    const first = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/billing/plan-change`,
+      headers: {
+        authorization: `Bearer ${billingKey.plaintextKey}`,
+        'idempotency-key': idemKey,
+        'content-type': 'application/json',
+      },
+      body: { targetPlanCode: 'free' },
+    });
+    assert.equal(first.status, 200);
+
+    const replay = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/billing/plan-change`,
+      headers: {
+        authorization: `Bearer ${billingKey.plaintextKey}`,
+        'idempotency-key': idemKey,
+        'content-type': 'application/json',
+      },
+      body: { targetPlanCode: 'free' },
+    });
+    assert.equal(replay.status, 200);
+
+    const conflict = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/billing/plan-change`,
+      headers: {
+        authorization: `Bearer ${billingKey.plaintextKey}`,
+        'idempotency-key': idemKey,
+        'content-type': 'application/json',
+      },
+      body: { targetPlanCode: 'pro' },
+    });
+    assert.equal(conflict.status, 409);
+    assert.equal((conflict.body as { code?: string }).code, 'JOBORC-IDEMPOTENCY-CONFLICT');
+  });
+
   it('plan-change requires Idempotency-Key and rejects foreign org', async () => {
     const denied = await container.router.handleRequest({
       method: 'POST',

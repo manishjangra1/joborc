@@ -24,6 +24,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
 import { operateCopy } from '@/config/operate';
 import { queuesApi, jobsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { TABLE_CONFIG } from '@/config/table';
 import { errorMessage, mapJob, mapQueue } from '@/lib/mappers';
 import { cn } from '@/lib/utils';
 import type { Queue } from '@/types/models';
@@ -50,7 +52,7 @@ export function QueueDetailPanel({
   );
 
   const queueQuery = useQuery({
-    queryKey: ['queue', orgId, projectId, queueName],
+    queryKey: queryKeys.queues.detail(orgId, projectId, queueName),
     queryFn: async () => {
       try {
         const raw = await queuesApi.get(queueName, tenant);
@@ -66,13 +68,16 @@ export function QueueDetailPanel({
   });
 
   const jobsQuery = useQuery({
-    queryKey: ['jobs', orgId, projectId, { queue: queueName, limit: 15 }],
+    queryKey: queryKeys.jobs.list(orgId, projectId, {
+      queue: queueName,
+      limit: TABLE_CONFIG.queueJobsPreviewLimit,
+    }),
     queryFn: async () => {
       const res = await jobsApi.list({
         orgId,
         projectId,
         queue: queueName,
-        limit: 15,
+        limit: TABLE_CONFIG.queueJobsPreviewLimit,
       });
       return res.data.map(mapJob);
     },
@@ -83,7 +88,7 @@ export function QueueDetailPanel({
     mutationFn: () => queuesApi.pause(queueName, tenant),
     onSuccess: () => {
       setActionMessage({ text: 'Queue paused successfully', isError: false });
-      void queryClient.invalidateQueries({ queryKey: ['queues', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.all(orgId, projectId) });
       void queueQuery.refetch();
     },
     onError: (err) => {
@@ -95,7 +100,7 @@ export function QueueDetailPanel({
     mutationFn: () => queuesApi.resume(queueName, tenant),
     onSuccess: () => {
       setActionMessage({ text: 'Queue resumed successfully', isError: false });
-      void queryClient.invalidateQueries({ queryKey: ['queues', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.all(orgId, projectId) });
       void queueQuery.refetch();
     },
     onError: (err) => {

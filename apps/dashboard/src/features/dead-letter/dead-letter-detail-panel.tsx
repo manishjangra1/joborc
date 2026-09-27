@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatRelativeTime, truncateId } from '@/lib/format';
 import { jobsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import type { DeadLetterJob } from '@/types/models';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -43,8 +44,8 @@ export function DeadLetterDetailPanel({
   const replayMutation = useMutation({
     mutationFn: () => jobsApi.replay(job.jobId, tenant),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['dead-letter', orgId, projectId] });
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.deadLetter.all(orgId, projectId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId, projectId) });
       onReplaySuccess?.();
     },
   });
@@ -52,8 +53,8 @@ export function DeadLetterDetailPanel({
   const cancelMutation = useMutation({
     mutationFn: () => jobsApi.cancel(job.jobId, tenant),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['dead-letter', orgId, projectId] });
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.deadLetter.all(orgId, projectId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId, projectId) });
       onClose();
     },
   });

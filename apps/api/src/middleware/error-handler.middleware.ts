@@ -65,7 +65,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     };
   }
 
-  if (rawCode?.startsWith('JOBORC-CONFLICT-')) {
+  if (rawCode?.startsWith('JOBORC-CONFLICT-') || rawCode === 'JOBORC-IDEMPOTENCY-CONFLICT') {
     return {
       type: 'https://joborc.dev/errors/conflict',
       title: 'Conflict',

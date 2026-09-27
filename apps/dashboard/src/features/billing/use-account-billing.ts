@@ -4,6 +4,8 @@ import { useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { billingApi, orgsApi, ApiError } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { TABLE_CONFIG } from '@/config/table';
 import { openPaddleCheckout } from './paddle-client';
 import type {
   PlanCatalogItem,
@@ -44,8 +46,10 @@ export function useAccountBilling() {
   }, [activeOrg?.id, tenantOrgs]);
 
   // 1. Fetch user's organizations and projects breakdown (parallelized and deduplicated)
+  const orgIdsKey = tenantOrgs.map((o) => o.id).join(',');
+
   const orgsWithProjectsQuery = useQuery({
-    queryKey: ['billing-account-orgs', tenantOrgs.map((o) => o.id).join(',')],
+    queryKey: queryKeys.billing.accountOrgs(orgIdsKey),
     queryFn: async (): Promise<OrganizationSummary[]> => {
       if (tenantOrgs.length === 0) return [];
       return Promise.all(
@@ -74,7 +78,7 @@ export function useAccountBilling() {
       );
     },
     enabled: !tenantLoading && tenantOrgs.length > 0,
-    staleTime: 60000,
+    staleTime: TABLE_CONFIG.billingStaleTimeMs,
   });
 
   const organizations = orgsWithProjectsQuery.data ?? tenantOrgs.map((o) => ({
@@ -92,7 +96,7 @@ export function useAccountBilling() {
 
   // 2. Fetch Pricing Catalog (Canonical Plan Source of Truth)
   const catalogQuery = useQuery({
-    queryKey: ['billing-pricing-catalog'],
+    queryKey: queryKeys.billing.catalog(),
     queryFn: async (): Promise<PlanCatalogItem[]> => {
       const res = (await billingApi.getCatalog()) as { plans?: PlanCatalogItem[] } | unknown[];
       if (res && typeof res === 'object' && Array.isArray((res as { plans?: unknown }).plans)) {
@@ -103,23 +107,23 @@ export function useAccountBilling() {
       }
       return [];
     },
-    staleTime: 120000,
+    staleTime: TABLE_CONFIG.billingCatalogStaleTimeMs,
   });
 
   // 3. Fetch Subscription for Billing Account
   const subscriptionQuery = useQuery({
-    queryKey: ['billing-account-subscription', primaryOrgId],
+    queryKey: queryKeys.billing.subscription(primaryOrgId!),
     enabled: Boolean(primaryOrgId),
     queryFn: async (): Promise<AccountSubscription> => {
       const res = await billingApi.getSubscription(primaryOrgId!);
       return res as unknown as AccountSubscription;
     },
-    staleTime: 30000,
+    staleTime: TABLE_CONFIG.billingUsageStaleTimeMs,
   });
 
   // 4. Fetch Usage for Billing Account
   const usageQuery = useQuery({
-    queryKey: ['billing-account-usage', primaryOrgId],
+    queryKey: queryKeys.billing.usage(primaryOrgId!),
     enabled: Boolean(primaryOrgId),
     queryFn: async () => {
       return (await billingApi.getUsage(primaryOrgId!)) as {
@@ -134,19 +138,19 @@ export function useAccountBilling() {
         seats?: { included?: number; used?: number };
       };
     },
-    staleTime: 30000,
+    staleTime: TABLE_CONFIG.billingUsageStaleTimeMs,
   });
 
   // 5. Fetch Invoices for Billing Account
   const invoicesQuery = useQuery({
-    queryKey: ['billing-account-invoices', primaryOrgId],
+    queryKey: queryKeys.billing.invoices(primaryOrgId!),
     enabled: Boolean(primaryOrgId),
     queryFn: async (): Promise<InvoiceItem[]> => {
       if (!primaryOrgId) return [];
       const res = await billingApi.listInvoices(primaryOrgId);
       return (res || []) as InvoiceItem[];
     },
-    staleTime: 30000,
+    staleTime: TABLE_CONFIG.billingUsageStaleTimeMs,
   });
 
   const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
@@ -270,9 +274,9 @@ export function useAccountBilling() {
   }, [user, organizations.length, totalProjects]);
 
   const invalidateBilling = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-subscription'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-usage'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-invoices'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.subscriptionAll() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.usageAll() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.invoicesAll() });
   }, [queryClient]);
 
   // Free / local plan changes only (paid upgrades go through Paddle checkout)
@@ -390,7 +394,7 @@ export function useAccountBilling() {
       });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['billing-account-subscription'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.billing.subscriptionAll() });
     },
   });
 
@@ -410,11 +414,11 @@ export function useAccountBilling() {
   );
 
   const refetchAll = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-orgs'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-pricing-catalog'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-subscription'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-usage'] });
-    void queryClient.invalidateQueries({ queryKey: ['billing-account-invoices'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.accountOrgsAll() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.catalog() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.subscriptionAll() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.usageAll() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.invoicesAll() });
     void refreshTenant();
   }, [queryClient, refreshTenant]);
 

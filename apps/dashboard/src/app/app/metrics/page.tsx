@@ -10,7 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { metricsCopy } from '@/config/observe-manage';
+import { TABLE_CONFIG } from '@/config/table';
 import { ApiError, metricsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { PageHeader } from '@/components/ui/page-header';
+import { ErrorState } from '@/components/ui/error-state';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatNumber, toDateInputValue } from '@/lib/format';
 import {
@@ -23,12 +27,7 @@ import {
   MetricsExportPanel,
   type ExportRecord,
 } from '@/features/metrics/metrics-export-panel';
-import {
-  AlertTriangle,
-  Calendar,
-  Layers,
-  RefreshCw,
-} from 'lucide-react';
+import { Calendar, Layers, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type UsageSummary = {
@@ -114,7 +113,11 @@ export default function MetricsPage() {
 
   // Query Usage Data
   const usageQuery = useQuery({
-    queryKey: ['metrics-usage', orgId, projectId, periodStart, periodEnd, granularity],
+    queryKey: queryKeys.metrics.usageFiltered(orgId!, projectId!, {
+      periodStart,
+      periodEnd,
+      granularity,
+    }),
     enabled: Boolean(orgId && projectId),
     queryFn: async () => {
       const res = await metricsApi.getOverview({
@@ -132,7 +135,7 @@ export default function MetricsPage() {
 
   // Query Exports List
   const exportsQuery = useQuery({
-    queryKey: ['metrics-exports', orgId],
+    queryKey: queryKeys.metrics.exports(orgId!),
     enabled: Boolean(orgId),
     queryFn: async () => {
       const rows = await metricsApi.listExports(orgId!);
@@ -145,7 +148,7 @@ export default function MetricsPage() {
         const s = (r.status || '').toLowerCase();
         return s === 'pending' || s === 'running' || s === 'processing';
       });
-      return hasActive ? 3000 : false;
+      return hasActive ? TABLE_CONFIG.metricsExportPollMs : false;
     },
   });
 
@@ -162,13 +165,13 @@ export default function MetricsPage() {
   );
 
   useQuery({
-    queryKey: ['metrics-exports-poll', orgId, pendingExportIds],
+    queryKey: queryKeys.metrics.exportsPoll(orgId!, pendingExportIds),
     enabled: Boolean(orgId && pendingExportIds.length > 0),
     queryFn: async () => {
       await Promise.all(
         pendingExportIds.map(async (exportId) => {
           const latest = (await metricsApi.getExport(orgId!, exportId)) as ExportRecord;
-          queryClient.setQueryData(['metrics-exports', orgId], (prev: ExportRecord[] | undefined) => {
+          queryClient.setQueryData(queryKeys.metrics.exports(orgId!), (prev: ExportRecord[] | undefined) => {
             if (!prev) return prev;
             return prev.map((row) => (row.id === exportId ? { ...row, ...latest } : row));
           });
@@ -176,7 +179,7 @@ export default function MetricsPage() {
       );
       return pendingExportIds;
     },
-    refetchInterval: pendingExportIds.length > 0 ? 3000 : false,
+    refetchInterval: pendingExportIds.length > 0 ? TABLE_CONFIG.metricsExportPollMs : false,
   });
 
   // Start Export Mutation
@@ -196,7 +199,7 @@ export default function MetricsPage() {
     },
     onSuccess: () => {
       setExportError(null);
-      void queryClient.invalidateQueries({ queryKey: ['metrics-exports', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.metrics.exports(orgId!) });
     },
     onError: (err: unknown) => {
       setExportError(err instanceof ApiError ? err.userMessage : 'Failed to start export');
@@ -287,18 +290,10 @@ export default function MetricsPage() {
 
   return (
     <div className="space-y-4">
-      {/* 1. Compact Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {metricsCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {metricsCopy.page.description}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={metricsCopy.page.title}
+        description={metricsCopy.page.description}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -314,8 +309,8 @@ export default function MetricsPage() {
             />
             <span>{isSyncing ? 'Syncing…' : metricsCopy.actions.refresh}</span>
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       {/* 2. Global Time Range & Granularity Control */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-2.5">
@@ -415,27 +410,13 @@ export default function MetricsPage() {
         </div>
       </div>
 
-      {/* Query Error Banner */}
-      {usageQuery.isError && (
-        <div className="flex items-center justify-between rounded-lg border border-danger/40 bg-danger/10 p-3 text-xs">
-          <div className="flex items-center gap-2 text-danger">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>
-              {usageQuery.error instanceof ApiError
-                ? usageQuery.error.userMessage
-                : 'Unable to load project usage metrics.'}
-            </span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void usageQuery.refetch()}
-            className="h-7 px-2.5 text-xs font-mono"
-          >
-            Retry
-          </Button>
-        </div>
-      )}
+      {usageQuery.isError ? (
+        <ErrorState
+          error={usageQuery.error}
+          onRetry={() => void usageQuery.refetch()}
+          compact
+        />
+      ) : null}
 
       {/* 3. Summary Metric Strip */}
       {usageQuery.isLoading ? (

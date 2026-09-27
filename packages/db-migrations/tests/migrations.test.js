@@ -22,6 +22,7 @@ describe('Database Migrations Contract Test', () => {
       '1736450007000_paddle_auth_storage_foundations.js',
       '1736450008000_align_launch_plan_catalog.js',
       '1736450009000_password_reset_tokens.js',
+      '1736450010000_billing_plan_change_idempotency.js',
     ]);
   });
 
@@ -160,6 +161,30 @@ describe('Database Migrations Contract Test', () => {
     assert.ok(fullSql.includes('CREATE TABLE metrics.usage_counters'), 'metrics.usage_counters table missing');
     assert.ok(fullSql.includes('CREATE TABLE metrics.usage_rollups'), 'metrics.usage_rollups table missing');
     assert.ok(fullSql.includes('CREATE TABLE metrics.metrics_exports'), 'metrics.metrics_exports table missing');
+  });
+
+  it('billing plan-change idempotency migration is additive and safe', async () => {
+    const executedSql = [];
+    const mockPgm = {
+      sql: (statement) => executedSql.push(statement),
+    };
+
+    const mod = await import(
+      path.join(migrationsDir, '1736450010000_billing_plan_change_idempotency.js')
+    );
+    await mod.up(mockPgm);
+
+    const fullSql = executedSql.join('\n');
+    assert.ok(
+      fullSql.includes('CREATE TABLE IF NOT EXISTS billing.plan_change_idempotency'),
+      'billing.plan_change_idempotency table missing',
+    );
+    assert.ok(fullSql.includes('idempotency_key'), 'idempotency_key column missing');
+    assert.ok(fullSql.includes('request_hash'), 'request_hash column missing');
+    assert.ok(
+      fullSql.includes('plan_change_idempotency_pkey'),
+      'composite primary key missing',
+    );
   });
 });
 

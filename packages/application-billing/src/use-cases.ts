@@ -312,14 +312,6 @@ export class BillingUseCases {
       throw new Error(`Target plan '${targetPlanCode}' not found`);
     }
 
-    if (plan.code !== 'free' && this.deps.paddlePort?.createCheckoutSession) {
-      const err = new Error(
-        'Paid plan changes require Paddle checkout. Use POST .../billing/checkout',
-      );
-      (err as unknown as { code: string }).code = 'JOBORC-BILLING-CHECKOUT_REQUIRED';
-      throw err;
-    }
-
     const requestHash = createHash('sha256')
       .update(JSON.stringify({ organizationId, targetPlanCode: plan.code, targetPlanVersion: plan.version }))
       .digest('hex');
@@ -334,6 +326,14 @@ export class BillingUseCases {
         }
         return this.getSubscription(organizationId);
       }
+    }
+
+    if (plan.code !== 'free' && this.deps.paddlePort?.createCheckoutSession) {
+      const err = new Error(
+        'Paid plan changes require Paddle checkout. Use POST .../billing/checkout',
+      );
+      (err as unknown as { code: string }).code = 'JOBORC-BILLING-CHECKOUT_REQUIRED';
+      throw err;
     }
 
     let sub = await this.deps.subscriptionRepo.findByOrgId(organizationId);

@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { pageCopy } from '@/config/copy';
+import { TABLE_CONFIG } from '@/config/table';
+import { ROUTES } from '@/config/routes';
 import { workersApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { ErrorState } from '@/components/ui/error-state';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,7 +17,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
-import { errorMessage, mapWorker } from '@/lib/mappers';
+import { mapWorker } from '@/lib/mappers';
 import { ArrowLeft, Cpu, Layers, RefreshCw, Server } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -31,13 +34,13 @@ export default function WorkerDetailPage({
   const enabled = Boolean(orgId && projectId);
 
   const workersQuery = useQuery({
-    queryKey: ['workers', orgId, projectId],
+    queryKey: queryKeys.workers.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await workersApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapWorker);
     },
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: TABLE_CONFIG.workersRefetchMs,
   });
 
   const worker = (workersQuery.data ?? []).find((w) => w.id === workerId);
@@ -109,17 +112,7 @@ export default function WorkerDetailPage({
 
   if (workersQuery.isError) {
     return (
-      <div className="rounded-lg border border-danger/40 bg-danger/10 p-6 text-center text-xs">
-        <p className="font-mono text-danger">{errorMessage(workersQuery.error)}</p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void workersQuery.refetch()}
-          className="mt-3 font-mono"
-        >
-          Retry
-        </Button>
-      </div>
+      <ErrorState error={workersQuery.error} onRetry={() => void workersQuery.refetch()} />
     );
   }
 
@@ -131,7 +124,7 @@ export default function WorkerDetailPage({
         description={`No registered compute worker matches ID "${truncateId(workerId, 16, 4)}".`}
         action={
           <Link
-            href="/app/workers"
+            href={ROUTES.workers}
             className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'gap-1.5')}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -148,7 +141,7 @@ export default function WorkerDetailPage({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
         <div>
           <div className="flex items-center gap-2 text-xs text-fg-muted font-mono mb-0.5">
-            <Link href="/app/workers" className="hover:text-fg">
+            <Link href={ROUTES.workers} className="hover:text-fg">
               workers
             </Link>
             <span>/</span>
@@ -164,7 +157,7 @@ export default function WorkerDetailPage({
 
         <div className="flex items-center gap-2">
           <Link
-            href="/app/workers"
+            href={ROUTES.workers}
             className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 gap-1.5 px-2.5 text-xs font-mono')}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -207,7 +200,7 @@ export default function WorkerDetailPage({
                 {worker.queues.map((q) => (
                   <Link
                     key={q}
-                    href={`/app/queues?queue=${encodeURIComponent(q)}`}
+                    href={`${ROUTES.queues}?queue=${encodeURIComponent(q)}`}
                     className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2.5 py-1 font-mono text-xs text-fg hover:border-brand"
                   >
                     <span>{q}</span>

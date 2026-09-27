@@ -19,6 +19,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { schedulesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { formatRelativeTime } from '@/lib/format';
 import { schedulesCopy } from '@/config/observe-manage';
 import type { Schedule } from '@/types/models';
@@ -54,7 +55,7 @@ export function ScheduleDetailPanel({
   const tenant = { orgId, projectId };
 
   const runsQuery = useQuery({
-    queryKey: ['schedule-runs', orgId, projectId, schedule.id],
+    queryKey: queryKeys.schedules.runs(orgId, projectId, schedule.id),
     queryFn: async () => {
       const rows = await schedulesApi.listRuns(schedule.id, tenant);
       return rows as ScheduleRunRow[];
@@ -64,7 +65,7 @@ export function ScheduleDetailPanel({
   const toggleMutation = useMutation({
     mutationFn: (enable: boolean) => schedulesApi.toggle(schedule.id, enable, tenant),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['schedules', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schedules.all(orgId, projectId) });
     },
   });
 

@@ -23,6 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatRelativeTime, truncateId } from '@/lib/format';
 import type { JobStatus } from '@/types/models';
 import { jobsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { errorMessage, mapJob, mapLogRefs, mapTimelineEvents } from '@/lib/mappers';
 import { cn } from '@/lib/utils';
 
@@ -52,7 +53,7 @@ export function JobDetailPanel({
   );
 
   const jobQuery = useQuery({
-    queryKey: ['job', orgId, projectId, jobId],
+    queryKey: queryKeys.jobs.detail(orgId, projectId, jobId),
     queryFn: async () => {
       const raw = await jobsApi.get(jobId, tenant);
       return mapJob(raw);
@@ -61,7 +62,7 @@ export function JobDetailPanel({
   });
 
   const timelineQuery = useQuery({
-    queryKey: ['job-timeline', orgId, projectId, jobId],
+    queryKey: queryKeys.jobs.timeline(orgId, projectId, jobId),
     queryFn: async () => {
       const raw = await jobsApi.timeline(jobId, tenant);
       return mapTimelineEvents(raw);
@@ -70,7 +71,7 @@ export function JobDetailPanel({
   });
 
   const logsQuery = useQuery({
-    queryKey: ['job-logs', orgId, projectId, jobId],
+    queryKey: queryKeys.jobs.logs(orgId, projectId, jobId),
     queryFn: async () => {
       const raw = await jobsApi.logs(jobId, tenant);
       return mapLogRefs(raw);
@@ -82,7 +83,7 @@ export function JobDetailPanel({
     mutationFn: () => jobsApi.replay(jobId, tenant),
     onSuccess: () => {
       setActionMessage({ text: 'Replay requested successfully', isError: false });
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId, projectId) });
       void jobQuery.refetch();
       void timelineQuery.refetch();
     },
@@ -95,7 +96,7 @@ export function JobDetailPanel({
     mutationFn: () => jobsApi.cancel(jobId, tenant),
     onSuccess: () => {
       setActionMessage({ text: 'Job cancelled successfully', isError: false });
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId, projectId) });
       void jobQuery.refetch();
       void timelineQuery.refetch();
     },

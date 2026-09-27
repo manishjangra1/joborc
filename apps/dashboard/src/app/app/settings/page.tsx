@@ -10,7 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { settingsCopy, type SettingsSectionId } from '@/config/settings';
 import { operateCopy } from '@/config/operate';
+import { ROUTES } from '@/config/routes';
 import { authApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { PageHeader } from '@/components/ui/page-header';
 import {
   UserSummaryBar,
   SettingsNav,
@@ -35,11 +38,12 @@ export default function SettingsPage() {
 
   // Active Sessions Query to display in summary bar
   const sessionsQuery = useQuery({
-    queryKey: ['auth-sessions'],
+    queryKey: queryKeys.auth.sessions(user?.id ?? ''),
     queryFn: async () => {
       const res = await authApi.listSessions();
       return Array.isArray(res) ? res : [];
     },
+    enabled: Boolean(user?.id),
   });
 
   const isSyncing = tenantLoading || sessionsQuery.isFetching;
@@ -79,7 +83,7 @@ export default function SettingsPage() {
       await authApi.revokeAllSessions();
       await authApi.logout();
     } finally {
-      router.push('/login');
+      router.push(ROUTES.login);
     }
   };
 
@@ -108,52 +112,45 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Standard JobOrc Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {settingsCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {settingsCopy.page.description}
-          </p>
-        </div>
+      <PageHeader
+        title={settingsCopy.page.title}
+        description={settingsCopy.page.description}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isSyncing}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={cn(
+                  'h-3 w-3',
+                  isSyncing ? 'animate-spin text-brand' : 'text-fg-muted'
+                )}
+              />
+              <span>{isSyncing ? 'Syncing…' : operateCopy.common.refresh}</span>
+            </Button>
 
-        {/* Primary Page Header Actions */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isSyncing}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={cn(
-                'h-3 w-3',
-                isSyncing ? 'animate-spin text-brand' : 'text-fg-muted'
-              )}
-            />
-            <span>{isSyncing ? 'Syncing…' : operateCopy.common.refresh}</span>
-          </Button>
+            <Link
+              href={ROUTES.apiKeys}
+              className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
+            >
+              <KeyRound className="h-3.5 w-3.5 text-fg-muted" />
+              <span>API Keys</span>
+            </Link>
 
-          <Link
-            href="/app/settings/api-keys"
-            className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
-          >
-            <KeyRound className="h-3.5 w-3.5 text-fg-muted" />
-            <span>API Keys</span>
-          </Link>
-
-          <Link
-            href="/app/organizations"
-            className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
-          >
-            <Users className="h-3.5 w-3.5 text-fg-muted" />
-            <span>Team</span>
-          </Link>
-        </div>
-      </header>
+            <Link
+              href={ROUTES.organizations}
+              className="inline-flex items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface px-3 py-1.5 text-xs text-fg hover:bg-surface-elevated transition-colors"
+            >
+              <Users className="h-3.5 w-3.5 text-fg-muted" />
+              <span>Team</span>
+            </Link>
+          </>
+        }
+      />
 
       {/* 1. Unified User Identity Summary Bar */}
       <UserSummaryBar

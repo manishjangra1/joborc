@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Building2, FolderGit2, ArrowUpRight } from 'lucide-react';
 import { billingCopy } from '@/config/observe-manage';
+import { ROUTES } from '@/config/routes';
 import type { OrganizationSummary } from './types';
 
 interface OrganizationsBreakdownProps {
@@ -75,7 +76,7 @@ export function OrganizationsBreakdown({
 
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/app/organizations"
+                    href={ROUTES.organizations}
                     className="inline-flex items-center gap-1 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg-secondary hover:text-fg hover:border-border-hover transition-colors"
                   >
                     <span>{billingCopy.orgs.manageTeam}</span>

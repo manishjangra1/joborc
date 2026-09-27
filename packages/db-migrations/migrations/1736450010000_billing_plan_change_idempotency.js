@@ -1,10 +1,16 @@
 /**
  * Migration: 1736450010000_billing_plan_change_idempotency
  * Purpose: Persist Idempotency-Key for billing plan-change mutations.
+ * Additive only — does not alter or drop existing billing tables.
+ *
+ * @type {import('node-pg-migrate').ColumnDefinitions | undefined}
  */
+export const shorthands = undefined;
 
-/** @type {import('node-pg-migrate').MigrationBuilder} */
-exports.up = (pgm) => {
+/**
+ * @param {import('node-pg-migrate').MigrationBuilder} pgm
+ */
+export async function up(pgm) {
   pgm.sql(`
     CREATE TABLE IF NOT EXISTS billing.plan_change_idempotency (
       organization_id     uuid NOT NULL,
@@ -17,9 +23,11 @@ exports.up = (pgm) => {
       CONSTRAINT plan_change_idempotency_key_len CHECK (char_length(idempotency_key) BETWEEN 1 AND 256)
     );
   `);
-};
+}
 
-/** @type {import('node-pg-migrate').MigrationBuilder} */
-exports.down = (pgm) => {
+/**
+ * @param {import('node-pg-migrate').MigrationBuilder} pgm
+ */
+export async function down(pgm) {
   pgm.sql(`DROP TABLE IF EXISTS billing.plan_change_idempotency CASCADE;`);
-};
+}

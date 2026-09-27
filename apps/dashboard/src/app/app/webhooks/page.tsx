@@ -15,6 +15,10 @@ import { formatNumber, formatRelativeTime } from '@/lib/format';
 import { webhooksCopy } from '@/config/observe-manage';
 import { operateCopy } from '@/config/operate';
 import { ApiError, notificationsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { cn } from '@/lib/utils';
 import {
@@ -66,7 +70,7 @@ export default function WebhooksPage() {
 
   // 1. Fetch Webhook Endpoints
   const endpointsQuery = useQuery({
-    queryKey: ['webhook-endpoints', orgId],
+    queryKey: queryKeys.webhooks.endpoints(orgId!),
     enabled: Boolean(orgId),
     queryFn: async () => {
       const res = await notificationsApi.listEndpoints(orgId!);
@@ -84,7 +88,10 @@ export default function WebhooksPage() {
 
   // 3. Fetch Deliveries for the currently opened endpoint
   const deliveriesQuery = useQuery({
-    queryKey: ['webhook-deliveries', orgId, effectiveSelectedEndpoint?.id],
+    queryKey: queryKeys.webhooks.deliveries(
+      orgId!,
+      effectiveSelectedEndpoint?.id ?? '',
+    ),
     enabled: Boolean(orgId && effectiveSelectedEndpoint?.id),
     queryFn: async () => {
       const res = await notificationsApi.listDeliveries(orgId!, effectiveSelectedEndpoint!.id);
@@ -96,7 +103,7 @@ export default function WebhooksPage() {
 
   // 4. Fetch Notification Preferences
   const prefsQuery = useQuery({
-    queryKey: ['notification-preferences', orgId],
+    queryKey: queryKeys.webhooks.preferences(orgId!),
     enabled: Boolean(orgId),
     queryFn: async () => {
       const res = await notificationsApi.getPreferences(orgId!);
@@ -212,7 +219,7 @@ export default function WebhooksPage() {
         });
       }
       setCreateOpen(false);
-      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.endpoints(orgId!) });
       if (data.endpoint) {
         setSelectedEndpoint(data.endpoint);
       }
@@ -231,7 +238,7 @@ export default function WebhooksPage() {
     },
     onSuccess: (updated) => {
       setEditingEndpoint(null);
-      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.endpoints(orgId!) });
       if (updated) {
         setSelectedEndpoint(updated as WebhookEndpoint);
       }
@@ -245,7 +252,7 @@ export default function WebhooksPage() {
       return notificationsApi.updateEndpoint(orgId, endpoint.id, { status: nextStatus });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.endpoints(orgId!) });
     },
   });
 
@@ -270,7 +277,7 @@ export default function WebhooksPage() {
         });
       }
       setRotatingEndpoint(null);
-      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.endpoints(orgId!) });
     },
   });
 
@@ -284,7 +291,7 @@ export default function WebhooksPage() {
         setSelectedEndpoint(null);
       }
       setDeletingEndpoint(null);
-      void queryClient.invalidateQueries({ queryKey: ['webhook-endpoints', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.endpoints(orgId!) });
     },
   });
 
@@ -295,7 +302,7 @@ export default function WebhooksPage() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['webhook-deliveries', orgId, effectiveSelectedEndpoint?.id],
+        queryKey: queryKeys.webhooks.deliveries(orgId!, effectiveSelectedEndpoint!.id),
       });
     },
   });
@@ -306,7 +313,7 @@ export default function WebhooksPage() {
       return notificationsApi.updatePreferences(orgId, next as Record<string, unknown>);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['notification-preferences', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.webhooks.preferences(orgId!) });
     },
   });
 
@@ -364,55 +371,49 @@ export default function WebhooksPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {webhooksCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {webhooksCopy.page.description}
-          </p>
-        </div>
+      <PageHeader
+        title={webhooksCopy.page.title}
+        description={webhooksCopy.page.description}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPrefsOpen(true)}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <Mail className="h-3.5 w-3.5 text-fg-muted" />
+              <span>Email Alerts</span>
+            </Button>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPrefsOpen(true)}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <Mail className="h-3.5 w-3.5 text-fg-muted" />
-            <span>Email Alerts</span>
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={endpointsQuery.isFetching}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={cn(
+                  'h-3 w-3',
+                  endpointsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
+                )}
+              />
+              <span>{endpointsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+            </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={endpointsQuery.isFetching}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={cn(
-                'h-3 w-3',
-                endpointsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
-              )}
-            />
-            <span>{endpointsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleOpenCreate}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{webhooksCopy.actions.addEndpoint}</span>
-          </Button>
-        </div>
-      </header>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleOpenCreate}
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{webhooksCopy.actions.addEndpoint}</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Secret Reveal Banner (One-time Display) */}
       {revealedSecret && (
@@ -431,10 +432,7 @@ export default function WebhooksPage() {
         <MetricStrip metrics={metricItems} />
       )}
 
-      {/* Unified Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search */}
+      <FilterBar>
           <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
             <input
@@ -497,8 +495,7 @@ export default function WebhooksPage() {
               Disabled ({disabledCount})
             </button>
           </div>
-        </div>
-      </div>
+      </FilterBar>
 
       {/* Split Master-Detail Layout */}
       <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
@@ -512,21 +509,12 @@ export default function WebhooksPage() {
                 <Skeleton className="h-8 w-full" />
               </div>
             ) : endpointsQuery.isError ? (
-              <div className="p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-danger">
-                  {endpointsQuery.error instanceof ApiError
-                    ? endpointsQuery.error.userMessage
-                    : 'Failed to load webhook endpoints.'}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void endpointsQuery.refetch()}
-                  className="h-8 text-xs font-mono"
-                >
-                  {operateCopy.common.retry}
-                </Button>
-              </div>
+              <ErrorState
+                error={endpointsQuery.error}
+                onRetry={() => void endpointsQuery.refetch()}
+                compact
+                className="m-4"
+              />
             ) : filteredEndpoints.length === 0 && endpoints.length === 0 ? (
               <div className="p-4 text-center">
                 <EmptyState

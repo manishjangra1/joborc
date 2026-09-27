@@ -10,6 +10,8 @@ import { useTenant } from '@/components/providers/tenant-provider';
 import { ApiError, orgsApi } from '@/lib/api';
 import { teamCopy } from '@/config/team';
 import { operateCopy } from '@/config/operate';
+import { queryKeys } from '@/lib/query-keys';
+import { PageHeader } from '@/components/ui/page-header';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
 import { ManageProjectsModal } from '@/components/modals/manage-projects-modal';
 import {
@@ -68,14 +70,14 @@ export default function OrganizationsPage() {
 
   // 1. Fetch Members Query
   const membersQuery = useQuery({
-    queryKey: ['org-members', orgId],
+    queryKey: queryKeys.team.members(orgId!),
     enabled: Boolean(orgId),
     queryFn: async () => (await orgsApi.listMembers(orgId!)) as Member[],
   });
 
   // 2. Fetch Invitations Query
   const invitationsQuery = useQuery({
-    queryKey: ['org-invitations', orgId],
+    queryKey: queryKeys.team.invitations(orgId!),
     enabled: Boolean(orgId),
     queryFn: async () => (await orgsApi.listInvitations(orgId!)) as Invitation[],
   });
@@ -92,7 +94,7 @@ export default function OrganizationsPage() {
     onSuccess: () => {
       setInviteOpen(false);
       setInviteError(null);
-      void queryClient.invalidateQueries({ queryKey: ['org-invitations', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.invitations(orgId!) });
     },
     onError: (err: unknown) => {
       setInviteError(err instanceof ApiError ? err.userMessage : 'Failed to send invitation');
@@ -131,7 +133,7 @@ export default function OrganizationsPage() {
       return orgsApi.changeMemberRole(orgId, userId, role);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['org-members', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.members(orgId!) });
     },
   });
 
@@ -142,7 +144,7 @@ export default function OrganizationsPage() {
     },
     onSuccess: async () => {
       setTransferTargetMember(null);
-      void queryClient.invalidateQueries({ queryKey: ['org-members', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.members(orgId!) });
       await refresh();
     },
   });
@@ -154,7 +156,7 @@ export default function OrganizationsPage() {
     },
     onSuccess: () => {
       setRemoveTargetMember(null);
-      void queryClient.invalidateQueries({ queryKey: ['org-members', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.members(orgId!) });
     },
   });
 
@@ -165,7 +167,7 @@ export default function OrganizationsPage() {
     },
     onSuccess: () => {
       setRevokeTargetInvite(null);
-      void queryClient.invalidateQueries({ queryKey: ['org-invitations', orgId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.team.invitations(orgId!) });
     },
   });
 
@@ -215,19 +217,11 @@ export default function OrganizationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Standard Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {teamCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            Manage organization workspace, projects, member access, and invitations.
-          </p>
-        </div>
-
-        {/* Primary Page Header Actions (Only Place with Create Buttons) */}
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={teamCopy.page.title}
+        description="Manage organization workspace, projects, member access, and invitations."
+        actions={
+          <>
           <Button
             variant="outline"
             size="sm"
@@ -266,8 +260,9 @@ export default function OrganizationsPage() {
             <UserPlus className="h-3.5 w-3.5" />
             <span>{teamCopy.actions.inviteMember}</span>
           </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* 1. Organization Identity Row */}
       <OrgSummaryBar

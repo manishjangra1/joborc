@@ -28,8 +28,12 @@ import { Button } from '@/components/ui/button';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { operateCopy } from '@/config/operate';
 import { queuesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { errorMessage, mapQueue } from '@/lib/mappers';
+import { mapQueue } from '@/lib/mappers';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 import { controlSurfaceClass } from '@/components/ui/control-styles';
 import { cn } from '@/lib/utils';
 import type { Queue } from '@/types/models';
@@ -118,7 +122,7 @@ function QueuesPageInner() {
   }, [pathname, router]);
 
   const queuesQuery = useQuery({
-    queryKey: ['queues', orgId, projectId],
+    queryKey: queryKeys.queues.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await queuesApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapQueue);
@@ -206,39 +210,35 @@ function QueuesPageInner() {
 
   return (
     <div className="space-y-4">
-      {/* Compact Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {operateCopy.queues.title}
-          </h1>
-        </div>
+      <PageHeader
+        title={operateCopy.queues.title}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void queuesQuery.refetch()}
+              disabled={queuesQuery.isFetching}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={`h-3 w-3 ${queuesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
+              />
+              <span>{queuesQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
+            </Button>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void queuesQuery.refetch()}
-            disabled={queuesQuery.isFetching}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={`h-3 w-3 ${queuesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
-            />
-            <span>{queuesQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setCreateOpen(true)}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{operateCopy.queues.create}</span>
-          </Button>
-        </div>
-      </header>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{operateCopy.queues.create}</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary Metric Strip */}
       {queuesQuery.isLoading ? (
@@ -247,10 +247,21 @@ function QueuesPageInner() {
         <MetricStrip metrics={metricItems} />
       )}
 
-      {/* Unified Compact Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search Input */}
+      <FilterBar
+        trailing={
+          hasActiveFilters ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAllFilters}
+              className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
+            >
+              <X className="h-3 w-3" />
+              <span>Reset filters</span>
+            </Button>
+          ) : null
+        }
+      >
           <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
             <input
@@ -283,21 +294,7 @@ function QueuesPageInner() {
             className="w-36"
             aria-label="Filter by queue status"
           />
-        </div>
-
-        {/* Clear Filters button */}
-        {hasActiveFilters ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearAllFilters}
-            className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
-          >
-            <X className="h-3 w-3" />
-            <span>Reset filters</span>
-          </Button>
-        ) : null}
-      </div>
+      </FilterBar>
 
       {/* Split Master-Detail Layout */}
       <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
@@ -312,19 +309,12 @@ function QueuesPageInner() {
                 <Skeleton className="h-8 w-full" />
               </div>
             ) : queuesQuery.isError ? (
-              <div className="p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-danger">
-                  {errorMessage(queuesQuery.error)}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void queuesQuery.refetch()}
-                  className="h-8 text-xs font-mono"
-                >
-                  {operateCopy.common.retry}
-                </Button>
-              </div>
+              <ErrorState
+                error={queuesQuery.error}
+                onRetry={() => void queuesQuery.refetch()}
+                compact
+                className="m-4"
+              />
             ) : filteredQueues.length === 0 ? (
               <div className="p-8 text-center">
                 <EmptyState

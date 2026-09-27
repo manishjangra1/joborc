@@ -348,8 +348,13 @@ export class V1Router {
         if (path.startsWith('/v1/internal/storage/objects/') && req.method === 'GET') {
           const encodedKey = path.replace('/v1/internal/storage/objects/', '');
           const key = decodeURIComponent(encodedKey);
-          const orgId = req.headers['x-organization-id'] as string || '';
-          const projId = req.headers['x-project-id'] as string || '';
+          const orgId = ((req.headers['x-organization-id'] as string) || '').trim();
+          const projId = ((req.headers['x-project-id'] as string) || '').trim();
+          if (!orgId || !projId) {
+            const err = new Error('x-organization-id and x-project-id are required for storage object access');
+            (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-MISSING_TENANT_HEADERS';
+            throw err;
+          }
 
           const res = await this.storageAdminController.getObjectMetadata(key, {
             organizationId: orgId,
@@ -367,8 +372,13 @@ export class V1Router {
         if (path.startsWith('/v1/internal/storage/objects/') && req.method === 'DELETE') {
           const encodedKey = path.replace('/v1/internal/storage/objects/', '');
           const key = decodeURIComponent(encodedKey);
-          const orgId = req.headers['x-organization-id'] as string || '';
-          const projId = req.headers['x-project-id'] as string || '';
+          const orgId = ((req.headers['x-organization-id'] as string) || '').trim();
+          const projId = ((req.headers['x-project-id'] as string) || '').trim();
+          if (!orgId || !projId) {
+            const err = new Error('x-organization-id and x-project-id are required for storage object access');
+            (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-MISSING_TENANT_HEADERS';
+            throw err;
+          }
 
           await this.storageAdminController.operatorDeleteObject(key, {
             organizationId: orgId,

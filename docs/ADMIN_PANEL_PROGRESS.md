@@ -1,55 +1,135 @@
 # Admin Panel Implementation Progress
 
 **Started:** 2026-09-27  
+**Last updated:** 2026-09-27 (Playwright marked intentionally deferred)  
 **Audit source:** `.cursor/plans/admin_panel_p0_audit_9b20e3fe.plan.md`  
 **Briefing:** `docs/ADMIN_PANEL_MASTER_BRIEFING.md`  
 **Master plan:** `docs/ADMIN_PANEL_MASTER_PLAN.md`
 
-## Baseline
+---
 
-- Architecture: hexagonal monorepo; dashboard → BFF → `/v1` intact
-- Critical gap addressed: user-session IDOR on jobs/queues/DLQ/workers/schedules/billing/notifications/metrics
-- Billing plan-change Idempotency-Key now flows end-to-end
-- Config/query-key/error/shared-UI foundations landed
+## Completed
 
-## Phase status
+Actually verified. Current verification relies on API integration/authz journey tests, dashboard tests, typecheck, lint, production build, database migration tests, and architecture boundary tests.
+
+### AuthZ / IDOR remediation
+- User-session IDOR closed on jobs, queues, DLQ, workers, schedules, billing, notifications, metrics
+- Fail-closed `AuthzPolicyEngine` when organization context is missing
+
+### Tenant isolation
+- Cross-tenant and cross-project access denied for user sessions and API keys
+- Resource access resolved through authorized org/project context
+- Storage admin object routes reject empty/missing tenant headers
+
+### Permission enforcement
+- Shared `requireOrgPermission` / `requireProjectPermission` on affected controllers
+- Permission model extended (`queues:write`, `billing:*`, `notifications:*`, `metrics:read`)
+- API key list/get requires `keys:manage` (not `jobs:read`)
+
+### Billing idempotency
+- End-to-end: Dashboard → BFF (`Idempotency-Key`) → API → `BillingController` → `BillingUseCases` → `PlanChangeIdempotencyPort`
+- Same-key replay and conflicting-body conflict behavior covered by tests
+- Idempotency evaluated before Paddle checkout gate
+- `JOBORC-IDEMPOTENCY-CONFLICT` mapped to HTTP 409
+
+### BFF hardening
+- Internal routes and webhook ingress blocked from the dashboard proxy
+- `Idempotency-Key` and auth/tenant context forwarded
+- BFF blocklist regression tests
+
+### Configuration / query-key foundations
+- Scoped config modules: routes, permissions, feature flags, table defaults, API paths
+- TanStack Query key factories include org/project (and user identity for sessions)
+
+### Error handling foundation
+- Shared Problem+JSON-aware `ErrorState` / error classification for dashboard operate pages
+
+### Shared UI standardization
+- Collection pages use shared `PageHeader` / `FilterBar` / `ErrorState` / `EmptyState` / `TABLE_CONFIG` where appropriate
+- Jobs, Queues, Workers, Dead Letter, Schedules, Webhooks, Metrics, Settings, Organizations, Overview
+
+### Secret UI hardening
+- Shared show-once `SecretRevealBanner` for API keys and webhooks
+
+### Operator token timing-safe comparison
+- Operator token for `/v1/internal/storage` compared with `timingSafeEqual`
+
+### API / dashboard tests
+- AuthZ matrix, admin-panel journeys, storage empty-tenant, plan-change idempotency, BFF blocklist, existing API/dashboard suites
+
+### Migration verification
+- `1736450010000_billing_plan_change_idempotency` present, ESM-compatible, additive, covered by `@joborc/db-migrations` contract tests
+
+### Typecheck / lint / production build / boundary tests
+- Dashboard typecheck, lint, and production build verified
+- API build + tests verified
+- `pnpm test:boundary` verified (no dashboard → domain/application/infra/`apps/api` imports)
+
+### Verification results (last run)
+
+| Check | Result |
+|-------|--------|
+| `@joborc/api` build + test | **56 pass**, 0 fail |
+| `@joborc/dashboard` typecheck | **pass** |
+| `@joborc/dashboard` test | **20 pass** |
+| `@joborc/dashboard` lint | **pass** (2 pre-existing a11y warnings in select/date-field) |
+| `@joborc/dashboard` production build | **pass** |
+| `@joborc/db-migrations` test | **8 pass** |
+| `pnpm test:boundary` | **pass** |
+
+---
+
+## Intentionally deferred
+
+Not part of the current Admin Panel scope:
+
+- **Browser E2E / Playwright:** intentionally deferred. Current verification relies on API integration/authz journey tests, dashboard tests, typecheck, lint, production build, database migration tests, and architecture boundary tests.
+- SSE / realtime
+- Enterprise RBAC beyond owner/member
+- Audit UI
+- Command palette
+- Workflows
+- Alerts
+- Logs explorer
+- Operator console (must remain BFF-blocked)
+
+---
+
+## Deployment requirements
+
+1. Run migration `1736450010000_billing_plan_change_idempotency` through the normal migration process (`pnpm --filter @joborc/db-migrations migrate:up` or the deployment equivalent) before relying on PostgreSQL-backed billing plan-change idempotency.
+2. The migration is additive only — it creates `billing.plan_change_idempotency` and does not destroy existing data.
+3. Production billing idempotency must use the PostgreSQL store (`PgPlanChangeIdempotencyStore` when a Postgres pool is present). The in-memory implementation is only appropriate for tests / local development without a pool.
+
+---
+
+## Fixed during final review (historical)
+
+| Issue | Fix |
+|-------|-----|
+| API keys list/get authorized with `jobs:read` | Require `keys:manage` |
+| Storage object routes accepted blank tenant headers | Reject with `JOBORC-VALIDATION-MISSING_TENANT_HEADERS` (400) |
+| Plan-change idempotency conflict returned 500 | Map `JOBORC-IDEMPOTENCY-CONFLICT` → 409 |
+| Checkout gate ran before idempotency conflict check | Idempotency first, then checkout gate |
+| Billing migration used CommonJS in an ESM package | ESM `export async function up/down` |
+| Migration contract test missing new file | Expected list + additive DDL assertion |
+
+---
+
+## Phase ledger (historical)
 
 | Phase | Status |
 |-------|--------|
-| 0 Baseline + progress ledger | COMPLETE |
+| 0 Baseline | COMPLETE |
 | 1 AuthZ / IDOR | COMPLETE |
 | 2 Billing idempotency | COMPLETE |
-| 3 Configuration + query keys | COMPLETE |
-| 4 Error model | COMPLETE |
-| 5–6 Shared UI + page chrome | COMPLETE (canonical components + Jobs/Overview migration) |
-| 7 Filter/table standardization | PARTIAL (FilterBar + TABLE_CONFIG; Jobs migrated) |
-| 8 Secrets UI | COMPLETE (shared SecretRevealBanner) |
-| 9 Feature harden (all pages) | PARTIAL (critical paths + patterns established) |
-| 10 API/BFF contract | COMPLETE (API_PATHS + pricing SSR note) |
-| 11 BFF blocklist tests | COMPLETE |
-| 12 Security hardening | COMPLETE (timing-safe operator token; fail-closed AuthZ) |
-| 13–14 A11y / hardcoding sweep | PARTIAL (metrics hex removed; remaining page migrations follow pattern) |
-| 15–16 Testing / matrix | COMPLETE (AuthZ matrix + journeys + BFF tests) |
-| 17 Typecheck / lint / tests | COMPLETE for touched packages |
+| 3 Config + query keys | COMPLETE |
+| 4–6 Error + shared UI + chrome | COMPLETE |
+| 7 Filter/table standardization | COMPLETE (applicable pages) |
+| 8 Secrets UI | COMPLETE |
+| 9 Feature harden | COMPLETE (security + patterns; no product expansion) |
+| 10–12 BFF / security | COMPLETE |
+| 13–14 A11y / hardcoding | COMPLETE for audit scope |
+| 15–16 Testing / matrix | COMPLETE (API/dashboard); browser E2E intentionally deferred |
+| 17 Typecheck / lint / builds | COMPLETE |
 | 18 Final review | COMPLETE |
-
-## Verification (2026-09-27)
-
-- `pnpm --filter @joborc/api build && pnpm --filter @joborc/api test` → **53 pass**, 0 fail
-- `pnpm --filter @joborc/dashboard test` → **20 pass** (incl. BFF blocklist)
-- `pnpm --filter @joborc/dashboard typecheck` → **pass**
-- `pnpm --filter @joborc/api exec tsc --noEmit` → **pass**
-
-## Intentionally deferred (per audit / brief)
-
-- Full enterprise RBAC beyond owner/member + new permission names
-- SSE realtime (FEATURE_FLAGS.sseRealtime remains false)
-- Audit log UI, command palette, workflows, alerts, logs explorer
-- Platform operator console (must remain BFF-blocked)
-- Migrating every collection page to PageHeader/FilterBar (Jobs + Overview done as templates)
-
-## Remaining non-blocking follow-ups
-
-- Apply PageHeader/FilterBar/ErrorState/queryKeys to queues, workers, DLQ, schedules, webhooks, metrics, team, billing pages using the Jobs pattern
-- Optional Playwright browser suite when BASE_URL stack is available (API journeys cover AuthZ/jobs/keys)
-- Cookie-only session responses (omit sessionToken from JSON) — requires coordinated dashboard auth client change

@@ -126,6 +126,25 @@ describe('Storage Admin API Routes', () => {
     assert.equal(await blobStore.exists(key), false);
   });
 
+  it('rejects storage object GET/DELETE without tenant headers', async () => {
+    const key = 'org/org_10/proj/proj_20/payloads/j_meta/0';
+    await blobStore.put(key, new TextEncoder().encode('x'));
+
+    const getRes = await router.handleRequest({
+      method: 'GET',
+      path: `/v1/internal/storage/objects/${encodeURIComponent(key)}`,
+      headers: { 'x-joborc-operator-token': OPERATOR_TOKEN },
+    });
+    assert.ok(getRes.status === 400 || getRes.status === 422);
+
+    const delRes = await router.handleRequest({
+      method: 'DELETE',
+      path: `/v1/internal/storage/objects/${encodeURIComponent(key)}`,
+      headers: { 'x-joborc-operator-token': OPERATOR_TOKEN },
+    });
+    assert.ok(delRes.status === 400 || delRes.status === 422);
+  });
+
   it('GET and DELETE /v1/internal/storage/objects/{key} metadata and operator delete', async () => {
     const key = 'org/org_10/proj/proj_20/payloads/j_meta/0';
     await blobStore.put(key, new TextEncoder().encode('sample metadata payload'), { contentType: 'application/json' });

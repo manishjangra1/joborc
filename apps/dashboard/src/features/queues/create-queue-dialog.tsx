@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { operateCopy } from '@/config/operate';
 import { ApiError, queuesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { Loader2 } from 'lucide-react';
 
 interface CreateQueueDialogProps {
@@ -48,7 +49,7 @@ export function CreateQueueDialog({
     onSuccess: () => {
       setFormError(null);
       setForm({ name: '', description: '', concurrencyLimit: '5', defaultPriority: '0' });
-      void queryClient.invalidateQueries({ queryKey: ['queues', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.all(orgId, projectId) });
       onClose();
     },
     onError: (err: unknown) => {

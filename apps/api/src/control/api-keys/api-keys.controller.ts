@@ -45,12 +45,12 @@ export class ApiKeysController {
   }
 
   async list(orgId: string, projectId: string, principal: Principal): Promise<ApiKeyMetaDto[]> {
-    await this.authz.requirePermission(principal, 'jobs:read', { organizationId: orgId, projectId });
+    await this.authz.requirePermission(principal, 'keys:manage', { organizationId: orgId, projectId });
     return this.listKeysQuery.execute(orgId, projectId);
   }
 
   async get(orgId: string, projectId: string, keyId: string, principal: Principal): Promise<ApiKeyMetaDto> {
-    await this.authz.requirePermission(principal, 'jobs:read', { organizationId: orgId, projectId });
+    await this.authz.requirePermission(principal, 'keys:manage', { organizationId: orgId, projectId });
     return this.getKeyQuery.execute(orgId, projectId, keyId);
   }
 

@@ -12,9 +12,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { operateCopy } from '@/config/operate';
+import { TABLE_CONFIG } from '@/config/table';
 import { workersApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { errorMessage, mapWorker } from '@/lib/mappers';
+import { mapWorker } from '@/lib/mappers';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 import { controlSurfaceClass } from '@/components/ui/control-styles';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -30,13 +35,13 @@ export default function WorkersPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'busy' | 'idle'>('all');
 
   const workersQuery = useQuery({
-    queryKey: ['workers', orgId, projectId],
+    queryKey: queryKeys.workers.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await workersApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapWorker);
     },
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: TABLE_CONFIG.workersRefetchMs,
   });
 
   const workers = useMemo(() => workersQuery.data ?? [], [workersQuery.data]);
@@ -110,18 +115,10 @@ export default function WorkersPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {operateCopy.workers.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {operateCopy.workers.description}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={operateCopy.workers.title}
+        description={operateCopy.workers.description}
+        actions={
           <Button
             variant="outline"
             size="sm"
@@ -134,8 +131,8 @@ export default function WorkersPage() {
             />
             <span>{workersQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Summary Metric Strip */}
       {workersQuery.isLoading ? (
@@ -144,10 +141,7 @@ export default function WorkersPage() {
         <MetricStrip metrics={metricItems} />
       )}
 
-      {/* Unified Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search */}
+      <FilterBar>
           <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
             <input
@@ -210,24 +204,13 @@ export default function WorkersPage() {
               Idle ({workers.filter((w) => w.activeJobCount === 0).length})
             </button>
           </div>
-        </div>
-      </div>
+      </FilterBar>
 
       {/* Workers Content */}
       {workersQuery.isLoading ? (
         <Skeleton className="h-64 w-full rounded-lg" />
       ) : workersQuery.isError ? (
-        <div className="rounded-lg border border-danger/40 bg-danger/10 p-6 text-center text-xs">
-          <p className="font-mono text-danger">{errorMessage(workersQuery.error)}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void workersQuery.refetch()}
-            className="mt-3 font-mono"
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState error={workersQuery.error} onRetry={() => void workersQuery.refetch()} />
       ) : workers.length === 0 ? (
         <EmptyState
           icon={<Server className="h-8 w-8" />}

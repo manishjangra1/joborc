@@ -13,6 +13,7 @@ import { formatNumber, formatRelativeTime } from '@/lib/format';
 import { apiKeysCopy } from '@/config/observe-manage';
 import { operateCopy } from '@/config/operate';
 import { ApiError, apiKeysApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { cn } from '@/lib/utils';
 import {
@@ -70,7 +71,7 @@ export function ApiKeysPanel() {
 
   // Fetch API keys
   const keysQuery = useQuery({
-    queryKey: ['api-keys', orgId, projectId],
+    queryKey: queryKeys.apiKeys.all(orgId!, projectId!),
     enabled: Boolean(tenant),
     queryFn: async () => (await apiKeysApi.list(tenant!)) as ApiKeyRow[],
   });
@@ -170,7 +171,7 @@ export function ApiKeysPanel() {
       }
       setCreateOpen(false);
       setFormError(null);
-      void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys.all(orgId!, projectId!) });
     },
     onError: (err: unknown) => {
       setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create API key.');
@@ -188,7 +189,7 @@ export function ApiKeysPanel() {
         setSelectedKey(null);
       }
       setRevokeTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys.all(orgId!, projectId!) });
     },
   });
 
@@ -213,7 +214,7 @@ export function ApiKeysPanel() {
         setSelectedKey(null);
       }
       setRotateTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ['api-keys', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys.all(orgId!, projectId!) });
     },
   });
 

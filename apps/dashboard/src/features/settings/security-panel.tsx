@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { settingsCopy } from '@/config/settings';
 import { authApi, ApiError } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { TwoFactorDialog } from './two-factor-dialog';
 import {
   Loader2,
@@ -33,7 +34,7 @@ export function SecurityPanel() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
 
   const meQuery = useQuery({
-    queryKey: ['auth', 'me'],
+    queryKey: queryKeys.auth.me(),
     queryFn: () => authApi.me(),
   });
 
@@ -98,7 +99,7 @@ export function SecurityPanel() {
       setDisableCode('');
       setRecoveryCodes(null);
       setSuccessMessage('Two-factor authentication disabled.');
-      await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
       setTimeout(() => setSuccessMessage(null), 5000);
     },
     onError: (err: unknown) => {
@@ -409,7 +410,7 @@ export function SecurityPanel() {
         onSuccess={(codes) => {
           setRecoveryCodes(codes ?? null);
           setSuccessMessage('Two-factor authentication enabled.');
-          void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
           setTimeout(() => setSuccessMessage(null), 5000);
         }}
       />

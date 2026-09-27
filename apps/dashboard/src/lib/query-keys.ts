@@ -13,11 +13,17 @@ export const queryKeys = {
       ['jobs', orgId, projectId, filters ?? {}] as const,
     detail: (orgId: string, projectId: string, jobId: string) =>
       ['job', orgId, projectId, jobId] as const,
+    timeline: (orgId: string, projectId: string, jobId: string) =>
+      ['job-timeline', orgId, projectId, jobId] as const,
+    logs: (orgId: string, projectId: string, jobId: string) =>
+      ['job-logs', orgId, projectId, jobId] as const,
   },
   queues: {
     all: (orgId: string, projectId: string) => ['queues', orgId, projectId] as const,
     detail: (orgId: string, projectId: string, name: string) =>
       ['queue', orgId, projectId, name] as const,
+    /** Prefix for invalidating all queue detail queries in a project. */
+    detailPrefix: (orgId: string, projectId: string) => ['queue', orgId, projectId] as const,
   },
   workers: {
     all: (orgId: string, projectId: string) => ['workers', orgId, projectId] as const,
@@ -31,11 +37,28 @@ export const queryKeys = {
     all: (orgId: string, projectId: string) => ['schedules', orgId, projectId] as const,
     detail: (orgId: string, projectId: string, scheduleId: string) =>
       ['schedule', orgId, projectId, scheduleId] as const,
+    runs: (orgId: string, projectId: string, scheduleId: string) =>
+      ['schedule-runs', orgId, projectId, scheduleId] as const,
   },
   metrics: {
     usage: (orgId: string, projectId: string) => ['metrics-usage', orgId, projectId] as const,
+    usageFiltered: (
+      orgId: string,
+      projectId: string,
+      filters: { periodStart: string; periodEnd: string; granularity: string },
+    ) =>
+      [
+        'metrics-usage',
+        orgId,
+        projectId,
+        filters.periodStart,
+        filters.periodEnd,
+        filters.granularity,
+      ] as const,
     orgUsage: (orgId: string) => ['metrics-org-usage', orgId] as const,
     exports: (orgId: string) => ['metrics-exports', orgId] as const,
+    exportsPoll: (orgId: string, exportIds: readonly string[]) =>
+      ['metrics-exports-poll', orgId, exportIds] as const,
   },
   webhooks: {
     endpoints: (orgId: string) => ['webhook-endpoints', orgId] as const,
@@ -55,8 +78,13 @@ export const queryKeys = {
   },
   billing: {
     catalog: () => ['billing-pricing-catalog'] as const,
+    accountOrgs: (orgIdsKey: string) => ['billing-account-orgs', orgIdsKey] as const,
     subscription: (orgId: string) => ['billing-account-subscription', orgId] as const,
+    subscriptionAll: () => ['billing-account-subscription'] as const,
     usage: (orgId: string) => ['billing-account-usage', orgId] as const,
+    usageAll: () => ['billing-account-usage'] as const,
     invoices: (orgId: string) => ['billing-account-invoices', orgId] as const,
+    invoicesAll: () => ['billing-account-invoices'] as const,
+    accountOrgsAll: () => ['billing-account-orgs'] as const,
   },
 } as const;

@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
 import { operateCopy } from '@/config/operate';
 import { queuesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { errorMessage } from '@/lib/mappers';
 import type { Queue } from '@/types/models';
 
@@ -40,8 +41,8 @@ export function QueuesTable({
     mutationFn: (queueName: string) =>
       queuesApi.pause(queueName, { orgId, projectId }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['queues', orgId, projectId] });
-      void queryClient.invalidateQueries({ queryKey: ['queue', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.all(orgId, projectId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.detailPrefix(orgId, projectId) });
     },
   });
 
@@ -49,8 +50,8 @@ export function QueuesTable({
     mutationFn: (queueName: string) =>
       queuesApi.resume(queueName, { orgId, projectId }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['queues', orgId, projectId] });
-      void queryClient.invalidateQueries({ queryKey: ['queue', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.all(orgId, projectId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.queues.detailPrefix(orgId, projectId) });
     },
   });
 
