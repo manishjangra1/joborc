@@ -5,7 +5,7 @@
 import { CredentialsStore, GlobalFlags, OutputMode, ResolvedConfig } from '../types/index.js';
 import { readProjectConfig, readUserConfig } from './profiles.js';
 import { shouldUseColor } from '../ui/themes.js';
-import { isLoopbackUrl } from '@joborc/config';
+import { isLoopbackUrl } from '../lib/hosts.js';
 
 export const DEFAULT_BASE_URL = 'https://joborc.eanvi.com';
 export const DEFAULT_DASHBOARD_URL = 'https://joborc.eanvi.com';

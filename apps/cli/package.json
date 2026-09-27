@@ -1,6 +1,7 @@
 {
   "name": "@joborc/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "description": "Official JobOrc CLI — enqueue jobs, manage queues, and run workers with only an API key",
   "type": "module",
   "bin": {
     "jobs": "./dist/main.js",
@@ -9,7 +10,12 @@
   "main": "./dist/main.js",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "!dist/tests",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.js.map",
+    "!dist/**/*.test.d.ts.map"
   ],
   "publishConfig": {
     "access": "public"
@@ -17,15 +23,28 @@
   "engines": {
     "node": ">=20"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joborc/joborc.git",
+    "directory": "apps/cli"
+  },
+  "keywords": [
+    "joborc",
+    "cli",
+    "jobs",
+    "queues",
+    "background-jobs"
+  ],
+  "license": "MIT",
   "scripts": {
     "build": "tsc -b",
     "lint": "echo \"lint @joborc/cli ok\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/tests/**/*.test.js"
+    "test": "node --test dist/tests/**/*.test.js",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "dependencies": {
-    "@joborc/config": "workspace:*",
-    "@joborc/sdk": "workspace:*"
+    "@joborc/sdk": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",

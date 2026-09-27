@@ -2,7 +2,7 @@
  * @joborc/cli — In-Memory Mock API for Offline / Mock Dev Mode (ADR-CLI-005)
  */
 import { randomUUID } from 'node:crypto';
-import { RELATIVE_URL_BASE } from '@joborc/config';
+import { RELATIVE_URL_BASE } from '../lib/hosts.js';
 
 export interface MockJob {
   id: string;
@@ -47,7 +47,11 @@ export function createMockFetch(): typeof globalThis.fetch {
     if (method === 'GET' && path === '/v1/me') {
       return new Response(
         JSON.stringify({
-          user: { id: 'usr_mock_1', email: 'developer@joborc.local', name: 'Local Developer' },
+          type: 'api_key',
+          apiKeyId: 'key_mock_1',
+          projectId: 'proj_mock_local',
+          organizationId: 'org_mock_local',
+          scopes: null,
           currentProject: { id: 'proj_mock_local', name: 'Local Project' },
           currentOrganization: { id: 'org_mock_local', name: 'Local Org' },
         }),

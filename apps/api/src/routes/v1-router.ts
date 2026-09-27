@@ -425,6 +425,39 @@ export class V1Router {
         throw err;
       }
 
+      // Identity introspection for SDK/CLI (API key or session)
+      if (path === '/v1/me' && req.method === 'GET') {
+        if (principal.type === 'api_key') {
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: {
+              type: 'api_key',
+              apiKeyId: principal.apiKeyId,
+              projectId: principal.projectId,
+              organizationId: principal.organizationId,
+              scopes: principal.scopes,
+              currentProject: { id: principal.projectId },
+              currentOrganization: { id: principal.organizationId },
+            },
+          };
+        }
+        if (principal.type === 'user') {
+          const res = await this.authController.me(principal.userId);
+          return {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+            body: {
+              type: 'user',
+              ...res,
+            },
+          };
+        }
+        const err = new Error('Unsupported principal for /v1/me');
+        (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+        throw err;
+      }
+
       if (path === '/v1/auth/me' && req.method === 'GET') {
         if (principal.type !== 'user') {
           const err = new Error('Human session required');

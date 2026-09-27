@@ -12,7 +12,7 @@ import { ExitCode } from './types/index.js';
 import { colors } from './ui/themes.js';
 import { getTeachingText } from './ui/teaching.js';
 
-export const CLI_VERSION = '0.1.1';
+export const CLI_VERSION = '0.2.0';
 
 export async function runCli(argv: string[]): Promise<number> {
   const { flags, remainingArgs } = extractGlobalFlags(argv);
@@ -68,7 +68,12 @@ export async function runCli(argv: string[]): Promise<number> {
 function printRootHelp(noColor?: boolean): void {
   const c = !noColor;
   const lines = [
-    `${colors.bold('JobOrc CLI', c)} — Developer terminal interface for background jobs & workers`,
+    `${colors.bold('JobOrc CLI', c)} — Developer terminal for background jobs (API key only)`,
+    '',
+    `${colors.bold('GET STARTED:', c)}`,
+    `  export ${colors.yellow('JOBORC_API_KEY', c)}=jk_live_...`,
+    `  ${colors.cyan('jobs whoami', c)}`,
+    `  ${colors.cyan('jobs jobs enqueue', c)} email.send --payload '{"to":"you@example.com"}'`,
     '',
     `${colors.bold('USAGE:', c)}`,
     `  ${colors.cyan('jobs', c)} [global-flags] <command> [subcommand] [flags]`,

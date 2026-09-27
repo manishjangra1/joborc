@@ -6,7 +6,8 @@ import * as path from 'node:path';
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { writeProjectConfig } from '../config/profiles.js';
-import { ArgvError } from '../errors/cli-error.js';
+import { AuthError } from '../errors/cli-error.js';
+import { resolveProjectContext } from '../http/project-context.js';
 
 export const initCommand: CommandModule = {
   name: 'init',
@@ -15,11 +16,19 @@ export const initCommand: CommandModule = {
   examples: ['jobs init', 'jobs init --project proj_12345 --yes'],
   async run(argv: string[], ctx: CliContext): Promise<void> {
     const { options } = parseCommandArgs(argv);
-    const projectId = (options.project as string) || (options['project-id'] as string) || ctx.config.projectId;
+    let projectId = (options.project as string) || (options['project-id'] as string) || ctx.config.projectId;
+    let orgId = (options.org as string) || (options['org-id'] as string) || ctx.config.orgId || undefined;
+
     if (!projectId) {
-      throw new ArgvError('Missing project id. Pass --project-id or set JOBORC_PROJECT_ID.');
+      if (!ctx.config.apiKey && !ctx.config.accessToken) {
+        throw new AuthError(
+          'Missing project context. Pass --project, set JOBORC_API_KEY, or run "jobs login --api-key ...".',
+        );
+      }
+      const resolved = await resolveProjectContext(ctx);
+      projectId = resolved.projectId;
+      orgId = orgId ?? resolved.organizationId;
     }
-    const orgId = (options.org as string) || (options['org-id'] as string) || ctx.config.orgId || undefined;
 
     // 1. Create .joborc/config.json
     writeProjectConfig(

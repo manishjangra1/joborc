@@ -4,6 +4,7 @@
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError } from '../errors/cli-error.js';
+import { resolveProjectContext } from '../http/project-context.js';
 
 export const keysCommand: CommandModule = {
   name: 'keys',
@@ -24,10 +25,7 @@ export const keysCommand: CommandModule = {
       throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
-    const projectId = ctx.config.projectId;
-    if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
-    }
+    const { projectId } = await resolveProjectContext(ctx);
 
     // 1. LIST
     if (subAction === 'list') {

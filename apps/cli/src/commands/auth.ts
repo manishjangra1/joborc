@@ -71,24 +71,39 @@ export const whoamiCommand: CommandModule = {
       projectId: ctx.config.projectId,
       orgId: ctx.config.orgId,
       authSource: ctx.config.sources.apiKey,
+      authenticated: true,
     };
 
     try {
       const res = await ctx.httpClient.get<{
+        type?: string;
         user?: { id: string; email?: string; name?: string };
         currentProject?: { id: string; name?: string };
         currentOrganization?: { id: string; name?: string };
+        projectId?: string;
+        organizationId?: string;
+        apiKeyId?: string;
+        scopes?: string[] | null;
       }>('/v1/me');
       if (res) {
         actorInfo = {
           ...actorInfo,
+          type: res.type,
           user: res.user,
+          projectId: res.currentProject?.id ?? res.projectId ?? ctx.config.projectId,
+          orgId: res.currentOrganization?.id ?? res.organizationId ?? ctx.config.orgId,
           project: res.currentProject,
           organization: res.currentOrganization,
+          apiKeyId: res.apiKeyId,
+          scopes: res.scopes,
         };
       }
     } catch {
-      // Fall back to local context info
+      // Fall back to local context — enough when offline or /v1/me unavailable
+      if (ctx.config.apiKey) {
+        actorInfo.type = 'api_key';
+        actorInfo.hint = 'Project is inferred from your API key on each request.';
+      }
     }
 
     if (ctx.output.mode === 'json') {
