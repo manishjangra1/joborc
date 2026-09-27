@@ -102,7 +102,12 @@ export function TopBar({ onMenuClick }: TopBarProps) {
             <button
               type="button"
               onClick={() => setProjDropdownOpen(!projDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg transition-all hover:border-border-strong focus:outline-none focus:ring-1 focus:ring-brand"
+              className={`flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-fg outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand ${
+                projDropdownOpen
+                  ? 'border-brand'
+                  : 'border-border hover:border-border-strong'
+              }`}
+              aria-expanded={projDropdownOpen}
               aria-label="Switch Project"
             >
               {isAllProjects ? (

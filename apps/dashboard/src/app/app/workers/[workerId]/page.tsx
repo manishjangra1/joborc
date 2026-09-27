@@ -61,7 +61,6 @@ export default function WorkerDetailPage({
       {
         label: 'Active Jobs',
         value: formatNumber(worker.activeJobCount),
-        tone: worker.activeJobCount > 0 ? 'brand' : 'default',
       },
       {
         label: 'Assigned Queues',
@@ -75,7 +74,6 @@ export default function WorkerDetailPage({
       {
         label: 'Heartbeat Status',
         value: isLive ? 'Connected' : 'Offline',
-        tone: isLive ? 'success' : 'danger',
         hint: worker.lastHeartbeatAt ? formatRelativeTime(worker.lastHeartbeatAt) : 'Never',
       },
     ];

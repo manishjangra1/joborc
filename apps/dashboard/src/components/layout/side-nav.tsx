@@ -80,9 +80,10 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           href={item.href}
                           onClick={onClose}
                           className={cn(
-                            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
+                            // Snap active bg — transition-colors fades brand on the prior item.
+                            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium',
                             active
-                              ? 'bg-sidebar-active text-brand-fg font-semibold'
+                              ? 'bg-sidebar-active text-brand-fg'
                               : 'text-sidebar-fg/70 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >

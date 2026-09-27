@@ -72,23 +72,19 @@ export default function WorkersPage() {
       {
         label: 'Total Workers',
         value: formatNumber(totalWorkers),
-        tone: totalWorkers > 0 ? 'brand' : 'default',
       },
       {
         label: 'Active Executions',
         value: formatNumber(totalActiveJobs),
-        tone: totalActiveJobs > 0 ? 'brand' : 'default',
         hint: totalWorkers > 0 ? `${(totalActiveJobs / totalWorkers).toFixed(1)} / worker` : undefined,
       },
       {
         label: 'Busy Workers',
         value: formatNumber(busyWorkers),
-        tone: busyWorkers > 0 ? 'success' : 'default',
       },
       {
         label: 'Idle Capacity',
         value: formatNumber(idleWorkers),
-        tone: 'default',
       },
     ];
   }, [workers]);

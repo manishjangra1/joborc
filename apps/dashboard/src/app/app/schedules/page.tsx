@@ -136,17 +136,14 @@ export default function SchedulesPage() {
       {
         label: 'Total Schedules',
         value: formatNumber(total),
-        tone: total > 0 ? 'brand' : 'default',
       },
       {
         label: 'Active',
         value: formatNumber(active),
-        tone: active > 0 ? 'success' : 'default',
       },
       {
         label: 'Paused',
         value: formatNumber(paused),
-        tone: paused > 0 ? 'warning' : 'default',
       },
       {
         label: 'Upcoming Trigger',

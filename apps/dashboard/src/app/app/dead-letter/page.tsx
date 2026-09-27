@@ -121,12 +121,10 @@ export default function DeadLetterPage() {
       {
         label: 'Dead Letter Jobs',
         value: formatNumber(total),
-        tone: total > 0 ? 'danger' : 'default',
       },
       {
         label: 'Affected Queues',
         value: formatNumber(queuesCount),
-        tone: queuesCount > 0 ? 'warning' : 'default',
       },
       {
         label: 'Max Retries Hit',
@@ -136,7 +134,6 @@ export default function DeadLetterPage() {
       {
         label: 'DLQ Status',
         value: total === 0 ? 'Clean' : 'Poison Buffer',
-        tone: total === 0 ? 'default' : 'danger',
       },
     ];
   }, [jobs, uniqueQueues]);
