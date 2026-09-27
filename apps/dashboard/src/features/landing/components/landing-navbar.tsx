@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { LANDING_CONFIG } from '@/config/landing';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { buttonVariants } from '@/components/ui/button';
 import { LogoMark } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
@@ -14,47 +15,66 @@ export function LandingNavbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuId = useId();
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 12);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    closeBtnRef.current?.focus();
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
 
   const { brand, nav } = LANDING_CONFIG;
 
   function isActive(href: string): boolean {
     if (href.startsWith('#')) return false;
-    if (href === '/') return pathname === '/';
+    if (href.includes('#')) {
+      const path = href.split('#')[0] || '/';
+      return pathname === path;
+    }
+    if (href === PUBLIC_ROUTES.home) return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 w-full transition-all duration-200',
+        'fixed top-0 left-0 right-0 z-50 w-full transition-[background-color,border-color] duration-[var(--joborc-motion-duration-fast)]',
         scrolled
-          ? 'border-b border-border bg-surface shadow-xs'
-          : 'border-b border-border bg-bg'
+          ? 'border-b border-border bg-surface/95 backdrop-blur-sm'
+          : 'border-b border-border bg-bg',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between border-x border-border px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Lockup */}
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between border-x border-border px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <Link
-            href="/"
-            className="group flex min-h-11 items-center gap-2.5 transition-opacity hover:opacity-90"
+            href={PUBLIC_ROUTES.home}
+            className="group flex min-h-11 shrink-0 items-center gap-2.5"
           >
-            <LogoMark size={30} className="transition-transform group-hover:scale-105" />
-            <span className="font-sans text-base font-bold tracking-tight text-fg">
+            <LogoMark size={28} />
+            <span className="font-sans text-[15px] font-bold tracking-tight text-fg">
               {brand.name}
             </span>
           </Link>
 
-          {/* Center: Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
             {nav.links.map((link) => {
               const active = isActive(link.href);
               return (
@@ -62,11 +82,12 @@ export function LandingNavbar() {
                   key={link.label}
                   href={link.href}
                   className={cn(
-                    'flex min-h-11 items-center rounded px-3 py-1.5 text-sm font-medium transition-colors',
+                    'flex min-h-11 items-center px-3 py-1.5 text-sm transition-colors duration-[var(--joborc-motion-duration-fast)]',
                     active
-                      ? 'text-fg bg-surface-elevated font-medium border border-border'
-                      : 'text-fg-secondary hover:text-fg hover:bg-surface-elevated'
+                      ? 'font-medium text-fg'
+                      : 'text-fg-secondary hover:text-fg',
                   )}
+                  aria-current={active ? 'page' : undefined}
                 >
                   {link.label}
                 </Link>
@@ -75,13 +96,12 @@ export function LandingNavbar() {
           </nav>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle className="hidden h-11 w-11 border-border bg-surface sm:inline-flex" />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <ThemeToggle className="hidden h-10 w-10 border-border bg-transparent sm:inline-flex" />
 
           <Link
             href={nav.cta.signIn.href}
-            className="hidden min-h-11 items-center rounded px-2.5 py-1 font-mono text-xs font-medium text-fg-secondary transition-colors hover:bg-surface-elevated hover:text-fg sm:inline-flex"
+            className="hidden min-h-11 items-center px-2.5 py-1 font-mono text-xs font-medium text-fg-secondary transition-colors hover:text-fg sm:inline-flex"
           >
             {nav.cta.signIn.label}
           </Link>
@@ -90,40 +110,43 @@ export function LandingNavbar() {
             href={nav.cta.startBuilding.href}
             className={cn(
               buttonVariants({ variant: 'primary', size: 'sm' }),
-              'hidden h-11 gap-1 px-3 font-mono text-xs font-semibold sm:inline-flex'
+              'hidden h-10 gap-1.5 px-3 font-mono text-xs font-semibold sm:inline-flex',
             )}
           >
             <span>{nav.cta.startBuilding.label}</span>
-            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
 
-          {/* Mobile Menu Toggle */}
           <button
+            ref={closeBtnRef}
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded border border-border bg-surface text-fg-secondary transition-colors hover:text-fg lg:hidden"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center border border-border bg-surface text-fg-secondary transition-colors hover:text-fg lg:hidden"
             aria-expanded={mobileMenuOpen}
-            aria-controls="landing-mobile-navigation"
-            aria-label="Toggle navigation menu"
+            aria-controls={menuId}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
+      {mobileMenuOpen ? (
         <div
-          id="landing-mobile-navigation"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface px-4 py-4 shadow-lg animate-in slide-in-from-top-1 duration-150 lg:hidden"
+          id={menuId}
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-border bg-surface px-4 py-3 lg:hidden"
         >
-          <nav className="flex flex-col gap-1">
+          <nav aria-label="Mobile" className="flex flex-col gap-0.5">
             {nav.links.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-11 items-center rounded px-3 py-2 font-mono text-sm text-fg-secondary transition-colors hover:bg-surface-elevated hover:text-fg"
+                className="flex min-h-11 items-center px-3 py-2 text-sm text-fg-secondary transition-colors hover:bg-surface-elevated hover:text-fg"
               >
                 {link.label}
               </Link>
@@ -139,7 +162,7 @@ export function LandingNavbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   buttonVariants({ variant: 'secondary', size: 'sm' }),
-                  'h-11 w-full justify-center font-mono text-sm'
+                  'h-11 w-full justify-center font-mono text-sm',
                 )}
               >
                 {nav.cta.signIn.label}
@@ -149,16 +172,16 @@ export function LandingNavbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   buttonVariants({ variant: 'primary', size: 'sm' }),
-                  'h-11 w-full justify-center font-mono text-sm font-semibold'
+                  'h-11 w-full justify-center font-mono text-sm font-semibold',
                 )}
               >
                 <span>{nav.cta.startBuilding.label}</span>
-                <ArrowRight className="h-3 w-3 ml-1" />
+                <ArrowRight className="ml-1 h-3 w-3" aria-hidden="true" />
               </Link>
             </div>
           </nav>
         </div>
-      )}
+      ) : null}
     </header>
   );
 }

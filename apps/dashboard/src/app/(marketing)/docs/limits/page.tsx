@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsShell } from '@/features/docs/docs-shell';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { Prose } from '@/features/landing/components/public-page';
 import { formatNumber } from '@/lib/format';
 import { PUBLIC_PRICING_FALLBACK } from '@/config/public-pricing';
@@ -19,7 +20,7 @@ export default function DocsLimitsPage() {
     plan.includedQuotas.find((x) => x.dimension === dim)?.quantity ?? 0;
 
   return (
-    <DocsShell activeHref="/docs/limits">
+    <DocsShell activeHref={PUBLIC_ROUTES.docsLimits}>
       <Prose>
         <h2>Limits &amp; fair use</h2>
         <p>

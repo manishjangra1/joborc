@@ -5,12 +5,20 @@ import { PublicPage } from '@/features/landing/components/public-page';
 import { PublicPricingCatalog } from '@/features/landing/components/public-pricing-catalog';
 import { PUBLIC_PRICING_FALLBACK } from '@/config/public-pricing';
 import { API_PATHS } from '@/config/api-paths';
+import { PUBLIC_ROUTES, PUBLIC_SITE } from '@/config/public-routes';
 import type { PlanCatalogItem } from '@/features/billing/types';
 
 export const metadata: Metadata = {
-  title: 'Pricing — JobOrc',
+  title: 'Pricing',
   description:
-    'JobOrc plans: Free $0, Pro $19/mo, Team $49/mo, and Enterprise. Same catalog as in-app billing.',
+    'JobOrc plans from the same public billing catalog used in the console. Transparent limits, no fabricated discounts.',
+  openGraph: {
+    title: 'Pricing — JobOrc',
+    description: 'Transparent plans for background job infrastructure.',
+    url: `${PUBLIC_SITE.origin}/pricing`,
+    siteName: PUBLIC_SITE.siteName,
+    type: 'website',
+  },
 };
 
 /**
@@ -45,19 +53,18 @@ export default async function PricingPage() {
       narrow={false}
       header={{
         eyebrow: 'Pricing',
-        title: 'Plans that match your console billing',
+        title: 'Simple plans. Same catalog as billing.',
         description:
-          'Same public catalog as authenticated Billing — Free, Pro ($19/mo), Team ($49/mo), and Enterprise. Private beta checkout uses Paddle sandbox.',
+          'Limits and prices come from the public billing catalog. Private beta checkout uses Paddle sandbox.',
       }}
     >
       <PublicPricingCatalog plans={plans} />
-      <p className="mt-8 text-xs font-mono text-fg-muted max-w-3xl">
-        Quotas are enforced by the billing catalog after signup. Annual Pro/Team pricing is ~2 months
-        free versus monthly. See{' '}
-        <Link href="/docs/limits" className="text-brand hover:underline">
+      <p className="mt-8 max-w-2xl text-xs font-mono text-fg-muted">
+        Quotas are enforced after signup. See{' '}
+        <Link href={PUBLIC_ROUTES.docsLimits} className="text-brand hover:underline">
           Limits
         </Link>{' '}
-        and Billing in the console.
+        and Billing in the console for overage behavior.
       </p>
     </PublicPage>
   );

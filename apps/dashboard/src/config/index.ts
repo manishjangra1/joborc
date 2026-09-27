@@ -2,6 +2,7 @@
  * Dashboard configuration barrel — prefer importing from specific modules.
  */
 export { ROUTES } from './routes';
+export { PUBLIC_ROUTES, PUBLIC_EXTERNAL, PUBLIC_SITE } from './public-routes';
 export { PERMISSIONS, OWNER_ONLY_PERMISSIONS } from './permissions';
 export { FEATURE_FLAGS, readFeatureFlags } from './feature-flags';
 export type { FeatureFlags, FeatureFlagId } from './feature-flags';

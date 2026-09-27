@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsShell } from '@/features/docs/docs-shell';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { Prose } from '@/features/landing/components/public-page';
 import { CodeBlock } from '@/components/ui/code-block';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function DocsSdkPage() {
   return (
-    <DocsShell activeHref="/docs/sdk">
+    <DocsShell activeHref={PUBLIC_ROUTES.docsSdk}>
       <Prose>
         <h2>TypeScript SDK</h2>
         <p>

@@ -4,6 +4,8 @@
  * Longer markdown mirrors live in /user-docs for GitHub readers.
  */
 
+import { PUBLIC_EXTERNAL, PUBLIC_ROUTES } from './public-routes';
+
 export interface DocsNavItem {
   href: string;
   title: string;
@@ -12,57 +14,57 @@ export interface DocsNavItem {
 
 export const PUBLIC_DOCS_NAV: DocsNavItem[] = [
   {
-    href: '/docs',
+    href: PUBLIC_ROUTES.docs,
     title: 'Overview',
     description: 'What JobOrc is and how pieces fit',
   },
   {
-    href: '/docs/quickstart',
+    href: PUBLIC_ROUTES.docsQuickstart,
     title: 'Quickstart',
     description: 'Enqueue and process your first job',
   },
   {
-    href: '/docs/local-setup',
+    href: PUBLIC_ROUTES.docsLocalSetup,
     title: 'Local setup',
     description: 'Run the full stack with Docker Compose',
   },
   {
-    href: '/docs/concepts',
+    href: PUBLIC_ROUTES.docsConcepts,
     title: 'Concepts',
     description: 'Jobs, queues, leases, retries, DLQ',
   },
   {
-    href: '/docs/sdk',
+    href: PUBLIC_ROUTES.docsSdk,
     title: 'TypeScript SDK',
     description: 'createJobOrc, jobs, workers, errors',
   },
   {
-    href: '/docs/workers',
+    href: PUBLIC_ROUTES.docsWorkers,
     title: 'Workers',
     description: 'Handlers, heartbeats, graceful shutdown',
   },
   {
-    href: '/docs/cli',
+    href: PUBLIC_ROUTES.docsCli,
     title: 'CLI',
     description: 'jobs / joborc command reference',
   },
   {
-    href: '/docs/api',
+    href: PUBLIC_ROUTES.docsApi,
     title: 'HTTP API',
     description: 'Auth and /v1 resource map',
   },
   {
-    href: '/docs/webhooks',
+    href: PUBLIC_ROUTES.docsWebhooks,
     title: 'Webhooks',
     description: 'Signed callbacks and verification',
   },
   {
-    href: '/docs/limits',
+    href: PUBLIC_ROUTES.docsLimits,
     title: 'Limits',
     description: 'Plans and fair-use expectations',
   },
   {
-    href: '/docs/support',
+    href: PUBLIC_ROUTES.docsSupport,
     title: 'Support',
     description: 'How to get help',
   },
@@ -70,5 +72,5 @@ export const PUBLIC_DOCS_NAV: DocsNavItem[] = [
 
 export const PUBLIC_DOCS_META = {
   brand: 'JobOrc Docs',
-  supportEmail: 'dev.jangramanish@gmail.com',
+  supportEmail: PUBLIC_EXTERNAL.supportEmailAddress,
 };

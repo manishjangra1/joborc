@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsShell } from '@/features/docs/docs-shell';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { Prose } from '@/features/landing/components/public-page';
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function DocsConceptsPage() {
   return (
-    <DocsShell activeHref="/docs/concepts">
+    <DocsShell activeHref={PUBLIC_ROUTES.docsConcepts}>
       <Prose>
         <h2>Core concepts</h2>
 

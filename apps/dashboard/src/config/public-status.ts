@@ -2,7 +2,12 @@
  * Operator-editable public status. Update this file (or inject via
  * NEXT_PUBLIC_STATUS_JSON at build time) when components degrade.
  * See ops/runbooks/support-and-status.md.
+ *
+ * This is an editorial status board — not live health probes.
+ * Do not fabricate uptime percentages or incidents.
  */
+
+import { PUBLIC_ROUTES } from './public-routes';
 
 export type StatusLevel = 'operational' | 'degraded' | 'outage' | 'maintenance';
 
@@ -22,10 +27,10 @@ export interface PublicStatusConfig {
 }
 
 export const PUBLIC_STATUS: PublicStatusConfig = {
-  updatedAt: '2026-09-13T12:00:00.000Z',
+  updatedAt: '2026-09-27T12:00:00.000Z',
   overall: 'operational',
-  summary: 'All systems operational.',
-  supportUrl: '/contact',
+  summary: 'All systems operational',
+  supportUrl: PUBLIC_ROUTES.contact,
   components: [
     {
       id: 'api',
@@ -36,25 +41,31 @@ export const PUBLIC_STATUS: PublicStatusConfig = {
     {
       id: 'workers',
       name: 'Workers',
-      description: 'Lease reclaim, schedules, webhooks, metrics',
+      description: 'Lease reclaim, schedules, and platform loops',
+      status: 'operational',
+    },
+    {
+      id: 'queues',
+      name: 'Queues',
+      description: 'Durable job storage and dispatch',
       status: 'operational',
     },
     {
       id: 'dashboard',
       name: 'Dashboard',
-      description: 'Console and marketing surfaces',
+      description: 'Console and public website',
+      status: 'operational',
+    },
+    {
+      id: 'webhooks',
+      name: 'Webhooks',
+      description: 'Signed outbound event delivery',
       status: 'operational',
     },
     {
       id: 'billing',
-      name: 'Billing (Paddle sandbox)',
-      description: 'Checkout and subscription webhooks',
-      status: 'operational',
-    },
-    {
-      id: 'email',
-      name: 'Transactional email',
-      description: 'Verification and magic-link delivery',
+      name: 'Billing',
+      description: 'Paddle checkout and subscription webhooks',
       status: 'operational',
     },
   ],

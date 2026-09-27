@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
+/**
+ * @deprecated Prefer PublicSection for new work.
+ * Kept for incremental migration of existing sections.
+ */
 export interface SectionBackgroundProps {
   className?: string;
   children?: ReactNode;
@@ -15,7 +19,7 @@ export function SectionBackground({
   as: Tag = 'section',
 }: SectionBackgroundProps) {
   return (
-    <Tag id={id} className={cn('relative isolate scroll-mt-16 text-fg', className)}>
+    <Tag id={id} className={cn('relative isolate scroll-mt-14 text-fg', className)}>
       {children}
     </Tag>
   );

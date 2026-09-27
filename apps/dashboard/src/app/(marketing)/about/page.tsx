@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicPage, Prose } from '@/features/landing/components/public-page';
+import { PUBLIC_ROUTES, PUBLIC_SITE } from '@/config/public-routes';
 
 export const metadata: Metadata = {
-  title: 'About — JobOrc',
-  description: 'What JobOrc is and why it exists.',
+  title: 'About',
+  description: 'What JobOrc is, why it exists, and how we think about background job infrastructure.',
+  openGraph: {
+    title: 'About — JobOrc',
+    description: 'Background jobs without building the infrastructure yourself.',
+    url: `${PUBLIC_SITE.origin}/about`,
+    siteName: PUBLIC_SITE.siteName,
+    type: 'website',
+  },
 };
 
 export default function AboutPage() {
@@ -12,31 +20,40 @@ export default function AboutPage() {
     <PublicPage
       header={{
         eyebrow: 'About',
-        title: 'Background jobs without the plumbing tax',
+        title: 'Serious infrastructure for asynchronous work.',
         description:
-          'JobOrc is durable job infrastructure: enqueue work, run workers with leases, retry safely, and observe every attempt.',
+          'JobOrc exists so teams can run background jobs without owning queue plumbing, lease reclaim, and retry mechanics.',
       }}
     >
       <Prose>
-        <h2>What we build</h2>
+        <h2>What JobOrc is</h2>
         <p>
-          Teams should not stitch Redis locks, cron daemons, and ad-hoc retry loops for every product.
-          JobOrc provides a multi-tenant control plane and data plane so your app focuses on handlers —
-          not queue plumbing.
+          A multi-tenant background job platform. You enqueue work from your application. JobOrc
+          stores it, dispatches it to workers, retries failures, and shows you every attempt in the
+          console.
         </p>
 
-        <h2>Who it is for</h2>
+        <h2>Why it exists</h2>
+        <p>
+          Most products eventually need email, billing settlement, imports, webhooks, and scheduled
+          cleanup. Stitching Redis locks, cron daemons, and ad-hoc retry loops for each product is
+          expensive and fragile. JobOrc is the control plane and data plane for that work.
+        </p>
+
+        <h2>Engineering philosophy</h2>
         <ul>
-          <li>Product engineers shipping async workflows (email, billing, imports)</li>
-          <li>Platform teams standardizing job execution across services</li>
-          <li>Design partners validating JobOrc before general availability</li>
+          <li>Postgres is the system of record for jobs</li>
+          <li>Workers claim leases and heartbeat while running</li>
+          <li>Retries and dead-letter handling are server-owned</li>
+          <li>Observability is part of the product, not an afterthought</li>
         </ul>
 
         <h2>Where we are</h2>
         <p>
-          We are in <strong>private beta</strong>. Payments may use Paddle sandbox. See{' '}
-          <Link href="/status">Status</Link>, <Link href="/docs">Docs</Link>, and{' '}
-          <Link href="/contact">Contact</Link>.
+          JobOrc is in <strong>private beta</strong>. Features, quotas, and billing may change.
+          There is no uptime SLA during beta. See <Link href={PUBLIC_ROUTES.status}>Status</Link>,{' '}
+          <Link href={PUBLIC_ROUTES.docs}>Docs</Link>, and{' '}
+          <Link href={PUBLIC_ROUTES.contact}>Contact</Link>.
         </p>
       </Prose>
     </PublicPage>

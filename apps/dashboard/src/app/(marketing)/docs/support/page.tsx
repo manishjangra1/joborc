@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsShell } from '@/features/docs/docs-shell';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { Prose } from '@/features/landing/components/public-page';
 import { PUBLIC_DOCS_META } from '@/config/public-docs';
 
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
 
 export default function DocsSupportPage() {
   return (
-    <DocsShell activeHref="/docs/support">
+    <DocsShell activeHref={PUBLIC_ROUTES.docsSupport}>
       <Prose>
         <h2>Support</h2>
         <p>
           Email <a href={`mailto:${PUBLIC_DOCS_META.supportEmail}`}>{PUBLIC_DOCS_META.supportEmail}</a>{' '}
-          or use <Link href="/contact">Contact</Link>.
+          or use <Link href={PUBLIC_ROUTES.contact}>Contact</Link>.
         </p>
 
         <h3>What to include</h3>

@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicPage, Prose } from '@/features/landing/components/public-page';
+import { PUBLIC_EXTERNAL, PUBLIC_ROUTES, PUBLIC_SITE } from '@/config/public-routes';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — JobOrc',
+  title: 'Terms of Service',
   description: 'Terms governing use of the JobOrc platform during private beta.',
+  openGraph: {
+    title: 'Terms of Service — JobOrc',
+    description: 'Developer-draft terms for the JobOrc private beta.',
+    url: `${PUBLIC_SITE.origin}/terms`,
+    siteName: PUBLIC_SITE.siteName,
+    type: 'website',
+  },
 };
 
 export default function TermsPage() {
@@ -18,7 +26,7 @@ export default function TermsPage() {
       }}
     >
       <Prose>
-        <p className="text-xs font-mono text-fg-muted">Last updated: 13 September 2026</p>
+        <p className="font-mono text-xs text-fg-muted">Last updated: 27 September 2026</p>
 
         <h2>1. Acceptance</h2>
         <p>
@@ -27,11 +35,11 @@ export default function TermsPage() {
           to bind that organization.
         </p>
 
-        <h2>2. Private beta / sandbox</h2>
+        <h2>2. Private beta</h2>
         <p>
           The Service is offered as a <strong>private beta</strong>. Billing, if enabled, may run in
-          Paddle <strong>sandbox</strong> mode. Features, SLAs, and quotas may change without notice.
-          There is <strong>no uptime or support SLA guarantee</strong> during beta.
+          Paddle sandbox mode. Features, SLAs, and quotas may change without notice. There is{' '}
+          <strong>no uptime or support SLA guarantee</strong> during beta.
         </p>
 
         <h2>3. Accounts and API keys</h2>
@@ -75,14 +83,13 @@ export default function TermsPage() {
         <p>
           Either party may stop using or providing the Service at any time during beta. Upon
           termination, your access may be revoked and data deleted according to our{' '}
-          <Link href="/privacy">Privacy Policy</Link>.
+          <Link href={PUBLIC_ROUTES.privacy}>Privacy Policy</Link>.
         </p>
 
         <h2>9. Contact</h2>
         <p>
-          Questions:{' '}
-          <Link href="/contact">Contact</Link> or email{' '}
-          <a href="mailto:dev.jangramanish@gmail.com">dev.jangramanish@gmail.com</a>.
+          Questions: <Link href={PUBLIC_ROUTES.contact}>Contact</Link> or email{' '}
+          <a href={PUBLIC_EXTERNAL.supportEmail}>{PUBLIC_EXTERNAL.supportEmailAddress}</a>.
         </p>
       </Prose>
     </PublicPage>

@@ -31,6 +31,13 @@ export const ROUTES = {
   magicLink: '/magic-link',
   invitationsAccept: '/invitations/accept',
   pricing: '/pricing',
+  product: '/product',
+  docs: '/docs',
+  status: '/status',
+  about: '/about',
+  contact: '/contact',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const;
 
 export type AppRouteKey = keyof typeof ROUTES;

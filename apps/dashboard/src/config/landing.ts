@@ -1,3 +1,5 @@
+import { PUBLIC_EXTERNAL, PUBLIC_ROUTES } from './public-routes';
+
 export interface PillarItem {
   id: string;
   title: string;
@@ -12,23 +14,25 @@ export const LANDING_CONFIG = {
 
   nav: {
     links: [
-      { label: 'Overview', href: '#overview' },
-      { label: 'Product', href: '#product' },
-      { label: 'Docs', href: '/docs' },
-      { label: 'Pricing', href: '/pricing' },
+      { label: 'Overview', href: PUBLIC_ROUTES.overview },
+      { label: 'Product', href: PUBLIC_ROUTES.product },
+      { label: 'Docs', href: PUBLIC_ROUTES.docs },
+      { label: 'Pricing', href: PUBLIC_ROUTES.pricing },
     ],
     cta: {
-      signIn: { label: 'Sign in', href: '/login' },
-      startBuilding: { label: 'Start building', href: '/signup' },
+      signIn: { label: 'Sign in', href: PUBLIC_ROUTES.login },
+      startBuilding: { label: 'Start building', href: PUBLIC_ROUTES.signup },
     },
   },
 
   hero: {
+    eyebrow: 'Background job infrastructure',
     headlineLine1: 'Background jobs,',
     headlineLine2: 'without the infrastructure.',
-    subheading: 'JobOrc runs your asynchronous work reliably.',
-    primaryCta: { label: 'Start building', href: '/signup' },
-    secondaryCta: { label: 'Read docs', href: '/docs' },
+    subheading:
+      'Enqueue work from your app. JobOrc runs it on workers, retries failures, and shows you every attempt.',
+    primaryCta: { label: 'Start building', href: PUBLIC_ROUTES.signup },
+    secondaryCta: { label: 'Read the docs', href: PUBLIC_ROUTES.docs },
     sampleJobs: [
       {
         jobType: 'send-welcome-email',
@@ -52,6 +56,7 @@ export const LANDING_CONFIG = {
   },
 
   concept: {
+    eyebrow: '01',
     headline: 'You write the job. JobOrc executes it.',
     steps: [
       { id: 'app', title: 'Your Application', action: 'enqueue' },
@@ -63,25 +68,25 @@ export const LANDING_CONFIG = {
   pillars: [
     {
       id: 'reliable',
-      title: 'RELIABLE',
-      tagline: 'Jobs keep running.',
+      title: 'Reliable',
+      tagline: 'Retries and recovery are built in. Jobs keep running.',
     },
     {
       id: 'flexible',
-      title: 'FLEXIBLE',
-      tagline: 'Now, later, or on a schedule.',
+      title: 'Flexible',
+      tagline: 'Immediate, delayed, or on a schedule — same queue model.',
     },
     {
       id: 'observable',
-      title: 'OBSERVABLE',
-      tagline: 'Know what happened when it matters.',
+      title: 'Observable',
+      tagline: 'Timeline, worker, duration, and failure detail per attempt.',
     },
   ] as PillarItem[],
 
   productPreview: {
-    eyebrow: 'Live execution',
-    headlineLine1: 'Everything you need to see.',
-    headlineLine2: "Nothing you don't.",
+    eyebrow: 'Execution',
+    headlineLine1: 'See every attempt.',
+    headlineLine2: 'Know what happened.',
     stageTimings: [1400, 1600, 2200],
     lifecycle: [
       {
@@ -118,6 +123,7 @@ export const LANDING_CONFIG = {
   },
 
   failureRecovery: {
+    eyebrow: 'Failure handling',
     headlineLine1: 'When things fail,',
     headlineLine2: 'JobOrc keeps going.',
     job: {
@@ -154,14 +160,16 @@ export const LANDING_CONFIG = {
   },
 
   simpleCode: {
+    eyebrow: 'SDK',
     headline: 'Three lines of code.',
     fileName: 'enqueue.ts',
+    language: 'TypeScript',
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
     copyErrorLabel: 'Copy failed',
     copyFeedbackDurationMs: 2000,
     lifecycleAriaLabel: 'Enqueued job lifecycle',
-    snippet: `await joborc.enqueue(
+    snippet: `await joborc.jobs.enqueue(
   "send-email",
   { userId }
 )`,
@@ -188,39 +196,44 @@ export const LANDING_CONFIG = {
   finalCta: {
     headlineLine1: 'You build the application.',
     headlineLine2: 'JobOrc runs the work.',
-    primaryCta: { label: 'Start building', href: '/signup' },
-    secondaryCta: { label: 'Read the docs', href: '/docs' },
+    primaryCta: { label: 'Start building', href: PUBLIC_ROUTES.signup },
+    secondaryCta: { label: 'Read the docs', href: PUBLIC_ROUTES.docs },
   },
 
   footer: {
+    tagline: 'Background jobs, without the infrastructure.',
     columns: [
       {
         title: 'Product',
         links: [
-          { label: 'Overview', href: '#overview' },
-          { label: 'Product', href: '#product' },
-          { label: 'Reliability', href: '#reliability' },
-          { label: 'Pricing', href: '/pricing' },
-          { label: 'Status', href: '/status' },
+          { label: 'Overview', href: PUBLIC_ROUTES.overview },
+          { label: 'Product', href: PUBLIC_ROUTES.product },
+          { label: 'Pricing', href: PUBLIC_ROUTES.pricing },
+          { label: 'Status', href: PUBLIC_ROUTES.status },
         ],
       },
       {
         title: 'Resources',
         links: [
-          { label: 'Documentation', href: '/docs' },
-          { label: 'Quickstart', href: '/docs/quickstart' },
-          { label: 'TypeScript SDK', href: '/docs/sdk' },
-          { label: 'HTTP API', href: '/docs/api' },
-          { label: 'GitHub', href: 'https://github.com/joborc/joborc' },
+          { label: 'Documentation', href: PUBLIC_ROUTES.docs },
+          { label: 'Quickstart', href: PUBLIC_ROUTES.docsQuickstart },
+          { label: 'TypeScript SDK', href: PUBLIC_ROUTES.docsSdk },
+          { label: 'HTTP API', href: PUBLIC_ROUTES.docsApi },
+          { label: 'GitHub', href: PUBLIC_EXTERNAL.github },
         ],
       },
       {
         title: 'Company',
         links: [
-          { label: 'About', href: '/about' },
-          { label: 'Contact', href: '/contact' },
-          { label: 'Privacy Policy', href: '/privacy' },
-          { label: 'Terms of Service', href: '/terms' },
+          { label: 'About', href: PUBLIC_ROUTES.about },
+          { label: 'Contact', href: PUBLIC_ROUTES.contact },
+        ],
+      },
+      {
+        title: 'Legal',
+        links: [
+          { label: 'Privacy', href: PUBLIC_ROUTES.privacy },
+          { label: 'Terms', href: PUBLIC_ROUTES.terms },
         ],
       },
     ],

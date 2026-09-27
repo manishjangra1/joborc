@@ -60,31 +60,31 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Infrastructure Background & Texture System Utilities                       */
+/* Public site — technical grid (token-driven, theme-aware)                   */
 /* -------------------------------------------------------------------------- */
 
 @layer utilities {
+  .public-technical-grid,
   .landing-canvas {
-    --joborc-landing-grid-line: var(--joborc-infra-grid-line);
+    --joborc-public-grid-line: var(--joborc-infra-grid-line);
     background-color: var(--joborc-color-bg);
     background-image:
       repeating-linear-gradient(
         45deg,
-        var(--joborc-landing-grid-line) 0,
-        var(--joborc-landing-grid-line) 1px,
+        var(--joborc-public-grid-line) 0,
+        var(--joborc-public-grid-line) 1px,
         transparent 1px,
         transparent 48px
       ),
       repeating-linear-gradient(
         -45deg,
-        var(--joborc-landing-grid-line) 0,
-        var(--joborc-landing-grid-line) 1px,
+        var(--joborc-public-grid-line) 0,
+        var(--joborc-public-grid-line) 1px,
         transparent 1px,
         transparent 48px
       );
     background-position: center top;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,11 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicPage, Prose } from '@/features/landing/components/public-page';
 import { buttonVariants } from '@/components/ui/button';
+import { PUBLIC_EXTERNAL, PUBLIC_ROUTES, PUBLIC_SITE } from '@/config/public-routes';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Contact — JobOrc',
+  title: 'Contact',
   description: 'Contact JobOrc support during private beta.',
+  openGraph: {
+    title: 'Contact — JobOrc',
+    description: 'Email-first support during private beta.',
+    url: `${PUBLIC_SITE.origin}/contact`,
+    siteName: PUBLIC_SITE.siteName,
+    type: 'website',
+  },
 };
 
 export default function ContactPage() {
@@ -14,27 +22,28 @@ export default function ContactPage() {
     <PublicPage
       header={{
         eyebrow: 'Contact',
-        title: 'Get help from the team',
-        description: 'Private beta support is email-first. Include org ID, project ID, and job IDs when reporting issues.',
+        title: 'Email the team.',
+        description:
+          'Private beta support is email-first. Include org ID, project ID, and job IDs when reporting issues.',
       }}
     >
-      <div className="rounded border border-border bg-surface p-5 space-y-3 mb-8">
-        <p className="text-[11px] font-mono uppercase tracking-widest text-brand">Email</p>
+      <div className="mb-8 space-y-4 border border-border bg-surface p-5 sm:p-6">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-brand">Email</p>
         <a
-          href="mailto:dev.jangramanish@gmail.com"
-          className="text-lg font-semibold text-fg hover:text-brand transition-colors"
+          href={PUBLIC_EXTERNAL.supportEmail}
+          className="block text-lg font-semibold text-fg transition-colors hover:text-brand"
         >
-          dev.jangramanish@gmail.com
+          {PUBLIC_EXTERNAL.supportEmailAddress}
         </a>
         <p className="text-sm text-fg-secondary">
-          Typical response during business hours (UTC). Sev-1 outages: see{' '}
-          <Link href="/docs/support" className="text-brand hover:underline">
-            Support guide
+          Typical response during business hours (UTC). For outages, see the{' '}
+          <Link href={PUBLIC_ROUTES.docsSupport} className="text-brand hover:underline">
+            support guide
           </Link>
           .
         </p>
         <a
-          href="mailto:dev.jangramanish@gmail.com"
+          href={PUBLIC_EXTERNAL.supportEmail}
           className={cn(buttonVariants({ variant: 'primary', size: 'md' }), 'inline-flex')}
         >
           Write to support
@@ -45,13 +54,13 @@ export default function ContactPage() {
         <h2>Useful links</h2>
         <ul>
           <li>
-            <Link href="/status">System status</Link>
+            <Link href={PUBLIC_ROUTES.status}>System status</Link>
           </li>
           <li>
-            <Link href="/docs/quickstart">Quickstart</Link>
+            <Link href={PUBLIC_ROUTES.docsQuickstart}>Quickstart</Link>
           </li>
           <li>
-            <Link href="/docs/support">Support runbook for customers</Link>
+            <Link href={PUBLIC_ROUTES.docsSupport}>Support guide</Link>
           </li>
         </ul>
       </Prose>

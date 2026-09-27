@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { QueryProvider } from '@/components/providers/query-provider';
+import { PUBLIC_SITE } from '@/config/public-routes';
 import './globals.css';
 
 const inter = Inter({
@@ -21,11 +22,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(PUBLIC_SITE.origin),
   title: {
     default: 'JobOrc',
     template: '%s · JobOrc',
   },
-  description: 'Reliable infrastructure for asynchronous work.',
+  description:
+    'Run background jobs without building the infrastructure yourself. Queues, workers, retries, and observability.',
   icons: {
     icon: [
       { url: '/icon.svg?v=3', type: 'image/svg+xml' },

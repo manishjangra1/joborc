@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicPage, Prose } from '@/features/landing/components/public-page';
+import { PUBLIC_EXTERNAL, PUBLIC_ROUTES, PUBLIC_SITE } from '@/config/public-routes';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — JobOrc',
+  title: 'Privacy Policy',
   description: 'How JobOrc collects and processes personal data during private beta.',
+  openGraph: {
+    title: 'Privacy Policy — JobOrc',
+    description: 'How JobOrc handles account and usage data.',
+    url: `${PUBLIC_SITE.origin}/privacy`,
+    siteName: PUBLIC_SITE.siteName,
+    type: 'website',
+  },
 };
 
 export default function PrivacyPage() {
@@ -13,17 +21,16 @@ export default function PrivacyPage() {
       header={{
         eyebrow: 'Legal',
         title: 'Privacy Policy',
-        description:
-          'Summary of how we handle account and usage data in the JobOrc private beta.',
+        description: 'How we handle account and usage data in the JobOrc private beta.',
       }}
     >
       <Prose>
-        <p className="text-xs font-mono text-fg-muted">Last updated: 13 September 2026</p>
+        <p className="font-mono text-xs text-fg-muted">Last updated: 27 September 2026</p>
 
         <h2>1. Who we are</h2>
         <p>
           JobOrc (&quot;we&quot;) operates a background-job platform. Contact:{' '}
-          <a href="mailto:dev.jangramanish@gmail.com">dev.jangramanish@gmail.com</a>.
+          <a href={PUBLIC_EXTERNAL.supportEmail}>{PUBLIC_EXTERNAL.supportEmailAddress}</a>.
         </p>
 
         <h2>2. Data we collect</h2>
@@ -35,12 +42,11 @@ export default function PrivacyPage() {
             <strong>Organization data</strong> — org/project names, memberships, API key metadata
           </li>
           <li>
-            <strong>Job data</strong> — payloads, logs, and telemetry you enqueue (treated as
-            customer content)
+            <strong>Job data</strong> — payloads, logs, and telemetry you enqueue (customer content)
           </li>
           <li>
-            <strong>Billing data</strong> — subscription state via Paddle (sandbox or live); we do
-            not store full card numbers
+            <strong>Billing data</strong> — subscription state via Paddle; we do not store full card
+            numbers
           </li>
           <li>
             <strong>Technical logs</strong> — IP, user-agent, request identifiers for security and
@@ -49,9 +55,10 @@ export default function PrivacyPage() {
         </ul>
 
         <h2>3. How we use data</h2>
-        <p>We use data to authenticate you, run the Service, send transactional email (verification,
-          magic links, password reset), enforce quotas, and improve reliability. We do not sell
-          personal data.</p>
+        <p>
+          We use data to authenticate you, run the Service, send transactional email, enforce
+          quotas, and improve reliability. We do not sell personal data.
+        </p>
 
         <h2>4. Processors</h2>
         <p>
@@ -64,7 +71,7 @@ export default function PrivacyPage() {
         <p>
           Account and job data are retained while your account is active and for a limited period
           afterward for backups and dispute handling. You may request deletion via{' '}
-          <Link href="/contact">Contact</Link>.
+          <Link href={PUBLIC_ROUTES.contact}>Contact</Link>.
         </p>
 
         <h2>6. Security</h2>
@@ -76,7 +83,8 @@ export default function PrivacyPage() {
         <h2>7. Your rights</h2>
         <p>
           Depending on your jurisdiction, you may request access, correction, or deletion of
-          personal data. Email <a href="mailto:dev.jangramanish@gmail.com">dev.jangramanish@gmail.com</a>.
+          personal data. Email{' '}
+          <a href={PUBLIC_EXTERNAL.supportEmail}>{PUBLIC_EXTERNAL.supportEmailAddress}</a>.
         </p>
 
         <h2>8. Changes</h2>

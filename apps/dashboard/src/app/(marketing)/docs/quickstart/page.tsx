@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsShell } from '@/features/docs/docs-shell';
+import { PUBLIC_ROUTES } from '@/config/public-routes';
 import { Prose } from '@/features/landing/components/public-page';
 import { CodeBlock } from '@/components/ui/code-block';
 
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
 
 export default function DocsQuickstartPage() {
   return (
-    <DocsShell activeHref="/docs/quickstart">
+    <DocsShell activeHref={PUBLIC_ROUTES.docsQuickstart}>
       <Prose>
         <h2>Quickstart</h2>
         <p>
           Get from zero to a processed job in about five minutes. You need a reachable JobOrc API
-          (this site&apos;s API, or your own via <Link href="/docs/local-setup">local setup</Link>).
+          (this site&apos;s API, or your own via <Link href={PUBLIC_ROUTES.docsLocalSetup}>local setup</Link>).
         </p>
 
         <h3>Prerequisites</h3>
