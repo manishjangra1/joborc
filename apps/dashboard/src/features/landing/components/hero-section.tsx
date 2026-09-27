@@ -20,7 +20,7 @@ export function HeroSection() {
   const { brand, hero } = LANDING_CONFIG;
   const [ref, inView] = useInViewport<HTMLDivElement>({ once: false, threshold: 0.15 });
   const reduced = usePrefersReducedMotion();
-  const { job, phase } = useJobLifecycle({
+  const { job, phase, cycle } = useJobLifecycle({
     jobs: hero.sampleJobs,
     active: inView && !reduced,
   });
@@ -86,7 +86,11 @@ export function HeroSection() {
             </div>
 
             <div className="px-4 py-7 sm:px-8 sm:py-8">
-              <ol className="relative grid grid-cols-3" aria-label="Job execution lifecycle">
+              <ol
+                key={cycle}
+                className="relative grid grid-cols-3"
+                aria-label="Job execution lifecycle"
+              >
                 <span
                   aria-hidden="true"
                   className={cn(

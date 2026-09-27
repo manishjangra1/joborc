@@ -27,6 +27,8 @@ export interface JobLifecycleState {
   job: SampleJob;
   phase: LifecyclePhase;
   jobIndex: number;
+  /** Monotonic cycle id — remount timeline on restart so CSS never animates backwards. */
+  cycle: number;
 }
 
 const DEFAULT_TIMINGS = {
@@ -36,7 +38,7 @@ const DEFAULT_TIMINGS = {
 };
 
 /**
- * Cycles sample jobs through queued → running → succeeded.
+ * Cycles sample jobs through queued → running → succeeded (forward only).
  * Honors prefers-reduced-motion (settles on succeeded).
  */
 export function useJobLifecycle({
@@ -46,6 +48,7 @@ export function useJobLifecycle({
 }: UseJobLifecycleOptions): JobLifecycleState {
   const reduced = usePrefersReducedMotion();
   const [jobIndex, setJobIndex] = useState(0);
+  const [cycle, setCycle] = useState(0);
   const [phase, setPhase] = useState<LifecyclePhase>(reduced ? 'succeeded' : 'queued');
   const timingsRef = useRef({ ...DEFAULT_TIMINGS, ...timings });
   timingsRef.current = { ...DEFAULT_TIMINGS, ...timings };
@@ -69,6 +72,7 @@ export function useJobLifecycle({
     } else {
       timer = setTimeout(() => {
         setJobIndex((prev) => (prev + 1) % jobs.length);
+        setCycle((c) => c + 1);
         setPhase('queued');
       }, t.succeededMs);
     }
@@ -76,5 +80,5 @@ export function useJobLifecycle({
     return () => clearTimeout(timer);
   }, [phase, jobIndex, active, reduced, jobs.length]);
 
-  return { job, phase, jobIndex };
+  return { job, phase, jobIndex, cycle };
 }
