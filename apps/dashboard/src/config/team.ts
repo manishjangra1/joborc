@@ -86,10 +86,8 @@ export const teamCopy = {
     roleLabel: 'Role',
     cancel: 'Cancel',
     submit: 'Send invite',
-    roles: [
-      { value: 'member', label: 'Member' },
-      { value: 'owner', label: 'Owner' },
-    ] as const,
+    roles: [{ value: 'member', label: 'Member' }] as const,
+    ownerHint: 'Ownership is transferred from the members list, not by invitation.',
   },
   emptyOrg: {
     title: 'Select an organization',

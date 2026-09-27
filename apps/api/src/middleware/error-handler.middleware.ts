@@ -158,6 +158,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
     case IDENTITY_ERROR_CODES.KEY_INVALID_SCOPE:
     case IDENTITY_ERROR_CODES.ORG_INVITATION_INVALID:
     case IDENTITY_ERROR_CODES.ORG_INVITATION_EXPIRED:
+    case 'JOBORC-ORG-INVALID-ROLE':
       return {
         type: 'https://joborc.dev/errors/unprocessable-entity',
         title: 'Unprocessable Entity',

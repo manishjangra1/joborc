@@ -1,6 +1,5 @@
-import { AuthorizePort } from '@joborc/application-identity';
+import { AuthorizePort, listRoleCatalog } from '@joborc/application-identity';
 import { Principal } from '@joborc/contracts-identity';
-import { listRoleCatalog } from '@joborc/domain-identity';
 
 /**
  * Organization role catalog — permissions matrix for enterprise RBAC UI.

@@ -8,12 +8,18 @@ import { Select } from '@/components/ui/select';
 import { UserPlus, Loader2, AlertCircle } from 'lucide-react';
 import { teamCopy } from '@/config/team';
 
+interface InviteRoleOption {
+  value: string;
+  label: string;
+}
+
 interface InviteMemberDialogProps {
   open: boolean;
   onClose: () => void;
   isPending: boolean;
   error: string | null;
-  onInvite: (email: string, role: 'owner' | 'member') => Promise<void>;
+  roles?: readonly InviteRoleOption[];
+  onInvite: (email: string, role: string) => Promise<void>;
 }
 
 export function InviteMemberDialog({
@@ -21,17 +27,18 @@ export function InviteMemberDialog({
   onClose,
   isPending,
   error,
+  roles = teamCopy.inviteDialog.roles,
   onInvite,
 }: InviteMemberDialogProps) {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<'owner' | 'member'>('member');
+  const [role, setRole] = useState('member');
 
   useEffect(() => {
     if (open) {
       setEmail('');
-      setRole('member');
+      setRole(roles.some((option) => option.value === 'member') ? 'member' : roles[0]?.value ?? 'member');
     }
-  }, [open]);
+  }, [open, roles]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,17 +121,13 @@ export function InviteMemberDialog({
           <Select
             aria-label={teamCopy.inviteDialog.roleLabel}
             value={role}
-            onValueChange={(v) => setRole(v as 'owner' | 'member')}
-            options={teamCopy.inviteDialog.roles.map((r) => ({
+            onValueChange={(v) => setRole(v)}
+            options={roles.map((r) => ({
               value: r.value,
               label: r.label,
             }))}
           />
-          <p className="text-[11px] text-fg-muted">
-            {role === 'owner'
-              ? 'Owners have full access to workspace settings, billing, member access, and resource deletion.'
-              : 'Members can manage jobs, queues, schedules, workers, and API keys within projects.'}
-          </p>
+          <p className="text-[11px] text-fg-muted">{teamCopy.inviteDialog.ownerHint}</p>
         </div>
       </form>
     </Dialog>

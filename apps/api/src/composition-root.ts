@@ -2,7 +2,7 @@
  * DI Composition Root for apps/api per JOBORC-P1-03 §9.4 and ADR-P4-001.
  * Wires concrete adapters to application ports.
  */
-import { resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
+import { parseFeatureFlag, resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
 import {
   Argon2PasswordHasher,
   HmacApiKeyHasher,
@@ -160,8 +160,13 @@ import {
   FakeAuditRepository,
   InMemoryRealtimeHub,
   integrationEventToPlatformEnvelope,
+  auditActionForIntegrationEvent,
+  safeAuditMetadata,
+  auditActorFromMetadata,
+  auditResourceFromEvent,
   type RealtimeHubPort,
 } from '@joborc/application-platform';
+import { AuditingOutbox } from './control/platform/auditing-outbox.js';
 import { PgAuditRepository, PgWorkflowRepository, PgAlertRepository } from '@joborc/infra-platform-postgres';
 import {
   CreateScheduleUseCase,
@@ -597,7 +602,14 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     ? new PostgresInvitationRepository(pool)
     : new InMemoryInvitationRepository();
   const apiKeyRepo = pool ? new PostgresApiKeyRepository(pool) : new InMemoryApiKeyRepository();
-  const outbox = pool ? new PostgresOutboxRepository(pool) : new InMemoryOutboxRepository();
+  const identityOutboxStore = pool ? new PostgresOutboxRepository(pool) : new InMemoryOutboxRepository();
+  const ffAuditEnabled = parseFeatureFlag(env['JOBORC_FF_AUDIT'], false);
+  const ffRealtimeEnabled = parseFeatureFlag(env['JOBORC_FF_REALTIME'], false);
+  const ffWorkflowsEnabled = parseFeatureFlag(env['JOBORC_FF_WORKFLOWS'], false);
+  const ffAlertsEnabled = parseFeatureFlag(env['JOBORC_FF_ALERTS'], false);
+  const auditRepository = pool ? new PgAuditRepository(pool) : new FakeAuditRepository();
+  const auditUseCases = new AuditUseCases(auditRepository);
+  const outbox = new AuditingOutbox(identityOutboxStore, auditUseCases);
 
   // 2. Core services & Policy Engine
   const authzPolicyEngine = new AuthzPolicyEngine(membershipRepo);
@@ -830,18 +842,16 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     adminController: storageAdminController,
   };
 
-  // 6.45 Platform foundations (audit + realtime hub)
-  const ffAuditEnabled = env['JOBORC_FF_AUDIT'] === 'true';
-  const ffRealtimeEnabled = env['JOBORC_FF_REALTIME'] === 'true';
-  const ffWorkflowsEnabled = env['JOBORC_FF_WORKFLOWS'] === 'true';
-  const ffAlertsEnabled = env['JOBORC_FF_ALERTS'] === 'true';
-  const auditRepository = pool ? new PgAuditRepository(pool) : new FakeAuditRepository();
-  const auditUseCases = new AuditUseCases(auditRepository);
+  // 6.45 Realtime hub. Audit use cases are constructed with the identity outbox.
   let realtimeHub: RealtimeHubPort = new InMemoryRealtimeHub();
-  if (env['REDIS_URL']) {
+  if (env['REDIS_URL']?.trim()) {
     const redisRealtimeHub = new RedisRealtimeHub(env['REDIS_URL']);
     void redisRealtimeHub.connect();
     realtimeHub = redisRealtimeHub;
+  } else if (ffRealtimeEnabled) {
+    console.warn(
+      '[joborc-api] JOBORC_FF_REALTIME=true without REDIS_URL. Realtime is process-local and is not multi-instance production support.',
+    );
   }
   const realtimePublishUseCase = new RealtimePublishUseCase(realtimeHub);
   const billingAudit: BillingAuditPort = {
@@ -1131,6 +1141,21 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
 
   const outboxRelay = new JobsOutboxRelay(outboxStore, queuePort, async (event) => {
     await notificationsUseCases.processIntegrationEvent(event);
+    const data = event.data;
+    const action = auditActionForIntegrationEvent(event.eventType, data);
+    if (action) {
+      await auditUseCases.record({
+        id: event.eventId,
+        eventType: event.eventType,
+        occurredAt: event.occurredAt ?? new Date(),
+        organizationId: event.organizationId,
+        projectId: event.projectId ?? null,
+        actor: auditActorFromMetadata(data),
+        action,
+        resource: auditResourceFromEvent(event.eventType, undefined, data),
+        metadata: safeAuditMetadata(data),
+      });
+    }
     if (ffRealtimeEnabled) {
       await realtimePublishUseCase.publishToOrg(
         event.organizationId,
@@ -1421,7 +1446,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
   );
 
   // 8.5 Schedules Use Cases & Controller (Feature-Flagged; Postgres when DATABASE_URL set)
-  const ffSchedulesEnabled = env['JOBORC_FF_SCHEDULES'] !== 'false';
+  const ffSchedulesEnabled = parseFeatureFlag(env['JOBORC_FF_SCHEDULES'], true);
   const scheduleRepo = pool ? new PgScheduleRepository(pool) : new InMemoryScheduleRepository();
   const scheduleRunRepo = pool
     ? new PgScheduleRunRepository(pool)
@@ -1445,6 +1470,18 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     listScheduleRunsUseCase,
     ffSchedulesEnabled,
     authzPolicyEngine,
+    {
+      record: async (input) => {
+        await auditUseCases.record({
+          organizationId: input.organizationId,
+          projectId: input.projectId,
+          action: input.action,
+          actor: input.actorId ? { type: 'user', id: input.actorId } : { type: 'system', id: 'schedules' },
+          resource: { type: 'schedule', id: input.resourceId },
+          metadata: input.metadata,
+        });
+      },
+    },
   );
 
   // 10. Middlewares & Router

@@ -391,17 +391,23 @@ export class FakeMembershipRepository implements MembershipRepository {
     return res;
   }
   async changeRole(organizationId: string, userId: string, newRole: OrganizationRole): Promise<void> {
-    const m = await this.getActive(organizationId, userId);
-    if (!m) {
-      const err = new Error('Membership not found');
-      (err as unknown as { code: string }).code = 'JOBORC-ORG-MEMBERSHIP-NOT-FOUND';
-      throw err;
+    for (const m of this.memberships.values()) {
+      if (m.organizationId === organizationId && m.userId === userId && m.deletedAt === null) {
+        m.role = newRole;
+        return;
+      }
     }
-    m.role = newRole;
+    const err = new Error('Membership not found');
+    (err as unknown as { code: string }).code = 'JOBORC-ORG-MEMBERSHIP-NOT-FOUND';
+    throw err;
   }
   async softDelete(organizationId: string, userId: string): Promise<void> {
-    const m = await this.getActive(organizationId, userId);
-    if (m) m.deletedAt = new Date();
+    for (const m of this.memberships.values()) {
+      if (m.organizationId === organizationId && m.userId === userId && m.deletedAt === null) {
+        m.deletedAt = new Date();
+        return;
+      }
+    }
   }
   async countActiveOwners(organizationId: string): Promise<number> {
     let count = 0;

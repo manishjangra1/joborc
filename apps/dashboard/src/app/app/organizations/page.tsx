@@ -33,6 +33,8 @@ import { Plus, RefreshCw, Settings2, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FEATURE_FLAGS } from '@/config/feature-flags';
 import { RolesCatalogPanel } from '@/features/team/roles-catalog-panel';
+import { assignableInviteRoles } from '@/features/team/assignable-roles';
+import { permissionsForRole } from '@/features/navigation/use-actor-permissions';
 
 function getMemberUserId(m: Member): string {
   return m.userId || m.id || '';
@@ -87,9 +89,25 @@ export default function OrganizationsPage() {
   const members = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);
   const invitations = useMemo(() => invitationsQuery.data ?? [], [invitationsQuery.data]);
 
+  const rolesQuery = useQuery({
+    queryKey: queryKeys.team.roles(orgId ?? ''),
+    enabled: Boolean(orgId),
+    queryFn: () => orgsApi.listRoles(orgId!),
+  });
+  const inviteRoles = useMemo(() => {
+    const actor = members.find((member) => {
+      const userId = getMemberUserId(member);
+      if (user?.id && userId === user.id) return true;
+      const email = member.user?.email || member.email;
+      return Boolean(user?.email && email && email.toLowerCase() === user.email.toLowerCase());
+    });
+    const actorPermissions = permissionsForRole(rolesQuery.data ?? [], actor?.role) ?? undefined;
+    return assignableInviteRoles(rolesQuery.data, actorPermissions);
+  }, [members, rolesQuery.data, user?.email, user?.id]);
+
   // Mutations
   const inviteMutation = useMutation({
-    mutationFn: async ({ email, role }: { email: string; role: 'owner' | 'member' }) => {
+    mutationFn: async ({ email, role }: { email: string; role: string }) => {
       if (!orgId) throw new ApiError('Organization is required', 400);
       return orgsApi.invite(orgId, { email, role });
     },
@@ -429,6 +447,7 @@ export default function OrganizationsPage() {
         onClose={() => setInviteOpen(false)}
         isPending={inviteMutation.isPending}
         error={inviteError}
+        roles={inviteRoles}
         onInvite={async (email, role) => {
           await inviteMutation.mutateAsync({ email, role });
         }}

@@ -5,7 +5,7 @@
 export const CONFIG_VERSION = '0.1.0';
 
 export type { EnvMap } from './env.js';
-export { firstEnv, readEnv } from './env.js';
+export { firstEnv, parseFeatureFlag, readEnv } from './env.js';
 export {
   RELATIVE_URL_BASE,
   isBindHostname,

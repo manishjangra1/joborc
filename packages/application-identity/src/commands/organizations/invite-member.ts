@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@joborc/domain-identity';
+import { generateUuidV7, assertRoleAssignmentAllowed, type Role } from '@joborc/domain-identity';
 import {
   InvitationRepository,
   MembershipRepository,
@@ -35,6 +35,14 @@ export class InviteMemberCommand {
       throw err;
     }
 
+    const actorMembership = await this.membershipRepo.getActive(organizationId, invitedByUserId);
+    if (!actorMembership) {
+      const err = new Error(`Actor is not a member of organization ${organizationId}`);
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
+      throw err;
+    }
+    const role = assertRoleAssignmentAllowed(actorMembership.role as Role, dto.role);
+
     const emailLower = dto.email.trim().toLowerCase();
     const rawSecret = `jinv_${randomBytes(32).toString('base64url')}`;
     const tokenHash = createHash('sha256').update(rawSecret).digest('hex');
@@ -45,7 +53,7 @@ export class InviteMemberCommand {
       id: invitationId,
       organizationId,
       email: emailLower,
-      role: dto.role,
+      role,
       tokenHash,
       invitedByUserId,
       expiresAt,
@@ -62,7 +70,7 @@ export class InviteMemberCommand {
       time: this.clock.now().toISOString(),
       subject: invitationId,
       datacontenttype: 'application/json',
-      data: { invitationId, organizationId, email: emailLower, role: dto.role },
+      data: { invitationId, organizationId, email: emailLower, role, invitedByUserId },
       joborc: { organizationId },
     });
 

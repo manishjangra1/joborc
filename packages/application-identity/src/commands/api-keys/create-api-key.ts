@@ -80,6 +80,7 @@ export class CreateApiKeyCommand {
         projectId,
         keyPrefix,
         scopes: meta.scopes,
+        actorUserId: createdByUserId,
       },
       joborc: { organizationId, projectId },
     });

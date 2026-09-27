@@ -18,8 +18,10 @@ import {
   Users,
   Webhook,
 } from 'lucide-react';
-import { ROUTES } from '@/config/routes';
-import { FEATURE_FLAGS, type FeatureFlagId } from '@/config/feature-flags';
+import { ROUTES } from './routes';
+import { FEATURE_FLAGS, type FeatureFlagId } from './feature-flags';
+import { PERMISSIONS } from './permissions';
+import { includeNavItem } from './nav-filter';
 
 export interface NavItem {
   id: string;
@@ -28,6 +30,8 @@ export interface NavItem {
   icon: LucideIcon;
   section?: 'primary' | 'observe' | 'manage';
   featureId?: FeatureFlagId;
+  /** UX filter only. API authorization stays authoritative. */
+  permission?: string;
 }
 
 /** Authenticated app navigation — only routes backed by live /v1 APIs (or flagged deferred surfaces). */
@@ -53,6 +57,7 @@ export const APP_NAV: NavItem[] = [
     icon: ClipboardList,
     section: 'observe',
     featureId: 'audit',
+    permission: PERMISSIONS.auditRead,
   },
   {
     id: 'workflows',
@@ -61,6 +66,7 @@ export const APP_NAV: NavItem[] = [
     icon: GitBranch,
     section: 'observe',
     featureId: 'workflows',
+    permission: PERMISSIONS.workflowsRead,
   },
   {
     id: 'alerts',
@@ -69,6 +75,7 @@ export const APP_NAV: NavItem[] = [
     icon: Bell,
     section: 'observe',
     featureId: 'alerts',
+    permission: PERMISSIONS.alertsRead,
   },
   {
     id: 'logs',
@@ -77,6 +84,7 @@ export const APP_NAV: NavItem[] = [
     icon: ScrollText,
     section: 'observe',
     featureId: 'logsExplorer',
+    permission: PERMISSIONS.jobsRead,
   },
   { id: 'webhooks', label: 'Webhooks', href: ROUTES.webhooks, icon: Webhook, section: 'manage' },
   { id: 'api-keys', label: 'API keys', href: ROUTES.apiKeys, icon: KeyRound, section: 'manage' },
@@ -99,8 +107,16 @@ export const NAV_SECTIONS: { id: NavItem['section']; label: string }[] = [
   { id: 'manage', label: 'Manage' },
 ];
 
-export function getAppNav(flags: typeof FEATURE_FLAGS = FEATURE_FLAGS): NavItem[] {
-  return APP_NAV.filter((item) => !item.featureId || flags[item.featureId]);
+/**
+ * `permissions === undefined` skips permission filtering (tests and callers
+ * that have not loaded a role). `null` withholds permission-gated items
+ * until the actor's permissions are known.
+ */
+export function getAppNav(
+  flags: typeof FEATURE_FLAGS = FEATURE_FLAGS,
+  permissions?: ReadonlySet<string> | null,
+): NavItem[] {
+  return APP_NAV.filter((item) => includeNavItem(item, flags, permissions));
 }
 
 export function isNavActive(pathname: string, href: string): boolean {

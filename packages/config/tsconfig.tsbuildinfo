@@ -1,1 +1,1 @@
-{"root":["./src/config.test.ts","./src/env.ts","./src/hosts.ts","./src/index.ts","./src/urls.ts"],"version":"5.9.3"}
+{"root":["./src/config.test.ts","./src/env.ts","./src/hosts.ts","./src/index.ts","./src/operator-token.ts","./src/urls.ts"],"version":"5.9.3"}

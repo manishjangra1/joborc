@@ -37,12 +37,48 @@ export interface AuditRepositoryPort {
 
 export type RealtimeSubscription = () => void;
 
+/** Bounded reconnect backlog. Older ids are reported as a gap so clients refetch. */
+export const REALTIME_BACKLOG_LIMIT = 64;
+
+export interface RealtimeReplayResult {
+  events: PlatformEventEnvelope[];
+  gap: boolean;
+}
+
 export interface RealtimeHubPort {
   publish(channel: string, event: PlatformEventEnvelope): Promise<void>;
   subscribe(
     channel: string,
     handler: (event: PlatformEventEnvelope) => void,
   ): RealtimeSubscription;
+  replaySince(channel: string, lastEventId: string): Promise<RealtimeReplayResult>;
+}
+
+export function rememberRealtimeEvent(
+  backlog: Map<string, PlatformEventEnvelope[]>,
+  channel: string,
+  event: PlatformEventEnvelope,
+  limit = REALTIME_BACKLOG_LIMIT,
+): void {
+  const list = backlog.get(channel) ?? [];
+  list.push(event);
+  if (list.length > limit) {
+    list.splice(0, list.length - limit);
+  }
+  backlog.set(channel, list);
+}
+
+export function replayRealtimeBacklog(
+  backlog: Map<string, PlatformEventEnvelope[]>,
+  channel: string,
+  lastEventId: string,
+): RealtimeReplayResult {
+  const list = backlog.get(channel) ?? [];
+  const index = list.findIndex((event) => event.eventId === lastEventId);
+  if (index === -1) {
+    return { events: [], gap: true };
+  }
+  return { events: list.slice(index + 1), gap: false };
 }
 
 export function orgRealtimeChannel(organizationId: string): string {

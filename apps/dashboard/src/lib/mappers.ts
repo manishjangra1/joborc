@@ -10,6 +10,7 @@ import type {
   Schedule,
   Worker,
 } from '@/types/models';
+import { mapLogRefs as mapLogRefViews } from './log-refs';
 
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.userMessage;
@@ -173,24 +174,5 @@ export function mapTimelineEvents(raw: unknown): JobTimelineEvent[] {
 }
 
 export function mapLogRefs(raw: unknown): JobLogRef[] {
-  const root = asRecord(raw);
-  const refs = Array.isArray(raw)
-    ? raw
-    : Array.isArray(root.logRefs)
-      ? root.logRefs
-      : [];
-  return refs.map((r) => {
-    const ref = asRecord(r);
-    return {
-      id: String(ref.id ?? ''),
-      jobId: String(ref.jobId ?? ''),
-      attemptId: (ref.attemptId as string | null | undefined) ?? null,
-      blobKey: String(ref.blobKey ?? ''),
-      contentType: String(ref.contentType ?? ''),
-      byteSize: Number(ref.byteSize ?? 0),
-      contentSha256: (ref.contentSha256 as string | null | undefined) ?? null,
-      compression: (ref.compression as string | null | undefined) ?? null,
-      createdAt: String(ref.createdAt ?? ''),
-    };
-  });
+  return mapLogRefViews(raw);
 }

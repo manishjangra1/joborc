@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { operatorTokensMatch } from '@joborc/config/operator-token';
 
 const OPERATOR_COOKIE = 'joborc_operator';
 
@@ -7,6 +8,10 @@ export async function POST(request: NextRequest) {
   const token = body.token?.trim();
   if (!token) {
     return NextResponse.json({ detail: 'token is required' }, { status: 400 });
+  }
+
+  if (!operatorTokensMatch(process.env.JOBORC_OPERATOR_TOKEN, token)) {
+    return NextResponse.json({ detail: 'Operator credentials required' }, { status: 401 });
   }
 
   const res = NextResponse.json({ ok: true });

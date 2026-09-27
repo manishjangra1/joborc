@@ -4,8 +4,10 @@ import type {
   AuditListResult,
   AuditRepositoryPort,
   RealtimeHubPort,
+  RealtimeReplayResult,
   RealtimeSubscription,
 } from './ports.js';
+import { rememberRealtimeEvent, replayRealtimeBacklog } from './ports.js';
 import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
 
 export class FakeAuditRepository implements AuditRepositoryPort {
@@ -35,13 +37,19 @@ export class FakeAuditRepository implements AuditRepositoryPort {
 
 export class InMemoryRealtimeHub implements RealtimeHubPort {
   private readonly handlers = new Map<string, Set<(event: PlatformEventEnvelope) => void>>();
+  private readonly backlog = new Map<string, PlatformEventEnvelope[]>();
 
   async publish(channel: string, event: PlatformEventEnvelope): Promise<void> {
+    rememberRealtimeEvent(this.backlog, channel, event);
     const set = this.handlers.get(channel);
     if (!set) return;
     for (const handler of set) {
       handler(event);
     }
+  }
+
+  async replaySince(channel: string, lastEventId: string): Promise<RealtimeReplayResult> {
+    return replayRealtimeBacklog(this.backlog, channel, lastEventId);
   }
 
   subscribe(channel: string, handler: (event: PlatformEventEnvelope) => void): RealtimeSubscription {

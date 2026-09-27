@@ -51,6 +51,17 @@ export interface UpdateScheduleHttpRequest {
   maxCatchUp?: number;
 }
 
+export interface ScheduleAuditRecorder {
+  record(input: {
+    organizationId: string;
+    projectId: string;
+    action: string;
+    resourceId: string;
+    actorId?: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<void>;
+}
+
 export class SchedulesController {
   constructor(
     private createScheduleUseCase: CreateScheduleUseCase,
@@ -62,7 +73,30 @@ export class SchedulesController {
     private listScheduleRunsUseCase: ListScheduleRunsUseCase,
     public readonly featureFlagEnabled: boolean = false,
     private authz?: AuthorizePort,
+    private readonly audit?: ScheduleAuditRecorder,
   ) { }
+
+  private async recordScheduleAudit(
+    organizationId: string,
+    projectId: string,
+    action: string,
+    schedule: ScheduleDto,
+    principal: Principal,
+  ): Promise<void> {
+    if (!this.audit) return;
+    await this.audit.record({
+      organizationId,
+      projectId,
+      action,
+      resourceId: schedule.id,
+      actorId: principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined,
+      metadata: {
+        name: schedule.name,
+        status: schedule.status,
+        kind: schedule.kind,
+      },
+    });
+  }
 
   private checkFeatureFlag(): void {
     if (!this.featureFlagEnabled) {
@@ -99,7 +133,7 @@ export class SchedulesController {
     const cronExpr = body.cronExpression || (body as Record<string, any>).cron;
     const kind = body.kind || (cronExpr ? 'cron' : body.runAt ? 'one_shot' : 'cron');
 
-    return this.createScheduleUseCase.execute({
+    const created = await this.createScheduleUseCase.execute({
       organizationId: orgId,
       projectId,
       name: body.name,
@@ -117,6 +151,8 @@ export class SchedulesController {
       maxCatchUp: body.maxCatchUp,
       actorId: principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined,
     });
+    await this.recordScheduleAudit(orgId, projectId, 'schedule.created', created, principal);
+    return created;
   }
 
   async get(
@@ -164,7 +200,7 @@ export class SchedulesController {
     this.checkFeatureFlag();
     const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
-    return this.updateScheduleUseCase.execute({
+    const updated = await this.updateScheduleUseCase.execute({
       organizationId: orgId,
       projectId,
       scheduleId,
@@ -181,6 +217,8 @@ export class SchedulesController {
       catchUpPolicy: body.catchUpPolicy,
       maxCatchUp: body.maxCatchUp,
     });
+    await this.recordScheduleAudit(orgId, projectId, 'schedule.updated', updated, principal);
+    return updated;
   }
 
   async pause(
@@ -192,11 +230,13 @@ export class SchedulesController {
     this.checkFeatureFlag();
     const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
-    return this.pauseScheduleUseCase.execute({
+    const paused = await this.pauseScheduleUseCase.execute({
       organizationId: orgId,
       projectId,
       scheduleId,
     });
+    await this.recordScheduleAudit(orgId, projectId, 'schedule.paused', paused, principal);
+    return paused;
   }
 
   async resume(
@@ -208,11 +248,13 @@ export class SchedulesController {
     this.checkFeatureFlag();
     const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
-    return this.resumeScheduleUseCase.execute({
+    const resumed = await this.resumeScheduleUseCase.execute({
       organizationId: orgId,
       projectId,
       scheduleId,
     });
+    await this.recordScheduleAudit(orgId, projectId, 'schedule.resumed', resumed, principal);
+    return resumed;
   }
 
   async listRuns(

@@ -1,5 +1,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { generateUuidV7 } from '@joborc/domain-identity';
 import {
   FakePasswordHasher,
   FakeApiKeyHasher,
@@ -29,6 +31,7 @@ import {
   InviteMemberCommand,
   AcceptInvitationCommand,
   ChangeMemberRoleCommand,
+  TransferOwnershipCommand,
   RemoveMemberCommand,
   CreateApiKeyCommand,
   RevokeApiKeyCommand,
@@ -208,6 +211,85 @@ describe('Application Identity Flow & Tenant Isolation Tests', () => {
       const membership = await acceptCmd.execute({ token }, invitee.user.id);
       assert.equal(membership.role, 'member');
       assert.equal(membership.organizationId, org.id);
+    });
+
+    it('rejects owner and unauthorized role invites and blocks accept of a stored owner role', async () => {
+      const signupCmd = new SignupUserCommand(userRepo, sessionRepo, passwordHasher, outbox, clock);
+      const owner = await signupCmd.execute({ email: 'owner-invite@acme.com', password: 'password-123' });
+      const adminUser = await signupCmd.execute({ email: 'admin-invite@acme.com', password: 'password-123' });
+      const invitee = await signupCmd.execute({ email: 'billing-target@acme.com', password: 'password-123' });
+
+      const createOrgCmd = new CreateOrganizationCommand(orgRepo, membershipRepo, outbox, clock);
+      const org = await createOrgCmd.execute({ name: 'Invite Guard', slug: 'invite-guard' }, owner.user.id);
+
+      const inviteCmd = new InviteMemberCommand(
+        invitationRepo,
+        membershipRepo,
+        orgRepo,
+        emailSender,
+        outbox,
+        clock,
+        TEST_APP_URL,
+      );
+      const acceptCmd = new AcceptInvitationCommand(invitationRepo, membershipRepo, userRepo, outbox, clock);
+      const changeRoleCmd = new ChangeMemberRoleCommand(membershipRepo, outbox, clock);
+
+      const adminInvite = await inviteCmd.execute(
+        org.id,
+        { email: 'admin-invite@acme.com', role: 'admin' },
+        owner.user.id,
+      );
+      const adminToken = new URL(adminInvite.inviteUrl).searchParams.get('token');
+      assert.ok(adminToken);
+      await acceptCmd.execute({ token: adminToken }, adminUser.user.id);
+
+      await assert.rejects(
+        () => inviteCmd.execute(org.id, { email: 'owner-try@acme.com', role: 'owner' }, adminUser.user.id),
+        (err: unknown) => (err as { code?: string }).code === 'JOBORC-ORG-INVALID-ROLE',
+      );
+      await assert.rejects(
+        () => inviteCmd.execute(org.id, { email: 'bill@acme.com', role: 'billing' }, adminUser.user.id),
+        (err: unknown) => (err as { code?: string }).code === 'JOBORC-AUTH-FORBIDDEN',
+      );
+
+      const memberInvite = await inviteCmd.execute(
+        org.id,
+        { email: 'member-ok@acme.com', role: 'member' },
+        adminUser.user.id,
+      );
+      assert.equal(memberInvite.invitation.role, 'member');
+
+      const ownerBilling = await inviteCmd.execute(
+        org.id,
+        { email: 'billing-target@acme.com', role: 'billing' },
+        owner.user.id,
+      );
+      const billingToken = new URL(ownerBilling.inviteUrl).searchParams.get('token');
+      assert.ok(billingToken);
+      const billingMembership = await acceptCmd.execute({ token: billingToken }, invitee.user.id);
+      assert.equal(billingMembership.role, 'billing');
+
+      const rawOwnerToken = 'jinv_malicious_owner';
+      await invitationRepo.create({
+        id: generateUuidV7(),
+        organizationId: org.id,
+        email: 'admin-invite@acme.com',
+        role: 'owner',
+        tokenHash: createHash('sha256').update(rawOwnerToken).digest('hex'),
+        invitedByUserId: owner.user.id,
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+      await assert.rejects(
+        () => acceptCmd.execute({ token: rawOwnerToken }, adminUser.user.id),
+        (err: unknown) => (err as { code?: string }).code === 'JOBORC-ORG-INVALID-ROLE',
+      );
+      const stillAdmin = await membershipRepo.getActive(org.id, adminUser.user.id);
+      assert.equal(stillAdmin?.role, 'admin');
+
+      const transfer = new TransferOwnershipCommand(membershipRepo, changeRoleCmd);
+      await transfer.execute(org.id, owner.user.id, adminUser.user.id);
+      assert.equal((await membershipRepo.getActive(org.id, adminUser.user.id))?.role, 'owner');
+      assert.equal((await membershipRepo.getActive(org.id, owner.user.id))?.role, 'member');
     });
   });
 

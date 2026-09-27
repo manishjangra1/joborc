@@ -1,13 +1,14 @@
 /**
  * Typed feature flags for dashboard surfaces.
- * Prefer env-backed flags over scattered `if (true)` checks.
+ * Parsing matches the server: only the exact strings "true" and "false"
+ * are boolean values. Unset uses the flag default. Other values are disabled.
+ * Flags are not authorization — APIs remain authoritative.
  */
+import { parseFeatureFlag } from '@joborc/config';
 
 function envFlag(name: string, defaultValue = false): boolean {
   if (typeof process === 'undefined') return defaultValue;
-  const raw = process.env[name];
-  if (raw === undefined || raw === '') return defaultValue;
-  return raw === '1' || raw.toLowerCase() === 'true' || raw === 'yes';
+  return parseFeatureFlag(process.env[name], defaultValue);
 }
 
 export const FEATURE_FLAGS = {

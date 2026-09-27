@@ -8,7 +8,7 @@
     "start": "next start --port 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/public-origin.test.ts src/lib/bff-blocklist.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/public-origin.test.ts src/lib/bff-blocklist.test.ts src/lib/audit-events.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

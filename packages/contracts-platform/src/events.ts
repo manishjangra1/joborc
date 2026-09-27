@@ -9,6 +9,8 @@ export const PLATFORM_EVENT_TYPES = {
   JOB_LIFECYCLE: 'joborc.platform.job.lifecycle.v1',
   QUEUE_LIFECYCLE: 'joborc.platform.queue.lifecycle.v1',
   AUDIT_RECORDED: 'joborc.platform.audit.recorded.v1',
+  /** Tells the dashboard to refetch; the stream dropped or cannot replay events. */
+  REALTIME_GAP: 'joborc.platform.realtime.gap.v1',
 } as const;
 
 export type PlatformEventType =

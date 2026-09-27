@@ -12,7 +12,7 @@ export class RemoveMemberCommand {
     private readonly clock: Clock
   ) { }
 
-  async execute(organizationId: string, targetUserId: string): Promise<void> {
+  async execute(organizationId: string, targetUserId: string, actorUserId?: string): Promise<void> {
     const membership = await this.membershipRepo.getActive(organizationId, targetUserId);
     if (!membership) {
       const err = new Error(`Membership not found for user ${targetUserId} in organization ${organizationId}`);
@@ -39,7 +39,12 @@ export class RemoveMemberCommand {
       time: this.clock.now().toISOString(),
       subject: membership.id,
       datacontenttype: 'application/json',
-      data: { membershipId: membership.id, organizationId, userId: targetUserId },
+      data: {
+        membershipId: membership.id,
+        organizationId,
+        userId: targetUserId,
+        ...(actorUserId ? { actorUserId } : {}),
+      },
       joborc: { organizationId },
     });
   }

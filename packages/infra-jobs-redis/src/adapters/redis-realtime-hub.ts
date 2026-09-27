@@ -1,5 +1,10 @@
 import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
-import type { RealtimeHubPort, RealtimeSubscription } from '@joborc/application-platform';
+import {
+  REALTIME_BACKLOG_LIMIT,
+  type RealtimeHubPort,
+  type RealtimeReplayResult,
+  type RealtimeSubscription,
+} from '@joborc/application-platform';
 import { createClient, type RedisClientType } from 'redis';
 
 export class RedisRealtimeHub implements RealtimeHubPort {
@@ -72,7 +77,27 @@ export class RedisRealtimeHub implements RealtimeHubPort {
 
   async publish(channel: string, event: PlatformEventEnvelope): Promise<void> {
     await this.ensureClients();
-    await this.publisher!.publish(channel, JSON.stringify(event));
+    const body = JSON.stringify(event);
+    await this.publisher!.publish(channel, body);
+    const logKey = `${channel}:backlog`;
+    await this.publisher!.rPush(logKey, body);
+    await this.publisher!.lTrim(logKey, -REALTIME_BACKLOG_LIMIT, -1);
+  }
+
+  async replaySince(channel: string, lastEventId: string): Promise<RealtimeReplayResult> {
+    await this.ensureClients();
+    const raw = await this.publisher!.lRange(`${channel}:backlog`, 0, -1);
+    const events: PlatformEventEnvelope[] = [];
+    for (const item of raw) {
+      try {
+        events.push(JSON.parse(item) as PlatformEventEnvelope);
+      } catch {
+        // skip corrupt backlog entries
+      }
+    }
+    const index = events.findIndex((event) => event.eventId === lastEventId);
+    if (index === -1) return { events: [], gap: true };
+    return { events: events.slice(index + 1), gap: false };
   }
 
   subscribe(channel: string, handler: (event: PlatformEventEnvelope) => void): RealtimeSubscription {

@@ -86,23 +86,16 @@ export async function up(pgm) {
 }
 
 /**
- * @param {import('node-pg-migrate').MigrationBuilder} pgm
+ * Forward-only. Do not run this down in any environment that has applied `up`.
+ * The previous down dropped audit/workflows/alerts schemas and shrank
+ * memberships_role_chk to owner|member, which deletes data and fails when
+ * expanded roles exist. Roll forward with a new migration instead.
+ *
+ * @param {import('node-pg-migrate').MigrationBuilder} _pgm
  */
-export async function down(pgm) {
-  pgm.sql(`
-    ALTER TABLE identity.memberships DROP CONSTRAINT IF EXISTS memberships_role_chk;
-    ALTER TABLE identity.memberships ADD CONSTRAINT memberships_role_chk
-      CHECK (role IN ('owner', 'member'));
-
-    DROP TABLE IF EXISTS alerts.states CASCADE;
-    DROP TABLE IF EXISTS alerts.rules CASCADE;
-    DROP SCHEMA IF EXISTS alerts CASCADE;
-
-    DROP TABLE IF EXISTS workflows.executions CASCADE;
-    DROP TABLE IF EXISTS workflows.definitions CASCADE;
-    DROP SCHEMA IF EXISTS workflows CASCADE;
-
-    DROP TABLE IF EXISTS audit.audit_events CASCADE;
-    DROP SCHEMA IF EXISTS audit CASCADE;
-  `);
+export async function down(_pgm) {
+  throw new Error(
+    '1736450011000_platform_audit_realtime_rbac_workflows_alerts is forward-only. ' +
+      'down() is refused because it would drop audit, workflows, and alerts data and shrink memberships_role_chk.',
+  );
 }

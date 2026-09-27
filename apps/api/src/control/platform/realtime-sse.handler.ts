@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
-import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
+import { PLATFORM_EVENT_TYPES, type PlatformEventEnvelope } from '@joborc/contracts-platform';
 import {
   orgRealtimeChannel,
   type RealtimeHubPort,
@@ -10,9 +11,34 @@ import { requireOrgPermission, requireProjectPermission } from '../require-permi
 import type { HttpRequest } from '../../routes/v1-router.js';
 import type { SessionAuthenticator } from '../../middleware/session.middleware.js';
 import type { ApiKeyAuthenticator } from '../../middleware/authenticate-api-key.middleware.js';
+import { mapErrorToProblemDetails } from '../../middleware/error-handler.middleware.js';
 
 const HEARTBEAT_MS = 15_000;
 const MAX_PENDING_EVENTS = 64;
+
+/**
+ * Dashboard EventSource only delivers unnamed events to `onmessage`.
+ * The typed discriminator stays on the JSON envelope (`eventType`).
+ */
+export function formatDashboardSseMessage(event: PlatformEventEnvelope): string {
+  return `id: ${event.eventId}\ndata: ${JSON.stringify(event)}\n\n`;
+}
+
+export function realtimeGapEvent(
+  organizationId: string,
+  projectId: string | undefined,
+  reason: 'overflow' | 'replay_gap',
+): PlatformEventEnvelope {
+  return {
+    eventId: randomUUID(),
+    eventType: PLATFORM_EVENT_TYPES.REALTIME_GAP,
+    occurredAt: new Date().toISOString(),
+    organizationId,
+    projectId,
+    payload: { reason },
+    schemaVersion: 1,
+  };
+}
 
 export class RealtimeSseHandler {
   constructor(
@@ -102,8 +128,8 @@ export class RealtimeSseHandler {
     return { organizationId, projectId };
   }
 
-  stream(req: HttpRequest, res: ServerResponse): void {
-    void this.runStream(req, res);
+  stream(req: HttpRequest, res: ServerResponse): Promise<void> {
+    return this.runStream(req, res);
   }
 
   private async runStream(req: HttpRequest, res: ServerResponse): Promise<void> {
@@ -119,19 +145,36 @@ export class RealtimeSseHandler {
       });
       res.write(': connected\n\n');
 
+      const lastEventId = headerValue(req.headers['last-event-id']) || (req.query?.lastEventId ?? '').trim();
+      if (lastEventId) {
+        const replay = await this.hub.replaySince(channel, lastEventId);
+        if (replay.gap) {
+          res.write(formatDashboardSseMessage(realtimeGapEvent(organizationId, projectId, 'replay_gap')));
+        } else {
+          for (const event of replay.events) {
+            if (projectId && event.projectId && event.projectId !== projectId) continue;
+            res.write(formatDashboardSseMessage(event));
+          }
+        }
+      }
+
       const pending: PlatformEventEnvelope[] = [];
+      let dropped = false;
       let flushing = false;
 
       const flush = (): void => {
-        if (flushing || pending.length === 0) return;
+        if (flushing) return;
         flushing = true;
+        if (dropped) {
+          dropped = false;
+          pending.length = 0;
+          res.write(formatDashboardSseMessage(realtimeGapEvent(organizationId, projectId, 'overflow')));
+          flushing = false;
+          return;
+        }
         while (pending.length > 0) {
           const event = pending.shift()!;
-          const chunk =
-            `id: ${event.eventId}\n` +
-            `event: ${event.eventType}\n` +
-            `data: ${JSON.stringify(event)}\n\n`;
-          const ok = res.write(chunk);
+          const ok = res.write(formatDashboardSseMessage(event));
           if (!ok) {
             pending.unshift(event);
             break;
@@ -146,6 +189,7 @@ export class RealtimeSseHandler {
         }
         if (pending.length >= MAX_PENDING_EVENTS) {
           pending.shift();
+          dropped = true;
         }
         pending.push(event);
         flush();
@@ -155,6 +199,7 @@ export class RealtimeSseHandler {
       const heartbeat = setInterval(() => {
         res.write(': heartbeat\n\n');
       }, HEARTBEAT_MS);
+      heartbeat.unref();
 
       res.on('drain', flush);
       req as unknown as { on?: (event: string, cb: () => void) => void };
@@ -166,9 +211,17 @@ export class RealtimeSseHandler {
       res.on('close', cleanup);
     } catch (err) {
       if (!res.headersSent) {
-        throw err;
+        const problem = mapErrorToProblemDetails(err, req.path);
+        res.writeHead(problem.status, { 'Content-Type': 'application/problem+json' });
+        res.end(JSON.stringify(problem));
+        return;
       }
       res.end();
     }
   }
+}
+
+function headerValue(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0]?.trim() ?? '';
+  return value?.trim() ?? '';
 }

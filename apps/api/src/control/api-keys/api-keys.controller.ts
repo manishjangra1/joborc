@@ -56,7 +56,12 @@ export class ApiKeysController {
 
   async revoke(orgId: string, projectId: string, keyId: string, principal: Principal): Promise<void> {
     await this.authz.requirePermission(principal, 'keys:manage', { organizationId: orgId, projectId });
-    return this.revokeKeyCmd.execute(orgId, projectId, keyId);
+    return this.revokeKeyCmd.execute(
+      orgId,
+      projectId,
+      keyId,
+      principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined,
+    );
   }
 
   async rotate(

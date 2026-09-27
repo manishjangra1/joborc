@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@joborc/domain-identity';
+import { generateUuidV7, assertRoleAssignmentAllowed, type Role } from '@joborc/domain-identity';
 import {
   InvitationRepository,
   MembershipRepository,
@@ -41,7 +41,18 @@ export class AcceptInvitationCommand {
       throw err;
     }
 
-    // Mark invitation accepted
+    const inviter = await this.membershipRepo.getActive(
+      invitation.organizationId,
+      invitation.invitedByUserId,
+    );
+    if (!inviter) {
+      const err = new Error('Invitation role can no longer be assigned by the inviting member');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
+      throw err;
+    }
+    const role = assertRoleAssignmentAllowed(inviter.role as Role, invitation.role);
+
+    // Mark invitation accepted only after the role policy passes.
     await this.invitationRepo.markAccepted(invitation.id, currentUserId);
 
     // Create or activate membership
@@ -50,7 +61,7 @@ export class AcceptInvitationCommand {
       id: membershipId,
       organizationId: invitation.organizationId,
       userId: currentUserId,
-      role: invitation.role,
+      role,
     });
 
     await this.outbox.append({
@@ -65,7 +76,7 @@ export class AcceptInvitationCommand {
         invitationId: invitation.id,
         organizationId: invitation.organizationId,
         userId: currentUserId,
-        role: invitation.role,
+        role,
       },
       joborc: { organizationId: invitation.organizationId },
     });
@@ -82,7 +93,7 @@ export class AcceptInvitationCommand {
         membershipId,
         organizationId: invitation.organizationId,
         userId: currentUserId,
-        role: invitation.role,
+        role,
       },
       joborc: { organizationId: invitation.organizationId },
     });

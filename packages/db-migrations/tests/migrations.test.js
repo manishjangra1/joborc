@@ -189,6 +189,11 @@ describe('Database Migrations Contract Test', () => {
       'expanded memberships role constraint missing',
     );
     assert.ok(fullSql.includes('memberships_role_chk'), 'memberships_role_chk constraint missing');
+
+    await assert.rejects(
+      () => mod.down(mockPgm),
+      /forward-only/,
+    );
   });
 
   it('billing plan-change idempotency migration is additive and safe', async () => {

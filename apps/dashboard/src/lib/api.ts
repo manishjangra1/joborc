@@ -2,6 +2,7 @@
  * Type-safe API client via BFF proxy (/api/proxy).
  * Propagates tenant context and session cookies. No mock/fallback data.
  */
+import { mapAuditEvents } from './audit-events';
 
 export interface ProblemDetails {
   type?: string;
@@ -692,9 +693,15 @@ export const apiKeysApi = {
 
 export const auditApi = {
   list: async (orgId: string, query?: Record<string, string>) => {
-    const qs = query ? `?${new URLSearchParams(query)}` : '';
+    const params = new URLSearchParams();
+    if (query) {
+      for (const [key, value] of Object.entries(query)) {
+        if (value) params.set(key, value);
+      }
+    }
+    const qs = params.size > 0 ? `?${params.toString()}` : '';
     const res = await apiFetch<unknown>(`/organizations/${orgId}/audit${qs}`, { orgId });
-    return asList(res);
+    return mapAuditEvents(res);
   },
 };
 

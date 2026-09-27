@@ -11,6 +11,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./operator-token": {
+      "types": "./dist/operator-token.d.ts",
+      "import": "./dist/operator-token.js",
+      "default": "./dist/operator-token.js"
+    },
     "./tsconfig.base.json": "./tsconfig.base.json"
   },
   "scripts": {

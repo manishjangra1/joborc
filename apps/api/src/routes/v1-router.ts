@@ -21,7 +21,7 @@ import { ApiKeyAuthenticator } from '../middleware/authenticate-api-key.middlewa
 import { mapErrorToProblemDetails } from '../middleware/error-handler.middleware.js';
 import { Principal } from '@joborc/contracts-identity';
 import { buildSessionCookie } from '../middleware/session-cookie.js';
-import { timingSafeEqual } from 'node:crypto';
+import { operatorTokensMatch } from '@joborc/config/operator-token';
 import {
   InMemoryRateLimiter,
   clientKeyFromRequest,
@@ -323,12 +323,7 @@ export class V1Router {
           (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;
         }
-        const expected = Buffer.from(this.operatorToken);
-        const actual = Buffer.from(provided);
-        if (
-          expected.length !== actual.length ||
-          !timingSafeEqual(expected, actual)
-        ) {
+        if (!operatorTokensMatch(this.operatorToken, provided)) {
           const err = new Error('Operator credentials required');
           (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
           throw err;

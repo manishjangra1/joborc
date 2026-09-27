@@ -1,5 +1,5 @@
-import { generateUuidV7, isRole, assertActorCanAssignRole, type Role } from '@joborc/domain-identity';
-import { MembershipRepository, OutboxPort, Clock, OrganizationRole } from '../../ports/index.js';
+import { generateUuidV7, assertRoleAssignmentAllowed, type Role } from '@joborc/domain-identity';
+import { MembershipRepository, OutboxPort, Clock } from '../../ports/index.js';
 import { IDENTITY_EVENT_TYPES } from '@joborc/contracts-identity';
 
 export interface ChangeMemberRoleOptions {
@@ -20,22 +20,10 @@ export class ChangeMemberRoleCommand {
   async execute(
     organizationId: string,
     targetUserId: string,
-    newRole: OrganizationRole,
+    newRole: string,
     actorUserId: string,
     opts?: ChangeMemberRoleOptions,
   ): Promise<void> {
-    if (!isRole(newRole)) {
-      const err = new Error(`Unknown organization role '${String(newRole)}'`);
-      (err as unknown as { code: string }).code = 'JOBORC-ORG-INVALID-ROLE';
-      throw err;
-    }
-
-    if (newRole === 'owner' && !opts?.ownershipTransfer) {
-      const err = new Error('Cannot assign owner role except via transfer-ownership');
-      (err as unknown as { code: string }).code = 'JOBORC-ORG-INVALID-ROLE';
-      throw err;
-    }
-
     const actorMembership = await this.membershipRepo.getActive(organizationId, actorUserId);
     if (!actorMembership) {
       const err = new Error(`Actor is not a member of organization ${organizationId}`);
@@ -43,9 +31,11 @@ export class ChangeMemberRoleCommand {
       throw err;
     }
 
-    if (!opts?.ownershipTransfer) {
-      assertActorCanAssignRole(actorMembership.role as Role, newRole);
-    }
+    const resolvedRole = assertRoleAssignmentAllowed(
+      actorMembership.role as Role,
+      newRole,
+      opts,
+    );
 
     const membership = await this.membershipRepo.getActive(organizationId, targetUserId);
     if (!membership) {
@@ -54,7 +44,7 @@ export class ChangeMemberRoleCommand {
       throw err;
     }
 
-    if (membership.role === 'owner' && newRole !== 'owner') {
+    if (membership.role === 'owner' && resolvedRole !== 'owner') {
       const activeOwners = await this.membershipRepo.countActiveOwners(organizationId);
       if (activeOwners <= 1) {
         const err = new Error('Cannot demote the last remaining owner of the organization');
@@ -63,7 +53,7 @@ export class ChangeMemberRoleCommand {
       }
     }
 
-    await this.membershipRepo.changeRole(organizationId, targetUserId, newRole);
+    await this.membershipRepo.changeRole(organizationId, targetUserId, resolvedRole);
 
     await this.outbox.append({
       id: generateUuidV7(),
@@ -73,7 +63,13 @@ export class ChangeMemberRoleCommand {
       time: this.clock.now().toISOString(),
       subject: membership.id,
       datacontenttype: 'application/json',
-      data: { membershipId: membership.id, organizationId, userId: targetUserId, newRole },
+      data: {
+        membershipId: membership.id,
+        organizationId,
+        userId: targetUserId,
+        newRole: resolvedRole,
+        actorUserId,
+      },
       joborc: { organizationId },
     });
   }

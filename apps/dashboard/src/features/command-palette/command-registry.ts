@@ -21,8 +21,8 @@ function navToCommand(item: NavItem): CommandEntry {
 }
 
 /** Commands derived from ROUTES + filtered nav — no duplicate path literals. */
-export function buildCommandRegistry(): CommandEntry[] {
-  const fromNav = getAppNav(FEATURE_FLAGS).map(navToCommand);
+export function buildCommandRegistry(permissions?: ReadonlySet<string> | null): CommandEntry[] {
+  const fromNav = getAppNav(FEATURE_FLAGS, permissions).map(navToCommand);
   const seen = new Set(fromNav.map((c) => c.href));
 
   const extras: CommandEntry[] = [];

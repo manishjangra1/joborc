@@ -11,6 +11,7 @@ import {
   ALLOWED_API_KEY_SCOPES,
   validateApiKeyScopes,
   hasRolePermission,
+  assertRoleAssignmentAllowed,
   generateUuidV7,
 } from './index.js';
 
@@ -102,5 +103,23 @@ describe('Domain Identity Aggregate Invariants', () => {
     assert.equal(hasRolePermission('admin', 'billing:manage'), false);
     assert.equal(hasRolePermission('viewer', 'members:manage'), false);
     assert.equal(hasRolePermission('billing', 'billing:manage'), true);
+  });
+
+  it('uses one role-assignment policy for owner forbid and permission subset', () => {
+    assert.equal(assertRoleAssignmentAllowed('owner', 'billing'), 'billing');
+    assert.equal(assertRoleAssignmentAllowed('admin', 'member'), 'member');
+    assert.equal(assertRoleAssignmentAllowed('owner', 'owner', { ownershipTransfer: true }), 'owner');
+    assert.throws(
+      () => assertRoleAssignmentAllowed('admin', 'owner'),
+      (err: unknown) => (err as { code?: string }).code === 'JOBORC-ORG-INVALID-ROLE',
+    );
+    assert.throws(
+      () => assertRoleAssignmentAllowed('admin', 'billing'),
+      (err: unknown) => (err as { code?: string }).code === 'JOBORC-AUTH-FORBIDDEN',
+    );
+    assert.throws(
+      () => assertRoleAssignmentAllowed('owner', 'not-a-role'),
+      (err: unknown) => (err as { code?: string }).code === 'JOBORC-ORG-INVALID-ROLE',
+    );
   });
 });

@@ -21,13 +21,16 @@ export default function AuditPage() {
   const { activeOrg, isLoading: tenantLoading } = useTenant();
   const orgId = activeOrg?.id;
   const [actionFilter, setActionFilter] = React.useState('');
+  const [cursor, setCursor] = React.useState<string | undefined>();
 
   const auditQuery = useQuery({
-    queryKey: queryKeys.audit.list(orgId ?? '', { action: actionFilter }),
+    queryKey: queryKeys.audit.list(orgId ?? '', { action: actionFilter, cursor }),
     enabled: enabledFlag && Boolean(orgId),
     staleTime: TABLE_CONFIG.queryStaleTimeMs,
     queryFn: async () => {
-      const q = actionFilter.trim() ? { action: actionFilter.trim() } : undefined;
+      const q: Record<string, string> = {};
+      if (actionFilter.trim()) q.action = actionFilter.trim();
+      if (cursor) q.cursor = cursor;
       return auditApi.list(orgId!, q);
     },
   });
@@ -40,7 +43,8 @@ export default function AuditPage() {
     return <NoOrganizationState />;
   }
 
-  const events = auditQuery.data ?? [];
+  const page = auditQuery.data;
+  const events = page?.events ?? [];
 
   return (
     <div className="space-y-6">
@@ -66,7 +70,10 @@ export default function AuditPage() {
           <input
             type="search"
             value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
+            onChange={(e) => {
+              setActionFilter(e.target.value);
+              setCursor(undefined);
+            }}
             placeholder="Filter by action…"
             className="rounded-md border border-border bg-bg px-3 py-1.5 text-sm text-fg"
           />
@@ -80,7 +87,7 @@ export default function AuditPage() {
       ) : events.length === 0 ? (
         <EmptyState
           title="No audit events"
-          description="Events appear here once audit export is enabled for your organization."
+          description="No events have been recorded for this organization."
         />
       ) : (
         <div className="overflow-hidden rounded-md border border-border">
@@ -93,18 +100,22 @@ export default function AuditPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border bg-bg">
-              {events.map((row, i) => {
-                const r = row as Record<string, unknown>;
-                return (
-                  <tr key={String(r.id ?? i)}>
-                    <td className="px-4 py-2 font-mono text-xs">{String(r.action ?? r.type ?? '—')}</td>
-                    <td className="px-4 py-2">{String(r.actorId ?? r.userId ?? '—')}</td>
-                    <td className="px-4 py-2 text-fg-muted">{String(r.occurredAt ?? r.createdAt ?? '—')}</td>
-                  </tr>
-                );
-              })}
+              {events.map((row) => (
+                <tr key={row.id || row.occurredAt}>
+                  <td className="px-4 py-2 font-mono text-xs">{row.action || '—'}</td>
+                  <td className="px-4 py-2">{row.actorId || '—'}</td>
+                  <td className="px-4 py-2 text-fg-muted">{row.occurredAt || '—'}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
+          {page?.nextCursor ? (
+            <div className="border-t border-border px-4 py-2">
+              <Button variant="outline" size="sm" onClick={() => setCursor(page.nextCursor ?? undefined)}>
+                Next page
+              </Button>
+            </div>
+          ) : null}
         </div>
       )}
     </div>

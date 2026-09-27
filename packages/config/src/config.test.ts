@@ -6,12 +6,14 @@ import {
   isLoopbackHostname,
   isLoopbackUrl,
   parseAbsoluteHttpUrl,
+  parseFeatureFlag,
   resolveApiBaseUrl,
   resolveAppBaseUrl,
   resolveBlobEndpoint,
   resolveListenHost,
   resolveListenPort,
 } from './index.js';
+import { operatorTokensMatch } from './operator-token.js';
 
 describe('hosts', () => {
   it('classifies bind and loopback hostnames', () => {
@@ -59,5 +61,26 @@ describe('urls', () => {
     assert.equal(resolveListenHost({}), undefined);
     assert.equal(resolveListenPort({ PORT: '8080', DASHBOARD_PORT: '3000' }, 8080), 8080);
     assert.equal(resolveListenPort({ DASHBOARD_PORT: '3000' }, 8080), 8080);
+  });
+});
+
+describe('feature flags and operator tokens', () => {
+  it('parses only true and false, with an explicit default', () => {
+    assert.equal(parseFeatureFlag(undefined, false), false);
+    assert.equal(parseFeatureFlag(undefined, true), true);
+    assert.equal(parseFeatureFlag('', true), true);
+    assert.equal(parseFeatureFlag('true', false), true);
+    assert.equal(parseFeatureFlag('false', true), false);
+    assert.equal(parseFeatureFlag('1', false), false);
+    assert.equal(parseFeatureFlag('yes', true), false);
+    assert.equal(parseFeatureFlag('TRUE', false), false);
+  });
+
+  it('accepts only an exact operator token', () => {
+    assert.equal(operatorTokensMatch('operator-token-16+', 'operator-token-16+'), true);
+    assert.equal(operatorTokensMatch('operator-token-16+', 'operator-token-16'), false);
+    assert.equal(operatorTokensMatch('operator-token-16+', 'bogus-token-value'), false);
+    assert.equal(operatorTokensMatch(undefined, 'operator-token-16+'), false);
+    assert.equal(operatorTokensMatch('operator-token-16+', ''), false);
   });
 });

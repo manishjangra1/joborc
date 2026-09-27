@@ -40,7 +40,7 @@ export default function AlertsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Alerts"
-        description="Threshold and anomaly alerts for your project."
+        description="Stored alert rules for this project. Rules are not evaluated and do not send notifications yet."
         actions={
           <Button
             variant="outline"
@@ -61,7 +61,7 @@ export default function AlertsPage() {
       ) : items.length === 0 ? (
         <EmptyState
           title="No alert rules"
-          description="Configure alert rules when the alerting surface ships."
+          description="No alert rules are stored for this project. Evaluation and notifications are not available yet."
           icon={<Bell className="h-10 w-10" />}
         />
       ) : (

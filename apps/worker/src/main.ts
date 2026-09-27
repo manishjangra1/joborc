@@ -2,6 +2,7 @@
  * Main boot entrypoint for apps/worker per JOBORC-P1-03 §9.5.
  * Bootstraps background worker runtime, reclaimer, GC, delayed promoter, schedules, webhooks.
  */
+import { parseFeatureFlag } from '@joborc/config';
 import { createWorkerContainer, type WorkerContainer } from './composition-root.js';
 import { OrphanGcRunner } from './orphan-gc-runner.js';
 import { LeaseReclaimerRunner } from './lease-reclaimer-runner.js';
@@ -54,11 +55,11 @@ export async function bootstrap(env = process.env): Promise<WorkerContainer> {
     console.log('[joborc-worker] WebhookDeliveryRunner active.');
 
     // Metrics rollup + export: on by default; set JOBORC_FF_METRICS_COMPACTOR=false to disable.
-    if (env['JOBORC_FF_METRICS_COMPACTOR'] !== 'false') {
+    if (parseFeatureFlag(env['JOBORC_FF_METRICS_COMPACTOR'], true)) {
       container.metrics.compactorRunner.start();
       console.log('[joborc-worker] MetricsCompactorRunner active.');
     }
-    if (env['JOBORC_FF_METRICS_EXPORT'] !== 'false') {
+    if (parseFeatureFlag(env['JOBORC_FF_METRICS_EXPORT'], true)) {
       container.metrics.exportRunner.start();
       console.log('[joborc-worker] MetricsExportRunner active.');
     }

@@ -1,17 +1,26 @@
 import type { PlatformEventEnvelope } from '@joborc/contracts-platform';
 
-const SECRET_KEY_PATTERN =
-  /password|secret|token|api[_-]?key|key_hash|password_hash|credential|authorization/i;
+/**
+ * Realtime payloads are an explicit allowlist of operational scalars.
+ * Job bodies, credentials, and nested objects are never forwarded.
+ */
+const REALTIME_PAYLOAD_KEYS = [
+  'jobId',
+  'queueId',
+  'queueName',
+  'jobType',
+  'status',
+  'name',
+  'action',
+  'resourceType',
+  'resourceId',
+] as const;
 
 export function sanitizePlatformPayload(data: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data)) {
-    if (SECRET_KEY_PATTERN.test(key)) {
-      continue;
-    }
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      out[key] = sanitizePlatformPayload(value as Record<string, unknown>);
-    } else {
+  for (const key of REALTIME_PAYLOAD_KEYS) {
+    const value = data[key];
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       out[key] = value;
     }
   }

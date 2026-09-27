@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { getAppNav, NAV_SECTIONS, isNavActive } from '@/config/navigation';
 import { FEATURE_FLAGS } from '@/config/feature-flags';
+import { ROUTES } from '@/config/routes';
+import { useActorPermissions } from '@/features/navigation/use-actor-permissions';
 import { cn } from '@/lib/utils';
 import { LogoMark } from '@/components/ui/logo';
 import { Button } from '@/components/ui/button';
@@ -17,7 +19,8 @@ interface SideNavProps {
 
 export function SideNav({ open, onClose }: SideNavProps) {
   const pathname = usePathname();
-  const appNav = React.useMemo(() => getAppNav(FEATURE_FLAGS), []);
+  const permissions = useActorPermissions();
+  const appNav = React.useMemo(() => getAppNav(FEATURE_FLAGS, permissions), [permissions]);
 
   return (
     <>
@@ -40,7 +43,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
         )}
       >
         <div className="flex h-topbar items-center justify-between px-4">
-          <Link href="/app" className="flex items-center gap-3" onClick={onClose}>
+          <Link href={ROUTES.app} className="flex items-center gap-3" onClick={onClose}>
             <LogoMark size={34} />
             <span className="text-lg font-semibold tracking-tight text-sidebar-fg">JobOrc</span>
           </Link>

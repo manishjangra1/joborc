@@ -40,7 +40,7 @@ export default function WorkflowsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Workflows"
-        description="DAG-style orchestration (preview)."
+        description="Stored workflow definitions. Execution, triggers, and cancellation are not available yet."
         actions={
           <Button
             variant="outline"
@@ -61,7 +61,7 @@ export default function WorkflowsPage() {
       ) : items.length === 0 ? (
         <EmptyState
           title="No workflows yet"
-          description="Create your first workflow when the backend surface is enabled."
+          description="No workflow definitions are stored for this project. The executor is not available yet."
           icon={<GitBranch className="h-10 w-10" />}
         />
       ) : (

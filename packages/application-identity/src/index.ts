@@ -53,4 +53,6 @@ export * from './queries/api-keys/get-api-key.js';
 export * from './services/authenticate-api-key-service.js';
 export * from './services/authz-policy-engine.js';
 
+export { listRoleCatalog } from '@joborc/domain-identity';
+
 export const APPLICATION_IDENTITY_VERSION = '0.1.0';

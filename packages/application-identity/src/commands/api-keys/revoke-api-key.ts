@@ -10,7 +10,12 @@ export class RevokeApiKeyCommand {
     private readonly clock: Clock
   ) { }
 
-  async execute(organizationId: string, projectId: string, apiKeyId: string): Promise<void> {
+  async execute(
+    organizationId: string,
+    projectId: string,
+    apiKeyId: string,
+    actorUserId?: string,
+  ): Promise<void> {
     const meta = await this.apiKeyRepo.getMeta(organizationId, projectId, apiKeyId);
     if (!meta) {
       const err = new Error(`API key not found: ${apiKeyId}`);
@@ -33,7 +38,12 @@ export class RevokeApiKeyCommand {
       time: now.toISOString(),
       subject: apiKeyId,
       datacontenttype: 'application/json',
-      data: { apiKeyId, organizationId, projectId },
+      data: {
+        apiKeyId,
+        organizationId,
+        projectId,
+        ...(actorUserId ? { actorUserId } : {}),
+      },
       joborc: { organizationId, projectId },
     });
   }

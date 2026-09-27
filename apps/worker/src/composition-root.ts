@@ -1,4 +1,4 @@
-import { resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
+import { parseFeatureFlag, resolveAppBaseUrl, resolveBlobEndpoint } from '@joborc/config';
 import {
   type BlobStorePort,
   type OrphanLedgerPort,
@@ -370,7 +370,7 @@ export function createWorkerContainer(env: Record<string, string | undefined>): 
   let leaderManager: SchedulerLeaderManager | undefined;
   let tickLoop: SchedulerTickLoop | undefined;
 
-  const ffSchedules = env['JOBORC_FF_SCHEDULES'] !== 'false';
+  const ffSchedules = parseFeatureFlag(env['JOBORC_FF_SCHEDULES'], true);
   if (ffSchedules) {
     const scheduleRepo = pool ? new PgScheduleRepository(pool) : new InMemoryScheduleRepository();
     const scheduleRunRepo = pool

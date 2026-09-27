@@ -146,3 +146,37 @@ export function assertActorCanAssignRole(actorRole: Role, targetRole: Role): voi
     }
   }
 }
+
+export interface RoleAssignmentOptions {
+  /** Owner may be assigned only by TransferOwnershipCommand. */
+  ownershipTransfer?: boolean;
+}
+
+/**
+ * Canonical role-assignment policy for invite and change-role.
+ * Owner assignment is allowed only during ownership transfer.
+ * Otherwise the actor must hold every permission of the target role.
+ */
+export function assertRoleAssignmentAllowed(
+  actorRole: Role,
+  requestedRole: string,
+  opts?: RoleAssignmentOptions,
+): Role {
+  if (!isRole(requestedRole)) {
+    const err = new Error(`Unknown organization role '${requestedRole}'`);
+    (err as unknown as { code: string }).code = 'JOBORC-ORG-INVALID-ROLE';
+    throw err;
+  }
+
+  if (requestedRole === 'owner' && !opts?.ownershipTransfer) {
+    const err = new Error('Cannot assign owner role except via transfer-ownership');
+    (err as unknown as { code: string }).code = 'JOBORC-ORG-INVALID-ROLE';
+    throw err;
+  }
+
+  if (!opts?.ownershipTransfer) {
+    assertActorCanAssignRole(actorRole, requestedRole);
+  }
+
+  return requestedRole;
+}

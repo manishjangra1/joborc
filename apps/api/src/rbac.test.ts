@@ -140,4 +140,129 @@ describe('Enterprise RBAC', () => {
     assert.ok(body.some((r) => r.name === 'admin'));
     assert.ok(body.find((r) => r.name === 'owner')?.permissions.includes('roles:manage'));
   });
+
+  it('admin can invite a member and cannot invite owner or billing', async () => {
+    const adminEmail = `rbac-admin-${Date.now()}@test.local`;
+    const admin = await signupUser(container, adminEmail);
+    const inviteAdmin = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${ownerA.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { email: adminEmail, role: 'admin' },
+    });
+    assert.equal(inviteAdmin.status, 201);
+    const adminToken = new URL(
+      (inviteAdmin.body as { inviteUrl: string }).inviteUrl,
+      'https://app.joborc.test',
+    ).searchParams.get('token');
+    assert.ok(adminToken);
+    const acceptAdmin = await container.router.handleRequest({
+      method: 'POST',
+      path: '/v1/invitations/accept',
+      headers: {
+        authorization: `Bearer ${admin.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { token: adminToken },
+    });
+    assert.equal(acceptAdmin.status, 200);
+
+    const memberInvite = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${admin.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { email: `rbac-new-member-${Date.now()}@test.local`, role: 'member' },
+    });
+    assert.equal(memberInvite.status, 201);
+
+    const ownerInvite = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${admin.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { email: `rbac-owner-try-${Date.now()}@test.local`, role: 'owner' },
+    });
+    assert.equal(ownerInvite.status, 422);
+
+    const billingInvite = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${admin.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { email: `rbac-billing-try-${Date.now()}@test.local`, role: 'billing' },
+    });
+    assert.equal(billingInvite.status, 403);
+  });
+
+  it('rejects a foreign organization invitation and an API key role assignment', async () => {
+    const outsider = await signupUser(container, `rbac-foreign-${Date.now()}@test.local`);
+    const foreign = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${outsider.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { email: `rbac-foreign-target-${Date.now()}@test.local`, role: 'member' },
+    });
+    assert.equal(foreign.status, 403);
+
+    const keyRes = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/projects/${ownerA.projectId}/api-keys`,
+      headers: {
+        authorization: `Bearer ${ownerA.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { name: 'rbac-key', scopes: ['jobs:read'] },
+    });
+    assert.equal(keyRes.status, 201);
+    const plaintext = (keyRes.body as { plaintextKey?: string; key?: string }).plaintextKey
+      ?? (keyRes.body as { key?: string }).key;
+    assert.ok(plaintext);
+
+    const apiKeyInvite = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/invitations`,
+      headers: {
+        authorization: `Bearer ${plaintext}`,
+        'content-type': 'application/json',
+      },
+      body: { email: `rbac-key-invite-${Date.now()}@test.local`, role: 'admin' },
+    });
+    assert.equal(apiKeyInvite.status, 401);
+  });
+
+  it('transfers ownership only through the ownership-transfer route', async () => {
+    const res = await container.router.handleRequest({
+      method: 'POST',
+      path: `/v1/organizations/${ownerA.orgId}/transfer-ownership`,
+      headers: {
+        authorization: `Bearer ${ownerA.sessionToken}`,
+        'content-type': 'application/json',
+      },
+      body: { userId: memberB.userId },
+    });
+    assert.equal(res.status, 200);
+
+    const members = await container.router.handleRequest({
+      method: 'GET',
+      path: `/v1/organizations/${ownerA.orgId}/members`,
+      headers: { authorization: `Bearer ${memberB.sessionToken}` },
+    });
+    assert.equal(members.status, 200);
+    const rows = members.body as Array<{ userId: string; role: string }>;
+    assert.equal(rows.find((row) => row.userId === memberB.userId)?.role, 'owner');
+    assert.equal(rows.find((row) => row.userId === ownerA.userId)?.role, 'member');
+  });
 });

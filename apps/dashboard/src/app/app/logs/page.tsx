@@ -12,7 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { jobsApi, asList } from '@/lib/api';
+import { jobsApi } from '@/lib/api';
+import { mapLogRefs } from '@/lib/mappers';
 import { queryKeys } from '@/lib/query-keys';
 import { useFeatureGate } from '@/lib/feature-gate';
 
@@ -30,7 +31,7 @@ export default function LogsExplorerPage() {
     enabled: enabledFlag && Boolean(tenant) && Boolean(submittedJobId),
     queryFn: async () => {
       const res = await jobsApi.logs(submittedJobId, tenant!);
-      return asList(res);
+      return mapLogRefs(res);
     },
   });
 
@@ -39,13 +40,13 @@ export default function LogsExplorerPage() {
   if (!orgId) return <NoOrganizationState />;
   if (!projectId) return <SelectProjectState />;
 
-  const lines = logsQuery.data ?? [];
+  const refs = logsQuery.data ?? [];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Logs explorer"
-        description="Fetch structured logs for a job by ID."
+        title="Job log references"
+        description="Object references for a single job. This page does not search every log or show log file contents."
       />
 
       <FilterBar>
@@ -66,36 +67,47 @@ export default function LogsExplorerPage() {
           onClick={() => setSubmittedJobId(jobId.trim())}
         >
           <Search className="h-4 w-4" />
-          Load logs
+          Load references
         </Button>
       </FilterBar>
 
       {!submittedJobId ? (
         <EmptyState
           title="Enter a job ID"
-          description="Logs are loaded from the existing jobs API for the active project."
+          description="References are loaded from the job logs API for the active project."
         />
       ) : logsQuery.isError ? (
         <ErrorState error={logsQuery.error} onRetry={() => void logsQuery.refetch()} />
       ) : logsQuery.isLoading ? (
         <Skeleton className="h-64 w-full" />
-      ) : lines.length === 0 ? (
-        <EmptyState title="No log lines" description="This job has no log entries yet." />
+      ) : refs.length === 0 ? (
+        <EmptyState
+          title="No log references"
+          description="This job has no stored log object references in the active project."
+        />
       ) : (
-        <pre className="max-h-[32rem] overflow-auto rounded-md border border-border bg-surface p-4 font-mono text-xs leading-relaxed text-fg">
-          {lines.map((line, i) => {
-            const entry = line as Record<string, unknown>;
-            const text =
-              typeof line === 'string'
-                ? line
-                : String(entry.message ?? entry.text ?? JSON.stringify(entry));
-            return (
-              <div key={i} className="whitespace-pre-wrap border-b border-border/40 py-1 last:border-0">
-                {text}
-              </div>
-            );
-          })}
-        </pre>
+        <div className="overflow-hidden rounded-md border border-border">
+          <table className="min-w-full divide-y divide-border text-sm">
+            <thead className="bg-surface">
+              <tr>
+                <th className="px-4 py-2 text-left font-medium text-fg-muted">Object key</th>
+                <th className="px-4 py-2 text-left font-medium text-fg-muted">Type</th>
+                <th className="px-4 py-2 text-left font-medium text-fg-muted">Bytes</th>
+                <th className="px-4 py-2 text-left font-medium text-fg-muted">Created</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border bg-bg">
+              {refs.map((ref) => (
+                <tr key={ref.id || ref.blobKey}>
+                  <td className="px-4 py-2 font-mono text-xs">{ref.blobKey || '—'}</td>
+                  <td className="px-4 py-2">{ref.contentType || '—'}</td>
+                  <td className="px-4 py-2">{ref.byteSize}</td>
+                  <td className="px-4 py-2 text-fg-muted">{ref.createdAt || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
