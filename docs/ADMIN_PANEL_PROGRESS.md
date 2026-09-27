@@ -101,6 +101,14 @@ Not part of the current Admin Panel scope:
 2. The migration is additive only — it creates `billing.plan_change_idempotency` and does not destroy existing data.
 3. Production billing idempotency must use the PostgreSQL store (`PgPlanChangeIdempotencyStore` when a Postgres pool is present). The in-memory implementation is only appropriate for tests / local development without a pool.
 
+### Local migrate status (2026-09-27)
+
+- Applied via `pnpm --filter @joborc/db-migrations migrate:up` against `DATABASE_URL` (local `joborc-postgres`).
+- Result: **1 migration applied** — `1736450010000_billing_plan_change_idempotency`.
+- Verified: table `billing.plan_change_idempotency` exists; row recorded in `pgmigrations`.
+- With `DATABASE_URL` set, API composition root wires `PgPlanChangeIdempotencyStore` (not in-memory).
+- Staging/production still need the same `migrate:up` on each environment before relying on PG-backed plan-change idempotency there.
+
 ---
 
 ## Fixed during final review (historical)
