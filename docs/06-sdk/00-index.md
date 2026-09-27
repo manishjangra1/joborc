@@ -63,10 +63,6 @@ Parent gate: [`README.md`](./README.md). Authorization date: **2026-09-09**.
 | Examples | [`08-examples.md`](./08-examples.md) |
 | Testing strategy | [`09-testing.md`](./09-testing.md) |
 | Node / TypeScript binding | [`10-node-typescript.md`](./10-node-typescript.md) |
-| Python binding | [`11-python.md`](./11-python.md) |
-| Go binding | [`12-go.md`](./12-go.md) |
-| Rust binding | [`13-rust.md`](./13-rust.md) |
-| Cross-language parity matrix | [`14-parity-matrix.md`](./14-parity-matrix.md) |
 
 ### 3.2 Explicitly out of scope
 

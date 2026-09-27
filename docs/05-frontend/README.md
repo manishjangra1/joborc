@@ -128,18 +128,7 @@ All Phase 6 page specs are **Revised — Redesign 2026-09-10** (Ash & Lime). Aut
 | [`14-billing.md`](./pages/14-billing.md) | `/app/settings/billing` | Billing |
 | [`13-settings.md`](./pages/13-settings.md) | `/app/settings` | Sessions / password |
 
-### 5.1b Cut / deferred (no backend — not in SideNav or build order)
-
-| Doc | Former route | Notes |
-|-----|--------------|-------|
-| [`07-logs.md`](./pages/07-logs.md) | `/app/logs` | Standalone logs explorer cut; job-detail logs remain |
-| [`09-workflows.md`](./pages/09-workflows.md) | `/app/workflows` | Cut |
-| [`11-workflow-builder.md`](./pages/11-workflow-builder.md) | builder | Cut |
-| [`10-alerts.md`](./pages/10-alerts.md) | `/app/alerts` | Cut |
-| [`16-audit.md`](./pages/16-audit.md) | `/app/audit` | Cut |
-| Integrations catalog | `/app/integrations` | Superseded by `/app/webhooks` |
-
-### 5.2 Recommended Phase 12 build order (frozen in P6-00 §19)
+### 5.2 Recommended build order
 
 1. Landing → 2. Auth → 3. select-workspace + shell → 4. Overview → 5. Queues → 6. Queue details → 7. Jobs → 8. Job details → 9. Dead letter → 10. Workers → 11. Worker details → 12. Schedules → 13. Metrics → 14. Webhooks → 15. API keys → 16. Team → 17. Billing → 18. Settings (sessions/password)
 
@@ -158,10 +147,10 @@ Matches [`pages/00-index.md`](./pages/00-index.md) §19.
 | UI Retry | Label **Retry** → `POST .../jobs/{jobId}/replay` | ADR-P6-00-003 |
 | API surface | Public `/v1` + thin BFF only — no privileged shadow admin API | ADR-DASH-002 |
 | Framework | Next.js App Router | ADR-DASH-001 |
-| Cut screens | Workflows, builder, alerts, logs explorer, audit — **no SideNav / build order** until backend | P6-00 §6.1b |
+| Cut screens | Workflows, builder, alerts, logs explorer, audit — deferred until backend | P6-00 |
 | Integrations → Webhooks | `/app/webhooks` bound to webhook-endpoints + notification-preferences | P6-21 |
 
-**Local operate smoke (empty lists vs unbuilt):** [`local-operate-smoke.md`](./local-operate-smoke.md) — seed script `infra/scripts/dev-seed-enqueue.sh`.
+**Local seed (empty lists):** `infra/scripts/dev-seed-enqueue.sh`
 
 ---
 

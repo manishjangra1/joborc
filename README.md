@@ -85,14 +85,13 @@ Demonstrates PC-01 enqueue, idempotency, delays, heartbeats, multi-queue workers
 
 ---
 
-## Ops & commercialization (internal)
+## Ops & internal engineering
 
 | Doc | Audience |
 |-----|----------|
 | [`docs/PRODUCTION_DEPLOYMENT_GUIDE.md`](./docs/PRODUCTION_DEPLOYMENT_GUIDE.md) | Platform shipping |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | System architecture |
-| [`docs/PITCH_AND_COMMERCIALIZATION_GUIDE.md`](./docs/PITCH_AND_COMMERCIALIZATION_GUIDE.md) | GTM / investors |
-| [`docs/README.md`](./docs/README.md) | Engineering doc index (phases 0–12) |
+| [`docs/README.md`](./docs/README.md) | Engineering doc index |
 
 ---
 

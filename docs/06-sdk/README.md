@@ -5,9 +5,9 @@
 | **Status** | **Complete / Approved** — checklists green (2026-09-09) |
 | **Authorized** | 2026-09-09 |
 | **Canonical DX** | `await jobs.enqueue(...)` (PC-01) |
-| **Volume** | 16 docs · ~60k words (~120 pages) |
-| **Depends on** | P0 DX, P2-10 SDK boundary, P4 Queue/Worker APIs, P1 errors/API |
-| **Blocks** | Phase 8 CLI (may consume SDK); Phase 12 SDK impl prompts |
+| **Volume** | 12 docs |
+| **Depends on** | P2-10 SDK boundary, P4 Queue/Worker APIs, P1 errors/API |
+| **Blocks** | CLI (may consume SDK) |
 
 ## Purpose
 
@@ -27,20 +27,13 @@ Multi-language SDKs with identical spirit across runtimes: thin clients over Ope
 | [`07-versioning.md`](./07-versioning.md) | Semver + breaking policy | **Approved** |
 | [`08-examples.md`](./08-examples.md) | Canonical examples | **Approved** |
 | [`09-testing.md`](./09-testing.md) | Contract / MSW / WireMock | **Approved** |
-| [`10-node-typescript.md`](./10-node-typescript.md) | `@joborc/sdk` (ship first) | **Approved** |
-| [`11-python.md`](./11-python.md) | `joborc` (PyPI) | **Approved** |
-| [`12-go.md`](./12-go.md) | `github.com/joborc/joborc-go` | **Approved** |
-| [`13-rust.md`](./13-rust.md) | `joborc` crate | **Approved** |
-| [`14-parity-matrix.md`](./14-parity-matrix.md) | Cross-language parity | **Approved** |
+| [`10-node-typescript.md`](./10-node-typescript.md) | `@joborc/sdk` (shipped) | **Approved** |
 
-## Packages (locked)
+## Packages
 
 | Language | Package |
 |----------|---------|
 | Node / TypeScript | `@joborc/sdk` |
-| Python | `joborc` |
-| Go | `github.com/joborc/joborc-go` |
-| Rust | `joborc` |
 
 ## Non-Negotiables (satisfied in docs)
 
@@ -49,13 +42,12 @@ Multi-language SDKs with identical spirit across runtimes: thin clients over Ope
 - Client concerns only — no server business logic
 - Errors map to `JOBORC-*` / Problem+JSON
 - Offline/dev mode documented in architecture/examples
-- Node ships first; other languages follow parity matrix
 
 ## Exit Criteria
 
-- [x] Cross-language API parity matrix complete
+- [x] Node SDK public API documented
 - [x] Breaking change policy published
 - [x] Examples cover enqueue, schedule (as phased), worker, cancel/replay
 - [x] All review checklists green
 
-**Phase 7 Complete / Approved.** Say **Authorize Phase 8** for CLI documentation.
+**Phase 7 Complete / Approved.**

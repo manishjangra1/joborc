@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Dev-only: enqueue N demo jobs so Jobs/Queues list UIs show real rows.
 # Not for CI production canaries — see smoke-enqueue.sh for health probes.
-# Usage: see docs/05-frontend/local-operate-smoke.md
+# Usage: set JOBORC_API_KEY, JOBORC_ORG_ID, JOBORC_PROJECT_ID then run this script
 
 set -euo pipefail
 

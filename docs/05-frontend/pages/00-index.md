@@ -205,17 +205,6 @@ Inherited from P5-10 §8 / ADR-P5-LAY-003:
 | [`14-billing.md`](./14-billing.md) | `/app/settings/billing` | `billing` | Manage | Plan / invoices | **Revised** |
 | [`13-settings.md`](./13-settings.md) | `/app/settings` | `settings` | Manage | Sessions / password / preferences hub | **Revised** |
 
-### 6.1b Cut / deferred (no backend — not in SideNav or §19)
-
-| Doc | Former route | Reason | Status |
-|-----|--------------|--------|--------|
-| [`09-workflows.md`](./09-workflows.md) | `/app/workflows` | No workflow-engine MVP surface | **Cut / deferred** |
-| [`11-workflow-builder.md`](./11-workflow-builder.md) | `/app/workflows/[id]/builder` | No backend | **Cut / deferred** |
-| [`07-logs.md`](./07-logs.md) | `/app/logs` | No standalone logs explorer; job-detail logs remain | **Cut / deferred** |
-| [`10-alerts.md`](./10-alerts.md) | `/app/alerts` | No alerts API | **Cut / deferred** |
-| [`16-audit.md`](./16-audit.md) | `/app/audit` | No audit-logs API in MVP | **Cut / deferred** |
-| Integrations catalog | `/app/integrations` | **Renamed → Webhooks** (`/app/webhooks`) | **Superseded** |
-
 ### 6.2 SideNav binding (dark ash, orange active)
 
 Grouped IA. **Do not** list cut screens or coming-soon theater.

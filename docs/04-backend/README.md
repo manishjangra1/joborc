@@ -23,15 +23,12 @@ One complete engineering specification per backend service: responsibilities, AP
 | [`queue-service/`](./queue-service/) | Enqueue, lease, ack/nack, priority, DLQ | **MUST** | **Approved** |
 | [`scheduler/`](./scheduler/) | Delayed + cron/one-shot | Delayed MUST; cron Next | **Approved** |
 | [`worker-runtime/`](./worker-runtime/) | Pull workers, heartbeats, HTTP delivery | **MUST** | **Approved** |
-| [`workflow-engine/`](./workflow-engine/) | Durable steps, fan-out, compensation | **POST-MVP** (stub/no writers) | **Approved** |
 | [`auth/`](./auth/) | AuthN, sessions, tokens | **MUST** | **Approved** |
 | [`organizations/`](./organizations/) | Orgs, members, invitations, projects | **MUST** | **Approved** |
 | [`api-keys/`](./api-keys/) | Key lifecycle, scopes, rotation | **MUST** | **Approved** |
-| [`secrets/`](./secrets/) | Secret resolve / vault | Platform KMS MVP; vault later | **Approved** |
 | [`billing/`](./billing/) | Plans, metering, entitlements | **MUST** (Stripe charge beta-gated) | **Approved** |
 | [`notifications/`](./notifications/) | Webhooks, email alerts | **MUST** (webhooks) | **Approved** |
 | [`metrics/`](./metrics/) | Product metrics aggregation | **MUST** | **Approved** |
-| [`search/`](./search/) | Job search | Postgres ILIKE MVP | **Approved** |
 | [`storage/`](./storage/) | BlobStore payloads + GC | **MUST** | **Approved** |
 
 ### Per-service companion pattern
@@ -51,13 +48,11 @@ One complete engineering specification per backend service: responsibilities, AP
 |------|----------|
 | Enqueue path | Queue service owns PC-01; Postgres SoR + Redis lease projection + outbox |
 | Workers | Customer pull + optional HTTP delivery; claim/heartbeat/complete APIs |
-| Workflows | Designed; **no MVP writers** |
 | Auth | Sessions hashed; password + magic link; OAuth stubs |
 | API keys | Show-once; HMAC+pepper; scoped; rotate/revoke |
 | Billing | Attempt metering; Free hard-cap; Pro overage; Stripe charge beta-gated |
 | Notifications | Outbox consumer; **HMAC-SHA256** webhook signatures |
 | Metrics | Product facts in Postgres ≠ ops OTel stack (P2-13) |
-| Search | **Postgres ILIKE** MVP; OpenSearch via `SearchIndex` later |
 | Storage | Inline ≤32 KiB; max 256 KiB; put-then-PG; 24h orphan GC |
 
 ## Exit Criteria
@@ -74,5 +69,4 @@ One complete engineering specification per backend service: responsibilities, AP
 1. [`00-index.md`](./00-index.md)  
 2. `queue-service` → `worker-runtime` → `scheduler`  
 3. `auth` → `organizations` → `api-keys`  
-4. `storage` → `billing` → `notifications` → `metrics` → `search`  
-5. `secrets` → `workflow-engine` (deferred writers)
+4. `storage` → `billing` → `notifications` → `metrics`
