@@ -1,14 +1,19 @@
 'use client';
 
 import * as React from 'react';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTenant } from '@/components/providers/tenant-provider';
-import { settingsCopy, type SettingsSectionId } from '@/config/settings';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
+import {
+  settingsCopy,
+  isSettingsSectionId,
+  type SettingsSectionId,
+} from '@/config/settings';
 import { operateCopy } from '@/config/operate';
 import { ROUTES } from '@/config/routes';
 import { authApi } from '@/lib/api';
@@ -21,22 +26,32 @@ import {
   SecurityPanel,
   AppearancePanel,
   SessionsPanel,
+  RolesPanel,
   DeveloperPanel,
   DangerZonePanel,
   DeleteAccountDialog,
 } from '@/features/settings';
-import { RefreshCw, KeyRound, Users, Check } from 'lucide-react';
+import { RefreshCw, KeyRound, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export default function SettingsPage() {
+function SettingsPageContent() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const featureFlags = useFeatureFlags();
   const { user, isLoading: tenantLoading, refresh } = useTenant();
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
 
-  // Active Sessions Query to display in summary bar
+  useEffect(() => {
+    const section = searchParams.get('section');
+    if (!isSettingsSectionId(section)) return;
+    if (section === 'roles' && !featureFlags.enterpriseRbac) {
+      setActiveSection('profile');
+      return;
+    }
+    setActiveSection(section);
+  }, [searchParams, featureFlags.enterpriseRbac]);
+
   const sessionsQuery = useQuery({
     queryKey: queryKeys.auth.sessions(user?.id ?? ''),
     queryFn: async () => {
@@ -48,12 +63,20 @@ export default function SettingsPage() {
 
   const isSyncing = tenantLoading || sessionsQuery.isFetching;
 
+  const handleSelectSection = (section: SettingsSectionId) => {
+    setActiveSection(section);
+    const url =
+      section === 'profile'
+        ? ROUTES.settings
+        : `${ROUTES.settings}?section=${section}`;
+    router.replace(url, { scroll: false });
+  };
+
   const handleRefresh = async () => {
     await Promise.all([refresh(), sessionsQuery.refetch()]);
   };
 
   const handleExportData = () => {
-    setIsExporting(true);
     const exportObject = {
       user: {
         id: user?.id,
@@ -75,7 +98,6 @@ export default function SettingsPage() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    setTimeout(() => setIsExporting(false), 1500);
   };
 
   const handleDeleteAccount = async () => {
@@ -87,7 +109,6 @@ export default function SettingsPage() {
     }
   };
 
-  // 1. Loading Skeleton State
   if (tenantLoading) {
     return (
       <div className="space-y-4">
@@ -127,7 +148,7 @@ export default function SettingsPage() {
               <RefreshCw
                 className={cn(
                   'h-3 w-3',
-                  isSyncing ? 'animate-spin text-brand' : 'text-fg-muted'
+                  isSyncing ? 'animate-spin text-brand' : 'text-fg-muted',
                 )}
               />
               <span>{isSyncing ? 'Syncing…' : operateCopy.common.refresh}</span>
@@ -152,29 +173,26 @@ export default function SettingsPage() {
         }
       />
 
-      {/* 1. Unified User Identity Summary Bar */}
       <UserSummaryBar
         user={user}
         activeSessionsCount={sessionsQuery.data?.length || 1}
         onExportInfo={handleExportData}
       />
 
-      {/* 2. Two-Column Settings Layout */}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-        {/* Left: Categorized Group Navigation */}
         <div className="w-full sm:w-52 lg:w-60 shrink-0 sm:sticky sm:top-6">
           <SettingsNav
             activeSection={activeSection}
-            onSelectSection={setActiveSection}
+            onSelectSection={handleSelectSection}
           />
         </div>
 
-        {/* Right: Active Settings Panel */}
         <main className="flex-1 min-w-0" role="tabpanel">
           {activeSection === 'profile' && <ProfilePanel user={user} />}
           {activeSection === 'security' && <SecurityPanel />}
           {activeSection === 'appearance' && <AppearancePanel />}
           {activeSection === 'sessions' && <SessionsPanel />}
+          {activeSection === 'roles' && featureFlags.enterpriseRbac ? <RolesPanel /> : null}
           {activeSection === 'developer' && <DeveloperPanel />}
           {activeSection === 'danger' && (
             <DangerZonePanel onOpenDelete={() => setDeleteDialogOpen(true)} />
@@ -182,7 +200,6 @@ export default function SettingsPage() {
         </main>
       </div>
 
-      {/* Account Deletion Confirmation Dialog */}
       <DeleteAccountDialog
         open={deleteDialogOpen}
         onClose={() => setDeleteDialogOpen(false)}
@@ -190,5 +207,20 @@ export default function SettingsPage() {
         onConfirm={handleDeleteAccount}
       />
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-16 w-full rounded-lg" />
+          <Skeleton className="h-96 w-full rounded-lg" />
+        </div>
+      }
+    >
+      <SettingsPageContent />
+    </Suspense>
   );
 }

@@ -82,7 +82,7 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           className={cn(
                             'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                             active
-                              ? 'bg-sidebar-active text-sidebar-fg font-semibold'
+                              ? 'bg-sidebar-active text-brand-fg font-semibold'
                               : 'text-sidebar-fg/70 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >

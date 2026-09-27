@@ -1,28 +1,17 @@
 'use client';
 
-import { PageHeader } from '@/components/ui/page-header';
-import { NoOrganizationState } from '@/components/ui/no-organization-state';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/config/routes';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useTenant } from '@/components/providers/tenant-provider';
-import { RolesCatalogPanel } from '@/features/team/roles-catalog-panel';
-import { useFeatureGate } from '@/lib/feature-gate';
 
-export default function SettingsRolesPage() {
-  const enabledFlag = useFeatureGate('enterpriseRbac');
-  const { activeOrg, isLoading } = useTenant();
-  const orgId = activeOrg?.id;
+/** Legacy path — roles live in Settings → Security & Access. */
+export default function SettingsRolesRedirectPage() {
+  const router = useRouter();
 
-  if (!enabledFlag) return null;
-  if (isLoading) return <Skeleton className="h-48 w-full" />;
-  if (!orgId) return <NoOrganizationState />;
+  useEffect(() => {
+    router.replace(ROUTES.roles);
+  }, [router]);
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Roles & permissions"
-        description="Read-only catalog mirrored from server RBAC. Assignment requires roles:manage."
-      />
-      <RolesCatalogPanel orgId={orgId} />
-    </div>
-  );
+  return <Skeleton className="h-48 w-full" />;
 }

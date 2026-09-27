@@ -74,8 +74,16 @@ export function PlanCatalogComparison({
       </CardHeader>
 
       <CardContent className="p-4 sm:p-5 space-y-6">
-        {/* Plan Cards Grid */}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {/* Plan Cards Grid — columns track plan count so cards fill the row */}
+        <div
+          className={cn(
+            'grid gap-4',
+            sortedPlans.length <= 1 && 'grid-cols-1',
+            sortedPlans.length === 2 && 'grid-cols-1 md:grid-cols-2',
+            sortedPlans.length === 3 && 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+            sortedPlans.length >= 4 && 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4',
+          )}
+        >
           {sortedPlans.map((plan) => {
             const isCurrent = plan.code.toLowerCase() === currentPlanCode.toLowerCase();
             const planOrder = getPlanOrder(plan.code);

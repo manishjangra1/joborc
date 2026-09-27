@@ -123,7 +123,6 @@ export function ApiKeysPanel() {
       {
         label: 'Active Keys',
         value: formatNumber(active),
-        tone: active > 0 ? 'success' : 'default',
         hint: `${active} of ${total} credentials`,
       },
       {
@@ -134,13 +133,11 @@ export function ApiKeysPanel() {
       {
         label: 'Used (30d)',
         value: formatNumber(recentlyUsed),
-        tone: recentlyUsed > 0 ? 'brand' : 'default',
         hint: 'Active SDK traffic',
       },
       {
         label: 'Revoked',
         value: formatNumber(revoked),
-        tone: revoked > 0 ? 'default' : 'success',
         hint: revoked === 0 ? 'Clean security posture' : `${revoked} invalidated`,
       },
     ];
@@ -292,7 +289,7 @@ export function ApiKeysPanel() {
       )}
 
       {/* Unified Search & Status Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
           {/* Search */}
           <div className="relative flex-1 min-w-[180px] max-w-sm">

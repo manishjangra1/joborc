@@ -21,7 +21,7 @@ export const ROUTES = {
   workflows: '/app/workflows',
   alerts: '/app/alerts',
   logs: '/app/logs',
-  roles: '/app/settings/roles',
+  roles: '/app/settings?section=roles',
   operator: '/operator',
   selectWorkspace: '/select-workspace',
   login: '/login',

@@ -43,7 +43,23 @@ export function asList<T = unknown>(res: unknown): T[] {
   if (Array.isArray(res)) return res as T[];
   if (res && typeof res === 'object') {
     const o = res as Record<string, unknown>;
-    for (const key of ['data', 'items', 'workers', 'endpoints', 'invoices', 'exports', 'jobs', 'queues', 'schedules', 'members', 'invitations', 'sessions', 'deliveries', 'runs']) {
+    for (const key of [
+      'data',
+      'items',
+      'workers',
+      'endpoints',
+      'invoices',
+      'exports',
+      'jobs',
+      'queues',
+      'schedules',
+      'members',
+      'invitations',
+      'sessions',
+      'deliveries',
+      'runs',
+      'roles',
+    ]) {
       if (Array.isArray(o[key])) return o[key] as T[];
     }
   }

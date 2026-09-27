@@ -52,7 +52,7 @@
   --joborc-color-sidebar: var(--joborc-color-ash-800);
   --joborc-color-sidebar-fg: #F8F8F8;
   --joborc-color-sidebar-hover: var(--joborc-color-ash-700);
-  --joborc-color-sidebar-active: var(--joborc-color-ash-700);
+  --joborc-color-sidebar-active: var(--joborc-color-brand);
 
   --joborc-color-success: var(--joborc-color-success-500);
   --joborc-color-success-fg: var(--joborc-color-success-700);

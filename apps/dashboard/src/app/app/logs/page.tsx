@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
+import { ScrollText, Search } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
 import { FilterBar } from '@/components/ui/filter-bar';
 import { ErrorState } from '@/components/ui/error-state';
@@ -11,11 +11,23 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { controlSurfaceClass } from '@/components/ui/control-styles';
 import { useTenant } from '@/components/providers/tenant-provider';
+import { logsCopy } from '@/config/observe-manage';
 import { jobsApi } from '@/lib/api';
 import { mapLogRefs } from '@/lib/mappers';
 import { queryKeys } from '@/lib/query-keys';
 import { useFeatureGate } from '@/lib/feature-gate';
+import { formatNumber, formatRelativeTime } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 export default function LogsExplorerPage() {
   const enabledFlag = useFeatureGate('logsExplorer');
@@ -36,78 +48,110 @@ export default function LogsExplorerPage() {
   });
 
   if (!enabledFlag) return null;
-  if (tenantLoading) return <Skeleton className="h-48 w-full" />;
+  if (tenantLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    );
+  }
   if (!orgId) return <NoOrganizationState />;
   if (!projectId) return <SelectProjectState />;
 
   const refs = logsQuery.data ?? [];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Job log references"
-        description="Object references for a single job, plus short-lived signed download URLs when blob storage is configured. Not a global log search index."
-      />
+    <div className="space-y-4">
+      <PageHeader title={logsCopy.page.title} description={logsCopy.page.description} />
 
       <FilterBar>
-        <label className="flex min-w-[280px] flex-1 flex-col gap-1 text-xs text-fg-muted">
-          Job ID
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <label htmlFor="logs-job-id" className="sr-only">
+            {logsCopy.filters.jobId}
+          </label>
           <input
+            id="logs-job-id"
             type="search"
             value={jobId}
             onChange={(e) => setJobId(e.target.value)}
-            placeholder="job_…"
-            className="rounded-md border border-border bg-bg px-3 py-1.5 font-mono text-sm text-fg"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && jobId.trim()) setSubmittedJobId(jobId.trim());
+            }}
+            placeholder={logsCopy.filters.jobIdPlaceholder}
+            className={cn(
+              controlSurfaceClass,
+              'h-8 w-full px-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+            )}
           />
-        </label>
+        </div>
         <Button
+          variant="primary"
           size="sm"
-          className="self-end"
+          className="h-8 gap-1.5 px-3 text-xs font-medium"
           disabled={!jobId.trim()}
           onClick={() => setSubmittedJobId(jobId.trim())}
         >
-          <Search className="h-4 w-4" />
-          Load references
+          <Search className="h-3.5 w-3.5" />
+          <span>{logsCopy.actions.load}</span>
         </Button>
       </FilterBar>
 
       {!submittedJobId ? (
         <EmptyState
-          title="Enter a job ID"
-          description="References are loaded from the job logs API for the active project."
+          icon={<ScrollText className="h-6 w-6" />}
+          title={logsCopy.empty.promptTitle}
+          description={logsCopy.empty.promptDescription}
         />
       ) : logsQuery.isError ? (
         <ErrorState error={logsQuery.error} onRetry={() => void logsQuery.refetch()} />
       ) : logsQuery.isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       ) : refs.length === 0 ? (
         <EmptyState
-          title="No log references"
-          description="This job has no stored log object references in the active project."
+          icon={<ScrollText className="h-6 w-6" />}
+          title={logsCopy.empty.title}
+          description={logsCopy.empty.description}
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-border">
-          <table className="min-w-full divide-y divide-border text-sm">
-            <thead className="bg-surface">
-              <tr>
-                <th className="px-4 py-2 text-left font-medium text-fg-muted">Object key</th>
-                <th className="px-4 py-2 text-left font-medium text-fg-muted">Type</th>
-                <th className="px-4 py-2 text-left font-medium text-fg-muted">Bytes</th>
-                <th className="px-4 py-2 text-left font-medium text-fg-muted">Created</th>
-                <th className="px-4 py-2 text-left font-medium text-fg-muted">Access</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-bg">
+        <div className="rounded-lg border border-border bg-surface overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-border/80 hover:bg-transparent">
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {logsCopy.columns.objectKey}
+                </TableHead>
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {logsCopy.columns.type}
+                </TableHead>
+                <TableHead className="h-8 text-right text-[11px] font-mono uppercase text-fg-muted">
+                  {logsCopy.columns.bytes}
+                </TableHead>
+                <TableHead className="h-8 text-right text-[11px] font-mono uppercase text-fg-muted">
+                  {logsCopy.columns.created}
+                </TableHead>
+                <TableHead className="h-8 text-right text-[11px] font-mono uppercase text-fg-muted">
+                  {logsCopy.columns.access}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {refs.map((ref) => (
-                <tr key={ref.id || ref.blobKey}>
-                  <td className="px-4 py-2 font-mono text-xs">{ref.blobKey || '—'}</td>
-                  <td className="px-4 py-2">{ref.contentType || '—'}</td>
-                  <td className="px-4 py-2">{ref.byteSize}</td>
-                  <td className="px-4 py-2 text-fg-muted">{ref.createdAt || '—'}</td>
-                  <td className="px-4 py-2">
+                <TableRow key={ref.id || ref.blobKey} className="border-b border-border/50">
+                  <TableCell className="py-2 font-mono text-xs text-fg">{ref.blobKey || '—'}</TableCell>
+                  <TableCell className="py-2 text-xs text-fg-secondary">{ref.contentType || '—'}</TableCell>
+                  <TableCell className="py-2 text-right font-mono text-xs text-fg">
+                    {formatNumber(ref.byteSize)}
+                  </TableCell>
+                  <TableCell className="py-2 text-right font-mono text-xs text-fg-muted">
+                    {ref.createdAt ? formatRelativeTime(ref.createdAt) : '—'}
+                  </TableCell>
+                  <TableCell className="py-2 text-right">
                     <Button
                       size="sm"
                       variant="outline"
+                      className="h-7 px-2 text-[11px] font-mono"
                       onClick={() => {
                         void jobsApi
                           .logAccess(submittedJobId, ref.id, tenant!)
@@ -117,17 +161,17 @@ export default function LogsExplorerPage() {
                             }
                           })
                           .catch(() => {
-                            /* access may be unavailable without blob store */
+                            /* signed URL unavailable without blob store */
                           });
                       }}
                     >
-                      Signed URL
+                      {logsCopy.access}
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

@@ -2,14 +2,17 @@
 
 import * as React from 'react';
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { useTenant } from '@/components/providers/tenant-provider';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { ApiError, orgsApi } from '@/lib/api';
 import { teamCopy } from '@/config/team';
 import { operateCopy } from '@/config/operate';
+import { ROUTES } from '@/config/routes';
 import { queryKeys } from '@/lib/query-keys';
 import { PageHeader } from '@/components/ui/page-header';
 import { CreateProjectModal } from '@/components/modals/create-project-modal';
@@ -31,8 +34,6 @@ import {
 } from '@/features/team';
 import { Plus, RefreshCw, Settings2, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
-import { RolesCatalogPanel } from '@/features/team/roles-catalog-panel';
 import { assignableInviteRoles } from '@/features/team/assignable-roles';
 import { permissionsForRole } from '@/features/navigation/use-actor-permissions';
 
@@ -342,18 +343,28 @@ export default function OrganizationsPage() {
       <div className="space-y-4">
         {/* Members Header */}
         <div className="space-y-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-fg sm:text-base">
-                {teamCopy.members.title}
-              </h2>
-              <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-secondary border border-border">
-                {members.length}
-              </span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold tracking-tight text-fg sm:text-base">
+                  {teamCopy.members.title}
+                </h2>
+                <span className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-secondary border border-border">
+                  {members.length}
+                </span>
+              </div>
+              <p className="text-xs text-fg-secondary">
+                {teamCopy.members.description}
+              </p>
             </div>
-            <p className="text-xs text-fg-secondary">
-              {teamCopy.members.description}
-            </p>
+            {featureFlags.enterpriseRbac ? (
+              <Link
+                href={ROUTES.roles}
+                className="shrink-0 text-xs font-medium text-fg-muted hover:text-fg transition-colors"
+              >
+                {teamCopy.members.rolesLink} →
+              </Link>
+            ) : null}
           </div>
 
           <MembersTable
@@ -371,12 +382,6 @@ export default function OrganizationsPage() {
             }
           />
         </div>
-
-        {featureFlags.enterpriseRbac ? (
-          <div className="pt-2">
-            <RolesCatalogPanel orgId={orgId} />
-          </div>
-        ) : null}
 
         {/* Pending Invitations Subsection */}
         <div className="space-y-2 pt-2">

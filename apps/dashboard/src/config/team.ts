@@ -54,6 +54,7 @@ export const teamCopy = {
   members: {
     title: 'Members',
     description: 'People with access to this organization.',
+    rolesLink: 'View roles & permissions',
     empty: 'No members returned.',
     makeOwner: 'Make owner',
     makeMember: 'Make member',

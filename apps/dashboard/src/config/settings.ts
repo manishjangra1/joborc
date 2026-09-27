@@ -13,8 +13,16 @@ import {
   Shield,
 } from 'lucide-react';
 import { pageCopy } from '@/config/copy';
+import type { FeatureFlagId } from '@/config/feature-flags';
 
-export type SettingsSectionId = 'profile' | 'security' | 'appearance' | 'sessions' | 'developer' | 'danger';
+export type SettingsSectionId =
+  | 'profile'
+  | 'security'
+  | 'appearance'
+  | 'sessions'
+  | 'roles'
+  | 'developer'
+  | 'danger';
 
 export interface SettingsNavItem {
   id: SettingsSectionId;
@@ -23,6 +31,8 @@ export interface SettingsNavItem {
   icon: LucideIcon;
   badge?: string;
   danger?: boolean;
+  /** When set, item is shown only when this feature flag is enabled. */
+  featureId?: FeatureFlagId;
 }
 
 export interface SettingsNavGroup {
@@ -59,6 +69,13 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
         label: 'Active sessions',
         description: 'Signed-in devices and browser clients',
         icon: Laptop,
+      },
+      {
+        id: 'roles',
+        label: 'Roles & permissions',
+        description: 'What each organization role can do',
+        icon: Shield,
+        featureId: 'enterpriseRbac',
       },
     ],
   },
@@ -100,6 +117,18 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
     ],
   },
 ];
+
+export function isSettingsSectionId(value: string | null | undefined): value is SettingsSectionId {
+  return (
+    value === 'profile' ||
+    value === 'security' ||
+    value === 'appearance' ||
+    value === 'sessions' ||
+    value === 'roles' ||
+    value === 'developer' ||
+    value === 'danger'
+  );
+}
 
 export const SETTINGS_THEME_OPTIONS = [
   {
@@ -239,6 +268,10 @@ export const settingsCopy = {
       created: 'Signed In',
       action: 'Action',
     },
+  },
+  roles: {
+    title: 'Roles & permissions',
+    description: 'What each organization role can do. Assign roles when inviting members from Team.',
   },
   developer: {
     title: 'Developer Toolchain & CLI',

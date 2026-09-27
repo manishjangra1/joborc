@@ -83,6 +83,8 @@ export const queryKeys = {
   },
   workflows: {
     all: (orgId: string, projectId: string) => ['workflows', orgId, projectId] as const,
+    executions: (orgId: string, projectId: string, workflowId: string) =>
+      ['workflow-executions', orgId, projectId, workflowId] as const,
   },
   alerts: {
     all: (orgId: string, projectId: string) => ['alerts', orgId, projectId] as const,

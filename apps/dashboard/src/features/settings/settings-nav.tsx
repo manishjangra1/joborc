@@ -1,7 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { SETTINGS_NAV_GROUPS, type SettingsSectionId } from '@/config/settings';
+import {
+  SETTINGS_NAV_GROUPS,
+  type SettingsSectionId,
+} from '@/config/settings';
+import { useFeatureFlags } from '@/components/providers/feature-flags-provider';
 import { cn } from '@/lib/utils';
 
 interface SettingsNavProps {
@@ -15,11 +19,25 @@ export function SettingsNav({
   onSelectSection,
   className,
 }: SettingsNavProps) {
+  const featureFlags = useFeatureFlags();
+
+  const groups = React.useMemo(
+    () =>
+      SETTINGS_NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) => !item.featureId || featureFlags[item.featureId],
+        ),
+      })).filter((group) => group.items.length > 0),
+    [featureFlags],
+  );
+
+  const items = groups.flatMap((g) => g.items);
+
   return (
     <nav className={cn('flex flex-col gap-4', className)} aria-label="Settings Navigation">
-      {/* Mobile Horizontal Tabs Selector */}
       <div className="flex sm:hidden overflow-x-auto pb-1 gap-1 border-b border-border">
-        {SETTINGS_NAV_GROUPS.flatMap((g) => g.items).map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeSection === item.id;
           return (
@@ -30,25 +48,12 @@ export function SettingsNav({
               className={cn(
                 'flex items-center gap-2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors',
                 isActive
-                  ? item.danger
-                    ? 'bg-danger/10 text-danger font-semibold'
-                    : 'bg-surface-elevated text-fg font-semibold'
-                  : item.danger
-                  ? 'text-danger/70 hover:bg-danger/5 hover:text-danger'
-                  : 'text-fg-secondary hover:bg-surface-elevated/60 hover:text-fg'
+                  ? 'bg-surface-elevated text-fg font-semibold'
+                  : 'text-fg-secondary hover:bg-surface-elevated/60 hover:text-fg',
               )}
             >
               <Icon
-                className={cn(
-                  'h-4 w-4 shrink-0',
-                  isActive
-                    ? item.danger
-                      ? 'text-danger'
-                      : 'text-fg'
-                    : item.danger
-                    ? 'text-danger/60'
-                    : 'text-fg-muted'
-                )}
+                className={cn('h-4 w-4 shrink-0', isActive ? 'text-fg' : 'text-fg-muted')}
                 aria-hidden
               />
               <span>{item.label}</span>
@@ -57,9 +62,8 @@ export function SettingsNav({
         })}
       </div>
 
-      {/* Desktop Grouped Sidebar Navigation (Matches Global Sidebar Pattern) */}
       <div className="hidden sm:flex flex-col gap-4">
-        {SETTINGS_NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.id} className="space-y-1">
             <p className="mb-1.5 px-2.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
               {group.label}
@@ -76,25 +80,12 @@ export function SettingsNav({
                       className={cn(
                         'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors text-left',
                         isActive
-                          ? item.danger
-                            ? 'bg-danger/10 text-danger font-semibold'
-                            : 'bg-surface-elevated text-fg font-semibold'
-                          : item.danger
-                          ? 'text-danger/70 hover:bg-danger/5 hover:text-danger'
-                          : 'text-fg-secondary hover:bg-surface-elevated/60 hover:text-fg'
+                          ? 'bg-surface-elevated text-fg font-semibold'
+                          : 'text-fg-secondary hover:bg-surface-elevated/60 hover:text-fg',
                       )}
                     >
                       <Icon
-                        className={cn(
-                          'h-4 w-4 shrink-0',
-                          isActive
-                            ? item.danger
-                              ? 'text-danger'
-                              : 'text-fg'
-                            : item.danger
-                            ? 'text-danger/60'
-                            : 'text-fg-muted'
-                        )}
+                        className={cn('h-4 w-4 shrink-0', isActive ? 'text-fg' : 'text-fg-muted')}
                         aria-hidden
                       />
                       <span className="truncate">{item.label}</span>

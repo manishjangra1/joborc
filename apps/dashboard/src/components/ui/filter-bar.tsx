@@ -9,12 +9,12 @@ export interface FilterBarProps {
   className?: string;
 }
 
-/** Compact bordered filter toolbar used on operate collection pages. */
+/** Flat filter toolbar — no outer card chrome (controls may be bordered themselves). */
 export function FilterBar({ children, trailing, className }: FilterBarProps) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2',
+        'flex flex-wrap items-center justify-between gap-2.5',
         className,
       )}
     >

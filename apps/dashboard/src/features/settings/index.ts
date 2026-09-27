@@ -7,5 +7,6 @@ export * from './two-factor-dialog';
 export * from './appearance-panel';
 export * from './sessions-panel';
 export * from './developer-panel';
+export * from './roles-panel';
 export * from './danger-zone-panel';
 export * from './delete-account-dialog';

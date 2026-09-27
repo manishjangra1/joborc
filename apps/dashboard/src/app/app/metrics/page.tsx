@@ -313,7 +313,7 @@ export default function MetricsPage() {
       />
 
       {/* 2. Global Time Range & Granularity Control */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* Preset Buttons */}
           <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">

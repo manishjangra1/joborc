@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, RefreshCw } from 'lucide-react';
+import { Dialog } from '@joborc/ui';
+import { Bell, Plus, RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
 import { ErrorState } from '@/components/ui/error-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -11,17 +12,32 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
+import { Select } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { useTenant } from '@/components/providers/tenant-provider';
+import { alertsCopy } from '@/config/observe-manage';
+import { operateCopy } from '@/config/operate';
 import { alertsApi } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 import { TABLE_CONFIG } from '@/config/table';
 import { useFeatureGate } from '@/lib/feature-gate';
+import { cn } from '@/lib/utils';
 
-const CONDITIONS = [
-  { value: 'job_failures', label: 'Job failures in window' },
-  { value: 'job_executions', label: 'Job executions in window' },
-  { value: 'dlq_depth', label: 'Dead-letter depth' },
-] as const;
+function asRecord(row: unknown): Record<string, unknown> {
+  return row && typeof row === 'object' ? (row as Record<string, unknown>) : {};
+}
+
+function conditionLabel(value: string): string {
+  return alertsCopy.conditions.find((c) => c.value === value)?.label ?? value;
+}
 
 export default function AlertsPage() {
   const enabledFlag = useFeatureGate('alerts');
@@ -30,9 +46,11 @@ export default function AlertsPage() {
   const orgId = activeOrg?.id;
   const projectId = activeProject?.id;
   const tenant = orgId && projectId ? { orgId, projectId } : null;
-  const [name, setName] = React.useState('failure-spike');
-  const [conditionType, setConditionType] = React.useState<string>('job_failures');
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [name, setName] = React.useState('');
+  const [conditionType, setConditionType] = React.useState<string>(alertsCopy.conditions[0].value);
   const [threshold, setThreshold] = React.useState('5');
+  const [createError, setCreateError] = React.useState<string | null>(null);
 
   const alertsQuery = useQuery({
     queryKey: queryKeys.alerts.all(orgId ?? '', projectId ?? ''),
@@ -44,7 +62,7 @@ export default function AlertsPage() {
   const createMutation = useMutation({
     mutationFn: () =>
       alertsApi.create(tenant!, {
-        name,
+        name: name.trim(),
         conditionType,
         threshold: Number(threshold),
         windowSeconds: 300,
@@ -52,9 +70,17 @@ export default function AlertsPage() {
         severity: 'warning',
       }),
     onSuccess: async () => {
+      setCreateOpen(false);
+      setName('');
+      setConditionType(alertsCopy.conditions[0].value);
+      setThreshold('5');
+      setCreateError(null);
       await queryClient.invalidateQueries({
         queryKey: queryKeys.alerts.all(orgId!, projectId!),
       });
+    },
+    onError: (err) => {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create alert rule');
     },
   });
 
@@ -69,126 +95,223 @@ export default function AlertsPage() {
   });
 
   if (!enabledFlag) return null;
-  if (tenantLoading) return <Skeleton className="h-48 w-full" />;
+  if (tenantLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
+    );
+  }
   if (!orgId) return <NoOrganizationState />;
   if (!projectId) return <SelectProjectState />;
 
   const items = alertsQuery.data ?? [];
+  const conditionOptions = alertsCopy.conditions.map((c) => ({
+    value: c.value,
+    label: c.label,
+  }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        title="Alerts"
-        description="Rules evaluated from JobOrc usage and dead-letter metrics. Supports job_failures, job_executions, and dlq_depth only."
+        title={alertsCopy.page.title}
+        description={alertsCopy.page.description}
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void alertsQuery.refetch()}
-            disabled={alertsQuery.isFetching}
-          >
-            <RefreshCw className={alertsQuery.isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-            Refresh
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void alertsQuery.refetch()}
+              disabled={alertsQuery.isFetching}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={cn(
+                  'h-3 w-3',
+                  alertsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted',
+                )}
+              />
+              <span>{alertsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+              onClick={() => {
+                setCreateError(null);
+                setCreateOpen(true);
+              }}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{alertsCopy.actions.create}</span>
+            </Button>
+          </>
         }
       />
-
-      <form
-        className="grid gap-3 rounded-md border border-border p-4 md:grid-cols-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          createMutation.mutate();
-        }}
-      >
-        <div className="space-y-1.5">
-          <label htmlFor="alert-name" className="mb-1 block text-xs font-medium text-fg">
-            Name
-          </label>
-          <Input id="alert-name" value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="alert-condition" className="mb-1 block text-xs font-medium text-fg">
-            Condition
-          </label>
-          <select
-            id="alert-condition"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            value={conditionType}
-            onChange={(e) => setConditionType(e.target.value)}
-          >
-            {CONDITIONS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="alert-threshold" className="mb-1 block text-xs font-medium text-fg">
-            Threshold
-          </label>
-          <Input
-            id="alert-threshold"
-            type="number"
-            min={0}
-            value={threshold}
-            onChange={(e) => setThreshold(e.target.value)}
-          />
-        </div>
-        <div className="flex items-end">
-          <Button type="submit" disabled={createMutation.isPending || !name.trim()}>
-            Create rule
-          </Button>
-        </div>
-        {createMutation.isError ? (
-          <p className="md:col-span-4 text-sm text-destructive">
-            {(createMutation.error as Error).message}
-          </p>
-        ) : null}
-      </form>
 
       {alertsQuery.isError ? (
         <ErrorState error={alertsQuery.error} onRetry={() => void alertsQuery.refetch()} />
       ) : alertsQuery.isLoading ? (
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       ) : items.length === 0 ? (
         <EmptyState
-          title="No alert rules"
-          description="Create a rule backed by existing JobOrc metrics. Arbitrary expressions are not supported."
-          icon={<Bell className="h-10 w-10" />}
+          icon={<Bell className="h-6 w-6" />}
+          title={alertsCopy.empty.title}
+          description={alertsCopy.empty.description}
+          action={
+            <Button
+              variant="primary"
+              size="sm"
+              className="h-8 gap-1.5 px-3 text-xs"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {alertsCopy.actions.create}
+            </Button>
+          }
         />
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border">
-          {items.map((row, i) => {
-            const r = row as Record<string, unknown>;
-            const id = String(r.id ?? i);
-            const enabled = Boolean(r.enabled);
-            const state =
-              r.state && typeof r.state === 'object'
-                ? String((r.state as Record<string, unknown>).state ?? 'normal')
-                : 'normal';
-            return (
-              <li key={id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div>
-                  <div className="font-medium">{String(r.name ?? id)}</div>
-                  <div className="text-muted-foreground">
-                    {String(r.conditionType)} ≥ {String(r.threshold)} · {String(r.severity)} ·{' '}
-                    state {state}
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => toggleMutation.mutate({ id, enabled: !enabled })}
-                  disabled={toggleMutation.isPending}
-                >
-                  {enabled ? 'Disable' : 'Enable'}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="rounded-lg border border-border bg-surface overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-border/80 hover:bg-transparent">
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.name}
+                </TableHead>
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.condition}
+                </TableHead>
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.threshold}
+                </TableHead>
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.severity}
+                </TableHead>
+                <TableHead className="h-8 text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.state}
+                </TableHead>
+                <TableHead className="h-8 text-right text-[11px] font-mono uppercase text-fg-muted">
+                  {alertsCopy.columns.actions}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((row, i) => {
+                const r = asRecord(row);
+                const id = String(r.id ?? i);
+                const enabled = Boolean(r.enabled);
+                const state =
+                  r.state && typeof r.state === 'object'
+                    ? String(asRecord(r.state).state ?? 'normal')
+                    : 'normal';
+                return (
+                  <TableRow key={id} className="border-b border-border/50">
+                    <TableCell className="py-2 text-xs font-medium text-fg">
+                      {String(r.name ?? id)}
+                    </TableCell>
+                    <TableCell className="py-2 text-xs text-fg-secondary">
+                      {conditionLabel(String(r.conditionType ?? ''))}
+                    </TableCell>
+                    <TableCell className="py-2 font-mono text-xs text-fg-muted">
+                      ≥ {String(r.threshold ?? '—')}
+                    </TableCell>
+                    <TableCell className="py-2">
+                      <StatusBadge status={String(r.severity ?? 'warning')} />
+                    </TableCell>
+                    <TableCell className="py-2">
+                      <StatusBadge status={enabled ? state : 'disabled'} />
+                    </TableCell>
+                    <TableCell className="py-2 text-right">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-[11px]"
+                        disabled={toggleMutation.isPending}
+                        onClick={() => toggleMutation.mutate({ id, enabled: !enabled })}
+                      >
+                        {enabled ? alertsCopy.actions.disable : alertsCopy.actions.enable}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
+
+      <Dialog
+        open={createOpen}
+        onClose={() => {
+          if (!createMutation.isPending) setCreateOpen(false);
+        }}
+        title={alertsCopy.dialog.title}
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={createMutation.isPending}
+              onClick={() => setCreateOpen(false)}
+            >
+              {alertsCopy.dialog.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={
+                createMutation.isPending ||
+                !name.trim() ||
+                !Number.isFinite(Number(threshold)) ||
+                Number(threshold) < 0
+              }
+              onClick={() => createMutation.mutate()}
+            >
+              {alertsCopy.dialog.submit}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="alert-name" className="block text-xs font-medium text-fg">
+              {alertsCopy.dialog.nameLabel}
+            </label>
+            <Input
+              id="alert-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={alertsCopy.dialog.namePlaceholder}
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="alert-condition" className="block text-xs font-medium text-fg">
+              {alertsCopy.dialog.conditionLabel}
+            </label>
+            <Select
+              id="alert-condition"
+              value={conditionType}
+              onValueChange={setConditionType}
+              options={conditionOptions}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="alert-threshold" className="block text-xs font-medium text-fg">
+              {alertsCopy.dialog.thresholdLabel}
+            </label>
+            <Input
+              id="alert-threshold"
+              type="number"
+              min={0}
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value)}
+            />
+          </div>
+          {createError ? <p className="text-xs text-danger">{createError}</p> : null}
+        </div>
+      </Dialog>
     </div>
   );
 }

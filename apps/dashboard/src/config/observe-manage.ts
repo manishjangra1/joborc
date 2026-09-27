@@ -182,6 +182,136 @@ export const metricsCopy = {
   ] as const,
 } as const;
 
+export const auditCopy = {
+  page: {
+    title: 'Audit log',
+    description: 'Organization-scoped activity and compliance events.',
+  },
+  actions: {
+    refresh: 'Refresh',
+    nextPage: 'Next page',
+  },
+  filters: {
+    action: 'Action',
+    actionPlaceholder: 'Filter by action…',
+  },
+  empty: {
+    title: 'No audit events',
+    description: 'No events have been recorded for this organization yet.',
+  },
+  columns: {
+    action: 'Action',
+    actor: 'Actor',
+    time: 'Time',
+  },
+} as const;
+
+export const workflowsCopy = {
+  page: {
+    title: 'Workflows',
+    description: 'Durable workflow definitions with manual trigger. Steps run as JobOrc jobs.',
+  },
+  actions: {
+    refresh: 'Refresh',
+    create: 'Create draft',
+    publish: 'Publish',
+    trigger: 'Trigger',
+  },
+  empty: {
+    title: 'No workflows yet',
+    description: 'Create a draft with at least one job step, publish it, then trigger an execution.',
+  },
+  dialog: {
+    title: 'Create workflow draft',
+    nameLabel: 'Name',
+    namePlaceholder: 'example-workflow',
+    jobTypeLabel: 'First step job type',
+    jobTypePlaceholder: 'example.task',
+    cancel: 'Cancel',
+    submit: 'Create draft',
+  },
+  columns: {
+    name: 'Name',
+    status: 'Status',
+    version: 'Version',
+    trigger: 'Trigger',
+    actions: 'Actions',
+  },
+  executions: {
+    title: 'Executions',
+    empty: 'No executions yet. Publish and trigger a workflow to see runs here.',
+    select: 'Select a workflow to inspect executions.',
+  },
+} as const;
+
+export const alertsCopy = {
+  page: {
+    title: 'Alerts',
+    description: 'Rules evaluated from usage and dead-letter metrics (job_failures, job_executions, dlq_depth).',
+  },
+  actions: {
+    refresh: 'Refresh',
+    create: 'Create rule',
+    enable: 'Enable',
+    disable: 'Disable',
+  },
+  empty: {
+    title: 'No alert rules',
+    description: 'Create a rule backed by JobOrc metrics. Arbitrary expressions are not supported.',
+  },
+  dialog: {
+    title: 'Create alert rule',
+    nameLabel: 'Name',
+    namePlaceholder: 'failure-spike',
+    conditionLabel: 'Condition',
+    thresholdLabel: 'Threshold',
+    cancel: 'Cancel',
+    submit: 'Create rule',
+  },
+  conditions: [
+    { value: 'job_failures', label: 'Job failures in window' },
+    { value: 'job_executions', label: 'Job executions in window' },
+    { value: 'dlq_depth', label: 'Dead-letter depth' },
+  ] as const,
+  columns: {
+    name: 'Name',
+    condition: 'Condition',
+    threshold: 'Threshold',
+    severity: 'Severity',
+    state: 'State',
+    actions: 'Actions',
+  },
+} as const;
+
+export const logsCopy = {
+  page: {
+    title: 'Job log references',
+    description:
+      'Object references for a single job, plus short-lived signed download URLs when blob storage is configured.',
+  },
+  actions: {
+    load: 'Load references',
+  },
+  filters: {
+    jobId: 'Job ID',
+    jobIdPlaceholder: 'job_…',
+  },
+  empty: {
+    promptTitle: 'Enter a job ID',
+    promptDescription: 'References are loaded from the job logs API for the active project.',
+    title: 'No log references',
+    description: 'This job has no stored log object references in the active project.',
+  },
+  columns: {
+    objectKey: 'Object key',
+    type: 'Type',
+    bytes: 'Bytes',
+    created: 'Created',
+    access: 'Access',
+  },
+  access: 'Signed URL',
+} as const;
+
 export const billingCopy = {
   page: {
     title: pageCopy.billing.title,
