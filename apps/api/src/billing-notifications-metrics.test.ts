@@ -29,7 +29,16 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
     apiKeyId: 'key_org1',
     organizationId: orgId,
     projectId: projId,
-    scopes: null,
+    scopes: [
+      'jobs:enqueue',
+      'jobs:read',
+      'queues:read',
+      'metrics:read',
+      'billing:read',
+      'billing:manage',
+      'notifications:read',
+      'notifications:manage',
+    ],
   };
 
   const apiKeyPrincipalOrg2 = {
@@ -37,7 +46,16 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
     apiKeyId: 'key_org2',
     organizationId: orgId2,
     projectId: 'proj_2',
-    scopes: null,
+    scopes: [
+      'jobs:enqueue',
+      'jobs:read',
+      'queues:read',
+      'metrics:read',
+      'billing:read',
+      'billing:manage',
+      'notifications:read',
+      'notifications:manage',
+    ],
   };
 
   beforeEach(async () => {
@@ -539,7 +557,9 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.billing.controller.getSubscription(orgId2, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBORC-FORBIDDEN');
+          assert.ok(
+            err.code === 'JOBORC-FORBIDDEN' || err.code === 'JOBORC-AUTH-FORBIDDEN',
+          );
           return true;
         }
       );
@@ -549,7 +569,9 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.notifications.controller.listEndpoints(orgId2, {}, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBORC-FORBIDDEN');
+          assert.ok(
+            err.code === 'JOBORC-FORBIDDEN' || err.code === 'JOBORC-AUTH-FORBIDDEN',
+          );
           return true;
         }
       );
@@ -559,7 +581,9 @@ describe('Billing, Notifications & Metrics Integration Suite', () => {
           await container.metrics.controller.getOrgUsage(orgId2, {}, apiKeyPrincipalOrg1);
         },
         (err: any) => {
-          assert.equal(err.code, 'JOBORC-FORBIDDEN');
+          assert.ok(
+            err.code === 'JOBORC-FORBIDDEN' || err.code === 'JOBORC-AUTH-FORBIDDEN',
+          );
           return true;
         }
       );

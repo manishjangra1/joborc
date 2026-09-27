@@ -31,7 +31,7 @@ import { CreateApiKeyPanel } from './create-api-key-panel';
 import { ApiKeyDetailPanel } from './api-key-detail-panel';
 import { RotateApiKeyDialog } from './rotate-api-key-dialog';
 import { RevokeApiKeyDialog } from './revoke-api-key-dialog';
-import { SecretRevealBanner } from './secret-reveal-banner';
+import { SecretRevealBanner } from '@/components/ui/secret-reveal-banner';
 
 function extractPlaintextKey(res: unknown): string | null {
   if (!res || typeof res !== 'object') return null;

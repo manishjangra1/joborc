@@ -17,6 +17,7 @@ import { formatRelativeTime, truncateId } from '@/lib/format';
 import type { Job, JobStatus } from '@/types/models';
 import { operateCopy } from '@/config/operate';
 import { jobsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { errorMessage } from '@/lib/mappers';
 import { ArrowRight, Loader2, RotateCcw, XCircle } from 'lucide-react';
 
@@ -49,7 +50,7 @@ export function JobsTable({
     mutationFn: (jobId: string) =>
       jobsApi.cancel(jobId, { orgId: orgId!, projectId: projectId! }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId!, projectId!) });
     },
   });
 
@@ -57,7 +58,7 @@ export function JobsTable({
     mutationFn: (jobId: string) =>
       jobsApi.replay(jobId, { orgId: orgId!, projectId: projectId! }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['jobs', orgId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all(orgId!, projectId!) });
     },
   });
 

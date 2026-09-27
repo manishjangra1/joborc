@@ -232,7 +232,7 @@ export function MetricsTrendChart({
                   type="monotone"
                   dataKey="computeLe1s"
                   name="Compute ≤1s"
-                  stroke="#3b82f6"
+                  stroke="var(--joborc-color-info, var(--joborc-color-fg-muted))"
                   fill="none"
                   strokeWidth={1.5}
                 />
@@ -240,7 +240,7 @@ export function MetricsTrendChart({
                   type="monotone"
                   dataKey="computeLe10s"
                   name="Compute ≤10s"
-                  stroke="#10b981"
+                  stroke="var(--joborc-color-success)"
                   fill="none"
                   strokeWidth={1.5}
                 />
@@ -248,7 +248,7 @@ export function MetricsTrendChart({
                   type="monotone"
                   dataKey="computeLe60s"
                   name="Compute ≤60s"
-                  stroke="#f59e0b"
+                  stroke="var(--joborc-color-warning, var(--joborc-color-brand))"
                   fill="none"
                   strokeWidth={1.5}
                 />
@@ -256,7 +256,7 @@ export function MetricsTrendChart({
                   type="monotone"
                   dataKey="computeLe15m"
                   name="Compute ≤15m"
-                  stroke="#8b5cf6"
+                  stroke="var(--joborc-color-fg-muted)"
                   fill="none"
                   strokeWidth={1.5}
                 />
@@ -264,7 +264,7 @@ export function MetricsTrendChart({
                   type="monotone"
                   dataKey="computeGt15m"
                   name="Compute >15m"
-                  stroke="#ec4899"
+                  stroke="var(--joborc-color-danger)"
                   fill="none"
                   strokeWidth={1.5}
                 />

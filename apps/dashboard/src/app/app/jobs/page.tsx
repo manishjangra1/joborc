@@ -16,12 +16,17 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { operateCopy } from '@/config/operate';
+import { TABLE_CONFIG } from '@/config/table';
 import { jobsApi, queuesApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
 import { useTenant } from '@/components/providers/tenant-provider';
 import type { JobStatus } from '@/types/models';
 import { errorMessage, mapJob, mapQueue } from '@/lib/mappers';
 import { controlSurfaceClass } from '@/components/ui/control-styles';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 
 const STATUS_OPTIONS: SelectOption[] = [
   { label: 'All statuses', value: 'all' },
@@ -135,9 +140,8 @@ function JobsPageInner() {
     router.replace(pathname);
   }, [pathname, router]);
 
-  // Fetch queues to populate the data-driven queue filter dropdown
   const queuesQuery = useQuery({
-    queryKey: ['queues', orgId, projectId],
+    queryKey: queryKeys.queues.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await queuesApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapQueue);
@@ -146,14 +150,18 @@ function JobsPageInner() {
   });
 
   const jobsQuery = useQuery({
-    queryKey: ['jobs', orgId, projectId, { status: selectedStatus, queue: queueFilter, limit: 50 }],
+    queryKey: queryKeys.jobs.list(orgId!, projectId!, {
+      status: selectedStatus,
+      queue: queueFilter,
+      limit: TABLE_CONFIG.jobsPageSize,
+    }),
     queryFn: async () => {
       const res = await jobsApi.list({
         orgId: orgId!,
         projectId: projectId!,
         status: selectedStatus,
         queue: queueFilter,
-        limit: 50,
+        limit: TABLE_CONFIG.jobsPageSize,
       });
       return res.data.map(mapJob);
     },
@@ -208,103 +216,92 @@ function JobsPageInner() {
 
   return (
     <div className="space-y-4">
-      {/* Compact Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {operateCopy.jobs.title}
-          </h1>
-        </div>
+      <PageHeader
+        title={operateCopy.jobs.title}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void jobsQuery.refetch()}
+              disabled={jobsQuery.isFetching}
+              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+            >
+              <RefreshCw
+                className={`h-3 w-3 ${jobsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
+              />
+              <span>{jobsQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
+            </Button>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void jobsQuery.refetch()}
-            disabled={jobsQuery.isFetching}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={`h-3 w-3 ${jobsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
-            />
-            <span>{jobsQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
-          </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setEnqueueOpen(true)}
+              className="h-8 gap-1.5 px-3 text-xs font-medium"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{operateCopy.jobs.enqueue}</span>
+            </Button>
+          </>
+        }
+      />
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setEnqueueOpen(true)}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{operateCopy.jobs.enqueue}</span>
-          </Button>
-        </div>
-      </header>
-
-      {/* Unified Compact Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-surface p-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search Input */}
-          <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => updateFilters({ search: e.target.value })}
-              placeholder="Search by job type, ID, or queue…"
-              className={cn(
-                controlSurfaceClass,
-                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
-              )}
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={() => updateFilters({ search: '' })}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Standardized Custom Status Dropdown */}
-          <Select
-            size="sm"
-            options={STATUS_OPTIONS}
-            value={selectedStatus ?? 'all'}
-            onValueChange={(val) =>
-              updateFilters({ status: val as JobStatus | 'all' })
-            }
-            className="w-36"
-            aria-label="Filter by job status"
+      <FilterBar
+        trailing={
+          hasActiveFilters ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAllFilters}
+              className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
+            >
+              <X className="h-3 w-3" />
+              <span>Reset filters</span>
+            </Button>
+          ) : null
+        }
+      >
+        <div className="relative min-w-[180px] max-w-sm flex-1">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => updateFilters({ search: e.target.value })}
+            placeholder="Search by job type, ID, or queue…"
+            className={cn(
+              controlSurfaceClass,
+              'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+            )}
           />
-
-          {/* Standardized Custom Queue Dropdown */}
-          <Select
-            size="sm"
-            options={queueOptions}
-            value={queueFilter ?? 'all'}
-            onValueChange={(val) => updateFilters({ queue: val })}
-            className="w-36"
-            aria-label="Filter by queue"
-          />
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => updateFilters({ search: '' })}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          ) : null}
         </div>
 
-        {/* Clear Filters button */}
-        {hasActiveFilters ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearAllFilters}
-            className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
-          >
-            <X className="h-3 w-3" />
-            <span>Reset filters</span>
-          </Button>
-        ) : null}
-      </div>
+        <Select
+          size="sm"
+          options={STATUS_OPTIONS}
+          value={selectedStatus ?? 'all'}
+          onValueChange={(val) => updateFilters({ status: val as JobStatus | 'all' })}
+          className="w-36"
+          aria-label="Filter by job status"
+        />
+
+        <Select
+          size="sm"
+          options={queueOptions}
+          value={queueFilter ?? 'all'}
+          onValueChange={(val) => updateFilters({ queue: val })}
+          className="w-36"
+          aria-label="Filter by queue"
+        />
+      </FilterBar>
 
       {/* Split Master-Detail Layout */}
       <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
@@ -320,19 +317,12 @@ function JobsPageInner() {
                 <Skeleton className="h-8 w-full" />
               </div>
             ) : jobsQuery.isError ? (
-              <div className="p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-danger">
-                  {errorMessage(jobsQuery.error)}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void jobsQuery.refetch()}
-                  className="h-8 text-xs font-mono"
-                >
-                  {operateCopy.common.retry}
-                </Button>
-              </div>
+              <ErrorState
+                error={jobsQuery.error}
+                onRetry={() => void jobsQuery.refetch()}
+                compact
+                className="m-4"
+              />
             ) : filteredJobs.length === 0 ? (
               <div className="p-8 text-center">
                 <EmptyState

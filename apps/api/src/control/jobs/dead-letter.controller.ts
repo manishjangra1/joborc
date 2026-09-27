@@ -1,31 +1,19 @@
 /**
  * @joborc/api — Dead Letter Controller
- * Thin HTTP adapter mapping DLQ requests -> use-cases -> responses. Zero business logic.
- * Strictly per /docs/04-backend/queue-service/api.md §12.9
+ * Thin HTTP adapter. AuthZ via AuthorizePort.
  */
 
 import { ListDeadLettersQuery } from '@joborc/application-jobs';
+import type { AuthorizePort } from '@joborc/application-identity';
 import { DeadLetterListResponse } from '@joborc/contracts-jobs';
 import { Principal } from '@joborc/contracts-identity';
-import { resolveOrganizationId } from '../resolve-organization-id.js';
+import { requireProjectPermission } from '../require-permission.js';
 
 export class DeadLetterController {
-  constructor(private listDeadLettersQuery: ListDeadLettersQuery) { }
-
-  private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
-    if (principal.type === 'api_key') {
-      if (principal.projectId !== projectId) {
-        const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        throw err;
-      }
-      if (requiredScope && principal.scopes && !principal.scopes.includes(requiredScope) && !principal.scopes.includes('*')) {
-        const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        throw err;
-      }
-    }
-  }
+  constructor(
+    private listDeadLettersQuery: ListDeadLettersQuery,
+    private authz: AuthorizePort,
+  ) { }
 
   async list(
     projectId: string,
@@ -33,10 +21,16 @@ export class DeadLetterController {
     principal: Principal,
     organizationId?: string,
   ): Promise<DeadLetterListResponse> {
-    this.authorizeProjectAccess(projectId, principal, 'jobs:read');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:read',
+      projectId,
+      organizationId,
+    );
 
     return this.listDeadLettersQuery.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       cursor: query.cursor,
       limit: query.limit ? Number(query.limit) : undefined,

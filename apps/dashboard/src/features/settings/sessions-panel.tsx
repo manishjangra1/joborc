@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/table';
 import { settingsCopy } from '@/config/settings';
 import { authApi, ApiError } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { useTenant } from '@/components/providers/tenant-provider';
 import { formatRelativeTime } from '@/lib/format';
 import {
   Laptop,
@@ -40,20 +42,23 @@ function getDeviceIcon(userAgent?: string) {
 
 export function SessionsPanel() {
   const queryClient = useQueryClient();
+  const { user } = useTenant();
+  const userId = user?.id ?? 'anonymous';
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
   const sessionsQuery = useQuery({
-    queryKey: ['auth-sessions'],
+    queryKey: queryKeys.auth.sessions(userId),
     queryFn: async () => {
       const res = await authApi.listSessions();
       return (Array.isArray(res) ? res : []) as SessionRow[];
     },
+    enabled: Boolean(user?.id),
   });
 
   const revokeMutation = useMutation({
     mutationFn: async (sessionId: string) => authApi.revokeSession(sessionId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['auth-sessions'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions(userId) });
       setFeedback('Session successfully revoked.');
       setTimeout(() => setFeedback(null), 4000);
     },
@@ -65,7 +70,7 @@ export function SessionsPanel() {
   const revokeAllMutation = useMutation({
     mutationFn: async () => authApi.revokeAllSessions(),
     onSuccess: (data) => {
-      void queryClient.invalidateQueries({ queryKey: ['auth-sessions'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions(userId) });
       setFeedback(`All other active sessions revoked (${data?.revoked ?? 1} sessions terminated).`);
       setTimeout(() => setFeedback(null), 5000);
     },

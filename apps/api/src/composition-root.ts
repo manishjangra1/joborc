@@ -204,6 +204,7 @@ import {
   FakeEntitlementCache,
   FakeOutbox as FakeBillingOutbox,
   FakeAudit as FakeBillingAudit,
+  InMemoryPlanChangeIdempotencyStore,
   type PlanRepository,
   type SubscriptionRepository,
   type SpendLimitRepository,
@@ -212,6 +213,7 @@ import {
   type EntitlementCachePort,
   type OutboxPort as BillingOutboxPort,
   type AuditPort as BillingAuditPort,
+  type PlanChangeIdempotencyPort,
 } from '@joborc/application-billing';
 import {
   PgPlanRepository,
@@ -220,6 +222,7 @@ import {
   PgUsageRecordRepository,
   PgInvoiceRepository,
   RedisEntitlementCache,
+  PgPlanChangeIdempotencyStore,
 } from '@joborc/infra-billing-postgres';
 import { QuotaExceededError, SpendLimitHitError } from '@joborc/domain-billing';
 import {
@@ -864,8 +867,11 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     outbox: billingOutbox,
     audit: billingAudit,
     clock: billingClock,
+    planChangeIdempotency: pool
+      ? new PgPlanChangeIdempotencyStore(pool)
+      : new InMemoryPlanChangeIdempotencyStore(),
   });
-  const billingController = new BillingController(billingUseCases, userRepo);
+  const billingController = new BillingController(billingUseCases, userRepo, authzPolicyEngine);
 
   const billing: BillingContainer = {
     planRepo: billingPlanRepo,
@@ -946,7 +952,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     allowHttpForTesting: allowHttpWebhooks,
     appBaseUrl,
   });
-  const notificationsController = new NotificationsController(notificationsUseCases);
+  const notificationsController = new NotificationsController(notificationsUseCases, authzPolicyEngine);
 
   const notifications: NotificationsContainer = {
     endpointRepo: notifEndpointRepo,
@@ -996,7 +1002,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     outbox: metricsOutbox,
     clock: billingClock,
   });
-  let metricsController = new MetricsController(metricsUseCases);
+  let metricsController = new MetricsController(metricsUseCases, authzPolicyEngine);
 
   let metrics: MetricsContainer = {
     usageRepo: metricsUsageRepo,
@@ -1030,7 +1036,7 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     outbox: metricsOutbox,
     clock: billingClock,
   });
-  metricsController = new MetricsController(metricsUseCases);
+  metricsController = new MetricsController(metricsUseCases, authzPolicyEngine);
   metrics = {
     usageRepo: metricsUsageRepo,
     timelineRepo: metricsTimelineRepo,
@@ -1150,15 +1156,17 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     cancelJobUseCase,
     replayJobUseCase,
     getJobQuery,
-    listJobsQuery
+    listJobsQuery,
+    authzPolicyEngine,
   );
   const queuesController = new QueuesController(
     createQueueUseCase,
     updateQueueUseCase,
     getQueueQuery,
-    listQueuesQuery
+    listQueuesQuery,
+    authzPolicyEngine,
   );
-  const deadLetterController = new DeadLetterController(listDeadLettersQuery);
+  const deadLetterController = new DeadLetterController(listDeadLettersQuery, authzPolicyEngine);
 
   const jobs: JobsContainer = {
     jobRepository,
@@ -1272,7 +1280,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     completeJobWorkerUseCase,
     failJobWorkerUseCase,
     listWorkersQuery,
-    leaseSecret
+    leaseSecret,
+    authzPolicyEngine,
   );
 
   const worker: WorkerContainer = {
@@ -1375,7 +1384,8 @@ export function createApiContainer(env: Record<string, string | undefined>): Api
     getScheduleUseCase,
     listSchedulesUseCase,
     listScheduleRunsUseCase,
-    ffSchedulesEnabled
+    ffSchedulesEnabled,
+    authzPolicyEngine,
   );
 
   // 10. Middlewares & Router

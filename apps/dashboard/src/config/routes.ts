@@ -1,0 +1,30 @@
+/**
+ * Canonical authenticated app routes — single source for nav, links, and deep links.
+ * Do not hardcode `/app/...` paths in feature JSX.
+ */
+
+export const ROUTES = {
+  app: '/app',
+  jobs: '/app/jobs',
+  queues: '/app/queues',
+  workers: '/app/workers',
+  deadLetter: '/app/dead-letter',
+  metrics: '/app/metrics',
+  schedules: '/app/schedules',
+  webhooks: '/app/webhooks',
+  apiKeys: '/app/settings/api-keys',
+  organizations: '/app/organizations',
+  billing: '/app/billing',
+  settingsBilling: '/app/settings/billing',
+  settings: '/app/settings',
+  selectWorkspace: '/select-workspace',
+  login: '/login',
+  signup: '/signup',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+  magicLink: '/magic-link',
+  invitationsAccept: '/invitations/accept',
+  pricing: '/pricing',
+} as const;
+
+export type AppRouteKey = keyof typeof ROUTES;

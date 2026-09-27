@@ -1,6 +1,6 @@
 /**
  * BillingController — Thin HTTP controller mapping /v1/pricing/* and /v1/organizations/{org_id}/billing/*
- * Contains zero business rules (INV-04).
+ * Contains zero business rules (INV-04). AuthZ via AuthorizePort.
  * Cited from /docs/04-backend/billing/api.md.
  */
 
@@ -16,13 +16,33 @@ import {
   SetSpendLimitRequestDto,
 } from '@joborc/contracts-billing';
 import { IDENTITY_ERROR_CODES, Principal } from '@joborc/contracts-identity';
-import type { UserRepository } from '@joborc/application-identity';
+import type { AuthorizePort, UserRepository } from '@joborc/application-identity';
+import { requireOrgPermission } from '../require-permission.js';
 
 export class BillingController {
   constructor(
     private readonly useCases: BillingUseCases,
     private readonly userRepo?: UserRepository,
+    private readonly authz?: AuthorizePort,
   ) { }
+
+  private async requireBillingRead(organizationId: string, principal: Principal): Promise<void> {
+    if (!this.authz) {
+      const err = new Error('Authorization service not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
+      throw err;
+    }
+    await requireOrgPermission(this.authz, principal, 'billing:read', organizationId);
+  }
+
+  private async requireBillingManage(organizationId: string, principal: Principal): Promise<void> {
+    if (!this.authz) {
+      const err = new Error('Authorization service not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
+      throw err;
+    }
+    await requireOrgPermission(this.authz, principal, 'billing:manage', organizationId);
+  }
 
   // GET /v1/pricing/catalog (Public)
   async getCatalog(): Promise<PricingCatalogResponseDto> {
@@ -31,7 +51,7 @@ export class BillingController {
 
   // GET /v1/organizations/{org_id}/billing/subscription
   async getSubscription(organizationId: string, principal: Principal): Promise<SubscriptionDto> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingRead(organizationId, principal);
     return this.useCases.getSubscription(organizationId);
   }
 
@@ -42,14 +62,20 @@ export class BillingController {
     idempotencyKey: string,
     principal: Principal
   ): Promise<SubscriptionDto> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingManage(organizationId, principal);
     await this.assertEmailVerifiedForUserMutations(principal);
+    if (!idempotencyKey?.trim()) {
+      const err = new Error('Idempotency-Key header is required for plan changes');
+      (err as unknown as { code: string }).code = 'JOBORC-VALIDATION-IDEMPOTENCY_KEY';
+      throw err;
+    }
     const actorId = principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined;
     return this.useCases.changePlan(
       organizationId,
       body.targetPlanCode,
       body.targetPlanVersion,
-      actorId
+      actorId,
+      idempotencyKey.trim(),
     );
   }
 
@@ -59,7 +85,7 @@ export class BillingController {
     body: SetSpendLimitRequestDto,
     principal: Principal
   ): Promise<SpendLimitDto> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingManage(organizationId, principal);
     await this.assertEmailVerifiedForUserMutations(principal);
     const actorId = principal.type === 'user' ? principal.userId : principal.type === 'api_key' ? principal.apiKeyId : undefined;
     return this.useCases.setSpendLimit(
@@ -79,7 +105,7 @@ export class BillingController {
     query: Record<string, string>,
     principal: Principal
   ): Promise<PeriodUsageSummaryDto> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingRead(organizationId, principal);
     const start = query['period_start'] ? new Date(query['period_start']) : undefined;
     const end = query['period_end'] ? new Date(query['period_end']) : undefined;
     return this.useCases.getUsageSummary(organizationId, start, end);
@@ -91,7 +117,7 @@ export class BillingController {
     body: { target_plan_code?: string },
     principal: Principal
   ): Promise<InvoicePreviewResponseDto> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingRead(organizationId, principal);
     return this.useCases.previewInvoice(organizationId, body?.target_plan_code);
   }
 
@@ -101,7 +127,7 @@ export class BillingController {
     query: Record<string, string>,
     principal: Principal
   ): Promise<{ invoices: InvoiceDto[]; nextCursor?: string | null }> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingRead(organizationId, principal);
     const limit = query['limit'] ? Number.parseInt(query['limit'], 10) : undefined;
     return this.useCases.listInvoices(organizationId, {
       limit: Number.isFinite(limit) ? limit : undefined,
@@ -124,7 +150,7 @@ export class BillingController {
     },
     principal: Principal
   ): Promise<{ transactionId: string; checkoutUrl?: string }> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingManage(organizationId, principal);
     await this.assertEmailVerifiedForUserMutations(principal);
     const targetPlanCode = body.targetPlanCode ?? body.target_plan_code;
     if (!targetPlanCode) {
@@ -155,7 +181,7 @@ export class BillingController {
     _body: { returnUrl?: string; return_url?: string } | undefined,
     principal: Principal
   ): Promise<{ portalUrl: string }> {
-    this.assertTenantAccess(organizationId, principal);
+    await this.requireBillingManage(organizationId, principal);
     await this.assertEmailVerifiedForUserMutations(principal);
     let customerEmail: string | undefined;
     if (principal.type === 'user' && this.userRepo) {
@@ -184,14 +210,6 @@ export class BillingController {
     signatureHeader: string
   ): Promise<{ received: boolean; eventId: string; status: string }> {
     return this.handlePaddleWebhook(rawBody, signatureHeader);
-  }
-
-  private assertTenantAccess(organizationId: string, principal: Principal): void {
-    if (principal.type === 'api_key' && principal.organizationId !== organizationId) {
-      const err = new Error('Cross-tenant access forbidden');
-      (err as unknown as { code: string }).code = 'JOBORC-FORBIDDEN';
-      throw err;
-    }
   }
 
   /**

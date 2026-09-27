@@ -20,6 +20,8 @@ import {
   OutboxPort,
   AuditPort,
   ClockPort,
+  PlanChangeIdempotencyPort,
+  PlanChangeIdempotencyRecord,
 } from './ports.js';
 import { createStandardPlanCatalog } from './standard-plans.js';
 
@@ -232,5 +234,32 @@ export class FakeClock implements ClockPort {
 
   advance(ms: number): void {
     this.currentTime = new Date(this.currentTime.getTime() + ms);
+  }
+}
+
+export class InMemoryPlanChangeIdempotencyStore implements PlanChangeIdempotencyPort {
+  private readonly records = new Map<string, PlanChangeIdempotencyRecord>();
+
+  private keyOf(organizationId: string, key: string): string {
+    return `${organizationId}::${key}`;
+  }
+
+  async get(organizationId: string, key: string): Promise<PlanChangeIdempotencyRecord | null> {
+    return this.records.get(this.keyOf(organizationId, key)) ?? null;
+  }
+
+  async tryInsert(
+    record: PlanChangeIdempotencyRecord,
+  ): Promise<
+    | { type: 'inserted'; record: PlanChangeIdempotencyRecord }
+    | { type: 'conflict'; existing: PlanChangeIdempotencyRecord }
+  > {
+    const k = this.keyOf(record.organizationId, record.key);
+    const existing = this.records.get(k);
+    if (existing) {
+      return { type: 'conflict', existing };
+    }
+    this.records.set(k, record);
+    return { type: 'inserted', record };
   }
 }

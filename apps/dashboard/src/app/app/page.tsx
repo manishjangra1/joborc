@@ -5,11 +5,12 @@ import { OverviewDashboard } from '@/features/overview/overview-dashboard';
 import { NoOrganizationState } from '@/components/ui/no-organization-state';
 import { SelectProjectState } from '@/components/ui/select-project-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import { jobsApi, queuesApi, workersApi, schedulesApi, metricsApi, ApiError } from '@/lib/api';
+import { jobsApi, queuesApi, workersApi, schedulesApi, metricsApi } from '@/lib/api';
+import { queryKeys } from '@/lib/query-keys';
+import { TABLE_CONFIG } from '@/config/table';
 import { useTenant } from '@/components/providers/tenant-provider';
+import { ErrorState } from '@/components/ui/error-state';
 import {
-  errorMessage,
   mapJob,
   mapMetricsUsage,
   mapQueue,
@@ -24,16 +25,20 @@ export default function OverviewPage() {
   const enabled = Boolean(orgId && projectId);
 
   const jobsQuery = useQuery({
-    queryKey: ['jobs', orgId, projectId, { limit: 30 }],
+    queryKey: queryKeys.jobs.list(orgId!, projectId!, { limit: TABLE_CONFIG.overviewJobsLimit }),
     queryFn: async () => {
-      const res = await jobsApi.list({ orgId: orgId!, projectId: projectId!, limit: 30 });
+      const res = await jobsApi.list({
+        orgId: orgId!,
+        projectId: projectId!,
+        limit: TABLE_CONFIG.overviewJobsLimit,
+      });
       return res.data.map(mapJob);
     },
     enabled,
   });
 
   const queuesQuery = useQuery({
-    queryKey: ['queues', orgId, projectId],
+    queryKey: queryKeys.queues.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await queuesApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapQueue);
@@ -42,7 +47,7 @@ export default function OverviewPage() {
   });
 
   const workersQuery = useQuery({
-    queryKey: ['workers', orgId, projectId],
+    queryKey: queryKeys.workers.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await workersApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapWorker);
@@ -51,7 +56,7 @@ export default function OverviewPage() {
   });
 
   const schedulesQuery = useQuery({
-    queryKey: ['schedules', orgId, projectId],
+    queryKey: queryKeys.schedules.all(orgId!, projectId!),
     queryFn: async () => {
       const list = await schedulesApi.list({ orgId: orgId!, projectId: projectId! });
       return list.map(mapSchedule);
@@ -60,7 +65,7 @@ export default function OverviewPage() {
   });
 
   const metricsQuery = useQuery({
-    queryKey: ['metrics-usage', orgId, projectId],
+    queryKey: queryKeys.metrics.usage(orgId!, projectId!),
     queryFn: async () => {
       const raw = await metricsApi.getOverview({ orgId: orgId!, projectId: projectId! });
       return mapMetricsUsage(raw);
@@ -126,17 +131,8 @@ export default function OverviewPage() {
   }
 
   if (firstError) {
-    const message =
-      firstError instanceof ApiError
-        ? firstError.userMessage
-        : errorMessage(firstError);
     return (
-      <div className="rounded-lg border border-danger/30 bg-danger/5 p-6 text-center space-y-3">
-        <p className="text-sm font-medium text-danger">{message}</p>
-        <Button variant="outline" size="sm" onClick={refetchAll}>
-          Retry
-        </Button>
-      </div>
+      <ErrorState error={firstError} onRetry={refetchAll} />
     );
   }
 

@@ -16,8 +16,9 @@ import {
   ScheduleRunDto,
   CursorPage,
 } from '@joborc/application-schedules';
+import type { AuthorizePort } from '@joborc/application-identity';
 import { Principal } from '@joborc/contracts-identity';
-import { resolveOrganizationId } from '../resolve-organization-id.js';
+import { requireProjectPermission } from '../require-permission.js';
 
 export interface CreateScheduleHttpRequest {
   name: string;
@@ -59,7 +60,8 @@ export class SchedulesController {
     private getScheduleUseCase: GetScheduleUseCase,
     private listSchedulesUseCase: ListSchedulesUseCase,
     private listScheduleRunsUseCase: ListScheduleRunsUseCase,
-    public readonly featureFlagEnabled: boolean = false
+    public readonly featureFlagEnabled: boolean = false,
+    private authz?: AuthorizePort,
   ) { }
 
   private checkFeatureFlag(): void {
@@ -71,34 +73,18 @@ export class SchedulesController {
     }
   }
 
-  private extractOrgId(principal: Principal, organizationId?: string): string {
-    return resolveOrganizationId(principal, organizationId);
-  }
-
-  private authorizeProjectAccess(
+  private async authorize(
     projectId: string,
     principal: Principal,
-    requiredScope?: string
-  ): void {
-    if (principal.type === 'api_key') {
-      if (principal.projectId !== projectId) {
-        const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        (err as unknown as { statusCode: number }).statusCode = 403;
-        throw err;
-      }
-      if (
-        requiredScope &&
-        principal.scopes &&
-        !principal.scopes.includes(requiredScope) &&
-        !principal.scopes.includes('*')
-      ) {
-        const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        (err as unknown as { statusCode: number }).statusCode = 403;
-        throw err;
-      }
+    permission: string,
+    organizationId?: string,
+  ): Promise<string> {
+    if (!this.authz) {
+      const err = new Error('Authorization service not configured');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
+      throw err;
     }
+    return requireProjectPermission(this.authz, principal, permission, projectId, organizationId);
   }
 
   async create(
@@ -108,8 +94,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
     const cronExpr = body.cronExpression || (body as Record<string, any>).cron;
     const kind = body.kind || (cronExpr ? 'cron' : body.runAt ? 'one_shot' : 'cron');
@@ -141,8 +126,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:read', organizationId);
 
     return this.getScheduleUseCase.execute({
       organizationId: orgId,
@@ -158,8 +142,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<CursorPage<ScheduleDto>> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:read', organizationId);
 
     return this.listSchedulesUseCase.execute({
       organizationId: orgId,
@@ -179,8 +162,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
     return this.updateScheduleUseCase.execute({
       organizationId: orgId,
@@ -208,8 +190,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
     return this.pauseScheduleUseCase.execute({
       organizationId: orgId,
@@ -225,8 +206,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<ScheduleDto> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:write');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:write', organizationId);
 
     return this.resumeScheduleUseCase.execute({
       organizationId: orgId,
@@ -243,8 +223,7 @@ export class SchedulesController {
     organizationId?: string,
   ): Promise<CursorPage<ScheduleRunDto>> {
     this.checkFeatureFlag();
-    this.authorizeProjectAccess(projectId, principal, 'schedules:read');
-    const orgId = this.extractOrgId(principal, organizationId);
+    const orgId = await this.authorize(projectId, principal, 'schedules:read', organizationId);
 
     return this.listScheduleRunsUseCase.execute({
       organizationId: orgId,

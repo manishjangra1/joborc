@@ -1,7 +1,7 @@
 /**
  * @joborc/api — Worker Controller
- * Thin HTTP transport adapter mapping requests -> worker use-cases -> responses. Zero business logic.
- * Strictly per /docs/04-backend/worker-runtime/api.md and /docs/01-engineering/09-api-standards.md
+ * Thin HTTP transport adapter. AuthZ via AuthorizePort.
+ * Claim/heartbeat/complete/fail require workers:run; list requires jobs:read.
  */
 
 import {
@@ -18,8 +18,9 @@ import {
   FailJobRequest,
   ListWorkersResponse,
 } from '@joborc/application-workers';
+import type { AuthorizePort } from '@joborc/application-identity';
 import { Principal } from '@joborc/contracts-identity';
-import { resolveOrganizationId } from '../resolve-organization-id.js';
+import { requireProjectPermission } from '../require-permission.js';
 
 export class WorkerController {
   constructor(
@@ -28,17 +29,17 @@ export class WorkerController {
     private completeJobUseCase: CompleteJobWorkerUseCase,
     private failJobUseCase: FailJobWorkerUseCase,
     private listWorkersQuery: ListWorkersQuery,
-    private leaseSecret: string
+    private leaseSecret: string,
+    private authz: AuthorizePort,
   ) { }
 
-  private authorizeProjectAccess(projectId: string, principal: Principal): void {
-    if (principal.type === 'api_key') {
-      if (principal.projectId !== projectId) {
-        const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        throw err;
-      }
+  private requirePrincipal(principal: Principal | null): Principal {
+    if (!principal) {
+      const err = new Error('Authentication required');
+      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
+      throw err;
     }
+    return principal;
   }
 
   async claim(
@@ -47,13 +48,14 @@ export class WorkerController {
     principal: Principal | null,
     organizationId?: string,
   ): Promise<ClaimJobsResponse> {
-    if (!principal) {
-      const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
-      throw err;
-    }
-    this.authorizeProjectAccess(projectId, principal);
-    const orgId = resolveOrganizationId(principal, organizationId);
+    const p = this.requirePrincipal(principal);
+    const orgId = await requireProjectPermission(
+      this.authz,
+      p,
+      'workers:run',
+      projectId,
+      organizationId,
+    );
 
     return this.claimJobsUseCase.execute({
       organizationId: orgId,
@@ -69,13 +71,14 @@ export class WorkerController {
     principal: Principal | null,
     organizationId?: string,
   ): Promise<HeartbeatResponse> {
-    if (!principal) {
-      const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
-      throw err;
-    }
-    this.authorizeProjectAccess(projectId, principal);
-    const orgId = resolveOrganizationId(principal, organizationId);
+    const p = this.requirePrincipal(principal);
+    const orgId = await requireProjectPermission(
+      this.authz,
+      p,
+      'workers:run',
+      projectId,
+      organizationId,
+    );
 
     return this.heartbeatUseCase.execute({
       organizationId: orgId,
@@ -91,13 +94,14 @@ export class WorkerController {
     principal: Principal | null,
     organizationId?: string,
   ): Promise<{ id: string; status: string }> {
-    if (!principal) {
-      const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
-      throw err;
-    }
-    this.authorizeProjectAccess(projectId, principal);
-    const orgId = resolveOrganizationId(principal, organizationId);
+    const p = this.requirePrincipal(principal);
+    const orgId = await requireProjectPermission(
+      this.authz,
+      p,
+      'workers:run',
+      projectId,
+      organizationId,
+    );
 
     const res = await this.completeJobUseCase.execute({
       organizationId: orgId,
@@ -118,13 +122,14 @@ export class WorkerController {
     principal: Principal | null,
     organizationId?: string,
   ): Promise<{ id: string; status: string }> {
-    if (!principal) {
-      const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
-      throw err;
-    }
-    this.authorizeProjectAccess(projectId, principal);
-    const orgId = resolveOrganizationId(principal, organizationId);
+    const p = this.requirePrincipal(principal);
+    const orgId = await requireProjectPermission(
+      this.authz,
+      p,
+      'workers:run',
+      projectId,
+      organizationId,
+    );
 
     const res = await this.failJobUseCase.execute({
       organizationId: orgId,
@@ -144,13 +149,14 @@ export class WorkerController {
     principal: Principal | null,
     organizationId?: string,
   ): Promise<ListWorkersResponse> {
-    if (!principal) {
-      const err = new Error('Authentication required');
-      (err as unknown as { code: string }).code = 'JOBORC-AUTH-UNAUTHORIZED';
-      throw err;
-    }
-    this.authorizeProjectAccess(projectId, principal);
-    const orgId = resolveOrganizationId(principal, organizationId);
+    const p = this.requirePrincipal(principal);
+    const orgId = await requireProjectPermission(
+      this.authz,
+      p,
+      'jobs:read',
+      projectId,
+      organizationId,
+    );
 
     return this.listWorkersQuery.execute({
       organizationId: orgId,

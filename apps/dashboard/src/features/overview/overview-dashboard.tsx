@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { formatNumber, formatRelativeTime, truncateId } from '@/lib/format';
 import { operateCopy } from '@/config/operate';
+import { ROUTES } from '@/config/routes';
 import type { Job, MetricsUsage, Queue, Schedule, Worker } from '@/types/models';
 
 interface OverviewDashboardProps {
@@ -117,7 +118,7 @@ export function OverviewDashboard({
             </Button>
           ) : null}
           <Link
-            href="/app/jobs"
+            href={ROUTES.jobs}
             className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-fg px-3 text-xs font-medium text-surface transition-opacity hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -143,7 +144,7 @@ export function OverviewDashboard({
               </span>
             </div>
             <Link
-              href="/app/jobs"
+              href={ROUTES.jobs}
               className="text-xs font-medium text-fg-muted hover:text-fg transition-colors"
             >
               {operateCopy.common.viewAll} →
@@ -159,7 +160,7 @@ export function OverviewDashboard({
                 description={operateCopy.overview.recentJobs.emptyDescription}
                 action={
                   <Link
-                    href="/app/jobs"
+                    href={ROUTES.jobs}
                     className="inline-flex h-7 items-center justify-center rounded bg-fg px-2.5 text-xs font-medium text-surface hover:opacity-90"
                   >
                     {operateCopy.jobs.enqueue}
@@ -244,7 +245,7 @@ export function OverviewDashboard({
                 </span>
               </div>
               <Link
-                href="/app/queues"
+                href={ROUTES.queues}
                 className="text-xs font-medium text-fg-muted hover:text-fg transition-colors"
               >
                 {operateCopy.common.viewAll} →
@@ -260,7 +261,7 @@ export function OverviewDashboard({
                   description={operateCopy.overview.queues.emptyDescription}
                   action={
                     <Link
-                      href="/app/queues"
+                      href={ROUTES.queues}
                       className="inline-flex h-7 items-center justify-center rounded bg-fg px-2.5 text-xs font-medium text-surface hover:opacity-90"
                     >
                       {operateCopy.queues.create}
@@ -314,7 +315,7 @@ export function OverviewDashboard({
                 </span>
               </div>
               <Link
-                href="/app/workers"
+                href={ROUTES.workers}
                 className="text-xs font-medium text-fg-muted hover:text-fg transition-colors"
               >
                 {operateCopy.common.viewAll} →
@@ -377,7 +378,7 @@ export function OverviewDashboard({
                   </span>
                 </div>
                 <Link
-                  href="/app/schedules"
+                  href={ROUTES.schedules}
                   className="text-xs font-medium text-fg-muted hover:text-fg transition-colors"
                 >
                   {operateCopy.common.viewAll} →

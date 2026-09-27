@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PublicPage } from '@/features/landing/components/public-page';
 import { PublicPricingCatalog } from '@/features/landing/components/public-pricing-catalog';
 import { PUBLIC_PRICING_FALLBACK } from '@/config/public-pricing';
+import { API_PATHS } from '@/config/api-paths';
 import type { PlanCatalogItem } from '@/features/billing/types';
 
 export const metadata: Metadata = {
@@ -12,12 +13,16 @@ export const metadata: Metadata = {
     'JobOrc plans: Free $0, Pro $19/mo, Team $49/mo, and Enterprise. Same catalog as in-app billing.',
 };
 
+/**
+ * Public catalog is intentionally fetched from the public `/v1` API (no session).
+ * Path must stay aligned with `billingApi.getCatalog` / `API_PATHS.pricingCatalog`.
+ */
 async function loadPublicCatalog(): Promise<PlanCatalogItem[]> {
   const base = resolveApiBaseUrl();
   if (!base) return PUBLIC_PRICING_FALLBACK;
 
   try {
-    const res = await fetch(`${base.replace(/\/$/, '')}/v1/pricing/catalog`, {
+    const res = await fetch(`${base.replace(/\/$/, '')}/v1${API_PATHS.pricingCatalog}`, {
       next: { revalidate: 60 },
       headers: { Accept: 'application/json' },
     });

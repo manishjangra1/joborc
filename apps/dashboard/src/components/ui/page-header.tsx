@@ -14,6 +14,8 @@ interface PageHeaderProps {
   breadcrumbs?: BreadcrumbItem[];
   actions?: ReactNode;
   className?: string;
+  /** Compact operate-console chrome (default). */
+  density?: 'compact' | 'comfortable';
 }
 
 export function PageHeader({
@@ -22,9 +24,18 @@ export function PageHeader({
   breadcrumbs,
   actions,
   className,
+  density = 'compact',
 }: PageHeaderProps) {
+  const compact = density === 'compact';
   return (
-    <header className={cn('mb-6 space-y-3', className)}>
+    <header
+      className={cn(
+        compact
+          ? 'flex flex-col gap-3 border-b border-border/80 pb-3 sm:flex-row sm:items-center sm:justify-between'
+          : 'mb-6 space-y-3',
+        className,
+      )}
+    >
       {breadcrumbs && breadcrumbs.length > 0 ? (
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-fg-muted">
           {breadcrumbs.map((crumb, i) => {
@@ -37,23 +48,30 @@ export function PageHeader({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className={isLast ? 'text-fg-secondary' : undefined}>
-                    {crumb.label}
-                  </span>
+                  <span className={isLast ? 'text-fg-secondary' : undefined}>{crumb.label}</span>
                 )}
               </span>
             );
           })}
         </nav>
       ) : null}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-fg">{title}</h1>
+      <div className={cn(compact ? undefined : 'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between', 'contents sm:contents')}>
+        <div className={compact ? undefined : 'space-y-1'}>
+          <h1
+            className={cn(
+              'font-semibold tracking-tight text-fg',
+              compact ? 'text-xl' : 'text-2xl',
+            )}
+          >
+            {title}
+          </h1>
           {description ? (
             <p className="max-w-2xl text-sm text-fg-secondary">{description}</p>
           ) : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        ) : null}
       </div>
     </header>
   );

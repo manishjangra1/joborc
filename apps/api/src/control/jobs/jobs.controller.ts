@@ -1,7 +1,7 @@
 /**
  * @joborc/api — Jobs Controller
  * Thin HTTP adapter mapping requests -> use-cases -> responses. Zero business logic.
- * Strictly per /docs/04-backend/queue-service/api.md and /docs/01-engineering/09-api-standards.md
+ * AuthZ via AuthorizePort (user membership + API key scopes).
  */
 
 import {
@@ -11,6 +11,7 @@ import {
   GetJobQuery,
   ListJobsQuery,
 } from '@joborc/application-jobs';
+import type { AuthorizePort } from '@joborc/application-identity';
 import {
   EnqueueJobRequest,
   ReplayJobRequest,
@@ -18,7 +19,7 @@ import {
   JobListResponse,
 } from '@joborc/contracts-jobs';
 import { Principal } from '@joborc/contracts-identity';
-import { resolveOrganizationId } from '../resolve-organization-id.js';
+import { requireProjectPermission } from '../require-permission.js';
 
 export interface EnqueueJobHttpResponse {
   job: JobDto;
@@ -31,23 +32,9 @@ export class JobsController {
     private cancelJobUseCase: CancelJobUseCase,
     private replayJobUseCase: ReplayJobUseCase,
     private getJobQuery: GetJobQuery,
-    private listJobsQuery: ListJobsQuery
+    private listJobsQuery: ListJobsQuery,
+    private authz: AuthorizePort,
   ) { }
-
-  private authorizeProjectAccess(projectId: string, principal: Principal, requiredScope?: string): void {
-    if (principal.type === 'api_key') {
-      if (principal.projectId !== projectId) {
-        const err = new Error(`API key does not have access to project '${projectId}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        throw err;
-      }
-      if (requiredScope && principal.scopes && !principal.scopes.includes(requiredScope) && !principal.scopes.includes('*')) {
-        const err = new Error(`API key missing required scope '${requiredScope}'`);
-        (err as unknown as { code: string }).code = 'JOBORC-AUTH-FORBIDDEN';
-        throw err;
-      }
-    }
-  }
 
   async enqueue(
     projectId: string,
@@ -63,10 +50,16 @@ export class JobsController {
       throw err;
     }
 
-    this.authorizeProjectAccess(projectId, principal, 'jobs:enqueue');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:enqueue',
+      projectId,
+      organizationId,
+    );
 
     const result = await this.enqueueJobUseCase.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       queueName: body.queue,
       jobType: body.jobType,
@@ -95,10 +88,16 @@ export class JobsController {
     principal: Principal,
     organizationId?: string,
   ): Promise<JobListResponse> {
-    this.authorizeProjectAccess(projectId, principal, 'jobs:read');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:read',
+      projectId,
+      organizationId,
+    );
 
     return this.listJobsQuery.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       status: query.status,
       queue: query.queue,
@@ -114,10 +113,16 @@ export class JobsController {
     principal: Principal,
     organizationId?: string,
   ): Promise<JobDto> {
-    this.authorizeProjectAccess(projectId, principal, 'jobs:read');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:read',
+      projectId,
+      organizationId,
+    );
 
     return this.getJobQuery.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       jobId,
     });
@@ -129,10 +134,16 @@ export class JobsController {
     principal: Principal,
     organizationId?: string,
   ): Promise<JobDto> {
-    this.authorizeProjectAccess(projectId, principal, 'jobs:cancel');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:cancel',
+      projectId,
+      organizationId,
+    );
 
     return this.cancelJobUseCase.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       jobId,
     });
@@ -145,10 +156,16 @@ export class JobsController {
     principal: Principal,
     organizationId?: string,
   ): Promise<JobDto> {
-    this.authorizeProjectAccess(projectId, principal, 'jobs:retry');
+    const orgId = await requireProjectPermission(
+      this.authz,
+      principal,
+      'jobs:retry',
+      projectId,
+      organizationId,
+    );
 
     return this.replayJobUseCase.execute({
-      organizationId: resolveOrganizationId(principal, organizationId),
+      organizationId: orgId,
       projectId,
       jobId,
       resetAttempts: body?.resetAttempts,

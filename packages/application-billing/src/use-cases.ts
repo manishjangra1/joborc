@@ -26,7 +26,9 @@ import {
   OutboxPort,
   AuditPort,
   ClockPort,
+  PlanChangeIdempotencyPort,
 } from './ports.js';
+import { createHash } from 'node:crypto';
 import {
   PlanCatalogItemDto,
   PricingCatalogResponseDto,
@@ -93,6 +95,7 @@ export interface BillingUseCasesDependencies {
   outbox: OutboxPort;
   audit: AuditPort;
   clock: ClockPort;
+  planChangeIdempotency?: PlanChangeIdempotencyPort;
 }
 
 export class BillingUseCases {
@@ -301,7 +304,8 @@ export class BillingUseCases {
     organizationId: string,
     targetPlanCode: string,
     targetPlanVersion?: number,
-    actorId?: string
+    actorId?: string,
+    idempotencyKey?: string,
   ): Promise<SubscriptionDto> {
     const plan = await this.deps.planRepo.findPlan(targetPlanCode, targetPlanVersion);
     if (!plan) {
@@ -316,6 +320,22 @@ export class BillingUseCases {
       throw err;
     }
 
+    const requestHash = createHash('sha256')
+      .update(JSON.stringify({ organizationId, targetPlanCode: plan.code, targetPlanVersion: plan.version }))
+      .digest('hex');
+
+    if (idempotencyKey && this.deps.planChangeIdempotency) {
+      const existing = await this.deps.planChangeIdempotency.get(organizationId, idempotencyKey);
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          const err = new Error('Idempotency key was reused with a different plan-change payload');
+          (err as unknown as { code: string }).code = 'JOBORC-IDEMPOTENCY-CONFLICT';
+          throw err;
+        }
+        return this.getSubscription(organizationId);
+      }
+    }
+
     let sub = await this.deps.subscriptionRepo.findByOrgId(organizationId);
     if (!sub) {
       sub = Subscription.createDefaultFree(organizationId);
@@ -324,6 +344,25 @@ export class BillingUseCases {
     const fromPlan = sub.planCode;
     sub.changePlan(plan.code, plan.version);
     await this.deps.subscriptionRepo.save(sub);
+
+    if (idempotencyKey && this.deps.planChangeIdempotency) {
+      const insertResult = await this.deps.planChangeIdempotency.tryInsert({
+        organizationId,
+        key: idempotencyKey,
+        requestHash,
+        resultPlanCode: plan.code,
+        resultPlanVersion: plan.version,
+        createdAt: this.deps.clock.now(),
+      });
+      if (insertResult.type === 'conflict') {
+        if (insertResult.existing.requestHash !== requestHash) {
+          const err = new Error('Idempotency key was reused with a different plan-change payload');
+          (err as unknown as { code: string }).code = 'JOBORC-IDEMPOTENCY-CONFLICT';
+          throw err;
+        }
+        return this.getSubscription(organizationId);
+      }
+    }
 
     await this.deps.entitlementCache.invalidate(organizationId);
 

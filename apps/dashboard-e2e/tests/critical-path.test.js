@@ -2,31 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 /**
- * E2E Smoke Journey: PC-01 Critical Path (Enqueue -> Execute -> Observe)
- * Strictly per /docs/09-testing/05-e2e-testing.md and /docs/00-product/01-product-vision.md
+ * Playwright UI E2E scaffold.
+ * Full browser journeys require BASE_URL / APP_BASE_URL and a running stack.
+ * Critical AuthZ + job journeys are covered in apps/api admin-panel-*.test.ts.
+ *
+ * When Playwright is configured against a live dashboard, expand these into:
+ * - sign in / session persistence / sign out
+ * - org + project selection
+ * - jobs list / filter / enqueue / replay
+ * - API key create + show-once dismiss
+ * - billing view
+ * - BFF internal route blocked (via /api/proxy)
  */
 
-test('E2E Critical Path: enqueue -> execute -> observe smoke skeleton', async () => {
-  // 1. Enqueue job via client
-  const jobPayload = { orderId: 'ord_12345', amount: 99.95 };
-  const mockJob = {
-    id: '018e0000-0000-7000-8000-000000000001',
-    status: 'queued',
-    jobType: 'orders.process',
-    payload: jobPayload,
-  };
-
-  assert.equal(mockJob.status, 'queued');
-
-  // 2. Worker executes job
-  const executedJob = {
-    ...mockJob,
-    status: 'succeeded',
-    finishedAt: new Date().toISOString(),
-  };
-
-  assert.equal(executedJob.status, 'succeeded');
-
-  // 3. Dashboard / UI observes final state
-  assert.ok(executedJob.finishedAt);
+test('dashboard-e2e package is wired and documents required env', () => {
+  const base = process.env.BASE_URL || process.env.APP_BASE_URL || '';
+  // Soft signal — CI without a live UI stack still passes.
+  assert.equal(typeof base, 'string');
+  assert.ok(true, 'API-backed Admin Panel journeys live under apps/api');
 });

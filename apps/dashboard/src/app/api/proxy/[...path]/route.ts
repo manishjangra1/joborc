@@ -8,17 +8,7 @@ import {
   oauthPublicUrl,
 } from '@/lib/public-origin';
 import { processOAuthCallback } from '@/lib/oauth-handler';
-
-// Block Stripe/operator webhook ingress (`webhooks/...`). Org webhook endpoints
-// live under `organizations/*/webhook-endpoints` and are intentionally allowed.
-const BLOCKED_PROXY_PREFIXES = ['internal/', 'webhooks/', 'internal'];
-
-function isBlockedProxyPath(subPath: string): boolean {
-  const normalized = subPath.replace(/^\/+/, '').toLowerCase();
-  return BLOCKED_PROXY_PREFIXES.some(
-    (prefix) => normalized === prefix || normalized.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`)
-  );
-}
+import { isBlockedProxyPath } from '@/lib/bff-blocklist';
 
 function missingOAuthClientRedirect(provider: string, request: NextRequest) {
   if (!allowDemoOAuth()) {

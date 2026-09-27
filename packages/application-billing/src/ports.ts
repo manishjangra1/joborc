@@ -105,3 +105,21 @@ export interface AuditPort {
 export interface ClockPort {
   now(): Date;
 }
+
+/** Idempotency store for billing plan-change (org-scoped). */
+export interface PlanChangeIdempotencyRecord {
+  organizationId: string;
+  key: string;
+  requestHash: string;
+  resultPlanCode: string;
+  resultPlanVersion: number;
+  createdAt: Date;
+}
+
+export interface PlanChangeIdempotencyPort {
+  get(organizationId: string, key: string): Promise<PlanChangeIdempotencyRecord | null>;
+  tryInsert(record: PlanChangeIdempotencyRecord): Promise<
+    | { type: 'inserted'; record: PlanChangeIdempotencyRecord }
+    | { type: 'conflict'; existing: PlanChangeIdempotencyRecord }
+  >;
+}

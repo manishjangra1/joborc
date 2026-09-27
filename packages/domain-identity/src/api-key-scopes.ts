@@ -9,9 +9,15 @@ export const ALLOWED_API_KEY_SCOPES = [
   'jobs:cancel',
   'jobs:retry',
   'queues:read',
+  'queues:write',
   'workers:run',
   'schedules:read',
   'schedules:write',
+  'metrics:read',
+  'notifications:read',
+  'notifications:manage',
+  'billing:read',
+  'billing:manage',
 ] as const;
 
 export type ApiKeyScope = (typeof ALLOWED_API_KEY_SCOPES)[number];
@@ -20,6 +26,7 @@ export const DEFAULT_API_KEY_SCOPES: readonly ApiKeyScope[] = [
   'jobs:enqueue',
   'jobs:read',
   'queues:read',
+  'metrics:read',
 ];
 
 export function validateApiKeyScopes(scopes: string[] | null | undefined): { valid: boolean; invalidScope?: string } {

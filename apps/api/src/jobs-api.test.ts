@@ -49,7 +49,7 @@ describe('apps/api — Jobs & Queues API (PC-01 Critical Path)', () => {
     const keyRes = await container.apiKeysController.create(
       orgId,
       projectId,
-      { name: 'Prod API Key', scopes: ['jobs:enqueue', 'jobs:read', 'jobs:cancel', 'jobs:retry', 'queues:read'] },
+      { name: 'Prod API Key', scopes: ['jobs:enqueue', 'jobs:read', 'jobs:cancel', 'jobs:retry', 'queues:read', 'queues:write'] },
       { type: 'user', userId: signupBody.user.id, sessionId: userSession }
     );
     projectApiKey = keyRes.plaintextKey;
