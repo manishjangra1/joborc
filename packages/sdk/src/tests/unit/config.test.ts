@@ -50,19 +50,21 @@ describe('Configuration Resolution (P7-06)', () => {
     );
   });
 
-  it('throws JobOrcValidationError when projectId is missing', () => {
-    assert.throws(
-      () => resolveConfig({ apiKey: 'jk_test_key', baseUrl: 'http://localhost:8080' }),
-      (err) => err instanceof JobOrcValidationError && err.code === 'JOBORC-VALIDATION-MISSING_PROJECT_ID'
-    );
+  it('allows omitting projectId (key-scoped routes)', () => {
+    const config = resolveConfig({
+      apiKey: 'jk_test_key',
+      baseUrl: 'http://localhost:8080',
+    });
+    assert.strictEqual(config.projectId, null);
+    assert.strictEqual(config.apiKey, 'jk_test_key');
   });
 
   it('defaults baseUrl to production URL when baseUrl is omitted', () => {
     const config = resolveConfig({
       apiKey: 'jk_test_key',
-      projectId: 'proj_1',
     });
     assert.strictEqual(config.baseUrl, DEFAULT_PRODUCTION_BASE_URL);
+    assert.strictEqual(config.projectId, null);
   });
 
   it('normalizes baseUrl by stripping trailing slashes and /v1 suffix', () => {

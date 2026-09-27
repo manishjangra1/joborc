@@ -17,8 +17,7 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL, // default https://api.joborc.dev
+  // baseUrl only needed for local/self-host
 });
 ```
 

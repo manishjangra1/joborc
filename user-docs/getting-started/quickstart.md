@@ -5,9 +5,8 @@ Get from zero to a processed job in about five minutes. This path assumes you al
 ## Prerequisites
 
 - Node.js **20+**
-- A JobOrc **project ID** and **API key** (`jk_…`)
+- A JobOrc **API key** (`jk_…`)
   - Dashboard → your project → **Settings → API keys** → Create
-- API base URL (hosted: `https://api.joborc.dev`, local: `http://localhost:8080`)
 
 ## 1. Install the SDK
 
@@ -21,9 +20,11 @@ pnpm add @joborc/sdk
 
 ```bash
 export JOBORC_API_KEY='jk_...'
-export JOBORC_PROJECT_ID='your-project-uuid'
-export JOBORC_BASE_URL='http://localhost:8080'   # omit for default https://api.joborc.dev
+# Local/self-host only:
+# export JOBORC_BASE_URL='http://localhost:8080'
 ```
+
+The API key binds to a project — you do not need `JOBORC_PROJECT_ID`.
 
 ## 3. Enqueue a job
 
@@ -34,8 +35,6 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL, // optional
 });
 
 const job = await joborc.jobs.enqueue(
@@ -67,8 +66,6 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL,
 });
 
 const worker = joborc.worker({
@@ -84,7 +81,6 @@ const worker = joborc.worker({
 });
 
 await worker.start();
-console.log('Worker running. Press Ctrl+C to stop.');
 
 process.on('SIGINT', async () => {
   await worker.stop({ drainTimeoutMs: 15_000 });
@@ -92,39 +88,14 @@ process.on('SIGINT', async () => {
 });
 ```
 
-In a second terminal:
+## 5. Verify
 
-```bash
-node worker.mjs
-```
-
-The worker claims the job, runs your handler, and marks it succeeded. Refresh the dashboard to confirm.
-
-## 5. What you just built
-
-```text
-enqueue.mjs ──POST /v1/projects/{id}/jobs──► API ──► Postgres + Redis
-                                                      │
-worker.mjs  ◄── claim / heartbeat / complete ─────────┘
-```
-
-## Common next steps
-
-| Goal | Doc |
-|------|-----|
-| Idempotent payments / checkouts | [Enqueue & idempotency](../guides/enqueue-and-idempotency.md) |
-| Multi-queue workers, heartbeats | [Writing workers](../guides/writing-workers.md) |
-| Failures and replay | [Retries, failures & DLQ](../guides/retries-failures-dlq.md) |
-| Cron / delayed work | [Delayed jobs & schedules](../guides/delayed-jobs-and-schedules.md) |
-| Event callbacks to your HTTP server | [Webhooks](../guides/webhooks.md) |
-| Full local platform (API + DB + dashboard) | [Local setup](./local-setup.md) |
+Open the project **Jobs** view. You should see enqueue → running → succeeded.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
-| `JOBORC: Missing API key` | Set `JOBORC_API_KEY` or pass `apiKey` to `createJobOrc` |
-| `Missing Project ID` | Set `JOBORC_PROJECT_ID` |
-| `Insecure HTTP protocol rejected` | Localhost is allowed; for remote HTTP set `allowInsecureHttp: true` (dev only) |
-| Job stays `queued` forever | Start a worker listening on the same queue name |
-| `401` / auth errors | Key must belong to the project; regenerate in dashboard if unsure |
+| `Missing API key` | Set `JOBORC_API_KEY` or pass `apiKey` |
+| Job stays `queued` | Start a worker on the same queue name |
+| `401` | Regenerate the API key in the console |

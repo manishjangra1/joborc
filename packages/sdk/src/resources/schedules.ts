@@ -3,6 +3,7 @@
  */
 import { ResolvedJobOrcConfig } from '../config.js';
 import { JobOrcValidationError } from '../errors/types.js';
+import { projectResourcePath } from '../http/paths.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   CreateScheduleInput,
@@ -48,7 +49,7 @@ export class SchedulesResource implements SchedulesClient {
 
     const response = await this.transport.request<Schedule>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules`,
+      path: projectResourcePath(this.config.projectId, 'schedules'),
       body: requestBody,
       idempotencyKey: options?.idempotencyKey,
       idempotent: typeof options?.idempotencyKey === 'string',
@@ -66,9 +67,7 @@ export class SchedulesResource implements SchedulesClient {
 
     const response = await this.transport.request<Schedule>({
       method: 'GET',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules/${encodeURIComponent(
-        scheduleId.trim()
-      )}`,
+      path: projectResourcePath(this.config.projectId, 'schedules', scheduleId.trim()),
       idempotent: true,
     });
 
@@ -81,8 +80,7 @@ export class SchedulesResource implements SchedulesClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules${queryString ? `?${queryString}` : ''
-      }`;
+    const path = `${projectResourcePath(this.config.projectId, 'schedules')}${queryString ? `?${queryString}` : ''}`;
 
     const response = await this.transport.request<CursorPage<Schedule>>({
       method: 'GET',
@@ -102,9 +100,7 @@ export class SchedulesResource implements SchedulesClient {
 
     const response = await this.transport.request<Schedule>({
       method: 'PATCH',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules/${encodeURIComponent(
-        scheduleId.trim()
-      )}`,
+      path: projectResourcePath(this.config.projectId, 'schedules', scheduleId.trim()),
       body: patch,
       idempotent: false,
     });
@@ -121,9 +117,7 @@ export class SchedulesResource implements SchedulesClient {
 
     const response = await this.transport.request<Schedule>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules/${encodeURIComponent(
-        scheduleId.trim()
-      )}/pause`,
+      path: projectResourcePath(this.config.projectId, 'schedules', scheduleId.trim(), 'pause'),
       idempotent: false,
     });
 
@@ -139,9 +133,7 @@ export class SchedulesResource implements SchedulesClient {
 
     const response = await this.transport.request<Schedule>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules/${encodeURIComponent(
-        scheduleId.trim()
-      )}/resume`,
+      path: projectResourcePath(this.config.projectId, 'schedules', scheduleId.trim(), 'resume'),
       idempotent: false,
     });
 
@@ -163,9 +155,9 @@ export class SchedulesResource implements SchedulesClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/schedules/${encodeURIComponent(
-      scheduleId.trim()
-    )}/runs${queryString ? `?${queryString}` : ''}`;
+    const path = `${projectResourcePath(this.config.projectId, 'schedules', scheduleId.trim(), 'runs')}${
+      queryString ? `?${queryString}` : ''
+    }`;
 
     const response = await this.transport.request<CursorPage<ScheduleRun>>({
       method: 'GET',

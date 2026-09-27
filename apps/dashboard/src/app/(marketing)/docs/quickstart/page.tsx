@@ -24,11 +24,7 @@ export default function DocsQuickstartPage() {
         <ul>
           <li>Node.js 20+</li>
           <li>
-            A <strong>project ID</strong> and API key (<code>jk_…</code>) from the console → project →
-            Settings → API keys
-          </li>
-          <li>
-            API base URL (hosted or <code>http://localhost:8080</code>)
+            An API key (<code>jk_…</code>) from the console → project → Settings → API keys
           </li>
         </ul>
 
@@ -38,10 +34,12 @@ export default function DocsQuickstartPage() {
         <h3>2. Configure environment</h3>
         <CodeBlock
           language="bash"
-          code={`export JOBORC_API_KEY='jk_...'
-export JOBORC_PROJECT_ID='your-project-uuid'
-export JOBORC_BASE_URL='https://api.your-domain.com'  # local: http://localhost:8080`}
+          code={`export JOBORC_API_KEY='jk_...'`}
         />
+        <p>
+          That is enough for hosted JobOrc. For local/self-host, also set{' '}
+          <code>JOBORC_BASE_URL=http://localhost:8080</code>.
+        </p>
 
         <h3>3. Enqueue a job</h3>
         <CodeBlock
@@ -50,8 +48,6 @@ export JOBORC_BASE_URL='https://api.your-domain.com'  # local: http://localhost:
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL,
 });
 
 const job = await joborc.jobs.enqueue(
@@ -73,9 +69,7 @@ console.log('Enqueued:', job.id, job.status);`}
           code={`import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
-  apiKey: process.env.JOBORC_API_KEY!, // or a worker-scoped key
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL,
+  apiKey: process.env.JOBORC_API_KEY!,
 });
 
 const worker = joborc.worker({
@@ -112,7 +106,7 @@ process.on('SIGINT', async () => {
             Job stays <code>queued</code> — start a worker on the same queue name
           </li>
           <li>
-            <code>401</code> — key must belong to the project; regenerate in the console if unsure
+            <code>401</code> — regenerate the API key in the console if unsure
           </li>
         </ul>
 

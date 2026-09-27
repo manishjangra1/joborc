@@ -9,7 +9,6 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
 const job = await joborc.jobs.enqueue(

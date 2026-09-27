@@ -87,7 +87,12 @@ export function SecretRevealBanner({
 
         <div className="flex items-center gap-2 rounded border border-border/60 bg-surface-elevated/40 px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
           <span className="text-fg-secondary">.env:</span>
-          <span className="truncate">{`${envHintPrefix}="${showSecret ? secret : '••••••••'}"`}</span>
+          <span className="truncate">{`export ${envHintPrefix}='${showSecret ? secret : '••••••••'}'`}</span>
+          <CopyButton
+            value={`export ${envHintPrefix}='${secret}'`}
+            label="Copy env"
+            className="ml-auto h-7 px-2 text-[10px]"
+          />
         </div>
       </div>
     </div>

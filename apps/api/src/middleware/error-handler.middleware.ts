@@ -110,6 +110,7 @@ export function mapErrorToProblemDetails(err: unknown, instance?: string): Probl
       };
 
     case 'JOBORC-AUTH-FORBIDDEN':
+    case 'JOBORC-AUTH-PROJECT_CONTEXT_REQUIRED':
     case 'JOBORC-FORBIDDEN':
     case IDENTITY_ERROR_CODES.AUTH_FORBIDDEN:
     case IDENTITY_ERROR_CODES.AUTH_EMAIL_NOT_VERIFIED:

@@ -69,8 +69,9 @@ export default function DocsConceptsPage() {
 
         <h3>Organization &amp; project</h3>
         <p>
-          Tenancy is <strong>organization → project</strong>. API keys and jobs are project-scoped.
-          Set <code>JOBORC_PROJECT_ID</code> in the SDK. Never ship keys in browser bundles.
+          Tenancy is <strong>organization → project</strong>. API keys are project-scoped — the key
+          alone is enough for the SDK and CLI (project is inferred server-side). Never ship keys in
+          browser bundles.
         </p>
       </Prose>
     </DocsShell>

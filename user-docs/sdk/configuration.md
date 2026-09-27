@@ -9,8 +9,8 @@ import { createJobOrc, type JobOrcClientOptions } from '@joborc/sdk';
 
 const options: JobOrcClientOptions = {
   apiKey: 'jk_...',
-  projectId: '00000000-0000-0000-0000-000000000000',
-  baseUrl: 'https://api.joborc.dev',
+  // projectId optional — inferred from the API key via key-scoped /v1 routes
+  // baseUrl optional — defaults to the hosted JobOrc API
   timeoutMs: 30_000,
   maxHttpRetries: 3,
   autoIdempotencyKey: true,
@@ -27,8 +27,8 @@ const joborc = createJobOrc(options);
 | Option | Default | Description |
 |--------|---------|-------------|
 | `apiKey` | `JOBORC_API_KEY` | Required. Project API key |
-| `projectId` | `JOBORC_PROJECT_ID` | Required. Target project UUID |
-| `baseUrl` | `JOBORC_BASE_URL` or `https://api.joborc.dev` | API origin (with or without `/v1`) |
+| `projectId` | `JOBORC_PROJECT_ID` | Optional. When set, uses nested `/v1/projects/{id}/...` paths; when omitted, uses key-scoped `/v1/...` |
+| `baseUrl` | `JOBORC_BASE_URL` or hosted default | API origin (with or without `/v1`) |
 | `timeoutMs` | `30000` | Per-request timeout |
 | `maxHttpRetries` / `maxTransportRetries` | `3` | Transport retries for idempotent HTTP |
 | `autoIdempotencyKey` | `true` | Auto UUID on enqueue when key omitted |
@@ -43,9 +43,9 @@ const joborc = createJobOrc(options);
 
 | Variable | Used for |
 |----------|----------|
-| `JOBORC_API_KEY` | API key if `apiKey` omitted |
-| `JOBORC_PROJECT_ID` | Project if `projectId` omitted |
-| `JOBORC_BASE_URL` | Base URL if `baseUrl` omitted |
+| `JOBORC_API_KEY` | API key if `apiKey` omitted (**required**) |
+| `JOBORC_BASE_URL` | Base URL if `baseUrl` omitted (local/self-host) |
+| `JOBORC_PROJECT_ID` | Optional project override if `projectId` omitted |
 
 ## Base URL rules
 
@@ -59,16 +59,15 @@ Local example:
 ```ts
 createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
   baseUrl: 'http://localhost:8080',
 });
 ```
 
 ## Fail-fast validation
 
-Missing key or project ID throws immediately:
+Missing API key throws immediately:
 
 - `JobOrcAuthenticationError` — missing API key (`JOBORC-AUTH-MISSING_KEY`)
-- `JobOrcValidationError` — missing project / bad URL / insecure HTTP
+- `JobOrcValidationError` — bad URL / insecure HTTP
 
 Fix config before catching these in business logic.

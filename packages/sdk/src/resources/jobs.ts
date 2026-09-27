@@ -4,6 +4,7 @@
 import { ResolvedJobOrcConfig } from '../config.js';
 import { JobOrcValidationError } from '../errors/types.js';
 import { ensureIdempotencyKey } from '../http/idempotency.js';
+import { projectResourcePath } from '../http/paths.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   CursorPage,
@@ -64,7 +65,7 @@ export class JobsResource implements JobsClient {
 
     const response = await this.transport.request<JobHandle>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs`,
+      path: projectResourcePath(this.config.projectId, 'jobs'),
       body: requestBody,
       idempotencyKey,
       idempotent: typeof idempotencyKey === 'string',
@@ -85,7 +86,7 @@ export class JobsResource implements JobsClient {
 
     const response = await this.transport.request<Job>({
       method: 'GET',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs/${encodeURIComponent(jobId.trim())}`,
+      path: projectResourcePath(this.config.projectId, 'jobs', jobId.trim()),
       idempotent: true,
     });
 
@@ -102,8 +103,7 @@ export class JobsResource implements JobsClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs${queryString ? `?${queryString}` : ''
-      }`;
+    const path = `${projectResourcePath(this.config.projectId, 'jobs')}${queryString ? `?${queryString}` : ''}`;
 
     const response = await this.transport.request<CursorPage<JobSummary>>({
       method: 'GET',
@@ -123,9 +123,7 @@ export class JobsResource implements JobsClient {
 
     const response = await this.transport.request<Job>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs/${encodeURIComponent(
-        jobId.trim()
-      )}/cancel`,
+      path: projectResourcePath(this.config.projectId, 'jobs', jobId.trim(), 'cancel'),
       idempotent: false,
     });
 
@@ -141,9 +139,7 @@ export class JobsResource implements JobsClient {
 
     const response = await this.transport.request<Job>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/jobs/${encodeURIComponent(
-        jobId.trim()
-      )}/replay`,
+      path: projectResourcePath(this.config.projectId, 'jobs', jobId.trim(), 'replay'),
       body: {
         resetAttempts: options?.resetAttempts ?? false,
       },

@@ -3,6 +3,7 @@
  */
 import { ResolvedJobOrcConfig } from '../config.js';
 import { JobOrcValidationError } from '../errors/types.js';
+import { projectResourcePath } from '../http/paths.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   CreateQueueInput,
@@ -27,7 +28,7 @@ export class QueuesResource implements QueuesClient {
 
     const response = await this.transport.request<Queue>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues`,
+      path: projectResourcePath(this.config.projectId, 'queues'),
       body: input,
       idempotent: false,
     });
@@ -44,9 +45,7 @@ export class QueuesResource implements QueuesClient {
 
     const response = await this.transport.request<Queue>({
       method: 'GET',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues/${encodeURIComponent(
-        queueName.trim()
-      )}`,
+      path: projectResourcePath(this.config.projectId, 'queues', queueName.trim()),
       idempotent: true,
     });
 
@@ -59,8 +58,7 @@ export class QueuesResource implements QueuesClient {
     if (params?.limit !== undefined) query.set('limit', String(params.limit));
 
     const queryString = query.toString();
-    const path = `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues${queryString ? `?${queryString}` : ''
-      }`;
+    const path = `${projectResourcePath(this.config.projectId, 'queues')}${queryString ? `?${queryString}` : ''}`;
 
     const response = await this.transport.request<CursorPage<Queue>>({
       method: 'GET',
@@ -80,9 +78,7 @@ export class QueuesResource implements QueuesClient {
 
     const response = await this.transport.request<Queue>({
       method: 'PATCH',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/queues/${encodeURIComponent(
-        queueName.trim()
-      )}`,
+      path: projectResourcePath(this.config.projectId, 'queues', queueName.trim()),
       body: patch,
       idempotent: false,
     });

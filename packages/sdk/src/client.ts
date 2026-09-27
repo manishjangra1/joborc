@@ -50,7 +50,6 @@ export class JobOrcClientImpl implements JobOrcClient {
  *
  * const joborc = createJobOrc({
  *   apiKey: process.env.JOBORC_API_KEY,
- *   projectId: process.env.JOBORC_PROJECT_ID,
  * });
  *
  * // Enqueue a job (PC-01 hero verb)

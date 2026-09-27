@@ -20,7 +20,8 @@ export interface JobOrcClientOptions {
 
   /**
    * Target Project ID (UUID).
-   * Falls back to `process.env.JOBORC_PROJECT_ID`.
+   * Optional — when omitted, the SDK uses key-scoped `/v1/...` routes and the
+   * API resolves the project from the API key. Falls back to `process.env.JOBORC_PROJECT_ID`.
    */
   projectId?: string;
 
@@ -91,7 +92,8 @@ export interface JobOrcClientOptions {
 
 export interface ResolvedJobOrcConfig {
   readonly apiKey: string;
-  readonly projectId: string;
+  /** Null when using key-scoped routes (project inferred from API key). */
+  readonly projectId: string | null;
   readonly baseUrl: string;
   readonly timeoutMs: number;
   readonly maxRetries: number;
@@ -119,16 +121,13 @@ export function resolveConfig(options?: JobOrcClientOptions): ResolvedJobOrcConf
   }
   const apiKey = rawApiKey.trim();
 
-  // 2. Resolve Project ID
+  // 2. Resolve Project ID (optional — key-scoped routes when omitted)
   const rawProjectId =
     opts.projectId ?? (typeof process !== 'undefined' ? process.env?.JOBORC_PROJECT_ID : undefined);
-  if (!rawProjectId || typeof rawProjectId !== 'string' || rawProjectId.trim().length === 0) {
-    throw new JobOrcValidationError(
-      'JOBORC: Missing Project ID. Pass `projectId` in createJobOrc() or set the `JOBORC_PROJECT_ID` environment variable.',
-      { code: 'JOBORC-VALIDATION-MISSING_PROJECT_ID' }
-    );
-  }
-  const projectId = rawProjectId.trim();
+  const projectId =
+    rawProjectId && typeof rawProjectId === 'string' && rawProjectId.trim().length > 0
+      ? rawProjectId.trim()
+      : null;
 
   // 3. Resolve Base URL — defaults to production endpoint
   const rawBaseUrl =

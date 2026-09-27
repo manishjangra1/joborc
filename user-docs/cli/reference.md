@@ -22,7 +22,7 @@ When published, install globally or as a dev dependency from npm as `@joborc/cli
 | `--json` | Machine-readable stdout |
 | `--quiet` / `-q` | Minimal output |
 | `--yes` / `-y` | Skip confirmation |
-| `--project` / `JOBORC_PROJECT_ID` | Project context |
+| `--project` / `JOBORC_PROJECT_ID` | Optional project override (API key binds project by default) |
 | `--org` / `JOBORC_ORG_ID` | Organization context |
 | `--profile` / `JOBORC_PROFILE` | Named credentials profile |
 | `--api-key` / `JOBORC_API_KEY` | API key (prefer env in CI) |
@@ -128,9 +128,9 @@ If schedules are disabled on the server, expect exit **15** or an API error.
 ## CI example
 
 ```bash
-export JOBORC_BASE_URL=https://api.joborc.dev
 export JOBORC_API_KEY=jk_...
-export JOBORC_PROJECT_ID=...
+# Optional for local/self-host:
+# export JOBORC_BASE_URL=https://api.joborc.dev
 export CI=true
 
 jobs jobs enqueue smoke.ping --payload '{}' --json

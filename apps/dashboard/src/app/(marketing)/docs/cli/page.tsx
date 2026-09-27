@@ -24,8 +24,8 @@ export default function DocsCliPage() {
         <CodeBlock
           language="bash"
           code={`export JOBORC_API_KEY=jk_...
-export JOBORC_PROJECT_ID=...
-export JOBORC_BASE_URL=https://api.your-domain.com
+# Optional for local/self-host:
+# export JOBORC_BASE_URL=http://localhost:8080
 export CI=true   # non-interactive`}
         />
 

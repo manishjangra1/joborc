@@ -61,8 +61,6 @@ See [API authentication](../api/authentication.md).
 ```ts
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
-  baseUrl: process.env.JOBORC_BASE_URL,
 });
 ```
 
@@ -70,9 +68,9 @@ Env fallbacks:
 
 | Variable | Purpose |
 |----------|---------|
-| `JOBORC_API_KEY` | API key |
-| `JOBORC_PROJECT_ID` | Project UUID |
-| `JOBORC_BASE_URL` | API origin (default `https://api.joborc.dev`) |
+| `JOBORC_API_KEY` | API key (required; project is inferred from the key) |
+| `JOBORC_BASE_URL` | API origin for local/self-host (optional) |
+| `JOBORC_PROJECT_ID` | Optional project override |
 | `JOBORC_ORG_ID` | Optional; CLI context |
 
 Worker processes may use a dedicated worker key (`jw_…` when issued) via `joborc.worker({ apiKey: '...' })`.

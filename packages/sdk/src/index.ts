@@ -4,7 +4,7 @@
  * North-star PC-01:
  * ```ts
  * import { createJobOrc } from '@joborc/sdk';
- * const joborc = createJobOrc({ apiKey, projectId });
+ * const joborc = createJobOrc({ apiKey });
  * await joborc.jobs.enqueue('email.send', { to: 'user@example.com' });
  * ```
  */

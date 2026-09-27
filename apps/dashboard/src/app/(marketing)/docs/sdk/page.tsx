@@ -30,7 +30,6 @@ export default function DocsSdkPage() {
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
 });`}
         />
 
@@ -65,13 +64,13 @@ const joborc = createJobOrc({
         <h3>Configuration env</h3>
         <ul>
           <li>
-            <code>JOBORC_API_KEY</code> — required
+            <code>JOBORC_API_KEY</code> — required (project is inferred from the key)
           </li>
           <li>
-            <code>JOBORC_PROJECT_ID</code> — required
+            <code>JOBORC_BASE_URL</code> — optional (defaults to hosted API; set for local/self-host)
           </li>
           <li>
-            <code>JOBORC_BASE_URL</code> — optional (defaults to hosted API)
+            <code>JOBORC_PROJECT_ID</code> — optional override (uses nested paths when set)
           </li>
         </ul>
         <p>

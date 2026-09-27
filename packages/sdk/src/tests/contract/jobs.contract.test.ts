@@ -215,4 +215,32 @@ describe('Jobs Resource Contract (P7-02 / P7-03 / P4-QS-API)', () => {
     assert.strictEqual(capturedBody.resetAttempts, true);
     assert.strictEqual(capturedUrl, `http://localhost:8787/v1/projects/${projectId}/jobs/job-replay-1/replay`);
   });
+
+  it('uses key-scoped /v1/jobs when projectId is omitted', async () => {
+    let capturedUrl = '';
+
+    const mockFetch = (async (url: string) => {
+      capturedUrl = url;
+      return new Response(
+        JSON.stringify({
+          id: 'job-key-scoped',
+          projectId: 'inferred-from-key',
+          queue: 'default',
+          jobType: 'email.send',
+          status: 'queued',
+          createdAt: new Date().toISOString(),
+        }),
+        { status: 201, headers: { 'content-type': 'application/json' } }
+      );
+    }) as typeof globalThis.fetch;
+
+    const client = createJobOrc({
+      apiKey,
+      baseUrl: 'http://localhost:8787',
+      fetch: mockFetch,
+    });
+
+    await client.jobs.enqueue('email.send', { to: 'a@b.com' });
+    assert.strictEqual(capturedUrl, 'http://localhost:8787/v1/jobs');
+  });
 });

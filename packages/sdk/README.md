@@ -31,7 +31,6 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_API_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
 // Enqueue a job
@@ -58,7 +57,6 @@ import { createJobOrc } from '@joborc/sdk';
 
 const joborc = createJobOrc({
   apiKey: process.env.JOBORC_WORKER_KEY!,
-  projectId: process.env.JOBORC_PROJECT_ID!,
 });
 
 const worker = joborc.worker({

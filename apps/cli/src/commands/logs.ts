@@ -4,6 +4,7 @@
 import { CliContext, CommandModule } from '../types/index.js';
 import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError } from '../errors/cli-error.js';
+import { projectResourcePath } from '../http/paths.js';
 
 export const logsCommand: CommandModule = {
   name: 'logs',
@@ -22,15 +23,10 @@ export const logsCommand: CommandModule = {
       throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
     }
 
-    const projectId = ctx.config.projectId;
-    if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
-    }
     const attempt = options.attempt ? `?attempt=${options.attempt}` : '';
+    const path = `${projectResourcePath(ctx.config.projectId, 'jobs', jobId, 'logs')}${attempt}`;
 
-    const res = await ctx.httpClient.get<{ logs?: string[]; attempts?: Array<Record<string, unknown>> }>(
-      `/v1/projects/${projectId}/jobs/${jobId}/logs${attempt}`
-    );
+    const res = await ctx.httpClient.get<{ logs?: string[]; attempts?: Array<Record<string, unknown>> }>(path);
 
     if (ctx.output.mode === 'json') {
       ctx.output.json(res ?? { logs: [], attempts: [] });

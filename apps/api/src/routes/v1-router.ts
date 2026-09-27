@@ -26,6 +26,7 @@ import {
   InMemoryRateLimiter,
   clientKeyFromRequest,
 } from '../middleware/rate-limit.middleware.js';
+import { resolveProjectFromPrincipal } from '../control/resolve-project-from-principal.js';
 
 export interface HttpRequest {
   method: string;
@@ -897,21 +898,44 @@ export class V1Router {
         }
       }
 
-      // 3. Jobs, Queues, Worker & Schedules routes (/v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...)
+      // 3. Jobs, Queues, Worker & Schedules routes
+      // Nested: /v1/projects/{projectId}/... or /v1/organizations/{orgId}/projects/{projectId}/...
+      // Key-scoped aliases: /v1/{resource}/... (project from API-key principal only)
       const orgProjectRouteMatch = path.match(
         /^\/v1\/organizations\/([^/]+)\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|workflow-executions|alerts)(.*)$/,
       );
       const projectOnlyRouteMatch = path.match(
         /^\/v1\/projects\/([^/]+)\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|workflow-executions|alerts)(.*)$/,
       );
-      const projectRouteMatch = orgProjectRouteMatch || projectOnlyRouteMatch;
+      const keyScopedRouteMatch = path.match(
+        /^\/v1\/(jobs|queues|dead-letter-jobs|workers|worker|schedules|metrics|workflows|workflow-executions|alerts)(.*)$/,
+      );
+      const projectRouteMatch = orgProjectRouteMatch || projectOnlyRouteMatch || keyScopedRouteMatch;
       if (projectRouteMatch) {
-        const organizationId = orgProjectRouteMatch
-          ? orgProjectRouteMatch[1]!
-          : ((req.headers['x-organization-id'] as string) || '').trim() || undefined;
-        const projectId = orgProjectRouteMatch ? orgProjectRouteMatch[2]! : projectOnlyRouteMatch![1]!;
-        const resource = orgProjectRouteMatch ? orgProjectRouteMatch[3]! : projectOnlyRouteMatch![2]!;
-        const subPath = orgProjectRouteMatch ? orgProjectRouteMatch[4]! : projectOnlyRouteMatch![3]!;
+        let organizationId: string | undefined;
+        let projectId: string;
+        let resource: string;
+        let subPath: string;
+
+        if (orgProjectRouteMatch) {
+          organizationId = orgProjectRouteMatch[1]!;
+          projectId = orgProjectRouteMatch[2]!;
+          resource = orgProjectRouteMatch[3]!;
+          subPath = orgProjectRouteMatch[4]!;
+        } else if (projectOnlyRouteMatch) {
+          organizationId =
+            ((req.headers['x-organization-id'] as string) || '').trim() || undefined;
+          projectId = projectOnlyRouteMatch[1]!;
+          resource = projectOnlyRouteMatch[2]!;
+          subPath = projectOnlyRouteMatch[3]!;
+        } else {
+          // Key-scoped alias — project/org bound to the API key only
+          const ctx = resolveProjectFromPrincipal(principal);
+          organizationId = ctx.organizationId;
+          projectId = ctx.projectId;
+          resource = keyScopedRouteMatch![1]!;
+          subPath = keyScopedRouteMatch![2]!;
+        }
 
         // 3.1 Jobs routes
         if (resource === 'jobs' && this.jobsController) {

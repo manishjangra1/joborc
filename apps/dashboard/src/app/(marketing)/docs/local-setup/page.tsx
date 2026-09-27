@@ -60,8 +60,8 @@ pnpm --filter @joborc/db-migrations migrate:up`}
           <li>Sign up → create organization + project</li>
           <li>Create an API key</li>
           <li>
-            Export <code>JOBORC_BASE_URL</code>, <code>JOBORC_API_KEY</code>,{' '}
-            <code>JOBORC_PROJECT_ID</code>
+            Export <code>JOBORC_API_KEY</code>. For local API also set{' '}
+            <code>JOBORC_BASE_URL=http://localhost:8080</code>
           </li>
         </ol>
 

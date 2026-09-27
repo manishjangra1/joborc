@@ -42,7 +42,6 @@ Key values you will use as a client later:
 # already in .env.example — set after you create a key in the dashboard
 JOBORC_BASE_URL=http://localhost:8080
 JOBORC_API_KEY=
-JOBORC_PROJECT_ID=
 ```
 
 ### 3. Start infrastructure + apps
@@ -95,7 +94,6 @@ postgresql://joborc:joborc_dev_password@localhost:5432/joborc
 ```bash
 export JOBORC_BASE_URL=http://localhost:8080
 export JOBORC_API_KEY='jk_...'
-export JOBORC_PROJECT_ID='...'
 ```
 
 ### 6. Smoke-test enqueue + worker

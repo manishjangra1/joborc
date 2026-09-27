@@ -3,6 +3,7 @@
  */
 import { ResolvedJobOrcConfig } from '../config.js';
 import { JobOrcValidationError } from '../errors/types.js';
+import { projectResourcePath } from '../http/paths.js';
 import { HttpTransport } from '../http/transport.js';
 import {
   ClaimRequest,
@@ -28,7 +29,7 @@ export class WorkersResource implements WorkersClient {
 
     const response = await this.transport.request<ClaimResponse>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/worker/claim`,
+      path: projectResourcePath(this.config.projectId, 'worker', 'claim'),
       body: {
         workerId: input.workerId.trim(),
         queues: input.queues,
@@ -52,7 +53,7 @@ export class WorkersResource implements WorkersClient {
 
     const response = await this.transport.request<{ ok: true; expiresAt: string }>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/worker/heartbeat`,
+      path: projectResourcePath(this.config.projectId, 'worker', 'heartbeat'),
       body: {
         leaseToken: input.leaseToken.trim(),
       },
@@ -77,7 +78,7 @@ export class WorkersResource implements WorkersClient {
 
     const response = await this.transport.request<{ id: string; status: 'succeeded' }>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/worker/complete`,
+      path: projectResourcePath(this.config.projectId, 'worker', 'complete'),
       body: {
         jobId: input.jobId.trim(),
         leaseToken: input.leaseToken.trim(),
@@ -109,7 +110,7 @@ export class WorkersResource implements WorkersClient {
 
     const response = await this.transport.request<{ id: string; status: 'retrying' | 'failed' }>({
       method: 'POST',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/worker/fail`,
+      path: projectResourcePath(this.config.projectId, 'worker', 'fail'),
       body: {
         jobId: input.jobId.trim(),
         leaseToken: input.leaseToken.trim(),
@@ -126,7 +127,7 @@ export class WorkersResource implements WorkersClient {
   async list(): Promise<WorkerPresence[]> {
     const response = await this.transport.request<WorkerPresence[]>({
       method: 'GET',
-      path: `/v1/projects/${encodeURIComponent(this.config.projectId)}/workers`,
+      path: projectResourcePath(this.config.projectId, 'workers'),
       idempotent: true,
     });
 

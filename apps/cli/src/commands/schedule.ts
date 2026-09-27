@@ -6,6 +6,7 @@ import { parseCommandArgs } from '../argv/parse.js';
 import { ArgvError, AuthError, DeferredFeatureError } from '../errors/cli-error.js';
 import { JobOrcNotFoundError, JobOrcApiError } from '@joborc/sdk';
 import type { Schedule } from '@joborc/sdk';
+import { projectResourcePath } from '../http/paths.js';
 
 export const scheduleCommand: CommandModule = {
   name: 'schedule',
@@ -25,11 +26,6 @@ export const scheduleCommand: CommandModule = {
 
     if (!ctx.client) {
       throw new AuthError('Authentication required. Set JOBORC_API_KEY or run "jobs login".');
-    }
-
-    const projectId = ctx.config.projectId;
-    if (!projectId) {
-      throw new ArgvError('Missing project id. Set JOBORC_PROJECT_ID or pass --project-id.');
     }
 
     try {
@@ -143,8 +139,9 @@ export const scheduleCommand: CommandModule = {
           throw new ArgvError('Missing schedule ID for "jobs schedule delete <id>"');
         }
 
-        await ctx.httpClient.delete(`/v1/projects/${projectId}/schedules/${scheduleId}`);
-        ctx.output.success(`Deleted schedule ${scheduleId}`);
+        await ctx.httpClient.delete(
+          projectResourcePath(ctx.config.projectId, 'schedules', scheduleId)
+        );        ctx.output.success(`Deleted schedule ${scheduleId}`);
         return;
       }
 
