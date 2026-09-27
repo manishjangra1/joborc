@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type MouseEvent } from 'react';
+import { useState } from 'react';
 import {
   Table,
   TableBody,
@@ -16,8 +16,6 @@ import {
   Users,
   Shield,
   ShieldCheck,
-  Copy,
-  Check,
   MoreVertical,
   ArrowRightLeft,
   UserMinus,
@@ -124,15 +122,7 @@ export function MembersTable({
   onRemoveMember,
   isMutating = false,
 }: MembersTableProps) {
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-
-  const handleCopy = (e: MouseEvent, text: string, id: string) => {
-    e.stopPropagation();
-    void navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
-  };
 
   if (members.length === 0) {
     return (
@@ -153,16 +143,13 @@ export function MembersTable({
           <TableHeader className="bg-surface-elevated/40">
             <TableRow className="border-b border-border">
               <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
-                Member
+                {teamCopy.members.columns.member}
               </TableHead>
               <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
-                Role
-              </TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
-                User ID
+                {teamCopy.members.columns.role}
               </TableHead>
               <TableHead className="h-9 px-4 text-right text-xs font-medium text-fg-muted">
-                Actions
+                {teamCopy.members.columns.actions}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -222,29 +209,6 @@ export function MembersTable({
                       )}
                       {role}
                     </Badge>
-                  </TableCell>
-
-                  {/* User ID (with copy) */}
-                  <TableCell className="px-4 py-2">
-                    {userId ? (
-                      <div className="flex items-center gap-1.5 font-mono text-xs text-fg-muted">
-                        <span className="truncate max-w-[130px]">{userId}</span>
-                        <button
-                          type="button"
-                          onClick={(e) => handleCopy(e, userId, userId)}
-                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-surface-elevated rounded text-fg-muted hover:text-fg transition-all"
-                          title="Copy user ID"
-                        >
-                          {copiedId === userId ? (
-                            <Check className="h-3 w-3 text-emerald-500" />
-                          ) : (
-                            <Copy className="h-3 w-3" />
-                          )}
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="font-mono text-xs text-fg-muted">—</span>
-                    )}
                   </TableCell>
 
                   {/* Actions */}

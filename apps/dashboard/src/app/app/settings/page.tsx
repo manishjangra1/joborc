@@ -38,7 +38,7 @@ function SettingsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const featureFlags = useFeatureFlags();
-  const { user, isLoading: tenantLoading, refresh } = useTenant();
+  const { user, activeOrg, isLoading: tenantLoading, refresh } = useTenant();
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -175,6 +175,7 @@ function SettingsPageContent() {
 
       <UserSummaryBar
         user={user}
+        orgRole={activeOrg?.role}
         activeSessionsCount={sessionsQuery.data?.length || 1}
         onExportInfo={handleExportData}
       />
@@ -188,7 +189,9 @@ function SettingsPageContent() {
         </div>
 
         <main className="flex-1 min-w-0" role="tabpanel">
-          {activeSection === 'profile' && <ProfilePanel user={user} />}
+          {activeSection === 'profile' && (
+            <ProfilePanel user={user} orgRole={activeOrg?.role} />
+          )}
           {activeSection === 'security' && <SecurityPanel />}
           {activeSection === 'appearance' && <AppearancePanel />}
           {activeSection === 'sessions' && <SessionsPanel />}

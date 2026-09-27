@@ -36,12 +36,12 @@ export function OrgSummaryBar({
   onDelete,
 }: OrgSummaryBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [copiedField, setCopiedField] = useState<'id' | 'slug' | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState(false);
 
-  const handleCopy = (text: string, field: 'id' | 'slug') => {
-    void navigator.clipboard.writeText(text);
-    setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 1500);
+  const handleCopySlug = () => {
+    void navigator.clipboard.writeText(organization.slug);
+    setCopiedSlug(true);
+    setTimeout(() => setCopiedSlug(false), 1500);
   };
 
   const menuItems: ActionMenuItem[] = [
@@ -52,16 +52,10 @@ export function OrgSummaryBar({
       onSelect: onEdit,
     },
     {
-      id: 'copy-id',
-      label: 'Copy organization ID',
-      icon: <Copy className="h-3.5 w-3.5 text-fg-muted" />,
-      onSelect: () => handleCopy(organization.id, 'id'),
-    },
-    {
       id: 'copy-slug',
       label: 'Copy slug',
       icon: <Copy className="h-3.5 w-3.5 text-fg-muted" />,
-      onSelect: () => handleCopy(organization.slug, 'slug'),
+      onSelect: handleCopySlug,
     },
   ];
 
@@ -102,28 +96,14 @@ export function OrgSummaryBar({
           <div className="flex flex-wrap items-center gap-2 text-xs text-fg-secondary">
             <button
               type="button"
-              onClick={() => handleCopy(organization.slug, 'slug')}
+              onClick={handleCopySlug}
               className="group inline-flex items-center gap-1 font-mono text-[11px] text-fg-muted hover:text-fg transition-colors"
               title="Copy slug"
             >
-              <span>slug: <span className="text-fg">{organization.slug}</span></span>
-              {copiedField === 'slug' ? (
-                <Check className="h-3 w-3 text-emerald-500" />
-              ) : (
-                <Copy className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-              )}
-            </button>
-
-            <span className="text-border-strong hidden sm:inline">·</span>
-
-            <button
-              type="button"
-              onClick={() => handleCopy(organization.id, 'id')}
-              className="group inline-flex items-center gap-1 font-mono text-[11px] text-fg-muted hover:text-fg transition-colors"
-              title="Copy ID"
-            >
-              <span>id: {organization.id ? `${organization.id.slice(0, 10)}…` : '—'}</span>
-              {copiedField === 'id' ? (
+              <span>
+                slug: <span className="text-fg">{organization.slug}</span>
+              </span>
+              {copiedSlug ? (
                 <Check className="h-3 w-3 text-emerald-500" />
               ) : (
                 <Copy className="h-2.5 w-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />

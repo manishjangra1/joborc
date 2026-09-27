@@ -202,6 +202,7 @@ export const settingsCopy = {
     resendVerificationSent: 'Verification email sent. Check your inbox.',
     userIdLabel: 'User ID',
     roleLabel: 'Account Role',
+    orgRoleLabel: 'Workspace role',
     timezoneLabel: 'Preferred Timezone',
     timezoneHint: 'Timestamps across queue graphs and run timelines will format to this zone.',
     dateFormatLabel: 'Date & Time Format',

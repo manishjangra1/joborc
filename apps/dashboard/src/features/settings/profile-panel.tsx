@@ -10,9 +10,6 @@ import { settingsCopy } from '@/config/settings';
 import { authApi, ApiError } from '@/lib/api';
 import {
   User,
-  Copy,
-  Check,
-  ShieldCheck,
   Mail,
   Clock,
   Calendar,
@@ -20,11 +17,16 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Shield,
+  ShieldCheck,
+  Check,
 } from 'lucide-react';
 import type { UserProfileData } from './types';
 
 interface ProfilePanelProps {
   user: UserProfileData | null;
+  /** Membership role in the active organization (not an account-level title). */
+  orgRole?: string | null;
 }
 
 const TIMEZONES = [
@@ -45,8 +47,7 @@ const DATE_FORMATS = [
   { value: 'eu', label: 'European Format (DD/MM/YYYY, HH:mm)' },
 ];
 
-export function ProfilePanel({ user }: ProfilePanelProps) {
-  const [copiedId, setCopiedId] = useState(false);
+export function ProfilePanel({ user, orgRole }: ProfilePanelProps) {
   const [name, setName] = useState(user?.displayName || '');
   const [timezone, setTimezone] = useState('UTC');
   const [dateFormat, setDateFormat] = useState('iso');
@@ -55,6 +56,7 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
   const [emailVerified, setEmailVerified] = useState(Boolean(user?.emailVerified));
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const roleLabel = orgRole?.trim() || null;
 
   React.useEffect(() => {
     if (user?.displayName) {
@@ -78,14 +80,6 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
       cancelled = true;
     };
   }, []);
-
-  const handleCopyId = () => {
-    if (user?.id) {
-      void navigator.clipboard.writeText(user.id);
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 1500);
-    }
-  };
 
   const handleResendVerification = async () => {
     setResendStatus('sending');
@@ -234,43 +228,24 @@ export function ProfilePanel({ user }: ProfilePanelProps) {
               ) : null}
             </div>
 
-            {/* Account Meta Grid */}
-            <div className="pt-2 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
+            {/* Workspace membership (when an org is active) */}
+            {roleLabel ? (
+              <div className="pt-2 border-t border-border">
                 <span className="text-[11px] font-mono text-fg-muted uppercase tracking-wider">
-                  {settingsCopy.profile.userIdLabel}
+                  {settingsCopy.profile.orgRoleLabel}
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs text-fg bg-surface-elevated border border-border px-2 py-0.5 rounded">
-                    {user?.id ? `${user.id.slice(0, 16)}…` : '—'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyId}
-                    className="p-1 text-fg-muted hover:text-fg transition-colors"
-                    title="Copy full user ID"
-                  >
-                    {copiedId ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-[11px] font-mono text-fg-muted uppercase tracking-wider">
-                  {settingsCopy.profile.roleLabel}
-                </span>
-                <div>
+                <div className="mt-1">
                   <Badge variant="default" className="text-[10px] font-mono capitalize">
-                    <ShieldCheck className="mr-1 h-3 w-3 text-fg-muted" />
-                    {user?.role || 'Developer'}
+                    {roleLabel === 'owner' ? (
+                      <ShieldCheck className="mr-1 h-3 w-3 text-fg-muted" />
+                    ) : (
+                      <Shield className="mr-1 h-3 w-3 text-fg-muted" />
+                    )}
+                    {roleLabel}
                   </Badge>
                 </div>
               </div>
-            </div>
+            ) : null}
 
             <div className="pt-2">
               <Button
