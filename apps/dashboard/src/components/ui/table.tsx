@@ -54,7 +54,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        'h-10 px-4 text-left align-middle text-xs font-medium uppercase tracking-wide text-fg-muted whitespace-nowrap',
+        'h-7.5 px-3 text-left align-middle text-[11px] font-medium uppercase tracking-wide text-fg-muted whitespace-nowrap',
         className,
       )}
       {...props}
@@ -67,6 +67,6 @@ export function TableCell({
   ...props
 }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn('px-4 py-2.5 align-middle text-fg whitespace-nowrap', className)} {...props} />
+    <td className={cn('px-3 py-1.5 align-middle text-xs text-fg whitespace-nowrap', className)} {...props} />
   );
 }

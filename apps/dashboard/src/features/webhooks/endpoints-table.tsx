@@ -62,19 +62,19 @@ export function EndpointsTable({
         <Table containerClassName="overflow-visible">
           <TableHeader className="sticky top-0 z-10 bg-surface border-b border-border/80 shadow-xs">
             <TableRow className="border-b border-border">
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 {webhooksCopy.columns.url}
               </TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 {webhooksCopy.columns.events}
               </TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 {webhooksCopy.columns.status}
               </TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 {webhooksCopy.columns.created}
               </TableHead>
-              <TableHead className="h-9 px-4 text-right text-xs font-medium text-fg-muted">
+              <TableHead className="text-right text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 {webhooksCopy.columns.actions}
               </TableHead>
             </TableRow>
@@ -92,14 +92,14 @@ export function EndpointsTable({
                   key={ep.id}
                   onClick={() => onSelectEndpoint(ep)}
                   className={cn(
-                    'group h-12 cursor-pointer transition-colors hover:bg-surface-elevated/60',
+                    'group cursor-pointer transition-colors hover:bg-surface-elevated/60',
                     isSelected && 'bg-brand/5 border-l-2 border-l-brand hover:bg-brand/10'
                   )}
                 >
                   {/* Endpoint URL & Secret */}
-                  <TableCell className="px-4 py-2.5">
+                  <TableCell>
                     <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <span className="font-mono text-xs font-semibold text-fg truncate max-w-[240px] sm:max-w-md">
                           {ep.url}
                         </span>
@@ -117,7 +117,7 @@ export function EndpointsTable({
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-2 text-[11px] text-fg-muted">
+                      <div className="flex items-center gap-2 text-[10px] text-fg-muted">
                         <span className="font-mono text-[10px] text-fg-secondary">
                           whsec_••••{ep.secretLast4 || '????'}
                         </span>
@@ -143,7 +143,7 @@ export function EndpointsTable({
                   </TableCell>
 
                   {/* Subscribed Events */}
-                  <TableCell className="px-4 py-2.5">
+                  <TableCell>
                     <div className="flex flex-wrap items-center gap-1">
                       {isAllEvents ? (
                         <span className="rounded border border-brand/30 bg-brand/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-brand">
@@ -170,17 +170,17 @@ export function EndpointsTable({
                   </TableCell>
 
                   {/* Status */}
-                  <TableCell className="px-4 py-2.5">
+                  <TableCell>
                     <StatusBadge status={isEnabled ? 'active' : 'inactive'} />
                   </TableCell>
 
                   {/* Created */}
-                  <TableCell className="px-4 py-2.5 font-mono text-xs text-fg-muted">
+                  <TableCell className="font-mono text-[11px] text-fg-muted">
                     {ep.createdAt ? formatRelativeTime(ep.createdAt) : '—'}
                   </TableCell>
 
                   {/* Actions */}
-                  <TableCell className="px-4 py-2.5 text-right">
+                  <TableCell className="text-right">
                     <div
                       className="inline-flex items-center justify-end gap-1"
                       onClick={(e) => e.stopPropagation()}
@@ -190,7 +190,7 @@ export function EndpointsTable({
                         size="sm"
                         onClick={() => onSelectEndpoint(ep)}
                         className={cn(
-                          'h-7 px-2 text-xs font-mono transition-colors',
+                          'h-6 px-1.5 text-xs font-mono transition-colors',
                           isSelected ? 'text-brand font-semibold' : 'text-fg-muted hover:text-fg'
                         )}
                         title={webhooksCopy.actions.inspect}
@@ -203,7 +203,7 @@ export function EndpointsTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onEditEndpoint(ep)}
-                        className="h-7 w-7 p-0 text-fg-muted hover:text-fg"
+                        className="h-6 w-6 p-0 text-fg-muted hover:text-fg"
                         title={webhooksCopy.actions.edit}
                       >
                         <Pencil className="h-3 w-3" />
@@ -213,7 +213,7 @@ export function EndpointsTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onRotateSecret(ep)}
-                        className="h-7 w-7 p-0 text-fg-muted hover:text-warning"
+                        className="h-6 w-6 p-0 text-fg-muted hover:text-warning"
                         title={webhooksCopy.actions.rotate}
                       >
                         <RotateCw className="h-3 w-3" />
@@ -224,7 +224,7 @@ export function EndpointsTable({
                         size="sm"
                         onClick={() => onToggleStatus(ep)}
                         className={cn(
-                          'h-7 w-7 p-0',
+                          'h-6 w-6 p-0',
                           isEnabled
                             ? 'text-fg-muted hover:text-warning'
                             : 'text-fg-muted hover:text-success'
@@ -238,7 +238,7 @@ export function EndpointsTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => onDeleteEndpoint(ep)}
-                        className="h-7 w-7 p-0 text-fg-muted hover:text-danger"
+                        className="h-6 w-6 p-0 text-fg-muted hover:text-danger"
                         title="Delete endpoint"
                       >
                         <Trash2 className="h-3 w-3" />

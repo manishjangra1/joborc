@@ -53,13 +53,13 @@ export function ApiKeysTable({
         <Table className="min-w-[680px] border-separate border-spacing-0" containerClassName="overflow-visible">
           <TableHeader className="sticky top-0 z-10 bg-surface border-b border-border/80 shadow-xs">
             <TableRow className="border-b border-border/80 hover:bg-transparent">
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.name}</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.prefix}</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.scopes}</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.created}</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.lastUsed}</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.status}</TableHead>
-              <TableHead className="h-9 px-4 text-right text-xs font-medium text-fg-muted">{apiKeysCopy.columns.actions}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.name}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.prefix}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.scopes}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.created}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.lastUsed}</TableHead>
+              <TableHead className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.status}</TableHead>
+              <TableHead className="text-right text-[11px] font-mono uppercase tracking-wider text-fg-muted">{apiKeysCopy.columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -77,14 +77,14 @@ export function ApiKeysTable({
                   key={k.id}
                   onClick={() => onSelectKey(k)}
                   className={cn(
-                    'group h-12 cursor-pointer transition-colors hover:bg-surface-elevated/60',
+                    'group cursor-pointer transition-colors hover:bg-surface-elevated/60',
                     isSelected && 'bg-surface-elevated/80 font-medium',
                     isRevoked && 'opacity-60'
                   )}
                 >
                   {/* Name + Environment Tag */}
-                  <TableCell className="px-4 py-2.5">
-                    <div className="flex items-center gap-2 whitespace-nowrap">
+                  <TableCell>
+                    <div className="flex items-center gap-1.5 whitespace-nowrap">
                       <span className="font-medium text-fg text-xs group-hover:text-brand transition-colors">
                         {k.name}
                       </span>
@@ -102,14 +102,14 @@ export function ApiKeysTable({
                   </TableCell>
 
                   {/* Key Prefix (Monospace with copy) */}
-                  <TableCell className="px-4 py-2.5">
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary whitespace-nowrap">
+                  <TableCell>
+                    <div className="flex items-center gap-1 font-mono text-[11px] text-fg-secondary whitespace-nowrap">
                       <span className="text-fg font-medium">{prefix}</span>
                       <span className="text-fg-muted">••••••••</span>
                       <button
                         type="button"
                         onClick={(e) => handleCopy(e, prefix, k.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-surface-elevated rounded text-fg-muted hover:text-fg transition-all"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-surface-elevated rounded text-fg-muted hover:text-fg transition-all cursor-pointer"
                         title={apiKeysCopy.table.copyPrefix}
                       >
                         {copiedId === k.id ? (
@@ -122,7 +122,7 @@ export function ApiKeysTable({
                   </TableCell>
 
                   {/* Scopes */}
-                  <TableCell className="px-4 py-2.5">
+                  <TableCell>
                     <div className="flex items-center gap-1 whitespace-nowrap">
                       {visibleScopes.map((scope) => (
                         <span
@@ -144,12 +144,12 @@ export function ApiKeysTable({
                   </TableCell>
 
                   {/* Created */}
-                  <TableCell className="px-4 py-2.5 text-xs text-fg-muted whitespace-nowrap">
+                  <TableCell className="font-mono text-[11px] text-fg-muted whitespace-nowrap">
                     {k.createdAt ? formatRelativeTime(k.createdAt) : '—'}
                   </TableCell>
 
                   {/* Last Used */}
-                  <TableCell className="px-4 py-2.5 text-xs whitespace-nowrap">
+                  <TableCell className="whitespace-nowrap">
                     {k.lastUsedAt ? (
                       <span className="text-fg-secondary font-mono text-[11px]">
                         {formatRelativeTime(k.lastUsedAt)}
@@ -160,12 +160,12 @@ export function ApiKeysTable({
                   </TableCell>
 
                   {/* Status */}
-                  <TableCell className="px-4 py-2.5 whitespace-nowrap">
+                  <TableCell className="whitespace-nowrap">
                     <StatusBadge status={isRevoked ? 'revoked' : 'active'} />
                   </TableCell>
 
                   {/* Actions */}
-                  <TableCell className="px-4 py-2.5 text-right whitespace-nowrap">
+                  <TableCell className="text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
                       {!isRevoked ? (
                         <>
@@ -177,10 +177,10 @@ export function ApiKeysTable({
                               e.stopPropagation();
                               onRotateKey(k);
                             }}
-                            className="h-7 px-2 text-xs text-fg-muted hover:text-warning"
+                            className="h-6 px-1.5 text-[11px] text-fg-muted hover:text-warning"
                             title={apiKeysCopy.table.rotate}
                           >
-                            <RotateCw className="h-3.5 w-3.5 mr-1" />
+                            <RotateCw className="h-3 w-3 mr-1" />
                             {apiKeysCopy.table.rotate}
                           </Button>
                           <Button
@@ -191,17 +191,17 @@ export function ApiKeysTable({
                               e.stopPropagation();
                               onRevokeKey(k);
                             }}
-                            className="h-7 px-2 text-xs text-danger/80 hover:text-danger hover:bg-danger/10"
+                            className="h-6 px-1.5 text-[11px] text-danger/80 hover:text-danger hover:bg-danger/10"
                             title={apiKeysCopy.table.revoke}
                           >
-                            <Trash2 className="h-3.5 w-3.5 mr-1" />
+                            <Trash2 className="h-3 w-3 mr-1" />
                             {apiKeysCopy.table.revoke}
                           </Button>
                         </>
                       ) : (
-                        <span className="text-[11px] text-fg-muted px-2 py-1">{apiKeysCopy.table.revoked}</span>
+                        <span className="text-[11px] text-fg-muted px-1.5 py-0.5">{apiKeysCopy.table.revoked}</span>
                       )}
-                      <ChevronRight className="h-4 w-4 text-fg-muted group-hover:text-fg transition-colors shrink-0" />
+                      <ChevronRight className="h-3.5 w-3.5 text-fg-muted group-hover:text-fg transition-colors shrink-0" />
                     </div>
                   </TableCell>
                 </TableRow>

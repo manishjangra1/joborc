@@ -76,19 +76,19 @@ export function QueuesTable({
         <Table containerClassName="overflow-visible">
           <TableHeader className="sticky top-0 z-10 bg-surface shadow-xs">
             <TableRow className="border-b border-border bg-surface-elevated/90 backdrop-blur-xs hover:bg-surface-elevated/90">
-              <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <TableHead className="h-7.5 py-1 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Queue
               </TableHead>
-              <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <TableHead className="h-7.5 py-1 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Status
               </TableHead>
-              <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <TableHead className="h-7.5 py-1 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Concurrency
               </TableHead>
-              <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <TableHead className="h-7.5 py-1 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Priority
               </TableHead>
-              <TableHead className="h-9 py-2 text-right text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+              <TableHead className="h-7.5 py-1 text-right text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Actions
               </TableHead>
             </TableRow>
@@ -105,7 +105,7 @@ export function QueuesTable({
                   tabIndex={0}
                   className={`group border-b border-border/50 transition-colors cursor-pointer select-none ${
                     isSelected
-                      ? 'bg-surface-elevated/90 border-brand/50'
+                      ? 'bg-surface-elevated/90 border-brand/50 font-medium'
                       : 'hover:bg-surface-elevated/40'
                   }`}
                   onClick={() => onSelectQueue?.(q.name)}
@@ -117,17 +117,17 @@ export function QueuesTable({
                   }}
                 >
                   {/* Queue Name & Description Column */}
-                  <TableCell className="py-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border bg-surface-elevated text-fg-muted group-hover:text-brand transition-colors">
-                        <Layers className="h-3.5 w-3.5" />
+                  <TableCell>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-border bg-surface-elevated text-fg-muted group-hover:text-brand transition-colors">
+                        <Layers className="h-3 w-3" />
                       </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-mono text-xs sm:text-sm font-semibold text-fg group-hover:text-brand transition-colors truncate max-w-[220px] sm:max-w-[320px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-xs font-semibold text-fg group-hover:text-brand transition-colors truncate max-w-[200px] sm:max-w-[280px]">
                           {q.name}
                         </span>
                         {q.description ? (
-                          <span className="text-[11px] text-fg-muted truncate max-w-[220px] sm:max-w-[320px]">
+                          <span className="text-[11px] text-fg-muted truncate max-w-[180px] hidden md:inline">
                             {q.description}
                           </span>
                         ) : null}
@@ -136,26 +136,26 @@ export function QueuesTable({
                   </TableCell>
 
                   {/* Status Column */}
-                  <TableCell className="py-2.5">
+                  <TableCell>
                     <StatusBadge status={q.isPaused ? 'paused' : 'active'} />
                   </TableCell>
 
                   {/* Concurrency Column */}
-                  <TableCell className="py-2.5 font-mono text-xs text-fg-secondary">
+                  <TableCell className="font-mono text-xs text-fg-secondary">
                     {formatNumber(q.concurrencyLimit)}
                   </TableCell>
 
                   {/* Priority Column */}
-                  <TableCell className="py-2.5 font-mono text-xs text-fg-secondary">
+                  <TableCell className="font-mono text-xs text-fg-secondary">
                     {q.defaultPriority}
                   </TableCell>
 
                   {/* Actions Column */}
                   <TableCell
-                    className="py-2.5 text-right whitespace-nowrap"
+                    className="text-right whitespace-nowrap"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -163,10 +163,10 @@ export function QueuesTable({
                           e.stopPropagation();
                           onSelectQueue?.(q.name);
                         }}
-                        className="h-7 px-2 text-xs font-medium text-fg-secondary hover:text-fg"
+                        className="h-6 px-1.5 text-[11px] font-medium text-fg-secondary hover:text-fg"
                       >
                         <span>{operateCopy.common.open}</span>
-                        <ArrowRight className="h-3 w-3" />
+                        <ArrowRight className="h-3 w-3 ml-0.5" />
                       </Button>
 
                       <Button
@@ -181,7 +181,7 @@ export function QueuesTable({
                             pauseMutation.mutate(q.name);
                           }
                         }}
-                        className={`h-7 px-2 text-xs font-mono ${
+                        className={`h-6 px-1.5 text-[11px] font-mono ${
                           q.isPaused
                             ? 'text-brand hover:bg-brand/10'
                             : 'text-fg-secondary hover:text-fg'
@@ -189,18 +189,18 @@ export function QueuesTable({
                         title={q.isPaused ? 'Resume queue' : 'Pause queue'}
                       >
                         {busy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" />
+                          <Loader2 className="h-3 w-3 animate-spin text-brand" />
                         ) : q.isPaused ? (
                           <>
                             <Play className="h-3 w-3" />
-                            <span className="hidden sm:inline">
+                            <span className="hidden sm:inline ml-1">
                               {operateCopy.queues.resume}
                             </span>
                           </>
                         ) : (
                           <>
                             <Pause className="h-3 w-3" />
-                            <span className="hidden sm:inline">
+                            <span className="hidden sm:inline ml-1">
                               {operateCopy.queues.pause}
                             </span>
                           </>
