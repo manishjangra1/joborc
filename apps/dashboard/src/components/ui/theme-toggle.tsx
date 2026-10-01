@@ -15,7 +15,7 @@ export interface ThemeToggleProps {
 export function ThemeToggle({
   className,
   variant = 'outline',
-  size = 'icon',
+  size = 'md',
   showLabel = false,
 }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -25,17 +25,33 @@ export function ThemeToggle({
     setMounted(true);
   }, []);
 
+  const sizeClasses =
+    size === 'sm'
+      ? showLabel
+        ? 'h-6 px-2 text-[11px]'
+        : 'h-6 w-6'
+      : size === 'lg'
+        ? showLabel
+          ? 'h-8 px-3 text-xs'
+          : 'h-8 w-8'
+        : showLabel
+          ? 'h-7 px-2.5 text-xs'
+          : 'h-7 w-7';
+
+  const iconClasses = size === 'sm' ? 'h-3 w-3' : size === 'lg' ? 'h-4 w-4' : 'h-3.5 w-3.5';
+
   if (!mounted) {
     return (
       <button
         type="button"
         className={cn(
-          'inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-surface text-fg-muted select-none',
+          'inline-flex items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface text-fg-muted select-none',
+          sizeClasses,
           className,
         )}
         aria-label="Toggle theme"
       >
-        <Moon className="h-3.5 w-3.5 opacity-40" />
+        <Moon className={cn(iconClasses, 'opacity-40')} />
       </button>
     );
   }
@@ -47,17 +63,17 @@ export function ThemeToggle({
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       className={cn(
-        'inline-flex h-8 items-center justify-center rounded border border-border bg-surface text-fg-secondary hover:text-fg hover:bg-surface-elevated hover:border-border-strong transition-colors cursor-pointer select-none',
-        size === 'icon' && !showLabel ? 'w-8' : 'px-2.5 text-xs',
+        'inline-flex items-center justify-center rounded-[var(--joborc-radius-sm)] border border-border bg-surface text-fg-secondary hover:text-fg hover:bg-surface-elevated hover:border-border-strong transition-colors cursor-pointer select-none',
+        sizeClasses,
         className,
       )}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
     >
       {isDark ? (
-        <Sun className="h-3.5 w-3.5 text-fg-secondary hover:text-fg transition-colors" />
+        <Sun className={cn(iconClasses, 'text-fg-secondary hover:text-fg transition-colors')} />
       ) : (
-        <Moon className="h-3.5 w-3.5 text-fg-secondary hover:text-fg transition-colors" />
+        <Moon className={cn(iconClasses, 'text-fg-secondary hover:text-fg transition-colors')} />
       )}
       {showLabel && <span className="ml-1.5 font-mono text-xs">{isDark ? 'Light' : 'Dark'}</span>}
     </button>

@@ -46,28 +46,28 @@ export function SideNav({ open, onClose }: SideNavProps) {
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-topbar items-center justify-between px-4">
-          <Link href={ROUTES.app} className="flex items-center gap-3" onClick={onClose}>
-            <LogoMark size={34} />
-            <span className="text-lg font-semibold tracking-tight text-sidebar-fg">JobOrc</span>
+        <div className="flex h-topbar items-center justify-between px-3">
+          <Link href={ROUTES.app} className="flex items-center gap-2" onClick={onClose}>
+            <LogoMark size={26} />
+            <span className="text-sm font-semibold tracking-tight text-sidebar-fg">JobOrc</span>
           </Link>
           <Button
             variant="ghost"
             size="icon"
-            className="text-sidebar-fg hover:bg-sidebar-hover lg:hidden"
+            className="h-6 w-6 text-sidebar-fg hover:bg-sidebar-hover lg:hidden"
             onClick={onClose}
             aria-label="Close navigation"
           >
-            <X className="h-5 w-5" />
+            <X className="h-3.5 w-3.5" />
           </Button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2.5 pb-6">
+        <nav className="flex-1 overflow-y-auto px-2 pb-6">
           {NAV_SECTIONS.map((section) => {
             const items = appNav.filter((n) => n.section === section.id);
             return (
-              <div key={section.id} className="mb-4">
-                <p className="mb-1.5 px-2.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
+              <div key={section.id} className="mb-3.5">
+                <p className="mb-1 px-2 text-[10px] font-mono font-semibold uppercase tracking-wider text-fg-muted">
                   {section.label}
                 </p>
                 <ul className="space-y-0.5">
@@ -81,13 +81,13 @@ export function SideNav({ open, onClose }: SideNavProps) {
                           onClick={onClose}
                           className={cn(
                             // Snap active bg — transition-colors fades brand on the prior item.
-                            'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium',
+                            'flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium',
                             active
-                              ? 'bg-sidebar-active text-brand-fg'
+                              ? 'bg-sidebar-active text-brand-fg font-semibold'
                               : 'text-sidebar-fg/70 hover:bg-sidebar-hover hover:text-sidebar-fg',
                           )}
                         >
-                          <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                           <span className="truncate">{item.label}</span>
                         </Link>
                       </li>

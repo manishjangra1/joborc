@@ -120,46 +120,40 @@ export default function SelectWorkspacePage() {
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       {/* Top Application Header (Identical to /app topbar) */}
       <header className="sticky top-0 z-30 flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <Logo markSize={28} />
+        <div className="flex items-center gap-2">
+          <Logo markSize={20} />
         </div>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <ThemeToggle variant="outline" className="border-border" />
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle variant="outline" size="sm" />
 
           {/* User Account Menu */}
           <div className="relative" ref={userDropdownRef}>
             <button
               type="button"
               onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="flex items-center gap-2 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-elevated focus:outline-none"
+              className="flex h-6 items-center gap-1.5 rounded-[var(--joborc-radius-sm)] border border-border bg-surface-elevated px-2 text-left text-xs transition-colors hover:border-border-strong hover:bg-surface-elevated focus:outline-none"
               aria-expanded={userDropdownOpen}
               aria-label="User account menu"
             >
               <div
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-fg text-xs font-semibold text-surface"
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-fg text-[9px] font-bold text-surface"
                 aria-hidden
               >
                 {initials}
               </div>
-              <div className="hidden text-left sm:block">
-                <p className="max-w-[130px] truncate font-medium leading-tight text-fg">
-                  {displayName}
-                </p>
-                {user?.email ? (
-                  <p className="max-w-[130px] truncate font-mono text-[10px] leading-tight text-fg-muted">
-                    {user.email}
-                  </p>
-                ) : null}
-              </div>
+              <span className="hidden sm:inline max-w-[130px] truncate font-medium text-fg text-xs">
+                {displayName}
+              </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-fg-muted transition-transform duration-150 ${userDropdownOpen ? 'rotate-180' : ''
-                  }`}
+                className={`h-3 w-3 text-fg-muted transition-transform duration-150 ${
+                  userDropdownOpen ? 'rotate-180' : ''
+                }`}
               />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-[var(--joborc-radius-sm)] border border-border bg-surface p-2 shadow-lg">
                 <div className="border-b border-border px-2 py-1.5 pb-2">
                   <p className="text-xs font-semibold text-fg">{displayName}</p>
                   <p className="truncate font-mono text-[11px] text-fg-muted">

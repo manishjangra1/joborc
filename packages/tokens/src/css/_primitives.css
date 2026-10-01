@@ -139,8 +139,8 @@
   --joborc-text-caption: 12px;
 
   /* Layout */
-  --joborc-sidebar-width: 220px;
-  --joborc-topbar-height: 72px;
+  --joborc-sidebar-width: 180px;
+  --joborc-topbar-height: 40px;
   --joborc-content-max: 1280px;
   --joborc-page-max: 1440px;
   --joborc-container-pad: 32px;
