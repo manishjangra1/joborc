@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,14 @@ import { MetricStrip, type MetricItem } from '@/components/ui/metric-strip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { controlSurfaceClass } from '@/components/ui/control-styles';
-import { formatNumber, formatRelativeTime } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { apiKeysCopy } from '@/config/observe-manage';
 import { operateCopy } from '@/config/operate';
 import { ApiError, apiKeysApi } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { ErrorState } from '@/components/ui/error-state';
 import { useTenant } from '@/components/providers/tenant-provider';
 import { cn } from '@/lib/utils';
 import {
@@ -22,8 +25,6 @@ import {
   RefreshCw,
   Search,
   X,
-  ShieldAlert,
-  Loader2,
 } from 'lucide-react';
 
 import { ApiKeyRow, ApiKeyEnvironment } from './types';
@@ -121,24 +122,24 @@ export function ApiKeysPanel() {
 
     return [
       {
-        label: 'Active Keys',
+        label: apiKeysCopy.summary.activeKeys,
         value: formatNumber(active),
         hint: `${active} of ${total} credentials`,
       },
       {
-        label: 'Total Credentials',
+        label: apiKeysCopy.summary.totalCredentials,
         value: formatNumber(total),
-        hint: 'Machine API keys',
+        hint: apiKeysCopy.summary.machineApiKeys,
       },
       {
-        label: 'Used (30d)',
+        label: apiKeysCopy.summary.used30d,
         value: formatNumber(recentlyUsed),
-        hint: 'Active SDK traffic',
+        hint: apiKeysCopy.summary.activeSdkTraffic,
       },
       {
-        label: 'Revoked',
+        label: apiKeysCopy.summary.revoked,
         value: formatNumber(revoked),
-        hint: revoked === 0 ? 'Clean security posture' : `${revoked} invalidated`,
+        hint: revoked === 0 ? apiKeysCopy.summary.cleanPosture : `${revoked} invalidated`,
       },
     ];
   }, [keys, activeCount, revokedCount]);
@@ -161,9 +162,8 @@ export function ApiKeysPanel() {
         setRevealedSecret({
           secret,
           keyName: variables.name,
-          title: 'API key created successfully',
-          description:
-            'Store this secret in your environment configuration (.env) or secrets manager. You will not be able to view it again after dismissing.',
+          title: apiKeysCopy.reveal.createdTitle,
+          description: apiKeysCopy.reveal.createdDescription,
         });
       }
       setCreateOpen(false);
@@ -171,7 +171,7 @@ export function ApiKeysPanel() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys.all(orgId!, projectId!) });
     },
     onError: (err: unknown) => {
-      setFormError(err instanceof ApiError ? err.userMessage : 'Failed to create API key.');
+      setFormError(err instanceof ApiError ? err.userMessage : apiKeysCopy.dialog.failedCreateError);
     },
   });
 
@@ -202,9 +202,8 @@ export function ApiKeysPanel() {
         setRevealedSecret({
           secret,
           keyName: rotateTarget?.name ? `${rotateTarget.name} (Rotated)` : 'Rotated Key',
-          title: 'API key rotated successfully',
-          description:
-            'Your new API key secret is ready. The previous credential has been revoked immediately per rotation security policy.',
+          title: apiKeysCopy.reveal.rotatedTitle,
+          description: apiKeysCopy.reveal.rotatedDescription,
         });
       }
       if (selectedKey && selectedKey.id === keyId) {
@@ -226,261 +225,260 @@ export function ApiKeysPanel() {
     setSelectedKey((prev) => (prev?.id === key.id ? null : key));
   };
 
+  // Close panel on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (createOpen) setCreateOpen(false);
+        else if (selectedKey) setSelectedKey(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [createOpen, selectedKey]);
+
   const hasSidePanel = Boolean(createOpen || effectiveSelectedKey);
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/80 pb-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            {apiKeysCopy.page.title}
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {apiKeysCopy.page.description}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void keysQuery.refetch()}
-            disabled={keysQuery.isFetching}
-            className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-          >
-            <RefreshCw
-              className={cn(
-                'h-3 w-3',
-                keysQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
-              )}
-            />
-            <span>{keysQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleOpenCreate}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{apiKeysCopy.actions.create}</span>
-          </Button>
-        </div>
-      </header>
-
-      {/* Secret Reveal Banner (One-time Display) */}
-      {revealedSecret && (
-        <SecretRevealBanner
-          secret={revealedSecret.secret}
-          keyName={revealedSecret.keyName}
-          title={revealedSecret.title}
-          description={revealedSecret.description}
-          onDismiss={() => setRevealedSecret(null)}
-        />
-      )}
-
-      {/* Summary Metric Strip */}
-      {keysQuery.isLoading ? (
-        <Skeleton className="h-16 w-full rounded-lg" />
-      ) : (
-        <MetricStrip metrics={metricItems} />
-      )}
-
-      {/* Unified Search & Status Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-[280px]">
-          {/* Search */}
-          <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search keys by name, prefix, scope, ID…"
-              className={cn(
-                controlSurfaceClass,
-                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
-              )}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          {/* Status Filter */}
-          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'all'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              All ({keys.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('active')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'active'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              Active ({activeCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('revoked')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'revoked'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              Revoked ({revokedCount})
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Split Master-Detail Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
-        {/* Master Table Pane */}
-        <div className="min-w-0 flex-1 w-full">
-          <section className="rounded-lg border border-border bg-surface overflow-hidden">
-            {keysQuery.isLoading ? (
-              <div className="space-y-2 p-4">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            ) : keysQuery.isError ? (
-              <div className="p-6 text-center space-y-3">
-                <ShieldAlert className="h-8 w-8 text-danger mx-auto" />
-                <p className="text-sm font-medium text-danger">
-                  {keysQuery.error instanceof ApiError
-                    ? keysQuery.error.userMessage
-                    : 'Failed to load API keys.'}
-                </p>
+    <div className="flex items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
+      {/* Left Column: Page Header, Metric Strip, Filter Bar, and API Keys Table */}
+      <div className="min-w-0 flex-1 h-full flex flex-col space-y-3">
+        <div className="shrink-0">
+          <PageHeader
+            title={apiKeysCopy.page.title}
+            description={apiKeysCopy.page.description}
+            actions={
+              <>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => void keysQuery.refetch()}
-                  className="h-8 text-xs font-mono"
+                  disabled={keysQuery.isFetching}
+                  className="h-8 gap-1.5 px-2.5 text-xs font-mono"
                 >
-                  {operateCopy.common.retry}
+                  <RefreshCw
+                    className={cn(
+                      'h-3 w-3',
+                      keysQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
+                    )}
+                  />
+                  <span>{keysQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
                 </Button>
-              </div>
-            ) : filteredKeys.length === 0 && keys.length === 0 ? (
-              <div className="p-4 text-center">
-                <EmptyState
-                  embedded
-                  icon={<KeyRound className="h-8 w-8" />}
-                  title={apiKeysCopy.empty.title}
-                  description={apiKeysCopy.empty.description}
-                  action={
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleOpenCreate}
-                      className="h-8 text-xs font-medium"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>{apiKeysCopy.actions.create}</span>
-                    </Button>
-                  }
-                />
-              </div>
-            ) : filteredKeys.length === 0 ? (
-              <div className="p-4 text-center">
-                <EmptyState
-                  embedded
-                  icon={<KeyRound className="h-8 w-8 text-fg-muted" />}
-                  title="No API keys match your filter"
-                  description="Try adjusting your search query or status filter."
-                  action={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setStatusFilter('all');
-                      }}
-                      className="h-8 text-xs font-mono"
-                    >
-                      Reset filters
-                    </Button>
-                  }
-                />
-              </div>
-            ) : (
-              <ApiKeysTable
-                keys={filteredKeys}
-                selectedKeyId={effectiveSelectedKey?.id}
-                onSelectKey={handleSelectKey}
-                onRotateKey={(k) => setRotateTarget(k)}
-                onRevokeKey={(k) => setRevokeTarget(k)}
-                isRotatePending={rotateMutation.isPending}
-                isRevokePending={revokeMutation.isPending}
-              />
-            )}
-          </section>
+
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleOpenCreate}
+                  className="h-8 gap-1.5 px-3 text-xs font-medium"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{apiKeysCopy.actions.create}</span>
+                </Button>
+              </>
+            }
+          />
         </div>
 
-        {/* In-Layout Right Side Panel (Smooth slide in without overlay) */}
-        <AnimatePresence>
-          {hasSidePanel && (
-            <motion.aside
-              key={
-                createOpen
-                  ? 'create-api-key-panel'
-                  : `detail-${effectiveSelectedKey?.id}`
-              }
-              initial={{ width: 0, opacity: 0, x: 32 }}
-              animate={{ width: 'auto', opacity: 1, x: 0 }}
-              exit={{ width: 0, opacity: 0, x: 32 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="shrink-0 overflow-hidden sticky top-[calc(var(--joborc-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
-            >
-              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
-                {createOpen ? (
-                  <CreateApiKeyPanel
-                    onClose={() => setCreateOpen(false)}
-                    onSubmit={async (data) => {
-                      await createMutation.mutateAsync(data);
-                    }}
-                    isPending={createMutation.isPending}
-                    formError={formError}
-                  />
-                ) : effectiveSelectedKey ? (
-                  <ApiKeyDetailPanel
-                    apiKey={effectiveSelectedKey}
-                    onClose={() => setSelectedKey(null)}
-                    onRotate={(k) => setRotateTarget(k)}
-                    onRevoke={(k) => setRevokeTarget(k)}
-                    isRotatePending={rotateMutation.isPending}
-                    isRevokePending={revokeMutation.isPending}
-                  />
-                ) : null}
-              </div>
-            </motion.aside>
+        {/* Secret Reveal Banner (One-time Display) */}
+        {revealedSecret && (
+          <div className="shrink-0">
+            <SecretRevealBanner
+              secret={revealedSecret.secret}
+              keyName={revealedSecret.keyName}
+              title={revealedSecret.title}
+              description={revealedSecret.description}
+              onDismiss={() => setRevealedSecret(null)}
+            />
+          </div>
+        )}
+
+        {/* Summary Metric Strip */}
+        <div className="shrink-0">
+          {keysQuery.isLoading ? (
+            <Skeleton className="h-16 w-full rounded-lg" />
+          ) : (
+            <MetricStrip metrics={metricItems} />
           )}
-        </AnimatePresence>
+        </div>
+
+        {/* Unified Search & Status Filter Toolbar */}
+        <div className="shrink-0">
+          <FilterBar>
+            <div className="relative flex-1 min-w-[180px] max-w-sm">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search keys by name, prefix, scope, ID…"
+                className={cn(
+                  controlSurfaceClass,
+                  'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
+                )}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
+            {/* Status Filter */}
+            <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
+              <button
+                type="button"
+                onClick={() => setStatusFilter('all')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'all'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                All ({keys.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('active')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'active'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                Active ({activeCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('revoked')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'revoked'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                Revoked ({revokedCount})
+              </button>
+            </div>
+          </FilterBar>
+        </div>
+
+        {/* Master Table Pane */}
+        <section className="flex-1 min-h-0 rounded-lg border border-border bg-surface overflow-hidden flex flex-col">
+          {keysQuery.isLoading ? (
+            <div className="space-y-2 p-4 flex-1 overflow-hidden">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : keysQuery.isError ? (
+            <ErrorState
+              error={keysQuery.error}
+              onRetry={() => void keysQuery.refetch()}
+              compact
+              className="m-4"
+            />
+          ) : filteredKeys.length === 0 && keys.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<KeyRound className="h-8 w-8" />}
+                title={apiKeysCopy.empty.title}
+                description={apiKeysCopy.empty.description}
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleOpenCreate}
+                    className="h-8 text-xs font-medium"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>{apiKeysCopy.actions.create}</span>
+                  </Button>
+                }
+              />
+            </div>
+          ) : filteredKeys.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<KeyRound className="h-8 w-8 text-fg-muted" />}
+                title={apiKeysCopy.empty.noMatchTitle}
+                description={apiKeysCopy.empty.noMatchDescription}
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setStatusFilter('all');
+                    }}
+                    className="h-8 text-xs font-mono"
+                  >
+                    {apiKeysCopy.empty.resetFilters}
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <ApiKeysTable
+              keys={filteredKeys}
+              selectedKeyId={effectiveSelectedKey?.id}
+              onSelectKey={handleSelectKey}
+              onRotateKey={(k) => setRotateTarget(k)}
+              onRevokeKey={(k) => setRevokeTarget(k)}
+              isRotatePending={rotateMutation.isPending}
+              isRevokePending={revokeMutation.isPending}
+            />
+          )}
+        </section>
       </div>
+
+      {/* Right-Side Panel: Full height level with header, smoothly animated */}
+      <AnimatePresence>
+        {hasSidePanel && (
+          <motion.aside
+            key={
+              createOpen
+                ? 'create-api-key-panel'
+                : `detail-${effectiveSelectedKey?.id}`
+            }
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="shrink-0 h-full w-[440px] xl:w-[480px] 2xl:w-[520px] max-w-[520px] overflow-hidden"
+          >
+            <div className="w-full h-full">
+              {createOpen ? (
+                <CreateApiKeyPanel
+                  onClose={() => setCreateOpen(false)}
+                  onSubmit={async (data) => {
+                    await createMutation.mutateAsync(data);
+                  }}
+                  isPending={createMutation.isPending}
+                  formError={formError}
+                />
+              ) : effectiveSelectedKey ? (
+                <ApiKeyDetailPanel
+                  apiKey={effectiveSelectedKey}
+                  onClose={() => setSelectedKey(null)}
+                  onRotate={(k) => setRotateTarget(k)}
+                  onRevoke={(k) => setRevokeTarget(k)}
+                  isRotatePending={rotateMutation.isPending}
+                  isRevokePending={revokeMutation.isPending}
+                />
+              ) : null}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       {/* Rotate Confirmation Dialog */}
       <RotateApiKeyDialog
@@ -506,3 +504,4 @@ export function ApiKeysPanel() {
     </div>
   );
 }
+

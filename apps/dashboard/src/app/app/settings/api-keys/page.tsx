@@ -11,7 +11,7 @@ export default function ApiKeysPage() {
 
   if (tenantLoading) {
     return (
-      <div className="space-y-4">
+      <div className="h-[calc(100vh-var(--joborc-topbar-height)-3rem)] flex flex-col space-y-4 overflow-hidden">
         <div className="flex items-center justify-between pb-3 border-b border-border/80">
           <div className="space-y-1">
             <Skeleton className="h-3 w-24" />
@@ -22,9 +22,9 @@ export default function ApiKeysPage() {
             <Skeleton className="h-8 w-28" />
           </div>
         </div>
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-10 w-full rounded-md" />
-        <Skeleton className="h-80 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full shrink-0 rounded-lg" />
+        <Skeleton className="h-10 w-full shrink-0 rounded-md" />
+        <Skeleton className="flex-1 w-full rounded-lg" />
       </div>
     );
   }

@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatRelativeTime } from '@/lib/format';
+import { apiKeysCopy } from '@/config/observe-manage';
 import { ApiKeyRow } from './types';
 import { RotateCw, Trash2, Copy, Check, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,19 +47,19 @@ export function ApiKeysTable({
   };
 
   return (
-    <div className="w-full">
+    <div className="h-full flex flex-col min-h-0">
       {/* Desktop & Tablet Table */}
-      <div className="hidden sm:block">
-        <Table className="min-w-[680px]">
-          <TableHeader className="bg-surface-elevated/40">
-            <TableRow className="border-b border-border">
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Name</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Key Prefix</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Scopes</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Created</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Last Used</TableHead>
-              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">Status</TableHead>
-              <TableHead className="h-9 px-4 text-right text-xs font-medium text-fg-muted">Actions</TableHead>
+      <div className="hidden sm:flex flex-1 min-h-0 overflow-auto overscroll-contain">
+        <Table className="min-w-[680px] border-separate border-spacing-0" containerClassName="overflow-visible">
+          <TableHeader className="sticky top-0 z-10 bg-surface border-b border-border/80 shadow-xs">
+            <TableRow className="border-b border-border/80 hover:bg-transparent">
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.name}</TableHead>
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.prefix}</TableHead>
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.scopes}</TableHead>
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.created}</TableHead>
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.lastUsed}</TableHead>
+              <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">{apiKeysCopy.columns.status}</TableHead>
+              <TableHead className="h-9 px-4 text-right text-xs font-medium text-fg-muted">{apiKeysCopy.columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -109,7 +110,7 @@ export function ApiKeysTable({
                         type="button"
                         onClick={(e) => handleCopy(e, prefix, k.id)}
                         className="opacity-0 group-hover:opacity-100 p-1 hover:bg-surface-elevated rounded text-fg-muted hover:text-fg transition-all"
-                        title="Copy key prefix"
+                        title={apiKeysCopy.table.copyPrefix}
                       >
                         {copiedId === k.id ? (
                           <Check className="h-3 w-3 text-emerald-500" />
@@ -154,7 +155,7 @@ export function ApiKeysTable({
                         {formatRelativeTime(k.lastUsedAt)}
                       </span>
                     ) : (
-                      <span className="text-fg-muted text-[11px]">Never</span>
+                      <span className="text-fg-muted text-[11px]">{apiKeysCopy.table.never}</span>
                     )}
                   </TableCell>
 
@@ -177,10 +178,10 @@ export function ApiKeysTable({
                               onRotateKey(k);
                             }}
                             className="h-7 px-2 text-xs text-fg-muted hover:text-warning"
-                            title="Rotate key"
+                            title={apiKeysCopy.table.rotate}
                           >
                             <RotateCw className="h-3.5 w-3.5 mr-1" />
-                            Rotate
+                            {apiKeysCopy.table.rotate}
                           </Button>
                           <Button
                             variant="ghost"
@@ -191,14 +192,14 @@ export function ApiKeysTable({
                               onRevokeKey(k);
                             }}
                             className="h-7 px-2 text-xs text-danger/80 hover:text-danger hover:bg-danger/10"
-                            title="Revoke key"
+                            title={apiKeysCopy.table.revoke}
                           >
                             <Trash2 className="h-3.5 w-3.5 mr-1" />
-                            Revoke
+                            {apiKeysCopy.table.revoke}
                           </Button>
                         </>
                       ) : (
-                        <span className="text-[11px] text-fg-muted px-2 py-1">Revoked</span>
+                        <span className="text-[11px] text-fg-muted px-2 py-1">{apiKeysCopy.table.revoked}</span>
                       )}
                       <ChevronRight className="h-4 w-4 text-fg-muted group-hover:text-fg transition-colors shrink-0" />
                     </div>
@@ -211,7 +212,7 @@ export function ApiKeysTable({
       </div>
 
       {/* Mobile Card List (<640px) */}
-      <div className="sm:hidden space-y-2 p-2">
+      <div className="sm:hidden flex-1 min-h-0 overflow-auto space-y-2 p-2">
         {keys.map((k) => {
           const isRevoked = Boolean(k.revokedAt);
           const isSelected = k.id === selectedKeyId;
@@ -249,6 +250,7 @@ export function ApiKeysTable({
                       type="button"
                       onClick={(e) => handleCopy(e, prefix, k.id)}
                       className="p-1 hover:bg-surface-elevated rounded text-fg-muted"
+                      title={apiKeysCopy.table.copyPrefix}
                     >
                       {copiedId === k.id ? (
                         <Check className="h-3 w-3 text-emerald-500" />
@@ -264,15 +266,15 @@ export function ApiKeysTable({
 
               <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-border/60">
                 <div>
-                  <span className="text-fg-muted">Created: </span>
+                  <span className="text-fg-muted">{apiKeysCopy.columns.created}: </span>
                   <span className="text-fg-secondary">
                     {k.createdAt ? formatRelativeTime(k.createdAt) : '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-fg-muted">Last used: </span>
+                  <span className="text-fg-muted">{apiKeysCopy.columns.lastUsed}: </span>
                   <span className="text-fg-secondary">
-                    {k.lastUsedAt ? formatRelativeTime(k.lastUsedAt) : 'Never'}
+                    {k.lastUsedAt ? formatRelativeTime(k.lastUsedAt) : apiKeysCopy.table.never}
                   </span>
                 </div>
               </div>
@@ -289,7 +291,7 @@ export function ApiKeysTable({
                     className="h-7 text-xs"
                   >
                     <RotateCw className="h-3 w-3 mr-1 text-warning" />
-                    Rotate
+                    {apiKeysCopy.table.rotate}
                   </Button>
                   <Button
                     variant="outline"
@@ -301,7 +303,7 @@ export function ApiKeysTable({
                     className="h-7 text-xs text-danger hover:bg-danger/10"
                   >
                     <Trash2 className="h-3 w-3 mr-1" />
-                    Revoke
+                    {apiKeysCopy.table.revoke}
                   </Button>
                 </div>
               )}
@@ -312,3 +314,4 @@ export function ApiKeysTable({
     </div>
   );
 }
+

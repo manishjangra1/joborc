@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { apiKeysCopy } from '@/config/observe-manage';
 import { ApiKeyRow } from './types';
 import { SCOPE_CATEGORIES } from './scopes-catalog';
 import { formatRelativeTime } from '@/lib/format';
@@ -16,7 +17,6 @@ import {
   Shield,
   Terminal,
   X,
-  ExternalLink,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -58,9 +58,9 @@ export function ApiKeyDetailPanel({
   };
 
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-surface text-fg shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
+    <div className="h-full flex flex-col rounded-lg border border-border bg-surface text-fg overflow-hidden shadow-sm">
+      {/* Pinned Header */}
+      <div className="shrink-0 flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
         <div className="flex items-center gap-2 min-w-0 pr-2">
           <KeyRound className="h-4 w-4 text-brand shrink-0" />
           <div className="min-w-0">
@@ -94,25 +94,25 @@ export function ApiKeyDetailPanel({
         </button>
       </div>
 
-      {/* Body Content */}
-      <div className="p-4 space-y-4 max-h-[calc(100vh-14rem)] overflow-y-auto">
+      {/* Body Content with internal vertical scroll */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
         {/* Credential Metadata Box */}
         <div className="rounded-lg border border-border bg-surface-elevated/40 p-3.5 space-y-3">
-          <div className="text-[11px] font-semibold text-fg tracking-tight uppercase text-fg-muted">
-            Credential Metadata
+          <div className="text-[11px] font-semibold tracking-tight uppercase text-fg-muted">
+            {apiKeysCopy.detail.credentialMetadata}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5 text-xs">
             {/* Key Prefix */}
             <div className="space-y-1">
-              <span className="text-[11px] text-fg-muted">Key Prefix</span>
+              <span className="text-[11px] text-fg-muted">{apiKeysCopy.detail.keyPrefix}</span>
               <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg bg-surface px-2.5 py-1.5 rounded border border-border">
                 <span className="truncate">{prefix}••••••••</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(prefix, 'prefix')}
                   className="ml-auto text-fg-muted hover:text-fg transition-colors shrink-0"
-                  title="Copy key prefix"
+                  title={apiKeysCopy.table.copyPrefix}
                 >
                   {copiedPrefix ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -125,14 +125,14 @@ export function ApiKeyDetailPanel({
 
             {/* Key ID */}
             <div className="space-y-1">
-              <span className="text-[11px] text-fg-muted">Internal ID</span>
+              <span className="text-[11px] text-fg-muted">{apiKeysCopy.detail.internalId}</span>
               <div className="flex items-center gap-1.5 font-mono text-[11px] text-fg bg-surface px-2.5 py-1.5 rounded border border-border">
                 <span className="truncate">{apiKey.id}</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(apiKey.id, 'id')}
                   className="ml-auto text-fg-muted hover:text-fg transition-colors shrink-0"
-                  title="Copy key ID"
+                  title={apiKeysCopy.table.copyId}
                 >
                   {copiedId ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -145,7 +145,7 @@ export function ApiKeyDetailPanel({
 
             {/* Created */}
             <div className="space-y-0.5">
-              <span className="text-[11px] text-fg-muted">Created</span>
+              <span className="text-[11px] text-fg-muted">{apiKeysCopy.detail.created}</span>
               <div className="text-fg font-medium">
                 {apiKey.createdAt ? (
                   <>
@@ -162,7 +162,7 @@ export function ApiKeyDetailPanel({
 
             {/* Last Used */}
             <div className="space-y-0.5">
-              <span className="text-[11px] text-fg-muted">Last Used</span>
+              <span className="text-[11px] text-fg-muted">{apiKeysCopy.detail.lastUsed}</span>
               <div className="text-fg font-medium">
                 {apiKey.lastUsedAt ? (
                   <>
@@ -172,7 +172,7 @@ export function ApiKeyDetailPanel({
                     </span>
                   </>
                 ) : (
-                  <span className="text-fg-muted">Never</span>
+                  <span className="text-fg-muted">{apiKeysCopy.detail.never}</span>
                 )}
               </div>
             </div>
@@ -180,12 +180,12 @@ export function ApiKeyDetailPanel({
             {/* Revoked Notice if applicable */}
             {isRevoked && (
               <div className="space-y-0.5 sm:col-span-2 text-danger pt-1 border-t border-danger/20">
-                <span className="text-[11px] text-danger/80">Revoked</span>
+                <span className="text-[11px] text-danger/80">{apiKeysCopy.detail.revoked}</span>
                 <div className="font-medium text-xs">
                   {apiKey.revokedAt ? (
                     <span>Revoked on {new Date(apiKey.revokedAt).toLocaleString()}</span>
                   ) : (
-                    'Revoked'
+                    apiKeysCopy.detail.revoked
                   )}
                 </div>
               </div>
@@ -198,10 +198,10 @@ export function ApiKeyDetailPanel({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 font-semibold text-fg text-xs tracking-tight">
               <Shield className="h-4 w-4 text-brand" />
-              <span>Assigned Scopes ({scopes.length})</span>
+              <span>{apiKeysCopy.detail.assignedScopes} ({scopes.length})</span>
             </div>
             <span className="text-[10px] text-fg-muted font-mono">
-              {scopes.length} permissions
+              {scopes.length} {apiKeysCopy.detail.permissions}
             </span>
           </div>
 
@@ -233,7 +233,7 @@ export function ApiKeyDetailPanel({
             })}
 
             {scopes.length === 0 && (
-              <div className="text-fg-muted py-2 text-center text-xs">No scopes assigned</div>
+              <div className="text-fg-muted py-2 text-center text-xs">{apiKeysCopy.detail.noScopesAssigned}</div>
             )}
           </div>
         </div>
@@ -242,11 +242,11 @@ export function ApiKeyDetailPanel({
         <div className="rounded-lg border border-border bg-surface p-3.5 space-y-2">
           <div className="flex items-center gap-1.5 font-semibold text-fg text-xs tracking-tight">
             <Terminal className="h-4 w-4 text-fg-muted" />
-            <span>Developer Authentication</span>
+            <span>{apiKeysCopy.detail.developerAuth}</span>
           </div>
 
           <p className="text-[11px] text-fg-muted">
-            Authenticate HTTP API or Worker SDK requests by passing your key in the Bearer token header:
+            {apiKeysCopy.detail.developerAuthDesc}
           </p>
 
           {(() => {
@@ -264,9 +264,9 @@ export function ApiKeyDetailPanel({
         </div>
       </div>
 
-      {/* Footer Lifecycle Actions */}
+      {/* Pinned Footer Lifecycle Actions */}
       {!isRevoked && (
-        <div className="flex items-center justify-between border-t border-border/80 p-3 bg-surface-elevated/20">
+        <div className="shrink-0 flex items-center justify-between border-t border-border/80 p-3 bg-surface-elevated/20">
           <Button
             type="button"
             variant="outline"
@@ -276,7 +276,7 @@ export function ApiKeyDetailPanel({
             className="h-8 gap-1.5 px-3 text-xs font-mono text-fg hover:text-warning"
           >
             <RotateCw className="h-3.5 w-3.5 text-warning" />
-            <span>Rotate key</span>
+            <span>{apiKeysCopy.actions.rotate}</span>
           </Button>
 
           <Button
@@ -288,10 +288,11 @@ export function ApiKeyDetailPanel({
             className="h-8 gap-1.5 px-3 text-xs font-mono text-danger hover:bg-danger/10 hover:border-danger/40"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Revoke key</span>
+            <span>{apiKeysCopy.actions.revoke}</span>
           </Button>
         </div>
       )}
     </div>
   );
 }
+
