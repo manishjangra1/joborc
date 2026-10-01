@@ -219,9 +219,9 @@ function QueuesPageInner() {
   );
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
+    <div className="flex items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
       {/* Left Column: Page Header, Metric Strip, Filter Bar, and Queues Table */}
-      <div className="min-w-0 flex-1 w-full h-full flex flex-col space-y-3 min-h-0">
+      <div className="min-w-0 flex-1 h-full flex flex-col space-y-3">
         <div className="shrink-0">
           <PageHeader
             title={operateCopy.queues.title}
@@ -386,13 +386,13 @@ function QueuesPageInner() {
         {selectedQueueName ? (
           <motion.aside
             key="queue-detail-panel"
-            initial={{ width: 0, opacity: 0, x: 20 }}
-            animate={{ width: 'auto', opacity: 1, x: 0 }}
-            exit={{ width: 0, opacity: 0, x: 20 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="shrink-0 w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px] h-full overflow-hidden"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="shrink-0 h-full w-[420px] xl:w-[480px] 2xl:w-[520px] max-w-[520px] overflow-hidden"
           >
-            <div className="h-full w-full">
+            <div className="w-full h-full">
               <QueueDetailPanel
                 queueName={selectedQueueName}
                 onClose={handleCloseQueue}

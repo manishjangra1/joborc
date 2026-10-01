@@ -66,28 +66,32 @@ export function DeadLetterDetailPanel({
   };
 
   return (
-    <div className="flex h-full flex-col rounded-lg border border-border bg-surface">
+    <div className="h-full flex flex-col rounded-lg border border-border bg-surface text-fg overflow-hidden shadow-sm">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-border/80 p-3.5">
-        <div className="flex items-center gap-2">
-          <AlertOctagon className="h-4 w-4 text-danger" />
-          <div>
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-3 bg-surface-elevated/30">
+        <div className="flex items-center gap-2 min-w-0 pr-2">
+          <AlertOctagon className="h-4 w-4 text-danger shrink-0" />
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="font-semibold text-fg">{job.jobId}</span>
+              <span className="font-semibold text-fg truncate" title={job.jobId}>
+                {truncateId(job.jobId, 8, 4)}
+              </span>
               <button
                 type="button"
                 onClick={() => handleCopy(job.jobId)}
-                className="text-fg-muted hover:text-fg"
+                className="text-fg-muted hover:text-fg shrink-0 cursor-pointer"
                 title="Copy job ID"
               >
                 {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
               </button>
             </div>
-            <span className="text-[11px] text-fg-muted font-mono">{job.jobType || 'job'}</span>
+            <span className="text-[11px] text-fg-muted font-mono truncate block" title={job.jobType || 'job'}>
+              {job.jobType || 'job'}
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -121,55 +125,70 @@ export function DeadLetterDetailPanel({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg"
+            className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors cursor-pointer"
+            aria-label="Close details"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Meta Specs Strip */}
-      <div className="grid grid-cols-2 divide-x divide-border border-b border-border/60 bg-surface-elevated/20 sm:grid-cols-4">
-        <div className="p-3">
+      {/* Meta Specs Grid (2x2 clean layout for side drawer) */}
+      <div className="shrink-0 grid grid-cols-2 divide-x divide-y divide-border border-b border-border/60 bg-surface-elevated/20">
+        <div className="p-3 min-w-0">
           <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Queue</span>
-          <div className="mt-1 font-mono text-xs text-fg">{job.queueId || 'default'}</div>
+          <div className="mt-1 font-mono text-xs text-fg truncate" title={job.queueId || 'default'}>
+            {job.queueId ? truncateId(job.queueId, 8, 4) : 'default'}
+          </div>
         </div>
 
-        <div className="p-3">
+        <div className="p-3 min-w-0 border-t-0">
           <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Attempts</span>
           <div className="mt-1 font-mono text-xs font-semibold text-danger">
             {job.attemptCount ?? '—'}
           </div>
         </div>
 
-        <div className="p-3">
+        <div className="p-3 min-w-0">
           <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Reason Code</span>
-          <div className="mt-1 truncate font-mono text-xs text-fg">{job.reasonCode || 'MAX_ATTEMPTS'}</div>
+          <div className="mt-1 truncate font-mono text-xs text-fg" title={job.reasonCode || 'MAX_ATTEMPTS'}>
+            {job.reasonCode || 'MAX_ATTEMPTS'}
+          </div>
         </div>
 
-        <div className="p-3">
+        <div className="p-3 min-w-0">
           <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Dead Lettered</span>
-          <div className="mt-1 font-mono text-xs text-fg-secondary">
+          <div className="mt-1 font-mono text-xs text-fg-secondary truncate">
             {job.deadLetteredAt ? formatRelativeTime(job.deadLetteredAt) : '—'}
           </div>
         </div>
       </div>
 
       {/* Failure Diagnostic Details */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        <div>
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 overscroll-contain min-w-0">
+        <div className="min-w-0">
           <span className="text-[11px] font-mono uppercase tracking-wider text-fg-muted block mb-1.5">
             Failure Diagnostics & Stack Trace
           </span>
-          <div className="rounded-md border border-danger/30 bg-surface-elevated p-3 font-mono text-xs leading-relaxed text-danger">
+          <div className="rounded-md border border-danger/30 bg-surface-elevated p-3 font-mono text-xs leading-relaxed text-danger break-words whitespace-pre-wrap max-h-60 overflow-y-auto">
             {job.reasonDetail || job.reasonCode || 'Job failed and exceeded maximum retry policy without recovery.'}
           </div>
         </div>
 
         {job.lastAttemptId && (
-          <div className="font-mono text-xs">
-            <span className="text-fg-muted">Last Attempt ID: </span>
-            <span className="text-fg-secondary">{job.lastAttemptId}</span>
+          <div className="font-mono text-xs flex items-center gap-1.5 min-w-0">
+            <span className="text-fg-muted shrink-0">Last Attempt ID:</span>
+            <span className="text-fg-secondary truncate" title={job.lastAttemptId}>
+              {truncateId(job.lastAttemptId, 8, 6)}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleCopy(job.lastAttemptId!)}
+              className="text-fg-muted hover:text-fg shrink-0 cursor-pointer ml-1"
+              title="Copy attempt ID"
+            >
+              <Copy className="h-3 w-3" />
+            </button>
           </div>
         )}
 

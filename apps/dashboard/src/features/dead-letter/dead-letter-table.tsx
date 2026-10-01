@@ -27,11 +27,12 @@ export function DeadLetterTable({
   busyJobId,
 }: DeadLetterTableProps) {
   return (
-    <div className="w-full">
-      <Table className="min-w-[700px]">
-        <TableHeader className="bg-surface-elevated/40">
-          <TableRow className="border-b border-border">
-            <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
+    <div className="w-full h-full flex flex-col min-h-0">
+      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+        <Table containerClassName="overflow-visible">
+          <TableHeader className="sticky top-0 z-10 bg-surface shadow-xs">
+            <TableRow className="border-b border-border bg-surface-elevated/90 backdrop-blur-xs hover:bg-surface-elevated/90">
+              <TableHead className="h-9 px-4 text-xs font-mono uppercase tracking-wider text-fg-muted">
               {operateCopy.deadLetter.columns.job}
             </TableHead>
             <TableHead className="h-9 px-4 text-xs font-medium text-fg-muted">
@@ -129,6 +130,7 @@ export function DeadLetterTable({
           })}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
