@@ -343,11 +343,24 @@ export default function WebhooksPage() {
     setEditingEndpoint(ep);
   };
 
+  // Close panel on Escape key
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (createOpen) setCreateOpen(false);
+        else if (editingEndpoint) setEditingEndpoint(null);
+        else if (selectedEndpoint) setSelectedEndpoint(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [createOpen, editingEndpoint, selectedEndpoint]);
+
   const hasSidePanel = Boolean(createOpen || editingEndpoint || effectiveSelectedEndpoint);
 
   if (tenantLoading) {
     return (
-      <div className="space-y-4">
+      <div className="h-[calc(100vh-var(--joborc-topbar-height)-3rem)] flex flex-col space-y-4 overflow-hidden">
         <div className="flex items-center justify-between pb-3 border-b border-border/80">
           <div className="space-y-1">
             <Skeleton className="h-3 w-24" />
@@ -358,9 +371,9 @@ export default function WebhooksPage() {
             <Skeleton className="h-8 w-28" />
           </div>
         </div>
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-10 w-full rounded-md" />
-        <Skeleton className="h-80 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full shrink-0 rounded-lg" />
+        <Skeleton className="h-10 w-full shrink-0 rounded-md" />
+        <Skeleton className="flex-1 w-full rounded-lg" />
       </div>
     );
   }
@@ -370,263 +383,269 @@ export default function WebhooksPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={webhooksCopy.page.title}
-        description={webhooksCopy.page.description}
-        actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPrefsOpen(true)}
-              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-            >
-              <Mail className="h-3.5 w-3.5 text-fg-muted" />
-              <span>Email Alerts</span>
-            </Button>
+    <div className="flex items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
+      {/* Left Column: Page Header, Metric Strip, Filter Bar, and Endpoints Table */}
+      <div className="min-w-0 flex-1 h-full flex flex-col space-y-3">
+        <div className="shrink-0">
+          <PageHeader
+            title={webhooksCopy.page.title}
+            description={webhooksCopy.page.description}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPrefsOpen(true)}
+                  className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+                >
+                  <Mail className="h-3.5 w-3.5 text-fg-muted" />
+                  <span>Email Alerts</span>
+                </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={endpointsQuery.isFetching}
-              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-            >
-              <RefreshCw
-                className={cn(
-                  'h-3 w-3',
-                  endpointsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
-                )}
-              />
-              <span>{endpointsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
-            </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRefresh}
+                  disabled={endpointsQuery.isFetching}
+                  className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+                >
+                  <RefreshCw
+                    className={cn(
+                      'h-3 w-3',
+                      endpointsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'
+                    )}
+                  />
+                  <span>{endpointsQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+                </Button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleOpenCreate}
-              className="h-8 gap-1.5 px-3 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{webhooksCopy.actions.addEndpoint}</span>
-            </Button>
-          </>
-        }
-      />
-
-      {/* Secret Reveal Banner (One-time Display) */}
-      {revealedSecret && (
-        <SecretRevealBanner
-          secret={revealedSecret.secret}
-          title={revealedSecret.title}
-          description={revealedSecret.description}
-          onDismiss={() => setRevealedSecret(null)}
-        />
-      )}
-
-      {/* Summary Metric Strip */}
-      {endpointsQuery.isLoading ? (
-        <Skeleton className="h-16 w-full rounded-lg" />
-      ) : (
-        <MetricStrip metrics={metricItems} />
-      )}
-
-      <FilterBar>
-          <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search endpoints by URL, event, description…"
-              className={cn(
-                controlSurfaceClass,
-                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
-              )}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          {/* Status Filter */}
-          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'all'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              All ({endpoints.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('enabled')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'enabled'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              Enabled ({enabledCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('disabled')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'disabled'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
-              )}
-            >
-              Disabled ({disabledCount})
-            </button>
-          </div>
-      </FilterBar>
-
-      {/* Split Master-Detail Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
-        {/* Master Pane */}
-        <div className="min-w-0 flex-1 w-full">
-          <section className="rounded-lg border border-border bg-surface overflow-hidden">
-            {endpointsQuery.isLoading ? (
-              <div className="space-y-2 p-4">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            ) : endpointsQuery.isError ? (
-              <ErrorState
-                error={endpointsQuery.error}
-                onRetry={() => void endpointsQuery.refetch()}
-                compact
-                className="m-4"
-              />
-            ) : filteredEndpoints.length === 0 && endpoints.length === 0 ? (
-              <div className="p-4 text-center">
-                <EmptyState
-                  embedded
-                  icon={<Webhook className="h-8 w-8" />}
-                  title={webhooksCopy.endpoints.emptyTitle}
-                  description={webhooksCopy.endpoints.emptyDescription}
-                  action={
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleOpenCreate}
-                      className="h-8 text-xs font-medium"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>{webhooksCopy.actions.addEndpoint}</span>
-                    </Button>
-                  }
-                />
-              </div>
-            ) : filteredEndpoints.length === 0 ? (
-              <div className="p-4 text-center">
-                <EmptyState
-                  embedded
-                  icon={<Webhook className="h-8 w-8 text-fg-muted" />}
-                  title="No webhook endpoints match your filter"
-                  description="Try adjusting your search terms or status filters."
-                  action={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setStatusFilter('all');
-                      }}
-                      className="h-8 text-xs font-mono"
-                    >
-                      Reset filters
-                    </Button>
-                  }
-                />
-              </div>
-            ) : (
-              <EndpointsTable
-                endpoints={filteredEndpoints}
-                selectedEndpointId={effectiveSelectedEndpoint?.id}
-                onSelectEndpoint={handleSelectEndpoint}
-                onAddEndpoint={handleOpenCreate}
-                onEditEndpoint={handleOpenEdit}
-                onRotateSecret={(ep) => setRotatingEndpoint(ep)}
-                onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
-                onDeleteEndpoint={(ep) => setDeletingEndpoint(ep)}
-              />
-            )}
-          </section>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleOpenCreate}
+                  className="h-8 gap-1.5 px-3 text-xs font-medium"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{webhooksCopy.actions.addEndpoint}</span>
+                </Button>
+              </>
+            }
+          />
         </div>
 
-        {/* In-Layout Right-Side Panel (Smooth slide in without overlay) */}
-        <AnimatePresence>
-          {hasSidePanel && (
-            <motion.aside
-              key={
-                createOpen
-                  ? 'create-endpoint-panel'
-                  : editingEndpoint
-                    ? `edit-${editingEndpoint.id}`
-                    : `view-${effectiveSelectedEndpoint?.id}`
-              }
-              initial={{ width: 0, opacity: 0, x: 32 }}
-              animate={{ width: 'auto', opacity: 1, x: 0 }}
-              exit={{ width: 0, opacity: 0, x: 32 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="shrink-0 overflow-hidden sticky top-[calc(var(--joborc-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
-            >
-              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
-                {createOpen ? (
-                  <CreateEndpointPanel
-                    onClose={() => setCreateOpen(false)}
-                    onSubmit={async (params) => {
-                      await createMutation.mutateAsync(params);
-                    }}
-                    isPending={createMutation.isPending}
-                  />
-                ) : editingEndpoint ? (
-                  <EditEndpointPanel
-                    endpoint={editingEndpoint}
-                    onClose={() => setEditingEndpoint(null)}
-                    onSubmit={async (params) => {
-                      await updateMutation.mutateAsync(params);
-                    }}
-                    isPending={updateMutation.isPending}
-                  />
-                ) : effectiveSelectedEndpoint ? (
-                  <EndpointDetailPanel
-                    endpoint={effectiveSelectedEndpoint}
-                    deliveries={deliveries}
-                    isLoadingDeliveries={deliveriesQuery.isLoading}
-                    onClose={() => setSelectedEndpoint(null)}
-                    onEdit={(ep) => handleOpenEdit(ep)}
-                    onRotateSecret={(ep) => setRotatingEndpoint(ep)}
-                    onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
-                    onDelete={(ep) => setDeletingEndpoint(ep)}
-                    onInspectDelivery={(d) => setInspectedDelivery(d)}
-                    onReplayDelivery={(id) => replayMutation.mutate(id)}
-                    isReplaying={replayMutation.isPending}
-                  />
-                ) : null}
-              </div>
-            </motion.aside>
+        {/* Secret Reveal Banner (One-time Display) */}
+        {revealedSecret && (
+          <div className="shrink-0">
+            <SecretRevealBanner
+              secret={revealedSecret.secret}
+              title={revealedSecret.title}
+              description={revealedSecret.description}
+              onDismiss={() => setRevealedSecret(null)}
+            />
+          </div>
+        )}
+
+        {/* Summary Metric Strip */}
+        <div className="shrink-0">
+          {endpointsQuery.isLoading ? (
+            <Skeleton className="h-16 w-full rounded-lg" />
+          ) : (
+            <MetricStrip metrics={metricItems} />
           )}
-        </AnimatePresence>
+        </div>
+
+        <div className="shrink-0">
+          <FilterBar>
+            <div className="relative flex-1 min-w-[180px] max-w-sm">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search endpoints by URL, event, description…"
+                className={cn(
+                  controlSurfaceClass,
+                  'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono'
+                )}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
+            {/* Status Filter */}
+            <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
+              <button
+                type="button"
+                onClick={() => setStatusFilter('all')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'all'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                All ({endpoints.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('enabled')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'enabled'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                Enabled ({enabledCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('disabled')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'disabled'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg'
+                )}
+              >
+                Disabled ({disabledCount})
+              </button>
+            </div>
+          </FilterBar>
+        </div>
+
+        {/* Master Pane */}
+        <section className="flex-1 min-h-0 rounded-lg border border-border bg-surface overflow-hidden flex flex-col">
+          {endpointsQuery.isLoading ? (
+            <div className="space-y-2 p-4 flex-1 overflow-hidden">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : endpointsQuery.isError ? (
+            <ErrorState
+              error={endpointsQuery.error}
+              onRetry={() => void endpointsQuery.refetch()}
+              compact
+              className="m-4"
+            />
+          ) : filteredEndpoints.length === 0 && endpoints.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<Webhook className="h-8 w-8" />}
+                title={webhooksCopy.endpoints.emptyTitle}
+                description={webhooksCopy.endpoints.emptyDescription}
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleOpenCreate}
+                    className="h-8 text-xs font-medium"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>{webhooksCopy.actions.addEndpoint}</span>
+                  </Button>
+                }
+              />
+            </div>
+          ) : filteredEndpoints.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<Webhook className="h-8 w-8 text-fg-muted" />}
+                title="No webhook endpoints match your filter"
+                description="Try adjusting your search terms or status filters."
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setStatusFilter('all');
+                    }}
+                    className="h-8 text-xs font-mono"
+                  >
+                    Reset filters
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <EndpointsTable
+              endpoints={filteredEndpoints}
+              selectedEndpointId={effectiveSelectedEndpoint?.id}
+              onSelectEndpoint={handleSelectEndpoint}
+              onAddEndpoint={handleOpenCreate}
+              onEditEndpoint={handleOpenEdit}
+              onRotateSecret={(ep) => setRotatingEndpoint(ep)}
+              onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
+              onDeleteEndpoint={(ep) => setDeletingEndpoint(ep)}
+            />
+          )}
+        </section>
       </div>
+
+      {/* Right-Side Panel: Full height level with header, smoothly animated */}
+      <AnimatePresence>
+        {hasSidePanel && (
+          <motion.aside
+            key={
+              createOpen
+                ? 'create-endpoint-panel'
+                : editingEndpoint
+                  ? `edit-${editingEndpoint.id}`
+                  : `view-${effectiveSelectedEndpoint?.id}`
+            }
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="shrink-0 h-full w-[440px] xl:w-[480px] 2xl:w-[520px] max-w-[520px] overflow-hidden"
+          >
+            <div className="w-full h-full">
+              {createOpen ? (
+                <CreateEndpointPanel
+                  onClose={() => setCreateOpen(false)}
+                  onSubmit={async (params) => {
+                    await createMutation.mutateAsync(params);
+                  }}
+                  isPending={createMutation.isPending}
+                />
+              ) : editingEndpoint ? (
+                <EditEndpointPanel
+                  endpoint={editingEndpoint}
+                  onClose={() => setEditingEndpoint(null)}
+                  onSubmit={async (params) => {
+                    await updateMutation.mutateAsync(params);
+                  }}
+                  isPending={updateMutation.isPending}
+                />
+              ) : effectiveSelectedEndpoint ? (
+                <EndpointDetailPanel
+                  endpoint={effectiveSelectedEndpoint}
+                  deliveries={deliveries}
+                  isLoadingDeliveries={deliveriesQuery.isLoading}
+                  onClose={() => setSelectedEndpoint(null)}
+                  onEdit={(ep) => handleOpenEdit(ep)}
+                  onRotateSecret={(ep) => setRotatingEndpoint(ep)}
+                  onToggleStatus={(ep) => toggleStatusMutation.mutate(ep)}
+                  onDelete={(ep) => setDeletingEndpoint(ep)}
+                  onInspectDelivery={(d) => setInspectedDelivery(d)}
+                  onReplayDelivery={(id) => replayMutation.mutate(id)}
+                  isReplaying={replayMutation.isPending}
+                />
+              ) : null}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       {/* Delivery Inspection Dialog */}
       <DeliveryDetailDialog

@@ -83,32 +83,32 @@ export function EndpointDetailPanel({
   });
 
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-surface text-fg shadow-sm">
+    <div className="h-full flex flex-col rounded-lg border border-border bg-surface text-fg overflow-hidden shadow-sm">
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
-        <div className="flex items-center gap-2 min-w-0 pr-2">
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-3 bg-surface-elevated/30">
+        <div className="flex items-center gap-2.5 min-w-0 pr-2">
           <Webhook className="h-4 w-4 text-brand shrink-0" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="font-semibold text-fg truncate max-w-[240px]" title={endpoint.url}>
+              <span className="font-semibold text-fg truncate max-w-[200px]" title={endpoint.url}>
                 {endpoint.url}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(endpoint.url)}
-                className="text-fg-muted hover:text-fg"
+                className="text-fg-muted hover:text-fg shrink-0 cursor-pointer"
                 title="Copy URL"
               >
                 {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
               </button>
             </div>
-            <span className="text-[11px] text-fg-muted truncate block">
+            <span className="text-[11px] text-fg-muted truncate block" title={endpoint.description || 'Configured webhook destination'}>
               {endpoint.description || 'Configured webhook destination'}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -117,7 +117,7 @@ export function EndpointDetailPanel({
             title="Edit endpoint"
           >
             <Pencil className="h-3 w-3" />
-            <span className="hidden sm:inline">Edit</span>
+            <span>Edit</span>
           </Button>
 
           <Button
@@ -128,13 +128,13 @@ export function EndpointDetailPanel({
             title={isEnabled ? 'Disable endpoint' : 'Enable endpoint'}
           >
             <Power className="h-3 w-3" />
-            <span className="hidden sm:inline">{isEnabled ? 'Disable' : 'Enable'}</span>
+            <span>{isEnabled ? 'Disable' : 'Enable'}</span>
           </Button>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors ml-1"
+            className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors cursor-pointer ml-1"
             aria-label="Close detail panel"
           >
             <X className="h-4 w-4" />
@@ -142,70 +142,63 @@ export function EndpointDetailPanel({
         </div>
       </div>
 
-      {/* Panel Body */}
-      <div className="p-4 space-y-4">
-        {/* Meta Grid */}
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border border-border/70 bg-surface-elevated/40 p-2.5">
-            <span className="text-[11px] text-fg-muted block">Status</span>
-            <div className="mt-1">
-              <StatusBadge status={isEnabled ? 'active' : 'inactive'} />
-            </div>
-          </div>
-
-          <div className="rounded border border-border/70 bg-surface-elevated/40 p-2.5">
-            <span className="text-[11px] text-fg-muted block">Created</span>
-            <span className="mt-1 block font-mono text-fg-secondary">
-              {endpoint.createdAt ? formatRelativeTime(endpoint.createdAt) : '—'}
-            </span>
+      {/* Meta Specs Grid (2x2 clean layout for side drawer) */}
+      <div className="shrink-0 grid grid-cols-2 divide-x divide-y divide-border border-b border-border/60 bg-surface-elevated/20">
+        <div className="p-3 min-w-0">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Status</span>
+          <div className="mt-1">
+            <StatusBadge status={isEnabled ? 'active' : 'inactive'} />
           </div>
         </div>
 
-        {/* Signing Secret Status */}
-        <div className="rounded-lg border border-border bg-surface-elevated/40 p-3 space-y-2">
+        <div className="p-3 min-w-0 border-t-0">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-fg">
-              <KeyRound className="h-3.5 w-3.5 text-fg-secondary" />
-              <span>Signing Secret</span>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
+            <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Secret</span>
+            <button
+              type="button"
               onClick={() => onRotateSecret(endpoint)}
-              className="h-6 px-1.5 text-[11px] text-warning hover:text-warning"
+              className="text-[10px] font-mono text-warning hover:underline cursor-pointer inline-flex items-center gap-0.5"
+              title="Rotate secret"
             >
-              <RotateCw className="h-2.5 w-2.5 mr-1" />
-              Rotate
-            </Button>
+              <RotateCw className="h-2.5 w-2.5" />
+              <span>Rotate</span>
+            </button>
           </div>
-
-          <div className="flex items-center justify-between gap-2 rounded border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-fg">
-            <span className="text-fg-secondary text-[11px]">
-              whsec_••••••••••••••••••••••••{endpoint.secretLast4 || '????'}
-            </span>
-            <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" />
+          <div className="mt-1 font-mono text-xs text-fg-secondary truncate">
+            whsec_••••{endpoint.secretLast4 || '????'}
           </div>
-
-          {isRotating && (
-            <div className="flex items-start gap-1.5 rounded border border-warning/40 bg-warning/10 p-2 text-[11px] text-warning">
-              <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-              <span>
-                Dual-signing active until {new Date(endpoint.graceExpiresAt!).toLocaleTimeString()}.
-              </span>
-            </div>
-          )}
         </div>
 
-        {/* Subscribed Events */}
-        <div className="space-y-1.5">
+        <div className="p-3 min-w-0">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Topics</span>
+          <div className="mt-1 truncate font-mono text-xs text-fg">
+            {isAllEvents ? 'All (*)' : `${filters.length} events`}
+          </div>
+        </div>
+
+        <div className="p-3 min-w-0">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-fg-muted">Created</span>
+          <div className="mt-1 font-mono text-xs text-fg-secondary truncate">
+            {endpoint.createdAt ? formatRelativeTime(endpoint.createdAt) : '—'}
+          </div>
+        </div>
+      </div>
+
+      {/* Scrollable Body Content */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        {/* Subscribed Events Tag Section */}
+        <div className="p-3.5 border-b border-border/60 bg-surface-elevated/10 shrink-0 space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-fg">Subscribed Event Topics</span>
-            <span className="font-mono text-[10px] text-fg-muted">
-              {isAllEvents ? 'All (*)' : `${filters.length} topics`}
-            </span>
+            <span className="font-semibold text-fg text-xs">Event Filters</span>
+            {isRotating && (
+              <span className="inline-flex items-center gap-1 text-warning text-[10px] font-mono">
+                <ShieldAlert className="h-3 w-3" />
+                Dual secret active
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
             {isAllEvents ? (
               <span className="inline-flex items-center gap-1 rounded bg-brand/10 border border-brand/30 px-2 py-0.5 font-mono text-[10px] text-brand">
                 <Sparkles className="h-2.5 w-2.5" />
@@ -215,7 +208,7 @@ export function EndpointDetailPanel({
               filters.map((filterId) => (
                 <span
                   key={filterId}
-                  className="rounded border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] text-fg"
+                  className="rounded border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] text-fg truncate max-w-[160px]"
                   title={filterId}
                 >
                   {formatWebhookEventShort(filterId)}
@@ -225,96 +218,108 @@ export function EndpointDetailPanel({
           </div>
         </div>
 
-        {/* Deliveries Table */}
-        <div className="space-y-2 border-t border-border/80 pt-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold text-fg">Recent Deliveries</h4>
-            <span className="text-[11px] text-fg-muted font-mono">
-              {deliveries.length} attempts
-            </span>
+        {/* Deliveries Header & Search */}
+        <div className="shrink-0 flex items-center justify-between border-b border-border/60 bg-surface-elevated/40 px-3.5 py-2">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-fg-muted">
+            Deliveries ({deliveries.length})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <div className="relative w-32">
+              <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-fg-muted" />
+              <input
+                type="text"
+                value={deliverySearch}
+                onChange={(e) => setDeliverySearch(e.target.value)}
+                placeholder="Filter…"
+                className="w-full pl-5 pr-1.5 py-0.5 text-[10px] rounded border border-border bg-surface font-mono text-fg placeholder:text-fg-muted"
+              />
+            </div>
           </div>
+        </div>
 
+        {/* Deliveries Table Container */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {isLoadingDeliveries ? (
-            <div className="flex h-24 items-center justify-center rounded border border-border bg-surface">
+            <div className="flex h-24 items-center justify-center">
               <Loader2 className="h-4 w-4 animate-spin text-fg-muted" />
             </div>
           ) : filteredDeliveries.length === 0 ? (
-            <div className="rounded border border-border bg-surface p-4 text-center text-[11px] text-fg-muted">
-              No deliveries logged yet for this endpoint.
+            <div className="p-6 text-center text-xs font-mono text-fg-muted">
+              No deliveries logged for this endpoint yet.
             </div>
           ) : (
-            <div className="max-h-60 overflow-y-auto rounded border border-border bg-surface">
-              <Table>
-                <TableHeader className="bg-surface-elevated/40 sticky top-0">
-                  <TableRow className="border-b border-border">
-                    <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
-                      Event
-                    </TableHead>
-                    <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
-                      Status
-                    </TableHead>
-                    <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
-                      When
-                    </TableHead>
-                    <TableHead className="h-7 px-2.5 text-right text-[10px] font-medium text-fg-muted">
-                      Action
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
+            <Table containerClassName="overflow-visible">
+              <TableHeader className="bg-surface border-b border-border/80 sticky top-0 z-10">
+                <TableRow className="border-b border-border">
+                  <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
+                    Event
+                  </TableHead>
+                  <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
+                    Status
+                  </TableHead>
+                  <TableHead className="h-7 px-2.5 text-[10px] font-medium text-fg-muted">
+                    When
+                  </TableHead>
+                  <TableHead className="h-7 px-2.5 text-right text-[10px] font-medium text-fg-muted">
+                    Action
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
 
-                <TableBody>
-                  {filteredDeliveries.map((d) => {
-                    const isSuccess =
-                      d.status === 'delivered' ||
-                      (d.httpStatus && d.httpStatus >= 200 && d.httpStatus < 300);
+              <TableBody>
+                {filteredDeliveries.map((d) => {
+                  const isSuccess =
+                    d.status === 'delivered' ||
+                    (d.httpStatus && d.httpStatus >= 200 && d.httpStatus < 300);
 
-                    return (
-                      <TableRow
-                        key={d.id}
-                        onClick={() => onInspectDelivery(d)}
-                        className="h-8 cursor-pointer hover:bg-surface-elevated/60"
-                      >
-                        <TableCell className="px-2.5 py-1 font-mono text-[11px]">
-                          <span className="text-fg">{formatWebhookEventShort(d.eventType)}</span>
-                        </TableCell>
+                  return (
+                    <TableRow
+                      key={d.id}
+                      onClick={() => onInspectDelivery(d)}
+                      className="h-8 cursor-pointer hover:bg-surface-elevated/60"
+                    >
+                      <TableCell className="px-2.5 py-1 font-mono text-[11px]">
+                        <span className="text-fg truncate max-w-[100px] block" title={d.eventType}>
+                          {formatWebhookEventShort(d.eventType)}
+                        </span>
+                      </TableCell>
 
-                        <TableCell className="px-2.5 py-1">
-                          <span
-                            className={cn(
-                              'text-[10px] font-medium',
-                              isSuccess ? 'text-success' : 'text-danger'
-                            )}
-                          >
-                            {d.httpStatus ? `HTTP ${d.httpStatus}` : d.status}
-                          </span>
-                        </TableCell>
+                      <TableCell className="px-2.5 py-1">
+                        <span
+                          className={cn(
+                            'text-[10px] font-medium font-mono',
+                            isSuccess ? 'text-success' : 'text-danger'
+                          )}
+                        >
+                          {d.httpStatus ? `HTTP ${d.httpStatus}` : d.status}
+                        </span>
+                      </TableCell>
 
-                        <TableCell className="px-2.5 py-1 font-mono text-[10px] text-fg-muted">
-                          {d.createdAt ? formatRelativeTime(d.createdAt) : '—'}
-                        </TableCell>
+                      <TableCell className="px-2.5 py-1 font-mono text-[10px] text-fg-muted">
+                        {d.createdAt ? formatRelativeTime(d.createdAt) : '—'}
+                      </TableCell>
 
-                        <TableCell className="px-2.5 py-1 text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onReplayDelivery(d.id);
-                            }}
-                            disabled={isReplaying}
-                            className="h-5 px-1.5 text-[10px] text-brand hover:text-brand"
-                            title="Replay delivery"
-                          >
-                            <RotateCcw className="h-2.5 w-2.5 mr-0.5" />
-                            Replay
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                      <TableCell className="px-2.5 py-1 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onReplayDelivery(d.id);
+                          }}
+                          disabled={isReplaying}
+                          className="h-5 px-1.5 text-[10px] text-brand hover:text-brand"
+                          title="Replay delivery"
+                        >
+                          <RotateCcw className="h-2.5 w-2.5 mr-0.5" />
+                          Replay
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </div>
       </div>

@@ -88,9 +88,9 @@ export function EditEndpointPanel({
   };
 
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-surface text-fg shadow-sm">
+    <div className="h-full flex flex-col rounded-lg border border-border bg-surface text-fg overflow-hidden shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/80 p-3.5 bg-surface-elevated/20">
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-3 bg-surface-elevated/30">
         <div className="flex items-center gap-2 min-w-0 pr-2">
           <Pencil className="h-4 w-4 text-brand shrink-0" />
           <div className="min-w-0">
@@ -105,7 +105,7 @@ export function EditEndpointPanel({
           type="button"
           onClick={onClose}
           disabled={isPending}
-          className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors"
+          className="rounded p-1 text-fg-muted hover:bg-surface-elevated hover:text-fg transition-colors cursor-pointer"
           aria-label="Close panel"
         >
           <X className="h-4 w-4" />
@@ -113,93 +113,95 @@ export function EditEndpointPanel({
       </div>
 
       {/* Body */}
-      <form onSubmit={handleSubmit} className="p-4 space-y-4">
-        {/* URL Field */}
-        <div className="space-y-1">
-          <label className="block text-xs font-medium text-fg">
-            Endpoint URL <span className="text-danger">*</span>
-          </label>
-          <Input
-            value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              if (validationError) setValidationError(null);
-            }}
-            placeholder="https://api.yourdomain.com/webhooks/joborc"
-            disabled={isPending}
-            className="font-mono text-xs"
-          />
-        </div>
-
-        {/* Description Field */}
-        <div className="space-y-1">
-          <label className="block text-xs font-medium text-fg">
-            Description <span className="text-fg-muted font-normal">(Optional)</span>
-          </label>
-          <Input
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="e.g. Production alerts service"
-            disabled={isPending}
-            className="text-xs"
-          />
-        </div>
-
-        {/* Status Toggle */}
-        <div className="space-y-1.5 rounded-md border border-border/80 bg-surface-elevated/40 p-3">
-          <label className="block text-xs font-semibold text-fg">Endpoint Status</label>
-          <div className="flex items-center gap-4 text-xs">
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="radio"
-                name="endpoint-status-panel"
-                value="enabled"
-                checked={status === 'enabled'}
-                onChange={() => setStatus('enabled')}
-                disabled={isPending}
-                className="text-brand focus:ring-brand"
-              />
-              <span className="text-fg font-medium">Enabled (Active)</span>
+      <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+          {/* URL Field */}
+          <div className="space-y-1">
+            <label className="block text-xs font-medium text-fg">
+              Endpoint URL <span className="text-danger">*</span>
             </label>
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="radio"
-                name="endpoint-status-panel"
-                value="disabled"
-                checked={status === 'disabled'}
-                onChange={() => setStatus('disabled')}
-                disabled={isPending}
-                className="text-brand focus:ring-brand"
-              />
-              <span className="text-fg-muted">Disabled (Paused)</span>
+            <Input
+              value={url}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              placeholder="https://api.yourdomain.com/webhooks/joborc"
+              disabled={isPending}
+              className="font-mono text-xs"
+            />
+          </div>
+
+          {/* Description Field */}
+          <div className="space-y-1">
+            <label className="block text-xs font-medium text-fg">
+              Description <span className="text-fg-muted font-normal">(Optional)</span>
             </label>
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="e.g. Production alerts service"
+              disabled={isPending}
+              className="text-xs"
+            />
           </div>
-        </div>
 
-        {/* Predefined Event Selector */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-fg">
-            Event Subscriptions <span className="text-danger">*</span>
-          </label>
-          <EventMultiSelect
-            selectedEvents={eventFilters}
-            onChange={(evs) => {
-              setEventFilters(evs);
-              if (validationError) setValidationError(null);
-            }}
-            disabled={isPending}
-          />
-        </div>
-
-        {validationError && (
-          <div className="flex items-center gap-2 rounded-md bg-danger/10 border border-danger/20 p-2.5 text-xs text-danger">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{validationError}</span>
+          {/* Status Toggle */}
+          <div className="space-y-1.5 rounded-md border border-border/80 bg-surface-elevated/40 p-3">
+            <label className="block text-xs font-semibold text-fg">Endpoint Status</label>
+            <div className="flex items-center gap-4 text-xs">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="radio"
+                  name="endpoint-status-panel"
+                  value="enabled"
+                  checked={status === 'enabled'}
+                  onChange={() => setStatus('enabled')}
+                  disabled={isPending}
+                  className="text-brand focus:ring-brand"
+                />
+                <span className="text-fg font-medium">Enabled (Active)</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="radio"
+                  name="endpoint-status-panel"
+                  value="disabled"
+                  checked={status === 'disabled'}
+                  onChange={() => setStatus('disabled')}
+                  disabled={isPending}
+                  className="text-brand focus:ring-brand"
+                />
+                <span className="text-fg-muted">Disabled (Paused)</span>
+              </label>
+            </div>
           </div>
-        )}
+
+          {/* Predefined Event Selector */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg">
+              Event Subscriptions <span className="text-danger">*</span>
+            </label>
+            <EventMultiSelect
+              selectedEvents={eventFilters}
+              onChange={(evs) => {
+                setEventFilters(evs);
+                if (validationError) setValidationError(null);
+              }}
+              disabled={isPending}
+            />
+          </div>
+
+          {validationError && (
+            <div className="flex items-center gap-2 rounded-md bg-danger/10 border border-danger/20 p-2.5 text-xs text-danger">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{validationError}</span>
+            </div>
+          )}
+        </div>
 
         {/* Actions Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-border/80 pt-3">
+        <div className="shrink-0 flex items-center justify-end gap-2 border-t border-border/80 px-4 py-3 bg-surface-elevated/20">
           <Button
             type="button"
             variant="outline"

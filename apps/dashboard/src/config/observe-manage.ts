@@ -78,6 +78,13 @@ export const webhooksCopy = {
     empty: 'No deliveries yet. Deliveries will appear here when JobOrc sends an event to this endpoint.',
     replay: 'Replay',
   },
+  columns: {
+    url: 'Endpoint URL',
+    events: 'Subscribed Events',
+    status: 'Status',
+    created: 'Created',
+    actions: 'Actions',
+  },
   reveal: {
     title: 'Webhook signing secret generated',
     description: 'Copy your secret now. For security purposes, it will never be displayed in plaintext again.',
