@@ -130,6 +130,15 @@ export const schedulesCopy = {
     descriptionSelect: 'Select a schedule to inspect runs.',
     empty: 'No runs for this schedule yet.',
   },
+  columns: {
+    name: 'Schedule Name',
+    cron: 'Cron Expression',
+    queueType: 'Queue / Type',
+    status: 'Status',
+    nextRun: 'Next Run',
+    lastFired: 'Last Fired',
+    actions: 'Actions',
+  },
   dialog: {
     title: 'Create schedule',
     editTitle: 'Edit schedule',

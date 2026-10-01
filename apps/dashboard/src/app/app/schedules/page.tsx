@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { SchedulesTable } from '@/features/schedules/schedules-table';
 import { ScheduleDetailPanel } from '@/features/schedules/schedule-detail-panel';
@@ -51,6 +52,23 @@ export default function SchedulesPage() {
   });
 
   const schedules = useMemo(() => schedulesQuery.data ?? [], [schedulesQuery.data]);
+
+  // Sync selected schedule with query data
+  const currentSelectedSchedule = useMemo(() => {
+    if (!selectedSchedule) return null;
+    return schedules.find((s) => s.id === selectedSchedule.id) ?? selectedSchedule;
+  }, [selectedSchedule, schedules]);
+
+  // Close panel on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedSchedule) {
+        setSelectedSchedule(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedSchedule]);
 
   // Mutations
   const createOrUpdateMutation = useMutation({
@@ -155,7 +173,7 @@ export default function SchedulesPage() {
 
   if (tenantLoading) {
     return (
-      <div className="space-y-4">
+      <div className="h-[calc(100vh-var(--joborc-topbar-height)-3rem)] flex flex-col space-y-4 overflow-hidden">
         <div className="flex items-center justify-between pb-3 border-b border-border/80">
           <div className="space-y-1">
             <Skeleton className="h-3 w-24" />
@@ -166,9 +184,9 @@ export default function SchedulesPage() {
             <Skeleton className="h-8 w-28" />
           </div>
         </div>
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-10 w-full rounded-md" />
-        <Skeleton className="h-80 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full shrink-0 rounded-lg" />
+        <Skeleton className="h-10 w-full shrink-0 rounded-md" />
+        <Skeleton className="flex-1 w-full rounded-lg" />
       </div>
     );
   }
@@ -177,143 +195,158 @@ export default function SchedulesPage() {
   if (!activeProject) return <SelectProjectState />;
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={schedulesCopy.page.title}
-        description={schedulesCopy.page.description}
-        actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void schedulesQuery.refetch()}
-              disabled={schedulesQuery.isFetching}
-              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-            >
-              <RefreshCw
-                className={cn('h-3 w-3', schedulesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted')}
+    <div className="flex items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
+      {/* Left Column: Page Header, Metric Strip, Filter Bar, and Schedules Table */}
+      <div className="min-w-0 flex-1 h-full flex flex-col space-y-3">
+        <div className="shrink-0">
+          <PageHeader
+            title={schedulesCopy.page.title}
+            description={schedulesCopy.page.description}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void schedulesQuery.refetch()}
+                  disabled={schedulesQuery.isFetching}
+                  className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+                >
+                  <RefreshCw
+                    className={cn('h-3 w-3', schedulesQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted')}
+                  />
+                  <span>{schedulesQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
+                </Button>
+
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setEditingSchedule(null);
+                    setDialogOpen(true);
+                  }}
+                  className="h-8 gap-1.5 px-3 text-xs font-medium"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{schedulesCopy.actions.create}</span>
+                </Button>
+              </>
+            }
+          />
+        </div>
+
+        {/* Summary Metric Strip */}
+        <div className="shrink-0">
+          {schedulesQuery.isLoading ? (
+            <Skeleton className="h-16 w-full rounded-lg" />
+          ) : (
+            <MetricStrip metrics={metricItems} />
+          )}
+        </div>
+
+        <div className="shrink-0">
+          <FilterBar>
+            <div className="relative flex-1 min-w-[180px] max-w-sm">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search schedules by name, queue, cron…"
+                className={cn(
+                  controlSurfaceClass,
+                  'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+                )}
               />
-              <span>{schedulesQuery.isFetching ? 'Syncing…' : operateCopy.common.refresh}</span>
-            </Button>
-
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setEditingSchedule(null);
-                setDialogOpen(true);
-              }}
-              className="h-8 gap-1.5 px-3 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{schedulesCopy.actions.create}</span>
-            </Button>
-          </>
-        }
-      />
-
-      {/* Summary Metric Strip */}
-      {schedulesQuery.isLoading ? (
-        <Skeleton className="h-16 w-full rounded-lg" />
-      ) : (
-        <MetricStrip metrics={metricItems} />
-      )}
-
-      <FilterBar>
-          <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search schedules by name, queue, cron…"
-              className={cn(
-                controlSurfaceClass,
-                'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+                >
+                  <X className="h-3 w-3" />
+                </button>
               )}
-            />
-            {searchQuery && (
+            </div>
+
+            {/* Status Filter */}
+            <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+                onClick={() => setStatusFilter('all')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'all'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg',
+                )}
               >
-                <X className="h-3 w-3" />
+                All ({schedules.length})
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('active')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'active'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg',
+                )}
+              >
+                Active
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('paused')}
+                className={cn(
+                  'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  statusFilter === 'paused'
+                    ? 'bg-surface text-fg font-semibold shadow-xs'
+                    : 'text-fg-muted hover:text-fg',
+                )}
+              >
+                Paused
+              </button>
+            </div>
+          </FilterBar>
+        </div>
 
-          {/* Status Filter */}
-          <div className="inline-flex rounded-md border border-border bg-surface-elevated p-0.5">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'all'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              All ({schedules.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('active')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'active'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              Active
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('paused')}
-              className={cn(
-                'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                statusFilter === 'paused'
-                  ? 'bg-surface text-fg font-semibold shadow-xs'
-                  : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              Paused
-            </button>
-          </div>
-      </FilterBar>
-
-      {/* Content Layout */}
-      {schedulesQuery.isLoading ? (
-        <Skeleton className="h-64 w-full rounded-lg" />
-      ) : schedulesQuery.isError ? (
-        <ErrorState error={schedulesQuery.error} onRetry={() => void schedulesQuery.refetch()} />
-      ) : schedules.length === 0 ? (
-        <EmptyState
-          icon={<CalendarClock className="h-8 w-8" />}
-          title={schedulesCopy.empty.title}
-          description={schedulesCopy.empty.description}
-          action={
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setEditingSchedule(null);
-                setDialogOpen(true);
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{schedulesCopy.actions.create}</span>
-            </Button>
-          }
-        />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-          <div className={cn('rounded-lg border border-border bg-surface transition-all', selectedSchedule ? 'lg:col-span-7' : 'lg:col-span-12')}>
+        {/* Master Pane: Schedules Table */}
+        <section className="flex-1 min-h-0 rounded-lg border border-border bg-surface overflow-hidden flex flex-col">
+          {schedulesQuery.isLoading ? (
+            <div className="space-y-2 p-4 flex-1 overflow-hidden">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : schedulesQuery.isError ? (
+            <ErrorState error={schedulesQuery.error} onRetry={() => void schedulesQuery.refetch()} compact className="m-4" />
+          ) : filteredSchedules.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<CalendarClock className="h-8 w-8 text-fg-muted" />}
+                title={schedulesCopy.empty.title}
+                description={schedulesCopy.empty.description}
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setEditingSchedule(null);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>{schedulesCopy.actions.create}</span>
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
             <SchedulesTable
               schedules={filteredSchedules}
-              selectedScheduleId={selectedSchedule?.id}
+              selectedScheduleId={currentSelectedSchedule?.id}
               onSelectSchedule={(s) => setSelectedSchedule((prev) => (prev?.id === s.id ? null : s))}
               onEditSchedule={(s) => {
                 setEditingSchedule(s);
@@ -321,12 +354,24 @@ export default function SchedulesPage() {
               }}
               onToggleSchedule={(s) => toggleMutation.mutate(s)}
             />
-          </div>
+          )}
+        </section>
+      </div>
 
-          {selectedSchedule && (
-            <div className="lg:col-span-5 h-[450px]">
+      {/* Right Column: Detail Pane starting from top, fitted to container height */}
+      <AnimatePresence>
+        {currentSelectedSchedule ? (
+          <motion.aside
+            key="schedule-detail-panel"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="shrink-0 h-full w-[420px] xl:w-[480px] 2xl:w-[520px] max-w-[520px] overflow-hidden"
+          >
+            <div className="w-full h-full">
               <ScheduleDetailPanel
-                schedule={selectedSchedule}
+                schedule={currentSelectedSchedule}
                 orgId={orgId!}
                 projectId={projectId!}
                 onClose={() => setSelectedSchedule(null)}
@@ -336,9 +381,9 @@ export default function SchedulesPage() {
                 }}
               />
             </div>
-          )}
-        </div>
-      )}
+          </motion.aside>
+        ) : null}
+      </AnimatePresence>
 
       {/* Create / Edit Dialog */}
       <ScheduleDialog
