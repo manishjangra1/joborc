@@ -87,6 +87,17 @@ function JobsPageInner() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Close panel on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedJobId) {
+        setSelectedJobId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedJobId]);
+
   const statusParam = searchParams.get('status');
   const selectedStatus: JobStatus | undefined =
     statusParam && VALID_STATUSES.has(statusParam as JobStatus)
@@ -215,189 +226,191 @@ function JobsPageInner() {
   const hasActiveFilters = Boolean(selectedStatus || queueFilter || searchQuery);
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={operateCopy.jobs.title}
-        actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void jobsQuery.refetch()}
-              disabled={jobsQuery.isFetching}
-              className="h-8 gap-1.5 px-2.5 text-xs font-mono"
-            >
-              <RefreshCw
-                className={`h-3 w-3 ${jobsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
-              />
-              <span>{jobsQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
-            </Button>
+    <div className="flex flex-col lg:flex-row items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height,72px)-3rem)] overflow-hidden">
+      {/* Left Column: Page Header, Filter Bar, and Jobs Table */}
+      <div className="min-w-0 flex-1 w-full h-full flex flex-col space-y-3 min-h-0">
+        <div className="shrink-0">
+          <PageHeader
+            title={operateCopy.jobs.title}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void jobsQuery.refetch()}
+                  disabled={jobsQuery.isFetching}
+                  className="h-8 gap-1.5 px-2.5 text-xs font-mono"
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 ${jobsQuery.isFetching ? 'animate-spin text-brand' : 'text-fg-muted'}`}
+                  />
+                  <span>{jobsQuery.isFetching ? 'Syncing...' : operateCopy.common.refresh}</span>
+                </Button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setEnqueueOpen(true)}
-              className="h-8 gap-1.5 px-3 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{operateCopy.jobs.enqueue}</span>
-            </Button>
-          </>
-        }
-      />
-
-      <FilterBar
-        trailing={
-          hasActiveFilters ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearAllFilters}
-              className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
-            >
-              <X className="h-3 w-3" />
-              <span>Reset filters</span>
-            </Button>
-          ) : null
-        }
-      >
-        <div className="relative min-w-[180px] max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => updateFilters({ search: e.target.value })}
-            placeholder="Search by job type, ID, or queue…"
-            className={cn(
-              controlSurfaceClass,
-              'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
-            )}
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setEnqueueOpen(true)}
+                  className="h-8 gap-1.5 px-3 text-xs font-medium"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{operateCopy.jobs.enqueue}</span>
+                </Button>
+              </>
+            }
           />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => updateFilters({ search: '' })}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          ) : null}
         </div>
 
-        <Select
-          size="sm"
-          options={STATUS_OPTIONS}
-          value={selectedStatus ?? 'all'}
-          onValueChange={(val) => updateFilters({ status: val as JobStatus | 'all' })}
-          className="w-36"
-          aria-label="Filter by job status"
-        />
-
-        <Select
-          size="sm"
-          options={queueOptions}
-          value={queueFilter ?? 'all'}
-          onValueChange={(val) => updateFilters({ queue: val })}
-          className="w-36"
-          aria-label="Filter by queue"
-        />
-      </FilterBar>
-
-      {/* Split Master-Detail Layout */}
-      <div className="flex flex-col lg:flex-row items-start gap-4 w-full">
-        {/* Master Pane: Jobs Table (left edge stays stationary, shrinks from right) */}
-        <div className="min-w-0 flex-1 w-full">
-          <section className="rounded-lg border border-border bg-surface overflow-hidden">
-            {jobsQuery.isLoading ? (
-              <div className="space-y-2 p-4">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            ) : jobsQuery.isError ? (
-              <ErrorState
-                error={jobsQuery.error}
-                onRetry={() => void jobsQuery.refetch()}
-                compact
-                className="m-4"
+        <div className="shrink-0">
+          <FilterBar
+            trailing={
+              hasActiveFilters ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearAllFilters}
+                  className="h-8 gap-1 px-2 text-xs text-fg-secondary hover:text-fg"
+                >
+                  <X className="h-3 w-3" />
+                  <span>Reset filters</span>
+                </Button>
+              ) : null
+            }
+          >
+            <div className="relative min-w-[180px] max-w-sm flex-1">
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => updateFilters({ search: e.target.value })}
+                placeholder="Search by job type, ID, or queue…"
+                className={cn(
+                  controlSurfaceClass,
+                  'h-8 w-full pl-8 pr-3 text-xs text-fg placeholder:text-fg-muted font-mono',
+                )}
               />
-            ) : filteredJobs.length === 0 ? (
-              <div className="p-8 text-center">
-                <EmptyState
-                  embedded
-                  icon={<ListTodo className="h-7 w-7 text-fg-muted" />}
-                  title={
-                    hasActiveFilters
-                      ? 'No jobs match your filters'
-                      : operateCopy.jobs.emptyTitle
-                  }
-                  description={
-                    hasActiveFilters
-                      ? 'Try broadening your search or resetting active filters.'
-                      : operateCopy.jobs.emptyDescription
-                  }
-                  action={
-                    hasActiveFilters ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={clearAllFilters}
-                        className="h-8 text-xs font-mono"
-                      >
-                        Reset filters
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => setEnqueueOpen(true)}
-                        className="h-8 text-xs font-medium"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>{operateCopy.jobs.enqueue}</span>
-                      </Button>
-                    )
-                  }
-                />
-              </div>
-            ) : (
-              <JobsTable
-                jobs={filteredJobs}
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => updateFilters({ search: '' })}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              ) : null}
+            </div>
+
+            <Select
+              size="sm"
+              options={STATUS_OPTIONS}
+              value={selectedStatus ?? 'all'}
+              onValueChange={(val) => updateFilters({ status: val as JobStatus | 'all' })}
+              className="w-36"
+              aria-label="Filter by job status"
+            />
+
+            <Select
+              size="sm"
+              options={queueOptions}
+              value={queueFilter ?? 'all'}
+              onValueChange={(val) => updateFilters({ queue: val })}
+              className="w-36"
+              aria-label="Filter by queue"
+            />
+          </FilterBar>
+        </div>
+
+        {/* Master Pane: Jobs Table */}
+        <section className="flex-1 min-h-0 rounded-lg border border-border bg-surface overflow-hidden flex flex-col">
+          {jobsQuery.isLoading ? (
+            <div className="space-y-2 p-4 flex-1 overflow-hidden">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : jobsQuery.isError ? (
+            <ErrorState
+              error={jobsQuery.error}
+              onRetry={() => void jobsQuery.refetch()}
+              compact
+              className="m-4"
+            />
+          ) : filteredJobs.length === 0 ? (
+            <div className="p-8 text-center flex-1 flex items-center justify-center">
+              <EmptyState
+                embedded
+                icon={<ListTodo className="h-7 w-7 text-fg-muted" />}
+                title={
+                  hasActiveFilters
+                    ? 'No jobs match your filters'
+                    : operateCopy.jobs.emptyTitle
+                }
+                description={
+                  hasActiveFilters
+                    ? 'Try broadening your search or resetting active filters.'
+                    : operateCopy.jobs.emptyDescription
+                }
+                action={
+                  hasActiveFilters ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearAllFilters}
+                      className="h-8 text-xs font-mono"
+                    >
+                      Reset filters
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setEnqueueOpen(true)}
+                      className="h-8 text-xs font-medium"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{operateCopy.jobs.enqueue}</span>
+                    </Button>
+                  )
+                }
+              />
+            </div>
+          ) : (
+            <JobsTable
+              jobs={filteredJobs}
+              orgId={orgId!}
+              projectId={projectId!}
+              onSelectJob={handleToggleJob}
+              selectedJobId={selectedJobId}
+              showActions
+            />
+          )}
+        </section>
+      </div>
+
+      {/* Right Column: Detail Pane starting from top, fitted to container height */}
+      <AnimatePresence>
+        {selectedJobId ? (
+          <motion.aside
+            key="job-detail-panel"
+            initial={{ width: 0, opacity: 0, x: 20 }}
+            animate={{ width: 'auto', opacity: 1, x: 0 }}
+            exit={{ width: 0, opacity: 0, x: 20 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="shrink-0 w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px] h-full overflow-hidden"
+          >
+            <div className="h-full w-full">
+              <JobDetailPanel
+                jobId={selectedJobId}
+                onClose={handleCloseJob}
                 orgId={orgId!}
                 projectId={projectId!}
-                onSelectJob={handleToggleJob}
-                selectedJobId={selectedJobId}
-                showActions
               />
-            )}
-          </section>
-        </div>
-
-        {/* Detail Pane: Smooth slide in and width expansion strictly from right side */}
-        <AnimatePresence>
-          {selectedJobId ? (
-            <motion.aside
-              key="job-detail-panel"
-              initial={{ width: 0, opacity: 0, x: 32 }}
-              animate={{ width: 'auto', opacity: 1, x: 0 }}
-              exit={{ width: 0, opacity: 0, x: 32 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="shrink-0 overflow-hidden sticky top-[calc(var(--joborc-topbar-height,3.5rem)+1rem)] w-full lg:w-auto"
-            >
-              <div className="w-full lg:w-[480px] xl:w-[540px] 2xl:w-[580px]">
-                <JobDetailPanel
-                  jobId={selectedJobId}
-                  onClose={handleCloseJob}
-                  orgId={orgId!}
-                  projectId={projectId!}
-                />
-              </div>
-            </motion.aside>
-          ) : null}
-        </AnimatePresence>
-      </div>
+            </div>
+          </motion.aside>
+        ) : null}
+      </AnimatePresence>
 
       {/* Enqueue Job Modal */}
       <EnqueueJobDialog
@@ -415,9 +428,10 @@ export default function JobsPage() {
   return (
     <Suspense
       fallback={
-        <div className="space-y-4">
-          <Skeleton className="h-8 w-32" />
-          <Skeleton className="h-64 w-full" />
+        <div className="h-[calc(100vh-var(--joborc-topbar-height,72px)-3rem)] flex flex-col space-y-4 overflow-hidden">
+          <Skeleton className="h-8 w-32 shrink-0" />
+          <Skeleton className="h-8 w-full shrink-0" />
+          <Skeleton className="flex-1 w-full rounded-lg" />
         </div>
       }
     >

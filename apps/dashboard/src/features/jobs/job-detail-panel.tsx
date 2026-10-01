@@ -133,9 +133,9 @@ export function JobDetailPanel({
   const isActing = replayMutation.isPending || cancelMutation.isPending;
 
   return (
-    <div className="rounded-lg border border-border bg-surface text-fg flex flex-col overflow-hidden shadow-sm max-h-[calc(100vh-var(--joborc-topbar-height,3.5rem)-2.5rem)]">
+    <div className="h-full flex flex-col rounded-lg border border-border bg-surface text-fg overflow-hidden shadow-sm">
       {/* Header bar */}
-      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-2.5 bg-surface-elevated/30">
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-3 bg-surface-elevated/30">
         <div className="flex items-center gap-2 min-w-0 pr-2">
           {job ? (
             <>

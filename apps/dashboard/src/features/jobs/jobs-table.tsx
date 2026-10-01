@@ -72,17 +72,17 @@ export function JobsTable({
   const actionError = cancelMutation.error || replayMutation.error;
 
   return (
-    <div className="w-full">
+    <div className="w-full h-full flex flex-col min-h-0">
       {actionError ? (
-        <div className="border-b border-danger/20 bg-danger/5 px-4 py-2 text-xs font-medium text-danger">
+        <div className="shrink-0 border-b border-danger/20 bg-danger/5 px-4 py-2 text-xs font-medium text-danger">
           {errorMessage(actionError)}
         </div>
       ) : null}
 
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-b border-border bg-surface-elevated/30 hover:bg-surface-elevated/30">
+      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+        <Table containerClassName="overflow-visible">
+          <TableHeader className="sticky top-0 z-10 bg-surface shadow-xs">
+            <TableRow className="border-b border-border bg-surface-elevated/90 backdrop-blur-xs hover:bg-surface-elevated/90">
               <TableHead className="h-9 py-2 text-[11px] font-mono uppercase tracking-wider text-fg-muted">
                 Job
               </TableHead>
