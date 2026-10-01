@@ -180,7 +180,7 @@ function JobsPageInner() {
   });
 
   const queueOptions: SelectOption[] = useMemo(() => {
-    const defaultOpt: SelectOption = { label: 'All queues', value: 'all' };
+    const defaultOpt: SelectOption = { label: operateCopy.jobs.queueFilterAll, value: 'all' };
     const list = (queuesQuery.data ?? []).map((q) => ({
       label: q.name,
       value: q.name,
@@ -226,7 +226,7 @@ function JobsPageInner() {
   const hasActiveFilters = Boolean(selectedStatus || queueFilter || searchQuery);
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height,72px)-3rem)] overflow-hidden">
+    <div className="flex flex-col lg:flex-row items-stretch gap-5 w-full h-[calc(100vh-var(--joborc-topbar-height)-3rem)] overflow-hidden">
       {/* Left Column: Page Header, Filter Bar, and Jobs Table */}
       <div className="min-w-0 flex-1 w-full h-full flex flex-col space-y-3 min-h-0">
         <div className="shrink-0">
@@ -428,7 +428,7 @@ export default function JobsPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-var(--joborc-topbar-height,72px)-3rem)] flex flex-col space-y-4 overflow-hidden">
+        <div className="h-[calc(100vh-var(--joborc-topbar-height)-3rem)] flex flex-col space-y-4 overflow-hidden">
           <Skeleton className="h-8 w-32 shrink-0" />
           <Skeleton className="h-8 w-full shrink-0" />
           <Skeleton className="flex-1 w-full rounded-lg" />
